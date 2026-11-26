@@ -5,6 +5,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v0.2.0] – chờ – Sprint 2
+
+Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
+
 ### Thêm
 
 - US-002: form thêm nhân khẩu có loại cư trú. Người tạm trú bắt buộc
