@@ -5,7 +5,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
-## [v0.2.0] - 2026-11-29
+## [v0.2.0] – 30/11/2026 – Sprint 2
 
 Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
 US-009, US-026, US-027 chuyển sang Sprint 3.
