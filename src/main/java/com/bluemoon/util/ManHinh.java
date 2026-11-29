@@ -49,7 +49,7 @@ public enum ManHinh {
             "danh-muc-khoan-thu.fxml", VaiTro.QUAN_TRI),
     // US-009 chốt công nợ, US-008 sửa khoản phải nộp của hộ trước khi hộ
     // đóng. Thủ quỹ được dùng (giả định 51).
-    CHOT_CONG_NO("Chốt công nợ", NhomMenu.KHOAN_THU, null,
+    CHOT_CONG_NO("Chốt công nợ", NhomMenu.KHOAN_THU, "chot-cong-no.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-015
     THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, null,
