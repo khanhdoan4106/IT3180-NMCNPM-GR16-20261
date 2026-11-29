@@ -44,7 +44,7 @@
 
         <Label text="Diện tích (m²) *"
                GridPane.rowIndex="1" GridPane.columnIndex="2"/>
-        <TextField fx:id="oDienTich" promptText="VD: 72.50"
+        <TextField fx:id="oDienTich" promptText="VD: 72,50"
                    GridPane.rowIndex="1" GridPane.columnIndex="3"/>
 
         <Label text="Tên chủ hộ *"
@@ -76,6 +76,26 @@
                GridPane.rowIndex="4" GridPane.columnIndex="2"/>
         <DatePicker fx:id="oNgayChuyenDen" maxWidth="1.7976931348623157E308"
                     GridPane.rowIndex="4" GridPane.columnIndex="3"/>
+
+        <Label text="Loại cư trú chủ hộ *"
+               GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+        <ComboBox fx:id="oLoaiCuTruChuHo" maxWidth="1.7976931348623157E308"
+                  GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+        <Label text="Nơi thường trú (tạm trú *)"
+               GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+        <TextField fx:id="oNoiThuongTruChuHo"
+                   GridPane.rowIndex="5" GridPane.columnIndex="3"/>
+
+        <Label text="Tạm trú từ ngày (tạm trú *)"
+               GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+        <DatePicker fx:id="oTamTruTu" maxWidth="1.7976931348623157E308"
+                    GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+        <Label text="Đến ngày (tạm trú *)"
+               GridPane.rowIndex="6" GridPane.columnIndex="2"/>
+        <DatePicker fx:id="oTamTruDen" maxWidth="1.7976931348623157E308"
+                    GridPane.rowIndex="6" GridPane.columnIndex="3"/>
     </GridPane>
 
     <HBox spacing="12">
@@ -94,6 +114,9 @@
     </HBox>
 
     <TableView fx:id="bangHo" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label fx:id="bangHoTrong" text="Chưa có hộ nào đang ở."/>
+        </placeholder>
         <columns>
             <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                          prefWidth="110"/>
@@ -101,11 +124,11 @@
                          prefWidth="110"/>
             <TableColumn fx:id="cotTang" text="Tầng"
                          prefWidth="70"/>
-            <TableColumn fx:id="cotDienTich" text="Diện tích (m²)"
+            <TableColumn fx:id="cotDienTich" text="Diện tích"
                          prefWidth="130"/>
             <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                          prefWidth="200"/>
-            <TableColumn fx:id="cotSoDienThoai" text="Điện thoại"
+            <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại"
                          prefWidth="130"/>
             <TableColumn fx:id="cotSoThanhVien" text="Thành viên"
                          prefWidth="100"/>

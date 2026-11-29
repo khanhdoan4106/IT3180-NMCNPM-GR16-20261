@@ -4,12 +4,17 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.HoGiaDinhService;
+import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.util.DienTich;
+import com.bluemoon.util.Ngay;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -64,9 +69,19 @@ public class HoGiaDinhController {
     private ComboBox<String> oGioiTinhChuHo;
     @FXML
     private TextField oCccdChuHo;
+    @FXML
+    private ComboBox<LoaiCuTru> oLoaiCuTruChuHo;
+    @FXML
+    private TextField oNoiThuongTruChuHo;
+    @FXML
+    private DatePicker oTamTruTu;
+    @FXML
+    private DatePicker oTamTruDen;
 
     @FXML
     private TableView<HoGiaDinh> bangHo;
+    @FXML
+    private Label bangHoTrong;
     @FXML
     private TableColumn<HoGiaDinh, String> cotMaCanHo;
     @FXML
@@ -74,7 +89,7 @@ public class HoGiaDinhController {
     @FXML
     private TableColumn<HoGiaDinh, Integer> cotTang;
     @FXML
-    private TableColumn<HoGiaDinh, BigDecimal> cotDienTich;
+    private TableColumn<HoGiaDinh, String> cotDienTich;
     @FXML
     private TableColumn<HoGiaDinh, String> cotChuHo;
     @FXML
@@ -98,6 +113,19 @@ public class HoGiaDinhController {
                 FXCollections.observableArrayList(NHAN_NAM, NHAN_NU));
         oGioiTinhChuHo.setValue(NHAN_NAM);
         oNgayChuyenDen.setValue(LocalDate.now());
+        Ngay.ganDinhDang(oNgaySinhChuHo);
+        Ngay.ganDinhDang(oNgayChuyenDen);
+        Ngay.ganDinhDang(oTamTruTu);
+        Ngay.ganDinhDang(oTamTruDen);
+
+        oLoaiCuTruChuHo.setItems(
+                FXCollections.observableArrayList(LoaiCuTru.values()));
+        oLoaiCuTruChuHo.setValue(LoaiCuTru.THUONG_TRU);
+        BooleanBinding khongTamTru = oLoaiCuTruChuHo.valueProperty()
+                .isNotEqualTo(LoaiCuTru.TAM_TRU);
+        oNoiThuongTruChuHo.disableProperty().bind(khongTamTru);
+        oTamTruTu.disableProperty().bind(khongTamTru);
+        oTamTruDen.disableProperty().bind(khongTamTru);
 
         cauHinhBang();
         taiLai();
@@ -112,7 +140,8 @@ public class HoGiaDinhController {
         cotTang.setCellValueFactory(
                 d -> new SimpleObjectProperty<>(d.getValue().tang()));
         cotDienTich.setCellValueFactory(
-                d -> new SimpleObjectProperty<>(d.getValue().dienTich()));
+                d -> new SimpleStringProperty(
+                        DienTich.dinhDang(d.getValue().dienTich())));
         cotChuHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().tenChuHo()));
         cotSoDienThoai.setCellValueFactory(
@@ -144,8 +173,11 @@ public class HoGiaDinhController {
         try {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
             List<HoGiaDinh> danhSach = hoGiaDinhService.timKiem(tuKhoa);
+            bangHoTrong.setText(tuKhoa == null || tuKhoa.isBlank()
+                    ? "Chưa có hộ nào đang ở."
+                    : "Không có hộ nào khớp với “" + tuKhoa.trim() + "”.");
             bangHo.getItems().setAll(danhSach);
-        } catch (LoiCsdl loi) {
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
             hienLoi(loi.getMessage());
         }
@@ -168,13 +200,17 @@ public class HoGiaDinhController {
                     oTenChuHo.getText(),
                     oNgaySinhChuHo.getValue(),
                     maGioiTinh(oGioiTinhChuHo.getValue()),
-                    oCccdChuHo.getText());
+                    oCccdChuHo.getText(),
+                    oLoaiCuTruChuHo.getValue(),
+                    oNoiThuongTruChuHo.getText(),
+                    oTamTruTu.getValue(),
+                    oTamTruDen.getValue());
 
             hoGiaDinhService.themHoGiaDinh(yc);
             xoaTrangForm();
             napBang();
             hienThanhCong("Đã thêm hộ gia đình thành công.");
-        } catch (IllegalArgumentException | LoiCsdl loi) {
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
     }
@@ -212,7 +248,7 @@ public class HoGiaDinhController {
             return null;
         }
         try {
-            return new BigDecimal(chuoi.trim());
+            return new BigDecimal(chuoi.trim().replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
                     tenTruong + " phải là số hợp lệ.");
@@ -230,6 +266,10 @@ public class HoGiaDinhController {
         oNgaySinhChuHo.setValue(null);
         oGioiTinhChuHo.setValue(NHAN_NAM);
         oCccdChuHo.clear();
+        oLoaiCuTruChuHo.setValue(LoaiCuTru.THUONG_TRU);
+        oNoiThuongTruChuHo.clear();
+        oTamTruTu.setValue(null);
+        oTamTruDen.setValue(null);
     }
 
     private void anThongBao() {

@@ -2,17 +2,20 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.YeuCauKhaiBao;
+import com.bluemoon.util.Ngay;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +37,22 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             "INSERT INTO tam_tru_tam_vang (nhan_khau_id, loai, so_giay, "
             + "tu_ngay, den_ngay, ly_do, dia_chi_tam_vang) "
             + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+
+    private static final String SQL_LOAI_CU_TRU =
+            "SELECT loai_cu_tru FROM nhan_khau "
+            + "WHERE id = ? AND trang_thai = 'DANG_O'";
+
+    private static final String SQL_KHOA_NHAN_KHAU =
+            SQL_LOAI_CU_TRU + " FOR UPDATE";
+
+    private static final String SQL_CHONG_NGAY =
+            "SELECT 1 FROM tam_tru_tam_vang "
+            + "WHERE nhan_khau_id = ? AND tu_ngay <= ? AND den_ngay >= ? "
+            + "LIMIT 1";
+
+    private static final String SQL_TEN_NGUOI =
+            "SELECT n.ho_ten, h.ma_can_ho FROM nhan_khau n "
+            + "JOIN ho_gia_dinh h ON h.id = n.ho_id WHERE n.id = ?";
 
     private final NguonKetNoi nguon;
     private final NhatKyDao nhatKyDao;
@@ -102,11 +121,35 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
     }
 
     @Override
+    public LoaiCuTru layLoaiCuTru(int nhanKhauId) {
+        try (Connection kn = nguon.moKetNoi()) {
+            return docLoaiCuTru(kn, SQL_LOAI_CU_TRU, nhanKhauId);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public boolean coDotChongNgay(int nhanKhauId, LocalDate tuNgay,
+            LocalDate denNgay) {
+        try (Connection kn = nguon.moKetNoi()) {
+            return coChongNgay(kn, nhanKhauId, tuNgay, denNgay);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
     public int themKhaiBao(YeuCauKhaiBao yc, NguoiDung nguoiDung) {
         int co = Statement.RETURN_GENERATED_KEYS;
         try (Connection kn = nguon.moKetNoi()) {
             kn.setAutoCommit(false);
             try {
+                docLoaiCuTru(kn, SQL_KHOA_NHAN_KHAU, yc.nhanKhauId());
+                if (coChongNgay(kn, yc.nhanKhauId(), yc.tuNgay(),
+                        yc.denNgay())) {
+                    throw new IllegalArgumentException(LOI_CHONG_NGAY);
+                }
                 int khaiBaoId;
                 try (PreparedStatement ps = kn.prepareStatement(SQL_THEM, co)) {
                     ps.setInt(1, yc.nhanKhauId());
@@ -126,11 +169,10 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                     }
                 }
 
+                String[] nguoi = docTenNguoi(kn, yc.nhanKhauId());
                 nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.GHI_TAM_TRU_TAM_VANG,
-                        "Khai báo #" + khaiBaoId,
-                        yc.loai() + " nhân khẩu #" + yc.nhanKhauId()
-                                + " từ " + yc.tuNgay()
-                                + " đến " + yc.denNgay());
+                        "Nhân khẩu " + nguoi[0] + " (hộ " + nguoi[1] + ")",
+                        noiDungNhatKy(yc, nguoi[0]));
                 kn.commit();
                 return khaiBaoId;
             } catch (SQLException | RuntimeException loi) {
@@ -143,6 +185,56 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static LoaiCuTru docLoaiCuTru(Connection kn, String sql,
+            int nhanKhauId) throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(sql)) {
+            ps.setInt(1, nhanKhauId);
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next()
+                        ? LoaiCuTru.valueOf(kq.getString(1)) : null;
+            }
+        }
+    }
+
+    private static boolean coChongNgay(Connection kn, int nhanKhauId,
+            LocalDate tuNgay, LocalDate denNgay) throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_CHONG_NGAY)) {
+            ps.setInt(1, nhanKhauId);
+            ps.setDate(2, Date.valueOf(denNgay));
+            ps.setDate(3, Date.valueOf(tuNgay));
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next();
+            }
+        }
+    }
+
+    /** Vd "Tạm trú: Nguyễn Văn A, từ 01/11/2026 đến 30/04/2027". */
+    private static String noiDungNhatKy(YeuCauKhaiBao yc, String hoTen) {
+        boolean tamTru = "TAM_TRU".equals(yc.loai());
+        String noiDung = (tamTru ? "Tạm trú: " : "Tạm vắng: ") + hoTen
+                + ", từ " + Ngay.dinhDang(yc.tuNgay())
+                + " đến " + Ngay.dinhDang(yc.denNgay());
+        if (!tamTru && yc.diaChiTamVang() != null) {
+            noiDung += ", nơi đến " + yc.diaChiTamVang();
+        }
+        return noiDung;
+    }
+
+    /** Họ tên và mã căn hộ của nhân khẩu, để nhật ký không ghi ID. */
+    private static String[] docTenNguoi(Connection kn, int nhanKhauId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_TEN_NGUOI)) {
+            ps.setInt(1, nhanKhauId);
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()) {
+                    throw new SQLException(
+                            "Không tìm thấy nhân khẩu #" + nhanKhauId);
+                }
+                return new String[] {kq.getString(1), kq.getString(2)};
+            }
         }
     }
 }

@@ -11,6 +11,19 @@ Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1
 
 ### Thêm
 
+- US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
+  làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
+  đơn giá cho các khoản phí bắt buộc (AC-016), ghi nhật ký thao tác
+  `ThaoTac.SUA_DON_GIA` trong cùng giao dịch CSDL (TS-002, giả định 51). Kiểm
+  soát khung đơn giá: phí dịch vụ trong khoảng 2.500–16.500 đ/m² (AC-017),
+  phí quản lý từ 7.000 đ/m² trở lên (giả định 14). Tích hợp công cụ tính thử
+  phí theo diện tích trên màn hình Danh mục khoản thu.
+- US-006: màn hình Danh mục khoản thu và chức năng tạo khoản thu tự nguyện
+  theo từng đợt (chỉ Quản trị viên). Cho phép tạo quỹ với hình thức tùy tâm
+  đóng góp (để trống số tiền, AC-021) hoặc mức đóng cố định theo từng hộ
+  (AC-019). Chặn trùng tên khoản thu trong cùng đợt thu (cùng ngày bắt đầu,
+  AC-020). Ngày kết thúc bắt buộc và không trước ngày bắt đầu. Bảng danh mục
+  khoản thu hỗ trợ tìm kiếm không phân biệt hoa thường và dấu.
 - US-002: form thêm nhân khẩu có loại cư trú. Người tạm trú bắt buộc
   nhập nơi thường trú và thời hạn; người và đợt tạm trú đầu tiên lưu
   trong một giao dịch (giả định 8, 9). Danh sách có cột Loại cư trú và
@@ -28,6 +41,34 @@ Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1
   nghiệp vụ còn lại chưa có API nên chưa tích hợp. Cần nâng cấp CSDL cũ
   bằng `database/migration_ts002_tai_khoan.sql` (thêm hai mã
   `SUA_THONG_TIN_TAI_KHOAN`, `DOI_MAT_KHAU`).
+
+### Sửa
+
+- US-001: form thêm hộ có loại cư trú của chủ hộ. Chủ hộ tạm trú bắt
+  buộc nhập nơi thường trú và thời hạn; hộ, chủ hộ và đợt tạm trú đầu
+  tiên lưu trong một giao dịch (giả định 10).
+- US-003: chặn các đợt tạm trú, tạm vắng của cùng một người chồng ngày
+  nhau, kể cả khi hai máy cùng lưu một lúc (giao dịch khóa dòng nhân
+  khẩu rồi kiểm tra lại). Tạm trú chỉ ghi cho người tạm trú, tạm vắng chỉ
+  ghi cho người thường trú (giả định 11).
+- US-002: thêm thành viên với quan hệ "Chủ hộ" báo "Mỗi hộ chỉ có một
+  chủ hộ." thay cho câu báo lỗi CSDL chung (AC-007).
+- US-001, US-002, US-003: chữ hiển thị theo `docs/design/ui.md`. Ô Loại
+  khai báo hiện "Tạm trú", "Tạm vắng" thay cho mã; cột Diện tích hiện
+  "72,50 m²" và ô nhập nhận dấu phẩy thập phân; ô ngày dạng dd/MM/yyyy
+  kèm gợi ý "ngày/tháng/năm"; bảng trống có câu báo; thống nhất nhãn
+  ("Tải lại", "Nơi đến", "Số điện thoại", "Số giấy tạm trú/tạm vắng").
+- TS-002: màn Nhật ký thao tác mở được (sửa cách khai báo
+  `columnResizePolicy` trong `nhat-ky.fxml`); bảng trống có câu báo.
+- US-022: các hàm đọc của Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng kiểm
+  tra vai trò như hàm ghi (giả định 17). Các màn Hộ gia đình, Nhân khẩu,
+  Tạm trú tạm vắng, Nhật ký, Trang chính, Tài khoản của tôi hiện câu báo
+  khi không đủ quyền thay cho lỗi không bắt.
+- TS-002: nội dung nhật ký dễ đọc. Đối tượng ghi tên thay cho "#id"
+  (vd "Nhân khẩu Nguyễn Văn A (hộ A-101)", "Tài khoản thuquy01"); nội
+  dung dùng nhãn tiếng Việt và ngày dd/MM/yyyy (vd "Tạm trú: Nguyễn Văn
+  A, từ 01/11/2026 đến 30/04/2027", "Vai trò: Thủ quỹ → Quản trị viên").
+  Dòng nhật ký đã ghi trước bản này giữ nguyên.
 
 ## [v0.1.0] – 23/11/2026 – Sprint 1
 
