@@ -5,9 +5,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
-## [v0.2.0] – chờ – Sprint 2
+## [v0.2.0] - 2026-11-29
 
 Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
+US-009, US-026, US-027 chuyển sang Sprint 3.
 
 ### Thêm
 
@@ -142,5 +143,6 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...main
+[v0.2.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0
