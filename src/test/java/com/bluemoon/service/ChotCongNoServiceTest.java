@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.bluemoon.dao.DotThuDao;
 import com.bluemoon.dao.HoGiaDinhDao;
 import com.bluemoon.dao.KhoanPhiDao;
+import com.bluemoon.dao.LoaiLoiCsdl;
+import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDao;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
@@ -231,6 +233,49 @@ class ChotCongNoServiceTest {
     }
 
     @Test
+    void giaDinh15_nhacChotKhiThangHienTaiChuaChot() {
+        assertEquals(Optional.of("Công nợ tháng 11/2026 chưa được chốt."),
+                service.cauNhacChot());
+
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        assertEquals(Optional.of("Công nợ tháng 11/2026 chưa được chốt."),
+                service.cauNhacChot());
+    }
+
+    @Test
+    void giaDinh15_daChotThangHienTaiThiKhongNhac() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+
+        assertTrue(service.cauNhacChot().isEmpty());
+    }
+
+    @Test
+    void giaDinh15_chotThangCuKhongTatNhacThangHienTai() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(YearMonth.of(2026, 10));
+
+        assertTrue(service.cauNhacChot().isPresent());
+    }
+
+    @Test
+    void giaDinh15_khongCoQuyenThiKhongNhacVaKhongDoc() {
+        PhienDangNhap.ketThuc();
+
+        assertTrue(service.cauNhacChot().isEmpty());
+        assertEquals(0, phaiNopDao.soLanDocDot);
+    }
+
+    @Test
+    void giaDinh15_loiCsdlThiAnNhacKhongNemLoi() {
+        phaiNopDao.loiDoc = true;
+
+        assertTrue(service.cauNhacChot().isEmpty());
+        assertEquals(1, phaiNopDao.soLanDocDot);
+    }
+
+    @Test
     void soTienLamTronDenDong() {
         assertEquals(new BigDecimal("362823"), ChotCongNoService.tinhTien(
                 new BigDecimal("72.55"), new BigDecimal("5001")));
@@ -318,6 +363,8 @@ class ChotCongNoServiceTest {
         private DotThu dot;
         private int soLanGhi;
         private int nguoiChot;
+        private int soLanDocDot;
+        private boolean loiDoc;
 
         BigDecimal tien(int hoId, int khoanId) {
             return luu.stream().filter(p -> p.hoId() == hoId
@@ -327,6 +374,10 @@ class ChotCongNoServiceTest {
 
         @Override
         public Optional<DotThu> timTheoThang(LocalDate thang) {
+            soLanDocDot++;
+            if (loiDoc) {
+                throw new LoiCsdl(LoaiLoiCsdl.KHONG_TOI_MAY_CHU, null);
+            }
             return dot != null && dot.thang().equals(thang)
                     ? Optional.of(dot) : Optional.empty();
         }

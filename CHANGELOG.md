@@ -17,6 +17,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   được bỏ qua kèm cảnh báo (AC-029). Ghi nhật ký `CHOT_CONG_NO` cùng giao
   dịch, lỗi thì hủy cả lần chốt. Dùng bảng `dot_thu`, `phai_nop` đã có
   trong `database/schema.sql`, không cần nâng cấp CSDL.
+- US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
+  nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
+  Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
   đơn giá cho các khoản phí bắt buộc (AC-016), ghi nhật ký thao tác

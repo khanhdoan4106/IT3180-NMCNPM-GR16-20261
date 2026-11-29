@@ -11,6 +11,14 @@
       fx:controller="com.bluemoon.controller.TrangChinhController"
       styleClass="trang">
     <Label text="Trang chính" styleClass="tieu-de-trang"/>
+    <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
+    <HBox fx:id="hangNhacChot" styleClass="khung" spacing="16"
+          alignment="CENTER_LEFT" visible="false">
+        <Label fx:id="cauNhacChot" wrapText="true" minHeight="-Infinity"
+               style="-fx-font-weight: bold;"/>
+        <Button text="Mở Chốt công nợ" onAction="#moChotCongNo"
+                styleClass="nut-chinh"/>
+    </HBox>
     <HBox styleClass="hang-the">
         <VBox styleClass="the-so-lieu">
             <Label fx:id="soHo" styleClass="so-lon"/>
