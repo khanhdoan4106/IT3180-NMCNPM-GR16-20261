@@ -1,11 +1,9 @@
 # Sprint Review 2, Retrospective và Sprint Planning 3
 
-<!-- CẦN BỔ SUNG: giờ họp, hình thức, thư ký. -->
-- **Thời gian:** Chủ nhật 29/11/2026, … · **Hình thức:** …
+- **Thời gian:** Chủ nhật 29/11/2026
 - **Thành phần:** Đoàn Quốc Khánh (TV1, Scrum Master, chủ trì), Nguyễn Đình
   Dũng (TV2), Đinh Phi Hùng (TV3), Cao Thành Đạt (TV4), Vũ Nhật Huy (TV5)
 - **Vắng:** không
-- **Thư ký:** …
 
 ## 1. Chương trình họp
 
