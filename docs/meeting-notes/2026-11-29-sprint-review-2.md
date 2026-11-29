@@ -1,9 +1,10 @@
 # Sprint Review 2, Retrospective và Sprint Planning 3
 
-<!-- CẦN BỔ SUNG: thời gian, hình thức, thành phần, vắng, thư ký. -->
-- **Thời gian:** Chủ nhật 29/11/2026 · **Hình thức:** …
-- **Thành phần:** …
-- **Vắng:** …
+<!-- CẦN BỔ SUNG: giờ họp, hình thức, thư ký. -->
+- **Thời gian:** Chủ nhật 29/11/2026, … · **Hình thức:** …
+- **Thành phần:** Đoàn Quốc Khánh (TV1, Scrum Master, chủ trì), Nguyễn Đình
+  Dũng (TV2), Đinh Phi Hùng (TV3), Cao Thành Đạt (TV4), Vũ Nhật Huy (TV5)
+- **Vắng:** không
 - **Thư ký:** …
 
 ## 1. Chương trình họp
@@ -114,7 +115,7 @@ lần 1. Kế hoạch chi tiết ở Issue #73.
 > hộ và xem được lịch sử biến động của hộ.
 
 Chốt tính năng cho UAT lần 1 ngày 05/12. US-011 trễ quá 04/12 thì AC-026
-và US-015 chuyển sang Sprint 4.
+(US-008) và US-015 chuyển sang Sprint 4.
 
 ### 5.3. Phụ thuộc chéo
 
