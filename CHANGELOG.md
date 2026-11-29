@@ -40,6 +40,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- US-005: ô chọn khoản phí bắt buộc và phần tính thử phí nạp riêng, không
+  phụ thuộc ô tìm kiếm của bảng; bỏ đơn giá mặc định 7.000 đ/m² khi tính
+  thử, khoản chưa có đơn giá hiện "-". Ô đơn giá mới và ô diện tích để
+  trống hay nhập sai thì báo lỗi ngay dưới ô. Chữ hiển thị theo
+  `docs/design/ui.md`: bỏ mã US/AC khỏi tiêu đề khung, gợi ý nhập "VD:
+  8.000", "VD: 72,50", số tiền có dấu chấm ngăn cách hàng nghìn. Thêm test
+  Thủ quỹ và phiên chưa đăng nhập bị từ chối ở cả hàm đọc lẫn hàm đổi đơn
+  giá, và integration test ghi nhật ký lỗi thì đơn giá rollback.
 - US-001: form thêm hộ có loại cư trú của chủ hộ. Chủ hộ tạm trú bắt
   buộc nhập nơi thường trú và thời hạn; hộ, chủ hộ và đợt tạm trú đầu
   tiên lưu trong một giao dịch (giả định 10).
