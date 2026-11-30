@@ -1,5 +1,8 @@
 package com.bluemoon.controller;
 
+
+import com.bluemoon.dao.NhanKhauDao;
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
@@ -17,6 +20,7 @@ import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -30,6 +34,9 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.CheckBox;
+import javafx.scene.layout.GridPane;
 
 /**
  * Điều khiển màn hình quản lý nhân khẩu ({@code nhan-khau.fxml}).
@@ -225,6 +232,97 @@ public class NhanKhauController {
         anThongBao();
     }
 
+    @FXML
+    private void moHopThoaiDoiChuHo() {
+        anThongBao();
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        if (ho == null) {
+            hienLoi("Vui lòng chọn một hộ gia đình.");
+            return;
+        }
+        List<NhanKhau> tatCa = bang.getItems();
+        NhanKhau chuHoCu = tatCa.stream()
+                .filter(nk -> "CHU_HO".equals(nk.quanHe()))
+                .findFirst().orElse(null);
+        List<NhanKhau> ungVien = tatCa.stream()
+                .filter(nk -> !"CHU_HO".equals(nk.quanHe()))
+                .toList();
+        if (ungVien.isEmpty()) {
+            hienLoi(NhanKhauDao.LOI_KHONG_CON_THANH_VIEN);
+            return;
+        }
+
+        Optional<YeuCauDoiChuHo> ketQua =
+                hienHopThoaiDoiChuHo(ho, chuHoCu, ungVien);
+        if (ketQua.isEmpty()) {
+            return;
+        }
+        try {
+            nkService.doiChuHo(ketQua.get());
+            taiLai();
+            hienThanhCong("Đã đổi chủ hộ thành công.");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    private Optional<YeuCauDoiChuHo> hienHopThoaiDoiChuHo(
+            HoGiaDinh ho, NhanKhau chuHoCu, List<NhanKhau> ungVien) {
+        Dialog<YeuCauDoiChuHo> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Đổi chủ hộ - Hộ " + ho.maCanHo());
+        ButtonType nutLuu = new ButtonType(
+                "Lưu", ButtonBar.ButtonData.OK_DONE);
+        hopThoai.getDialogPane().getButtonTypes()
+                .addAll(nutLuu, ButtonType.CANCEL);
+
+        ComboBox<NhanKhau> chonMoi = new ComboBox<>(
+                FXCollections.observableArrayList(ungVien));
+        chonMoi.setPrefWidth(260);
+        chonMoi.setConverter(new StringConverter<NhanKhau>() {
+            @Override
+            public String toString(NhanKhau nk) {
+                return nk == null ? "" : nk.hoTen() + " ("
+                        + QuanHe.tuMa(nk.quanHe()).getNhan() + ")";
+            }
+
+            @Override
+            public NhanKhau fromString(String s) {
+                return null;
+            }
+        });
+        chonMoi.getSelectionModel().selectFirst();
+
+        CheckBox oRoiHo = new CheckBox("Chủ hộ cũ rời hộ (chuyển đi)");
+        ComboBox<QuanHe> chonQuanHeCu = new ComboBox<>(
+                FXCollections.observableArrayList(
+                        QuanHe.VO_CHONG, QuanHe.CON,
+                        QuanHe.BO_ME, QuanHe.KHAC));
+        chonQuanHeCu.setPrefWidth(260);
+        chonQuanHeCu.setValue(QuanHe.VO_CHONG);
+        chonQuanHeCu.disableProperty().bind(oRoiHo.selectedProperty());
+
+        GridPane luoi = new GridPane();
+        luoi.setHgap(12);
+        luoi.setVgap(10);
+        luoi.add(new Label("Chủ hộ hiện tại:"), 0, 0);
+        luoi.add(new Label(chuHoCu != null ? chuHoCu.hoTen() : ""), 1, 0);
+        luoi.add(new Label("Chủ hộ mới *:"), 0, 1);
+        luoi.add(chonMoi, 1, 1);
+        luoi.add(oRoiHo, 1, 2);
+        luoi.add(new Label("Quan hệ mới của chủ hộ cũ:"), 0, 3);
+        luoi.add(chonQuanHeCu, 1, 3);
+
+        hopThoai.getDialogPane().setContent(luoi);
+        hopThoai.setResultConverter(nut -> {
+            if (nut != nutLuu || chonMoi.getValue() == null) {
+                return null;
+            }
+            boolean roiHo = oRoiHo.isSelected();
+            return new YeuCauDoiChuHo(ho.id(), chonMoi.getValue().id(),
+                    roiHo, roiHo ? null : chonQuanHeCu.getValue());
+        });
+        return hopThoai.showAndWait();
+    }
     @FXML
     private void moLichSuBienDong() {
         anThongBao();

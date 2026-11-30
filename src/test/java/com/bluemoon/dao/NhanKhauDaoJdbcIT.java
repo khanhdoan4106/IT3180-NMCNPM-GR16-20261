@@ -4,7 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-
+import com.bluemoon.model.QuanHe;
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.NhanKhau;
@@ -89,7 +90,58 @@ class NhanKhauDaoJdbcIT {
         assertEquals(soNhatKyTruoc, demNhatKy());
         assertFalse(dao.tonTaiCccdDangO("004"));
     }
+    @Test
+    void doiChuHo_ThanhCongVaGhiBienDongNhatKy() throws SQLException {
+        int hoId = hoDao.themHoGiaDinh(new YeuCauThemHo("C-301",
+                LoaiCanHo.CAN_HO, 3, new BigDecimal("72.00"), "092",
+                LocalDate.now(), "Chu Ho Cu", LocalDate.of(1980, 1, 1),
+                "NAM", "001080000011"), quanTri);
+        int nkMoiId = dao.themNhanKhau(
+                taoYeuCau(hoId, "Thanh Vien Moi", "001085000012"), quanTri);
 
+        dao.doiChuHo(new YeuCauDoiChuHo(
+                hoId, nkMoiId, false, QuanHe.VO_CHONG), quanTri);
+
+        List<NhanKhau> ds = dao.layDanhSachTheoHo(hoId);
+        assertEquals(2, ds.size());
+        long soChuHo = ds.stream()
+                .filter(n -> "CHU_HO".equals(n.quanHe())).count();
+        assertEquals(1, soChuHo);
+        assertTrue(ds.stream().anyMatch(n -> n.id() == nkMoiId
+                && "CHU_HO".equals(n.quanHe())));
+        assertEquals("DOI_CHU_HO", thaoTacNhatKyCuoi());
+    }
+
+    @Test
+    void doiChuHo_HoChiCoMotNguoi_TuChoi() {
+        int hoId = hoDao.themHoGiaDinh(new YeuCauThemHo("C-302",
+                LoaiCanHo.CAN_HO, 3, new BigDecimal("60.00"), "093",
+                LocalDate.now(), "Chu Ho Don Than", LocalDate.of(1990, 1, 1),
+                "NAM", "001090000013"), quanTri);
+
+        IllegalArgumentException loi = assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.doiChuHo(new YeuCauDoiChuHo(
+                        hoId, 999, true, null), quanTri));
+        assertEquals(NhanKhauDao.LOI_KHONG_CON_THANH_VIEN, loi.getMessage());
+    }
+
+    @Test
+    void doiChuHo_ChuHoCuRoiHo_DanhDauChuyenDi() {
+        int hoId = hoDao.themHoGiaDinh(new YeuCauThemHo("C-303",
+                LoaiCanHo.CAN_HO, 3, new BigDecimal("65.00"), "094",
+                LocalDate.now(), "Chu Ho Roi", LocalDate.of(1982, 1, 1),
+                "NAM", "001082000014"), quanTri);
+        int nkMoiId = dao.themNhanKhau(
+                taoYeuCau(hoId, "Con Trai", "001005000015"), quanTri);
+
+        dao.doiChuHo(new YeuCauDoiChuHo(hoId, nkMoiId, true, null), quanTri);
+
+        List<NhanKhau> ds = dao.layDanhSachTheoHo(hoId);
+        assertEquals(1, ds.size());
+        assertEquals(nkMoiId, ds.get(0).id());
+        assertEquals("CHU_HO", ds.get(0).quanHe());
+    }
     private YeuCauThemNhanKhau taoYeuCau(
             int hoId, String hoTen, String cccd) {
         return new YeuCauThemNhanKhau(hoId, hoTen,

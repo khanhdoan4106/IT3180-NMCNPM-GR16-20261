@@ -11,6 +11,7 @@ import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauThemNhanKhau;
+import com.bluemoon.model.YeuCauDoiChuHo;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
@@ -25,7 +26,7 @@ class NhanKhauServiceTest {
     private static final LocalDate DEN = LocalDate.of(2027, 4, 30);
 
     private YeuCauThemNhanKhau daLuu;
-
+    private YeuCauDoiChuHo daDoiChuHo;
     // Tạo DAO giả để test logic của Service
     private final NhanKhauDao daoGia = new NhanKhauDao() {
         @Override
@@ -42,6 +43,10 @@ class NhanKhauServiceTest {
         public int themNhanKhau(YeuCauThemNhanKhau yc, NguoiDung nguoiDung) {
             daLuu = yc;
             return 1;
+        }
+        @Override
+        public void doiChuHo(YeuCauDoiChuHo yc, NguoiDung nguoiDung) {
+            daDoiChuHo = yc;
         }
     };
 
@@ -217,4 +222,28 @@ class NhanKhauServiceTest {
         assertThrows(LoiKhongCoQuyen.class,
                 () -> service.layDanhSachTheoHo(1));
     }
+
+    @Test
+ void doiChuHo_ChonQuanHeChuHoChoChuHoCu_BaoLoi() {
+     YeuCauDoiChuHo yc = new YeuCauDoiChuHo(1, 2, false, QuanHe.CHU_HO);
+     assertThrows(IllegalArgumentException.class,
+             () -> service.doiChuHo(yc));
+     assertNull(daDoiChuHo);
+ }
+
+ @Test
+ void doiChuHo_ThuQuyKhongCoQuyen_BaoLoi() {
+     PhienDangNhap.batDau(new NguoiDung(
+             2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY));
+     YeuCauDoiChuHo yc = new YeuCauDoiChuHo(1, 2, false, QuanHe.VO_CHONG);
+     assertThrows(LoiKhongCoQuyen.class, () -> service.doiChuHo(yc));
+     assertNull(daDoiChuHo);
+ }
+
+ @Test
+ void doiChuHo_HopLe_GoiDao() {
+     YeuCauDoiChuHo yc = new YeuCauDoiChuHo(1, 2, true, null);
+     service.doiChuHo(yc);
+     assertEquals(yc, daDoiChuHo);
+ }
 }
