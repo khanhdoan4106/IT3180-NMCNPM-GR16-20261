@@ -3,6 +3,7 @@ package com.bluemoon.service;
 import com.bluemoon.dao.DotThuDao;
 import com.bluemoon.dao.HoGiaDinhDao;
 import com.bluemoon.dao.KhoanPhiDao;
+import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDao;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.HoGiaDinh;
@@ -99,6 +100,32 @@ public class ChotCongNoService {
             return Optional.empty();
         }
         return dotThuDao.timTheoThang(thang.atDay(1));
+    }
+
+    /**
+     * Câu nhắc chốt công nợ trên Trang chính (giả định 15): chỉ người được
+     * dùng màn Chốt công nợ và chỉ khi tháng hiện tại chưa có đợt thu. Lỗi
+     * CSDL khi kiểm tra thì không nhắc, để Trang chính vẫn mở được.
+     *
+     * @return câu nhắc, vd "Công nợ tháng 12/2026 chưa được chốt."; rỗng
+     *         khi không cần nhắc
+     */
+    public Optional<String> cauNhacChot() {
+        Optional<NguoiDung> nguoiDung = PhienDangNhap.nguoiDung();
+        if (nguoiDung.isEmpty()
+                || !ManHinh.CHOT_CONG_NO.duocMo(nguoiDung.get().vaiTro())) {
+            return Optional.empty();
+        }
+        YearMonth thang = thangHienTai();
+        try {
+            if (xemDotThu(thang).isPresent()) {
+                return Optional.empty();
+            }
+        } catch (LoiCsdl | LoiKhongCoQuyen e) {
+            return Optional.empty();
+        }
+        return Optional.of("Công nợ tháng " + thang.format(DINH_DANG_THANG)
+                + " chưa được chốt.");
     }
 
     /**

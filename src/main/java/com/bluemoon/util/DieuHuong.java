@@ -4,6 +4,7 @@ import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.PhienDangNhap;
 import java.io.IOException;
 import java.net.URL;
+import java.util.function.Consumer;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -22,6 +23,9 @@ public final class DieuHuong {
     /** Thư mục chứa tệp FXML trong resources. */
     private static final String THU_MUC_VIEW = "/com/bluemoon/view/";
 
+    /** Cách cửa sổ chính mở màn hình, để màn này mở được màn khác. */
+    private static Consumer<ManHinh> cachMo = manHinh -> { };
+
     private final Pane vungThan;
     private final Runnable khiChuaDangNhap;
 
@@ -35,6 +39,25 @@ public final class DieuHuong {
     public DieuHuong(Pane vungThan, Runnable khiChuaDangNhap) {
         this.vungThan = vungThan;
         this.khiChuaDangNhap = khiChuaDangNhap;
+    }
+
+    /**
+     * Cửa sổ chính đăng ký cách mở màn hình (gồm đánh dấu nút menu).
+     *
+     * @param cach việc mở một màn hình
+     */
+    public static void datCachMo(Consumer<ManHinh> cach) {
+        cachMo = cach;
+    }
+
+    /**
+     * Một màn hình yêu cầu mở màn khác, vd nút trên Trang chính; đi qua
+     * cửa sổ chính nên vẫn kiểm tra đăng nhập và quyền như bấm menu.
+     *
+     * @param manHinh màn hình cần mở
+     */
+    public static void yeuCauMo(ManHinh manHinh) {
+        cachMo.accept(manHinh);
     }
 
     /**
