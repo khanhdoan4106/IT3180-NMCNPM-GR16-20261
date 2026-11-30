@@ -7,6 +7,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Giao diện theo thiết kế Figma (#70): bảng màu mới, menu trái nền đậm có
+  logo, ô viết tắt và thẻ người đăng nhập; thanh đầu có đường dẫn; mỗi màn
+  có tiêu đề, dòng mô tả, một nút chính ở góc phải và các khung bo 12;
+  trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
+  tài khoản chia đôi. Chức năng và câu báo không đổi.
+
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
   đơn giá cho các khoản phí bắt buộc (AC-016), ghi nhật ký thao tác

@@ -17,8 +17,13 @@
             fx:controller="com.bluemoon.controller.TaiKhoanCuaToiController"
             styleClass="cuon-form" fitToWidth="true" hbarPolicy="NEVER">
     <FlowPane styleClass="hang-khung">
-        <VBox styleClass="khung" prefWidth="460">
-            <Label text="Thông tin cá nhân" styleClass="tieu-de-khung"/>
+        <VBox styleClass="khung" prefWidth="350">
+            <VBox styleClass="dau-khung">
+                <Label text="THÔNG TIN CÁ NHÂN" styleClass="tieu-de-khung"/>
+                <Label text="Tên đăng nhập và vai trò chỉ xem."
+                       styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+            </VBox>
             <VBox styleClass="o-form">
                 <Label text="Tên đăng nhập" styleClass="chu-phu"/>
                 <Label fx:id="tenDangNhap" styleClass="gia-tri-chi-xem"/>
@@ -48,8 +53,13 @@
             </HBox>
         </VBox>
 
-        <VBox styleClass="khung" prefWidth="460">
-            <Label text="Đổi mật khẩu" styleClass="tieu-de-khung"/>
+        <VBox styleClass="khung" prefWidth="350">
+            <VBox styleClass="dau-khung">
+                <Label text="ĐỔI MẬT KHẨU" styleClass="tieu-de-khung"/>
+                <Label text="Nhập mật khẩu hiện tại để xác nhận."
+                       styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+            </VBox>
             <VBox styleClass="o-form">
                 <Label text="Mật khẩu hiện tại"/>
                 <PasswordField fx:id="matKhauCu" onAction="#doiMatKhau"/>
@@ -72,8 +82,7 @@
             </VBox>
             <Label fx:id="thongBaoMatKhau" wrapText="true" visible="false"/>
             <HBox styleClass="hang-nut">
-                <Button text="Đổi mật khẩu" styleClass="nut-chinh"
-                        onAction="#doiMatKhau"/>
+                <Button text="Đổi mật khẩu" onAction="#doiMatKhau"/>
             </HBox>
         </VBox>
     </FlowPane>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.shape.Circle?>
+
+<!-- Logo trăng lưỡi liềm theo Figma, đặt trên nền màu menu: hình tròn màu
+     chính bị che một phần bởi hình tròn cùng màu nền. -->
+<Pane xmlns="http://javafx.com/javafx/21" prefWidth="40" prefHeight="40"
+      minWidth="40" minHeight="40" maxWidth="40" maxHeight="40">
+    <Circle centerX="20" centerY="20" radius="20" styleClass="trang-sang"/>
+    <Circle centerX="28" centerY="13" radius="15" styleClass="trang-khuyet"/>
+</Pane>

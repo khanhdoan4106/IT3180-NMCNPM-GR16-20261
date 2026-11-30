@@ -16,8 +16,14 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.QuanLyTaiKhoanController"
       styleClass="khung">
-    <Label text="Danh sách tài khoản" styleClass="tieu-de-khung"/>
-    <TableView fx:id="bangTaiKhoan" VBox.vgrow="ALWAYS" prefHeight="300">
+    <VBox styleClass="dau-khung">
+        <Label text="DANH SÁCH TÀI KHOẢN" styleClass="tieu-de-khung"/>
+        <Label text="Tài khoản của người dùng trong hệ thống."
+               styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+    </VBox>
+    <TableView fx:id="bangTaiKhoan" VBox.vgrow="ALWAYS" prefHeight="300"
+               minHeight="130">
         <columns>
             <TableColumn fx:id="cotTenDangNhap" text="Tên đăng nhập"
                          prefWidth="180"/>

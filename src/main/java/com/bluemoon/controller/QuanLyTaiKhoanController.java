@@ -9,6 +9,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.NhanTrangThai;
 import java.util.Optional;
 import java.util.function.Function;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -71,6 +72,7 @@ public class QuanLyTaiKhoanController {
         cot(cotHoTen, TaiKhoan::hoTen);
         cot(cotVaiTro, tk -> tk.vaiTro().getTen());
         cot(cotTrangThai, QuanLyTaiKhoanController::trangThai);
+        NhanTrangThai.gan(cotTrangThai);
         bangTaiKhoan.setPlaceholder(new Label("Chưa có tài khoản nào."));
         vaiTroMoi.getItems().setAll(VaiTro.values());
         thongBao.managedProperty().bind(thongBao.visibleProperty());

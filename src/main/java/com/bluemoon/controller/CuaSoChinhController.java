@@ -10,7 +10,9 @@ import com.bluemoon.util.CuaSoUngDung;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.NhomMenu;
+import com.bluemoon.util.VietTat;
 import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
@@ -33,9 +35,19 @@ public class CuaSoChinhController {
     @FXML
     private StackPane vungThan;
     @FXML
+    private Label duongDan;
+    @FXML
+    private Label tenTat;
+    @FXML
     private Label nguoiDangNhap;
     @FXML
     private Label vaiTroDangNhap;
+    @FXML
+    private Label tenTatMenu;
+    @FXML
+    private Label nguoiDangNhapMenu;
+    @FXML
+    private Label vaiTroMenu;
 
     private final DangNhapService dangNhapService =
             new DangNhapService(new TaiKhoanDaoJdbc());
@@ -66,8 +78,14 @@ public class CuaSoChinhController {
     }
 
     private void hienNguoiDung(NguoiDung nguoiDung) {
-        nguoiDangNhap.setText(nguoiDung.hoTen());
-        vaiTroDangNhap.setText(nguoiDung.vaiTro().getTen());
+        String hoTen = nguoiDung.hoTen();
+        String vaiTro = nguoiDung.vaiTro().getTen();
+        nguoiDangNhap.setText(hoTen);
+        vaiTroDangNhap.setText(vaiTro);
+        tenTat.setText(VietTat.tenNguoi(hoTen));
+        nguoiDangNhapMenu.setText(hoTen);
+        vaiTroMenu.setText(vaiTro);
+        tenTatMenu.setText(VietTat.tenNguoi(hoTen));
     }
 
     @FXML
@@ -89,13 +107,17 @@ public class CuaSoChinhController {
             }
             NhomMenu nhom = manHinh.getNhom();
             if (nhom != null && nhom != nhomTruoc) {
-                Label tenNhom = new Label(nhom.getTen());
+                Label tenNhom = new Label(
+                        nhom.getTen().toUpperCase(Locale.ROOT));
                 tenNhom.getStyleClass().add("nhom-menu");
                 menuTrai.getChildren().add(tenNhom);
                 nhomTruoc = nhom;
             }
             Button nut = new Button(manHinh.getTen());
             nut.getStyleClass().add("nut-menu");
+            Label vietTat = new Label(VietTat.cua(manHinh));
+            vietTat.getStyleClass().add("o-viet-tat");
+            nut.setGraphic(vietTat);
             nut.setMaxWidth(Double.MAX_VALUE);
             nut.setOnAction(e -> mo(manHinh));
             menuTrai.getChildren().add(nut);
@@ -121,6 +143,7 @@ public class CuaSoChinhController {
         if (daMo == null) {
             return;
         }
+        duongDan.setText(VietTat.duongDan(daMo));
         nutMenu.values().forEach(n -> n.getStyleClass().remove("dang-mo"));
         Button nut = nutMenu.get(daMo);
         if (nut != null) {

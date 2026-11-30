@@ -4,40 +4,65 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Màn đăng nhập (US-021), 1120×645 theo ui.md. Ứng dụng mở lên là màn
-     này; đăng nhập đúng mới vào cửa sổ chính.
-     Bố cục và màu sẽ chỉnh theo thiết kế Figma (#70). -->
-<StackPane xmlns="http://javafx.com/javafx/21"
-           xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="com.bluemoon.controller.DangNhapController"
-           styleClass="nen-dang-nhap">
-    <VBox styleClass="khung, khung-dang-nhap" maxWidth="440"
-          maxHeight="-Infinity">
-        <VBox styleClass="dau-dang-nhap">
+<!-- Màn đăng nhập (US-021), 1120×645, chia đôi theo thiết kế Figma (#70).
+     Ứng dụng mở lên là màn này; đăng nhập đúng mới vào cửa sổ chính. -->
+<HBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.DangNhapController">
+    <VBox styleClass="nua-gioi-thieu" prefWidth="430" minWidth="430">
+        <HBox styleClass="hang-logo">
+            <fx:include source="logo.fxml"/>
             <Label text="BlueMoon" styleClass="ten-ung-dung-lon"/>
-            <Label text="Phần mềm quản lý chung cư" styleClass="chu-phu"/>
+        </HBox>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="Quản lý chung cư&#10;đơn giản và minh bạch"
+               styleClass="cau-gioi-thieu" wrapText="true"
+               minHeight="-Infinity"/>
+        <Label text="Một nơi quản lý hộ gia đình, khoản thu và công nợ cho Ban quản trị và Thủ quỹ."
+               styleClass="loi-gioi-thieu" wrapText="true"
+               minHeight="-Infinity"/>
+        <VBox styleClass="the-gioi-thieu">
+            <Label text="Vận hành rõ ràng" styleClass="ten-the-gioi-thieu"/>
+            <Label text="Thông tin tập trung · Quy trình nhất quán"
+                   styleClass="loi-gioi-thieu" wrapText="true"
+                   minHeight="-Infinity"/>
         </VBox>
-        <Label text="Đăng nhập" styleClass="tieu-de-khung"/>
-
-        <VBox styleClass="o-form">
-            <Label text="Tên đăng nhập"/>
-            <TextField fx:id="tenDangNhap"/>
-            <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"
-                   wrapText="true" visible="false"/>
-        </VBox>
-        <VBox styleClass="o-form">
-            <Label text="Mật khẩu"/>
-            <PasswordField fx:id="matKhau"/>
-            <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
-                   wrapText="true" visible="false"/>
-        </VBox>
-
-        <Label fx:id="thongBao" styleClass="thong-bao-loi" wrapText="true"
-               visible="false"/>
-        <Button text="Đăng nhập" styleClass="nut-chinh" defaultButton="true"
-                maxWidth="Infinity" onAction="#dangNhap"/>
+        <Region VBox.vgrow="ALWAYS"/>
+        <Label text="BLUEMOON · QUẢN LÝ CHUNG CƯ"
+               styleClass="chan-gioi-thieu"/>
     </VBox>
-</StackPane>
+    <StackPane styleClass="nen-dang-nhap" HBox.hgrow="ALWAYS">
+        <VBox styleClass="form-dang-nhap" maxWidth="512"
+              maxHeight="-Infinity">
+            <VBox styleClass="dau-dang-nhap">
+                <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
+                <Label text="Đăng nhập để tiếp tục quản lý vận hành chung cư."
+                       styleClass="mo-ta-trang" wrapText="true"/>
+            </VBox>
+
+            <VBox styleClass="o-form">
+                <Label text="Tên đăng nhập"/>
+                <TextField fx:id="tenDangNhap"/>
+                <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"
+                       wrapText="true" visible="false"/>
+            </VBox>
+            <VBox styleClass="o-form">
+                <Label text="Mật khẩu"/>
+                <PasswordField fx:id="matKhau"/>
+                <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
+                       wrapText="true" visible="false"/>
+            </VBox>
+
+            <Label fx:id="thongBao" styleClass="thong-bao-loi"
+                   wrapText="true" visible="false"/>
+            <Button text="Đăng nhập" styleClass="nut-chinh"
+                    defaultButton="true" maxWidth="Infinity"
+                    onAction="#dangNhap"/>
+        </VBox>
+    </StackPane>
+</HBox>

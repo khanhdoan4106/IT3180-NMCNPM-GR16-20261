@@ -10,37 +10,66 @@
 <?import javafx.scene.layout.VBox?>
 
 <!--
-  Cửa sổ chính, bố cục trái – đầu – thân: menu trái dựng từ ManHinh, thanh
-  đầu ở trên vùng thân, vùng thân nạp màn hình được chọn.
-  Bố cục và màu sẽ chỉnh theo thiết kế Figma (#70).
+  Cửa sổ chính, bố cục trái – đầu – thân theo thiết kế Figma (#70): menu
+  trái dựng từ ManHinh, cuối menu là thẻ người đăng nhập; thanh đầu ở trên
+  vùng thân, vùng thân nạp màn hình được chọn.
 -->
 <BorderPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.bluemoon.controller.CuaSoChinhController">
     <left>
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
-                    styleClass="menu-trai">
-            <VBox fx:id="menuTrai" styleClass="danh-sach-menu"/>
-        </ScrollPane>
+        <BorderPane styleClass="cot-menu">
+            <top>
+                <HBox styleClass="dau-menu" onMouseClicked="#moTrangChinh">
+                    <fx:include source="logo.fxml"/>
+                    <VBox>
+                        <Label text="BlueMoon" styleClass="ten-ung-dung"/>
+                        <Label text="QUẢN LÝ CHUNG CƯ" styleClass="khau-hieu"/>
+                    </VBox>
+                </HBox>
+            </top>
+            <center>
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                            styleClass="menu-trai">
+                    <VBox fx:id="menuTrai" styleClass="danh-sach-menu"/>
+                </ScrollPane>
+            </center>
+            <bottom>
+                <!-- US-021: Đăng xuất về lại màn đăng nhập. -->
+                <VBox styleClass="the-nguoi-dung">
+                    <HBox styleClass="hang-nguoi-dung">
+                        <Label fx:id="tenTatMenu" styleClass="o-ten-tat"/>
+                        <VBox HBox.hgrow="ALWAYS">
+                            <Label fx:id="nguoiDangNhapMenu" wrapText="true"
+                                   minHeight="-Infinity"
+                                   styleClass="ten-nguoi-dung"/>
+                            <Label fx:id="vaiTroMenu"
+                                   styleClass="vai-tro-nguoi-dung"/>
+                        </VBox>
+                    </HBox>
+                    <Button text="Đăng xuất" styleClass="nut-tren-nen-dam"
+                            maxWidth="Infinity" onAction="#dangXuat"/>
+                </VBox>
+            </bottom>
+        </BorderPane>
     </left>
     <center>
         <BorderPane>
             <top>
                 <HBox styleClass="thanh-dau">
-                    <Label text="BlueMoon" styleClass="ten-ung-dung"
-                           onMouseClicked="#moTrangChinh"/>
-                    <Label text="Quản lý chung cư"/>
+                    <VBox styleClass="cum-duong-dan">
+                        <Label fx:id="duongDan" styleClass="duong-dan"/>
+                        <Label text="Quản lý vận hành chung cư"
+                               styleClass="dong-phu-thanh-dau"/>
+                    </VBox>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <!-- US-021: họ tên, vai trò người đăng nhập; Đăng xuất
-                         về lại màn đăng nhập. -->
-                    <VBox styleClass="nguoi-dang-nhap">
+                    <Label fx:id="tenTat" styleClass="o-ten-tat"/>
+                    <VBox styleClass="cum-nguoi-dung">
                         <Label fx:id="nguoiDangNhap"
                                styleClass="ten-nguoi-dung"/>
                         <Label fx:id="vaiTroDangNhap"
                                styleClass="vai-tro-nguoi-dung"/>
                     </VBox>
-                    <Button text="Đăng xuất" styleClass="nut-tren-nen-dam"
-                            onAction="#dangXuat"/>
                 </HBox>
             </top>
             <center>

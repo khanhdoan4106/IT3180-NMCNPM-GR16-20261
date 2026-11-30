@@ -6,17 +6,33 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 
 ## Bố cục
 
-- Toàn ứng dụng dùng bố cục **trái – đầu – thân**: menu bên trái chia nhóm
-  theo mảng (Hộ gia đình, Khoản thu, Thu phí, Thống kê, Hệ thống); thanh
-  đầu có tên ứng dụng, người đăng nhập và Đăng xuất; màn hình chức năng ở
-  phần thân. Menu trái thay cho thanh menu trên cùng vì 13 mục xếp dọc,
-  mỗi mục một dòng, dễ đọc hơn với người lớn tuổi. Bố cục sẽ chỉnh theo
-  thiết kế Figma (#70).
+- Toàn ứng dụng dùng bố cục **trái – đầu – thân** theo thiết kế Figma
+  (#70). Menu trái nền màu menu: trên cùng là logo trăng lưỡi liềm,
+  "BlueMoon", "QUẢN LÝ CHUNG CƯ"; ở giữa là các mục chia nhóm theo mảng
+  (Hộ gia đình, Khoản thu, Thu phí, Thống kê, Hệ thống), cuộn được khi
+  không đủ chỗ; dưới cùng là thẻ người đăng nhập và nút Đăng xuất. Danh
+  sách mục theo `ManHinh` và phân quyền, không theo menu minh họa trong
+  Figma.
+- Mỗi mục menu có ô viết tắt hai chữ (`VietTat`, không trùng nhau); mục
+  đang mở nền sáng hơn, chữ đậm, có vạch màu chính bên trái.
+- Thanh đầu nền trắng, viền dưới mờ: bên trái là đường dẫn "BlueMoon /
+  Nhóm / Màn hình" (bỏ nhóm khi trùng tên màn), bên phải là người đăng
+  nhập. Không có ô tìm nhanh và chuông thông báo vì không có trong yêu
+  cầu.
+- Mỗi màn: hàng tiêu đề (`dau-trang`) gồm tiêu đề, một dòng mô tả và nút
+  chính ở góc phải; hàng này và thông báo luôn nhìn thấy, phần dưới cuộn
+  được. Nội dung chia thành khung trắng bo 12 (`khung`); đầu khung
+  (`dau-khung`) là tiêu đề in hoa đậm và một dòng phụ. Nhãn đứng trên ô
+  nhập (`o-form` trong `luoi-form`).
+- **Mỗi màn tối đa một nút chính**; các nút khác là nút phụ. Màn Tài khoản
+  tính theo từng tab, nút chính nằm trong khung của tab.
+- Màn đăng nhập và tab Tạo tài khoản chia đôi: trái nền màu menu có logo
+  và câu giới thiệu, phải là form.
 - Kích thước theo Bộ bài tập: màn hình chính 1440×1024; đăng nhập và các
   màn hình chức năng 1120×645. Mọi màn phải dùng được ở 1120×645, không mất
   nút hay bị cắt chữ.
 - Menu chỉ hiện mục mà vai trò được dùng (US-022).
-- Nút menu của màn đang mở có nền đậm; bấm logo để về màn hình chính.
+- Bấm logo để về Trang chính.
 - Hộp thoại mở đè lên màn hình hiện tại, nền phía sau làm tối, cùng kiểu
   với màn hình.
 - Phím Enter trong ô nhập chỉ chạy nút của khung chứa ô đó, không chạy nút
@@ -24,33 +40,39 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Nhãn thông báo chỉ chiếm chỗ khi có chữ.
 - Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung.
 - Form dài: phần ô nhập cuộn được, thông báo và hàng nút luôn nhìn thấy ở
-  cuối khung.
+  cuối khung, hoặc nút chính ở hàng tiêu đề trang.
 
 ## Bảng màu
 
-Màu khai báo thành biến trong CSS (một bộ biến, mỗi phương án là một bộ
-giá trị); không viết thẳng mã màu vào từng màn.
+Bảng màu chốt theo Figma (phương án A – Blue Moon, #70). Màu khai báo thành
+biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 
-| Biến | A – Xanh dương | B – Xanh ngọc | C – Tương phản cao |
-|---|---|---|---|
-| màu chính | `#2563EB` | `#0F766E` | `#1E3A8A` |
-| màu chính đậm | `#1D4ED8` | `#134E4A` | `#172554` |
-| nền | `#F1F5F9` | `#F0FDFA` | `#F8FAFC` |
-| bề mặt | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` |
-| chữ | `#0F172A` | `#134E4A` | `#020617` |
-| chữ phụ | `#526077` | `#475569` | `#334155` |
-| viền | `#CBD5E1` | `#99D5CC` | `#64748B` |
-| lỗi | `#B91C1C` | `#B91C1C` | `#B91C1C` |
-| thành công | `#166534` | `#15803D` | `#166534` |
+| Biến | Màu | Dùng cho |
+|---|---|---|
+| màu chính | `#315CEB` | Nút chính, vạch mục đang mở, tiêu điểm, logo |
+| màu chính đậm | `#2448C5` | Rê chuột nút chính, tab đang chọn |
+| màu menu | `#0F1B37` | Menu trái, nửa trái màn đăng nhập |
+| màu menu rê / chọn / thẻ | `#1B2A52` / `#26396B` / `#1D2B4F` | Mục rê chuột, mục đang mở, ô viết tắt |
+| chữ menu | `#B8C3D9` | Nhãn nhóm, chữ phụ trên nền màu menu |
+| nền | `#F5F7FB` | Nền trang, hàng tiêu đề bảng |
+| bề mặt | `#FFFFFF` | Khung, thanh đầu, ô nhập |
+| chữ / chữ phụ | `#0F172A` / `#526077` | |
+| viền / viền mờ | `#CBD5E1` / `#E3E8F0` | Ô nhập, nút phụ, bảng / khung, thanh đầu |
+| lỗi | `#B91C1C` trên `#FDECEC` | Thông báo lỗi, nhãn Đã khóa |
+| thành công | `#166534` trên `#E6F4EC` | Thông báo, nhãn Đang ở, Đang hoạt động, Đang thu |
+| cảnh báo | `#8A4B08` trên `#FFF3DC` | Thông báo, nhãn cần chú ý |
+| trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã đóng, Đã chuyển đi |
 
-Phương án C ưu tiên người lớn tuổi: chữ gần đen trên nền trắng, viền đậm.
-Nhóm chọn một phương án ở Sprint Review.
+**Vì sao không dùng màu trạng thái trong Figma:** `#C64651`, `#16865B`,
+`#B97813`, `#697586` chỉ đạt 4,45, 4,26, 3,40, 4,36:1 trên nền `#F5F7FB` và
+thấp hơn nữa trên nền nhãn, chưa đủ 4,5:1 (NFR-008). Vì vậy giữ màu lỗi,
+thành công, chữ phụ đang dùng và chọn màu cảnh báo nâu cam đậm hơn.
 
-Màu riêng cho biểu đồ công nợ (giống nhau ở cả ba phương án):
+Màu riêng cho biểu đồ công nợ:
 
 | Phần | Màu |
 |---|---|
-| Thu đúng hạn | màu chính đậm của phương án |
+| Thu đúng hạn | màu chính đậm |
 | Thu trễ hạn | `#D97706` |
 | Còn nợ | nền `#E2E8F0`, viền màu chữ phụ |
 
@@ -59,9 +81,22 @@ Màu riêng cho biểu đồ công nợ (giống nhau ở cả ba phương án):
 - Mọi cặp chữ/nền đạt tối thiểu **4,5:1** (WCAG AA): chữ chính, chữ phụ,
   chữ trắng trên nút chính và thanh menu, chữ lỗi, chữ thành công, chữ trên
   dòng chọn và dòng xen kẽ.
-- Vì vậy chữ phụ dùng `#526077` (5,8:1 trên nền `#F1F5F9`), không dùng
-  `#64748B` (4,3:1); lỗi dùng `#B91C1C`, không dùng `#DC2626` (4,1:1);
-  thành công dùng `#166534`, không dùng `#15803D` trên nền xám nhạt.
+- Số đo các cặp đang dùng:
+
+| Chữ / nền | Tỷ lệ |
+|---|---|
+| Chữ trắng / màu chính; màu chính đậm | 5,44; 7,48 |
+| Chữ trắng / màu menu; menu rê; menu chọn | 17,04; 14,00; 11,17 |
+| Chữ menu / màu menu; menu thẻ | 9,61; 7,84 |
+| Chữ / nền; dòng xen kẽ; dòng chọn | 16,65; 17,06; 14,17 |
+| Chữ phụ / bề mặt; nền; nền trung tính | 6,37; 5,94; 5,62 |
+| Màu chính đậm / nền; nền thông tin | 6,97; 6,55 |
+| Lỗi / bề mặt; nền; nền lỗi | 6,47; 6,03; 5,66 |
+| Thành công / bề mặt; nền; nền thành công | 7,13; 6,65; 6,29 |
+| Cảnh báo / bề mặt; nền; nền cảnh báo | 6,79; 6,34; 6,18 |
+
+- Trạng thái trong bảng là nhãn bo tròn (`NhanTrangThai`), luôn ghi đủ
+  chữ; màu chỉ hỗ trợ.
 - Thêm màu mới thì đo tương phản trước khi dùng.
 
 ## Chữ
@@ -75,7 +110,8 @@ nhãn trục biểu đồ, dòng phụ, thông báo lỗi. Trang in giữ chữ 
 |---|---|---|
 | Tên ứng dụng | 32 / Bold | "BlueMoon" ở màn đăng nhập |
 | Tiêu đề trang | 24 / Bold | Tiêu đề màn hình |
-| Tiêu đề khung | 20 / Bold | Tiêu đề khung, form, hộp thoại |
+| Tiêu đề khung | 16 / Bold, in hoa | Tiêu đề khung, form |
+| Dòng phụ | 16 (trang), 14 (khung) / Regular | Mô tả dưới tiêu đề |
 | Số lớn | 34 / Bold | Thẻ số liệu |
 | Nội dung | 16 / Regular | Dữ liệu trong bảng, ô nhập, nhãn |
 | Nhãn bảng | 15 / Bold | Tiêu đề cột |
@@ -95,7 +131,7 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ), vòng ngoài cách 2 px (nút chính, nút nguy hiểm). Ô không đổi kích thước khi có tiêu điểm |
-| Bảng | Hàng tiêu đề nền màu nền, chữ phụ 15 đậm; dòng cao 40, xen kẽ trắng / xám nhạt; dòng chọn có vạch màu chính bên trái; bảng trống có câu báo tiếng Việt |
+| Bảng | Hàng tiêu đề nền màu nền, chữ phụ 15 đậm; dòng cao 40, xen kẽ trắng / xám nhạt; dòng chọn có vạch màu chính bên trái; trạng thái là nhãn bo tròn; bảng trống có câu báo tiếng Việt |
 | Cột bảng | Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) đủ rộng để không bị rút gọn "…" ở 1120×645; cột số và tiền căn phải |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px; tab thường chữ phụ |
 

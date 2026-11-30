@@ -11,6 +11,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -186,6 +187,7 @@ public class DanhMucKhoanThuController {
         });
         cotTrangThai.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().trangThai().getTen()));
+        NhanTrangThai.gan(cotTrangThai);
         cotGhiChu.setCellValueFactory(d -> {
             String gc = d.getValue().ghiChu();
             return new SimpleStringProperty(gc == null ? "" : gc);
