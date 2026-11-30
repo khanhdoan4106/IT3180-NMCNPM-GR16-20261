@@ -27,14 +27,14 @@
         <Label text="Tài khoản cho Ban quản trị và Thủ quỹ"
                styleClass="cau-gioi-thieu" wrapText="true"
                minHeight="-Infinity"/>
-        <Label text="Mỗi người dùng một tài khoản riêng, chỉ thấy chức năng của vai trò mình."
+        <Label text="Mỗi người một tài khoản, chỉ thấy chức năng đúng vai trò."
                styleClass="loi-gioi-thieu" wrapText="true"
                minHeight="-Infinity"/>
     </VBox>
     <VBox styleClass="khung, nua-form" HBox.hgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="TẠO TÀI KHOẢN" styleClass="tieu-de-khung"/>
-            <Label text="Quản trị viên tạo tài khoản và chọn vai trò."
+            <Label text="Người dùng tự đổi được mật khẩu sau khi đăng nhập."
                    styleClass="mo-ta-khung"/>
         </VBox>
         <ScrollPane fx:id="cuonForm" styleClass="cuon-form" fitToWidth="true"

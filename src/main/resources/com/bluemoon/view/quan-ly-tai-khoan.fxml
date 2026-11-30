@@ -18,7 +18,7 @@
       styleClass="khung">
     <VBox styleClass="dau-khung">
         <Label text="DANH SÁCH TÀI KHOẢN" styleClass="tieu-de-khung"/>
-        <Label text="Tài khoản của người dùng trong hệ thống."
+        <Label text="Tài khoản đã khóa không đăng nhập được."
                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
     </VBox>

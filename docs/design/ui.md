@@ -35,8 +35,10 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Bấm logo để về Trang chính.
 - Hộp thoại mở đè lên màn hình hiện tại, nền phía sau làm tối, cùng kiểu
   với màn hình.
-- Phím Enter trong ô nhập chỉ chạy nút của khung chứa ô đó, không chạy nút
-  của khung khác trên cùng màn.
+- Phím Enter trong ô chữ chỉ chạy nút của khung chứa ô đó (nút lưu ở hàng
+  tiêu đề nếu khung là form chính), không chạy nút của khung khác trên cùng
+  màn. Ô ngày và danh sách chọn dùng Enter để nhận giá trị.
+- Nút lưu của form ở hàng tiêu đề ghi "Lưu …" (vd "Lưu hộ gia đình").
 - Nhãn thông báo chỉ chiếm chỗ khi có chữ.
 - Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung.
 - Form dài: phần ô nhập cuộn được, thông báo và hàng nút luôn nhìn thấy ở

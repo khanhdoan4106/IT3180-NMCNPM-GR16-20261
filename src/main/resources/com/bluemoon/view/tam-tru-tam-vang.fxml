@@ -21,11 +21,11 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Tạm trú, tạm vắng" styleClass="tieu-de-trang"/>
-            <Label text="Theo dõi các lần thay đổi tình trạng cư trú."
+            <Label text="Ghi khai báo mới và xem lại các đợt trước của hộ."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Thêm khai báo" onAction="#themKhaiBao"
+        <Button text="Lưu khai báo" onAction="#themKhaiBao"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
@@ -68,11 +68,11 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="2">
                         <Label text="Số giấy tạm trú/tạm vắng"/>
-                        <TextField fx:id="oSoGiay" promptText="Tùy chọn"/>
+                        <TextField onAction="#themKhaiBao" fx:id="oSoGiay" promptText="Tùy chọn"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label text="Nơi đến"/>
-                        <TextField fx:id="oDiaChiVang" promptText="Chỉ ghi khi tạm vắng"/>
+                        <TextField onAction="#themKhaiBao" fx:id="oDiaChiVang" promptText="Chỉ ghi khi tạm vắng"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label text="Từ ngày *"/>
@@ -84,7 +84,7 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
                         <Label text="Lý do"/>
-                        <TextField fx:id="oLyDo" promptText="Lý do khai báo"/>
+                        <TextField onAction="#themKhaiBao" fx:id="oLyDo" promptText="Lý do khai báo"/>
                     </VBox>
                 </GridPane>
                 <HBox styleClass="hang-nut">
@@ -95,7 +95,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="LỊCH SỬ KHAI BÁO CỦA HỘ" styleClass="tieu-de-khung"/>
-                    <Label text="Các đợt khai báo của hộ đang chọn."
+                    <Label text="Theo hộ đang chọn ở trên."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>

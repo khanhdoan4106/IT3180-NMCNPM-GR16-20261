@@ -22,11 +22,11 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Danh mục khoản thu" styleClass="tieu-de-trang"/>
-            <Label text="Đơn giá phí bắt buộc và các khoản thu tự nguyện."
+            <Label text="Đặt đơn giá phí bắt buộc và mở khoản tự nguyện theo từng đợt."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Tạo khoản thu" onAction="#taoKhoan"
+        <Button text="Lưu khoản thu" onAction="#taoKhoan"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
@@ -53,7 +53,7 @@
                     </columnConstraints>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
                         <Label text="Tên khoản thu *"/>
-                        <TextField fx:id="oTenKhoanThu" promptText="VD: Quỹ vì người nghèo 2026"/>
+                        <TextField onAction="#taoKhoan" fx:id="oTenKhoanThu" promptText="VD: Quỹ vì người nghèo 2026"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
                         <Label text="Hình thức đóng góp *"/>
@@ -61,11 +61,11 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label text="Số tiền cố định (đ)"/>
-                        <TextField fx:id="oDonGia" promptText="Để trống nếu tùy tâm đóng góp"/>
+                        <TextField onAction="#taoKhoan" fx:id="oDonGia" promptText="Để trống nếu tùy tâm đóng góp"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label text="Ghi chú"/>
-                        <TextField fx:id="oGhiChu" promptText="Ghi chú thêm (tùy chọn)"/>
+                        <TextField onAction="#taoKhoan" fx:id="oGhiChu" promptText="Ghi chú thêm (tùy chọn)"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
                         <Label text="Ngày bắt đầu *"/>
@@ -107,7 +107,7 @@
                     </VBox>
                     <VBox styleClass="o-form">
                         <Label text="Đơn giá mới (đ/m²) *"/>
-                        <TextField fx:id="oDonGiaMoi" promptText="VD: 8000"/>
+                        <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" promptText="VD: 8000"/>
                     </VBox>
                     <HBox styleClass="hang-nut">
                         <Button text="Cập nhật đơn giá"
@@ -118,13 +118,13 @@
                       maxHeight="Infinity">
                     <VBox styleClass="dau-khung">
                         <Label text="TÍNH THỬ PHÍ THEO DIỆN TÍCH" styleClass="tieu-de-khung"/>
-                        <Label text="Tính theo đơn giá đang áp dụng."
+                        <Label text="Dùng đơn giá đang áp dụng, không lưu kết quả."
                                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form">
                         <Label text="Diện tích căn hộ (m²) *"/>
-                        <TextField fx:id="oDienTichTinhThu"
+                        <TextField onAction="#tinhThuPhi" fx:id="oDienTichTinhThu"
                                    promptText="VD: 72.50"
                                    onKeyReleased="#tinhThuPhi"/>
                     </VBox>

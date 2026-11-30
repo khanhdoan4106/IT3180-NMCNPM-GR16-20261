@@ -1,0 +1,119 @@
+package com.bluemoon.util;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.List;
+import javax.xml.parsers.DocumentBuilderFactory;
+import org.junit.jupiter.api.Test;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+/**
+ * Enter trong ô chữ chạy đúng nút của khung chứa ô đó (ui.md): khung có
+ * nút riêng thì chạy nút đó, form chính thì chạy nút lưu ở hàng tiêu đề.
+ * Đọc thẳng FXML vì CI chạy không có màn hình.
+ */
+class EnterTrongFormTest {
+
+    /** Màn có nút lưu ở hàng tiêu đề. */
+    private static final String[] CAC_MAN = {"ho-gia-dinh.fxml",
+        "nhan-khau.fxml", "tam-tru-tam-vang.fxml", "danh-muc-khoan-thu.fxml"};
+
+    /** Nút phụ trợ, không phải việc chính của khung. */
+    private static final List<String> NUT_PHU_TRO =
+            List.of("#nhapLai", "#taiLai");
+
+    @Test
+    void enterTrongOChuChayDungNutCuaKhung() throws Exception {
+        for (String tep : CAC_MAN) {
+            Element goc = doc(tep);
+            String nutLuu = nutLuu(goc, tep).getAttribute("onAction");
+            int soO = 0;
+            for (Element o : cacThe(goc, "TextField")) {
+                String ten = tep + " " + o.getAttribute("fx:id");
+                if (o.getAttribute("fx:id").equals("oTimKiem")) {
+                    assertEquals("", o.getAttribute("onAction"), ten);
+                    continue;
+                }
+                String mongDoi = nutRieng(khungChua(o)).orElse(nutLuu);
+                assertEquals(mongDoi, o.getAttribute("onAction"), ten);
+                soO++;
+            }
+            assertTrue(soO > 0, tep);
+        }
+    }
+
+    @Test
+    void nutLuuOHangTieuDeGhiLuu() throws Exception {
+        for (String tep : CAC_MAN) {
+            String chu = nutLuu(doc(tep), tep).getAttribute("text");
+            assertTrue(chu.startsWith("Lưu "), tep + ": " + chu);
+        }
+    }
+
+    @Test
+    void khungDonGiaVaTinhThuChayNutRieng() throws Exception {
+        for (Element o : cacThe(doc("danh-muc-khoan-thu.fxml"),
+                "TextField")) {
+            switch (o.getAttribute("fx:id")) {
+                case "oDonGiaMoi" -> assertEquals("#capNhatDonGia",
+                        o.getAttribute("onAction"));
+                case "oDienTichTinhThu" -> assertEquals("#tinhThuPhi",
+                        o.getAttribute("onAction"));
+                default -> { }
+            }
+        }
+    }
+
+    private static Element nutLuu(Element goc, String tep) {
+        List<Element> nut = new ArrayList<>();
+        for (Element e : cacThe(goc, "Button")) {
+            if (e.getAttribute("styleClass").contains("nut-chinh")) {
+                nut.add(e);
+            }
+        }
+        assertEquals(1, nut.size(), tep + ": mỗi màn một nút chính");
+        Element cha = (Element) nut.get(0).getParentNode();
+        assertEquals("dau-trang", cha.getAttribute("styleClass"), tep);
+        return nut.get(0);
+    }
+
+    private static java.util.Optional<String> nutRieng(Element khung) {
+        return cacThe(khung, "Button").stream()
+                .map(e -> e.getAttribute("onAction"))
+                .filter(h -> !NUT_PHU_TRO.contains(h)).findFirst();
+    }
+
+    private static Element khungChua(Element o) {
+        Node n = o;
+        while (n instanceof Element e) {
+            if (e.getAttribute("styleClass").equals("khung")) {
+                return e;
+            }
+            n = n.getParentNode();
+        }
+        throw new AssertionError(o.getAttribute("fx:id")
+                + " không nằm trong khung");
+    }
+
+    private static List<Element> cacThe(Element goc, String ten) {
+        NodeList ds = goc.getElementsByTagName(ten);
+        List<Element> ra = new ArrayList<>();
+        for (int i = 0; i < ds.getLength(); i++) {
+            ra.add((Element) ds.item(i));
+        }
+        return ra;
+    }
+
+    private static Element doc(String tep) throws Exception {
+        try (InputStream vao = EnterTrongFormTest.class
+                .getResourceAsStream("/com/bluemoon/view/" + tep)) {
+            return DocumentBuilderFactory.newInstance().newDocumentBuilder()
+                    .parse(vao).getDocumentElement();
+        }
+    }
+}

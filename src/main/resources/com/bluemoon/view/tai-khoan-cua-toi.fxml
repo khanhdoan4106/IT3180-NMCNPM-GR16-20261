@@ -20,7 +20,7 @@
         <VBox styleClass="khung" prefWidth="350">
             <VBox styleClass="dau-khung">
                 <Label text="THÔNG TIN CÁ NHÂN" styleClass="tieu-de-khung"/>
-                <Label text="Tên đăng nhập và vai trò chỉ xem."
+                <Label text="Không sửa được tên đăng nhập và vai trò."
                        styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
             </VBox>

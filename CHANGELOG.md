@@ -11,7 +11,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   logo, ô viết tắt và thẻ người đăng nhập; thanh đầu có đường dẫn; mỗi màn
   có tiêu đề, dòng mô tả, một nút chính ở góc phải và các khung bo 12;
   trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
-  tài khoản chia đôi. Chức năng và câu báo không đổi.
+  tài khoản chia đôi. Nút lưu ở hàng tiêu đề ghi "Lưu …"; Enter trong ô chữ
+  chạy đúng nút của khung chứa ô đó.
 
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật

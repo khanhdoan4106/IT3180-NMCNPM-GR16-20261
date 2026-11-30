@@ -15,7 +15,7 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Nhật ký thao tác" styleClass="tieu-de-trang"/>
-            <Label text="Các thao tác thay đổi dữ liệu, mới nhất ở trên."
+            <Label text="Ai đã thay đổi dữ liệu gì và vào lúc nào."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -25,8 +25,8 @@
            wrapText="true" visible="false"/>
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
-            <Label text="DANH SÁCH THAO TÁC" styleClass="tieu-de-khung"/>
-            <Label text="Nhật ký chỉ xem, không sửa, không xóa."
+            <Label text="THAO TÁC GẦN ĐÂY" styleClass="tieu-de-khung"/>
+            <Label text="Mới nhất ở trên, tối đa 200 dòng; chỉ xem."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>

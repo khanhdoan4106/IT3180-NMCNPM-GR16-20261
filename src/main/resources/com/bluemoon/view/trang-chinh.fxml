@@ -13,7 +13,7 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Trang chính" styleClass="tieu-de-trang"/>
-            <Label text="Theo dõi tình hình vận hành của chung cư."
+            <Label text="Số liệu cư dân hiện tại."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>

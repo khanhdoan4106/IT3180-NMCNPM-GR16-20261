@@ -390,24 +390,8 @@
     -fx-font-weight: bold;
 }
 
-.nua-gioi-thieu .loi-gioi-thieu,
-.nua-gioi-thieu .chan-gioi-thieu {
+.nua-gioi-thieu .loi-gioi-thieu {
     -fx-text-fill: -mau-chu-menu;
-}
-
-.nua-gioi-thieu .chan-gioi-thieu {
-    -fx-font-size: 14px;
-}
-
-.the-gioi-thieu {
-    -fx-background-color: -mau-menu-the;
-    -fx-background-radius: 12;
-    -fx-padding: 20;
-    -fx-spacing: 6;
-}
-
-.ten-the-gioi-thieu {
-    -fx-font-weight: bold;
 }
 
 /* Bản hẹp đặt trong tab Tạo tài khoản: bo góc trái như khung. */

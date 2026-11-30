@@ -353,7 +353,7 @@ public class DanhMucKhoanThuController {
     }
 
     /**
-     * Xử lý sự kiện bấm nút "Tạo khoản thu" (US-006, AC-019).
+     * Xử lý sự kiện bấm nút "Lưu khoản thu" (US-006, AC-019).
      */
     @FXML
     public void taoKhoan() {

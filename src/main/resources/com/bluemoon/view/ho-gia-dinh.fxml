@@ -22,11 +22,11 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Hộ gia đình" styleClass="tieu-de-trang"/>
-            <Label text="Quản lý căn hộ, chủ hộ và thông tin cư trú."
+            <Label text="Thêm hộ mới chuyển đến và tra cứu các hộ đang ở."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Thêm hộ gia đình" onAction="#themHo"
+        <Button text="Lưu hộ gia đình" onAction="#themHo"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
@@ -41,7 +41,7 @@
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
                     <Label text="THÊM HỘ GIA ĐÌNH MỚI" styleClass="tieu-de-khung"/>
-                    <Label text="Các ô có dấu * là bắt buộc."
+                    <Label text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -53,7 +53,7 @@
                     </columnConstraints>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
                         <Label text="Mã căn hộ *"/>
-                        <TextField fx:id="oMaCanHo" promptText="VD: A-101"/>
+                        <TextField onAction="#themHo" fx:id="oMaCanHo" promptText="VD: A-101"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
                         <Label text="Loại căn hộ *"/>
@@ -61,15 +61,15 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="2">
                         <Label text="Tầng (1–30) *"/>
-                        <TextField fx:id="oTang" promptText="VD: 5"/>
+                        <TextField onAction="#themHo" fx:id="oTang" promptText="VD: 5"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label text="Diện tích (m²) *"/>
-                        <TextField fx:id="oDienTich" promptText="VD: 72,50"/>
+                        <TextField onAction="#themHo" fx:id="oDienTich" promptText="VD: 72,50"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label text="Tên chủ hộ *"/>
-                        <TextField fx:id="oTenChuHo" promptText="Họ và tên chủ hộ"/>
+                        <TextField onAction="#themHo" fx:id="oTenChuHo" promptText="Họ và tên chủ hộ"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="2">
                         <Label text="Ngày sinh chủ hộ *"/>
@@ -81,11 +81,11 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="1">
                         <Label text="Số CCCD chủ hộ"/>
-                        <TextField fx:id="oCccdChuHo" promptText="12 chữ số"/>
+                        <TextField onAction="#themHo" fx:id="oCccdChuHo" promptText="12 chữ số"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="2">
                         <Label text="Số điện thoại"/>
-                        <TextField fx:id="oSoDienThoai" promptText="Tùy chọn"/>
+                        <TextField onAction="#themHo" fx:id="oSoDienThoai" promptText="Tùy chọn"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="0">
                         <Label text="Ngày chuyển đến *"/>
@@ -97,7 +97,7 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="2">
                         <Label text="Nơi thường trú (tạm trú *)"/>
-                        <TextField fx:id="oNoiThuongTruChuHo"/>
+                        <TextField onAction="#themHo" fx:id="oNoiThuongTruChuHo"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="4" GridPane.columnIndex="0">
                         <Label text="Tạm trú từ ngày (tạm trú *)"/>
@@ -116,7 +116,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH HỘ ĐANG Ở" styleClass="tieu-de-khung"/>
-                    <Label text="Các hộ đang ở trong chung cư."
+                    <Label text="Không gồm hộ đã chuyển đi."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
