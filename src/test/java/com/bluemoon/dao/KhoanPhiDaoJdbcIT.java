@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
@@ -16,6 +17,7 @@ import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
@@ -170,5 +172,45 @@ class KhoanPhiDaoJdbcIT {
         assertEquals("Khoản phí: Phí quản lý chung cư", nk.doiTuong());
         assertEquals("Đổi đơn giá từ 7.000 đ/m² thành 8.000 đ/m²",
                 nk.noiDung());
+    }
+
+    @Test
+    void ghiNhatKyThatBaiRollbackDonGia() throws SQLException {
+        NguoiDung admin = CsdlKiemThu.taoQuanTriVien(nguon);
+        int id = dao.them(new KhoanPhi(
+                0,
+                "Phí quản lý chung cư",
+                LoaiKhoanPhi.BAT_BUOC,
+                CachTinhPhi.THEO_DIEN_TICH,
+                BigDecimal.valueOf(7000),
+                LocalDate.of(2026, 1, 1),
+                null,
+                TrangThaiKhoanPhi.DANG_THU,
+                null));
+        NhatKyDao nhatKyThat = new NhatKyDaoJdbc(nguon);
+        int soNhatKyTruoc = nhatKyThat.danhSachMoiNhat(200).size();
+
+        NhatKyDao daoNhatKyLoi = new NhatKyDao() {
+            @Override
+            public void ghi(Connection ketNoi, int taiKhoanId,
+                    ThaoTac thaoTac, String doiTuong, String noiDung)
+                    throws SQLException {
+                throw new SQLException("Lỗi giả lập khi ghi nhật ký.");
+            }
+
+            @Override
+            public List<NhatKy> danhSachMoiNhat(int gioiHan) {
+                return List.of();
+            }
+        };
+        KhoanPhiDao daoCoLoi = new KhoanPhiDaoJdbc(nguon, daoNhatKyLoi);
+
+        assertThrows(LoiCsdl.class, () -> daoCoLoi.capNhatDonGia(id,
+                BigDecimal.valueOf(8000), admin,
+                "Đổi đơn giá từ 7.000 đ/m² thành 8.000 đ/m²"));
+
+        KhoanPhi sauLoi = dao.timTheoId(id).orElseThrow();
+        assertEquals(0, BigDecimal.valueOf(7000).compareTo(sauLoi.donGia()));
+        assertEquals(soNhatKyTruoc, nhatKyThat.danhSachMoiNhat(200).size());
     }
 }

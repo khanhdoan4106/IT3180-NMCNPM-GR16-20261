@@ -27,10 +27,10 @@
         <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
                wrapText="true" visible="false"/>
 
-        <!-- HBox gồm Cập nhật đơn giá (US-005) và Tính thử phí (AC-015, AC-018) -->
+        <!-- Cập nhật đơn giá (US-005) và tính thử phí (AC-015, AC-018) -->
         <HBox spacing="16">
             <VBox styleClass="khung" spacing="12" HBox.hgrow="ALWAYS">
-                <Label text="Cập nhật đơn giá phí bắt buộc (US-005)"
+                <Label text="Cập nhật đơn giá phí bắt buộc"
                        styleClass="tieu-de-khung"/>
 
                 <GridPane hgap="16" vgap="10">
@@ -48,11 +48,15 @@
 
                     <Label text="Đơn giá mới (đ/m²) *"
                            GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                    <TextField fx:id="oDonGiaMoi" promptText="VD: 8000"
+                    <TextField fx:id="oDonGiaMoi" promptText="VD: 8.000"
+                               onAction="#capNhatDonGia"
                                GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <Label fx:id="loiDonGiaMoi" styleClass="thong-bao-loi"
+                           wrapText="true" visible="false"
+                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
                 </GridPane>
 
-                <Label text="Phí dịch vụ: 2.500 – 16.500 đ/m²; Phí quản lý: tối thiểu 7.000 đ/m²."
+                <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên."
                        styleClass="chu-goi-y" wrapText="true"/>
 
                 <HBox styleClass="hang-nut">
@@ -62,32 +66,36 @@
             </VBox>
 
             <VBox styleClass="khung" spacing="12" HBox.hgrow="ALWAYS">
-                <Label text="Tính thử phí theo diện tích (AC-015, AC-018)"
+                <Label text="Tính thử phí theo diện tích"
                        styleClass="tieu-de-khung"/>
 
                 <GridPane hgap="16" vgap="10">
                     <Label text="Diện tích căn hộ (m²) *"
                            GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                    <TextField fx:id="oDienTichTinhThu" promptText="VD: 72.50"
-                               onKeyReleased="#tinhThuPhi"
+                    <TextField fx:id="oDienTichTinhThu" promptText="VD: 72,50"
+                               onKeyReleased="#tinhThuKhiGo"
+                               onAction="#tinhThuPhi"
                                GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-                    <Label text="Phí dịch vụ:"
-                           GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                    <Label fx:id="lblKetQuaPhiDichVu" text="-"
+                    <Label fx:id="loiDienTich" styleClass="thong-bao-loi"
+                           wrapText="true" visible="false"
                            GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-                    <Label text="Phí quản lý:"
+                    <Label text="Phí dịch vụ:"
                            GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                    <Label fx:id="lblKetQuaPhiQuanLy" text="-"
+                    <Label fx:id="lblKetQuaPhiDichVu" text="-"
                            GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                    <Label text="Phí quản lý:"
+                           GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <Label fx:id="lblKetQuaPhiQuanLy" text="-"
+                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
                     <Label text="Tổng phí hàng tháng:"
                            style="-fx-font-weight: bold;"
-                           GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                           GridPane.rowIndex="4" GridPane.columnIndex="0"/>
                     <Label fx:id="lblTongCongPhi" text="-"
                            style="-fx-font-weight: bold; -fx-text-fill: -mau-chinh;"
-                           GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                           GridPane.rowIndex="4" GridPane.columnIndex="1"/>
                 </GridPane>
 
                 <HBox styleClass="hang-nut">
@@ -116,7 +124,7 @@
                 <Label text="Số tiền cố định (đ)"
                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                 <TextField fx:id="oDonGia"
-                           promptText="Để trống nếu tùy tâm đóng góp"
+                           promptText="VD: 200.000"
                            GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
                 <Label text="Ghi chú"
