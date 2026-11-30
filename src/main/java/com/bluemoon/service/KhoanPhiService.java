@@ -111,7 +111,8 @@ public class KhoanPhiService {
      * @throws LoiNhapLieu khi thông tin nhập vào không hợp lệ hoặc bị trùng
      */
     public int taoKhoanTuNguyen(YeuCauTaoKhoanTuNguyen yc) {
-        PhanQuyen.yeuCau(ManHinh.DANH_MUC_KHOAN_THU);
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(
+                ManHinh.DANH_MUC_KHOAN_THU);
 
         if (yc == null) {
             throw new LoiNghiepVu("Dữ liệu khoản thu không hợp lệ.");
@@ -150,7 +151,7 @@ public class KhoanPhiService {
                 TrangThaiKhoanPhi.DANG_THU,
                 ghiChuLuu);
 
-        return khoanPhiDao.them(moi);
+        return khoanPhiDao.them(moi, nguoiDung);
     }
 
     private String kiemTraTen(String ten, Map<O, String> loi) {
