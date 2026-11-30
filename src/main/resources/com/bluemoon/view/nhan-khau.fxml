@@ -28,6 +28,7 @@
         <ComboBox fx:id="oHoGiaDinh" prefWidth="300"
                   promptText="Chọn mã hộ - tên chủ hộ..."/>
         <Button text="Tải lại" onAction="#taiLai"/>
+        <Button text="Lịch sử biến động" onAction="#moLichSuBienDong"/>
     </HBox>
 
     <Label text="Thêm thành viên mới" styleClass="tieu-de-khung"/>

@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.LoaiBienDong;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TamTruTamVang;
@@ -51,11 +52,12 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             + "LIMIT 1";
 
     private static final String SQL_TEN_NGUOI =
-            "SELECT n.ho_ten, h.ma_can_ho FROM nhan_khau n "
+            "SELECT n.ho_ten, h.ma_can_ho, n.ho_id FROM nhan_khau n "
             + "JOIN ho_gia_dinh h ON h.id = n.ho_id WHERE n.id = ?";
 
     private final NguonKetNoi nguon;
     private final NhatKyDao nhatKyDao;
+    private final BienDongNhanKhauDao bienDongDao;
 
     /** Khởi tạo với nguồn kết nối mặc định. */
     public TamTruTamVangDaoJdbc() {
@@ -69,8 +71,15 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
 
     /** Cho phép thay DAO nhật ký để kiểm thử rollback. */
     public TamTruTamVangDaoJdbc(NguonKetNoi nguon, NhatKyDao nhatKyDao) {
+        this(nguon, nhatKyDao, new BienDongNhanKhauDaoJdbc(nguon));
+    }
+
+    /** Cho phép thay cả DAO nhật ký và DAO biến động khi kiểm thử rollback. */
+    public TamTruTamVangDaoJdbc(NguonKetNoi nguon, NhatKyDao nhatKyDao,
+            BienDongNhanKhauDao bienDongDao) {
         this.nguon = nguon;
         this.nhatKyDao = nhatKyDao;
+        this.bienDongDao = bienDongDao;
     }
 
     @Override
@@ -170,6 +179,13 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                 }
 
                 String[] nguoi = docTenNguoi(kn, yc.nhanKhauId());
+                int hoId = Integer.parseInt(nguoi[2]);
+                LoaiBienDong loaiBd = "TAM_TRU".equals(yc.loai())
+                        ? LoaiBienDong.TAM_TRU : LoaiBienDong.TAM_VANG;
+                String ghiChuBd = "Từ " + Ngay.dinhDang(yc.tuNgay())
+                        + " đến " + Ngay.dinhDang(yc.denNgay());
+                bienDongDao.ghi(kn, hoId, yc.nhanKhauId(), loaiBd,
+                        yc.tuNgay(), ghiChuBd, nguoiDung.id());
                 nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.GHI_TAM_TRU_TAM_VANG,
                         "Nhân khẩu " + nguoi[0] + " (hộ " + nguoi[1] + ")",
                         noiDungNhatKy(yc, nguoi[0]));
@@ -223,7 +239,7 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
         return noiDung;
     }
 
-    /** Họ tên và mã căn hộ của nhân khẩu, để nhật ký không ghi ID. */
+    /** Họ tên, mã căn hộ và mã hộ của nhân khẩu. */
     private static String[] docTenNguoi(Connection kn, int nhanKhauId)
             throws SQLException {
         try (PreparedStatement ps = kn.prepareStatement(SQL_TEN_NGUOI)) {
@@ -233,7 +249,9 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                     throw new SQLException(
                             "Không tìm thấy nhân khẩu #" + nhanKhauId);
                 }
-                return new String[] {kq.getString(1), kq.getString(2)};
+                return new String[] {
+                        kq.getString(1), kq.getString(2),
+                        String.valueOf(kq.getInt(3))};
             }
         }
     }

@@ -1,13 +1,16 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.NhanKhauDaoJdbc;
+import com.bluemoon.model.BienDongNhanKhau;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauThemNhanKhau;
+import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NhanKhauService;
@@ -18,8 +21,10 @@ import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -38,6 +43,7 @@ public class NhanKhauController {
 
     private final HoGiaDinhService hoService;
     private final NhanKhauService nkService;
+    private final BienDongNhanKhauService bienDongService;
 
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
@@ -69,6 +75,8 @@ public class NhanKhauController {
     public NhanKhauController() {
         this.hoService = new HoGiaDinhService(new HoGiaDinhDaoJdbc());
         this.nkService = new NhanKhauService(new NhanKhauDaoJdbc());
+        this.bienDongService = new BienDongNhanKhauService(
+                new BienDongNhanKhauDaoJdbc());
     }
 
     @FXML
@@ -215,6 +223,70 @@ public class NhanKhauController {
     private void nhapLai() {
         xoaTrangForm();
         anThongBao();
+    }
+
+    @FXML
+    private void moLichSuBienDong() {
+        anThongBao();
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        if (ho == null) {
+            hienLoi("Vui lòng chọn một hộ gia đình.");
+            return;
+        }
+        try {
+            List<BienDongNhanKhau> ds = bienDongService.layTheoHo(ho.id());
+            hienHopThoaiLichSu(ho, ds);
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    private void hienHopThoaiLichSu(HoGiaDinh ho,
+            List<BienDongNhanKhau> ds) {
+        Dialog<Void> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Lịch sử biến động - Hộ " + ho.maCanHo());
+        hopThoai.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+
+        TableView<BienDongNhanKhau> bangLs = new TableView<>();
+        bangLs.setPrefSize(760, 420);
+        bangLs.setPlaceholder(new Label("Chưa có lịch sử biến động."));
+
+        TableColumn<BienDongNhanKhau, String> cotNgay =
+                new TableColumn<>("Ngày");
+        cotNgay.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().ngay().format(NGAY)));
+        cotNgay.setPrefWidth(100);
+
+        TableColumn<BienDongNhanKhau, String> cotLoai =
+                new TableColumn<>("Loại biến động");
+        cotLoai.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().loai().getNhan()));
+        cotLoai.setPrefWidth(120);
+
+        TableColumn<BienDongNhanKhau, String> cotTen =
+                new TableColumn<>("Nhân khẩu");
+        cotTen.setCellValueFactory(
+                d -> new SimpleStringProperty(d.getValue().hoTen()));
+        cotTen.setPrefWidth(160);
+
+        TableColumn<BienDongNhanKhau, String> cotGhiChu =
+                new TableColumn<>("Ghi chú");
+        cotGhiChu.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().ghiChu() != null ? d.getValue().ghiChu() : ""));
+        cotGhiChu.setPrefWidth(260);
+
+        TableColumn<BienDongNhanKhau, String> cotNguoi =
+                new TableColumn<>("Người ghi");
+        cotNguoi.setCellValueFactory(
+                d -> new SimpleStringProperty(d.getValue().nguoiGhi()));
+        cotNguoi.setPrefWidth(110);
+
+        bangLs.getColumns().addAll(
+                List.of(cotNgay, cotLoai, cotTen, cotGhiChu, cotNguoi));
+        bangLs.getItems().setAll(ds);
+
+        hopThoai.getDialogPane().setContent(bangLs);
+        hopThoai.showAndWait();
     }
 
     private void xoaTrangForm() {
