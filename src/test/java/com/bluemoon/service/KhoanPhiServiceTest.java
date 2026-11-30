@@ -85,6 +85,8 @@ class KhoanPhiServiceTest {
 
         List<KhoanPhi> danhSach = service.layDanhSach();
         assertEquals(1, danhSach.size());
+        assertTrue(daoGia.layNhatKy().stream().anyMatch(
+                dong -> dong.startsWith("TAO_KHOAN_TU_NGUYEN:")));
         KhoanPhi kp = danhSach.get(0);
         assertEquals("Quỹ vì người nghèo 2026", kp.ten());
         assertEquals(LoaiKhoanPhi.TU_NGUYEN, kp.loai());
@@ -427,6 +429,15 @@ class KhoanPhiServiceTest {
                     kp.donGia(), kp.tuNgay(), kp.denNgay(), kp.trangThai(),
                     kp.ghiChu());
             danhSach.add(0, moi);
+            return id;
+        }
+
+        @Override
+        public int them(KhoanPhi kp, NguoiDung nguoiDung) {
+            int id = them(kp);
+            if (nguoiDung != null && kp.loai() == LoaiKhoanPhi.TU_NGUYEN) {
+                nhatKy.add("TAO_KHOAN_TU_NGUYEN: " + kp.ten());
+            }
             return id;
         }
 
