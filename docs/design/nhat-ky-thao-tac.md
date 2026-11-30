@@ -138,6 +138,14 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
   khởi tạo trước đó cần chạy một lần
   `database/migration_ts002_tai_khoan.sql`.
 
+## Tích hợp thêm: tạo khoản thu tự nguyện (TAO_KHOAN_TU_NGUYEN)
+
+- `KhoanPhiService` lấy người thực hiện từ phiên đăng nhập và truyền xuống DAO khi tạo khoản thu tự nguyện.
+- `KhoanPhiDaoJdbc` mở transaction, thêm khoản thu, ghi `TAO_KHOAN_TU_NGUYEN` bằng cùng Connection rồi mới commit.
+- Nhật ký lưu tên khoản thu làm đối tượng; nội dung gồm hình thức đóng góp, thời hạn, số tiền cố định (nếu có) và ghi chú (nếu có).
+- Nếu INSERT nhật ký thất bại, transaction rollback cả khoản thu; integration test MySQL kiểm tra trường hợp thành công và rollback.
+- Tạo khoản thu bắt buộc (seed/dữ liệu hệ thống) không tự ghi sự kiện này; chỉ ghi khi người dùng thực hiện nghiệp vụ tạo khoản thu tự nguyện.
+
 ## Phần còn phải tích hợp
 
 Các nghiệp vụ còn lại vẫn cần được tích hợp theo cùng nguyên tắc
