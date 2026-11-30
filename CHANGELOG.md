@@ -12,6 +12,19 @@ US-009, US-026, US-027 chuyển sang Sprint 3.
 
 ### Thêm
 
+- US-009: màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
+  51). Chọn tháng (tháng hiện tại hoặc tháng đã qua, giả định 32), hệ
+  thống tạo khoản phải nộp của mỗi khoản bắt buộc cho mọi hộ đang ở, số
+  tiền = diện tích × đơn giá hiện hành, làm tròn đến đồng; lưu kèm diện
+  tích và đơn giá lúc chốt (AC-027). Chốt lại cùng tháng chỉ thêm khoản
+  còn thiếu, khoản đã có giữ nguyên (AC-028, giả định 15); CSDL chặn
+  trùng bằng `uq_dt_thang`, `uq_pn_dot_ho_khoan`. Hộ chưa có diện tích
+  được bỏ qua kèm cảnh báo (AC-029). Ghi nhật ký `CHOT_CONG_NO` cùng giao
+  dịch, lỗi thì hủy cả lần chốt. Dùng bảng `dot_thu`, `phai_nop` đã có
+  trong `database/schema.sql`, không cần nâng cấp CSDL.
+- US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
+  nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
+  Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
   đơn giá cho các khoản phí bắt buộc (AC-016), ghi nhật ký thao tác

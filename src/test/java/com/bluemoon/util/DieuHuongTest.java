@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.PhienDangNhap;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import javafx.scene.layout.Pane;
 import org.junit.jupiter.api.Test;
@@ -32,5 +34,18 @@ class DieuHuongTest {
         assertEquals("Tài khoản Thủ quỹ không được mở “Hộ gia đình”. "
                 + "Đã về Trang chính.", DieuHuong.cauKhongCoQuyen(
                         ManHinh.HO_GIA_DINH, VaiTro.THU_QUY));
+    }
+
+    /** Nút trên một màn mở màn khác qua cửa sổ chính (giả định 15). */
+    @Test
+    void yeuCauMoDiQuaCachMoCuaCuaSoChinh() {
+        List<ManHinh> daMo = new ArrayList<>();
+        DieuHuong.datCachMo(daMo::add);
+        try {
+            DieuHuong.yeuCauMo(ManHinh.CHOT_CONG_NO);
+        } finally {
+            DieuHuong.datCachMo(manHinh -> { });
+        }
+        assertEquals(List.of(ManHinh.CHOT_CONG_NO), daMo);
     }
 }
