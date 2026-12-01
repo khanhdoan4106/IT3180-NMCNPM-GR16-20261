@@ -47,6 +47,7 @@ public class CuaSoChinhController {
     @FXML
     private void initialize() {
         dieuHuong = new DieuHuong(vungThan, CuaSoUngDung::hienDangNhap);
+        DieuHuong.datCachMo(this::mo);
         PhienDangNhap.nguoiDung().ifPresent(this::hienNguoiDung);
         // US-023: sửa họ tên thì thanh đầu đổi theo ngay; US-022: đổi vai
         // trò thì menu đổi theo ngay.

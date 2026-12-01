@@ -366,6 +366,92 @@ class KhoanPhiServiceTest {
     }
 
     @Test
+    void thuQuyDoiDonGiaBiTuChoiTruocKhiGhi() {
+        int id = themPhiQuanLy();
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ Quỹ",
+                VaiTro.THU_QUY));
+
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.capNhatDonGia(id, BigDecimal.valueOf(8000)));
+        assertEquals(0, BigDecimal.valueOf(7000).compareTo(
+                daoGia.timTheoId(id).orElseThrow().donGia()));
+        assertTrue(daoGia.layNhatKy().isEmpty());
+    }
+
+    @Test
+    void chuaDangNhapKhongDoiDuocDonGia() {
+        int id = themPhiQuanLy();
+        PhienDangNhap.ketThuc();
+
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.capNhatDonGia(id, BigDecimal.valueOf(8000)));
+        assertTrue(daoGia.layNhatKy().isEmpty());
+    }
+
+    @Test
+    void thuQuyKhongDocDuocDanhMucKhoanThu() {
+        int id = themPhiQuanLy();
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ Quỹ",
+                VaiTro.THU_QUY));
+
+        assertThrows(LoiKhongCoQuyen.class, () -> service.layDanhSach());
+        assertThrows(LoiKhongCoQuyen.class, () -> service.timKiem("phí"));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.layKhoanBatBuoc());
+        assertThrows(LoiKhongCoQuyen.class, () -> service.timTheoId(id));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.timTheoTen("Phí quản lý chung cư"));
+    }
+
+    @Test
+    void chuaDangNhapKhongDocDuocDanhMucKhoanThu() {
+        int id = themPhiQuanLy();
+        PhienDangNhap.ketThuc();
+
+        assertThrows(LoiKhongCoQuyen.class, () -> service.timKiem(""));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.layKhoanBatBuoc());
+        assertThrows(LoiKhongCoQuyen.class, () -> service.timTheoId(id));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.timTheoTen("Phí quản lý chung cư"));
+    }
+
+    @Test
+    void khoanBatBuocKhongPhuThuocTuKhoaTimKiem() {
+        themPhiQuanLy();
+        daoGia.them(new KhoanPhi(0, "Phí dịch vụ chung cư",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_DIEN_TICH,
+                BigDecimal.valueOf(5000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+        service.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                "Quỹ vì người nghèo", CachTinhPhi.KHONG_CO_DINH, null,
+                LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), null));
+
+        assertEquals(1, service.timKiem("quỹ").size());
+        List<KhoanPhi> batBuoc = service.layKhoanBatBuoc();
+        assertEquals(2, batBuoc.size());
+        assertTrue(batBuoc.stream()
+                .allMatch(k -> k.loai() == LoaiKhoanPhi.BAT_BUOC));
+    }
+
+    @Test
+    void donGiaTrongBaoPhaiNhap() {
+        int id = themPhiQuanLy();
+
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.capNhatDonGia(id, null));
+        assertEquals("Vui lòng nhập đơn giá mới.",
+                loi.loiCua(KhoanPhiService.O.DON_GIA));
+    }
+
+    private int themPhiQuanLy() {
+        return daoGia.them(new KhoanPhi(0, "Phí quản lý chung cư",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_DIEN_TICH,
+                BigDecimal.valueOf(7000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+    }
+
+    @Test
     void khongChoDoiDonGiaKhoanTuNguyen() {
         int id = service.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
                 "Quỹ vì người nghèo", CachTinhPhi.CO_DINH_THEO_HO,

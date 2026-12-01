@@ -5,8 +5,26 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v0.2.0] – 30/11/2026 – Sprint 2
+
+Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
+US-009, US-026, US-027 chuyển sang Sprint 3.
+
 ### Thêm
 
+- US-009: màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
+  51). Chọn tháng (tháng hiện tại hoặc tháng đã qua, giả định 32), hệ
+  thống tạo khoản phải nộp của mỗi khoản bắt buộc cho mọi hộ đang ở, số
+  tiền = diện tích × đơn giá hiện hành, làm tròn đến đồng; lưu kèm diện
+  tích và đơn giá lúc chốt (AC-027). Chốt lại cùng tháng chỉ thêm khoản
+  còn thiếu, khoản đã có giữ nguyên (AC-028, giả định 15); CSDL chặn
+  trùng bằng `uq_dt_thang`, `uq_pn_dot_ho_khoan`. Hộ chưa có diện tích
+  được bỏ qua kèm cảnh báo (AC-029). Ghi nhật ký `CHOT_CONG_NO` cùng giao
+  dịch, lỗi thì hủy cả lần chốt. Dùng bảng `dot_thu`, `phai_nop` đã có
+  trong `database/schema.sql`, không cần nâng cấp CSDL.
+- US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
+  nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
+  Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
   đơn giá cho các khoản phí bắt buộc (AC-016), ghi nhật ký thao tác
@@ -40,6 +58,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- US-005: ô chọn khoản phí bắt buộc và phần tính thử phí nạp riêng, không
+  phụ thuộc ô tìm kiếm của bảng; bỏ đơn giá mặc định 7.000 đ/m² khi tính
+  thử, khoản chưa có đơn giá hiện "-". Ô đơn giá mới và ô diện tích để
+  trống hay nhập sai thì báo lỗi ngay dưới ô. Chữ hiển thị theo
+  `docs/design/ui.md`: bỏ mã US/AC khỏi tiêu đề khung, gợi ý nhập "VD:
+  8.000", "VD: 72,50", số tiền có dấu chấm ngăn cách hàng nghìn. Thêm test
+  Thủ quỹ và phiên chưa đăng nhập bị từ chối ở cả hàm đọc lẫn hàm đổi đơn
+  giá, và integration test ghi nhật ký lỗi thì đơn giá rollback.
 - US-001: form thêm hộ có loại cư trú của chủ hộ. Chủ hộ tạm trú bắt
   buộc nhập nơi thường trú và thời hạn; hộ, chủ hộ và đợt tạm trú đầu
   tiên lưu trong một giao dịch (giả định 10).
@@ -138,5 +164,6 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...main
+[v0.2.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0

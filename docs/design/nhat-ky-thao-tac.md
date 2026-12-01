@@ -146,6 +146,13 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 - Nếu INSERT nhật ký thất bại, transaction rollback cả khoản thu; integration test MySQL kiểm tra trường hợp thành công và rollback.
 - Tạo khoản thu bắt buộc (seed/dữ liệu hệ thống) không tự ghi sự kiện này; chỉ ghi khi người dùng thực hiện nghiệp vụ tạo khoản thu tự nguyện.
 
+## Tích hợp đã hoàn thành: chốt công nợ (CHOT_CONG_NO)
+
+- `ChotCongNoService` kiểm tra quyền qua `PhanQuyen.yeuCau(ManHinh.CHOT_CONG_NO)` (Quản trị viên và Thủ quỹ, giả định 51) trước khi đọc hay ghi.
+- `PhaiNopDaoJdbc.ghiChot` tạo đợt thu nếu chưa có, thêm các khoản phải nộp còn thiếu và ghi `CHOT_CONG_NO` trên cùng Connection trước khi commit. Chốt lại mà không có khoản mới thì không ghi nhật ký.
+- Đối tượng nhật ký là "Công nợ tháng MM/yyyy"; nội dung ghi số khoản vừa tạo, số hộ, tổng tiền, số khoản đã có khi chốt bổ sung và số hộ bị bỏ qua vì chưa có diện tích.
+- Ghi nhật ký lỗi thì không còn đợt thu hay khoản phải nộp nào của lần chốt đó. Integration test `ChotCongNoIT` kiểm tra cả thành công và rollback.
+
 ## Phần còn phải tích hợp
 
 Các nghiệp vụ còn lại vẫn cần được tích hợp theo cùng nguyên tắc
