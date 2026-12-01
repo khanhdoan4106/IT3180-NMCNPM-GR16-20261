@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CachTinhPhi;
@@ -90,6 +91,56 @@ class KhoanPhiDaoJdbcIT {
         KhoanPhi kp = dao.timTheoId(id).orElseThrow();
         assertNotNull(kp.donGia());
         assertEquals(0, BigDecimal.valueOf(50000).compareTo(kp.donGia()));
+    }
+
+    @Test
+    void taoKhoanTuNguyenVaGhiNhatKyCungGiaoDich()
+            throws SQLException {
+        NguoiDung admin = CsdlKiemThu.taoQuanTriVien(nguon);
+        KhoanPhi moi = new KhoanPhi(
+                0, "Quỹ khuyến học", LoaiKhoanPhi.TU_NGUYEN,
+                CachTinhPhi.KHONG_CO_DINH, null,
+                LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 30),
+                TrangThaiKhoanPhi.DANG_THU, "Hỗ trợ học sinh");
+
+        int id = dao.them(moi, admin);
+
+        assertTrue(id > 0);
+        NhatKy nk = new NhatKyDaoJdbc(nguon)
+                .danhSachMoiNhat(5).get(0);
+        assertEquals(ThaoTac.TAO_KHOAN_TU_NGUYEN, nk.thaoTac());
+        assertEquals("Khoản thu: Quỹ khuyến học", nk.doiTuong());
+        assertTrue(nk.noiDung().contains("Hỗ trợ học sinh"));
+        assertTrue(dao.timTheoId(id).isPresent());
+    }
+
+    @Test
+    void loiGhiNhatKyThiRollbackKhoanTuNguyen() throws SQLException {
+        NguoiDung admin = CsdlKiemThu.taoQuanTriVien(nguon);
+        NhatKyDao daoLoi = new NhatKyDao() {
+            @Override
+            public void ghi(java.sql.Connection ketNoi, int taiKhoanId,
+                    ThaoTac thaoTac, String doiTuong, String noiDung)
+                    throws SQLException {
+                throw new SQLException("Lỗi giả lập khi ghi nhật ký.");
+            }
+
+            @Override
+            public List<NhatKy> danhSachMoiNhat(int gioiHan) {
+                return List.of();
+            }
+        };
+        KhoanPhiDaoJdbc daoCoLoi = new KhoanPhiDaoJdbc(nguon, daoLoi);
+        KhoanPhi moi = new KhoanPhi(
+                0, "Quỹ thử rollback", LoaiKhoanPhi.TU_NGUYEN,
+                CachTinhPhi.KHONG_CO_DINH, null,
+                LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 30),
+                TrangThaiKhoanPhi.DANG_THU, null);
+
+        assertThrows(LoiCsdl.class, () -> daoCoLoi.them(moi, admin));
+        assertTrue(daoCoLoi.timTheoTen("Quỹ thử rollback").isEmpty());
     }
 
     @Test

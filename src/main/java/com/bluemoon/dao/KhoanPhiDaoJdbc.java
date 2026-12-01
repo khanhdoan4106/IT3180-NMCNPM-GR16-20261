@@ -82,9 +82,41 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
 
     @Override
     public int them(KhoanPhi kp) {
-        try (Connection conn = nguonKetNoi.moKetNoi();
-                PreparedStatement ps = conn.prepareStatement(
-                        SQL_THEM, Statement.RETURN_GENERATED_KEYS)) {
+        return them(kp, null);
+    }
+
+    @Override
+    public int them(KhoanPhi kp, NguoiDung nguoiDung) {
+        try (Connection conn = nguonKetNoi.moKetNoi()) {
+            conn.setAutoCommit(false);
+            try {
+                int id = chenKhoanPhi(conn, kp);
+                if (nguoiDung != null
+                        && kp.loai() == LoaiKhoanPhi.TU_NGUYEN) {
+                    nhatKyDao.ghi(conn, nguoiDung.id(),
+                            ThaoTac.TAO_KHOAN_TU_NGUYEN,
+                            "Khoản thu: " + kp.ten(),
+                            noiDungTaoKhoanTuNguyen(kp));
+                }
+                conn.commit();
+                return id;
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    conn.rollback();
+                } catch (SQLException loiRollback) {
+                    e.addSuppressed(loiRollback);
+                }
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static int chenKhoanPhi(Connection conn, KhoanPhi kp)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(
+                SQL_THEM, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, kp.ten());
             ps.setString(2, kp.loai().name());
             ps.setString(3, kp.cachTinh().name());
@@ -105,7 +137,6 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
             } else {
                 ps.setString(8, kp.ghiChu().trim());
             }
-
             ps.executeUpdate();
             try (ResultSet keys = ps.getGeneratedKeys()) {
                 if (keys.next()) {
@@ -113,9 +144,23 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 }
                 throw new LoiCsdl(LoaiLoiCsdl.KHAC, null);
             }
-        } catch (SQLException e) {
-            throw LoiCsdl.tu(e);
         }
+    }
+
+    private static String noiDungTaoKhoanTuNguyen(KhoanPhi kp) {
+        String noiDung = "Tạo khoản thu tự nguyện, hình thức "
+                + kp.cachTinh().name() + ", từ ngày " + kp.tuNgay();
+        if (kp.denNgay() != null) {
+            noiDung += " đến ngày " + kp.denNgay();
+        }
+        if (kp.donGia() != null) {
+            noiDung += ", số tiền cố định " + kp.donGia().toPlainString()
+                    + " đ";
+        }
+        if (kp.ghiChu() != null && !kp.ghiChu().isBlank()) {
+            noiDung += ", ghi chú: " + kp.ghiChu().trim();
+        }
+        return noiDung;
     }
 
     @Override

@@ -49,9 +49,9 @@ US-009, US-026, US-027 chuyển sang Sprint 3.
   mới nhất ở trên, cột Thao tác hiện nhãn tiếng Việt từ enum `ThaoTac`
   (khớp danh sách mã trong `database/schema.sql`). Ghi nhật ký cùng
   transaction với thao tác: lỗi ghi nhật ký thì thao tác rollback. Đã
-  tích hợp thêm hộ, thêm nhân khẩu, ghi tạm trú/tạm vắng và các thay đổi
+  tích hợp thêm hộ, thêm nhân khẩu, ghi tạm trú/tạm vắng, các thay đổi
   tài khoản (tạo, sửa thông tin, đổi mật khẩu, đổi vai trò, khóa/mở khóa,
-  đặt lại mật khẩu); nhật ký không lưu mật khẩu rõ hay chuỗi băm. Các
+  đặt lại mật khẩu), cập nhật đơn giá và tạo khoản thu tự nguyện; nhật ký không lưu mật khẩu rõ hay chuỗi băm. Các
   nghiệp vụ còn lại chưa có API nên chưa tích hợp. Cần nâng cấp CSDL cũ
   bằng `database/migration_ts002_tai_khoan.sql` (thêm hai mã
   `SUA_THONG_TIN_TAI_KHOAN`, `DOI_MAT_KHAU`).

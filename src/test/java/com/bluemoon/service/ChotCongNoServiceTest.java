@@ -330,6 +330,11 @@ class ChotCongNoServiceTest {
         }
 
         @Override
+        public int them(KhoanPhi khoanPhi, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public boolean tonTaiTenTrongDot(String ten, LocalDate tuNgay) {
             return false;
         }
