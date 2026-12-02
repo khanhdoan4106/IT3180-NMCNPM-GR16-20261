@@ -167,4 +167,31 @@ public class NhanKhauService {
         }
         nhanKhauDao.doiChuHo(yc, nguoiDung);
     }
+
+    /**
+     * Nhân khẩu đã chuyển đi của hộ, để xem cùng danh sách đang ở.
+     *
+     * @param hoId mã hộ
+     * @return danh sách đã chuyển đi
+     */
+    public List<NhanKhau> layDanhSachDaChuyenDiTheoHo(int hoId) {
+        PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        return nhanKhauDao.layDanhSachDaChuyenDiTheoHo(hoId);
+    }
+
+    /**
+     * Đánh dấu một nhân khẩu chuyển đi (US-002, AC-076).
+     *
+     * @param nhanKhauId mã nhân khẩu đang ở
+     * @throws IllegalArgumentException khi chưa chọn hoặc không chuyển đi
+     *         được (chủ hộ, đã chuyển đi)
+     */
+    public void chuyenDi(int nhanKhauId) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        if (nhanKhauId <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn nhân khẩu trong danh sách.");
+        }
+        nhanKhauDao.chuyenDi(nhanKhauId, nguoiDung);
+    }
 }

@@ -41,4 +41,35 @@ public interface HoGiaDinhDao {
      * @return định danh ({@code id}) của hộ vừa tạo
      */
     int themHoGiaDinh(YeuCauThemHo yeuCau, NguoiDung nguoiDung);
+
+    /**
+     * Các hộ đã chuyển đi, xếp theo mã căn hộ. Số thành viên là số nhân
+     * khẩu chuyển đi cùng hộ.
+     *
+     * @return danh sách hộ đã chuyển đi
+     */
+    List<HoGiaDinh> layDanhSachDaChuyenDi();
+
+    /**
+     * Tổng tiền các khoản phải nộp của hộ chưa được thu (không tính khoản
+     * 0 đ, giả định 33), để báo trước khi đánh dấu hộ chuyển đi (giả định
+     * 21).
+     *
+     * @param hoId mã hộ
+     * @return tổng nợ, 0 khi không nợ
+     */
+    java.math.BigDecimal tongNoCuaHo(int hoId);
+
+    /**
+     * Đánh dấu hộ và mọi nhân khẩu đang ở của hộ chuyển đi trong một giao
+     * dịch: mỗi nhân khẩu một dòng biến động {@code CHUYEN_DI} (AC-076),
+     * một dòng nhật ký {@code HO_CHUYEN_DI}. Không xóa dữ liệu; khoản phải
+     * nộp của hộ giữ nguyên (giả định 21). Lỗi bất kỳ thì không lưu gì.
+     *
+     * @param hoId mã hộ đang ở
+     * @param nguoiDung người thực hiện
+     * @return số nhân khẩu chuyển đi cùng hộ
+     * @throws IllegalArgumentException khi không có hộ hoặc hộ đã chuyển đi
+     */
+    int chuyenDi(int hoId, NguoiDung nguoiDung);
 }

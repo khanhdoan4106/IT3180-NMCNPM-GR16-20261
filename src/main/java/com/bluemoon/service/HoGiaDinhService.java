@@ -69,6 +69,73 @@ public class HoGiaDinhService {
     }
 
     /**
+     * Tìm hộ, có thể gồm cả hộ đã chuyển đi (xếp sau các hộ đang ở).
+     *
+     * @param tuKhoa mã căn hộ hoặc tên chủ hộ, không phân biệt dấu
+     * @param caDaChuyenDi {@code true} để gồm cả hộ đã chuyển đi
+     * @return danh sách hộ khớp
+     */
+    public List<HoGiaDinh> timKiem(String tuKhoa, boolean caDaChuyenDi) {
+        List<HoGiaDinh> ketQua = new ArrayList<>(timKiem(tuKhoa));
+        if (caDaChuyenDi) {
+            String chuan = tuKhoa == null ? "" : boDau(tuKhoa.trim());
+            for (HoGiaDinh ho : hoGiaDinhDao.layDanhSachDaChuyenDi()) {
+                if (chuan.isEmpty() || boDau(ho.maCanHo()).contains(chuan)
+                        || boDau(ho.tenChuHo()).contains(chuan)) {
+                    ketQua.add(ho);
+                }
+            }
+        }
+        return ketQua;
+    }
+
+    /**
+     * Mã các hộ đã chuyển đi, để màn hình ghi trạng thái từng dòng.
+     *
+     * @return tập mã hộ
+     */
+    public java.util.Set<Integer> maHoDaChuyenDi() {
+        PhanQuyen.yeuCau(ManHinh.HO_GIA_DINH);
+        java.util.Set<Integer> ma = new java.util.HashSet<>();
+        for (HoGiaDinh ho : hoGiaDinhDao.layDanhSachDaChuyenDi()) {
+            ma.add(ho.id());
+        }
+        return ma;
+    }
+
+    /**
+     * Tổng nợ của hộ, báo trước khi đánh dấu chuyển đi (giả định 21).
+     *
+     * @param hoId mã hộ
+     * @return tổng tiền các khoản chưa thu
+     */
+    public BigDecimal tongNoCuaHo(int hoId) {
+        PhanQuyen.yeuCau(ManHinh.HO_GIA_DINH);
+        kiemTraChonHo(hoId);
+        return hoGiaDinhDao.tongNoCuaHo(hoId);
+    }
+
+    /**
+     * Đánh dấu hộ và mọi nhân khẩu đang ở chuyển đi (US-001, AC-076).
+     *
+     * @param hoId mã hộ đang ở
+     * @return số nhân khẩu chuyển đi cùng hộ
+     * @throws IllegalArgumentException khi chưa chọn hộ hoặc hộ đã chuyển đi
+     */
+    public int chuyenDi(int hoId) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.HO_GIA_DINH);
+        kiemTraChonHo(hoId);
+        return hoGiaDinhDao.chuyenDi(hoId, nguoiDung);
+    }
+
+    private static void kiemTraChonHo(int hoId) {
+        if (hoId <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn hộ gia đình trong danh sách.");
+        }
+    }
+
+    /**
      * Kiểm tra dữ liệu và thêm mới hộ gia đình (AC-001..AC-004).
      *
      * @param yc thông tin hộ và chủ hộ cần thêm

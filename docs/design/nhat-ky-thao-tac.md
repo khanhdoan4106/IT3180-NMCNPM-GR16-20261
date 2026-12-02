@@ -153,9 +153,28 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 - Đối tượng nhật ký là "Công nợ tháng MM/yyyy"; nội dung ghi số khoản vừa tạo, số hộ, tổng tiền, số khoản đã có khi chốt bổ sung và số hộ bị bỏ qua vì chưa có diện tích.
 - Ghi nhật ký lỗi thì không còn đợt thu hay khoản phải nộp nào của lần chốt đó. Integration test `ChotCongNoIT` kiểm tra cả thành công và rollback.
 
+## Tích hợp đã hoàn thành: hộ, nhân khẩu chuyển đi (HO_CHUYEN_DI, NHAN_KHAU_CHUYEN_DI)
+
+- `HoGiaDinhService.chuyenDi` kiểm quyền `ManHinh.HO_GIA_DINH`,
+  `NhanKhauService.chuyenDi` kiểm quyền `ManHinh.NHAN_KHAU` (chỉ Quản
+  trị viên) trước khi gọi DAO.
+- `HoGiaDinhDaoJdbc.chuyenDi` khóa dòng hộ và các nhân khẩu đang ở,
+  chuyển hộ và mọi nhân khẩu đó sang `DA_CHUYEN_DI`, ghi mỗi nhân khẩu
+  một dòng biến động `CHUYEN_DI` và một dòng `HO_CHUYEN_DI` trên cùng
+  Connection rồi mới commit. Đối tượng là "Hộ A-101"; nội dung ghi số
+  nhân khẩu, tên từng người và số nợ còn lại nếu có (khoản phải nộp giữ
+  nguyên, giả định 21).
+- `NhanKhauDaoJdbc.chuyenDi` đổi trạng thái một nhân khẩu, ghi biến động
+  `CHUYEN_DI` và `NHAN_KHAU_CHUYEN_DI` (đối tượng "Nhân khẩu Lê Văn D (hộ
+  B-201)"). Chủ hộ không chuyển đi riêng được. Đổi chủ hộ có chủ hộ cũ
+  rời hộ dùng cùng phần này, nên có thêm một dòng
+  `NHAN_KHAU_CHUYEN_DI` bên cạnh `DOI_CHU_HO`.
+- Ghi nhật ký lỗi thì không còn thay đổi trạng thái hay dòng biến động
+  nào. Integration test `ChuyenDiIT` kiểm tra thành công và rollback.
+
 ## Phần còn phải tích hợp
 
 Các nghiệp vụ còn lại vẫn cần được tích hợp theo cùng nguyên tắc
-transaction, gồm sửa/chuyển đi hộ, sửa/chuyển đi nhân khẩu, đổi chủ hộ và các nghiệp vụ thu phí. Chỉ ghi các sự kiện khi nghiệp vụ
+transaction, gồm sửa hộ, sửa nhân khẩu và các nghiệp vụ thu phí. Chỉ ghi các sự kiện khi nghiệp vụ
 tương ứng thực sự tồn tại; không ghi sau khi transaction nghiệp vụ đã
 commit.

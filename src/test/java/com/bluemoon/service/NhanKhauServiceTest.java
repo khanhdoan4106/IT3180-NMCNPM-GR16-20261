@@ -48,7 +48,41 @@ class NhanKhauServiceTest {
         public void doiChuHo(YeuCauDoiChuHo yc, NguoiDung nguoiDung) {
             daDoiChuHo = yc;
         }
+
+        @Override
+        public List<NhanKhau> layDanhSachDaChuyenDiTheoHo(int hoId) {
+            return List.of();
+        }
+
+        @Override
+        public void chuyenDi(int nhanKhauId, NguoiDung nguoiDung) {
+            nkChuyenDi = nhanKhauId;
+        }
     };
+    private int nkChuyenDi;
+
+    @Test
+    void chuyenDiNhanKhauGoiDao() {
+        service.chuyenDi(5);
+        assertEquals(5, nkChuyenDi);
+    }
+
+    @Test
+    void chuyenDiNhanKhauChuaChonBiTuChoi() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.chuyenDi(0));
+        assertEquals(0, nkChuyenDi);
+    }
+
+    @Test
+    void thuQuyKhongDuocChuyenDiNhanKhau() {
+        PhienDangNhap.batDau(new NguoiDung(
+                2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.chuyenDi(5));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.layDanhSachDaChuyenDiTheoHo(1));
+        assertEquals(0, nkChuyenDi);
+    }
 
     private final NhanKhauService service = new NhanKhauService(daoGia);
 
