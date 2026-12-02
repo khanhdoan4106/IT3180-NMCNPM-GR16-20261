@@ -3,15 +3,24 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Màn Thu phí (ManHinh.THU_PHI): mỗi việc thu một tab. Hiện có tab
      Đóng góp tự nguyện (US-007); tra cứu phí, thu khoản bắt buộc (US-010,
-     US-011) thêm tab của mình vào đây. -->
+     US-011) thêm tab của mình vào đây. Nút chính nằm trong khung của tab,
+     như màn Tài khoản (ui.md). -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       styleClass="trang">
-    <Label text="Thu phí" styleClass="tieu-de-trang"/>
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Thu phí" styleClass="tieu-de-trang"/>
+            <Label text="Thu tiền và ghi đóng góp của các hộ đang ở."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+    </HBox>
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab text="Đóng góp tự nguyện">
             <fx:include source="dong-gop.fxml"/>
