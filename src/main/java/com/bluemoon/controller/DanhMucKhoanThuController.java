@@ -11,6 +11,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -200,6 +201,7 @@ public class DanhMucKhoanThuController {
         });
         cotTrangThai.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().trangThai().getTen()));
+        NhanTrangThai.gan(cotTrangThai);
         cotGhiChu.setCellValueFactory(d -> {
             String gc = d.getValue().ghiChu();
             return new SimpleStringProperty(gc == null ? "" : gc);
@@ -445,7 +447,7 @@ public class DanhMucKhoanThuController {
     }
 
     /**
-     * Xử lý sự kiện bấm nút "Tạo khoản thu" (US-006, AC-019).
+     * Xử lý sự kiện bấm nút "Lưu khoản thu" (US-006, AC-019).
      */
     @FXML
     public void taoKhoan() {

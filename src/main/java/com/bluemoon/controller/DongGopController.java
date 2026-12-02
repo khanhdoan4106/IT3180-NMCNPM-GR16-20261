@@ -182,6 +182,7 @@ public class DongGopController {
             if (nhan == null) {
                 continue;
             }
+            nhan.getStyleClass().setAll("label");
             if (ho == null) {
                 nhan.setText("–");
                 continue;
@@ -190,6 +191,9 @@ public class DongGopController {
                     TrangThaiDongGop.CHUA_THU);
             nhan.setText(tt.chuaThu() || tt.khongDong() ? tt.getNhan()
                     : tt.getNhan() + " " + soTien(tt.tong()));
+            // Nhãn bo tròn: đã đóng xanh, không đóng cam, chưa thu xám.
+            nhan.getStyleClass().addAll("nhan-trang-thai", tt.chuaThu()
+                    ? "trung-tinh" : tt.khongDong() ? "canh-bao" : "tot");
         }
     }
 

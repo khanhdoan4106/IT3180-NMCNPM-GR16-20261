@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Màn Tài khoản: tab "Tài khoản của tôi" (US-023) cho mọi người dùng;
@@ -12,7 +13,14 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.ManTaiKhoanController"
       styleClass="trang">
-    <Label text="Tài khoản" styleClass="tieu-de-trang"/>
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Tài khoản" styleClass="tieu-de-trang"/>
+            <Label text="Cập nhật thông tin cá nhân và mật khẩu đăng nhập."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+    </HBox>
     <TabPane fx:id="cacTab" tabClosingPolicy="UNAVAILABLE"
              VBox.vgrow="ALWAYS">
         <Tab text="Tài khoản của tôi">

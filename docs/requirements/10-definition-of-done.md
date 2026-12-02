@@ -11,6 +11,7 @@ các tiêu chí sau.
 | 4 | Code theo [quy ước mã](../design/coding-convention.md), không lộ mật khẩu hay cấu hình cá nhân | Review Pull Request |
 | 5 | Ít nhất một thành viên khác review và Approve trước khi merge | Lịch sử review trên Pull Request |
 | 6 | Tài liệu liên quan được cập nhật (ERD, sơ đồ lớp, setup, backlog) | Có trong cùng Pull Request |
+| 7 | Màn hình khớp thiết kế Figma đã duyệt; khác biệt có lý do ghi trong PR | Người review đối chiếu ảnh trong Pull Request với Figma |
 
 Nghiệm thu với đại diện Ban quản trị (UAT) làm theo mốc của dự án, không
 theo từng story: mốc UAT do nhóm chốt ở buổi họp đầu tiên.

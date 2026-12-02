@@ -4,9 +4,11 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -16,82 +18,103 @@
       fx:controller="com.bluemoon.controller.TamTruTamVangController"
       styleClass="trang">
 
-    <Label text="Tạm trú, tạm vắng" styleClass="tieu-de-trang"/>
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Tạm trú, tạm vắng" styleClass="tieu-de-trang"/>
+            <Label text="Ghi khai báo mới và xem lại các đợt trước của hộ."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <Button text="Lưu khai báo" onAction="#themKhaiBao"
+                styleClass="nut-chinh" minWidth="-Infinity"/>
+    </HBox>
 
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" visible="false"/>
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" visible="false"/>
 
-    <HBox spacing="12" alignment="CENTER_LEFT">
-        <Label text="Chọn hộ gia đình" styleClass="chu-phu"/>
-        <ComboBox fx:id="oHoGiaDinh" prefWidth="300"
-                  promptText="Chọn mã hộ - tên chủ hộ..."/>
-        <Button text="Tải lại" onAction="#taiLai"/>
-    </HBox>
+    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox styleClass="noi-dung">
+            <HBox styleClass="khung" alignment="CENTER_LEFT">
+                <Label text="Chọn hộ gia đình" minWidth="-Infinity"/>
+                <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
+                          promptText="Chọn mã hộ - tên chủ hộ..."/>
+                <Button text="Tải lại" onAction="#taiLai"
+                        minWidth="-Infinity"/>
+            </HBox>
 
-    <Label text="Thêm khai báo mới" styleClass="tieu-de-khung"/>
+            <VBox styleClass="khung">
+                <VBox styleClass="dau-khung">
+                    <Label text="THÊM KHAI BÁO MỚI" styleClass="tieu-de-khung"/>
+                    <Label text="Các ô có dấu * là bắt buộc."
+                           styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+                </VBox>
+                <GridPane styleClass="luoi-form">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="33.33"/>
+                        <ColumnConstraints percentWidth="33.33"/>
+                        <ColumnConstraints percentWidth="33.33"/>
+                    </columnConstraints>
+                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
+                        <Label text="Nhân khẩu *"/>
+                        <ComboBox fx:id="oNhanKhau" promptText="Chọn người trong hộ" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                        <Label text="Loại *"/>
+                        <ComboBox fx:id="oLoaiKhaiBao" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="2">
+                        <Label text="Số giấy tạm trú/tạm vắng"/>
+                        <TextField onAction="#themKhaiBao" fx:id="oSoGiay" promptText="Tùy chọn"/>
+                    </VBox>
+                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
+                        <Label text="Nơi đến"/>
+                        <TextField onAction="#themKhaiBao" fx:id="oDiaChiVang" promptText="Chỉ ghi khi tạm vắng"/>
+                    </VBox>
+                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
+                        <Label text="Từ ngày *"/>
+                        <DatePicker fx:id="oTuNgay" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="2">
+                        <Label text="Đến ngày *"/>
+                        <DatePicker fx:id="oDenNgay" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
+                        <Label text="Lý do"/>
+                        <TextField onAction="#themKhaiBao" fx:id="oLyDo" promptText="Lý do khai báo"/>
+                    </VBox>
+                </GridPane>
+                <HBox styleClass="hang-nut">
+                    <Button text="Nhập lại" onAction="#nhapLai"/>
+                </HBox>
+            </VBox>
 
-    <GridPane hgap="16" vgap="10">
-        <Label text="Nhân khẩu *"
-               GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-        <ComboBox fx:id="oNhanKhau" prefWidth="250"
-                  promptText="Chọn người trong hộ"
-                  GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-        <Label text="Loại *"
-               GridPane.rowIndex="0" GridPane.columnIndex="2"/>
-        <ComboBox fx:id="oLoaiKhaiBao" maxWidth="Infinity"
-                  GridPane.rowIndex="0" GridPane.columnIndex="3"/>
-
-        <Label text="Số giấy tạm trú/tạm vắng"
-               GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-        <TextField fx:id="oSoGiay" promptText="Tùy chọn"
-                   GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-
-        <Label text="Nơi đến"
-               GridPane.rowIndex="1" GridPane.columnIndex="2"/>
-        <TextField fx:id="oDiaChiVang" promptText="Chỉ ghi khi tạm vắng"
-                   GridPane.rowIndex="1" GridPane.columnIndex="3"/>
-
-        <Label text="Từ ngày *"
-               GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-        <DatePicker fx:id="oTuNgay" maxWidth="Infinity"
-                    GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-
-        <Label text="Đến ngày *"
-               GridPane.rowIndex="2" GridPane.columnIndex="2"/>
-        <DatePicker fx:id="oDenNgay" maxWidth="Infinity"
-                    GridPane.rowIndex="2" GridPane.columnIndex="3"/>
-
-        <Label text="Lý do"
-               GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-        <TextField fx:id="oLyDo" promptText="Lý do khai báo"
-                   GridPane.columnSpan="3"
-                   GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-    </GridPane>
-
-    <HBox spacing="12">
-        <Button text="Thêm khai báo" onAction="#themKhaiBao"
-                styleClass="nut-chinh"/>
-        <Button text="Nhập lại" onAction="#nhapLai"/>
-    </HBox>
-
-    <Label text="Lịch sử khai báo của hộ" styleClass="tieu-de-khung"/>
-
-    <TableView fx:id="bang" VBox.vgrow="ALWAYS">
-        <placeholder>
-            <Label fx:id="bangTrong"
-                   text="Vui lòng chọn một hộ gia đình ở trên."/>
-        </placeholder>
-        <columns>
-            <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="150"/>
-            <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="120"/>
-            <TableColumn fx:id="cotLoai" text="Loại" prefWidth="90"/>
-            <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="110"/>
-            <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="110"/>
-            <TableColumn fx:id="cotDiaChi" text="Nơi đến" prefWidth="150"/>
-            <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="150"/>
-        </columns>
-    </TableView>
+            <VBox styleClass="khung" VBox.vgrow="ALWAYS">
+                <VBox styleClass="dau-khung">
+                    <Label text="LỊCH SỬ KHAI BÁO CỦA HỘ" styleClass="tieu-de-khung"/>
+                    <Label text="Theo hộ đang chọn ở trên."
+                           styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+                </VBox>
+                <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
+                    <placeholder>
+                        <Label fx:id="bangTrong"
+                               text="Vui lòng chọn một hộ gia đình ở trên."/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="150"/>
+                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="120"/>
+                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="90"/>
+                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="110"/>
+                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="110"/>
+                        <TableColumn fx:id="cotDiaChi" text="Nơi đến" prefWidth="150"/>
+                        <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="150"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </ScrollPane>
 </VBox>

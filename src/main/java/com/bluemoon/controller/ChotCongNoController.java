@@ -48,6 +48,8 @@ public class ChotCongNoController {
     @FXML
     private Label lblTrangThaiThang;
     @FXML
+    private Label nhanTrangThaiThang;
+    @FXML
     private Label thongBaoLoi;
     @FXML
     private Label thongBaoThanhCong;
@@ -192,17 +194,19 @@ public class ChotCongNoController {
         YearMonth thang = cboThang.getValue();
         if (thang == null) {
             lblTrangThaiThang.setText("");
+            nhanTrangThaiThang.setVisible(false);
             bangPhaiNop.getItems().clear();
             return;
         }
         String ten = tenThang(thang);
-        lblTieuDeBang.setText("Khoản phải nộp tháng " + ten);
+        lblTieuDeBang.setText("KHOẢN PHẢI NỘP THÁNG " + ten);
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
             List<PhaiNop> ds = service.danhSachPhaiNop(thang);
             bangPhaiNop.getItems().setAll(ds);
             if (dot.isPresent()) {
-                lblTrangThaiThang.setText("Tháng " + ten + " đã chốt lúc "
+                hienNhanThang(true);
+                lblTrangThaiThang.setText("Chốt lúc "
                         + dot.get().ngayChot().format(GIO_CHOT) + ".");
                 BigDecimal tong = BigDecimal.ZERO;
                 for (PhaiNop pn : ds) {
@@ -211,14 +215,23 @@ public class ChotCongNoController {
                 lblTongBang.setText(ds.size() + " khoản, tổng "
                         + soTien(tong) + ".");
             } else {
-                lblTrangThaiThang.setText("Tháng " + ten + " chưa chốt.");
-                lblTongBang.setText("");
+                hienNhanThang(false);
+                lblTrangThaiThang.setText("");
+                lblTongBang.setText("Tháng " + ten + " chưa chốt.");
             }
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangPhaiNop.getItems().clear();
             lblTongBang.setText("");
             hienLoi(e.getMessage());
         }
+    }
+
+    /** Nhãn bo tròn "Đã chốt" hoặc "Chưa chốt" cạnh ô chọn tháng. */
+    private void hienNhanThang(boolean daChot) {
+        nhanTrangThaiThang.setText(daChot ? "Đã chốt" : "Chưa chốt");
+        nhanTrangThaiThang.getStyleClass().removeAll("tot", "canh-bao");
+        nhanTrangThaiThang.getStyleClass().add(daChot ? "tot" : "canh-bao");
+        nhanTrangThaiThang.setVisible(true);
     }
 
     private static String tenThang(YearMonth thang) {

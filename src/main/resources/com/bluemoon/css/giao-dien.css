@@ -1,23 +1,38 @@
 /*
- * Kiểu dùng chung cho mọi màn hình, theo docs/design/ui.md.
- * Bảng màu: phương án A (xanh dương). Đổi phương án chỉ cần sửa các biến
- * ở .root. Bố cục và màu sẽ chỉnh theo thiết kế Figma (#70).
+ * Kiểu dùng chung cho mọi màn hình, theo docs/design/ui.md và thiết kế
+ * Figma (#70). Mọi màu khai báo ở .root, không viết mã màu vào từng màn.
  * Viền vẽ bằng lớp nền (background-insets) để khi có tiêu điểm viền dày
  * lên mà ô, nút không đổi kích thước.
  */
 
 .root {
-    -mau-chinh: #2563EB;
-    -mau-chinh-dam: #1D4ED8;
-    -mau-nen: #F1F5F9;
+    -mau-chinh: #315CEB;
+    -mau-chinh-dam: #2448C5;
+    -mau-nen: #F5F7FB;
     -mau-be-mat: #FFFFFF;
     -mau-chu: #0F172A;
     -mau-chu-phu: #526077;
     -mau-vien: #CBD5E1;
+    -mau-vien-mo: #E3E8F0;
     -mau-dong-xen-ke: #F8FAFC;
-    -mau-dong-chon: #DBEAFE;
+    -mau-dong-chon: #DBE5FF;
+
+    /* Menu trái, nửa trái màn đăng nhập. */
+    -mau-menu: #0F1B37;
+    -mau-menu-re: #1B2A52;
+    -mau-menu-chon: #26396B;
+    -mau-menu-the: #1D2B4F;
+    -mau-chu-menu: #B8C3D9;
+
+    /* Trạng thái: chữ và nền nhãn. */
     -mau-loi: #B91C1C;
+    -mau-nen-loi: #FDECEC;
     -mau-thanh-cong: #166534;
+    -mau-nen-thanh-cong: #E6F4EC;
+    -mau-canh-bao: #8A4B08;
+    -mau-nen-canh-bao: #FFF3DC;
+    -mau-nen-trung-tinh: #EEF1F6;
+    -mau-nen-thong-tin: #EAF0FF;
 
     -fx-font-family: "Be Vietnam Pro";
     -fx-font-size: 16px;
@@ -40,14 +55,37 @@
     -fx-font-weight: bold;
 }
 
+/* Tiêu đề khung: viết chữ in hoa ngay trong FXML. */
 .tieu-de-khung {
-    -fx-font-size: 20px;
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
+}
+
+/* Dòng phụ dưới tiêu đề trang, tiêu đề khung. */
+.mo-ta-trang,
+.mo-ta-khung {
+    -fx-text-fill: -mau-chu-phu;
+    -fx-font-size: 14px;
+}
+
+.mo-ta-trang {
+    -fx-font-size: 16px;
+}
+
+/* Hàng tiêu đề trang: tiêu đề và mô tả bên trái, nút bên phải. */
+.dau-trang {
+    -fx-spacing: 16;
+    -fx-alignment: center-left;
 }
 
 /* Một trang trong vùng thân. */
 .trang {
-    -fx-spacing: 12;
+    -fx-spacing: 16;
+}
+
+/* Các khung xếp dọc trong phần thân cuộn được. */
+.noi-dung {
+    -fx-spacing: 16;
 }
 
 /* Thông báo: đặt managed theo visible để chỉ chiếm chỗ khi có chữ. */
@@ -59,127 +97,333 @@
     -fx-text-fill: -mau-thanh-cong;
 }
 
-/* ---- Cửa sổ chính ---- */
+.thong-bao-canh-bao {
+    -fx-text-fill: -mau-canh-bao;
+}
+
+/* ---- Nhãn trạng thái bo tròn ---- */
+
+.nhan-trang-thai {
+    -fx-background-radius: 14;
+    -fx-padding: 3 12;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.nhan-trang-thai.tot {
+    -fx-background-color: -mau-nen-thanh-cong;
+    -fx-text-fill: -mau-thanh-cong;
+}
+
+.nhan-trang-thai.canh-bao {
+    -fx-background-color: -mau-nen-canh-bao;
+    -fx-text-fill: -mau-canh-bao;
+}
+
+.nhan-trang-thai.xau {
+    -fx-background-color: -mau-nen-loi;
+    -fx-text-fill: -mau-loi;
+}
+
+.nhan-trang-thai.trung-tinh {
+    -fx-background-color: -mau-nen-trung-tinh;
+    -fx-text-fill: -mau-chu-phu;
+}
+
+/* ---- Logo trăng lưỡi liềm (đặt trên nền màu menu) ---- */
+
+.trang-sang {
+    -fx-fill: -mau-chinh;
+}
+
+.trang-khuyet {
+    -fx-fill: -mau-menu;
+}
+
+/* ---- Cửa sổ chính: thanh đầu ---- */
 
 .thanh-dau {
-    -fx-background-color: -mau-chinh;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 0 1 0;
     -fx-alignment: center-left;
     -fx-spacing: 12;
     -fx-padding: 0 24;
     -fx-min-height: 64;
 }
 
-.thanh-dau .label {
-    -fx-text-fill: white;
+.duong-dan {
+    -fx-font-size: 16px;
 }
 
-.ten-ung-dung {
-    -fx-font-size: 22px;
-    -fx-font-weight: bold;
-    -fx-cursor: hand;
-}
-
-/* Người đăng nhập và nút Đăng xuất ở cuối thanh đầu (US-021). */
-.nguoi-dang-nhap {
-    -fx-alignment: center-right;
-}
-
-.ten-nguoi-dung {
-    -fx-font-weight: bold;
-}
-
-/* Chữ trắng như cả thanh đầu (tương phản 5,2:1 trên màu chính). */
-.vai-tro-nguoi-dung {
+.dong-phu-thanh-dau {
+    -fx-text-fill: -mau-chu-phu;
     -fx-font-size: 14px;
 }
 
-/* Nút trên nền màu chính: viền và chữ trắng. */
-.button.nut-tren-nen-dam {
-    -fx-background-color: white, -mau-chinh;
-    -fx-background-insets: 0, 1;
-    -fx-text-fill: white;
+.cum-duong-dan,
+.cum-nguoi-dung {
+    -fx-alignment: center-left;
+}
+
+/* Họ tên, vai trò người đăng nhập ở thanh đầu và thẻ cuối menu (US-021). */
+.ten-nguoi-dung {
+    -fx-font-size: 16px;
     -fx-font-weight: bold;
 }
 
+.vai-tro-nguoi-dung {
+    -fx-text-fill: -mau-chu-phu;
+    -fx-font-size: 14px;
+}
+
+/* Ô tròn chữ viết tắt tên người dùng. */
+.o-ten-tat {
+    -fx-background-color: -mau-nen-thong-tin;
+    -fx-background-radius: 20;
+    -fx-text-fill: -mau-chinh-dam;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-height: 40;
+}
+
+/* ---- Cửa sổ chính: menu trái ---- */
+
+.cot-menu {
+    -fx-background-color: -mau-menu;
+    -fx-pref-width: 296;
+    -fx-min-width: 296;
+}
+
+.dau-menu {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+    -fx-padding: 14 20 14 20;
+    -fx-cursor: hand;
+}
+
+.ten-ung-dung {
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.khau-hieu {
+    -fx-text-fill: -mau-chu-menu;
+    -fx-font-size: 14px;
+}
+
+.menu-trai,
+.menu-trai > .viewport {
+    -fx-background-color: -mau-menu;
+}
+
+.menu-trai {
+    -fx-padding: 0;
+    -fx-border-color: -mau-menu-the;
+    -fx-border-width: 1 0 1 0;
+}
+
+.danh-sach-menu {
+    -fx-background-color: -mau-menu;
+    -fx-spacing: 2;
+    -fx-padding: 8;
+}
+
+/* Thanh cuộn của menu: mảnh, hợp nền tối. */
+.menu-trai .scroll-bar:vertical {
+    -fx-background-color: -mau-menu;
+    -fx-pref-width: 10;
+}
+
+.menu-trai .scroll-bar:vertical .track {
+    -fx-background-color: transparent;
+}
+
+.menu-trai .scroll-bar:vertical .thumb {
+    -fx-background-color: -mau-chu-menu;
+    -fx-background-insets: 2;
+    -fx-background-radius: 4;
+}
+
+.menu-trai .scroll-bar:vertical .increment-button,
+.menu-trai .scroll-bar:vertical .decrement-button {
+    -fx-padding: 0;
+    -fx-pref-height: 0;
+}
+
+.menu-trai .scroll-bar:vertical .increment-arrow,
+.menu-trai .scroll-bar:vertical .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+.nhom-menu {
+    -fx-text-fill: -mau-chu-menu;
+    -fx-font-size: 14px;
+    -fx-padding: 10 8 2 8;
+}
+
+.button.nut-menu {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-alignment: center-left;
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: normal;
+    -fx-graphic-text-gap: 10;
+    -fx-padding: 0 4 0 8;
+}
+
+.button.nut-menu:hover {
+    -fx-background-color: -mau-menu-re;
+}
+
+/* Mục đang mở: nền sáng hơn, vạch màu chính bên trái. */
+.button.nut-menu.dang-mo {
+    -fx-background-color: -mau-chinh, -mau-menu-chon;
+    -fx-background-insets: 0, 0 0 0 4;
+    -fx-background-radius: 8, 0 8 8 0;
+    -fx-font-weight: bold;
+}
+
+.button.nut-menu:focused {
+    -fx-background-color: white, -mau-menu-chon;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
+}
+
+.button.nut-menu.dang-mo:focused {
+    -fx-background-color: white, -mau-chinh, -mau-menu-chon;
+    -fx-background-insets: 0, 2, 2 2 2 6;
+    -fx-background-radius: 8, 6, 0 6 6 0;
+}
+
+/* Ô viết tắt hai chữ trước tên mục. */
+.o-viet-tat {
+    -fx-background-color: -mau-menu-the;
+    -fx-background-radius: 6;
+    -fx-text-fill: -mau-chu-menu;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-min-width: 34;
+    -fx-min-height: 28;
+}
+
+.dang-mo .o-viet-tat {
+    -fx-text-fill: white;
+}
+
+/* Thẻ người đăng nhập ở cuối menu. */
+.the-nguoi-dung {
+    -fx-spacing: 8;
+    -fx-padding: 10 16 12 16;
+}
+
+.hang-nguoi-dung {
+    -fx-alignment: center-left;
+    -fx-spacing: 10;
+}
+
+.the-nguoi-dung .o-ten-tat {
+    -fx-background-color: -mau-menu-chon;
+    -fx-text-fill: white;
+}
+
+.the-nguoi-dung .ten-nguoi-dung {
+    -fx-text-fill: white;
+}
+
+.the-nguoi-dung .vai-tro-nguoi-dung {
+    -fx-text-fill: -mau-chu-menu;
+}
+
+/* Nút trên nền màu menu: viền mờ, chữ trắng. */
+.button.nut-tren-nen-dam {
+    -fx-background-color: -mau-chu-menu, -mau-menu;
+    -fx-background-insets: 0, 1;
+    -fx-text-fill: white;
+}
+
 .button.nut-tren-nen-dam:hover {
-    -fx-background-color: white, -mau-chinh-dam;
+    -fx-background-color: -mau-chu-menu, -mau-menu-re;
 }
 
 .button.nut-tren-nen-dam:focused {
-    -fx-background-color: white, -mau-chinh-dam;
+    -fx-background-color: white, -mau-menu-chon;
     -fx-background-insets: 0, 2;
 }
 
-/* ---- Màn đăng nhập ---- */
-
-.nen-dang-nhap {
-    -fx-background-color: -mau-nen;
-    -fx-padding: 24;
+.vung-than {
+    -fx-padding: 20 24;
+    -fx-alignment: top-left;
 }
 
-.khung-dang-nhap {
-    -fx-padding: 32;
+/* ---- Màn đăng nhập, tạo tài khoản: chia đôi ---- */
+
+.nua-gioi-thieu {
+    -fx-background-color: -mau-menu;
+    -fx-padding: 48 40 32 48;
+    -fx-spacing: 24;
 }
 
-.dau-dang-nhap {
-    -fx-spacing: 2;
+.nua-gioi-thieu .label {
+    -fx-text-fill: white;
+}
+
+.hang-logo {
+    -fx-alignment: center-left;
+    -fx-spacing: 14;
 }
 
 .ten-ung-dung-lon {
     -fx-font-size: 30px;
     -fx-font-weight: bold;
-    -fx-text-fill: -mau-chinh;
 }
 
-.menu-trai,
-.menu-trai > .viewport {
-    -fx-background-color: -mau-be-mat;
-}
-
-.menu-trai {
-    -fx-pref-width: 248;
-    -fx-border-color: -mau-vien;
-    -fx-border-width: 0 1 0 0;
-}
-
-.danh-sach-menu {
-    -fx-spacing: 4;
-    -fx-padding: 16 12;
-}
-
-.nhom-menu {
-    -fx-text-fill: -mau-chu-phu;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-padding: 12 12 4 12;
-}
-
-.button.nut-menu {
-    -fx-background-color: transparent;
-    -fx-alignment: center-left;
-    -fx-font-weight: normal;
-    -fx-padding: 0 12;
-}
-
-.button.nut-menu:hover {
-    -fx-background-color: -mau-nen;
-}
-
-.button.nut-menu:focused {
-    -fx-background-color: -mau-chinh, -mau-be-mat;
-    -fx-background-insets: 0, 2;
-}
-
-.button.nut-menu.dang-mo {
-    -fx-background-color: -mau-chinh-dam;
-    -fx-background-insets: 0;
-    -fx-text-fill: white;
+.cau-gioi-thieu {
+    -fx-font-size: 30px;
     -fx-font-weight: bold;
 }
 
-.vung-than {
+.nua-gioi-thieu .loi-gioi-thieu {
+    -fx-text-fill: -mau-chu-menu;
+}
+
+/* Bản hẹp đặt trong tab Tạo tài khoản: bo góc trái như khung. */
+.nua-gioi-thieu.hep {
+    -fx-background-radius: 12 0 0 12;
     -fx-padding: 24;
-    -fx-alignment: top-left;
+    -fx-spacing: 16;
+}
+
+.nua-gioi-thieu.hep .ten-ung-dung-lon {
+    -fx-font-size: 22px;
+}
+
+.nua-gioi-thieu.hep .cau-gioi-thieu {
+    -fx-font-size: 20px;
+}
+
+.khung.nua-form {
+    -fx-background-radius: 0 12 12 0, 0 11 11 0;
+}
+
+.nen-dang-nhap {
+    -fx-background-color: -mau-nen;
+    -fx-padding: 24 40;
+}
+
+.form-dang-nhap {
+    -fx-spacing: 18;
+}
+
+.dau-dang-nhap {
+    -fx-spacing: 4;
 }
 
 /* ---- Thẻ số liệu (trang chính) ---- */
@@ -189,12 +433,17 @@
 }
 
 .the-so-lieu {
-    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
-    -fx-background-radius: 8, 7;
+    -fx-background-radius: 12, 11;
     -fx-padding: 20 24;
-    -fx-spacing: 4;
-    -fx-min-width: 240;
+    -fx-spacing: 6;
+    -fx-min-width: 260;
+}
+
+.dau-the {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
 }
 
 .so-lon {
@@ -284,18 +533,23 @@
 
 /* ---- Khung và form ---- */
 
-/* Khung nền trắng chứa một form hoặc một nhóm nội dung. */
+/* Khung nền trắng bo 12 chứa một form hoặc một nhóm nội dung. */
 .khung {
-    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
-    -fx-background-radius: 8, 7;
-    -fx-padding: 24;
+    -fx-background-radius: 12, 11;
+    -fx-padding: 20 24;
     -fx-spacing: 16;
 }
 
+/* Tiêu đề khung và dòng phụ. */
+.dau-khung {
+    -fx-spacing: 2;
+}
+
 .luoi-form {
-    -fx-hgap: 24;
-    -fx-vgap: 16;
+    -fx-hgap: 16;
+    -fx-vgap: 12;
 }
 
 /* Phần ô nhập của form dài: cuộn được, nền trong suốt; chừa lề để viền
@@ -311,7 +565,7 @@
 
 /* Một ô của form: nhãn, ô nhập, gợi ý, lỗi xếp dọc. */
 .o-form {
-    -fx-spacing: 6;
+    -fx-spacing: 4;
 }
 
 .chu-goi-y {
@@ -367,7 +621,7 @@
 }
 
 .tab-pane > .tab-header-area > .headers-region > .tab:selected .tab-label {
-    -fx-text-fill: -mau-chinh;
+    -fx-text-fill: -mau-chinh-dam;
     -fx-font-weight: bold;
 }
 
@@ -419,6 +673,7 @@
 }
 
 .table-row-cell .table-cell {
+    -fx-alignment: center-left;
     -fx-text-fill: -mau-chu;
 }
 

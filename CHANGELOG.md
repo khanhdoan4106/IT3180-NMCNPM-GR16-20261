@@ -7,6 +7,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Giao diện theo thiết kế Figma (#70): bảng màu mới, menu trái nền đậm có
+  logo, ô viết tắt và thẻ người đăng nhập; thanh đầu có đường dẫn; mỗi màn
+  có tiêu đề, dòng mô tả, một nút chính ở góc phải và các khung bo 12;
+  trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
+  tài khoản chia đôi. Nút lưu ở hàng tiêu đề ghi "Lưu …"; Enter trong ô chữ
+  chạy đúng nút của khung chứa ô đó.
 - US-001, US-002: đánh dấu hộ và nhân khẩu chuyển đi (chỉ Quản trị viên),
   có hỏi xác nhận vì không hoàn tác được. Hộ chuyển đi kéo theo mọi nhân
   khẩu đang ở trong một giao dịch; còn nợ thì báo số nợ trước, khoản phải

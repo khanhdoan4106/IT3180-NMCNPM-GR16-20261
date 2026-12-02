@@ -10,26 +10,46 @@
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.TrangChinhController"
       styleClass="trang">
-    <Label text="Trang chính" styleClass="tieu-de-trang"/>
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Trang chính" styleClass="tieu-de-trang"/>
+            <Label text="Số liệu cư dân hiện tại."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
+    </HBox>
     <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
     <HBox fx:id="hangNhacChot" styleClass="khung" spacing="16"
           alignment="CENTER_LEFT" visible="false">
-        <Label fx:id="cauNhacChot" wrapText="true" minHeight="-Infinity"
-               style="-fx-font-weight: bold;"/>
+        <Label text="Chưa chốt" styleClass="nhan-trang-thai, canh-bao"
+               minWidth="-Infinity"/>
+        <VBox HBox.hgrow="ALWAYS">
+            <Label fx:id="cauNhacChot" styleClass="gia-tri-chi-xem"
+                   wrapText="true" minHeight="-Infinity"/>
+            <Label text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
+                   styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
         <Button text="Mở Chốt công nợ" onAction="#moChotCongNo"
-                styleClass="nut-chinh"/>
+                styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
     <HBox styleClass="hang-the">
         <VBox styleClass="the-so-lieu">
+            <HBox styleClass="dau-the">
+                <Label text="HG" styleClass="o-ten-tat"/>
+                <Label text="Hộ đang ở" styleClass="chu-phu"/>
+            </HBox>
             <Label fx:id="soHo" styleClass="so-lon"/>
-            <Label text="Hộ đang ở" styleClass="chu-phu"/>
         </VBox>
         <VBox styleClass="the-so-lieu">
+            <HBox styleClass="dau-the">
+                <Label text="NK" styleClass="o-ten-tat"/>
+                <Label text="Nhân khẩu đang ở" styleClass="chu-phu"/>
+            </HBox>
             <Label fx:id="soNhanKhau" styleClass="so-lon"/>
-            <Label text="Nhân khẩu đang ở" styleClass="chu-phu"/>
         </VBox>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true"
            visible="false"/>
-    <Button text="Tải lại" onAction="#taiLai"/>
 </VBox>

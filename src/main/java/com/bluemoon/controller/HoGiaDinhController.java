@@ -15,6 +15,7 @@ import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -167,6 +168,7 @@ public class HoGiaDinhController {
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
                 hoDaChuyenDi.contains(d.getValue().id())
                         ? "Đã chuyển đi" : "Đang ở"));
+        NhanTrangThai.gan(cotTrangThai);
         cotNgayChuyenDen.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().ngayChuyenDen()
