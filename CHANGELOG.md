@@ -13,6 +13,19 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
   tài khoản chia đôi. Nút lưu ở hàng tiêu đề ghi "Lưu …"; Enter trong ô chữ
   chạy đúng nút của khung chứa ô đó.
+- US-007: màn Thu phí, tab "Đóng góp tự nguyện" cho Quản trị viên và Thủ
+  quỹ. Chọn hộ đang ở, nhập số tiền cho các quỹ đang mở trên cùng màn;
+  mỗi quỹ một dòng của cùng một phiếu thu (AC-022, AC-024). Ghi 0 đ là
+  "không đóng", khác "chưa thu", và chỉ ghi được khi hộ chưa có lần nào
+  cho quỹ đó (AC-023, giả định 29). Phiếu có số biên lai
+  `PT-<năm>-<5 chữ số>` liên tục theo năm (giả định 31), người thu là
+  người đăng nhập, giờ lấy từ máy chủ dữ liệu; phiếu chỉ gồm 0 đ không
+  thu tiền (giả định 30). Hộ đã chuyển đi không ghi đóng góp (giả định
+  39). Nhật ký `LAP_PHIEU_THU` cùng giao dịch, lỗi thì không lưu gì. Phần
+  lập phiếu (`PhieuThuService`, `PhieuThuDao`) dùng chung cho US-011.
+  Dùng bảng `phieu_thu`, `phieu_thu_chi_tiet`, `bo_dem_bien_lai` đã có
+  trong `database/schema.sql`, không cần nâng cấp CSDL.
+
 - US-009: màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
   51). Chọn tháng (tháng hiện tại hoặc tháng đã qua, giả định 32), hệ
   thống tạo khoản phải nộp của mỗi khoản bắt buộc cho mọi hộ đang ở, số
