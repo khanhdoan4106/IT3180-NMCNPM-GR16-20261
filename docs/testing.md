@@ -73,5 +73,8 @@ có test.
 | US-009 | AC-028 | `ChotCongNoServiceTest.ac028_chotLaiCungThangKhongTaoTrung`, `chotLaiChiBoSungHoMoiChuyenDen`; `ChotCongNoIT.chotTrungThangKhongTaoTrung`, `csdlChanTrungThangVaTrungKhoan` | Bấm "Chốt công nợ" lần hai: báo "đã chốt đủ, không có khoản mới" |
 | US-009 | AC-029 | `ChotCongNoServiceTest.ac029_hoChuaCoDienTichBiBoQuaVaCanhBao` | |
 | US-009 | AC-068 | `ChotCongNoIT.chotTaoKhoanChoHoDangOVaBoQuaHoDaChuyenDi` (dòng nhật ký `CHOT_CONG_NO`), `ghiNhatKyLoiThiRollbackToanBo` | |
+| US-007 | AC-022 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | Màn Thu phí, tab Đóng góp tự nguyện: ghi số tiền bất kỳ cho một quỹ |
+| US-007 | AC-023 | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột Đã ghi hiện "Không đóng" |
+| US-007 | AC-024 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
 
 Các Sprint sau thêm bảng cùng dạng khi bắt đầu Sprint.
