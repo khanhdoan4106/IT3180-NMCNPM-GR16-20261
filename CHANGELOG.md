@@ -5,11 +5,6 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
-## [v0.2.0] – 30/11/2026 – Sprint 2
-
-Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
-US-009, US-026, US-027 chuyển sang Sprint 3.
-
 ### Thêm
 
 - US-009: màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
@@ -25,6 +20,14 @@ US-009, US-026, US-027 chuyển sang Sprint 3.
 - US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
   nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
   Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
+
+## [v0.2.0] – 30/11/2026 – Sprint 2
+
+Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
+US-009, US-026, US-027 chuyển sang Sprint 3.
+
+### Thêm
+
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
   đơn giá cho các khoản phí bắt buộc (AC-016), ghi nhật ký thao tác
