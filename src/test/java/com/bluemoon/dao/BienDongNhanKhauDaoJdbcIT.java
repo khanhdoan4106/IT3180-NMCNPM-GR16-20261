@@ -14,6 +14,7 @@ import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
+import com.bluemoon.util.Ngay;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -48,9 +49,15 @@ class BienDongNhanKhauDaoJdbcIT {
 
     @Test
     void themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc() {
+        // Nhân khẩu thêm vào hộ được ghi "Chuyển đến" ngày hôm nay, nên mọi
+        // ngày trong test tính theo hôm nay để thứ tự không đổi theo ngày chạy.
+        LocalDate homNay = LocalDate.now();
+        LocalDate hoDen = homNay.minusDays(30);
+        LocalDate vangTu = homNay.plusDays(1);
+        LocalDate vangDen = homNay.plusDays(10);
         int hoId = hoDao.themHoGiaDinh(new YeuCauThemHo(
                 "A101", LoaiCanHo.CAN_HO, 1, new BigDecimal("70.00"),
-                "0901234567", LocalDate.of(2026, 1, 10),
+                "0901234567", hoDen,
                 "Nguyễn Văn A", LocalDate.of(1990, 1, 1), "NAM",
                 "001090000001"), admin);
 
@@ -61,16 +68,22 @@ class BienDongNhanKhauDaoJdbcIT {
 
         tttvDao.themKhaiBao(new YeuCauKhaiBao(
                 nkId, "TAM_VANG", "TV01",
-                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 10),
+                vangTu, vangDen,
                 "Công tác", "Đà Nẵng"), admin);
 
         List<BienDongNhanKhau> ds = bienDongDao.layTheoHo(hoId);
         assertEquals(3, ds.size());
-        // AC-079: mới nhất trước (ngày 2026-12-01 lên đầu)
+        // AC-079: mới nhất trước: tạm vắng (ngày mai), nhân khẩu chuyển đến
+        // (hôm nay), chủ hộ chuyển đến cùng hộ (30 ngày trước).
         assertEquals(LoaiBienDong.TAM_VANG, ds.get(0).loai());
-        assertTrue(ds.get(0).ghiChu().contains("01/12/2026"));
-        assertTrue(ds.get(0).ghiChu().contains("10/12/2026"));
+        assertEquals(vangTu, ds.get(0).ngay());
+        assertTrue(ds.get(0).ghiChu().contains(Ngay.dinhDang(vangTu)));
+        assertTrue(ds.get(0).ghiChu().contains(Ngay.dinhDang(vangDen)));
         assertEquals("admin", ds.get(0).nguoiGhi());
+        assertEquals(LoaiBienDong.CHUYEN_DEN, ds.get(1).loai());
+        assertEquals(homNay, ds.get(1).ngay());
+        assertEquals(LoaiBienDong.CHUYEN_DEN, ds.get(2).loai());
+        assertEquals(hoDen, ds.get(2).ngay());
     }
 
     @Test
