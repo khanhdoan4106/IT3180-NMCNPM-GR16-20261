@@ -22,11 +22,11 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
 | US-001 | Thêm thông tin hộ gia đình và diện tích căn hộ khi cư dân mới chuyển đến | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 3 |
-| US-002 | Lưu thông tin nhân khẩu và quan hệ với chủ hộ | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 5 |
+| US-002 | Lưu thông tin nhân khẩu và quan hệ với chủ hộ | Must | Sprint 1, Sprint 2 | TV2 Dũng | Hoàn thành (#98, #106) | 5 |
 | US-003 | Ghi nhận tạm trú, tạm vắng kèm ngày bắt đầu và kết thúc | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 5 |
 | US-004 | Xuất danh sách nhân khẩu tạm vắng | Should | Sprint 3 | TV5 Huy | Chưa bắt đầu | 3 |
-| US-026 | Đổi chủ hộ (chủ hộ mất, chuyển đi, tách hộ) | Should | Sprint 2 | TV2 Dũng | Chưa bắt đầu | 3 |
-| US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2 | TV2 Dũng | Chưa bắt đầu | 5 |
+| US-026 | Đổi chủ hộ (chủ hộ mất, chuyển đi, tách hộ) | Should | Sprint 2, Sprint 3 | TV2 Dũng | Chưa bắt đầu | 3 |
+| US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2, Sprint 3 | TV2 Dũng | Chưa bắt đầu | 5 |
 
 ## EPIC-02: Quản lý danh mục và khoản thu
 
@@ -34,11 +34,11 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-005 | Hệ thống tự tính phí dịch vụ và phí quản lý theo diện tích × đơn giá | Must | Sprint 2 | TV3 Hùng | Chưa bắt đầu | 5 |
-| US-006 | Tự tạo khoản thu tự nguyện mới theo từng đợt (VD Quỹ vì người nghèo) | Must | Sprint 1 | TV3 Hùng | Đang làm | 3 |
+| US-005 | Hệ thống tự tính phí dịch vụ và phí quản lý theo diện tích × đơn giá | Must | Sprint 2 | TV3 Hùng | Hoàn thành (#108) | 5 |
+| US-006 | Tự tạo khoản thu tự nguyện mới theo từng đợt (VD Quỹ vì người nghèo) | Must | Sprint 1, Sprint 2 | TV3 Hùng | Hoàn thành (#97) | 3 |
 | US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Chưa bắt đầu | 5 |
 | US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3 | TV3 Hùng | Chưa bắt đầu | 3 |
-| US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2 | TV3 Hùng | Chưa bắt đầu | 5 |
+| US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Đang làm (#109, #118) | 5 |
 
 ## EPIC-03: Thu phí và thanh toán
 
@@ -75,7 +75,7 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 | US-022 | Phân quyền Quản trị viên và Thủ quỹ | Should | Sprint 2 | TV1 Khánh | Hoàn thành | 5 |
 | US-023 | Đổi mật khẩu và cập nhật thông tin cá nhân | Should | Sprint 2 | TV1 Khánh | Hoàn thành | 3 |
 | TS-001 | Sao lưu dữ liệu MySQL định kỳ (hàng ngày/tuần) để tránh mất dữ liệu | Should | Sprint 1 | TV5 Huy | Hoàn thành | 5 |
-| TS-002 | Ghi nhật ký mọi thao tác thay đổi dữ liệu quan trọng | Should | Sprint 2 | TV5 Huy | Đang làm | 5 |
+| TS-002 | Ghi nhật ký mọi thao tác thay đổi dữ liệu quan trọng | Should | Sprint 2 | TV5 Huy | Hoàn thành (#103) | 5 |
 | TS-003 | Thiết lập ứng dụng Java máy tính để bàn kết nối CSDL MySQL tập trung | Must | Sprint 1 | TV1 Khánh | Hoàn thành | 5 |
 | TS-004 | Rà soát giao diện dễ dùng cho người lớn tuổi (chữ rõ, ít bước thao tác) | Could | Sprint 4 | TV2 Dũng | Chưa bắt đầu | 2 |
 

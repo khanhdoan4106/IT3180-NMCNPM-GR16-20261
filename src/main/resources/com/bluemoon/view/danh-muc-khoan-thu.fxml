@@ -61,7 +61,7 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label text="Số tiền cố định (đ)"/>
-                        <TextField onAction="#taoKhoan" fx:id="oDonGia" promptText="Để trống nếu tùy tâm đóng góp"/>
+                        <TextField onAction="#taoKhoan" fx:id="oDonGia" promptText="VD: 200.000"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label text="Ghi chú"/>
@@ -91,7 +91,7 @@
                       maxHeight="Infinity">
                     <VBox styleClass="dau-khung">
                         <Label text="CẬP NHẬT ĐƠN GIÁ PHÍ BẮT BUỘC" styleClass="tieu-de-khung"/>
-                        <Label text="Phí dịch vụ: 2.500 – 16.500 đ/m²; Phí quản lý: tối thiểu 7.000 đ/m²."
+                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên."
                                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                     </VBox>
@@ -107,7 +107,9 @@
                     </VBox>
                     <VBox styleClass="o-form">
                         <Label text="Đơn giá mới (đ/m²) *"/>
-                        <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" promptText="VD: 8000"/>
+                        <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" promptText="VD: 8.000"/>
+                        <Label fx:id="loiDonGiaMoi" styleClass="thong-bao-loi"
+                               wrapText="true" visible="false"/>
                     </VBox>
                     <HBox styleClass="hang-nut">
                         <Button text="Cập nhật đơn giá"
@@ -125,8 +127,10 @@
                     <VBox styleClass="o-form">
                         <Label text="Diện tích căn hộ (m²) *"/>
                         <TextField onAction="#tinhThuPhi" fx:id="oDienTichTinhThu"
-                                   promptText="VD: 72.50"
-                                   onKeyReleased="#tinhThuPhi"/>
+                                   promptText="VD: 72,50"
+                                   onKeyReleased="#tinhThuKhiGo"/>
+                        <Label fx:id="loiDienTich" styleClass="thong-bao-loi"
+                               wrapText="true" visible="false"/>
                     </VBox>
                     <GridPane hgap="16" vgap="8">
                         <Label text="Phí dịch vụ:" minWidth="-Infinity"

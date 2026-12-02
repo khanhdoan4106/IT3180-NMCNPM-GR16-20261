@@ -1,7 +1,11 @@
 package com.bluemoon.dao;
 
+
+
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.LoaiBienDong;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
@@ -15,6 +19,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,9 +48,28 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
 
     private static final String SQL_MA_CAN_HO =
             "SELECT ma_can_ho FROM ho_gia_dinh WHERE id = ?";
+    
+    private static final String SQL_KHOA_HO =
+            "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
+            + "WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_KHOA_NK_TRONG_HO =
+            "SELECT id, ho_ten, quan_he, trang_thai FROM nhan_khau "
+            + "WHERE ho_id = ? FOR UPDATE";
+
+    private static final String SQL_CHU_HO_CU_O_LAI =
+            "UPDATE nhan_khau SET quan_he = ? WHERE id = ?";
+
+    private static final String SQL_CHU_HO_CU_ROI_HO =
+            "UPDATE nhan_khau SET quan_he = 'KHAC', "
+            + "trang_thai = 'DA_CHUYEN_DI' WHERE id = ?";
+
+    private static final String SQL_DAT_CHU_HO_MOI =
+            "UPDATE nhan_khau SET quan_he = 'CHU_HO' WHERE id = ?";
 
     private final NguonKetNoi nguonKetNoi;
     private final NhatKyDao nhatKyDao;
+    private final BienDongNhanKhauDao bienDongDao;
 
     /** Khởi tạo DAO với nguồn CSDL mặc định. */
     public NhanKhauDaoJdbc() {
@@ -59,8 +83,16 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
 
     /** Cho phép thay DAO nhật ký để kiểm thử tình huống ghi nhật ký lỗi. */
     public NhanKhauDaoJdbc(NguonKetNoi nguonKetNoi, NhatKyDao nhatKyDao) {
+        this(nguonKetNoi, nhatKyDao,
+                new BienDongNhanKhauDaoJdbc(nguonKetNoi));
+    }
+
+    /** Cho phép thay cả DAO nhật ký và DAO biến động khi kiểm thử rollback. */
+    public NhanKhauDaoJdbc(NguonKetNoi nguonKetNoi, NhatKyDao nhatKyDao,
+            BienDongNhanKhauDao bienDongDao) {
         this.nguonKetNoi = nguonKetNoi;
         this.nhatKyDao = nhatKyDao;
+        this.bienDongDao = bienDongDao;
     }
 
     @Override
@@ -111,8 +143,16 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             ketNoi.setAutoCommit(false);
             try {
                 int id = chenNhanKhau(ketNoi, yc);
+                bienDongDao.ghi(ketNoi, yc.hoId(), id, LoaiBienDong.CHUYEN_DEN,
+                        LocalDate.now(), "Thêm nhân khẩu vào hộ",
+                        nguoiDung.id());
                 if (yc.loaiCuTru() == LoaiCuTru.TAM_TRU) {
                     chenDotTamTru(ketNoi, id, yc);
+                    String ghiChu = "Từ " + Ngay.dinhDang(yc.tamTruTu())
+                            + " đến " + Ngay.dinhDang(yc.tamTruDen());
+                    bienDongDao.ghi(ketNoi, yc.hoId(), id,
+                            LoaiBienDong.TAM_TRU, yc.tamTruTu(),
+                            ghiChu, nguoiDung.id());
                 }
                 String maCanHo = docMaCanHo(ketNoi, yc.hoId());
                 nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.THEM_NHAN_KHAU,
@@ -188,6 +228,129 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             ps.setInt(1, hoId);
             try (ResultSet kq = ps.executeQuery()) {
                 return kq.next() ? kq.getString(1) : "#" + hoId;
+            }
+        }
+    }
+
+    @Override
+    public void doiChuHo(YeuCauDoiChuHo yc, NguoiDung nguoiDung) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            kn.setAutoCommit(false);
+            try {
+                String maCanHo = khoaVaKiemTraHoDangO(kn, yc.hoId());
+                int chuHoCuId = -1;
+                String tenChuHoCu = null;
+                String tenChuHoMoi = null;
+                int soThanhVienKhacDangO = 0;
+
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_KHOA_NK_TRONG_HO)) {
+                    ps.setInt(1, yc.hoId());
+                    try (ResultSet kq = ps.executeQuery()) {
+                        while (kq.next()) {
+                            boolean dangO = "DANG_O"
+                                    .equals(kq.getString("trang_thai"));
+                            if (!dangO) {
+                                continue;
+                            }
+                            int id = kq.getInt("id");
+                            String ten = kq.getString("ho_ten");
+                            String qh = kq.getString("quan_he");
+                            if ("CHU_HO".equals(qh)) {
+                                chuHoCuId = id;
+                                tenChuHoCu = ten;
+                            } else {
+                                soThanhVienKhacDangO++;
+                                if (id == yc.chuHoMoiId()) {
+                                    tenChuHoMoi = ten;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if (soThanhVienKhacDangO == 0) {
+                    throw new IllegalArgumentException(
+                            LOI_KHONG_CON_THANH_VIEN);
+                }
+                if (chuHoCuId < 0) {
+                    throw new IllegalArgumentException(
+                            "Không tìm thấy chủ hộ hiện tại.");
+                }
+                if (tenChuHoMoi == null) {
+                    throw new IllegalArgumentException(
+                            "Thành viên được chọn không đang ở trong hộ.");
+                }
+
+                capNhatChuHoCu(kn, chuHoCuId, yc);
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_DAT_CHU_HO_MOI)) {
+                    ps.setInt(1, yc.chuHoMoiId());
+                    ps.executeUpdate();
+                }
+
+                LocalDate homNay = LocalDate.now();
+                bienDongDao.ghi(kn, yc.hoId(), yc.chuHoMoiId(),
+                        LoaiBienDong.DOI_CHU_HO, homNay,
+                        "Chủ hộ mới thay cho " + tenChuHoCu, nguoiDung.id());
+                if (yc.chuHoCuRoiHo()) {
+                    bienDongDao.ghi(kn, yc.hoId(), chuHoCuId,
+                            LoaiBienDong.CHUYEN_DI, homNay,
+                            "Chủ hộ cũ rời hộ khi đổi chủ hộ",
+                            nguoiDung.id());
+                }
+
+                String noiDung = "Đổi chủ hộ từ " + tenChuHoCu + " sang "
+                        + tenChuHoMoi + (yc.chuHoCuRoiHo()
+                        ? " (chủ hộ cũ rời hộ)"
+                        : " (chủ hộ cũ thành "
+                        + yc.quanHeMoiChuHoCu().getNhan() + ")");
+                nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.DOI_CHU_HO,
+                        "Hộ " + maCanHo, noiDung);
+
+                kn.commit();
+            } catch (SQLException | RuntimeException loi) {
+                try {
+                    kn.rollback();
+                } catch (SQLException loiRollback) {
+                    loi.addSuppressed(loiRollback);
+                }
+                throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static String khoaVaKiemTraHoDangO(Connection kn, int hoId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_KHOA_HO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()
+                        || !"DANG_O".equals(kq.getString("trang_thai"))) {
+                    throw new IllegalArgumentException(
+                            "Hộ gia đình không tồn tại hoặc đã chuyển đi.");
+                }
+                return kq.getString("ma_can_ho");
+            }
+        }
+    }
+
+    private static void capNhatChuHoCu(Connection kn, int chuHoCuId,
+            YeuCauDoiChuHo yc) throws SQLException {
+        if (yc.chuHoCuRoiHo()) {
+            try (PreparedStatement ps = kn.prepareStatement(
+                    SQL_CHU_HO_CU_ROI_HO)) {
+                ps.setInt(1, chuHoCuId);
+                ps.executeUpdate();
+            }
+        } else {
+            try (PreparedStatement ps = kn.prepareStatement(
+                    SQL_CHU_HO_CU_O_LAI)) {
+                ps.setString(1, yc.quanHeMoiChuHoCu().name());
+                ps.setInt(2, chuHoCuId);
+                ps.executeUpdate();
             }
         }
     }

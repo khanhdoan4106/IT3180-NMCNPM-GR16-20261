@@ -13,6 +13,26 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
   tài khoản chia đôi. Nút lưu ở hàng tiêu đề ghi "Lưu …"; Enter trong ô chữ
   chạy đúng nút của khung chứa ô đó.
+- US-009: màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
+  51). Chọn tháng (tháng hiện tại hoặc tháng đã qua, giả định 32), hệ
+  thống tạo khoản phải nộp của mỗi khoản bắt buộc cho mọi hộ đang ở, số
+  tiền = diện tích × đơn giá hiện hành, làm tròn đến đồng; lưu kèm diện
+  tích và đơn giá lúc chốt (AC-027). Chốt lại cùng tháng chỉ thêm khoản
+  còn thiếu, khoản đã có giữ nguyên (AC-028, giả định 15); CSDL chặn
+  trùng bằng `uq_dt_thang`, `uq_pn_dot_ho_khoan`. Hộ chưa có diện tích
+  được bỏ qua kèm cảnh báo (AC-029). Ghi nhật ký `CHOT_CONG_NO` cùng giao
+  dịch, lỗi thì hủy cả lần chốt. Dùng bảng `dot_thu`, `phai_nop` đã có
+  trong `database/schema.sql`, không cần nâng cấp CSDL.
+- US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
+  nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
+  Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
+
+## [v0.2.0] – 30/11/2026 – Sprint 2
+
+Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
+US-009, US-026, US-027 chuyển sang Sprint 3.
+
+### Thêm
 
 - US-005: tự động tính phí dịch vụ và phí quản lý theo diện tích × đơn giá,
   làm tròn đến đơn vị đồng (AC-015, AC-018). Cho phép Quản trị viên cập nhật
@@ -38,15 +58,28 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   mới nhất ở trên, cột Thao tác hiện nhãn tiếng Việt từ enum `ThaoTac`
   (khớp danh sách mã trong `database/schema.sql`). Ghi nhật ký cùng
   transaction với thao tác: lỗi ghi nhật ký thì thao tác rollback. Đã
-  tích hợp thêm hộ, thêm nhân khẩu, ghi tạm trú/tạm vắng và các thay đổi
+  tích hợp thêm hộ, thêm nhân khẩu, ghi tạm trú/tạm vắng, các thay đổi
   tài khoản (tạo, sửa thông tin, đổi mật khẩu, đổi vai trò, khóa/mở khóa,
-  đặt lại mật khẩu); nhật ký không lưu mật khẩu rõ hay chuỗi băm. Các
+  đặt lại mật khẩu), cập nhật đơn giá và tạo khoản thu tự nguyện; nhật ký không lưu mật khẩu rõ hay chuỗi băm. Các
   nghiệp vụ còn lại chưa có API nên chưa tích hợp. Cần nâng cấp CSDL cũ
   bằng `database/migration_ts002_tai_khoan.sql` (thêm hai mã
   `SUA_THONG_TIN_TAI_KHOAN`, `DOI_MAT_KHAU`).
+  - US-027: ghi và tra cứu lịch sử biến động nhân khẩu theo hộ (AC-076, AC-077,
+  AC-078, AC-079). Tự động ghi biến động khi thêm hộ, thêm nhân khẩu và khai
+  báo tạm trú/tạm vắng trong cùng giao dịch CSDL (rollback nếu lỗi). Bổ sung
+  hộp thoại xem lịch sử biến động chỉ đọc, sắp xếp mới nhất trước trên màn hình
+  Nhân khẩu.
 
 ### Sửa
 
+- US-005: ô chọn khoản phí bắt buộc và phần tính thử phí nạp riêng, không
+  phụ thuộc ô tìm kiếm của bảng; bỏ đơn giá mặc định 7.000 đ/m² khi tính
+  thử, khoản chưa có đơn giá hiện "-". Ô đơn giá mới và ô diện tích để
+  trống hay nhập sai thì báo lỗi ngay dưới ô. Chữ hiển thị theo
+  `docs/design/ui.md`: bỏ mã US/AC khỏi tiêu đề khung, gợi ý nhập "VD:
+  8.000", "VD: 72,50", số tiền có dấu chấm ngăn cách hàng nghìn. Thêm test
+  Thủ quỹ và phiên chưa đăng nhập bị từ chối ở cả hàm đọc lẫn hàm đổi đơn
+  giá, và integration test ghi nhật ký lỗi thì đơn giá rollback.
 - US-001: form thêm hộ có loại cư trú của chủ hộ. Chủ hộ tạm trú bắt
   buộc nhập nơi thường trú và thời hạn; hộ, chủ hộ và đợt tạm trú đầu
   tiên lưu trong một giao dịch (giả định 10).
@@ -145,5 +178,6 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...main
+[v0.2.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0

@@ -1,5 +1,6 @@
 package com.bluemoon.service;
 
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
@@ -140,5 +141,30 @@ public class NhanKhauService {
 
     private static String chuanHoa(String chuoi) {
         return (chuoi == null || chuoi.isBlank()) ? null : chuoi.trim();
+ 
+ 
+    }
+
+    /**
+     * Kiểm tra quyền, dữ liệu đầu vào và đổi chủ hộ (US-026).
+     *
+     * @param yc thông tin đổi chủ hộ
+     */
+    public void doiChuHo(YeuCauDoiChuHo yc) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        if (yc == null || yc.hoId() <= 0) {
+            throw new IllegalArgumentException("Vui lòng chọn hộ gia đình.");
+        }
+        if (yc.chuHoMoiId() <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn thành viên làm chủ hộ mới.");
+        }
+        if (!yc.chuHoCuRoiHo()
+                && (yc.quanHeMoiChuHoCu() == null
+                        || yc.quanHeMoiChuHoCu() == QuanHe.CHU_HO)) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn quan hệ mới hợp lệ cho chủ hộ cũ.");
+        }
+        nhanKhauDao.doiChuHo(yc, nguoiDung);
     }
 }

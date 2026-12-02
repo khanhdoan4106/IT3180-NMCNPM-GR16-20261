@@ -9,6 +9,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -37,13 +38,17 @@
     <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
-            <HBox styleClass="khung" alignment="CENTER_LEFT">
+            <FlowPane styleClass="khung, hang-thao-tac" alignment="CENTER_LEFT">
                 <Label text="Chọn hộ gia đình" minWidth="-Infinity"/>
                 <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
                           promptText="Chọn mã hộ - tên chủ hộ..."/>
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>
-            </HBox>
+                <Button text="Đổi chủ hộ" onAction="#moHopThoaiDoiChuHo"
+                        minWidth="-Infinity"/>
+                <Button text="Lịch sử biến động"
+                        onAction="#moLichSuBienDong" minWidth="-Infinity"/>
+            </FlowPane>
 
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">

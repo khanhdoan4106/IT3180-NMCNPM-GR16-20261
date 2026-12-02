@@ -56,6 +56,8 @@ public final class NhanTrangThai {
             case "Đang ở", "Hoạt động", "Đang hoạt động", "Đang thu" ->
                     Kieu.TOT;
             case "Bị khóa", "Đã khóa" -> Kieu.XAU;
+            case "Chuyển đến" -> Kieu.TOT;
+            case "Tạm vắng" -> Kieu.CANH_BAO;
             default -> Kieu.TRUNG_TINH;
         };
     }

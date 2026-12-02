@@ -1,6 +1,7 @@
 package com.bluemoon.dao;
 
 import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.NguoiDung;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -18,6 +19,15 @@ public interface KhoanPhiDao {
      * @throws LoiCsdl khi không ghi được dữ liệu vào CSDL
      */
     int them(KhoanPhi khoanPhi);
+
+    /**
+     * Thêm khoản thu và ghi nhật ký trong cùng transaction.
+     *
+     * @param khoanPhi khoản thu cần thêm
+     * @param nguoiDung người thực hiện thao tác
+     * @return mã định danh vừa sinh
+     */
+    int them(KhoanPhi khoanPhi, NguoiDung nguoiDung);
 
     /**
      * Kiểm tra xem tên khoản thu đã tồn tại trong cùng đợt thu (cùng ngày bắt

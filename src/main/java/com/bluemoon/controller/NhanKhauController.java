@@ -1,30 +1,46 @@
 package com.bluemoon.controller;
 
+
+import javafx.scene.layout.VBox;
+import javafx.scene.Node;
+import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.HopThoai;
+import com.bluemoon.dao.NhanKhauDao;
+import com.bluemoon.model.YeuCauDoiChuHo;
+import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.NhanKhauDaoJdbc;
+import com.bluemoon.model.BienDongNhanKhau;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauThemNhanKhau;
+import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.util.StringConverter;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.CheckBox;
+import javafx.scene.layout.GridPane;
 
 /**
  * Điều khiển màn hình quản lý nhân khẩu ({@code nhan-khau.fxml}).
@@ -38,6 +54,7 @@ public class NhanKhauController {
 
     private final HoGiaDinhService hoService;
     private final NhanKhauService nkService;
+    private final BienDongNhanKhauService bienDongService;
 
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
@@ -69,6 +86,8 @@ public class NhanKhauController {
     public NhanKhauController() {
         this.hoService = new HoGiaDinhService(new HoGiaDinhDaoJdbc());
         this.nkService = new NhanKhauService(new NhanKhauDaoJdbc());
+        this.bienDongService = new BienDongNhanKhauService(
+                new BienDongNhanKhauDaoJdbc());
     }
 
     @FXML
@@ -215,6 +234,194 @@ public class NhanKhauController {
     private void nhapLai() {
         xoaTrangForm();
         anThongBao();
+    }
+
+    @FXML
+    private void moHopThoaiDoiChuHo() {
+        anThongBao();
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        if (ho == null) {
+            hienLoi("Vui lòng chọn một hộ gia đình.");
+            return;
+        }
+        List<NhanKhau> tatCa = bang.getItems();
+        NhanKhau chuHoCu = tatCa.stream()
+                .filter(nk -> "CHU_HO".equals(nk.quanHe()))
+                .findFirst().orElse(null);
+        List<NhanKhau> ungVien = tatCa.stream()
+                .filter(nk -> !"CHU_HO".equals(nk.quanHe()))
+                .toList();
+        if (ungVien.isEmpty()) {
+            hienLoi(NhanKhauDao.LOI_KHONG_CON_THANH_VIEN);
+            return;
+        }
+
+        Optional<YeuCauDoiChuHo> ketQua =
+                hienHopThoaiDoiChuHo(ho, chuHoCu, ungVien);
+        if (ketQua.isEmpty()) {
+            return;
+        }
+        try {
+            nkService.doiChuHo(ketQua.get());
+            taiLai();
+            hienThanhCong("Đã đổi chủ hộ thành công.");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    private Optional<YeuCauDoiChuHo> hienHopThoaiDoiChuHo(
+            HoGiaDinh ho, NhanKhau chuHoCu, List<NhanKhau> ungVien) {
+        Dialog<YeuCauDoiChuHo> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Đổi chủ hộ - Hộ " + ho.maCanHo());
+        ButtonType nutLuu = new ButtonType(
+                "Lưu chủ hộ mới", ButtonBar.ButtonData.OK_DONE);
+        hopThoai.getDialogPane().getButtonTypes().addAll(nutLuu,
+                new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE));
+
+        ComboBox<NhanKhau> chonMoi = new ComboBox<>(
+                FXCollections.observableArrayList(ungVien));
+        chonMoi.setPrefWidth(260);
+        chonMoi.setConverter(new StringConverter<NhanKhau>() {
+            @Override
+            public String toString(NhanKhau nk) {
+                return nk == null ? "" : nk.hoTen() + " ("
+                        + QuanHe.tuMa(nk.quanHe()).getNhan() + ")";
+            }
+
+            @Override
+            public NhanKhau fromString(String s) {
+                return null;
+            }
+        });
+        chonMoi.getSelectionModel().selectFirst();
+
+        CheckBox oRoiHo = new CheckBox("Chủ hộ cũ rời hộ (chuyển đi)");
+        ComboBox<QuanHe> chonQuanHeCu = new ComboBox<>(
+                FXCollections.observableArrayList(
+                        QuanHe.VO_CHONG, QuanHe.CON,
+                        QuanHe.BO_ME, QuanHe.KHAC));
+        chonQuanHeCu.setPrefWidth(260);
+        chonQuanHeCu.setValue(QuanHe.VO_CHONG);
+        chonQuanHeCu.disableProperty().bind(oRoiHo.selectedProperty());
+
+        Label chuHoHienTai = new Label(
+                chuHoCu != null ? chuHoCu.hoTen() : "");
+        chuHoHienTai.getStyleClass().add("gia-tri-chi-xem");
+        chonMoi.setMaxWidth(Double.MAX_VALUE);
+        chonQuanHeCu.setMaxWidth(Double.MAX_VALUE);
+        VBox noiDung = new VBox(
+                dauKhung("ĐỔI CHỦ HỘ", "Hộ " + ho.maCanHo()
+                        + ": chọn thành viên đang ở làm chủ hộ mới."),
+                oForm("Chủ hộ hiện tại", chuHoHienTai),
+                oForm("Chủ hộ mới *", chonMoi),
+                oRoiHo,
+                oForm("Quan hệ mới của chủ hộ cũ", chonQuanHeCu));
+        noiDung.getStyleClass().add("noi-dung");
+        noiDung.setPrefWidth(440);
+
+        HopThoai.ganKieu(hopThoai);
+        hopThoai.getDialogPane().setContent(noiDung);
+        hopThoai.getDialogPane().lookupButton(nutLuu).getStyleClass()
+                .add("nut-chinh");
+        hopThoai.setResultConverter(nut -> {
+            if (nut != nutLuu || chonMoi.getValue() == null) {
+                return null;
+            }
+            boolean roiHo = oRoiHo.isSelected();
+            return new YeuCauDoiChuHo(ho.id(), chonMoi.getValue().id(),
+                    roiHo, roiHo ? null : chonQuanHeCu.getValue());
+        });
+        return hopThoai.showAndWait();
+    }
+    @FXML
+    private void moLichSuBienDong() {
+        anThongBao();
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        if (ho == null) {
+            hienLoi("Vui lòng chọn một hộ gia đình.");
+            return;
+        }
+        try {
+            List<BienDongNhanKhau> ds = bienDongService.layTheoHo(ho.id());
+            hienHopThoaiLichSu(ho, ds);
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    private void hienHopThoaiLichSu(HoGiaDinh ho,
+            List<BienDongNhanKhau> ds) {
+        Dialog<Void> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Lịch sử biến động - Hộ " + ho.maCanHo());
+        hopThoai.getDialogPane().getButtonTypes().add(
+                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+        HopThoai.ganKieu(hopThoai);
+
+        TableView<BienDongNhanKhau> bangLs = new TableView<>();
+        bangLs.setPrefSize(840, 420);
+        bangLs.setPlaceholder(new Label("Chưa có lịch sử biến động."));
+
+        TableColumn<BienDongNhanKhau, String> cotNgay =
+                new TableColumn<>("Ngày");
+        cotNgay.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().ngay().format(NGAY)));
+        cotNgay.setPrefWidth(120);
+
+        TableColumn<BienDongNhanKhau, String> cotLoai =
+                new TableColumn<>("Loại biến động");
+        cotLoai.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().loai().getNhan()));
+        cotLoai.setPrefWidth(150);
+        NhanTrangThai.gan(cotLoai);
+
+        TableColumn<BienDongNhanKhau, String> cotTen =
+                new TableColumn<>("Nhân khẩu");
+        cotTen.setCellValueFactory(
+                d -> new SimpleStringProperty(d.getValue().hoTen()));
+        cotTen.setPrefWidth(160);
+
+        TableColumn<BienDongNhanKhau, String> cotGhiChu =
+                new TableColumn<>("Ghi chú");
+        cotGhiChu.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().ghiChu() != null ? d.getValue().ghiChu() : ""));
+        cotGhiChu.setPrefWidth(260);
+
+        TableColumn<BienDongNhanKhau, String> cotNguoi =
+                new TableColumn<>("Người ghi");
+        cotNguoi.setCellValueFactory(
+                d -> new SimpleStringProperty(d.getValue().nguoiGhi()));
+        cotNguoi.setPrefWidth(110);
+
+        bangLs.getColumns().addAll(
+                List.of(cotNgay, cotLoai, cotTen, cotGhiChu, cotNguoi));
+        bangLs.getItems().setAll(ds);
+
+        VBox noiDung = new VBox(dauKhung("LỊCH SỬ BIẾN ĐỘNG",
+                "Hộ " + ho.maCanHo() + ", mới nhất ở trên; chỉ xem."),
+                bangLs);
+        noiDung.getStyleClass().add("noi-dung");
+        hopThoai.getDialogPane().setContent(noiDung);
+        hopThoai.showAndWait();
+    }
+
+    /** Tiêu đề khung in hoa và dòng phụ, như đầu khung trong FXML. */
+    private static VBox dauKhung(String tieuDe, String moTa) {
+        Label td = new Label(tieuDe);
+        td.getStyleClass().add("tieu-de-khung");
+        Label mt = new Label(moTa);
+        mt.getStyleClass().add("mo-ta-khung");
+        mt.setWrapText(true);
+        VBox dau = new VBox(td, mt);
+        dau.getStyleClass().add("dau-khung");
+        return dau;
+    }
+
+    /** Nhãn đứng trên ô nhập (o-form trong ui.md). */
+    private static VBox oForm(String nhan, Node o) {
+        VBox khoi = new VBox(new Label(nhan), o);
+        khoi.getStyleClass().add("o-form");
+        return khoi;
     }
 
     private void xoaTrangForm() {

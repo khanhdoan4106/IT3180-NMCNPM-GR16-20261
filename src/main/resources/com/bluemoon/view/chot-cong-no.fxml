@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Màn hình Chốt công nợ (US-009, UC014). -->
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.ChotCongNoController"
+      styleClass="trang">
+
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Chốt công nợ" styleClass="tieu-de-trang"/>
+            <Label text="Tạo khoản phải nộp hằng tháng cho các hộ đang ở."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <Button text="Chốt công nợ" onAction="#chot"
+                styleClass="nut-chinh" minWidth="-Infinity"/>
+    </HBox>
+
+    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
+           wrapText="true" minHeight="-Infinity" visible="false"/>
+    <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
+           wrapText="true" minHeight="-Infinity" visible="false"/>
+    <Label fx:id="lblCanhBao" styleClass="thong-bao-canh-bao"
+           wrapText="true" minHeight="-Infinity" visible="false"/>
+
+    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox styleClass="noi-dung">
+            <VBox styleClass="khung">
+                <VBox styleClass="dau-khung">
+                    <Label text="THÁNG CẦN CHỐT" styleClass="tieu-de-khung"/>
+                    <Label text="Số tiền mỗi khoản bằng diện tích × đơn giá hiện hành. Chốt lại tháng đã chốt chỉ thêm khoản còn thiếu, khoản đã có giữ nguyên."
+                           styleClass="mo-ta-khung" wrapText="true"
+                           minHeight="-Infinity"/>
+                </VBox>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="Tháng *" minWidth="-Infinity"/>
+                    <VBox spacing="4">
+                        <ComboBox fx:id="cboThang" prefWidth="220"/>
+                        <Label fx:id="loiThang" styleClass="thong-bao-loi"
+                               wrapText="true" visible="false"/>
+                    </VBox>
+                    <Label fx:id="nhanTrangThaiThang"
+                           styleClass="nhan-trang-thai, canh-bao"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="lblTrangThaiThang" styleClass="chu-phu"
+                           wrapText="true" minHeight="-Infinity"/>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="khung" VBox.vgrow="ALWAYS">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <VBox styleClass="dau-khung" HBox.hgrow="ALWAYS">
+                        <Label fx:id="lblTieuDeBang" text="KHOẢN PHẢI NỘP"
+                               styleClass="tieu-de-khung"/>
+                        <Label fx:id="lblTongBang" styleClass="mo-ta-khung"
+                               wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                    <Button text="Tải lại" onAction="#taiLai"
+                            minWidth="-Infinity"/>
+                </HBox>
+
+                <TableView fx:id="bangPhaiNop" VBox.vgrow="ALWAYS"
+                           prefHeight="280" minHeight="220">
+                    <placeholder>
+                        <Label fx:id="lblBangTrong"
+                               text="Tháng này chưa chốt công nợ."/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
+                                     prefWidth="110"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                                     prefWidth="200"/>
+                        <TableColumn fx:id="cotKhoan" text="Khoản thu"
+                                     prefWidth="160"/>
+                        <TableColumn fx:id="cotDienTich" text="Diện tích"
+                                     prefWidth="110"
+                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                        <TableColumn fx:id="cotDonGia" text="Đơn giá"
+                                     prefWidth="130"
+                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                        <TableColumn fx:id="cotSoTien" text="Số tiền"
+                                     prefWidth="140"
+                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

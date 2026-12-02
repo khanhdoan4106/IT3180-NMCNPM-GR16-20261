@@ -1,0 +1,431 @@
+package com.bluemoon.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.bluemoon.dao.DotThuDao;
+import com.bluemoon.dao.HoGiaDinhDao;
+import com.bluemoon.dao.KhoanPhiDao;
+import com.bluemoon.dao.LoaiLoiCsdl;
+import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.PhaiNopDao;
+import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.DotThu;
+import com.bluemoon.model.HoGiaDinh;
+import com.bluemoon.model.KetQuaChotCongNo;
+import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LoaiKhoanPhi;
+import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.TrangThaiKhoanPhi;
+import com.bluemoon.model.VaiTro;
+import com.bluemoon.model.YeuCauThemHo;
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Nghiệp vụ chốt công nợ (US-009, UC014) với DAO giả. */
+class ChotCongNoServiceTest {
+
+    private static final YearMonth THANG_11 = YearMonth.of(2026, 11);
+    private static final Clock GIUA_THANG_11 = Clock.fixed(
+            Instant.parse("2026-11-15T03:00:00Z"),
+            ZoneId.of("Asia/Ho_Chi_Minh"));
+
+    private HoGia hoDao;
+    private KhoanGia khoanDao;
+    private PhaiNopGia phaiNopDao;
+    private ChotCongNoService service;
+
+    @BeforeEach
+    void datLai() {
+        hoDao = new HoGia();
+        khoanDao = new KhoanGia();
+        phaiNopDao = new PhaiNopGia();
+        service = new ChotCongNoService(hoDao, khoanDao, phaiNopDao,
+                phaiNopDao, GIUA_THANG_11);
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
+                VaiTro.QUAN_TRI));
+        khoanDao.batBuoc(10, "Phí dịch vụ", 5000);
+        khoanDao.batBuoc(11, "Phí quản lý", 7000);
+        khoanDao.ds.add(new KhoanPhi(12, "Quỹ vì người nghèo",
+                LoaiKhoanPhi.TU_NGUYEN, CachTinhPhi.CO_DINH_THEO_HO,
+                BigDecimal.valueOf(50000), LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 30), TrangThaiKhoanPhi.DANG_THU,
+                null));
+    }
+
+    @AfterEach
+    void ketThuc() {
+        PhienDangNhap.ketThuc();
+    }
+
+    @Test
+    void ac027_taoKhoanChoMoiHoDangOVaMoiKhoanBatBuoc() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        hoDao.them(2, "A-102", "100.00", LocalDate.of(2026, 11, 20));
+
+        KetQuaChotCongNo kq = service.chot(THANG_11);
+
+        assertEquals(2, kq.soHoDuocChot());
+        assertEquals(4, kq.soKhoanTaoMoi());
+        assertEquals(0, kq.soKhoanBoQua());
+        assertEquals(LocalDate.of(2026, 11, 1), kq.thang());
+        // 72,5 × 5.000 + 72,5 × 7.000 + 100 × 5.000 + 100 × 7.000
+        assertEquals(0, new BigDecimal("2070000").compareTo(kq.tongTien()));
+        assertTrue(kq.danhSachCanhBao().isEmpty());
+        assertEquals(0, new BigDecimal("362500")
+                .compareTo(phaiNopDao.tien(1, 10)));
+        assertEquals(0, new BigDecimal("507500")
+                .compareTo(phaiNopDao.tien(1, 11)));
+        // Khoản tự nguyện không tạo công nợ (giả định 16).
+        assertTrue(phaiNopDao.luu.stream()
+                .noneMatch(p -> p.khoanPhiId() == 12));
+        assertEquals(List.of("Công nợ tháng 11/2026 | Tạo 4 khoản phải nộp "
+                + "cho 2 hộ, 2.070.000 đ"), phaiNopDao.nhatKy);
+    }
+
+    @Test
+    void ac028_chotLaiCungThangKhongTaoTrung() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+
+        KetQuaChotCongNo lan2 = service.chot(THANG_11);
+
+        assertEquals(0, lan2.soKhoanTaoMoi());
+        assertEquals(2, lan2.soKhoanBoQua());
+        assertEquals(2, phaiNopDao.luu.size());
+        assertEquals(1, phaiNopDao.nhatKy.size());
+    }
+
+    @Test
+    void chotLaiChiBoSungHoMoiChuyenDen() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        hoDao.them(2, "A-102", "60.00", LocalDate.of(2026, 11, 25));
+
+        KetQuaChotCongNo lan2 = service.chot(THANG_11);
+
+        assertEquals(2, lan2.soKhoanTaoMoi());
+        assertEquals(2, lan2.soKhoanBoQua());
+        assertEquals(4, phaiNopDao.luu.size());
+        assertTrue(phaiNopDao.nhatKy.get(1).endsWith(
+                "chốt bổ sung, giữ nguyên 2 khoản đã có"));
+    }
+
+    @Test
+    void ac029_hoChuaCoDienTichBiBoQuaVaCanhBao() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        hoDao.ds.add(new HoGiaDinh(2, "A-102", LoaiCanHo.CAN_HO, 1, null,
+                "Chủ hộ", null, 1, LocalDate.of(2025, 1, 1)));
+
+        KetQuaChotCongNo kq = service.chot(THANG_11);
+
+        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(2, kq.soKhoanTaoMoi());
+        assertEquals(List.of("Hộ A-102 chưa có diện tích, đã bỏ qua."),
+                kq.danhSachCanhBao());
+        assertTrue(phaiNopDao.luu.stream().noneMatch(p -> p.hoId() == 2));
+    }
+
+    @Test
+    void giaDinh32_chotBuThangCuChiTinhHoVaKhoanCoTrongThang() {
+        hoDao.them(1, "A-101", "50.00", LocalDate.of(2026, 8, 31));
+        hoDao.them(2, "A-102", "50.00", LocalDate.of(2026, 9, 1));
+        khoanDao.ds.add(new KhoanPhi(13, "Phí gửi xe", LoaiKhoanPhi.BAT_BUOC,
+                CachTinhPhi.THEO_DIEN_TICH, BigDecimal.valueOf(3000),
+                LocalDate.of(2026, 10, 1), null, TrangThaiKhoanPhi.DANG_THU,
+                null));
+        khoanDao.ds.add(new KhoanPhi(14, "Phí cũ", LoaiKhoanPhi.BAT_BUOC,
+                CachTinhPhi.THEO_DIEN_TICH, BigDecimal.valueOf(3000),
+                LocalDate.of(2026, 1, 1), LocalDate.of(2026, 7, 31),
+                TrangThaiKhoanPhi.DA_DONG, null));
+
+        KetQuaChotCongNo kq = service.chot(YearMonth.of(2026, 8));
+
+        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(2, kq.soKhoanTaoMoi());
+        assertTrue(phaiNopDao.luu.stream().allMatch(p -> p.hoId() == 1
+                && (p.khoanPhiId() == 10 || p.khoanPhiId() == 11)));
+    }
+
+    @Test
+    void khongCoKhoanBatBuocThiBaoLoiVaKhongGhi() {
+        khoanDao.ds.removeIf(k -> k.loai() == LoaiKhoanPhi.BAT_BUOC);
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+
+        LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
+                () -> service.chot(THANG_11));
+        assertEquals("Chưa có khoản phí bắt buộc cho tháng 11/2026.",
+                loi.getMessage());
+        assertEquals(0, phaiNopDao.soLanGhi);
+    }
+
+    @Test
+    void khongCoHoDangOThiKhongTaoDotThu() {
+        KetQuaChotCongNo kq = service.chot(THANG_11);
+
+        assertEquals(0, kq.soKhoanTaoMoi());
+        assertEquals(0, phaiNopDao.soLanGhi);
+        assertEquals(List.of("Không có hộ nào đang ở trong tháng 11/2026 "
+                + "để chốt."), kq.danhSachCanhBao());
+    }
+
+    @Test
+    void thangChuaToiHoacChuaChonBiChan() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+
+        assertThrows(LoiNghiepVu.class,
+                () -> service.chot(YearMonth.of(2026, 12)));
+        assertThrows(LoiNghiepVu.class, () -> service.chot(null));
+        assertEquals(0, phaiNopDao.soLanGhi);
+    }
+
+    @Test
+    void giaDinh51_thuQuyDuocChot() {
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+
+        assertEquals(2, service.chot(THANG_11).soKhoanTaoMoi());
+        assertEquals(2, phaiNopDao.nguoiChot);
+    }
+
+    @Test
+    void chuaDangNhapBiTuChoiTruocKhiDocGhi() {
+        PhienDangNhap.ketThuc();
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+
+        assertThrows(LoiKhongCoQuyen.class, () -> service.chot(THANG_11));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.xemDotThu(THANG_11));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.danhSachPhaiNop(THANG_11));
+        assertEquals(0, hoDao.soLanDoc);
+        assertEquals(0, phaiNopDao.soLanGhi);
+    }
+
+    @Test
+    void xemDotThuVaDanhSachSauKhiChot() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        assertTrue(service.xemDotThu(THANG_11).isEmpty());
+
+        service.chot(THANG_11);
+
+        assertTrue(service.xemDotThu(THANG_11).isPresent());
+        assertEquals(2, service.danhSachPhaiNop(THANG_11).size());
+        assertTrue(service.danhSachPhaiNop(YearMonth.of(2026, 10)).isEmpty());
+    }
+
+    @Test
+    void giaDinh15_nhacChotKhiThangHienTaiChuaChot() {
+        assertEquals(Optional.of("Công nợ tháng 11/2026 chưa được chốt."),
+                service.cauNhacChot());
+
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        assertEquals(Optional.of("Công nợ tháng 11/2026 chưa được chốt."),
+                service.cauNhacChot());
+    }
+
+    @Test
+    void giaDinh15_daChotThangHienTaiThiKhongNhac() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+
+        assertTrue(service.cauNhacChot().isEmpty());
+    }
+
+    @Test
+    void giaDinh15_chotThangCuKhongTatNhacThangHienTai() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(YearMonth.of(2026, 10));
+
+        assertTrue(service.cauNhacChot().isPresent());
+    }
+
+    @Test
+    void giaDinh15_khongCoQuyenThiKhongNhacVaKhongDoc() {
+        PhienDangNhap.ketThuc();
+
+        assertTrue(service.cauNhacChot().isEmpty());
+        assertEquals(0, phaiNopDao.soLanDocDot);
+    }
+
+    @Test
+    void giaDinh15_loiCsdlThiAnNhacKhongNemLoi() {
+        phaiNopDao.loiDoc = true;
+
+        assertTrue(service.cauNhacChot().isEmpty());
+        assertEquals(1, phaiNopDao.soLanDocDot);
+    }
+
+    @Test
+    void soTienLamTronDenDong() {
+        assertEquals(new BigDecimal("362823"), ChotCongNoService.tinhTien(
+                new BigDecimal("72.55"), new BigDecimal("5001")));
+    }
+
+    /** Hộ giả: chỉ đọc danh sách hộ đang ở. */
+    private static final class HoGia implements HoGiaDinhDao {
+        private final List<HoGiaDinh> ds = new ArrayList<>();
+        private int soLanDoc;
+
+        void them(int id, String ma, String dienTich, LocalDate den) {
+            ds.add(new HoGiaDinh(id, ma, LoaiCanHo.CAN_HO, 1,
+                    new BigDecimal(dienTich), "Chủ hộ " + ma, null, 1, den));
+        }
+
+        @Override
+        public List<HoGiaDinh> layDanhSachDangO() {
+            soLanDoc++;
+            return new ArrayList<>(ds);
+        }
+
+        @Override
+        public boolean tonTaiMaCanHoDangO(String maCanHo) {
+            return false;
+        }
+
+        @Override
+        public boolean tonTaiCccdDangO(String soCccd) {
+            return false;
+        }
+
+        @Override
+        public int themHoGiaDinh(YeuCauThemHo yeuCau, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    /** Khoản phí giả: chỉ đọc danh sách. */
+    private static final class KhoanGia implements KhoanPhiDao {
+        private final List<KhoanPhi> ds = new ArrayList<>();
+
+        void batBuoc(int id, String ten, long donGia) {
+            ds.add(new KhoanPhi(id, ten, LoaiKhoanPhi.BAT_BUOC,
+                    CachTinhPhi.THEO_DIEN_TICH, BigDecimal.valueOf(donGia),
+                    LocalDate.of(2026, 1, 1), null,
+                    TrangThaiKhoanPhi.DANG_THU, null));
+        }
+
+        @Override
+        public int them(KhoanPhi khoanPhi) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int them(KhoanPhi khoanPhi, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean tonTaiTenTrongDot(String ten, LocalDate tuNgay) {
+            return false;
+        }
+
+        @Override
+        public List<KhoanPhi> layDanhSach() {
+            return new ArrayList<>(ds);
+        }
+
+        @Override
+        public Optional<KhoanPhi> timTheoId(int id) {
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<KhoanPhi> timTheoTen(String ten) {
+            return Optional.empty();
+        }
+
+        @Override
+        public void capNhatDonGia(int id, BigDecimal donGiaMoi,
+                NguoiDung nguoiDung, String noiDungNhatKy) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    /** Đợt thu và khoản phải nộp giả, bỏ qua cặp hộ – khoản đã có. */
+    private static final class PhaiNopGia implements PhaiNopDao, DotThuDao {
+        private final List<PhaiNop> luu = new ArrayList<>();
+        private final List<String> nhatKy = new ArrayList<>();
+        private DotThu dot;
+        private int soLanGhi;
+        private int nguoiChot;
+        private int soLanDocDot;
+        private boolean loiDoc;
+
+        BigDecimal tien(int hoId, int khoanId) {
+            return luu.stream().filter(p -> p.hoId() == hoId
+                    && p.khoanPhiId() == khoanId).findFirst().orElseThrow()
+                    .soTien();
+        }
+
+        @Override
+        public Optional<DotThu> timTheoThang(LocalDate thang) {
+            soLanDocDot++;
+            if (loiDoc) {
+                throw new LoiCsdl(LoaiLoiCsdl.KHONG_TOI_MAY_CHU, null);
+            }
+            return dot != null && dot.thang().equals(thang)
+                    ? Optional.of(dot) : Optional.empty();
+        }
+
+        @Override
+        public KetQuaGhi ghiChot(LocalDate thang, List<PhaiNop> canTao,
+                NguoiDung nguoi, String doiTuong,
+                Function<KetQuaGhi, String> noiDung) {
+            soLanGhi++;
+            nguoiChot = nguoi.id();
+            if (dot == null) {
+                dot = new DotThu(1, thang, nguoi.id(), LocalDateTime.now());
+            }
+            Set<String> daCo = new HashSet<>();
+            luu.forEach(p -> daCo.add(p.hoId() + ":" + p.khoanPhiId()));
+            int moi = 0;
+            int cu = 0;
+            Set<Integer> ho = new HashSet<>();
+            BigDecimal tienMoi = BigDecimal.ZERO;
+            for (PhaiNop p : canTao) {
+                if (!daCo.add(p.hoId() + ":" + p.khoanPhiId())) {
+                    cu++;
+                    continue;
+                }
+                luu.add(p);
+                moi++;
+                ho.add(p.hoId());
+                tienMoi = tienMoi.add(p.soTien());
+            }
+            BigDecimal tong = luu.stream().map(PhaiNop::soTien)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            KetQuaGhi kq = new KetQuaGhi(dot.id(), moi, cu, ho.size(),
+                    tienMoi, tong);
+            if (moi > 0) {
+                nhatKy.add(doiTuong + " | " + noiDung.apply(kq));
+            }
+            return kq;
+        }
+
+        @Override
+        public List<PhaiNop> danhSachTheoThang(LocalDate thang) {
+            return dot != null && dot.thang().equals(thang)
+                    ? new ArrayList<>(luu) : List.of();
+        }
+    }
+}

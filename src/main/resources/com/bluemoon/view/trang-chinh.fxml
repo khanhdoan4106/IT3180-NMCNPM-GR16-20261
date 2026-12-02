@@ -19,6 +19,21 @@
         </VBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
+    <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
+    <HBox fx:id="hangNhacChot" styleClass="khung" spacing="16"
+          alignment="CENTER_LEFT" visible="false">
+        <Label text="Chưa chốt" styleClass="nhan-trang-thai, canh-bao"
+               minWidth="-Infinity"/>
+        <VBox HBox.hgrow="ALWAYS">
+            <Label fx:id="cauNhacChot" styleClass="gia-tri-chi-xem"
+                   wrapText="true" minHeight="-Infinity"/>
+            <Label text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
+                   styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <Button text="Mở Chốt công nợ" onAction="#moChotCongNo"
+                styleClass="nut-chinh" minWidth="-Infinity"/>
+    </HBox>
     <HBox styleClass="hang-the">
         <VBox styleClass="the-so-lieu">
             <HBox styleClass="dau-the">

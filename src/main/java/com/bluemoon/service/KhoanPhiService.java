@@ -103,6 +103,23 @@ public class KhoanPhiService {
     }
 
     /**
+     * Các khoản phí bắt buộc (phí dịch vụ, phí quản lý), không lọc theo từ
+     * khóa tìm kiếm, dùng cho ô chọn đổi đơn giá và phần tính thử (US-005).
+     *
+     * @return danh sách khoản bắt buộc
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     */
+    public List<KhoanPhi> layKhoanBatBuoc() {
+        List<KhoanPhi> ketQua = new ArrayList<>();
+        for (KhoanPhi kp : layDanhSach()) {
+            if (kp.loai() == LoaiKhoanPhi.BAT_BUOC) {
+                ketQua.add(kp);
+            }
+        }
+        return ketQua;
+    }
+
+    /**
      * Tạo một khoản thu tự nguyện mới theo từng đợt (US-006, AC-019..AC-021).
      *
      * @param yc dữ liệu khoản thu cần tạo
@@ -111,7 +128,8 @@ public class KhoanPhiService {
      * @throws LoiNhapLieu khi thông tin nhập vào không hợp lệ hoặc bị trùng
      */
     public int taoKhoanTuNguyen(YeuCauTaoKhoanTuNguyen yc) {
-        PhanQuyen.yeuCau(ManHinh.DANH_MUC_KHOAN_THU);
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(
+                ManHinh.DANH_MUC_KHOAN_THU);
 
         if (yc == null) {
             throw new LoiNghiepVu("Dữ liệu khoản thu không hợp lệ.");
@@ -150,7 +168,7 @@ public class KhoanPhiService {
                 TrangThaiKhoanPhi.DANG_THU,
                 ghiChuLuu);
 
-        return khoanPhiDao.them(moi);
+        return khoanPhiDao.them(moi, nguoiDung);
     }
 
     private String kiemTraTen(String ten, Map<O, String> loi) {
@@ -257,8 +275,11 @@ public class KhoanPhiService {
         NguoiDung nguoiDung = PhanQuyen.chiQuanTriVien(
                 "Chỉ Quản trị viên được cập nhật đơn giá.");
 
-        if (donGiaMoi == null
-                || donGiaMoi.compareTo(BigDecimal.ZERO) <= 0) {
+        if (donGiaMoi == null) {
+            throw new LoiNhapLieu(Collections.singletonMap(
+                    O.DON_GIA, "Vui lòng nhập đơn giá mới."));
+        }
+        if (donGiaMoi.compareTo(BigDecimal.ZERO) <= 0) {
             throw new LoiNhapLieu(Collections.singletonMap(
                     O.DON_GIA, "Đơn giá phải lớn hơn 0 đ/m²."));
         }
