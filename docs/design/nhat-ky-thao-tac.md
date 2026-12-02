@@ -153,6 +153,22 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 - Đối tượng nhật ký là "Công nợ tháng MM/yyyy"; nội dung ghi số khoản vừa tạo, số hộ, tổng tiền, số khoản đã có khi chốt bổ sung và số hộ bị bỏ qua vì chưa có diện tích.
 - Ghi nhật ký lỗi thì không còn đợt thu hay khoản phải nộp nào của lần chốt đó. Integration test `ChotCongNoIT` kiểm tra cả thành công và rollback.
 
+## Tích hợp đã hoàn thành: lập phiếu thu (LAP_PHIEU_THU)
+
+- `PhieuThuService.lapPhieu` kiểm quyền `ManHinh.THU_PHI` (Quản trị viên
+  và Thủ quỹ) và dữ liệu phiếu trước khi gọi DAO. Đây là phần lập phiếu
+  dùng chung cho đóng góp tự nguyện (US-007) và thu khoản bắt buộc
+  (US-011).
+- `PhieuThuDaoJdbc.lapPhieu` khóa dòng hộ, lấy giờ máy chủ, cấp số biên
+  lai từ `bo_dem_bien_lai` (khóa dòng của năm), lưu phiếu và các dòng,
+  ghi `LAP_PHIEU_THU` trên cùng Connection rồi mới commit. Đối tượng là
+  "Phiếu PT-2026-00001 (hộ A-101)"; nội dung ghi từng khoản và số tiền
+  ("0 đ (không đóng)" với quỹ hộ không đóng), tổng và hình thức thanh
+  toán.
+- Ghi nhật ký lỗi thì không còn phiếu, dòng nào và số biên lai không
+  tăng. Integration test `PhieuThuDaoJdbcIT` kiểm tra thành công và
+  rollback.
+
 ## Tích hợp đã hoàn thành: hộ, nhân khẩu chuyển đi (HO_CHUYEN_DI, NHAN_KHAU_CHUYEN_DI)
 
 - `HoGiaDinhService.chuyenDi` kiểm quyền `ManHinh.HO_GIA_DINH`,
