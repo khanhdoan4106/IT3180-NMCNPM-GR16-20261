@@ -1,6 +1,10 @@
 package com.bluemoon.controller;
 
 
+import java.util.Set;
+import java.util.HashSet;
+import java.util.ArrayList;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
@@ -77,6 +81,11 @@ public class NhanKhauController {
     @FXML private TableColumn<NhanKhau, String> cotCccd;
     @FXML private TableColumn<NhanKhau, String> cotLoaiCuTru;
     @FXML private TableColumn<NhanKhau, String> cotNoiThuongTru;
+    @FXML private TableColumn<NhanKhau, String> cotTrangThai;
+    @FXML private CheckBox oHienDaChuyenDi;
+
+    /** Mã các nhân khẩu đã chuyển đi trong bảng đang hiện. */
+    private Set<Integer> nkDaChuyenDi = new HashSet<>();
 
     /** Khởi tạo controller. */
     public NhanKhauController() {
@@ -118,6 +127,9 @@ public class NhanKhauController {
     }
 
     private void cauHinhBang() {
+        cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
+                nkDaChuyenDi.contains(d.getValue().id())
+                        ? "Đã chuyển đi" : "Đang ở"));
         cotHoTen.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().hoTen()));
         cotNgaySinh.setCellValueFactory(
@@ -186,7 +198,16 @@ public class NhanKhauController {
             return;
         }
         try {
-            List<NhanKhau> ds = nkService.layDanhSachTheoHo(ho.id());
+            List<NhanKhau> ds = new ArrayList<>(
+                    nkService.layDanhSachTheoHo(ho.id()));
+            nkDaChuyenDi = new HashSet<>();
+            if (oHienDaChuyenDi.isSelected()) {
+                for (NhanKhau nk
+                        : nkService.layDanhSachDaChuyenDiTheoHo(ho.id())) {
+                    nkDaChuyenDi.add(nk.id());
+                    ds.add(nk);
+                }
+            }
             bang.getItems().setAll(ds);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
@@ -240,7 +261,9 @@ public class NhanKhauController {
             hienLoi("Vui lòng chọn một hộ gia đình.");
             return;
         }
-        List<NhanKhau> tatCa = bang.getItems();
+        // Chỉ người đang ở: bảng có thể đang hiện cả người đã chuyển đi.
+        List<NhanKhau> tatCa = bang.getItems().stream()
+                .filter(nk -> !nkDaChuyenDi.contains(nk.id())).toList();
         NhanKhau chuHoCu = tatCa.stream()
                 .filter(nk -> "CHU_HO".equals(nk.quanHe()))
                 .findFirst().orElse(null);
@@ -323,6 +346,45 @@ public class NhanKhauController {
         });
         return hopThoai.showAndWait();
     }
+    @FXML
+    private void taiLaiThanhVien() {
+        anThongBao();
+        napBangNhanKhau(oHoGiaDinh.getValue());
+    }
+
+    /**
+     * Đánh dấu thành viên đang chọn chuyển đi, sau khi hỏi xác nhận. Chủ hộ
+     * phải đổi chủ hộ trước (Service từ chối và hướng dẫn).
+     */
+    @FXML
+    private void chuyenDiNhanKhau() {
+        anThongBao();
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        NhanKhau nk = bang.getSelectionModel().getSelectedItem();
+        if (ho == null || nk == null) {
+            hienLoi("Chọn một thành viên trong danh sách để đánh dấu "
+                    + "chuyển đi.");
+            return;
+        }
+        if (nkDaChuyenDi.contains(nk.id())) {
+            hienLoi(nk.hoTen() + " đã chuyển đi trước đó.");
+            return;
+        }
+        if (!HopThoai.xacNhan("Đánh dấu " + nk.hoTen() + " chuyển đi?",
+                nk.hoTen() + " sẽ chuyển sang Đã chuyển đi khỏi hộ "
+                + ho.maCanHo() + ". Thao tác này không hoàn tác được.",
+                "Đánh dấu chuyển đi")) {
+            return;
+        }
+        try {
+            nkService.chuyenDi(nk.id());
+            napBangNhanKhau(ho);
+            hienThanhCong("Đã đánh dấu " + nk.hoTen() + " chuyển đi.");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
     @FXML
     private void moLichSuBienDong() {
         anThongBao();

@@ -1,5 +1,10 @@
 package com.bluemoon.controller;
 
+import javafx.scene.control.CheckBox;
+import java.util.Set;
+import java.util.Locale;
+import java.util.HashSet;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.HoGiaDinh;
@@ -98,6 +103,13 @@ public class HoGiaDinhController {
     private TableColumn<HoGiaDinh, Integer> cotSoThanhVien;
     @FXML
     private TableColumn<HoGiaDinh, String> cotNgayChuyenDen;
+    @FXML
+    private TableColumn<HoGiaDinh, String> cotTrangThai;
+    @FXML
+    private CheckBox oHienDaChuyenDi;
+
+    /** Mã các hộ đã chuyển đi trong bảng đang hiện. */
+    private Set<Integer> hoDaChuyenDi = new HashSet<>();
 
     @FXML
     private void initialize() {
@@ -152,6 +164,9 @@ public class HoGiaDinhController {
         cotSoThanhVien.setCellValueFactory(
                 d -> new SimpleObjectProperty<>(
                         d.getValue().soThanhVien()));
+        cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
+                hoDaChuyenDi.contains(d.getValue().id())
+                        ? "Đã chuyển đi" : "Đang ở"));
         cotNgayChuyenDen.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().ngayChuyenDen()
@@ -172,7 +187,11 @@ public class HoGiaDinhController {
     private void napBang() {
         try {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
-            List<HoGiaDinh> danhSach = hoGiaDinhService.timKiem(tuKhoa);
+            boolean caDaChuyenDi = oHienDaChuyenDi.isSelected();
+            hoDaChuyenDi = caDaChuyenDi
+                    ? hoGiaDinhService.maHoDaChuyenDi() : new HashSet<>();
+            List<HoGiaDinh> danhSach =
+                    hoGiaDinhService.timKiem(tuKhoa, caDaChuyenDi);
             bangHoTrong.setText(tuKhoa == null || tuKhoa.isBlank()
                     ? "Chưa có hộ nào đang ở."
                     : "Không có hộ nào khớp với “" + tuKhoa.trim() + "”.");
@@ -210,6 +229,46 @@ public class HoGiaDinhController {
             xoaTrangForm();
             napBang();
             hienThanhCong("Đã thêm hộ gia đình thành công.");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /**
+     * Đánh dấu hộ đang chọn chuyển đi cùng mọi nhân khẩu đang ở, sau khi
+     * hỏi xác nhận (không hoàn tác được; còn nợ thì báo số nợ, giả định
+     * 21).
+     */
+    @FXML
+    private void chuyenDiHo() {
+        anThongBao();
+        HoGiaDinh ho = bangHo.getSelectionModel().getSelectedItem();
+        if (ho == null) {
+            hienLoi("Chọn một hộ trong danh sách để đánh dấu chuyển đi.");
+            return;
+        }
+        if (hoDaChuyenDi.contains(ho.id())) {
+            hienLoi("Hộ " + ho.maCanHo() + " đã chuyển đi trước đó.");
+            return;
+        }
+        try {
+            BigDecimal no = hoGiaDinhService.tongNoCuaHo(ho.id());
+            String noiDung = "Hộ " + ho.maCanHo() + " và " + ho.soThanhVien()
+                    + " nhân khẩu đang ở sẽ chuyển sang Đã chuyển đi. Thao "
+                    + "tác này không hoàn tác được.";
+            if (no.signum() > 0) {
+                noiDung += String.format(Locale.forLanguageTag("vi-VN"),
+                        "%n%nHộ còn nợ %,.0f đ. Khoản nợ được giữ để thu "
+                        + "tiếp.", no);
+            }
+            if (!HopThoai.xacNhan("Đánh dấu hộ " + ho.maCanHo()
+                    + " chuyển đi?", noiDung, "Đánh dấu chuyển đi")) {
+                return;
+            }
+            int soNguoi = hoGiaDinhService.chuyenDi(ho.id());
+            napBang();
+            hienThanhCong("Đã đánh dấu hộ " + ho.maCanHo() + " chuyển đi cùng "
+                    + soNguoi + " nhân khẩu.");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }

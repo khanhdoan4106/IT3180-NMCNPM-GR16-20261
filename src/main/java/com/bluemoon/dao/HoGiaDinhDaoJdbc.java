@@ -1,5 +1,8 @@
 package com.bluemoon.dao;
 
+import java.util.Locale;
+import java.time.LocalDate;
+import java.math.BigDecimal;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.HoGiaDinh;
@@ -39,6 +42,47 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
             + " AND ch.trang_thai = 'DANG_O' "
             + "WHERE h.trang_thai = 'DANG_O' "
             + "ORDER BY h.ma_can_ho";
+
+    /** Hộ đã chuyển đi: chủ hộ và thành viên tính cả người đã chuyển đi. */
+    private static final String SQL_DS_DA_CHUYEN_DI =
+            "SELECT h.id, h.ma_can_ho, h.loai_can_ho, "
+            + "h.tang, h.dien_tich, "
+            + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
+            + "h.so_dien_thoai, "
+            + "(SELECT COUNT(*) FROM nhan_khau nk "
+            + " WHERE nk.ho_id = h.id) AS so_thanh_vien, "
+            + "h.ngay_chuyen_den "
+            + "FROM ho_gia_dinh h "
+            + "LEFT JOIN nhan_khau ch ON ch.ho_id = h.id "
+            + " AND ch.quan_he = 'CHU_HO' "
+            + "WHERE h.trang_thai = 'DA_CHUYEN_DI' "
+            + "ORDER BY h.ma_can_ho";
+
+    /** Khoản phải nộp lớn hơn 0 đ chưa nằm trong phiếu thu còn hiệu lực. */
+    private static final String SQL_TONG_NO =
+            "SELECT COALESCE(SUM(pn.so_tien), 0) FROM phai_nop pn "
+            + "WHERE pn.ho_id = ? AND pn.so_tien > 0 AND NOT EXISTS ("
+            + "SELECT 1 FROM phieu_thu_chi_tiet ct "
+            + "WHERE ct.phai_nop_da_thu = pn.id)";
+
+    private static final String SQL_KHOA_HO =
+            "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
+            + "WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_KHOA_NK_DANG_O =
+            "SELECT id, ho_ten FROM nhan_khau "
+            + "WHERE ho_id = ? AND trang_thai = 'DANG_O' "
+            + "ORDER BY id FOR UPDATE";
+
+    private static final String SQL_NK_CHUYEN_DI =
+            "UPDATE nhan_khau SET trang_thai = 'DA_CHUYEN_DI' "
+            + "WHERE ho_id = ? AND trang_thai = 'DANG_O'";
+
+    private static final String SQL_HO_CHUYEN_DI =
+            "UPDATE ho_gia_dinh SET trang_thai = 'DA_CHUYEN_DI' WHERE id = ?";
+
+    /** Nội dung nhật ký tối đa (cột nhat_ky.noi_dung là VARCHAR(1000)). */
+    private static final int NOI_DUNG_TOI_DA = 1000;
 
     private static final String SQL_CO_MA_HO =
             "SELECT 1 FROM ho_gia_dinh "
@@ -112,9 +156,18 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
 
     @Override
     public List<HoGiaDinh> layDanhSachDangO() {
+        return layDanhSach(SQL_DS_DANG_O);
+    }
+
+    @Override
+    public List<HoGiaDinh> layDanhSachDaChuyenDi() {
+        return layDanhSach(SQL_DS_DA_CHUYEN_DI);
+    }
+
+    private List<HoGiaDinh> layDanhSach(String sql) {
         List<HoGiaDinh> danhSach = new ArrayList<>();
         try (Connection ketNoi = nguonKetNoi.moKetNoi();
-                PreparedStatement ps = ketNoi.prepareStatement(SQL_DS_DANG_O);
+                PreparedStatement ps = ketNoi.prepareStatement(sql);
                 ResultSet kq = ps.executeQuery()) {
             while (kq.next()) {
                 danhSach.add(new HoGiaDinh(
@@ -132,6 +185,111 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    @Override
+    public BigDecimal tongNoCuaHo(int hoId) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
+            return tongNo(ketNoi, hoId);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static BigDecimal tongNo(Connection ketNoi, int hoId)
+            throws SQLException {
+        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_TONG_NO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                kq.next();
+                return kq.getBigDecimal(1);
+            }
+        }
+    }
+
+    @Override
+    public int chuyenDi(int hoId, NguoiDung nguoiDung) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
+            ketNoi.setAutoCommit(false);
+            try {
+                String maCanHo = khoaHoDangO(ketNoi, hoId);
+                List<Integer> cacId = new ArrayList<>();
+                List<String> cacTen = new ArrayList<>();
+                try (PreparedStatement ps = ketNoi.prepareStatement(
+                        SQL_KHOA_NK_DANG_O)) {
+                    ps.setInt(1, hoId);
+                    try (ResultSet kq = ps.executeQuery()) {
+                        while (kq.next()) {
+                            cacId.add(kq.getInt("id"));
+                            cacTen.add(kq.getString("ho_ten"));
+                        }
+                    }
+                }
+                try (PreparedStatement ps = ketNoi.prepareStatement(
+                        SQL_NK_CHUYEN_DI)) {
+                    ps.setInt(1, hoId);
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = ketNoi.prepareStatement(
+                        SQL_HO_CHUYEN_DI)) {
+                    ps.setInt(1, hoId);
+                    ps.executeUpdate();
+                }
+                LocalDate homNay = LocalDate.now();
+                for (int id : cacId) {
+                    bienDongDao.ghi(ketNoi, hoId, id, LoaiBienDong.CHUYEN_DI,
+                            homNay, "Cả hộ chuyển đi", nguoiDung.id());
+                }
+                nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.HO_CHUYEN_DI,
+                        "Hộ " + maCanHo, noiDungChuyenDi(cacTen,
+                                tongNo(ketNoi, hoId)));
+                ketNoi.commit();
+                return cacId.size();
+            } catch (SQLException | RuntimeException loi) {
+                try {
+                    ketNoi.rollback();
+                } catch (SQLException loiHoanTac) {
+                    loi.addSuppressed(loiHoanTac);
+                }
+                throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static String khoaHoDangO(Connection ketNoi, int hoId)
+            throws SQLException {
+        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_KHOA_HO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()) {
+                    throw new IllegalArgumentException(
+                            "Không tìm thấy hộ gia đình.");
+                }
+                if (!"DANG_O".equals(kq.getString("trang_thai"))) {
+                    throw new IllegalArgumentException("Hộ "
+                            + kq.getString("ma_can_ho")
+                            + " đã chuyển đi trước đó.");
+                }
+                return kq.getString("ma_can_ho");
+            }
+        }
+    }
+
+    /**
+     * Vd "Hộ chuyển đi cùng 2 nhân khẩu: Nguyễn Văn A, Trần Thị B; còn nợ
+     * 1.250.000 đ, khoản nợ giữ nguyên".
+     */
+    static String noiDungChuyenDi(List<String> cacTen, BigDecimal no) {
+        String nd = "Hộ chuyển đi cùng " + cacTen.size() + " nhân khẩu"
+                + (cacTen.isEmpty() ? "" : ": " + String.join(", ", cacTen));
+        if (no != null && no.signum() > 0) {
+            nd += String.format(Locale.forLanguageTag("vi-VN"),
+                    "; còn nợ %,.0f đ, khoản nợ giữ nguyên", no);
+        }
+        return nd.length() <= NOI_DUNG_TOI_DA ? nd
+                : nd.substring(0, NOI_DUNG_TOI_DA - 1) + "…";
     }
 
     @Override

@@ -32,6 +32,18 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             + "WHERE ho_id = ? AND trang_thai = 'DANG_O' "
             + "ORDER BY ngay_sinh ASC";
 
+    private static final String SQL_DA_CHUYEN_DI_THEO_HO =
+            "SELECT id, ho_id, ho_ten, ngay_sinh, gioi_tinh, so_cccd, "
+            + "quan_he, loai_cu_tru, noi_thuong_tru FROM nhan_khau "
+            + "WHERE ho_id = ? AND trang_thai = 'DA_CHUYEN_DI' "
+            + "ORDER BY ngay_sinh ASC";
+
+    private static final String SQL_HO_CUA_NK =
+            "SELECT ho_id FROM nhan_khau WHERE id = ?";
+
+    private static final String SQL_NK_CHUYEN_DI =
+            "UPDATE nhan_khau SET trang_thai = 'DA_CHUYEN_DI' WHERE id = ?";
+
     private static final String SQL_CO_CCCD =
             "SELECT 1 FROM nhan_khau "
             + "WHERE so_cccd = ? AND trang_thai = 'DANG_O' LIMIT 1";
@@ -61,8 +73,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             "UPDATE nhan_khau SET quan_he = ? WHERE id = ?";
 
     private static final String SQL_CHU_HO_CU_ROI_HO =
-            "UPDATE nhan_khau SET quan_he = 'KHAC', "
-            + "trang_thai = 'DA_CHUYEN_DI' WHERE id = ?";
+            "UPDATE nhan_khau SET quan_he = 'KHAC' WHERE id = ?";
 
     private static final String SQL_DAT_CHU_HO_MOI =
             "UPDATE nhan_khau SET quan_he = 'CHU_HO' WHERE id = ?";
@@ -97,10 +108,18 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
 
     @Override
     public List<NhanKhau> layDanhSachTheoHo(int hoId) {
+        return layTheoHo(SQL_LAY_THEO_HO, hoId);
+    }
+
+    @Override
+    public List<NhanKhau> layDanhSachDaChuyenDiTheoHo(int hoId) {
+        return layTheoHo(SQL_DA_CHUYEN_DI_THEO_HO, hoId);
+    }
+
+    private List<NhanKhau> layTheoHo(String sql, int hoId) {
         List<NhanKhau> danhSach = new ArrayList<>();
         try (Connection ketNoi = nguonKetNoi.moKetNoi();
-                PreparedStatement ps = ketNoi.prepareStatement(
-                        SQL_LAY_THEO_HO)) {
+                PreparedStatement ps = ketNoi.prepareStatement(sql)) {
             ps.setInt(1, hoId);
             try (ResultSet kq = ps.executeQuery()) {
                 while (kq.next()) {
@@ -294,10 +313,12 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                         LoaiBienDong.DOI_CHU_HO, homNay,
                         "Chủ hộ mới thay cho " + tenChuHoCu, nguoiDung.id());
                 if (yc.chuHoCuRoiHo()) {
-                    bienDongDao.ghi(kn, yc.hoId(), chuHoCuId,
-                            LoaiBienDong.CHUYEN_DI, homNay,
-                            "Chủ hộ cũ rời hộ khi đổi chủ hộ",
-                            nguoiDung.id());
+                    // Chủ hộ cũ rời hộ: dùng đúng phần chuyển đi của nhân
+                    // khẩu (AC-073), trong cùng giao dịch đổi chủ hộ.
+                    danhDauChuyenDi(kn, yc.hoId(), maCanHo, chuHoCuId,
+                            tenChuHoCu, "Chủ hộ cũ rời hộ khi đổi chủ hộ",
+                            "Rời hộ khi đổi chủ hộ, chủ hộ mới "
+                            + tenChuHoMoi, nguoiDung);
                 }
 
                 String noiDung = "Đổi chủ hộ từ " + tenChuHoCu + " sang "
@@ -320,6 +341,89 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    @Override
+    public void chuyenDi(int nhanKhauId, NguoiDung nguoiDung) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            kn.setAutoCommit(false);
+            try {
+                int hoId;
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_HO_CUA_NK)) {
+                    ps.setInt(1, nhanKhauId);
+                    try (ResultSet kq = ps.executeQuery()) {
+                        if (!kq.next()) {
+                            throw new IllegalArgumentException(
+                                    "Không tìm thấy nhân khẩu.");
+                        }
+                        hoId = kq.getInt(1);
+                    }
+                }
+                // Khóa hộ rồi các nhân khẩu của hộ, cùng thứ tự với đổi chủ
+                // hộ để hai máy thao tác cùng lúc không chờ nhau mãi.
+                String maCanHo = khoaVaKiemTraHoDangO(kn, hoId);
+                String ten = null;
+                String quanHe = null;
+                boolean dangO = false;
+                int soNguoiKhacDangO = 0;
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_KHOA_NK_TRONG_HO)) {
+                    ps.setInt(1, hoId);
+                    try (ResultSet kq = ps.executeQuery()) {
+                        while (kq.next()) {
+                            boolean o = "DANG_O"
+                                    .equals(kq.getString("trang_thai"));
+                            if (kq.getInt("id") == nhanKhauId) {
+                                ten = kq.getString("ho_ten");
+                                quanHe = kq.getString("quan_he");
+                                dangO = o;
+                            } else if (o) {
+                                soNguoiKhacDangO++;
+                            }
+                        }
+                    }
+                }
+                if (!dangO) {
+                    throw new IllegalArgumentException(
+                            ten + " đã chuyển đi trước đó.");
+                }
+                if ("CHU_HO".equals(quanHe)) {
+                    throw new IllegalArgumentException(soNguoiKhacDangO > 0
+                            ? LOI_CHU_HO_CON_THANH_VIEN : LOI_CHU_HO_MOT_MINH);
+                }
+                danhDauChuyenDi(kn, hoId, maCanHo, nhanKhauId, ten,
+                        "Chuyển đi khỏi hộ", "Chuyển đi khỏi hộ " + maCanHo,
+                        nguoiDung);
+                kn.commit();
+            } catch (SQLException | RuntimeException loi) {
+                try {
+                    kn.rollback();
+                } catch (SQLException loiHoanTac) {
+                    loi.addSuppressed(loiHoanTac);
+                }
+                throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    /**
+     * Phần chung của nhân khẩu chuyển đi, chạy trên kết nối của giao dịch
+     * đang mở: đổi trạng thái, ghi biến động và nhật ký.
+     */
+    private void danhDauChuyenDi(Connection kn, int hoId, String maCanHo,
+            int nhanKhauId, String ten, String ghiChuBienDong,
+            String noiDungNhatKy, NguoiDung nguoiDung) throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_NK_CHUYEN_DI)) {
+            ps.setInt(1, nhanKhauId);
+            ps.executeUpdate();
+        }
+        bienDongDao.ghi(kn, hoId, nhanKhauId, LoaiBienDong.CHUYEN_DI,
+                LocalDate.now(), ghiChuBienDong, nguoiDung.id());
+        nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.NHAN_KHAU_CHUYEN_DI,
+                "Nhân khẩu " + ten + " (hộ " + maCanHo + ")", noiDungNhatKy);
     }
 
     private static String khoaVaKiemTraHoDangO(Connection kn, int hoId)

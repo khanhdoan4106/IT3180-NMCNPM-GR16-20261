@@ -311,6 +311,21 @@ class ChotCongNoServiceTest {
         public int themHoGiaDinh(YeuCauThemHo yeuCau, NguoiDung nguoiDung) {
             throw new UnsupportedOperationException();
         }
+
+        @Override
+        public List<HoGiaDinh> layDanhSachDaChuyenDi() {
+            return List.of();
+        }
+
+        @Override
+        public BigDecimal tongNoCuaHo(int hoId) {
+            return BigDecimal.ZERO;
+        }
+
+        @Override
+        public int chuyenDi(int hoId, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
     }
 
     /** Khoản phí giả: chỉ đọc danh sách. */
