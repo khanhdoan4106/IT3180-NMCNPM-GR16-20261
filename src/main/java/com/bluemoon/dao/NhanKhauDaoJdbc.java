@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.LoaiBienDong;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
@@ -15,6 +16,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,6 +48,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
 
     private final NguonKetNoi nguonKetNoi;
     private final NhatKyDao nhatKyDao;
+    private final BienDongNhanKhauDao bienDongDao;
 
     /** Khởi tạo DAO với nguồn CSDL mặc định. */
     public NhanKhauDaoJdbc() {
@@ -59,8 +62,16 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
 
     /** Cho phép thay DAO nhật ký để kiểm thử tình huống ghi nhật ký lỗi. */
     public NhanKhauDaoJdbc(NguonKetNoi nguonKetNoi, NhatKyDao nhatKyDao) {
+        this(nguonKetNoi, nhatKyDao,
+                new BienDongNhanKhauDaoJdbc(nguonKetNoi));
+    }
+
+    /** Cho phép thay cả DAO nhật ký và DAO biến động khi kiểm thử rollback. */
+    public NhanKhauDaoJdbc(NguonKetNoi nguonKetNoi, NhatKyDao nhatKyDao,
+            BienDongNhanKhauDao bienDongDao) {
         this.nguonKetNoi = nguonKetNoi;
         this.nhatKyDao = nhatKyDao;
+        this.bienDongDao = bienDongDao;
     }
 
     @Override
@@ -111,8 +122,16 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             ketNoi.setAutoCommit(false);
             try {
                 int id = chenNhanKhau(ketNoi, yc);
+                bienDongDao.ghi(ketNoi, yc.hoId(), id, LoaiBienDong.CHUYEN_DEN,
+                        LocalDate.now(), "Thêm nhân khẩu vào hộ",
+                        nguoiDung.id());
                 if (yc.loaiCuTru() == LoaiCuTru.TAM_TRU) {
                     chenDotTamTru(ketNoi, id, yc);
+                    String ghiChu = "Từ " + Ngay.dinhDang(yc.tamTruTu())
+                            + " đến " + Ngay.dinhDang(yc.tamTruDen());
+                    bienDongDao.ghi(ketNoi, yc.hoId(), id,
+                            LoaiBienDong.TAM_TRU, yc.tamTruTu(),
+                            ghiChu, nguoiDung.id());
                 }
                 String maCanHo = docMaCanHo(ketNoi, yc.hoId());
                 nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.THEM_NHAN_KHAU,

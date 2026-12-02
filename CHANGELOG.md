@@ -55,6 +55,11 @@ US-009, US-026, US-027 chuyển sang Sprint 3.
   nghiệp vụ còn lại chưa có API nên chưa tích hợp. Cần nâng cấp CSDL cũ
   bằng `database/migration_ts002_tai_khoan.sql` (thêm hai mã
   `SUA_THONG_TIN_TAI_KHOAN`, `DOI_MAT_KHAU`).
+  - US-027: ghi và tra cứu lịch sử biến động nhân khẩu theo hộ (AC-076, AC-077,
+  AC-078, AC-079). Tự động ghi biến động khi thêm hộ, thêm nhân khẩu và khai
+  báo tạm trú/tạm vắng trong cùng giao dịch CSDL (rollback nếu lỗi). Bổ sung
+  hộp thoại xem lịch sử biến động chỉ đọc, sắp xếp mới nhất trước trên màn hình
+  Nhân khẩu.
 
 ### Sửa
 
