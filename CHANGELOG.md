@@ -51,6 +51,22 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
   nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
   Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
+- US-027: lịch sử biến động nhân khẩu theo hộ. Thêm hộ, thêm nhân khẩu,
+  ghi tạm trú/tạm vắng và đổi chủ hộ tự ghi biến động (chuyển đến, tạm
+  trú, tạm vắng, đổi chủ hộ, chuyển đi) trong cùng giao dịch, lỗi thì không
+  lưu gì (AC-077, AC-078; AC-076 phần thêm hộ, thêm nhân khẩu, chưa có
+  đánh dấu chuyển đi). Màn Nhân khẩu có nút "Lịch sử biến động" mở
+  danh sách chỉ đọc của hộ đang chọn, mới nhất ở trên (AC-079). Dùng bảng
+  `bien_dong_nhan_khau` đã có trong `database/schema.sql`.
+- US-026: đổi chủ hộ trên màn Nhân khẩu (chỉ Quản trị viên). Chọn thành
+  viên đang ở làm chủ hộ mới; chủ hộ cũ rời hộ hoặc ở lại với quan hệ mới
+  (AC-073 – AC-075). Hộ không còn thành viên nào khác thì không đổi được.
+  Đổi chủ hộ, lịch sử biến động và nhật ký `DOI_CHU_HO` lưu cùng giao
+  dịch.
+- TS-002: ghi nhật ký `TAO_KHOAN_TU_NGUYEN` khi tạo khoản thu tự nguyện,
+  cùng giao dịch với khoản thu; lỗi ghi nhật ký thì khoản thu không được
+  lưu. Đối tượng là tên khoản thu, nội dung gồm hình thức đóng góp, thời
+  hạn, số tiền cố định và ghi chú nếu có.
 
 ## [v0.2.0] – 30/11/2026 – Sprint 2
 
@@ -83,17 +99,12 @@ US-009, US-026, US-027 chuyển sang Sprint 3.
   mới nhất ở trên, cột Thao tác hiện nhãn tiếng Việt từ enum `ThaoTac`
   (khớp danh sách mã trong `database/schema.sql`). Ghi nhật ký cùng
   transaction với thao tác: lỗi ghi nhật ký thì thao tác rollback. Đã
-  tích hợp thêm hộ, thêm nhân khẩu, ghi tạm trú/tạm vắng, các thay đổi
+  tích hợp thêm hộ, thêm nhân khẩu, ghi tạm trú/tạm vắng và các thay đổi
   tài khoản (tạo, sửa thông tin, đổi mật khẩu, đổi vai trò, khóa/mở khóa,
-  đặt lại mật khẩu), cập nhật đơn giá và tạo khoản thu tự nguyện; nhật ký không lưu mật khẩu rõ hay chuỗi băm. Các
+  đặt lại mật khẩu); nhật ký không lưu mật khẩu rõ hay chuỗi băm. Các
   nghiệp vụ còn lại chưa có API nên chưa tích hợp. Cần nâng cấp CSDL cũ
   bằng `database/migration_ts002_tai_khoan.sql` (thêm hai mã
   `SUA_THONG_TIN_TAI_KHOAN`, `DOI_MAT_KHAU`).
-  - US-027: ghi và tra cứu lịch sử biến động nhân khẩu theo hộ (AC-076, AC-077,
-  AC-078, AC-079). Tự động ghi biến động khi thêm hộ, thêm nhân khẩu và khai
-  báo tạm trú/tạm vắng trong cùng giao dịch CSDL (rollback nếu lỗi). Bổ sung
-  hộp thoại xem lịch sử biến động chỉ đọc, sắp xếp mới nhất trước trên màn hình
-  Nhân khẩu.
 
 ### Sửa
 
