@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
@@ -115,8 +116,8 @@
 
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
-                    <Label text="DANH SÁCH HỘ ĐANG Ở" styleClass="tieu-de-khung"/>
-                    <Label text="Không gồm hộ đã chuyển đi."
+                    <Label text="DANH SÁCH HỘ GIA ĐÌNH" styleClass="tieu-de-khung"/>
+                    <Label text="Mặc định chỉ hiện hộ đang ở."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -124,8 +125,13 @@
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo mã căn hộ hoặc tên chủ hộ..."
                                onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                    <CheckBox fx:id="oHienDaChuyenDi"
+                              text="Hiện cả hộ đã chuyển đi"
+                              onAction="#timKiem" minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
+                    <Button text="Đánh dấu chuyển đi" onAction="#chuyenDiHo"
+                            styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </HBox>
                 <TableView fx:id="bangHo" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
@@ -148,6 +154,8 @@
                                      prefWidth="100"/>
                         <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển đến"
                                      prefWidth="140"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                     prefWidth="150"/>
                     </columns>
                 </TableView>
             </VBox>

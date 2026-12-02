@@ -62,6 +62,41 @@ public final class HopThoai {
     }
 
     /**
+     * Hỏi xác nhận trước một việc không hoàn tác được. Nút đồng ý ghi rõ
+     * việc đó (ui.md), kiểu nút nguy hiểm; nút còn lại là "Hủy".
+     *
+     * @param tieuDe câu hỏi ngắn, vd "Đánh dấu hộ A0601 chuyển đi?"
+     * @param noiDung hệ quả của việc đó
+     * @param chuNut chữ trên nút đồng ý, vd "Đánh dấu chuyển đi"
+     * @return {@code true} khi người dùng bấm nút đồng ý
+     */
+    public static boolean xacNhan(String tieuDe, String noiDung,
+            String chuNut) {
+        ButtonType dongY = new ButtonType(chuNut,
+                ButtonBar.ButtonData.OK_DONE);
+        ButtonType huy = new ButtonType("Hủy",
+                ButtonBar.ButtonData.CANCEL_CLOSE);
+        Alert hopThoai = new Alert(Alert.AlertType.CONFIRMATION, "",
+                dongY, huy);
+        hopThoai.setTitle(TEN_UNG_DUNG);
+        hopThoai.setHeaderText(tieuDe);
+        Label chu = new Label(noiDung);
+        chu.setWrapText(true);
+        hopThoai.getDialogPane().setContent(chu);
+        hopThoai.getDialogPane().setPrefWidth(RONG);
+        hopThoai.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        hopThoai.getDialogPane().lookupButton(dongY).getStyleClass()
+                .add("nut-nguy-hiem");
+        // Mặc định là Hủy: lỡ nhấn Enter không chạy việc không hoàn tác.
+        ((javafx.scene.control.Button) hopThoai.getDialogPane()
+                .lookupButton(dongY)).setDefaultButton(false);
+        ((javafx.scene.control.Button) hopThoai.getDialogPane()
+                .lookupButton(huy)).setDefaultButton(true);
+        ganKieu(hopThoai);
+        return hopThoai.showAndWait().orElse(huy) == dongY;
+    }
+
+    /**
      * Đường dẫn CSS dùng chung dạng URL để gắn vào stylesheet.
      *
      * @return URL của tệp CSS

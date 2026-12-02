@@ -13,6 +13,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
   tài khoản chia đôi. Nút lưu ở hàng tiêu đề ghi "Lưu …"; Enter trong ô chữ
   chạy đúng nút của khung chứa ô đó.
+- US-001, US-002: đánh dấu hộ và nhân khẩu chuyển đi (chỉ Quản trị viên),
+  có hỏi xác nhận vì không hoàn tác được. Hộ chuyển đi kéo theo mọi nhân
+  khẩu đang ở trong một giao dịch; còn nợ thì báo số nợ trước, khoản phải
+  nộp giữ nguyên (giả định 21). Mỗi nhân khẩu một dòng lịch sử "Chuyển
+  đi" (AC-076); nhật ký `HO_CHUYEN_DI`, `NHAN_KHAU_CHUYEN_DI` cùng giao
+  dịch, lỗi thì không lưu gì. Chủ hộ không chuyển đi riêng được: còn
+  thành viên khác thì đổi chủ hộ trước, là người cuối cùng thì chuyển đi
+  cả hộ (AC-074). Đổi chủ hộ có chủ hộ cũ rời hộ dùng cùng phần chuyển
+  đi (AC-073). Danh sách hộ, thành viên mặc định chỉ hiện người đang ở,
+  có ô "Hiện cả … đã chuyển đi" và cột Trạng thái. Không cần nâng cấp
+  CSDL.
+
 - US-007: màn Thu phí, tab "Đóng góp tự nguyện" cho Quản trị viên và Thủ
   quỹ. Chọn hộ đang ở, nhập số tiền cho các quỹ đang mở trên cùng màn;
   mỗi quỹ một dòng của cùng một phiếu thu (AC-022, AC-024). Ghi 0 đ là

@@ -218,6 +218,9 @@ class HoGiaDinhServiceTest {
         private final List<HoGiaDinh> danhSach = new ArrayList<>();
         private final List<String> dsCccd = new ArrayList<>();
         private YeuCauThemHo daLuu;
+        private final List<HoGiaDinh> daChuyenDi = new ArrayList<>();
+        private int hoChuyenDi;
+        private NguoiDung nguoiChuyenDi;
 
         @Override
         public List<HoGiaDinh> layDanhSachDangO() {
@@ -254,6 +257,91 @@ class HoGiaDinhServiceTest {
             }
             return id;
         }
+
+        @Override
+        public List<HoGiaDinh> layDanhSachDaChuyenDi() {
+            return List.copyOf(daChuyenDi);
+        }
+
+        @Override
+        public BigDecimal tongNoCuaHo(int hoId) {
+            return new BigDecimal("150000");
+        }
+
+        @Override
+        public int chuyenDi(int hoId, NguoiDung nguoiDung) {
+            hoChuyenDi = hoId;
+            nguoiChuyenDi = nguoiDung;
+            return 3;
+        }
+    }
+
+    private static HoGiaDinh ho(int id, String ma, String chuHo) {
+        return new HoGiaDinh(id, ma, LoaiCanHo.CAN_HO, 1,
+                new BigDecimal("50.00"), chuHo, null, 1, LocalDate.now());
+    }
+
+    @Test
+    void chuyenDiHoGoiDaoVoiNguoiDangNhap() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+
+        assertEquals(3, service.chuyenDi(7));
+        assertEquals(7, dao.hoChuyenDi);
+        assertEquals(QUAN_TRI, dao.nguoiChuyenDi);
+        assertEquals(0, new BigDecimal("150000")
+                .compareTo(service.tongNoCuaHo(7)));
+    }
+
+    @Test
+    void chuyenDiHoChuaChonHoBiTuChoi() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.chuyenDi(0));
+        assertEquals(0, dao.hoChuyenDi);
+    }
+
+    @Test
+    void thuQuyKhongDuocChuyenDiHoHayXemNo() {
+        PhienDangNhap.batDau(new NguoiDung(
+                2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY));
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+
+        assertThrows(LoiKhongCoQuyen.class, () -> service.chuyenDi(7));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.tongNoCuaHo(7));
+        assertThrows(LoiKhongCoQuyen.class, service::maHoDaChuyenDi);
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.timKiem("", true));
+        assertEquals(0, dao.hoChuyenDi);
+    }
+
+    @Test
+    void chuaDangNhapKhongDuocChuyenDiHo() {
+        PhienDangNhap.ketThuc();
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> new HoGiaDinhService(dao).chuyenDi(7));
+        assertEquals(0, dao.hoChuyenDi);
+    }
+
+    @Test
+    void timKiemCoTheGomHoDaChuyenDi() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        dao.danhSach.add(ho(1, "A-101", "Nguyễn Văn A"));
+        dao.daChuyenDi.add(ho(2, "A-102", "Trần Thị B"));
+        dao.daChuyenDi.add(ho(3, "B-201", "Lê Văn C"));
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+
+        assertEquals(1, service.timKiem("", false).size());
+        assertEquals(List.of(1, 2, 3), service.timKiem("", true).stream()
+                .map(HoGiaDinh::id).toList());
+        assertEquals(List.of(1, 2), service.timKiem("a-10", true).stream()
+                .map(HoGiaDinh::id).toList());
+        assertEquals(java.util.Set.of(2, 3), service.maHoDaChuyenDi());
     }
 
     @Test

@@ -1,35 +1,39 @@
 package com.bluemoon.controller;
 
 
-import javafx.scene.layout.VBox;
-import javafx.scene.Node;
-import com.bluemoon.util.NhanTrangThai;
-import com.bluemoon.util.HopThoai;
-import com.bluemoon.dao.NhanKhauDao;
-import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.dao.NhanKhauDaoJdbc;
 import com.bluemoon.model.BienDongNhanKhau;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NhanKhauService;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanTrangThai;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
@@ -37,10 +41,9 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.util.StringConverter;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.CheckBox;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 
 /**
  * Điều khiển màn hình quản lý nhân khẩu ({@code nhan-khau.fxml}).
@@ -81,6 +84,11 @@ public class NhanKhauController {
     @FXML private TableColumn<NhanKhau, String> cotCccd;
     @FXML private TableColumn<NhanKhau, String> cotLoaiCuTru;
     @FXML private TableColumn<NhanKhau, String> cotNoiThuongTru;
+    @FXML private TableColumn<NhanKhau, String> cotTrangThai;
+    @FXML private CheckBox oHienDaChuyenDi;
+
+    /** Mã các nhân khẩu đã chuyển đi trong bảng đang hiện. */
+    private Set<Integer> nkDaChuyenDi = new HashSet<>();
 
     /** Khởi tạo controller. */
     public NhanKhauController() {
@@ -122,6 +130,10 @@ public class NhanKhauController {
     }
 
     private void cauHinhBang() {
+        cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
+                nkDaChuyenDi.contains(d.getValue().id())
+                        ? "Đã chuyển đi" : "Đang ở"));
+        NhanTrangThai.gan(cotTrangThai);
         cotHoTen.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().hoTen()));
         cotNgaySinh.setCellValueFactory(
@@ -190,7 +202,16 @@ public class NhanKhauController {
             return;
         }
         try {
-            List<NhanKhau> ds = nkService.layDanhSachTheoHo(ho.id());
+            List<NhanKhau> ds = new ArrayList<>(
+                    nkService.layDanhSachTheoHo(ho.id()));
+            nkDaChuyenDi = new HashSet<>();
+            if (oHienDaChuyenDi.isSelected()) {
+                for (NhanKhau nk
+                        : nkService.layDanhSachDaChuyenDiTheoHo(ho.id())) {
+                    nkDaChuyenDi.add(nk.id());
+                    ds.add(nk);
+                }
+            }
             bang.getItems().setAll(ds);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
@@ -244,7 +265,9 @@ public class NhanKhauController {
             hienLoi("Vui lòng chọn một hộ gia đình.");
             return;
         }
-        List<NhanKhau> tatCa = bang.getItems();
+        // Chỉ người đang ở: bảng có thể đang hiện cả người đã chuyển đi.
+        List<NhanKhau> tatCa = bang.getItems().stream()
+                .filter(nk -> !nkDaChuyenDi.contains(nk.id())).toList();
         NhanKhau chuHoCu = tatCa.stream()
                 .filter(nk -> "CHU_HO".equals(nk.quanHe()))
                 .findFirst().orElse(null);
@@ -334,6 +357,45 @@ public class NhanKhauController {
         });
         return hopThoai.showAndWait();
     }
+    @FXML
+    private void taiLaiThanhVien() {
+        anThongBao();
+        napBangNhanKhau(oHoGiaDinh.getValue());
+    }
+
+    /**
+     * Đánh dấu thành viên đang chọn chuyển đi, sau khi hỏi xác nhận. Chủ hộ
+     * phải đổi chủ hộ trước (Service từ chối và hướng dẫn).
+     */
+    @FXML
+    private void chuyenDiNhanKhau() {
+        anThongBao();
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        NhanKhau nk = bang.getSelectionModel().getSelectedItem();
+        if (ho == null || nk == null) {
+            hienLoi("Chọn một thành viên trong danh sách để đánh dấu "
+                    + "chuyển đi.");
+            return;
+        }
+        if (nkDaChuyenDi.contains(nk.id())) {
+            hienLoi(nk.hoTen() + " đã chuyển đi trước đó.");
+            return;
+        }
+        if (!HopThoai.xacNhan("Đánh dấu " + nk.hoTen() + " chuyển đi?",
+                nk.hoTen() + " sẽ chuyển sang Đã chuyển đi khỏi hộ "
+                + ho.maCanHo() + ". Thao tác này không hoàn tác được.",
+                "Đánh dấu chuyển đi")) {
+            return;
+        }
+        try {
+            nkService.chuyenDi(nk.id());
+            napBangNhanKhau(ho);
+            hienThanhCong("Đã đánh dấu " + nk.hoTen() + " chuyển đi.");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
     @FXML
     private void moLichSuBienDong() {
         anThongBao();
