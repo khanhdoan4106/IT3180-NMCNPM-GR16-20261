@@ -56,7 +56,7 @@ public enum ManHinh {
             VaiTro.QUAN_TRI),
 
     // US-007, US-010, US-011, US-012 (AC-060: thu phí và tra cứu)
-    THU_PHI("Thu phí", NhomMenu.THU_PHI, null,
+    THU_PHI("Thu phí", NhomMenu.THU_PHI, "thu-phi.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-013, US-014 (Thủ quỹ chỉ hủy phiếu mình lập, giả định 28)
     PHIEU_THU("Phiếu thu", NhomMenu.THU_PHI, null,
