@@ -76,5 +76,6 @@ có test.
 | US-007 | AC-022 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | Màn Thu phí, tab Đóng góp tự nguyện: ghi số tiền bất kỳ cho một quỹ |
 | US-007 | AC-023 | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột Đã ghi hiện "Không đóng" |
 | US-007 | AC-024 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
+| US-008 | AC-025 | `ChotCongNoServiceTest.ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc`, `giaDinh33_suaVe0dVaSuaLaiLonHon0d`, `giaDinh51_thuQuyDuocSuaSoTien`; `ChotCongNoIT.ac025_suaSoTienGiuSoTienGocVaGhiNhatKy`, `suaSoTienGhiNhatKyLoiThiRollback` | Màn Chốt công nợ: chọn dòng → "Sửa số tiền", đổi số tiền (kể cả 0 đ) kèm ghi chú, kiểm tra Tiền gốc giữ nguyên và Tổng cập nhật |
 
 Các Sprint sau thêm bảng cùng dạng khi bắt đầu Sprint.

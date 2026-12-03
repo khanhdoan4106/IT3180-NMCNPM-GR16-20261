@@ -151,7 +151,13 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 - `ChotCongNoService` kiểm tra quyền qua `PhanQuyen.yeuCau(ManHinh.CHOT_CONG_NO)` (Quản trị viên và Thủ quỹ, giả định 51) trước khi đọc hay ghi.
 - `PhaiNopDaoJdbc.ghiChot` tạo đợt thu nếu chưa có, thêm các khoản phải nộp còn thiếu và ghi `CHOT_CONG_NO` trên cùng Connection trước khi commit. Chốt lại mà không có khoản mới thì không ghi nhật ký.
 - Đối tượng nhật ký là "Công nợ tháng MM/yyyy"; nội dung ghi số khoản vừa tạo, số hộ, tổng tiền, số khoản đã có khi chốt bổ sung và số hộ bị bỏ qua vì chưa có diện tích.
-- Ghi nhật ký lỗi thì không còn đợt thu hay khoản phải nộp nào của lần chốt đó. Integration test `ChotCongNoIT` kiểm tra cả thành công và rollback.
+- Ghi nhật ký lỗi thì không còn đợt thu hay khoản phải nộp nào của lần chốt đó. Integration test `ChotCongNoIT` kiểm tra thành công và rollback.
+
+## Tích hợp đã hoàn thành: sửa số tiền phải nộp (SUA_SO_TIEN_PHAI_NOP)
+
+- `ChotCongNoService.suaSoTien` kiểm tra quyền qua `PhanQuyen.yeuCau(ManHinh.CHOT_CONG_NO)` (Quản trị viên và Thủ quỹ, giả định 51) và dữ liệu đầu vào trước khi gọi DAO.
+- `PhaiNopDaoJdbc.capNhatSoTien` khóa dòng `phai_nop`, cập nhật `so_tien`, `nguoi_sua`, `ngay_sua = CURRENT_TIMESTAMP`, `ghi_chu` (giữ nguyên `so_tien_goc`) và ghi `SUA_SO_TIEN_PHAI_NOP` trên cùng Connection rồi mới commit.
+- Đối tượng là "Hộ A-101 – Phí dịch vụ (11/2026)"; nội dung ghi số tiền trước, sau, số tiền gốc và ghi chú (nếu có). Ghi nhật ký lỗi thì giao dịch rollback toàn bộ (`ChotCongNoIT`).
 
 ## Tích hợp đã hoàn thành: lập phiếu thu (LAP_PHIEU_THU)
 
