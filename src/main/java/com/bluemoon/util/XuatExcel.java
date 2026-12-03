@@ -68,7 +68,8 @@ public final class XuatExcel {
         if (duongDan == null || tenTrang == null || tenTrang.isBlank()
                 || tieuDe == null || tieuDe.isEmpty()
                 || thongTin == null || duLieu == null) {
-            throw new IllegalArgumentException("Dữ liệu xuất Excel không hợp lệ.");
+            throw new IllegalArgumentException(
+                    "Dữ liệu xuất Excel không hợp lệ.");
         }
         for (List<String> dong : duLieu) {
             if (dong == null || dong.size() != tieuDe.size()) {
