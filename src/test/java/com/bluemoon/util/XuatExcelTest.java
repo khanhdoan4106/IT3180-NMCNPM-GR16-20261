@@ -1,6 +1,7 @@
 package com.bluemoon.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.DongBaoCaoNhanKhau;
@@ -30,14 +31,23 @@ class XuatExcelTest {
         assertTrue(java.nio.file.Files.exists(tep));
         try (var workbook = WorkbookFactory.create(tep.toFile())) {
             var sheet = workbook.getSheet("Danh sach tam vang");
+            assertEquals("Ngày báo cáo: 03/12/2026",
+                    sheet.getRow(0).getCell(0).getStringCellValue());
             assertEquals("Họ và tên",
-                    sheet.getRow(0).getCell(1).getStringCellValue());
-            assertEquals("Ngày báo cáo",
-                    sheet.getRow(1).getCell(0).getStringCellValue());
+                    sheet.getRow(1).getCell(1).getStringCellValue());
             assertEquals("Nguyễn Văn A",
-                    sheet.getRow(3).getCell(1).getStringCellValue());
+                    sheet.getRow(2).getCell(1).getStringCellValue());
             assertEquals("A-101",
-                    sheet.getRow(3).getCell(4).getStringCellValue());
+                    sheet.getRow(2).getCell(4).getStringCellValue());
         }
+    }
+
+    @Test
+    void xuatBang_SaiSoCot_BaoLoi() {
+        assertThrows(IllegalArgumentException.class,
+                () -> XuatExcel.xuatBang(
+                        thuMucTam.resolve("sai.xlsx"), "Bao cao",
+                        List.of("A", "B"), List.of(),
+                        List.of(List.of("chi mot cot"))));
     }
 }
