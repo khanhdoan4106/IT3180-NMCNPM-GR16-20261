@@ -327,6 +327,71 @@ class KhoanPhiServiceTest {
     }
 
     @Test
+    void ac017_bienDonGiaPhiDichVu() {
+        int id = daoGia.them(new KhoanPhi(0, "Phí dịch vụ chung cư",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_DIEN_TICH,
+                BigDecimal.valueOf(5000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+
+        assertThrows(LoiNhapLieu.class,
+                () -> service.capNhatDonGia(id, BigDecimal.valueOf(2499)));
+        service.capNhatDonGia(id, BigDecimal.valueOf(2500));
+        assertEquals(0, BigDecimal.valueOf(2500).compareTo(
+                service.timTheoId(id).orElseThrow().donGia()));
+        service.capNhatDonGia(id, BigDecimal.valueOf(16500));
+        assertEquals(0, BigDecimal.valueOf(16500).compareTo(
+                service.timTheoId(id).orElseThrow().donGia()));
+        assertThrows(LoiNhapLieu.class,
+                () -> service.capNhatDonGia(id, BigDecimal.valueOf(16501)));
+    }
+
+    @Test
+    void bienDonGiaPhiQuanLy() {
+        int id = daoGia.them(new KhoanPhi(0, "Phí quản lý chung cư",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_DIEN_TICH,
+                BigDecimal.valueOf(8000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+
+        assertThrows(LoiNhapLieu.class,
+                () -> service.capNhatDonGia(id, BigDecimal.valueOf(6999)));
+        service.capNhatDonGia(id, BigDecimal.valueOf(7000));
+        assertEquals(0, BigDecimal.valueOf(7000).compareTo(
+                service.timTheoId(id).orElseThrow().donGia()));
+    }
+
+    @Test
+    void ac018_lamTronNuaDongLen() {
+        // 10,1 m² × 5.005 đ/m² = 50.550,5 đ, làm tròn lên 50.551 đ.
+        assertEquals(0, new BigDecimal("50551").compareTo(service.tinhPhi(
+                new BigDecimal("10.1"), BigDecimal.valueOf(5005))));
+    }
+
+    @Test
+    void bienDoDaiTenKhoanThu() {
+        int id = service.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                "A".repeat(100), CachTinhPhi.KHONG_CO_DINH, null,
+                LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 31), null));
+        assertTrue(id > 0);
+    }
+
+    @Test
+    void ngayKetThucBangNgayBatDauDuocLuu() {
+        int id = service.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                "Quỹ một ngày", CachTinhPhi.KHONG_CO_DINH, null,
+                LocalDate.of(2026, 8, 1), LocalDate.of(2026, 8, 1), null));
+        assertTrue(id > 0);
+    }
+
+    @Test
+    void coDinhTheoHo1dLaHopLe() {
+        int id = service.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                "Quỹ khuyến học", CachTinhPhi.CO_DINH_THEO_HO,
+                BigDecimal.ONE, LocalDate.of(2026, 9, 1),
+                LocalDate.of(2026, 9, 30), null));
+        assertTrue(id > 0);
+    }
+
+    @Test
     void ac018_tinhPhiQuanLyLamTronChinhXac() {
         BigDecimal dienTich = new BigDecimal("72.345");
         BigDecimal donGia = new BigDecimal("5555");
