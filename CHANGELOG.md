@@ -7,6 +7,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-016: Trang chính có thẻ "Đã thu tháng này" cạnh số hộ, số nhân
+  khẩu: tổng tiền các phiếu thu chưa hủy lập trong tháng hiện tại, ghi
+  "1.250.000 đ"; tháng chưa có phiếu thì hiện 0 đ (AC-046, AC-047). Quản
+  trị viên và Thủ quỹ xem được (giả định 51), `ThongKeService` kiểm vai
+  trò. Lỗi CSDL thì thẻ hiện "–" kèm thông báo.
+- US-004: màn Báo cáo nhân khẩu (nhóm Hộ gia đình, chỉ Quản trị viên).
+  Chọn ngày, hệ thống liệt kê nhân khẩu đang tạm vắng tại ngày đó: họ
+  tên, ngày sinh, số CCCD, căn hộ, từ ngày, đến ngày, lý do, nơi đến
+  (AC-012); không có ai thì báo "Không có dữ liệu nhân khẩu tạm vắng
+  tại ngày …" và khóa nút "Xuất Excel", "In báo cáo" (AC-013). Xuất tệp
+  `.xlsx` có dòng ngày báo cáo và cột STT, hoặc in qua máy in (chọn được
+  máy in PDF) (AC-014). Thêm thư viện Apache POI; không cần nâng cấp CSDL.
 - US-008: sửa số tiền khoản phải nộp của hộ trên màn Chốt công nợ (AC-025;
   Quản trị viên và Thủ quỹ, giả định 51). Cho phép điều chỉnh số tiền từ 0 đ
   trở lên (0 đ là miễn/không phải nợ, giả định 33), giữ nguyên `so_tien_goc`,
@@ -98,6 +110,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- US-010: màn Thu phí chưa nạp phần tra cứu phí nên chưa dùng được. Nay
+  là tab "Tra cứu phí" đầu tiên của màn Thu phí, cùng khung với tab Đóng
+  góp tự nguyện. Không có hộ khớp thì báo "Không tìm thấy phòng …" dưới
+  ô tìm (AC-031); chỉ một hộ khớp, hoặc có hộ đúng mã căn hộ đã gõ, thì tự
+  chọn và hiện các khoản chưa đóng (AC-030).
+- US-008: ô "Số tiền mới" của hộp thoại Sửa số tiền đọc như các ô tiền
+  khác: "10.5" không còn thành 105 đ, số có khoảng trắng ở giữa hay quá
+  12 chữ số bị từ chối với "Số tiền ghi theo đồng, vd 10.500 hoặc
+  10500." dưới ô.
 - US-007: ô số tiền ở tab Đóng góp tự nguyện, ô "Đơn giá mới" và ô "Số
   tiền cố định" của khoản thu chỉ nhận số nguyên đồng; dấu chấm ngăn cách
   phải đúng nhóm 3 chữ số (10.500, 1.250.000) hoặc viết liền (10500).
