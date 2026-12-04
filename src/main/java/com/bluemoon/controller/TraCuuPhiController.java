@@ -7,6 +7,7 @@ import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.util.NhanTrangThai;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -19,19 +20,28 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 /**
- * Điều khiển khu vực tra cứu công nợ phí ({@code tra-cuu-phi.fxml}, US-010).
+ * Tab "Tra cứu phí" của màn Thu phí ({@code tra-cuu-phi.fxml}, US-010,
+ * UC016): tìm hộ theo mã căn hộ hoặc tên chủ hộ, chọn hộ để xem các khoản
+ * bắt buộc chưa đóng (AC-030); không có hộ khớp thì báo "Không tìm thấy
+ * phòng" (AC-031).
  */
 public class TraCuuPhiController {
 
     private static final DateTimeFormatter DINH_DANG_NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final NumberFormat DINH_DANG_TIEN =
-            NumberFormat.getNumberInstance(Locale.forLanguageTag("vi-VN"));
+            NumberFormat.getNumberInstance(VI_VN);
+    private static final String CHUA_CHON_HO =
+            "Chọn một hộ ở bảng trên để xem công nợ.";
+    private static final String HET_NO =
+            "Hộ không còn khoản phí bắt buộc nào chưa đóng.";
 
     private final TraCuuPhiService service;
 
     @FXML private Label thongBaoLoi;
     @FXML private TextField oTimKiem;
+    @FXML private Label lblKhongThay;
 
     @FXML private TableView<HoTraCuuPhi> bangHo;
     @FXML private TableColumn<HoTraCuuPhi, String> cotMaCanHo;
@@ -52,12 +62,22 @@ public class TraCuuPhiController {
 
     /** Khởi tạo controller mặc định. */
     public TraCuuPhiController() {
-        this.service = new TraCuuPhiService(new TraCuuPhiDaoJdbc());
+        this(new TraCuuPhiService(new TraCuuPhiDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (test).
+     *
+     * @param service nghiệp vụ tra cứu phí
+     */
+    public TraCuuPhiController(TraCuuPhiService service) {
+        this.service = service;
     }
 
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
+        lblKhongThay.managedProperty().bind(lblKhongThay.visibleProperty());
         nhanCanhBaoChuyenDi.managedProperty().bind(
                 nhanCanhBaoChuyenDi.visibleProperty());
 
@@ -84,14 +104,14 @@ public class TraCuuPhiController {
     }
 
     private void cauHinhBangHo() {
-        bangHo.setPlaceholder(
-                new Label("Không tìm thấy hộ gia đình phù hợp."));
+        bangHo.setPlaceholder(new Label("Chưa có hộ nào cần thu phí."));
         cotMaCanHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().tenChuHo()));
         cotTrangThaiHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
+        NhanTrangThai.gan(cotTrangThaiHo);
         cotSoKhoanNo.setCellValueFactory(d -> new SimpleStringProperty(
                 String.valueOf(d.getValue().soKhoanNo())));
         cotTongNoHo.setCellValueFactory(d -> new SimpleStringProperty(
@@ -99,8 +119,7 @@ public class TraCuuPhiController {
     }
 
     private void cauHinhBangKhoanNo() {
-        bangKhoanNo.setPlaceholder(
-                new Label("Hộ không còn khoản phí bắt buộc nào chưa đóng."));
+        bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         cotDotThu.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().nhanDotThu()));
         cotTenKhoanPhi.setCellValueFactory(
@@ -115,9 +134,23 @@ public class TraCuuPhiController {
         try {
             List<HoTraCuuPhi> ds = service.timHo(tuKhoa);
             bangHo.getItems().setAll(ds);
-            if (ds.size() == 1) {
-                bangHo.getSelectionModel().selectFirst();
+            boolean coTuKhoa = tuKhoa != null && !tuKhoa.isBlank();
+            if (ds.isEmpty() && coTuKhoa) {
+                String cau = cauKhongThay(tuKhoa);
+                lblKhongThay.setText(cau);
+                lblKhongThay.setVisible(true);
+                bangHo.setPlaceholder(new Label(cau));
             } else {
+                lblKhongThay.setVisible(false);
+                bangHo.setPlaceholder(
+                        new Label("Chưa có hộ nào cần thu phí."));
+            }
+            int viTri = viTriChon(ds, tuKhoa);
+            if (viTri >= 0) {
+                bangHo.getSelectionModel().select(viTri);
+                bangHo.scrollTo(viTri);
+            } else {
+                bangHo.getSelectionModel().clearSelection();
                 xoaChiTietCongNo();
             }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
@@ -131,8 +164,9 @@ public class TraCuuPhiController {
             xoaChiTietCongNo();
             return;
         }
-        nhanHoDangChon.setText(
-                "Công nợ hộ " + ho.maCanHo() + " – " + ho.tenChuHo());
+        nhanHoDangChon.setText(("Công nợ hộ " + ho.maCanHo()
+                + (ho.tenChuHo() == null ? "" : " – " + ho.tenChuHo()))
+                .toUpperCase(VI_VN));
         if (!ho.dangO()) {
             nhanCanhBaoChuyenDi.setText(
                     "Hộ đã chuyển đi – chỉ thu các khoản còn nợ.");
@@ -142,6 +176,7 @@ public class TraCuuPhiController {
         }
         try {
             KetQuaCongNo kq = service.layCongNoCuaHo(ho.hoId());
+            bangKhoanNo.setPlaceholder(new Label(HET_NO));
             bangKhoanNo.getItems().setAll(kq.cacKhoanNo());
             nhanTongCongNo.setText(dinhDangTien(kq.tongNo()));
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
@@ -150,10 +185,47 @@ public class TraCuuPhiController {
     }
 
     private void xoaChiTietCongNo() {
-        nhanHoDangChon.setText("Chọn một hộ để xem chi tiết công nợ");
+        nhanHoDangChon.setText("CÔNG NỢ CỦA HỘ");
         nhanCanhBaoChuyenDi.setVisible(false);
+        bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         bangKhoanNo.getItems().clear();
         nhanTongCongNo.setText(dinhDangTien(0));
+    }
+
+    /**
+     * Câu báo khi không có hộ nào khớp từ khóa (AC-031).
+     *
+     * @param tuKhoa chữ người dùng gõ
+     * @return câu báo
+     */
+    static String cauKhongThay(String tuKhoa) {
+        return "Không tìm thấy phòng \"" + tuKhoa.strip()
+                + "\". Kiểm tra lại mã căn hộ hoặc tên chủ hộ.";
+    }
+
+    /**
+     * Dòng tự chọn sau khi tìm: chỉ một hộ khớp thì chọn hộ đó; nhiều hộ
+     * mà có hộ đúng mã căn hộ đã gõ (vd gõ 1205 khớp cả 12051) thì chọn hộ
+     * đúng mã (AC-030).
+     *
+     * @param ds kết quả tìm
+     * @param tuKhoa chữ người dùng gõ
+     * @return vị trí cần chọn, -1 khi không tự chọn
+     */
+    static int viTriChon(List<HoTraCuuPhi> ds, String tuKhoa) {
+        if (ds.size() == 1) {
+            return 0;
+        }
+        if (tuKhoa == null || tuKhoa.isBlank()) {
+            return -1;
+        }
+        String ma = tuKhoa.strip();
+        for (int i = 0; i < ds.size(); i++) {
+            if (ma.equalsIgnoreCase(ds.get(i).maCanHo())) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void hienLoi(String noiDung) {
