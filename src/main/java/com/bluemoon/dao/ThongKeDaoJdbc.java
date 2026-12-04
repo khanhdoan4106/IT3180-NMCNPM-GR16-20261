@@ -13,8 +13,9 @@ import java.time.LocalDateTime;
 /** Bản JDBC của {@link ThongKeDao}. */
 public class ThongKeDaoJdbc implements ThongKeDao {
 
-    private static final String SQL_TONG_THU = "SELECT COALESCE(SUM(tong_tien), "
-            + "0) FROM phieu_thu WHERE da_huy = FALSE "
+    private static final String SQL_TONG_THU =
+            "SELECT COALESCE(SUM(tong_tien), 0) "
+            + "FROM phieu_thu WHERE da_huy = FALSE "
             + "AND thoi_diem >= ? AND thoi_diem < ?";
 
     private final NguonKetNoi nguonKetNoi;
