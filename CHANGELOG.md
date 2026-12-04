@@ -7,6 +7,19 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Bản thảo đặc tả yêu cầu phần mềm `docs/requirements/srs.md` (#74), theo
+  IEEE 830 rút gọn: giới thiệu, tác nhân, sơ đồ use case tổng quan, luồng
+  nghiệp vụ chính từ đăng nhập tới thống kê; yêu cầu chức năng theo năm
+  nhóm, mỗi chức năng có US, UC, AC và trạng thái trên `main`; yêu cầu phi
+  chức năng có số đo; yêu cầu dữ liệu, giao diện; phụ lục truy vết
+  US – UC – AC. Tóm tắt và dẫn link tới các tệp 01–11, không đổi các tệp đó.
+- Tài liệu kiểm thử `docs/testing/test-case.md` (#74): kế hoạch kiểm thử;
+  test case hộp đen (phân hoạch tương đương, giá trị biên) cho Đăng nhập,
+  Tạo khoản thu và Nộp tiền; kiểm thử hộp trắng theo đường cơ bản cho hàm
+  kiểm tra đăng nhập và hàm kiểm tra phiếu thu; bảng truy vết 49 AC của các
+  story đã có trên `main`; kết quả chạy test. Thêm 30 test cho giá trị biên
+  và các đường còn thiếu (`PhieuThuServiceTest`, `DongGopControllerTest`,
+  AC-075 trong `NhanKhauDaoJdbcIT`), không đổi mã chức năng.
 - Giao diện theo thiết kế Figma (#70): bảng màu mới, menu trái nền đậm có
   logo, ô viết tắt và thẻ người đăng nhập; thanh đầu có đường dẫn; mỗi màn
   có tiêu đề, dòng mô tả, một nút chính ở góc phải và các khung bo 12;
