@@ -14,6 +14,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.SoTien;
 import com.bluemoon.util.TimKiem;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -377,12 +378,13 @@ public class ChotCongNoController {
         PhaiNop[] ketQua = new PhaiNop[1];
         nutLuu.addEventFilter(ActionEvent.ACTION, suKien -> {
             anLoiHopThoai(oSoTien, loiSoTien, oGhiChu, loiGhiChu, loiChung);
-            BigDecimal soTienMoi = docSoNguyen(oSoTien.getText(), loiSoTien,
-                    oSoTien);
-            if (soTienMoi == null) {
+            String loiTien = loiSoTienMoi(oSoTien.getText());
+            if (loiTien != null) {
+                hienLoiO(oSoTien, loiSoTien, loiTien);
                 suKien.consume();
                 return;
             }
+            BigDecimal soTienMoi = SoTien.doc(oSoTien.getText());
             try {
                 ketQua[0] = service.suaSoTien(
                         pn.id(), soTienMoi, oGhiChu.getText());
@@ -404,23 +406,21 @@ public class ChotCongNoController {
         return hopThoai.showAndWait();
     }
 
-    private static BigDecimal docSoNguyen(String chuoi, Label loiSoTien,
-            TextField oSoTien) {
+    /**
+     * Kiểm ô "Số tiền mới" của hộp thoại Sửa số tiền (US-008), đọc theo
+     * {@link SoTien#doc(String)}.
+     *
+     * @param chuoi chữ trong ô
+     * @return câu báo dưới ô, hoặc {@code null} khi hợp lệ
+     */
+    static String loiSoTienMoi(String chuoi) {
         if (chuoi == null || chuoi.isBlank()) {
-            hienLoiO(oSoTien, loiSoTien, "Vui lòng nhập số tiền mới.");
-            return null;
+            return "Vui lòng nhập số tiền mới.";
         }
-        String sach = chuoi.trim().replace(".", "").replace(" ", "");
-        if (sach.startsWith("-")) {
-            hienLoiO(oSoTien, loiSoTien, "Số tiền phải nộp không được âm.");
-            return null;
+        if (chuoi.strip().startsWith("-")) {
+            return "Số tiền phải nộp không được âm.";
         }
-        if (!sach.matches("\\d+")) {
-            hienLoiO(oSoTien, loiSoTien,
-                    "Số tiền chỉ gồm chữ số nguyên từ 0 trở lên, vd 300.000.");
-            return null;
-        }
-        return new BigDecimal(sach);
+        return SoTien.doc(chuoi) == null ? SoTien.SAI_DINH_DANG : null;
     }
 
     private static void hienLoiNhapLieuHopThoai(LoiNhapLieu e,
