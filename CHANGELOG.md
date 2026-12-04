@@ -69,6 +69,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   hạn, số tiền cố định và ghi chú nếu có.
 
 ## [v0.2.0] – 30/11/2026 – Sprint 2
+- US-010: màn hình Tra cứu công nợ phí (nhúng trong màn Thu phí) cho phép Quản
+  trị viên và Thủ quỹ tìm kiếm hộ gia đình theo mã căn hộ hoặc tên chủ hộ,
+  không phân biệt hoa thường và dấu tiếng Việt (giả định 40, NFR-005). Hiển thị
+  chi tiết từng khoản bắt buộc chưa đóng (đợt thu, tên khoản phí, hạn nộp theo
+  giả định 46, số tiền) và tổng công nợ hiện tại. Bao gồm cả hộ đã chuyển đi
+  nhưng còn nợ kèm cảnh báo chỉ thu khoản nợ (giả định 21, 39); tự động bỏ qua
+  các khoản đã đóng trên phiếu thu chưa hủy và các khoản đã điều chỉnh về 0 đ
+  (giả định 33). Kiểm tra phân quyền lớp 2 ở `TraCuuPhiService` qua
+  `PhanQuyen.yeuCau(ManHinh.THU_PHI)`.
 
 Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.
 US-009, US-026, US-027 chuyển sang Sprint 3.
