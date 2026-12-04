@@ -142,6 +142,32 @@ class NhanKhauDaoJdbcIT {
         assertEquals(nkMoiId, ds.get(0).id());
         assertEquals("CHU_HO", ds.get(0).quanHe());
     }
+
+    @Test
+    void ac075_chonThanhVienDaChuyenDiThiGiuNguyenChuHo() {
+        int hoId = hoDao.themHoGiaDinh(new YeuCauThemHo("C-304",
+                LoaiCanHo.CAN_HO, 3, new BigDecimal("70.00"), "095",
+                LocalDate.now(), "Chu Ho Giu", LocalDate.of(1984, 1, 1),
+                "NAM", "001084000016"), quanTri);
+        int daDiId = dao.themNhanKhau(
+                taoYeuCau(hoId, "Con Da Di", "001006000017"), quanTri);
+        dao.themNhanKhau(taoYeuCau(hoId, "Con O Lai", "001006000018"),
+                quanTri);
+        dao.chuyenDi(daDiId, quanTri);
+
+        IllegalArgumentException loi = assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.doiChuHo(new YeuCauDoiChuHo(
+                        hoId, daDiId, true, null), quanTri));
+
+        assertEquals("Thành viên được chọn không đang ở trong hộ.",
+                loi.getMessage());
+        NhanKhau chuHo = dao.layDanhSachTheoHo(hoId).stream()
+                .filter(nk -> "CHU_HO".equals(nk.quanHe()))
+                .findFirst().orElseThrow();
+        assertEquals("Chu Ho Giu", chuHo.hoTen());
+    }
+
     private YeuCauThemNhanKhau taoYeuCau(
             int hoId, String hoTen, String cccd) {
         return new YeuCauThemNhanKhau(hoId, hoTen,
