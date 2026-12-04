@@ -6,10 +6,12 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDaoJdbc;
+import com.bluemoon.dao.ThongKeDaoJdbc;
 import com.bluemoon.model.SoLieuCuDan;
 import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.CuDanService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.ThongKeService;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.ManHinh;
 import java.text.NumberFormat;
@@ -31,6 +33,8 @@ public class TrangChinhController {
 
     private final CuDanService cuDanService =
             new CuDanService(new CuDanDaoJdbc());
+    private final ThongKeService thongKeService =
+            new ThongKeService(new ThongKeDaoJdbc());
     private final ChotCongNoService chotCongNoService =
             new ChotCongNoService(new HoGiaDinhDaoJdbc(),
                     new KhoanPhiDaoJdbc(), new DotThuDaoJdbc(),
@@ -42,6 +46,8 @@ public class TrangChinhController {
     private Label soHo;
     @FXML
     private Label soNhanKhau;
+    @FXML
+    private Label tongThuThang;
     @FXML
     private Label thongBaoLoi;
     @FXML
@@ -64,10 +70,13 @@ public class TrangChinhController {
             SoLieuCuDan soLieu = cuDanService.laySoLieu();
             soHo.setText(dinhDangSo.format(soLieu.soHo()));
             soNhanKhau.setText(dinhDangSo.format(soLieu.soNhanKhau()));
+            tongThuThang.setText(dinhDangSo.format(
+                    thongKeService.tongThuThangHienTai()) + " đ");
             thongBaoLoi.setVisible(false);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             soHo.setText(CHUA_CO_SO);
             soNhanKhau.setText(CHUA_CO_SO);
+            tongThuThang.setText(CHUA_CO_SO);
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
         }
