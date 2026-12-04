@@ -49,6 +49,13 @@
             </HBox>
             <Label fx:id="soNhanKhau" styleClass="so-lon"/>
         </VBox>
+        <VBox styleClass="the-so-lieu">
+            <HBox styleClass="dau-the">
+                <Label text="TH" styleClass="o-ten-tat"/>
+                <Label text="Đã thu tháng này" styleClass="chu-phu"/>
+            </HBox>
+            <Label fx:id="tongThuThang" styleClass="so-lon"/>
+        </VBox>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true"
            visible="false"/>
