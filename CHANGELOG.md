@@ -7,6 +7,21 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-008: sửa số tiền khoản phải nộp của hộ trên màn Chốt công nợ (AC-025;
+  Quản trị viên và Thủ quỹ, giả định 51). Cho phép điều chỉnh số tiền từ 0 đ
+  trở lên (0 đ là miễn/không phải nợ, giả định 33), giữ nguyên `so_tien_goc`,
+  lưu người sửa, thời điểm máy chủ và ghi chú; thêm ô tìm kiếm và cột Tiền
+  gốc, Ghi chú trên bảng. Ghi nhật ký `SUA_SO_TIEN_PHAI_NOP` cùng giao dịch,
+  lỗi thì hoàn tác toàn bộ. Không cần nâng cấp CSDL.
+- US-010: màn hình Tra cứu công nợ phí (nhúng trong màn Thu phí) cho phép Quản
+  trị viên và Thủ quỹ tìm kiếm hộ gia đình theo mã căn hộ hoặc tên chủ hộ,
+  không phân biệt hoa thường và dấu tiếng Việt (giả định 40, NFR-005). Hiển thị
+  chi tiết từng khoản bắt buộc chưa đóng (đợt thu, tên khoản phí, hạn nộp theo
+  giả định 46, số tiền) và tổng công nợ hiện tại. Bao gồm cả hộ đã chuyển đi
+  nhưng còn nợ kèm cảnh báo chỉ thu khoản nợ (giả định 21, 39); tự động bỏ qua
+  các khoản đã đóng trên phiếu thu chưa hủy và các khoản đã điều chỉnh về 0 đ
+  (giả định 33). Kiểm tra phân quyền lớp 2 ở `TraCuuPhiService` qua
+  `PhanQuyen.yeuCau(ManHinh.THU_PHI)`.
 - Bản thảo đặc tả yêu cầu phần mềm `docs/requirements/srs.md` (#74), theo
   IEEE 830 rút gọn: giới thiệu, tác nhân, sơ đồ use case tổng quan, luồng
   nghiệp vụ chính từ đăng nhập tới thống kê; yêu cầu chức năng theo năm

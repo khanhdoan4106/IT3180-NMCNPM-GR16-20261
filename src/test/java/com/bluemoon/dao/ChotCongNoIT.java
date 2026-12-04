@@ -12,6 +12,7 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhatKy;
+import com.bluemoon.model.PhaiNop;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauThemHo;
@@ -163,6 +164,68 @@ class ChotCongNoIT {
         assertEquals(0, dem("SELECT COUNT(*) FROM phai_nop"));
         assertEquals(nhatKyTruoc, demNhatKy());
         assertTrue(service.xemDotThu(THANG_11).isEmpty());
+    }
+
+    @Test
+    void ac025_suaSoTienGiuSoTienGocVaGhiNhatKy() throws SQLException {
+        PhaiNopDaoJdbc dao = new PhaiNopDaoJdbc(nguon);
+        ChotCongNoService service = service(dao);
+        service.chot(THANG_11);
+        PhaiNop muc = service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.maCanHo().equals("A-101")
+                        && p.tenKhoanPhi().equals("Phí dịch vụ"))
+                .findFirst().orElseThrow();
+
+        PhaiNop sau = service.suaSoTien(muc.id(), BigDecimal.ZERO,
+                "Hộ khó khăn được miễn");
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(sau.soTien()));
+        assertEquals(0, new BigDecimal("362500").compareTo(sau.soTienGoc()));
+        assertEquals(thuQuy.id(), sau.nguoiSua());
+        assertTrue(sau.ngaySua() != null);
+        assertEquals("Hộ khó khăn được miễn", sau.ghiChu());
+
+        List<NhatKy> nhatKy = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(5);
+        assertEquals(ThaoTac.SUA_SO_TIEN_PHAI_NOP, nhatKy.get(0).thaoTac());
+        assertEquals("Hộ A-101 – Phí dịch vụ (11/2026)",
+                nhatKy.get(0).doiTuong());
+        assertEquals("Sửa số tiền từ 362.500 đ thành 0 đ (gốc 362.500 đ); "
+                + "ghi chú: Hộ khó khăn được miễn",
+                nhatKy.get(0).noiDung());
+    }
+
+    @Test
+    void suaSoTienGhiNhatKyLoiThiRollback() throws SQLException {
+        ChotCongNoService serviceThuong = service(new PhaiNopDaoJdbc(nguon));
+        serviceThuong.chot(THANG_11);
+        PhaiNop muc = serviceThuong.danhSachPhaiNop(THANG_11).get(0);
+        int nhatKyTruoc = demNhatKy();
+
+        NhatKyDao nhatKyLoi = new NhatKyDao() {
+            @Override
+            public void ghi(Connection ketNoi, int taiKhoanId,
+                    ThaoTac thaoTac, String doiTuong, String noiDung)
+                    throws SQLException {
+                throw new SQLException("Lỗi giả lập khi ghi nhật ký.");
+            }
+
+            @Override
+            public List<NhatKy> danhSachMoiNhat(int gioiHan) {
+                return List.of();
+            }
+        };
+        ChotCongNoService serviceLoi =
+                service(new PhaiNopDaoJdbc(nguon, nhatKyLoi));
+
+        assertThrows(LoiCsdl.class, () -> serviceLoi.suaSoTien(
+                muc.id(), BigDecimal.ZERO, "Thử rollback"));
+
+        PhaiNop hienTai = serviceThuong.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.id() == muc.id()).findFirst().orElseThrow();
+        assertEquals(0, muc.soTien().compareTo(hienTai.soTien()));
+        assertEquals(null, hienTai.nguoiSua());
+        assertEquals(null, hienTai.ghiChu());
+        assertEquals(nhatKyTruoc, demNhatKy());
     }
 
     private ChotCongNoService service(PhaiNopDao phaiNopDao) {

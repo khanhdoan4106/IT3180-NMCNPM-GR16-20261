@@ -20,8 +20,10 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -36,7 +38,23 @@ public class ChotCongNoService {
     public static final DateTimeFormatter DINH_DANG_THANG =
             DateTimeFormatter.ofPattern("MM/yyyy");
 
+    /** Độ dài tối đa của ghi chú điều chỉnh (cột phai_nop.ghi_chu). */
+    public static final int GHI_CHU_TOI_DA = 200;
+
+    /** Giới hạn số tiền phải nộp tối đa khớp kiểu DECIMAL(14, 2). */
+    public static final BigDecimal SO_TIEN_TOI_DA =
+            new BigDecimal("999999999999");
+
+    private static final int DOI_TUONG_TOI_DA = 150;
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
+
+    /** Các ô nhập khi sửa số tiền phải nộp (US-008). */
+    public enum O {
+        /** Số tiền phải nộp mới. */
+        SO_TIEN,
+        /** Ghi chú lý do điều chỉnh. */
+        GHI_CHU
+    }
 
     private final HoGiaDinhDao hoGiaDinhDao;
     private final KhoanPhiDao khoanPhiDao;
@@ -210,6 +228,95 @@ public class ChotCongNoService {
         return new KetQuaChotCongNo(ghi.dotThuId(), dauThang, soHo,
                 ghi.soKhoanTaoMoi(), ghi.soKhoanDaCo(), ghi.tongTienDot(),
                 canhBao);
+    }
+
+    /**
+     * Cập nhật lại số tiền phải nộp của một hộ trước khi hộ đóng (US-008,
+     * AC-025). Cho phép đặt về 0 đ (miễn giảm, giả định 33); giữ nguyên
+     * {@code so_tien_goc} và ghi nhật ký {@code SUA_SO_TIEN_PHAI_NOP}.
+     *
+     * @param phaiNopId mã khoản phải nộp cần sửa
+     * @param soTienMoi số tiền mới (&ge; 0, nguyên đồng)
+     * @param ghiChu lý do điều chỉnh, có thể để trống
+     * @return khoản phải nộp sau khi cập nhật
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đủ quyền
+     * @throws LoiNhapLieu khi số tiền hoặc ghi chú không hợp lệ
+     * @throws LoiNghiepVu khi chưa chọn khoản hoặc khoản không tồn tại
+     * @throws com.bluemoon.dao.LoiCsdl khi lỗi CSDL; không có gì được ghi
+     */
+    public PhaiNop suaSoTien(int phaiNopId, BigDecimal soTienMoi,
+            String ghiChu) {
+        NguoiDung nguoiSua = PhanQuyen.yeuCau(ManHinh.CHOT_CONG_NO);
+        if (phaiNopId <= 0) {
+            throw new LoiNghiepVu("Vui lòng chọn khoản phải nộp cần sửa.");
+        }
+
+        Map<O, String> loi = new LinkedHashMap<>();
+        kiemTraSoTienSua(soTienMoi, loi);
+        String ghiChuGon = kiemTraGhiChu(ghiChu, loi);
+        if (!loi.isEmpty()) {
+            throw new LoiNhapLieu(loi);
+        }
+
+        BigDecimal soTienChuan = soTienMoi.setScale(
+                0, RoundingMode.UNNECESSARY);
+        try {
+            return phaiNopDao.capNhatSoTien(phaiNopId, soTienChuan, ghiChuGon,
+                    nguoiSua, (truoc, thang) -> taoNhatKySua(
+                            truoc, thang, soTienChuan, ghiChuGon));
+        } catch (IllegalArgumentException e) {
+            throw new LoiNghiepVu(e.getMessage());
+        }
+    }
+
+    private static void kiemTraSoTienSua(BigDecimal soTien,
+            Map<O, String> loi) {
+        if (soTien == null) {
+            loi.put(O.SO_TIEN, "Vui lòng nhập số tiền mới.");
+            return;
+        }
+        if (soTien.signum() < 0) {
+            loi.put(O.SO_TIEN, "Số tiền phải nộp không được âm.");
+            return;
+        }
+        if (soTien.stripTrailingZeros().scale() > 0) {
+            loi.put(O.SO_TIEN, "Số tiền tính theo đồng, không có số lẻ.");
+            return;
+        }
+        if (soTien.compareTo(SO_TIEN_TOI_DA) > 0) {
+            loi.put(O.SO_TIEN, "Số tiền vượt quá giới hạn cho phép.");
+        }
+    }
+
+    private static String kiemTraGhiChu(String ghiChu, Map<O, String> loi) {
+        if (ghiChu == null || ghiChu.isBlank()) {
+            return null;
+        }
+        String gon = ghiChu.strip();
+        if (gon.length() > GHI_CHU_TOI_DA) {
+            loi.put(O.GHI_CHU, "Ghi chú tối đa " + GHI_CHU_TOI_DA + " ký tự.");
+        }
+        return gon;
+    }
+
+    private static PhaiNopDao.NhatKySua taoNhatKySua(PhaiNop truoc,
+            LocalDate thang, BigDecimal soTienMoi, String ghiChu) {
+        String tenThang = thang == null ? ""
+                : " (" + YearMonth.from(thang).format(DINH_DANG_THANG) + ")";
+        String doiTuong = "Hộ " + truoc.maCanHo() + " – "
+                + truoc.tenKhoanPhi() + tenThang;
+        if (doiTuong.length() > DOI_TUONG_TOI_DA) {
+            doiTuong = doiTuong.substring(0, DOI_TUONG_TOI_DA);
+        }
+        StringBuilder noiDung = new StringBuilder(String.format(VI_VN,
+                "Sửa số tiền từ %,.0f đ thành %,.0f đ (gốc %,.0f đ)",
+                truoc.soTien(), soTienMoi, truoc.soTienGoc()));
+        if (ghiChu != null) {
+            noiDung.append("; ghi chú: ").append(ghiChu);
+        } else if (truoc.ghiChu() != null) {
+            noiDung.append("; xóa ghi chú");
+        }
+        return new PhaiNopDao.NhatKySua(doiTuong, noiDung.toString());
     }
 
     /**

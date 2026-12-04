@@ -13,10 +13,13 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
@@ -39,20 +42,32 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
     private static final String SQL_TONG_DOT = "SELECT COALESCE(SUM(so_tien), "
             + "0) FROM phai_nop WHERE dot_thu_id = ?";
 
-    private static final String SQL_THEO_THANG = "SELECT pn.id, "
+    private static final String SQL_CHON_PHAI_NOP = "SELECT pn.id, "
             + "pn.dot_thu_id, pn.ho_id, h.ma_can_ho, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, pn.khoan_phi_id, "
             + "kp.ten AS ten_khoan, pn.dien_tich, pn.don_gia, "
             + "pn.so_tien_goc, pn.so_tien, pn.nguoi_sua, pn.ngay_sua, "
-            + "pn.ghi_chu "
+            + "pn.ghi_chu, dt.thang "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN ho_gia_dinh h ON h.id = pn.ho_id "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
             + "LEFT JOIN nhan_khau ch ON ch.ho_id = h.id "
-            + " AND ch.quan_he = 'CHU_HO' AND ch.trang_thai = 'DANG_O' "
+            + " AND ch.quan_he = 'CHU_HO' AND ch.trang_thai = 'DANG_O' ";
+
+    private static final String SQL_THEO_THANG = SQL_CHON_PHAI_NOP
             + "WHERE dt.thang = ? "
             + "ORDER BY h.ma_can_ho, kp.ten, pn.id";
+
+    private static final String SQL_THEO_ID = SQL_CHON_PHAI_NOP
+            + "WHERE pn.id = ?";
+
+    private static final String SQL_KHOA_PHAI_NOP = "SELECT id FROM phai_nop "
+            + "WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_CAP_NHAT_SO_TIEN = "UPDATE phai_nop "
+            + "SET so_tien = ?, nguoi_sua = ?, ngay_sua = CURRENT_TIMESTAMP, "
+            + "ghi_chu = ? WHERE id = ?";
 
     private final NguonKetNoi nguonKetNoi;
     private final NhatKyDao nhatKyDao;
@@ -207,27 +222,120 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
             try (ResultSet kq = lenh.executeQuery()) {
                 List<PhaiNop> ds = new ArrayList<>();
                 while (kq.next()) {
-                    int nguoiSua = kq.getInt("nguoi_sua");
-                    Integer nguoiSuaHoacNull = kq.wasNull() ? null : nguoiSua;
-                    Timestamp ngaySua = kq.getTimestamp("ngay_sua");
-                    ds.add(new PhaiNop(kq.getInt("id"),
-                            kq.getInt("dot_thu_id"), kq.getInt("ho_id"),
-                            kq.getString("ma_can_ho"),
-                            kq.getString("ten_chu_ho"),
-                            kq.getInt("khoan_phi_id"),
-                            kq.getString("ten_khoan"),
-                            kq.getBigDecimal("dien_tich"),
-                            kq.getBigDecimal("don_gia"),
-                            kq.getBigDecimal("so_tien_goc"),
-                            kq.getBigDecimal("so_tien"),
-                            nguoiSuaHoacNull,
-                            ngaySua == null ? null : ngaySua.toLocalDateTime(),
-                            kq.getString("ghi_chu")));
+                    ds.add(docDong(kq));
                 }
                 return ds;
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    @Override
+    public Optional<PhaiNop> timTheoId(int id) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
+            return docTheoId(ketNoi, id).map(DongVaThang::phaiNop);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public PhaiNop capNhatSoTien(int phaiNopId, BigDecimal soTienMoi,
+            String ghiChu, NguoiDung nguoiSua, TaoNhatKySua taoNhatKy) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
+            ketNoi.setAutoCommit(false);
+            try {
+                khoaDongPhaiNop(ketNoi, phaiNopId);
+                DongVaThang truocVaThang = docTheoId(ketNoi, phaiNopId)
+                        .orElseThrow(() -> new IllegalArgumentException(
+                                "Không tìm thấy khoản phải nộp cần sửa."));
+                PhaiNop truoc = truocVaThang.phaiNop();
+                if (truoc.soTien().compareTo(soTienMoi) == 0
+                        && Objects.equals(truoc.ghiChu(), ghiChu)) {
+                    ketNoi.commit();
+                    return truoc;
+                }
+
+                try (PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_CAP_NHAT_SO_TIEN)) {
+                    lenh.setBigDecimal(1, soTienMoi);
+                    lenh.setInt(2, nguoiSua.id());
+                    if (ghiChu == null) {
+                        lenh.setNull(3, Types.VARCHAR);
+                    } else {
+                        lenh.setString(3, ghiChu);
+                    }
+                    lenh.setInt(4, phaiNopId);
+                    lenh.executeUpdate();
+                }
+
+                NhatKySua nk = taoNhatKy.lap(truoc, truocVaThang.thang());
+                nhatKyDao.ghi(ketNoi, nguoiSua.id(),
+                        ThaoTac.SUA_SO_TIEN_PHAI_NOP,
+                        nk.doiTuong(), nk.noiDung());
+
+                PhaiNop sau = docTheoId(ketNoi, phaiNopId)
+                        .map(DongVaThang::phaiNop)
+                        .orElseThrow(() -> new SQLException(
+                                "Không đọc lại được khoản phải nộp vừa sửa."));
+                ketNoi.commit();
+                return sau;
+            } catch (SQLException | RuntimeException e) {
+                try {
+                    ketNoi.rollback();
+                } catch (SQLException loiHuy) {
+                    e.addSuppressed(loiHuy);
+                }
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static void khoaDongPhaiNop(Connection ketNoi, int phaiNopId)
+            throws SQLException {
+        try (PreparedStatement lenh = ketNoi.prepareStatement(
+                SQL_KHOA_PHAI_NOP)) {
+            lenh.setInt(1, phaiNopId);
+            try (ResultSet kq = lenh.executeQuery()) {
+                if (!kq.next()) {
+                    throw new IllegalArgumentException(
+                            "Không tìm thấy khoản phải nộp cần sửa.");
+                }
+            }
+        }
+    }
+
+    private static Optional<DongVaThang> docTheoId(Connection ketNoi, int id)
+            throws SQLException {
+        try (PreparedStatement lenh = ketNoi.prepareStatement(SQL_THEO_ID)) {
+            lenh.setInt(1, id);
+            try (ResultSet kq = lenh.executeQuery()) {
+                if (!kq.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(new DongVaThang(docDong(kq),
+                        kq.getDate("thang").toLocalDate()));
+            }
+        }
+    }
+
+    private static PhaiNop docDong(ResultSet kq) throws SQLException {
+        int nguoiSua = kq.getInt("nguoi_sua");
+        Integer nguoiSuaHoacNull = kq.wasNull() ? null : nguoiSua;
+        Timestamp ngaySua = kq.getTimestamp("ngay_sua");
+        return new PhaiNop(kq.getInt("id"), kq.getInt("dot_thu_id"),
+                kq.getInt("ho_id"), kq.getString("ma_can_ho"),
+                kq.getString("ten_chu_ho"), kq.getInt("khoan_phi_id"),
+                kq.getString("ten_khoan"), kq.getBigDecimal("dien_tich"),
+                kq.getBigDecimal("don_gia"), kq.getBigDecimal("so_tien_goc"),
+                kq.getBigDecimal("so_tien"), nguoiSuaHoacNull,
+                ngaySua == null ? null : ngaySua.toLocalDateTime(),
+                kq.getString("ghi_chu"));
+    }
+
+    private record DongVaThang(PhaiNop phaiNop, LocalDate thang) {
     }
 }
