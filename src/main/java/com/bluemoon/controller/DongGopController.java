@@ -14,6 +14,7 @@ import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +27,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /**
@@ -61,6 +63,8 @@ public class DongGopController {
 
     /** Ô số tiền theo mã quỹ, đúng thứ tự trên màn hình. */
     private final Map<Integer, TextField> oTheoQuy = new LinkedHashMap<>();
+    /** Dòng báo lỗi dưới từng ô số tiền, theo mã quỹ. */
+    private final Map<Integer, Label> loiTheoQuy = new LinkedHashMap<>();
     private final Map<Integer, KhoanPhi> quyTheoMa = new LinkedHashMap<>();
 
     /** Dùng các DAO JDBC mặc định. */
@@ -143,6 +147,7 @@ public class DongGopController {
             return hang != null && hang > 0;
         });
         oTheoQuy.clear();
+        loiTheoQuy.clear();
         quyTheoMa.clear();
         int hang = 1;
         for (KhoanPhi quy : cacQuy) {
@@ -153,6 +158,12 @@ public class DongGopController {
             o.setOnAction(e -> luu());
             o.setOnKeyReleased(e -> capNhatTong());
             oTheoQuy.put(quy.id(), o);
+            Label loi = new Label();
+            loi.getStyleClass().add("thong-bao-loi");
+            loi.setWrapText(true);
+            loi.setVisible(false);
+            loi.managedProperty().bind(loi.visibleProperty());
+            loiTheoQuy.put(quy.id(), loi);
             Label trangThai = giuRong(new Label());
             trangThai.setId("trangThai" + quy.id());
             Label ten = new Label(quy.ten());
@@ -161,7 +172,8 @@ public class DongGopController {
             luoiQuy.addRow(hang++, ten,
                     giuRong(new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
                             + Ngay.dinhDang(quy.denNgay()))),
-                    giuRong(new Label(mucDong(quy))), trangThai, o);
+                    giuRong(new Label(mucDong(quy))), trangThai,
+                    new VBox(4, o, loi));
         }
         lblKhongCoQuy.setVisible(cacQuy.isEmpty());
         capNhatTong();
@@ -230,24 +242,32 @@ public class DongGopController {
             oHo.requestFocus();
             return;
         }
+        anLoiCacO();
         Map<Integer, BigDecimal> soTien = new LinkedHashMap<>();
+        TextField oSaiDau = null;
         for (Map.Entry<Integer, TextField> muc : oTheoQuy.entrySet()) {
             TextField o = muc.getValue();
-            o.getStyleClass().remove(KIEU_O_SAI);
             String chu = o.getText();
             if (chu == null || chu.isBlank()) {
                 continue;
             }
             BigDecimal so = docSoTien(chu);
             if (so == null) {
+                // Báo dưới mọi ô sai, đưa con trỏ về ô sai đầu tiên.
                 o.getStyleClass().add(KIEU_O_SAI);
-                o.requestFocus();
-                hienLoi("Số tiền của " + quyTheoMa.get(muc.getKey()).ten()
-                        + " chỉ gồm chữ số, vd 50.000; nhập 0 nếu hộ không "
-                        + "đóng.");
-                return;
+                Label loi = loiTheoQuy.get(muc.getKey());
+                loi.setText(SoTien.SAI_DINH_DANG);
+                loi.setVisible(true);
+                if (oSaiDau == null) {
+                    oSaiDau = o;
+                }
+                continue;
             }
             soTien.put(muc.getKey(), so);
+        }
+        if (oSaiDau != null) {
+            oSaiDau.requestFocus();
+            return;
         }
         try {
             PhieuThu phieu = service.ghiDongGop(ho.id(), soTien,
@@ -276,25 +296,30 @@ public class DongGopController {
         anThongBao();
         for (TextField o : oTheoQuy.values()) {
             o.clear();
-            o.getStyleClass().remove(KIEU_O_SAI);
         }
+        anLoiCacO();
         oNguoiNop.clear();
         oGhiChu.clear();
         oHinhThuc.setValue(HinhThucThanhToan.TIEN_MAT);
         capNhatTong();
     }
 
+    private void anLoiCacO() {
+        for (TextField o : oTheoQuy.values()) {
+            o.getStyleClass().remove(KIEU_O_SAI);
+        }
+        for (Label loi : loiTheoQuy.values()) {
+            loi.setVisible(false);
+        }
+    }
+
     /**
-     * Đọc số tiền nguyên đồng, bỏ dấu chấm ngăn cách hàng nghìn.
+     * Đọc số tiền trong ô theo {@link SoTien#doc(String)}.
      *
-     * @return số tiền, {@code null} khi trống hoặc có ký tự khác chữ số
+     * @return số tiền, {@code null} khi trống hoặc sai định dạng
      */
     static BigDecimal docSoTien(String chuoi) {
-        if (chuoi == null) {
-            return null;
-        }
-        String sach = chuoi.strip().replace(".", "").replace(" ", "");
-        return sach.matches("\\d{1,12}") ? new BigDecimal(sach) : null;
+        return SoTien.doc(chuoi);
     }
 
     private static String soTien(BigDecimal giaTri) {
