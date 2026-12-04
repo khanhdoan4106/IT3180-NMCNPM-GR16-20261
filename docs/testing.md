@@ -4,6 +4,11 @@ Cách nhóm kiểm thử BlueMoon và bảng đối chiếu tiêu chí chấp nh
 test. Cài môi trường và CSDL kiểm thử: [setup.md, mục 4](setup.md#4-chạy-test).
 Kiến trúc các tầng: [kien-truc.md](design/kien-truc.md).
 
+Tài liệu kiểm thử nộp cuối kỳ (kế hoạch kiểm thử, test case hộp đen và hộp
+trắng, bảng truy vết đầy đủ mọi AC đã có trên `main`, kết quả chạy):
+[testing/test-case.md](testing/test-case.md). Bảng ở mục 3 dưới đây là bảng
+người làm story điền dần theo từng Sprint.
+
 ## 1. Chiến lược
 
 | Loại | Kiểm gì | Ở đâu | Chạy khi |
