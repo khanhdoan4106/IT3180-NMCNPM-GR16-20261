@@ -313,7 +313,7 @@ Phần lập phiếu dùng chung cho cả hai đã được kiểm ở mục 4.2
 | | S2 | 0 khi hộ chưa có lần ghi nào cho quỹ | Có, là "không đóng" |
 | | S3 | 0 khi hộ đã có lần ghi cho quỹ | Không (giả định 29) |
 | | S4 | Để trống | Bỏ qua quỹ đó |
-| | S5 | Có dấu trừ, dấu phẩy, chữ, hoặc từ 13 chữ số | Không |
+| | S5 | Có dấu trừ, dấu phẩy, chữ, khoảng trắng giữa số, phần lẻ sau dấu chấm (`10.5`), nhóm sau dấu chấm không đủ 3 chữ số (`1.25.000`), hoặc từ 13 chữ số | Không |
 | Số quỹ được nhập | Q1 | Một quỹ | Có |
 | | Q2 | Nhiều quỹ | Có, mỗi quỹ một dòng của cùng một phiếu |
 | | Q3 | Không quỹ nào | Không |
@@ -340,7 +340,7 @@ Phần lập phiếu dùng chung cho cả hai đã được kiểm ở mục 4.2
 | NT-04 | Ghi 0 cho quỹ đã có lần ghi | Sau NT-01, nhập 0 cho Quỹ vì người nghèo | Như NT-01 | Hiện "Hộ đã có lần ghi cho Quỹ vì người nghèo …, không ghi 0 đ được nữa."; không lập phiếu | S3 | AC-023 | `DongGopServiceTest.giaDinh29_khongGhi0dChoQuyDaCoLanGhi` |
 | NT-05 | Chưa chọn hộ | Không chọn hộ | Bấm "Lưu đóng góp" | Hiện "Vui lòng chọn hộ gia đình." | O2 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi`; `PhieuThuServiceTest.k1_chuaChonHoBiTuChoi` |
 | NT-06 | Không nhập quỹ nào | Mọi ô số tiền trống | Như NT-01 | Hiện "Nhập số tiền cho ít nhất một quỹ; ghi 0 nếu hộ không đóng." | Q3, S4 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi` |
-| NT-07 | Số tiền sai dạng | `-1`; `50,5`; `năm mươi nghìn`; `1.000.000.000.000` | Như NT-01 | Ô bị viền đỏ, hiện "Số tiền của <tên quỹ> chỉ gồm chữ số, vd 50.000; nhập 0 nếu hộ không đóng." | S5 | AC-022 | `DongGopControllerTest.soAmChuVaDauPhayBiTuChoi`, `bienMuoiHaiChuSo` |
+| NT-07 | Số tiền sai dạng | `-1`; `50,5`; `50 000`; `10.5`; `1.25.000`; `năm mươi nghìn`; `1.000.000.000.000` | Như NT-01 | Mọi ô sai bị viền đỏ, dưới ô hiện "Số tiền ghi theo đồng, vd 10.500 hoặc 10500."; con trỏ về ô sai đầu tiên; không lập phiếu | S5 | AC-022 | `DongGopControllerTest.soAmChuVaDauPhayBiTuChoi`, `phanLeSauDauChamBiTuChoi`, `bienMuoiHaiChuSo`; `SoTienTest` |
 | NT-08 | Số tiền có dấu chấm hàng nghìn | `50.000`; `999.999.999.999` | Như NT-01 | Lưu đúng 50.000 đ; số 12 chữ số đọc được | S1 (biên) | AC-022 | `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`, `bienMuoiHaiChuSo` |
 | NT-09 | Có tiền mà chưa chọn hình thức | 1 đ; không chọn hình thức | Như NT-01 | Hiện "Vui lòng chọn hình thức thanh toán." | S1, P2 | AC-022 (AC-038) | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
 | NT-10 | Họ tên người nộp, ghi chú | Người nộp 100 / 101 ký tự; ghi chú 255 / 256 ký tự | Như NT-01 | 100 và 255 lưu được; 101: "Họ tên người nộp tối đa 100 ký tự."; 256: "Ghi chú tối đa 255 ký tự." | U1, U2 | Giả định 49 | `PhieuThuServiceTest.k8_bienDoDaiHoTenNguoiNop`, `k9_bienDoDaiGhiChu` |
@@ -693,10 +693,3 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 | AC-062 phần công nợ của hộ | Màn Tra cứu phí chưa có | Khi US-010 merge |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
 | Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |
-
-Một điểm cần lưu ý khi kiểm thử tay tab Đóng góp tự nguyện: ô số tiền coi
-dấu chấm là dấu ngăn cách hàng nghìn, nên gõ `10.5` được đọc thành 105 đ
-chứ không bị báo sai. Đây là cách màn hình đang làm trên `main`, được ghi
-lại ở `DongGopControllerTest.dauChamLuonLaNganCachHangNghin`; tài liệu này
-không đổi mã chức năng, việc có báo lỗi cho trường hợp này hay không để
-nhóm quyết định.

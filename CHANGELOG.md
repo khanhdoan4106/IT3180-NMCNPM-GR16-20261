@@ -81,6 +81,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   lưu. Đối tượng là tên khoản thu, nội dung gồm hình thức đóng góp, thời
   hạn, số tiền cố định và ghi chú nếu có.
 
+### Sửa
+
+- US-007: ô số tiền ở tab Đóng góp tự nguyện, ô "Đơn giá mới" và ô "Số
+  tiền cố định" của khoản thu chỉ nhận số nguyên đồng; dấu chấm ngăn cách
+  phải đúng nhóm 3 chữ số (10.500, 1.250.000) hoặc viết liền (10500).
+  Trước đây "10.5" bị đọc thành 105 đ. Nhập sai như "10.5", "1.25.000",
+  "10,5" thì báo dưới ô "Số tiền ghi theo đồng, vd 10.500 hoặc 10500." và
+  không lưu.
+
 ## [v0.2.0] – 30/11/2026 – Sprint 2
 
 Kết thúc Sprint 2. US-022 và US-023 của Sprint 2 đã phát hành ở v0.1.0.

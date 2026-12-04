@@ -18,7 +18,7 @@ class DongGopControllerTest {
         assertEquals(new BigDecimal("50000"),
                 DongGopController.docSoTien("50.000"));
         assertEquals(new BigDecimal("50000"),
-                DongGopController.docSoTien(" 50 000 "));
+                DongGopController.docSoTien(" 50.000 "));
     }
 
     @Test
@@ -34,16 +34,17 @@ class DongGopControllerTest {
     }
 
     @Test
-    void dauChamLuonLaNganCachHangNghin() {
-        // Ô số tiền không có phần lẻ: "10.5" đọc thành 105 đ.
-        assertEquals(new BigDecimal("105"),
-                DongGopController.docSoTien("10.5"));
+    void phanLeSauDauChamBiTuChoi() {
+        // Ô số tiền không có phần lẻ; nhóm sau dấu chấm phải đủ 3 chữ số.
+        assertNull(DongGopController.docSoTien("10.5"));
+        assertNull(DongGopController.docSoTien("1.25.000"));
     }
 
     @Test
     void soAmChuVaDauPhayBiTuChoi() {
         assertNull(DongGopController.docSoTien("-1"));
         assertNull(DongGopController.docSoTien("50,5"));
+        assertNull(DongGopController.docSoTien("50 000"));
         assertNull(DongGopController.docSoTien("năm mươi nghìn"));
         assertNull(DongGopController.docSoTien(""));
         assertNull(DongGopController.docSoTien(null));
