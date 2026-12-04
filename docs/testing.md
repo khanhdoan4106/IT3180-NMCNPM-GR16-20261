@@ -4,6 +4,11 @@ Cách nhóm kiểm thử BlueMoon và bảng đối chiếu tiêu chí chấp nh
 test. Cài môi trường và CSDL kiểm thử: [setup.md, mục 4](setup.md#4-chạy-test).
 Kiến trúc các tầng: [kien-truc.md](design/kien-truc.md).
 
+Tài liệu kiểm thử nộp cuối kỳ (kế hoạch kiểm thử, test case hộp đen và hộp
+trắng, bảng truy vết đầy đủ mọi AC đã có trên `main`, kết quả chạy):
+[testing/test-case.md](testing/test-case.md). Bảng ở mục 3 dưới đây là bảng
+người làm story điền dần theo từng Sprint.
+
 ## 1. Chiến lược
 
 | Loại | Kiểm gì | Ở đâu | Chạy khi |
@@ -76,5 +81,6 @@ có test.
 | US-007 | AC-022 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | Màn Thu phí, tab Đóng góp tự nguyện: ghi số tiền bất kỳ cho một quỹ |
 | US-007 | AC-023 | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột Đã ghi hiện "Không đóng" |
 | US-007 | AC-024 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
+| US-008 | AC-025 | `ChotCongNoServiceTest.ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc`, `giaDinh33_suaVe0dVaSuaLaiLonHon0d`, `giaDinh51_thuQuyDuocSuaSoTien`; `ChotCongNoIT.ac025_suaSoTienGiuSoTienGocVaGhiNhatKy`, `suaSoTienGhiNhatKyLoiThiRollback` | Màn Chốt công nợ: chọn dòng → "Sửa số tiền", đổi số tiền (kể cả 0 đ) kèm ghi chú, kiểm tra Tiền gốc giữ nguyên và Tổng cập nhật |
 
 Các Sprint sau thêm bảng cùng dạng khi bắt đầu Sprint.

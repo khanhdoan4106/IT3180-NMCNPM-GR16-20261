@@ -5,6 +5,7 @@ import com.bluemoon.model.PhaiNop;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 
 /**
@@ -12,6 +13,33 @@ import java.util.function.Function;
  * chốt (US-009, US-008).
  */
 public interface PhaiNopDao {
+
+    /**
+     * Đối tượng và nội dung ghi nhật ký khi sửa số tiền phải nộp (US-008,
+     * TS-002).
+     *
+     * @param doiTuong đối tượng thao tác (tên hộ, khoản thu, tháng)
+     * @param noiDung chi tiết số tiền trước, sau và ghi chú
+     */
+    record NhatKySua(String doiTuong, String noiDung) {
+    }
+
+    /**
+     * Lập thông tin ghi nhật ký từ bản ghi {@code phai_nop} trước khi sửa và
+     * tháng của đợt thu.
+     */
+    @FunctionalInterface
+    interface TaoNhatKySua {
+
+        /**
+         * Lập cặp đối tượng và nội dung nhật ký.
+         *
+         * @param truocKhiSua bản ghi trước khi cập nhật
+         * @param thang ngày 1 của tháng chốt công nợ
+         * @return đối tượng và nội dung nhật ký
+         */
+        NhatKySua lap(PhaiNop truocKhiSua, LocalDate thang);
+    }
 
     /**
      * Kết quả một lần ghi chốt công nợ.
@@ -55,4 +83,30 @@ public interface PhaiNopDao {
      * @return danh sách khoản, rỗng khi tháng chưa chốt
      */
     List<PhaiNop> danhSachTheoThang(LocalDate thang);
+
+    /**
+     * Tìm một khoản phải nộp theo mã định danh.
+     *
+     * @param id mã khoản phải nộp
+     * @return khoản phải nộp nếu có
+     */
+    Optional<PhaiNop> timTheoId(int id);
+
+    /**
+     * Cập nhật số tiền phải nộp của một khoản (US-008, AC-025) và ghi nhật
+     * ký {@code SUA_SO_TIEN_PHAI_NOP} trong cùng một giao dịch. Khóa dòng
+     * {@code phai_nop} trước khi cập nhật; {@code so_tien_goc} giữ nguyên.
+     *
+     * @param phaiNopId mã khoản phải nộp
+     * @param soTienMoi số tiền mới (&ge; 0)
+     * @param ghiChu ghi chú lý do điều chỉnh, có thể {@code null}
+     * @param nguoiSua người thực hiện sửa
+     * @param taoNhatKy lập đối tượng và nội dung nhật ký từ bản ghi và tháng
+     *        trước khi sửa
+     * @return bản ghi sau khi cập nhật
+     * @throws IllegalArgumentException khi không tìm thấy khoản phải nộp
+     * @throws LoiCsdl khi lỗi CSDL hoặc lỗi ghi nhật ký (hủy toàn bộ)
+     */
+    PhaiNop capNhatSoTien(int phaiNopId, BigDecimal soTienMoi, String ghiChu,
+            NguoiDung nguoiSua, TaoNhatKySua taoNhatKy);
 }

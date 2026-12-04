@@ -7,6 +7,34 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-008: sửa số tiền khoản phải nộp của hộ trên màn Chốt công nợ (AC-025;
+  Quản trị viên và Thủ quỹ, giả định 51). Cho phép điều chỉnh số tiền từ 0 đ
+  trở lên (0 đ là miễn/không phải nợ, giả định 33), giữ nguyên `so_tien_goc`,
+  lưu người sửa, thời điểm máy chủ và ghi chú; thêm ô tìm kiếm và cột Tiền
+  gốc, Ghi chú trên bảng. Ghi nhật ký `SUA_SO_TIEN_PHAI_NOP` cùng giao dịch,
+  lỗi thì hoàn tác toàn bộ. Không cần nâng cấp CSDL.
+- US-010: màn hình Tra cứu công nợ phí (nhúng trong màn Thu phí) cho phép Quản
+  trị viên và Thủ quỹ tìm kiếm hộ gia đình theo mã căn hộ hoặc tên chủ hộ,
+  không phân biệt hoa thường và dấu tiếng Việt (giả định 40, NFR-005). Hiển thị
+  chi tiết từng khoản bắt buộc chưa đóng (đợt thu, tên khoản phí, hạn nộp theo
+  giả định 46, số tiền) và tổng công nợ hiện tại. Bao gồm cả hộ đã chuyển đi
+  nhưng còn nợ kèm cảnh báo chỉ thu khoản nợ (giả định 21, 39); tự động bỏ qua
+  các khoản đã đóng trên phiếu thu chưa hủy và các khoản đã điều chỉnh về 0 đ
+  (giả định 33). Kiểm tra phân quyền lớp 2 ở `TraCuuPhiService` qua
+  `PhanQuyen.yeuCau(ManHinh.THU_PHI)`.
+- Bản thảo đặc tả yêu cầu phần mềm `docs/requirements/srs.md` (#74), theo
+  IEEE 830 rút gọn: giới thiệu, tác nhân, sơ đồ use case tổng quan, luồng
+  nghiệp vụ chính từ đăng nhập tới thống kê; yêu cầu chức năng theo năm
+  nhóm, mỗi chức năng có US, UC, AC và trạng thái trên `main`; yêu cầu phi
+  chức năng có số đo; yêu cầu dữ liệu, giao diện; phụ lục truy vết
+  US – UC – AC. Tóm tắt và dẫn link tới các tệp 01–11, không đổi các tệp đó.
+- Tài liệu kiểm thử `docs/testing/test-case.md` (#74): kế hoạch kiểm thử;
+  test case hộp đen (phân hoạch tương đương, giá trị biên) cho Đăng nhập,
+  Tạo khoản thu và Nộp tiền; kiểm thử hộp trắng theo đường cơ bản cho hàm
+  kiểm tra đăng nhập và hàm kiểm tra phiếu thu; bảng truy vết 49 AC của các
+  story đã có trên `main`; kết quả chạy test. Thêm 30 test cho giá trị biên
+  và các đường còn thiếu (`PhieuThuServiceTest`, `DongGopControllerTest`,
+  AC-075 trong `NhanKhauDaoJdbcIT`), không đổi mã chức năng.
 - Giao diện theo thiết kế Figma (#70): bảng màu mới, menu trái nền đậm có
   logo, ô viết tắt và thẻ người đăng nhập; thanh đầu có đường dẫn; mỗi màn
   có tiêu đề, dòng mô tả, một nút chính ở góc phải và các khung bo 12;
@@ -67,6 +95,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   cùng giao dịch với khoản thu; lỗi ghi nhật ký thì khoản thu không được
   lưu. Đối tượng là tên khoản thu, nội dung gồm hình thức đóng góp, thời
   hạn, số tiền cố định và ghi chú nếu có.
+
+### Sửa
+
+- US-007: ô số tiền ở tab Đóng góp tự nguyện, ô "Đơn giá mới" và ô "Số
+  tiền cố định" của khoản thu chỉ nhận số nguyên đồng; dấu chấm ngăn cách
+  phải đúng nhóm 3 chữ số (10.500, 1.250.000) hoặc viết liền (10500).
+  Trước đây "10.5" bị đọc thành 105 đ. Nhập sai như "10.5", "1.25.000",
+  "10,5" thì báo dưới ô "Số tiền ghi theo đồng, vd 10.500 hoặc 10500." và
+  không lưu.
 
 ## [v0.2.0] – 30/11/2026 – Sprint 2
 

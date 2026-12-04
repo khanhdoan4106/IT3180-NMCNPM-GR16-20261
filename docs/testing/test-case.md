@@ -1,0 +1,695 @@
+# Tài liệu kiểm thử và test case – BlueMoon v1.0
+
+Tài liệu này trình bày cách nhóm kiểm thử phần mềm quản lý chung cư
+BlueMoon. Tài liệu gồm kế hoạch kiểm thử, các test case thiết kế theo kỹ
+thuật hộp đen và hộp trắng (Bộ bài tập IT3180, chương 9), bảng đối chiếu
+từng tiêu chí chấp nhận với test, và kết quả chạy test. Người đọc không cần
+đọc mã nguồn: mỗi test case ghi dữ liệu vào, các bước và điều người dùng
+thấy trên màn hình. Tên lớp và hàm test nằm ở cột riêng để ai muốn kiểm tra
+lại thì tìm được.
+
+Quy ước chung về kiểm thử của nhóm (loại test, quy tắc đặt tên, cách chạy
+trên CI) ở [testing.md](../testing.md). Tài liệu này dựa trên các user
+story và tiêu chí chấp nhận ở
+[07-user-stories.md](../requirements/07-user-stories.md) và các giả định ở
+[11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md).
+
+## Mục lục
+
+1. [Thuật ngữ](#1-thuật-ngữ)
+2. [Kế hoạch kiểm thử](#2-kế-hoạch-kiểm-thử)
+3. [Kiểm thử hộp đen](#3-kiểm-thử-hộp-đen)
+   - 3.1. Đăng nhập (US-021)
+   - 3.2. Tạo khoản thu (US-005, US-006)
+   - 3.3. Nộp tiền (US-007)
+4. [Kiểm thử hộp trắng](#4-kiểm-thử-hộp-trắng)
+   - 4.1. Hàm kiểm tra đăng nhập
+   - 4.2. Hàm kiểm tra phiếu thu
+5. [Bảng truy vết AC → test](#5-bảng-truy-vết-ac--test)
+6. [Kết quả chạy test](#6-kết-quả-chạy-test)
+7. [Hạn chế và việc còn lại](#7-hạn-chế-và-việc-còn-lại)
+
+## 1. Thuật ngữ
+
+Bảng dưới giải thích các thuật ngữ kiểm thử dùng trong tài liệu. Thuật ngữ
+nghiệp vụ (hộ gia đình, khoản thu, phiếu thu…) theo
+[thuat-ngu.md](../thuat-ngu.md).
+
+| Thuật ngữ | Nghĩa |
+|---|---|
+| User story (US) | Một yêu cầu viết theo dạng "Là …, tôi muốn …, để …", vd US-021 Đăng nhập |
+| Tiêu chí chấp nhận (AC) | Điều kiện cụ thể để một user story được coi là làm xong, viết dạng "Giả sử … khi … thì …", vd AC-058 "sai mật khẩu thì hệ thống từ chối". Mỗi AC có mã AC-xxx |
+| Giả định | Quyết định nhóm tự chốt khi đề bài chưa nói rõ, đánh số 1–52 trong [11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md) |
+| Test case (TC) | Một lần thử: dữ liệu vào, các bước làm và kết quả mong đợi. Mỗi TC có mã riêng, vd DN-04 |
+| Test tự động | Đoạn mã chạy lại test case và tự so kết quả, không cần người bấm. Ghi theo dạng `TênLớp.tênHàm` |
+| Kiểm thử thủ công | Người kiểm thử tự mở ứng dụng, làm theo các bước và nhìn kết quả trên màn hình |
+| Kiểm thử hộp đen | Thiết kế test chỉ dựa trên yêu cầu (đầu vào và kết quả mong đợi), không nhìn vào mã nguồn |
+| Phân hoạch tương đương | Chia dữ liệu vào thành các nhóm mà hệ thống xử lý giống nhau; mỗi nhóm chỉ cần thử một giá trị đại diện |
+| Giá trị biên | Giá trị nằm ngay ở ranh giới giữa hai nhóm (vd 2.499 và 2.500 đ/m²). Lỗi hay xảy ra ở biên nên thử cả hai phía của ranh giới |
+| Kiểm thử hộp trắng | Thiết kế test dựa trên cấu trúc mã nguồn, sao cho mỗi nhánh rẽ của chương trình đều được chạy qua |
+| Đồ thị luồng | Hình vẽ các bước của một hàm: mỗi nút là một bước hoặc một câu hỏi rẽ nhánh, mỗi mũi tên là đường đi tiếp |
+| Độ phức tạp cyclomatic V(G) | Số đường đi độc lập tối đa qua đồ thị luồng, tính bằng số nút rẽ nhánh cộng 1, hoặc số cạnh − số nút + 2. Cũng là số test tối thiểu để mọi nhánh được chạy qua theo phương pháp đường cơ bản |
+| Đường cơ bản | Một đường đi từ đầu đến cuối hàm có ít nhất một cạnh mà các đường trước chưa đi qua. Tập V(G) đường cơ bản phủ được mọi cạnh của đồ thị |
+| Truy vết | Đối chiếu hai chiều giữa yêu cầu và test: mỗi AC được kiểm bằng test nào, mỗi test kiểm AC nào |
+| Kiểm thử đơn vị | Test một lớp nghiệp vụ riêng lẻ, dữ liệu giữ trong bộ nhớ, không cần MySQL |
+| Kiểm thử tích hợp | Test chạy trên MySQL thật để kiểm câu lệnh SQL, ràng buộc CSDL và giao dịch |
+| UAT | Kiểm thử chấp nhận người dùng: người đóng vai Ban quản trị, Thủ quỹ dùng thử ứng dụng theo kịch bản thật |
+| CI | Hệ thống GitHub Actions tự chạy toàn bộ test mỗi khi có Pull Request vào nhánh `main` |
+
+## 2. Kế hoạch kiểm thử
+
+Kế hoạch kiểm thử cho biết kiểm cái gì, kiểm ở mức nào, trên môi trường
+nào và khi nào thì coi là đạt.
+
+### 2.1. Phạm vi
+
+Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 03/12/2026:
+
+| Nhóm | Story đã có trên `main` |
+|---|---|
+| Cư trú | US-001, US-002, US-003, US-026, US-027 |
+| Khoản thu | US-005, US-006, US-009 |
+| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung) |
+| Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
+
+Các story chưa có trên `main` (US-004, US-008, US-010 – US-019, TS-004)
+chưa có trong phạm vi; test case của chúng bổ sung khi story được merge
+(mục 7). US-024, US-025 thuộc bản v2.0, không kiểm ở v1.0.
+
+### 2.2. Các mức kiểm thử
+
+Nhóm kiểm thử ở ba mức. Mức thấp chạy nhanh, chạy mỗi lần sửa mã; mức cao
+gần với cách người dùng thật dùng ứng dụng.
+
+| Mức | Kiểm gì | Ví dụ | Khi nào chạy |
+|---|---|---|---|
+| Kiểm thử đơn vị | Quy tắc nghiệp vụ, câu báo lỗi, phân quyền, cách đọc số và ngày trên màn hình. Dữ liệu giữ trong bộ nhớ (DAO giả) | `DangNhapServiceTest`, `KhoanPhiServiceTest`, `PhieuThuServiceTest` | Mỗi lần chạy `mvn verify`, trên máy người làm và trên CI |
+| Kiểm thử tích hợp MySQL | Câu lệnh SQL, ràng buộc CSDL, giao dịch (lỗi giữa chừng thì không lưu gì), hai máy cùng ghi | `PhieuThuDaoJdbcIT`, `ChotCongNoIT`, `ChuyenDiIT` | `mvn verify -Pmysql`; CI chạy cho mọi Pull Request |
+| Kiểm thử thủ công, UAT | Màn hình, luồng thao tác, chữ hiển thị theo [ui.md](../design/ui.md), các AC cần nhìn giao diện | Bấm "Chốt công nợ" lần hai, xem câu báo | Trước khi mở Pull Request (ghi trong mô tả PR, kèm ảnh); UAT lần 2 dự kiến 17/12/2026 |
+
+Nhìn bảng: phần lớn quy tắc nghiệp vụ được kiểm tự động ở mức đơn vị;
+mức tích hợp kiểm phần mà bộ nhớ không giả lập được (ràng buộc duy nhất,
+khóa dòng, hoàn tác giao dịch); mức thủ công dành cho những gì phải nhìn
+bằng mắt.
+
+### 2.3. Môi trường
+
+| Thành phần | Phiên bản, cấu hình |
+|---|---|
+| Ngôn ngữ, giao diện | Java 21, JavaFX |
+| Công cụ xây dựng | Maven 3.9 trở lên; JUnit 5; Checkstyle (dòng tối đa 80 cột) |
+| Cơ sở dữ liệu | MySQL 8.0. Kiểm thử tích hợp dùng một CSDL riêng có chữ `test` trong tên (vd `bluemoon_test`), vì bảng bị xóa và tạo lại trước mỗi test |
+| Dữ liệu mẫu | `database/seed.sql`: tài khoản Quản trị viên `admin`, hộ `A0601`, `A1205`, quỹ "Quỹ vì người nghèo <năm>" và "Quỹ biển đảo" (50.000 đ/hộ) |
+| CI | GitHub Actions, hai job: `build` (`mvn -B verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`) |
+| Màn hình kiểm thủ công | Windows 10/11; cửa sổ 1120×645 và 1440×1024 theo [ui.md](../design/ui.md) |
+
+### 2.4. Cách chạy
+
+Cài đặt và tạo CSDL kiểm thử theo [setup.md, mục 4](../setup.md#4-chạy-test).
+
+| Lệnh | Chạy gì |
+|---|---|
+| `mvn verify` | Biên dịch, toàn bộ kiểm thử đơn vị và Checkstyle. Không cần MySQL |
+| `mvn verify -Pmysql` | Thêm kiểm thử tích hợp (lớp tên kết thúc bằng `IT`); cần đặt các biến môi trường `BLUEMOON_DB_*` trỏ tới CSDL kiểm thử |
+
+### 2.5. Tiêu chí đạt
+
+Một story được coi là kiểm thử đạt khi đủ cả bốn điều kiện sau, khớp với
+[Definition of Done](../requirements/10-definition-of-done.md):
+
+1. Mỗi AC của story có ít nhất một test tự động, hoặc một bước kiểm thử
+   tay ghi trong Pull Request nếu AC chỉ kiểm được bằng mắt.
+2. `mvn verify` và `mvn verify -Pmysql` không có test nào lỗi.
+3. CI xanh cả hai job `build` và `build-mysql` trước khi merge.
+4. Người review đã chạy thử các bước kiểm thử tay ghi trong Pull Request.
+
+## 3. Kiểm thử hộp đen
+
+Kiểm thử hộp đen thiết kế test chỉ từ yêu cầu: với mỗi chức năng, nhóm
+liệt kê các ô dữ liệu vào, chia mỗi ô thành các lớp tương đương (hợp lệ và
+không hợp lệ), chọn giá trị biên ở ranh giới các lớp, rồi viết test case
+phủ mỗi lớp và mỗi biên ít nhất một lần.
+
+Cách đọc các bảng ở mục này:
+
+- **Bảng phân hoạch** liệt kê lớp tương đương của từng ô. Mã lớp (vd T1, M2)
+  dùng lại ở cột "Lớp phủ" của bảng test case. Lớp ghi "hợp lệ" là lớp hệ
+  thống chấp nhận.
+- **Bảng test case** có cột "Kết quả mong đợi" viết theo điều người dùng
+  thấy trên màn hình. Cột "Test tự động" ghi `Lớp.hàm` của test chạy lại
+  test case đó; "Thủ công" nghĩa là chỉ kiểm bằng tay.
+
+### 3.1. Đăng nhập (US-021)
+
+Người dùng gõ tên đăng nhập và mật khẩu ở màn Đăng nhập rồi bấm "Đăng
+nhập". Đúng thì vào Trang chính; sai thì ở lại màn Đăng nhập và thấy câu
+báo. Sai tên hay sai mật khẩu đều báo chung một câu để người ngoài không
+dò được tên nào có thật (AC-058).
+
+Bảng dưới chia dữ liệu vào của màn Đăng nhập thành các lớp tương đương.
+Trạng thái tài khoản không phải ô nhập nhưng làm kết quả khác nhau nên
+cũng được chia lớp.
+
+| Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
+|---|---|---|---|
+| Tên đăng nhập | T1 | Tên có trong hệ thống, gõ đúng | Có |
+| | T2 | Tên có trong hệ thống, khác chữ hoa thường hoặc thừa dấu cách hai đầu | Có (hệ thống bỏ dấu cách hai đầu, không phân biệt hoa thường) |
+| | T3 | Tên không có trong hệ thống | Không |
+| | T4 | Để trống hoặc chỉ có dấu cách | Không |
+| Mật khẩu | M1 | Đúng mật khẩu | Có |
+| | M2 | Sai mật khẩu, kể cả chỉ khác chữ hoa thường hoặc thừa một dấu cách | Không |
+| | M3 | Để trống | Không |
+| Trạng thái tài khoản | S1 | Đang hoạt động | Có |
+| | S2 | Đã bị Quản trị viên khóa | Không |
+
+Giá trị biên của màn Đăng nhập nằm ở ranh giới "trống / không trống" và
+"đúng / thừa một ký tự":
+
+| Biên | Giá trị thử | Lớp |
+|---|---|---|
+| Tên chỉ gồm dấu cách | `"   "` | T4 (coi như trống) |
+| Tên có một dấu cách hai đầu | `" admin "` | T2 (vẫn đăng nhập được) |
+| Mật khẩu một dấu cách | `" "` | M2 (không coi là trống, báo sai thông tin) |
+| Mật khẩu thừa một dấu cách cuối | `"Admin@123 "` | M2 |
+
+Bảng test case dưới phủ mọi lớp ở trên. Tài khoản `admin` / `Admin@123`
+là tài khoản mẫu trong `database/seed.sql`.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
+|---|---|---|---|---|---|---|---|
+| DN-01 | Đăng nhập đúng | `admin` / `Admin@123` | 1. Mở ứng dụng. 2. Gõ tên, mật khẩu. 3. Bấm "Đăng nhập" | Vào Trang chính; góc phải thanh đầu và thẻ cuối menu hiện họ tên người đăng nhập; menu có đủ mục của Quản trị viên | T1, M1, S1 | AC-057, AC-061 | `DangNhapServiceTest.ac057DungThongTinThiVaoDuocVaCoPhien`; `PhanQuyenTest.ac061QuanTriVienDungMoiChucNang` |
+| DN-02 | Tên khác chữ hoa thường | `ThuQuy01` / mật khẩu đúng của `thuquy01` | Như DN-01 | Vào Trang chính với vai trò Thủ quỹ; menu chỉ có mục thu phí và tra cứu | T2, M1, S1 | AC-057, AC-060 | `DangNhapServiceTest.tenDangNhapKhongPhanBietHoaThuong`; `PhanQuyenTest.ac060ThuQuyChiThuPhiVaTraCuu` |
+| DN-03 | Tên thừa dấu cách hai đầu | `" admin "` / `Admin@123` | Như DN-01 | Vào Trang chính như DN-01 | T2, M1 | AC-057 | `DangNhapServiceTest.ac057DungThongTinThiVaoDuocVaCoPhien` |
+| DN-04 | Sai mật khẩu | `admin` / `admin@123` | Như DN-01 | Ở lại màn Đăng nhập, hiện "Tên đăng nhập hoặc mật khẩu không đúng."; không mở được màn nào khác | T1, M2 | AC-058 | `DangNhapServiceTest.ac058SaiMatKhauBiTuChoiVaKhongCoPhien` |
+| DN-05 | Mật khẩu thừa một dấu cách hoặc chỉ là một dấu cách | `admin` / `"Admin@123 "`; `admin` / `" "` | Như DN-01 | Như DN-04 | T1, M2 (biên) | AC-058 | `DangNhapServiceTest.ac058MatKhauKhongBiCatKhoangTrangVaPhanBietHoaThuong` |
+| DN-06 | Tên không có trong hệ thống | `khongco` / `Admin@123` | Như DN-01 | Như DN-04, cùng một câu báo | T3, M1 | AC-058 | `DangNhapServiceTest.ac058SaiTenBaoCungMotCauVaVanKiemTraMatKhau` |
+| DN-07 | Để trống tên | `"   "` / `Admin@123` | Như DN-01 | Dưới ô Tên đăng nhập hiện "Nhập tên đăng nhập."; ô Mật khẩu không báo gì | T4, M1 | AC-058 | `DangNhapServiceTest.chiTrongTenThiChiBaoOTen` |
+| DN-08 | Để trống mật khẩu | `admin` / (trống) | Như DN-01 | Dưới ô Mật khẩu hiện "Nhập mật khẩu."; ô Tên không báo gì | T1, M3 | AC-058 | `DangNhapServiceTest.chiTrongMatKhauThiChiBaoOMatKhau` |
+| DN-09 | Để trống cả hai ô | (trống) / (trống) | Bấm "Đăng nhập" ngay | Hai câu báo ở hai ô cùng lúc | T4, M3 | AC-058 | `DangNhapServiceTest.deTrongBaoTheoTungO` |
+| DN-10 | Tài khoản bị khóa, đúng mật khẩu | Tài khoản đã bị khóa ở màn Tài khoản | 1. Quản trị viên khóa tài khoản. 2. Đăng nhập bằng tài khoản đó | Hiện "Tài khoản này đã bị khóa. Liên hệ Quản trị viên để được mở lại."; không vào được | T1, M1, S2 | AC-058 (giả định 18) | `DangNhapServiceTest.taiKhoanBiKhoaKhongDangNhapDuoc` |
+| DN-11 | Tài khoản bị khóa, sai mật khẩu | Như DN-10 nhưng sai mật khẩu | Như DN-10 | Hiện "Tên đăng nhập hoặc mật khẩu không đúng." (không lộ là tài khoản bị khóa) | T1, M2, S2 | AC-058 | `DangNhapServiceTest.taiKhoanBiKhoaSaiMatKhauChiBaoSaiThongTin` |
+| DN-12 | Đang dùng thì bị khóa | Thủ quỹ đang đăng nhập; Quản trị viên khóa ở máy khác | Thủ quỹ mở một màn bất kỳ | Bị đưa về màn Đăng nhập với câu "Tài khoản của bạn vừa bị khóa nên đã được đăng xuất. …" | S2 | US-022 (giả định 17) | `DangNhapServiceTest.biKhoaKhiDangDungThiKetThucPhien` |
+| DN-13 | Chưa đăng nhập mà mở chức năng | Không đăng nhập | Tìm cách mở màn quản lý | Luôn quay về màn Đăng nhập | – | AC-059 | `DieuHuongTest.ac059ChuaDangNhapThiVeManDangNhap` |
+| DN-14 | Máy chủ MySQL tắt | MySQL dừng | Mở ứng dụng | Hộp thoại "Không kết nối được máy chủ MySQL. …" rồi ứng dụng thoát | – | AC-070 | `LoiCsdlTest.mayChuChuaChay`; thủ công (ảnh `docs/design/anh/ts-003/loi-may-chu.png`) |
+
+Nhận xét: mọi lớp tương đương và giá trị biên của màn Đăng nhập đều có
+test tự động ở mức đơn vị. Phần "vào Trang chính, menu theo vai trò" ở
+DN-01, DN-02 còn kiểm thủ công vì cần nhìn giao diện; ảnh chụp ở
+`docs/design/anh/us-021/` và `docs/design/anh/us-022/`.
+
+### 3.2. Tạo khoản thu (US-005, US-006)
+
+Màn Danh mục khoản thu chỉ Quản trị viên dùng (giả định 51). Có hai việc:
+cập nhật đơn giá của hai khoản bắt buộc (phí dịch vụ, phí quản lý; US-005)
+và tạo khoản thu tự nguyện mới (US-006). Số tiền phải nộp hằng tháng của
+mỗi hộ được tính tự động bằng diện tích × đơn giá khi chốt công nợ.
+
+#### 3.2.1. Cập nhật đơn giá và tính phí (US-005)
+
+Bảng dưới chia ô "Đơn giá mới" thành các lớp. Khoảng hợp lệ lấy từ đề bài
+(AC-015, AC-016); ngoài khoảng thì hệ thống chặn, không chỉ cảnh báo
+(giả định 14).
+
+| Ô | Lớp | Mô tả lớp | Hợp lệ |
+|---|---|---|---|
+| Đơn giá phí dịch vụ | G1 | Từ 2.500 đến 16.500 đ/m² | Có |
+| | G2 | Dưới 2.500 đ/m² (lớn hơn 0) | Không |
+| | G3 | Trên 16.500 đ/m² | Không |
+| Đơn giá phí quản lý | G4 | Từ 7.000 đ/m² trở lên | Có |
+| | G5 | Dưới 7.000 đ/m² (lớn hơn 0) | Không |
+| Mọi đơn giá | G6 | Bằng 0 | Không |
+| | G7 | Để trống | Không |
+| | G8 | Có chữ, dấu trừ hoặc dấu phẩy (vd `-5000`, `7,5`) | Không |
+| Vai trò | R1 | Quản trị viên | Có |
+| | R2 | Thủ quỹ | Không (không thấy mục Danh mục khoản thu) |
+
+Các giá trị biên được thử nằm ngay hai phía của 2.500, 16.500 và 7.000:
+
+| Biên | Giá trị thử | Kết quả |
+|---|---|---|
+| Dưới cận dưới phí dịch vụ | 2.499 | Bị chặn |
+| Đúng cận dưới phí dịch vụ | 2.500 | Lưu được |
+| Đúng cận trên phí dịch vụ | 16.500 | Lưu được |
+| Trên cận trên phí dịch vụ | 16.501 | Bị chặn |
+| Dưới mức tối thiểu phí quản lý | 6.999 | Bị chặn |
+| Đúng mức tối thiểu phí quản lý | 7.000 | Lưu được |
+| Làm tròn nửa đồng | 10,1 m² × 5.005 đ/m² = 50.550,5 đ | 50.551 đ |
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
+|---|---|---|---|---|---|---|---|
+| KT-01 | Đổi đơn giá phí dịch vụ hợp lệ | 10.000 | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu. 3. Ở khung "Cập nhật đơn giá phí bắt buộc", chọn khoản phí dịch vụ, nhập "Đơn giá mới". 4. Bấm "Cập nhật đơn giá" | Hiện "Đã cập nhật đơn giá Phí dịch vụ … thành 10.000 đ/m²."; dòng khoản thu trong bảng hiện đơn giá mới | G1, R1 | AC-015 | `KhoanPhiServiceTest.quanTriVienCapNhatDonGiaPhiDichVu`; `KhoanPhiDaoJdbcIT.capNhatDonGiaVaGhiNhatKy` |
+| KT-02 | Biên dưới, biên trên phí dịch vụ | 2.499; 2.500; 16.500; 16.501 | Như KT-01, lần lượt từng giá trị | 2.500 và 16.500 lưu được; 2.499 và 16.501 hiện dưới ô "Đơn giá phí dịch vụ phải từ 2.500 đến 16.500 đ/m²." và đơn giá cũ giữ nguyên | G1, G2, G3 | AC-017 | `KhoanPhiServiceTest.ac017_bienDonGiaPhiDichVu`, `ac017_donGiaPhiDichVuDuoi2500BiChan`, `ac017_donGiaPhiDichVuTren16500BiChan` |
+| KT-03 | Đổi đơn giá phí quản lý | 8.000 | Như KT-01 với "Phí quản lý" | Hiện câu báo thành công; nhật ký thao tác có dòng "Đổi đơn giá từ 7.000 đ/m² thành 8.000 đ/m²" | G4 | AC-016, AC-068 | `KhoanPhiServiceTest.ac016_quanTriVienCapNhatDonGiaPhiQuanLy` |
+| KT-04 | Biên phí quản lý | 6.999; 7.000 | Như KT-03 | 7.000 lưu được; 6.999 hiện "Đơn giá phí quản lý phải từ 7.000 đ/m² trở lên." | G4, G5 | AC-016 | `KhoanPhiServiceTest.bienDonGiaPhiQuanLy`, `donGiaPhiQuanLyDuoi7000BiChan` |
+| KT-05 | Đơn giá 0, để trống, có dấu trừ | 0; (trống); `-5000` | Như KT-01 | 0: "Đơn giá phải lớn hơn 0 đ/m²."; trống: "Vui lòng nhập đơn giá mới."; `-5000`: "Đơn giá chỉ gồm chữ số, vd 8.000." | G6, G7, G8 | AC-017 | `KhoanPhiServiceTest.capNhatDonGiaAmHoacBangKhong`; thủ công cho câu báo của ô nhập |
+| KT-06 | Thủ quỹ không đổi được đơn giá | Đăng nhập Thủ quỹ | Xem menu | Menu không có mục Danh mục khoản thu | R2 | AC-060 | `KhoanPhiServiceTest.thuQuyKhongDuocDoiDonGia`, `thuQuyDoiDonGiaBiTuChoiTruocKhiGhi`; `PhanQuyenTest.ac060ThuQuyChiThuPhiVaTraCuu` |
+| KT-07 | Tính phí theo diện tích | Đơn giá phí dịch vụ đang áp dụng 5.000 đ/m²; diện tích 72,5 m² | Ở khung "Tính thử phí theo diện tích", nhập diện tích, bấm "Tính phí" | Dòng "Phí dịch vụ:" hiện 362.500 đ; "Tổng phí hàng tháng:" bằng phí dịch vụ cộng phí quản lý | – | AC-015, AC-018 | `KhoanPhiServiceTest.ac015_tinhPhiDichVuTheoDienTichVaDonGia` |
+| KT-08 | Làm tròn đến đồng | Đơn giá phí dịch vụ 5.005 đ/m²; diện tích 10,1 m² (tích là 50.550,5 đ) | Như KT-07 | Dòng "Phí dịch vụ:" hiện 50.551 đ | Biên làm tròn | AC-018 | `KhoanPhiServiceTest.ac018_tinhPhiQuanLyLamTronChinhXac`, `ac018_lamTronNuaDongLen`; `ChotCongNoServiceTest.soTienLamTronDenDong` |
+
+Nhận xét: cả ba cận của khoảng đơn giá (2.500, 16.500, 7.000) đều được thử
+ở hai phía. Câu báo dưới ô nhập khi gõ ký tự không phải số (KT-05) do màn
+hình kiểm trước khi gọi tầng nghiệp vụ nên hiện kiểm thủ công.
+
+#### 3.2.2. Tạo khoản thu tự nguyện (US-006)
+
+Một khoản thu tự nguyện (quỹ) có tên, hình thức đóng góp, thời gian thu
+(từ ngày – đến ngày) và ghi chú. "Đợt" của quỹ được xác định bởi ngày bắt
+đầu: cùng tên trong cùng đợt là trùng (AC-020).
+
+| Ô | Lớp | Mô tả lớp | Hợp lệ |
+|---|---|---|---|
+| Tên | N1 | 1–100 ký tự, chưa có trong đợt | Có |
+| | N2 | Để trống | Không |
+| | N3 | Trên 100 ký tự | Không |
+| | N4 | Trùng tên một khoản có cùng ngày bắt đầu | Không |
+| | N5 | Trùng tên một khoản khác ngày bắt đầu | Có |
+| Hình thức đóng góp | H1 | Không cố định (tùy tâm) | Có, không cần số tiền (AC-021) |
+| | H2 | Cố định theo hộ, số tiền lớn hơn 0 | Có |
+| | H3 | Cố định theo hộ, số tiền trống, 0 hoặc âm | Không |
+| | H4 | Chưa chọn | Không |
+| Thời gian thu | D1 | Có ngày bắt đầu và ngày kết thúc, kết thúc không trước bắt đầu | Có |
+| | D2 | Thiếu ngày bắt đầu | Không |
+| | D3 | Thiếu ngày kết thúc | Không |
+| | D4 | Ngày kết thúc trước ngày bắt đầu | Không |
+
+| Biên | Giá trị thử | Kết quả |
+|---|---|---|
+| Độ dài tên | 100 ký tự; 101 ký tự | 100 lưu được; 101 bị chặn |
+| Số tiền cố định | 0 đ; 1 đ | 0 bị chặn; 1 đ lưu được |
+| Thời gian thu | kết thúc = bắt đầu (01/08/2026 – 01/08/2026); kết thúc sớm hơn 5 ngày | Bằng nhau lưu được; sớm hơn bị chặn |
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
+|---|---|---|---|---|---|---|---|
+| KT-09 | Tạo quỹ tùy tâm | "Quỹ vì người nghèo 2026", không cố định, 01/11/2026 – 31/12/2026, ghi chú "Ủng hộ bà con nghèo" | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu, khung "Tạo khoản thu tự nguyện mới". 3. Nhập các ô, bấm "Lưu khoản thu" ở hàng tiêu đề | Hiện "Đã tạo khoản thu tự nguyện thành công."; bảng danh mục có dòng mới, trạng thái "Đang thu"; không cần ô số tiền | N1, H1, D1 | AC-019, AC-021 | `KhoanPhiServiceTest.ac019_taoKhoanTuNguyenThanhCong`, `ac021_khoanTuNguyenKhongNhapSoTienCoDinhVanLuuDuoc`; `KhoanPhiDaoJdbcIT.themVaLayDanhSachKhoanTuNguyen` |
+| KT-10 | Trùng tên trong cùng đợt | Tạo "Quỹ biển đảo" 01/11/2026 hai lần | Như KT-09 hai lần | Lần hai: dưới ô Tên hiện "Tên khoản thu “Quỹ biển đảo” đã tồn tại trong đợt này."; danh mục chỉ có một dòng | N4 | AC-020 | `KhoanPhiServiceTest.ac020_trungTenTrongCungDotBiChan`; `KhoanPhiDaoJdbcIT.tonTaiTenTrongDot` |
+| KT-11 | Trùng tên khác đợt | "Quỹ vì người nghèo" 01/05/2026 và 01/11/2026 | Như KT-09 hai lần | Cả hai lưu được | N5 | AC-020 | `KhoanPhiServiceTest.trungTenKhacDotChoPhepLuu` |
+| KT-12 | Bỏ trống các ô bắt buộc | Mọi ô trống | Bấm "Lưu khoản thu" | Đồng thời hiện "Vui lòng nhập tên khoản thu.", "Vui lòng chọn hình thức đóng góp.", "Vui lòng chọn ngày bắt đầu.", "Khoản thu tự nguyện bắt buộc có ngày kết thúc." dưới từng ô | N2, H4, D2, D3 | AC-019 | `KhoanPhiServiceTest.kiemTraCacTruongBatBuoc` |
+| KT-13 | Biên độ dài tên | 100 ký tự; 101 ký tự | Như KT-09 | 100 ký tự lưu được; 101 ký tự hiện "Tên khoản thu không được dài quá 100 ký tự." | N1, N3 | AC-019 | `KhoanPhiServiceTest.bienDoDaiTenKhoanThu`, `tenDaiQuaGioiHanBiBaoLoi` |
+| KT-14 | Cố định theo hộ | Số tiền trống; −1; 1 đ | Chọn "Cố định theo hộ" | Trống, âm: "Số tiền cố định phải lớn hơn 0 đ."; 1 đ lưu được | H2, H3 | AC-021 | `KhoanPhiServiceTest.coDinhTheoHoYeuCauDonGiaLonHonKhong`, `coDinhTheoHo1dLaHopLe` |
+| KT-15 | Thời gian thu | 15/08/2026 – 10/08/2026; 01/08/2026 – 01/08/2026 | Như KT-09 | Lần đầu: "Ngày kết thúc không được trước ngày bắt đầu."; lần hai lưu được | D1, D4 | AC-019 | `KhoanPhiServiceTest.ngayKetThucTruocNgayBatDauBiBaoLoi`, `ngayKetThucBangNgayBatDauDuocLuu` |
+| KT-16 | Thủ quỹ không tạo được quỹ | Đăng nhập Thủ quỹ | Xem menu | Không có mục Danh mục khoản thu | R2 | AC-060 | `KhoanPhiServiceTest.thuQuyKhongCoQuyenTaoKhoanThu` |
+| KT-17 | Tạo quỹ ghi nhật ký cùng lúc | Như KT-09; giả lập lỗi khi ghi nhật ký | Lưu | Nhật ký có dòng "Tạo khoản thu tự nguyện"; nếu ghi nhật ký lỗi thì quỹ cũng không được lưu | – | AC-068 | `KhoanPhiDaoJdbcIT.taoKhoanTuNguyenVaGhiNhatKyCungGiaoDich`, `loiGhiNhatKyThiRollbackKhoanTuNguyen` |
+
+Nhận xét: mọi lớp tương đương của US-006 có test tự động. KT-17 kiểm ở
+mức tích hợp vì cần MySQL để thấy giao dịch bị hoàn tác.
+
+### 3.3. Nộp tiền (US-007)
+
+Thủ quỹ hoặc Quản trị viên mở màn Thu phí, tab "Đóng góp tự nguyện", chọn
+một hộ đang ở, nhập số tiền cho các quỹ đang mở rồi bấm "Lưu đóng góp".
+Mỗi lần lưu tạo một phiếu thu có số biên lai dạng `PT-<năm>-<5 chữ số>`.
+Ghi 0 đ nghĩa là "đã hỏi, hộ không đóng", khác "chưa thu" (AC-023).
+
+Phần thu khoản bắt buộc (US-011 Thu tất cả, US-012 Hình thức thanh toán)
+**chưa có trên `main`**; test case của phần đó bổ sung khi US-011 merge.
+Phần lập phiếu dùng chung cho cả hai đã được kiểm ở mục 4.2.
+
+| Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
+|---|---|---|---|
+| Hộ | O1 | Hộ đang ở, đã chọn | Có |
+| | O2 | Chưa chọn hộ | Không |
+| | O3 | Hộ đã chuyển đi | Không (không có trong danh sách; nếu cố ghi thì bị từ chối, giả định 39) |
+| Số tiền một quỹ | S1 | Số nguyên đồng từ 1 đến 999.999.999.999, được viết dấu chấm hàng nghìn (vd `50.000`) | Có |
+| | S2 | 0 khi hộ chưa có lần ghi nào cho quỹ | Có, là "không đóng" |
+| | S3 | 0 khi hộ đã có lần ghi cho quỹ | Không (giả định 29) |
+| | S4 | Để trống | Bỏ qua quỹ đó |
+| | S5 | Có dấu trừ, dấu phẩy, chữ, khoảng trắng giữa số, phần lẻ sau dấu chấm (`10.5`), nhóm sau dấu chấm không đủ 3 chữ số (`1.25.000`), hoặc từ 13 chữ số | Không |
+| Số quỹ được nhập | Q1 | Một quỹ | Có |
+| | Q2 | Nhiều quỹ | Có, mỗi quỹ một dòng của cùng một phiếu |
+| | Q3 | Không quỹ nào | Không |
+| Hình thức thanh toán | P1 | Đã chọn khi tổng lớn hơn 0 | Có |
+| | P2 | Chưa chọn khi tổng lớn hơn 0 | Không |
+| | P3 | Tổng bằng 0 (có chọn hay không) | Có, phiếu "không thu tiền" |
+| Họ tên người nộp | U1 | Trống hoặc tối đa 100 ký tự | Có |
+| | U2 | Trên 100 ký tự | Không |
+
+| Biên | Giá trị thử | Kết quả |
+|---|---|---|
+| Số tiền nhỏ nhất có thu tiền | 1 đ | Lưu, cần hình thức thanh toán |
+| Số tiền 0 | 0 đ | Lưu là "Không đóng", không cần hình thức |
+| Số dưới 0 | −1 | Bị chặn |
+| Độ dài số | `999.999.999.999` (12 chữ số); `1.000.000.000.000` (13 chữ số) | 12 chữ số đọc được; 13 chữ số bị chặn |
+| Họ tên người nộp | 100; 101 ký tự | 100 lưu được; 101 bị chặn |
+| Ghi chú | 255; 256 ký tự | 255 lưu được; 256 bị chặn |
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
+|---|---|---|---|---|---|---|---|
+| NT-01 | Đóng một quỹ | Hộ A0601; "Quỹ vì người nghèo" 50.000; Tiền mặt | 1. Đăng nhập Thủ quỹ. 2. Thu phí, tab Đóng góp tự nguyện. 3. Chọn hộ, nhập số tiền, chọn hình thức. 4. Bấm "Lưu đóng góp" | Hiện "Đã lập phiếu PT-2026-00001 cho hộ A0601, tổng 50.000 đ."; cột "Đã ghi" của quỹ đổi thành "Đã đóng" | O1, S1, Q1, P1 | AC-022 | `PhieuThuServiceTest.k11_ac022_dongGop1dCoHinhThucLaHopLe`; `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu` |
+| NT-02 | Nhiều quỹ một lần | Quỹ vì người nghèo 50.000; Quỹ biển đảo 50.000 | Như NT-01 | Một phiếu, tổng 100.000 đ; mỗi quỹ một dòng riêng; hai quỹ đều "Đã đóng" | Q2 | AC-024 | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` |
+| NT-03 | Hộ không đóng | Quỹ biển đảo 0; không chọn hình thức | Như NT-01 | Hiện "Đã lập phiếu PT-… cho hộ A0601, không thu tiền."; cột "Đã ghi" hiện "Không đóng", khác quỹ chưa ghi vẫn là "Chưa thu" | S2, P3 | AC-023 | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien`; `PhieuThuServiceTest.k10_phieuToan0dThiBoHinhThucThanhToan` |
+| NT-04 | Ghi 0 cho quỹ đã có lần ghi | Sau NT-01, nhập 0 cho Quỹ vì người nghèo | Như NT-01 | Hiện "Hộ đã có lần ghi cho Quỹ vì người nghèo …, không ghi 0 đ được nữa."; không lập phiếu | S3 | AC-023 | `DongGopServiceTest.giaDinh29_khongGhi0dChoQuyDaCoLanGhi` |
+| NT-05 | Chưa chọn hộ | Không chọn hộ | Bấm "Lưu đóng góp" | Hiện "Vui lòng chọn hộ gia đình." | O2 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi`; `PhieuThuServiceTest.k1_chuaChonHoBiTuChoi` |
+| NT-06 | Không nhập quỹ nào | Mọi ô số tiền trống | Như NT-01 | Hiện "Nhập số tiền cho ít nhất một quỹ; ghi 0 nếu hộ không đóng." | Q3, S4 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi` |
+| NT-07 | Số tiền sai dạng | `-1`; `50,5`; `50 000`; `10.5`; `1.25.000`; `năm mươi nghìn`; `1.000.000.000.000` | Như NT-01 | Mọi ô sai bị viền đỏ, dưới ô hiện "Số tiền ghi theo đồng, vd 10.500 hoặc 10500."; con trỏ về ô sai đầu tiên; không lập phiếu | S5 | AC-022 | `DongGopControllerTest.soAmChuVaDauPhayBiTuChoi`, `phanLeSauDauChamBiTuChoi`, `bienMuoiHaiChuSo`; `SoTienTest` |
+| NT-08 | Số tiền có dấu chấm hàng nghìn | `50.000`; `999.999.999.999` | Như NT-01 | Lưu đúng 50.000 đ; số 12 chữ số đọc được | S1 (biên) | AC-022 | `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`, `bienMuoiHaiChuSo` |
+| NT-09 | Có tiền mà chưa chọn hình thức | 1 đ; không chọn hình thức | Như NT-01 | Hiện "Vui lòng chọn hình thức thanh toán." | S1, P2 | AC-022 (AC-038) | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
+| NT-10 | Họ tên người nộp, ghi chú | Người nộp 100 / 101 ký tự; ghi chú 255 / 256 ký tự | Như NT-01 | 100 và 255 lưu được; 101: "Họ tên người nộp tối đa 100 ký tự."; 256: "Ghi chú tối đa 255 ký tự." | U1, U2 | Giả định 49 | `PhieuThuServiceTest.k8_bienDoDaiHoTenNguoiNop`, `k9_bienDoDaiGhiChu` |
+| NT-11 | Quỹ vừa hết hạn khi đang nhập | Quỹ đóng ở máy khác trước khi bấm lưu | Như NT-01 | Hiện "Quỹ được chọn không còn mở. Tải lại danh sách quỹ." | – | AC-022 | `DongGopServiceTest.quyKhongConMoBiTuChoi` |
+| NT-12 | Hộ đã chuyển đi | Hộ đã đánh dấu chuyển đi | Mở danh sách hộ của tab | Hộ không có trong danh sách; nếu dữ liệu cũ vẫn gửi xuống thì bị từ chối với "Hộ đã chuyển đi chỉ thu các khoản còn nợ." | O3 | Giả định 39 | `PhieuThuDaoJdbcIT.giaDinh39_hoDaChuyenDiKhongGhiDongGop` |
+| NT-13 | Số biên lai liên tục | Lập ba phiếu liên tiếp, một lần lỗi giữa chừng | Như NT-01 | Số biên lai tăng 1 mỗi phiếu, không nhảy số khi một lần lưu bị lỗi | – | Giả định 31 | `PhieuThuDaoJdbcIT.soBienLaiLienTucVaKhongTangKhiHoanTac` |
+| NT-14 | Người thu là người đăng nhập | Đăng nhập `thuquy01` | Như NT-01 | Phiếu ghi người thu là tài khoản đang đăng nhập | – | AC-037 | `PhieuThuServiceTest.ac037_nguoiThuLaNguoiDangDangNhap`; `DongGopServiceTest.quanTriVienCungGhiDuoc` |
+
+Nhận xét: mọi lớp và biên của tab Đóng góp tự nguyện đều có test tự động.
+Cột "Đã ghi" hiện nhãn bo tròn ("Chưa thu", "Không đóng", "Đã đóng") nên
+màu nhãn được kiểm thủ công; ảnh ở
+`docs/design/anh/giao-dien-figma/sau-thu-phi-1120x645.png`.
+
+## 4. Kiểm thử hộp trắng
+
+Kiểm thử hộp trắng nhìn vào mã nguồn để bảo đảm mỗi nhánh rẽ đều được
+chạy ít nhất một lần. Nhóm dùng phương pháp đường cơ bản:
+
+1. Vẽ đồ thị luồng của hàm; đánh số nút khớp với chú thích trong đoạn mã.
+2. Tính độ phức tạp cyclomatic V(G). Mỗi câu `if`, vòng lặp, toán tử
+   `? :` là một nút rẽ nhánh; điều kiện ghép bằng `||`, `&&` trong cùng
+   một `if` tính là một nút. V(G) = số nút rẽ nhánh + 1, và cũng bằng số
+   cạnh − số nút + 2.
+3. Liệt kê V(G) đường cơ bản và viết một test cho mỗi đường.
+
+Hai hàm được chọn là hai hàm có nhiều nhánh nhất trong các chức năng ở
+mục 3: hàm kiểm tra đăng nhập và hàm kiểm tra phiếu thu dùng chung cho
+mọi lần thu tiền.
+
+### 4.1. Hàm kiểm tra đăng nhập
+
+Hàm `DangNhapService.dangNhap` nhận tên đăng nhập và mật khẩu, kiểm tra
+rồi mở phiên làm việc. Đoạn mã rút gọn dưới đây có số nút ghi ở cuối dòng.
+
+```java
+String ten = tenDangNhap == null ? "" : tenDangNhap.strip(); // 1, 2, 3
+String mk = matKhau == null ? "" : matKhau;                  // 4, 5, 6
+if (ten.isEmpty()) {                                         // 7
+    loi.put(O.TEN_DANG_NHAP, "Nhập tên đăng nhập.");         // 8
+}
+if (mk.isEmpty()) {                                          // 9
+    loi.put(O.MAT_KHAU, "Nhập mật khẩu.");                   // 10
+}
+if (!loi.isEmpty()) {                                        // 11
+    throw new LoiNhapLieu(loi);                              // 12
+}
+Optional<TaiKhoan> timThay = taiKhoanDao.timTheoTenDangNhap(ten);
+boolean khop = khopMatKhau.test(mk, …);
+if (timThay.isEmpty() || !khop) {                            // 13
+    throw new LoiDangNhap(SAI_THONG_TIN);                    // 14
+}
+if (!taiKhoan.hoatDong()) {                                  // 15
+    throw new LoiDangNhap(BI_KHOA);                          // 16
+}
+PhienDangNhap.batDau(nguoiDung);                             // 17
+return nguoiDung;
+```
+
+Đồ thị luồng dưới đây có một nút kết thúc chung (18). Hình thoi là nút rẽ
+nhánh.
+
+```mermaid
+flowchart TD
+    N1{"(1) Tên là null?"} -->|có| N2["(2) tên = rỗng"]
+    N1 -->|không| N3["(3) tên = bỏ dấu cách hai đầu"]
+    N2 --> N4{"(4) Mật khẩu là null?"}
+    N3 --> N4
+    N4 -->|có| N5["(5) mật khẩu = rỗng"]
+    N4 -->|không| N6["(6) giữ nguyên mật khẩu"]
+    N5 --> N7{"(7) Tên rỗng?"}
+    N6 --> N7
+    N7 -->|có| N8["(8) Ghi lỗi ô tên"]
+    N7 -->|không| N9{"(9) Mật khẩu rỗng?"}
+    N8 --> N9
+    N9 -->|có| N10["(10) Ghi lỗi ô mật khẩu"]
+    N9 -->|không| N11{"(11) Có lỗi nhập liệu?"}
+    N10 --> N11
+    N11 -->|có| N12["(12) Báo lỗi dưới ô"]
+    N11 -->|không| N13{"(13) Không có tài khoản<br/>hoặc sai mật khẩu?"}
+    N13 -->|có| N14["(14) Báo sai thông tin"]
+    N13 -->|không| N15{"(15) Tài khoản bị khóa?"}
+    N15 -->|có| N16["(16) Báo bị khóa"]
+    N15 -->|không| N17["(17) Mở phiên, vào Trang chính"]
+    N12 --> N18(["(18) Kết thúc"])
+    N14 --> N18
+    N16 --> N18
+    N17 --> N18
+```
+
+**Độ phức tạp cyclomatic.** Đồ thị có 7 nút rẽ nhánh (1, 4, 7, 9, 11, 13,
+15), nên V(G) = 7 + 1 = 8. Kiểm lại bằng công thức cạnh – nút: 24 cạnh,
+18 nút, V(G) = 24 − 18 + 2 = 8. Vậy cần 8 đường cơ bản.
+
+Bảng dưới liệt kê 8 đường cơ bản, mỗi đường một test. Cột "Đường đi" ghi
+dãy nút; cột "Ý nghĩa" giải thích đường đó bằng lời.
+
+| Đường | Đường đi | Ý nghĩa | Test tự động | Trước PR này |
+|---|---|---|---|---|
+| Đ1 | 1-3-4-6-7-9-11-13-15-17-18 | Tên và mật khẩu đúng, tài khoản hoạt động → vào được hệ thống | `DangNhapServiceTest.ac057DungThongTinThiVaoDuocVaCoPhien` | Đã có |
+| Đ2 | 1-3-4-6-7-9-11-13-15-16-18 | Đúng mật khẩu nhưng tài khoản bị khóa → báo bị khóa, không đăng nhập | `DangNhapServiceTest.taiKhoanBiKhoaKhongDangNhapDuoc` | Đã có |
+| Đ3 | 1-3-4-6-7-9-11-13-14-18 | Mật khẩu sai, hoặc tên không có → báo sai thông tin, không đăng nhập | `DangNhapServiceTest.ac058SaiMatKhauBiTuChoiVaKhongCoPhien`, `ac058SaiTenBaoCungMotCauVaVanKiemTraMatKhau` | Đã có |
+| Đ4 | 1-3-4-6-7-8-9-11-12-18 | Tên chỉ có dấu cách, mật khẩu có → chỉ báo ô tên | `DangNhapServiceTest.chiTrongTenThiChiBaoOTen` | Thêm mới |
+| Đ5 | 1-3-4-6-7-9-10-11-12-18 | Tên có, mật khẩu trống → chỉ báo ô mật khẩu | `DangNhapServiceTest.chiTrongMatKhauThiChiBaoOMatKhau` | Thêm mới |
+| Đ6 | 1-2-4-6-7-8-9-11-12-18 | Tên là null (màn hình chưa gửi giá trị) → xử lý như để trống | `DangNhapServiceTest.nullDuocXuLyNhuDeTrong` | Thêm mới |
+| Đ7 | 1-3-4-5-7-9-10-11-12-18 | Mật khẩu là null → xử lý như để trống | `DangNhapServiceTest.nullDuocXuLyNhuDeTrong` | Thêm mới |
+| Đ8 | 1-3-4-6-7-8-9-10-11-12-18 | Cả hai ô trống → báo cả hai ô cùng lúc | `DangNhapServiceTest.deTrongBaoTheoTungO` | Đã có |
+
+Nhận xét: tám đường đều có test, nên mọi cạnh của đồ thị đã được đi qua.
+Không có đường nào đi từ nút 8 hoặc 10 tới nút 13, vì khi đã ghi lỗi thì
+nút 11 luôn rẽ sang 12; đó là đường không khả thi nên không cần test.
+Nút 13 có điều kiện ghép, nên Đ3 được thử bằng cả hai cách (sai mật khẩu
+và sai tên) để phủ từng vế của điều kiện.
+
+### 4.2. Hàm kiểm tra phiếu thu
+
+Hàm `PhieuThuService.kiemTra` kiểm tra mọi phiếu thu trước khi lưu, dùng
+chung cho đóng góp tự nguyện (US-007) và sau này cho thu khoản bắt buộc
+(US-011). Đoạn mã rút gọn:
+
+```java
+if (yc == null || yc.hoId() <= 0) {                          // 1
+    throw new LoiNghiepVu("Vui lòng chọn hộ gia đình.");      // 2
+}
+if (cacDong == null || cacDong.isEmpty()) {                  // 3
+    throw new LoiNghiepVu("Phiếu chưa có khoản nào.");        // 4
+}
+for (DongPhieuThu d : cacDong) {                             // 5
+    if (soTien == null || soTien.signum() < 0) {             // 6
+        throw …("Số tiền không được để trống hay âm.");      // 7
+    }
+    if (soTien.stripTrailingZeros().scale() > 0) {           // 8
+        throw …("Số tiền tính theo đồng, không có số lẻ.");  // 9
+    }
+    boolean trung = d.laDongGop()                            // 10
+            ? !quyDaCo.add(d.khoanPhiId())                   // 11
+            : !phaiNopDaCo.add(d.phaiNopId());               // 12
+    if (trung) {                                             // 13
+        throw …("Mỗi khoản chỉ ghi một lần trong một phiếu."); // 14
+    }
+    tong = tong.add(soTien);                                 // 15
+}
+if (tong.signum() > 0 && yc.hinhThuc() == null) {            // 16
+    throw …("Vui lòng chọn hình thức thanh toán.");          // 17
+}
+if (nguoiNop != null && nguoiNop.strip().length() > 100) {   // 18
+    throw …("Họ tên người nộp tối đa 100 ký tự.");           // 19
+}
+if (ghiChu != null && ghiChu.strip().length() > 255) {       // 20
+    throw …("Ghi chú tối đa 255 ký tự.");                    // 21
+}
+return tong.signum() == 0 && yc.hinhThuc() != null           // 22
+        ? phiếu bỏ hình thức thanh toán                      // 23
+        : yc;                                                // 24
+```
+
+```mermaid
+flowchart TD
+    N1{"(1) Chưa chọn hộ?"} -->|có| N2["(2) Báo chọn hộ"]
+    N1 -->|không| N3{"(3) Không có dòng nào?"}
+    N3 -->|có| N4["(4) Báo phiếu trống"]
+    N3 -->|không| N5{"(5) Còn dòng chưa xét?"}
+    N5 -->|có| N6{"(6) Số tiền trống hoặc âm?"}
+    N6 -->|có| N7["(7) Báo số tiền sai"]
+    N6 -->|không| N8{"(8) Có số lẻ?"}
+    N8 -->|có| N9["(9) Báo số lẻ"]
+    N8 -->|không| N10{"(10) Dòng đóng góp?"}
+    N10 -->|có| N11["(11) Ghi nhận quỹ"]
+    N10 -->|không| N12["(12) Ghi nhận khoản phải nộp"]
+    N11 --> N13{"(13) Trùng trong phiếu?"}
+    N12 --> N13
+    N13 -->|có| N14["(14) Báo trùng"]
+    N13 -->|không| N15["(15) Cộng vào tổng"]
+    N15 --> N5
+    N5 -->|không| N16{"(16) Tổng > 0 mà<br/>chưa chọn hình thức?"}
+    N16 -->|có| N17["(17) Báo chọn hình thức"]
+    N16 -->|không| N18{"(18) Người nộp > 100 ký tự?"}
+    N18 -->|có| N19["(19) Báo người nộp quá dài"]
+    N18 -->|không| N20{"(20) Ghi chú > 255 ký tự?"}
+    N20 -->|có| N21["(21) Báo ghi chú quá dài"]
+    N20 -->|không| N22{"(22) Tổng = 0 mà<br/>có hình thức?"}
+    N22 -->|có| N23["(23) Trả phiếu bỏ hình thức"]
+    N22 -->|không| N24["(24) Trả phiếu như cũ"]
+    N2 --> N25(["(25) Kết thúc"])
+    N4 --> N25
+    N7 --> N25
+    N9 --> N25
+    N14 --> N25
+    N17 --> N25
+    N19 --> N25
+    N21 --> N25
+    N23 --> N25
+    N24 --> N25
+```
+
+**Độ phức tạp cyclomatic.** Có 11 nút rẽ nhánh (1, 3, 5, 6, 8, 10, 13, 16,
+18, 20, 22), nên V(G) = 11 + 1 = 12. Kiểm lại: 35 cạnh, 25 nút,
+V(G) = 35 − 25 + 2 = 12. Cần 12 đường cơ bản.
+
+Trong bảng dưới, "…" ở đầu đường đi là đoạn chung 1-3-5-6-8-10-11-13-15-5
+(một dòng đóng góp hợp lệ đi hết một vòng lặp).
+
+| Đường | Đường đi | Ý nghĩa | Test tự động | Trước PR này |
+|---|---|---|---|---|
+| K1 | 1-2-25 | Chưa chọn hộ → báo "Vui lòng chọn hộ gia đình." | `PhieuThuServiceTest.k1_chuaChonHoBiTuChoi` | Thêm mới |
+| K2 | 1-3-4-25 | Phiếu không có dòng nào → báo "Phiếu chưa có khoản nào." | `PhieuThuServiceTest.k2_phieuKhongCoDongNaoBiTuChoi` | Đã có (`DongGopServiceTest.phanLapPhieuDungChungNhanKhoanPhaiNop`) |
+| K3 | 1-3-5-6-7-25 | Số tiền âm hoặc trống → báo, không lưu | `PhieuThuServiceTest.k3_soTienAmHoacTrongBiTuChoi` | Đã có (`DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi`) |
+| K4 | 1-3-5-6-8-9-25 | Số tiền có phần lẻ (50.000,5 đ) → báo | `PhieuThuServiceTest.k4_soTienCoSoLeBiTuChoi` | Đã có (cùng test trên) |
+| K5 | …-6-8-10-11-13-14-25 | Hai dòng cùng một quỹ → báo trùng | `PhieuThuServiceTest.k5_haiDongCungMotQuyBiTuChoi` | Thêm mới |
+| K6 | 1-3-5-6-8-10-12-13-15-5-6-8-10-12-13-14-25 | Hai dòng cùng một khoản phải nộp → báo trùng | `PhieuThuServiceTest.k6_haiDongCungMotKhoanPhaiNopBiTuChoi` | Đã có (`DongGopServiceTest.phanLapPhieuDungChungNhanKhoanPhaiNop`) |
+| K7 | …-16-17-25 | Có tiền mà chưa chọn hình thức → báo | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` | Đã có (`DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi`) |
+| K8 | …-16-18-19-25 | Họ tên người nộp 101 ký tự → báo; 100 ký tự qua | `PhieuThuServiceTest.k8_bienDoDaiHoTenNguoiNop` | Đã có phần 101 ký tự; thêm biên 100 |
+| K9 | …-16-18-20-21-25 | Ghi chú 256 ký tự → báo; 255 ký tự qua | `PhieuThuServiceTest.k9_bienDoDaiGhiChu` | Thêm mới |
+| K10 | …-16-18-20-22-23-25 | Phiếu toàn 0 đ có chọn hình thức → lưu, bỏ hình thức (phiếu "không thu tiền") | `PhieuThuServiceTest.k10_phieuToan0dThiBoHinhThucThanhToan` | Đã có (`DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`) |
+| K11 | …-16-18-20-22-24-25 | Đóng góp có tiền, có hình thức → phiếu hợp lệ giữ nguyên | `PhieuThuServiceTest.k11_ac022_dongGop1dCoHinhThucLaHopLe` | Đã có (`DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`) |
+| K12 | 1-3-5-6-8-10-12-13-15-5-16-18-20-22-24-25 | Dòng khoản phải nộp hợp lệ → phiếu hợp lệ (đường US-011 sẽ dùng) | `PhieuThuServiceTest.k12_dongKhoanPhaiNopHopLe` | Đã có một phần (`DongGopServiceTest.phanLapPhieuDungChungNhanKhoanPhaiNop`) |
+
+Nhận xét: trước PR này, 9 trên 12 đường đã được test gián tiếp qua
+`DongGopServiceTest`; ba đường K1, K5, K9 chưa có. Lớp
+`PhieuThuServiceTest` mới gọi thẳng hàm `kiemTra` để mỗi đường có một test
+riêng, đặt tên theo mã đường. Đường "vòng lặp không chạy lần nào" (5 → 16
+ngay lần đầu) không khả thi vì phiếu không có dòng đã bị chặn ở nút 3.
+
+## 5. Bảng truy vết AC → test
+
+Bảng truy vết cho biết mỗi tiêu chí chấp nhận của các story đã có trên
+`main` được kiểm bằng test nào. Cột "Test tự động" ghi `Lớp.hàm`; lớp tên
+kết thúc bằng `IT` là kiểm thử tích hợp MySQL. Cột "Kiểm thử tay" ghi bước
+cần người làm khi AC phụ thuộc giao diện hoặc môi trường. Ô ghi **Chưa có**
+là chỗ cần bổ sung.
+
+### 5.1. Cư trú
+
+| Story | AC | Nội dung ngắn | Test tự động | Kiểm thử tay |
+|---|---|---|---|---|
+| US-001 | AC-001 | Thêm hộ đủ thông tin thì hiện trong danh sách | `HoGiaDinhServiceTest.themHoHopLeLuuDungDienTichVaHienTrongDanhSach`; `HoGiaDinhDaoJdbcIT.a_themHoGiaDinh_TraVeDungDanhSachVaSoThanhVien` | |
+| US-001 | AC-002 | Lưu đúng diện tích đã nhập | `HoGiaDinhServiceTest.themHoHopLeLuuDungDienTichVaHienTrongDanhSach`; `DienTichTest` (cách hiện diện tích) | |
+| US-001 | AC-003 | Thiếu thông tin bắt buộc thì báo, không lưu | `HoGiaDinhServiceTest.thieuThongTinBatBuocBaoTruongConThieuVaKhongLuu` | |
+| US-001 | AC-004 | Trùng mã căn hộ thì báo, không lưu | `HoGiaDinhServiceTest.trungMaCanHoDangOBaoTrungVaKhongLuu`; `HoGiaDinhDaoJdbcIT.c_tonTaiMaCanHoDangO_KiemTraChinhXac` | |
+| US-002 | AC-005 | Thêm nhân khẩu, cập nhật số thành viên | `NhanKhauDaoJdbcIT.themVaLayNhanKhau_ThanhCong`; `HoGiaDinhDaoJdbcIT.a_themHoGiaDinh_TraVeDungDanhSachVaSoThanhVien`; `CuDanDaoJdbcIT.chiDemHoVaNhanKhauDangO` | |
+| US-002 | AC-006 | Lưu quan hệ với chủ hộ | `NhanKhauServiceTest.quanHeBoMe_LuuDungMa`, `quanHeKhongHopLe_BaoLoi`, `nhanQuanHe_HienChu`; `NhanKhauCuTruDaoJdbcIT.luuQuanHeBoMe` | |
+| US-002 | AC-007 | Chủ hộ thứ hai bị từ chối | `NhanKhauServiceTest.themChuHoThuHai_BaoLoi` | |
+| US-002 | AC-008 | Trùng số CCCD bị chặn | `NhanKhauServiceTest.themNhanKhau_TrungCccd_BaoLoi`; `HoGiaDinhDaoJdbcIT.d_tonTaiCccdDangO_KiemTraChinhXac` | |
+| US-003 | AC-009 | Ghi tạm trú, tạm vắng có ngày bắt đầu, kết thúc | `TamTruTamVangServiceTest.tamVangChoNguoiThuongTru_DuocLuu`; `TamTruTamVangDaoJdbcIT.themVaLayKhaiBao_ThanhCong`; `NhanKhauCuTruDaoJdbcIT.tamTruLuuCungDotDauTien` | |
+| US-003 | AC-010 | Thiếu ngày thì báo lỗi | `TamTruTamVangServiceTest.thieuNgayBatDau_BaoLoi`, `thieuNgayKetThuc_BaoLoi` | |
+| US-003 | AC-011 | Ngày kết thúc trước ngày bắt đầu bị từ chối | `TamTruTamVangServiceTest.themKhaiBao_NgayBatDauLonHonNgayKetThuc_BaoLoi`; `TamTruTamVangDaoJdbcIT.dotChongNgay_DaoTuChoiVaKhongGhiNhatKy` | |
+| US-026 | AC-073 | Đổi chủ hộ, hộ vẫn đúng một chủ hộ | `NhanKhauServiceTest.doiChuHo_HopLe_GoiDao`; `NhanKhauDaoJdbcIT.doiChuHo_ThanhCongVaGhiBienDongNhatKy`, `doiChuHo_ChuHoCuRoiHo_DanhDauChuyenDi`; `ChuyenDiIT.doiChuHoRoiHoDungPhanChuyenDi` | |
+| US-026 | AC-074 | Hộ không còn thành viên khác thì từ chối | `NhanKhauDaoJdbcIT.doiChuHo_HoChiCoMotNguoi_TuChoi`; `ChuyenDiIT.chuHoKhongChuyenDiMotMinh` | |
+| US-026 | AC-075 | Chọn thành viên đã chuyển đi thì từ chối, giữ chủ hộ | `NhanKhauDaoJdbcIT.ac075_chonThanhVienDaChuyenDiThiGiuNguyenChuHo` (thêm ở PR này) | |
+| US-027 | AC-076 | Thêm hộ, nhân khẩu, chuyển đi ghi một dòng lịch sử mỗi người | `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc`; `ChuyenDiIT.thanhVienChuyenDiGhiBienDongVaNhatKy`, `hoChuyenDiCungMoiNhanKhauVaGiuKhoanPhaiNop` | |
+| US-027 | AC-077 | Đợt tạm trú, tạm vắng có dòng lịch sử kèm ngày | `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | |
+| US-027 | AC-078 | Thao tác lỗi thì không ghi lịch sử | `BienDongNhanKhauDaoJdbcIT.loiGhiNhatKy_RollbackKhongDeLaiLichSuBienDong`; `ChuyenDiIT.hoChuyenDiLoiNhatKyThiKhongLuuGi`, `thanhVienChuyenDiLoiNhatKyThiKhongLuuGi` | |
+| US-027 | AC-079 | Xem lịch sử theo hộ, mới nhất trước, không sửa xóa được | `BienDongNhanKhauServiceTest.quanTriVienXemDuocLichSuTheoHo`; `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | Màn Nhân khẩu, nút "Lịch sử biến động": danh sách chỉ đọc, không có nút sửa, xóa |
+
+Nhận xét: mọi AC nhóm Cư trú đều có test tự động; AC-075 trước đây chưa
+có, đã thêm ở PR này. Riêng phần "không sửa, xóa được" của AC-079 kiểm
+bằng tay vì đó là việc màn hình không có nút sửa, xóa.
+
+### 5.2. Khoản thu và thu phí
+
+| Story | AC | Nội dung ngắn | Test tự động | Kiểm thử tay |
+|---|---|---|---|---|
+| US-005 | AC-015 | Phí dịch vụ = diện tích × đơn giá | `KhoanPhiServiceTest.ac015_tinhPhiDichVuTheoDienTichVaDonGia`; `ChotCongNoServiceTest.soTienLamTronDenDong` | |
+| US-005 | AC-016 | Phí quản lý mặc định 7.000 đ/m², đổi được | `KhoanPhiServiceTest.ac016_quanTriVienCapNhatDonGiaPhiQuanLy`, `bienDonGiaPhiQuanLy`; `KhoanPhiDaoJdbcIT.capNhatDonGiaVaGhiNhatKy` | |
+| US-005 | AC-017 | Đơn giá ngoài 2.500–16.500 đ/m² bị chặn | `KhoanPhiServiceTest.ac017_bienDonGiaPhiDichVu`, `ac017_donGiaPhiDichVuDuoi2500BiChan`, `ac017_donGiaPhiDichVuTren16500BiChan` | |
+| US-005 | AC-018 | Tổng tiền hiển thị chính xác | `KhoanPhiServiceTest.ac018_tinhPhiQuanLyLamTronChinhXac`, `ac018_lamTronNuaDongLen` | Khung "Tính thử phí theo diện tích" hiện đúng phí dịch vụ, phí quản lý và tổng |
+| US-006 | AC-019 | Tạo quỹ, quỹ xuất hiện trong danh mục | `KhoanPhiServiceTest.ac019_taoKhoanTuNguyenThanhCong`; `KhoanPhiDaoJdbcIT.themVaLayDanhSachKhoanTuNguyen` | |
+| US-006 | AC-020 | Trùng tên trong cùng đợt thì báo | `KhoanPhiServiceTest.ac020_trungTenTrongCungDotBiChan`; `KhoanPhiDaoJdbcIT.tonTaiTenTrongDot` | |
+| US-006 | AC-021 | Không nhập số tiền cố định vẫn lưu được | `KhoanPhiServiceTest.ac021_khoanTuNguyenKhongNhapSoTienCoDinhVanLuuDuoc` | |
+| US-009 | AC-027 | Chốt công nợ tạo khoản cho mọi hộ đang ở | `ChotCongNoServiceTest.ac027_taoKhoanChoMoiHoDangOVaMoiKhoanBatBuoc`, `giaDinh32_chotBuThangCuChiTinhHoVaKhoanCoTrongThang`; `ChotCongNoIT.chotTaoKhoanChoHoDangOVaBoQuaHoDaChuyenDi` | Màn Chốt công nợ: chốt tháng hiện tại, bảng hiện đủ khoản của các hộ đang ở |
+| US-009 | AC-028 | Chốt lại cùng tháng không tạo trùng | `ChotCongNoServiceTest.ac028_chotLaiCungThangKhongTaoTrung`, `chotLaiChiBoSungHoMoiChuyenDen`; `ChotCongNoIT.chotTrungThangKhongTaoTrung`, `csdlChanTrungThangVaTrungKhoan` | Bấm "Chốt công nợ" lần hai: báo đã chốt đủ, không có khoản mới |
+| US-009 | AC-029 | Hộ chưa có diện tích bị bỏ qua, có cảnh báo | `ChotCongNoServiceTest.ac029_hoChuaCoDienTichBiBoQuaVaCanhBao` | |
+| US-007 | AC-022 | Lưu đúng số tiền đóng góp | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuServiceTest.k11_ac022_dongGop1dCoHinhThucLaHopLe`; `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | Ghi một số tiền bất kỳ cho một quỹ, xem câu báo và số biên lai |
+| US-007 | AC-023 | Ghi 0 đ là "không đóng", khác "chưa thu" | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột "Đã ghi" hiện "Không đóng" |
+| US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
+
+Nhận xét: mọi AC của US-005, US-006, US-007, US-009 có test tự động. AC-018
+và AC-027, AC-028 có thêm bước kiểm thử tay để xem con số trên màn hình.
+
+### 5.3. Hệ thống
+
+| Story | AC | Nội dung ngắn | Test tự động | Kiểm thử tay |
+|---|---|---|---|---|
+| US-020 | AC-054 | Tạo tài khoản hợp lệ | `TaiKhoanServiceTest.ac054TaoTaiKhoanHopLe`; `TaiKhoanDaoJdbcIT.ac054GhiTaiKhoanMoi` | |
+| US-020 | AC-055 | Trùng tên đăng nhập thì báo | `TaiKhoanServiceTest.ac055BaoTrungTenDangNhap`; `TaiKhoanDaoJdbcIT.ac055TrungTenDangNhapTraFalse` | |
+| US-020 | AC-056 | Mật khẩu ngắn hơn 8 ký tự thì báo | `TaiKhoanServiceTest.ac056BaoMatKhauQuaNgan`, `matKhauDuTamKyTuLaDuoc` | |
+| US-021 | AC-057 | Đúng thông tin thì vào được | `DangNhapServiceTest.ac057DungThongTinThiVaoDuocVaCoPhien`, `tenDangNhapKhongPhanBietHoaThuong` | |
+| US-021 | AC-058 | Sai mật khẩu bị từ chối | `DangNhapServiceTest.ac058SaiMatKhauBiTuChoiVaKhongCoPhien`, `ac058SaiTenBaoCungMotCauVaVanKiemTraMatKhau`, `ac058MatKhauKhongBiCatKhoangTrangVaPhanBietHoaThuong` | |
+| US-021 | AC-059 | Chưa đăng nhập thì phải đăng nhập | `DieuHuongTest.ac059ChuaDangNhapThiVeManDangNhap` | |
+| US-022 | AC-060 | Thủ quỹ chỉ dùng thu phí và tra cứu | `PhanQuyenTest.ac060ThuQuyChiThuPhiVaTraCuu`; `TaiKhoanServiceTest.ac060ThuQuyKhongDuocQuanLyTaiKhoan`; `ManHinhTest.bangQuyenKhopPhanQuyenMd` | Đăng nhập Thủ quỹ: menu chỉ có các mục theo [phan-quyen.md](../design/phan-quyen.md) |
+| US-022 | AC-061 | Quản trị viên dùng mọi chức năng | `PhanQuyenTest.ac061QuanTriVienDungMoiChucNang`; `TaiKhoanServiceTest.ac061QuanTriVienXemDanhSachTaiKhoan` | |
+| US-022 | AC-062 | Người không có quyền không thấy nhân khẩu, công nợ của hộ | `HoGiaDinhServiceTest.thuQuyKhongDuocXemDanhSachHo`; `NhanKhauServiceTest.thuQuyKhongDuocXemThanhVienHo`; `TamTruTamVangServiceTest.thuQuyKhongDuocXemTamTruTamVang`; `BienDongNhanKhauServiceTest.thuQuyKhongDuocXemLichSu`; `PhanQuyenTest.chuaDangNhapBiTuChoiMoiChucNang` | Phần "công nợ của hộ" kiểm khi có màn Tra cứu phí (US-010) |
+| US-023 | AC-063 | Đổi mật khẩu khi mật khẩu cũ đúng | `TaiKhoanServiceTest.ac063DoiMatKhauKhiMatKhauCuDung`; `TaiKhoanDaoJdbcIT.ac063DoiMatKhau` | |
+| US-023 | AC-064 | Mật khẩu cũ sai thì từ chối | `TaiKhoanServiceTest.ac064MatKhauCuSaiThiTuChoi` | |
+| US-023 | AC-065 | Sửa thông tin cá nhân | `TaiKhoanServiceTest.ac065SuaHoTenVaSoDienThoai`, `ac065DeTrongSoDienThoaiThiXoaSo`; `TaiKhoanDaoJdbcIT.ac065CapNhatThongTin` | |
+| TS-001 | AC-066 | Sao lưu định kỳ, ghi thời điểm | **Chưa có** test tự động | Chạy script sao lưu; tệp SQL không rỗng, nhật ký ghi thành công, chạy lại trong ngày thì bỏ qua ([backup-restore.md](../backup-restore.md)) |
+| TS-001 | AC-067 | Khôi phục đủ dữ liệu | **Chưa có** test tự động | Khôi phục vào `bluemoon_restore_test`, đối chiếu số bản ghi `ho_gia_dinh`, `nhan_khau`, `phieu_thu` |
+| TS-002 | AC-068 | Ghi nhật ký người sửa, nội dung, thời điểm | `NhatKyDaoJdbcIT.ghiCungGiaoDichVaRollbackCungNghiepVu`, `ghiVaCommitThiDongThoiTonTai`; `ChotCongNoIT.ghiNhatKyLoiThiRollbackToanBo`; `TaiKhoanDaoJdbcIT.datLaiMatKhauGhiNhatKyKhongLoMatKhau`; `ThaoTacTest` | |
+| TS-002 | AC-069 | Xem nhật ký theo thời gian, không sửa xóa được | `NhatKyServiceTest.quanTriVienXemDuocNhatKyMoiNhat`, `thuQuyKhongDuocXemNhatKy`; `NhatKyDaoJdbcIT.khongTheSuaHoacXoaNhatKy` | |
+| TS-003 | AC-070 | Ứng dụng kết nối CSDL tập trung | `KetNoiCsdlTest.docDuCauHinh`, `thieuTepThiBaoLoi`, `thieuUrlThiBaoLoi`; `LoiCsdlTest` | Mở ứng dụng khi MySQL tắt: hộp thoại báo lỗi rồi thoát |
+| TS-003 | AC-071 | Máy khác thấy dữ liệu vừa ghi | `CuDanDaoJdbcIT.ac071MayKhacThayDuLieuVuaGhi` | |
+
+Nhận xét: nhóm Hệ thống còn hai AC chưa có test tự động là AC-066 và
+AC-067 (sao lưu, khôi phục), vì chúng chạy bằng script của hệ điều hành
+và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm thử tay. AC-062
+mới kiểm được phần nhân khẩu; phần công nợ của hộ chờ màn Tra cứu phí.
+
+### 5.4. Tổng hợp
+
+| Nhóm | Số AC trên `main` | Có test tự động | Chỉ kiểm thử tay | Chưa đủ |
+|---|---|---|---|---|
+| Cư trú | 18 | 18 | 0 | 0 |
+| Khoản thu và thu phí | 13 | 13 | 0 | 0 |
+| Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 1 phần của AC-062 |
+| **Tổng** | **49** | **47** | **2** | |
+
+## 6. Kết quả chạy test
+
+Mục này ghi kết quả của lần chạy thật gần nhất. Số test tích hợp lấy từ
+job `build-mysql` của CI vì máy người viết không đặt biến môi trường
+`BLUEMOON_DB_*`.
+
+| Lần chạy | Ngày | Lệnh | Số test | Lỗi | Bỏ qua |
+|---|---|---|---|---|---|
+| Kiểm thử đơn vị, máy người viết | 03/12/2026 | `mvn clean verify` | 257 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` | 03/12/2026 | `mvn -B verify -Pmysql` | 257 đơn vị + 64 tích hợp = 321 | 0 | 0 |
+
+Số test theo nhóm lớp sau PR này:
+
+| Nhóm | Số lớp | Số test |
+|---|---|---|
+| Nghiệp vụ (`service`) | 13 | 199 |
+| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 14 | 58 |
+| Tích hợp MySQL (`*IT`) | 12 | 64 |
+
+Bản tài liệu này đi kèm 30 test mới: 29 kiểm thử đơn vị ở
+`PhieuThuServiceTest` (14, lớp mới), `KhoanPhiServiceTest` (6),
+`DangNhapServiceTest` (4), `DongGopControllerTest` (5, lớp mới) và 1 kiểm
+thử tích hợp ở `NhanKhauDaoJdbcIT` (AC-075). Không sửa mã chức năng.
+
+## 7. Hạn chế và việc còn lại
+
+Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
+
+| Việc còn lại | Lý do | Khi nào |
+|---|---|---|
+| Test case thu khoản bắt buộc (US-011, US-012, AC-033 – AC-038) và tra cứu phí (US-010, AC-030 – AC-032) | Story chưa có trên `main`; phần lập phiếu dùng chung đã kiểm ở mục 4.2 | Sprint 3, bổ sung khi US-010, US-011 merge |
+| Test case US-004 (AC-012 – AC-014), US-008 (AC-025, AC-026) | Chưa có trên `main` | Sprint 3 (US-004), Sprint 4 (AC-026) |
+| Test case US-013 – US-019 (AC-039 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
+| AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
+| AC-062 phần công nợ của hộ | Màn Tra cứu phí chưa có | Khi US-010 merge |
+| Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
+| Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |

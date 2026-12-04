@@ -178,6 +178,46 @@ class DangNhapServiceTest {
     }
 
     @Test
+    void chiTrongTenThiChiBaoOTen() {
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.dangNhap("   ", "Admin@123"));
+        assertEquals("Nhập tên đăng nhập.", loi.loiCua(O.TEN_DANG_NHAP));
+        assertEquals(null, loi.loiCua(O.MAT_KHAU));
+        assertTrue(daKiemTra.isEmpty());
+    }
+
+    @Test
+    void chiTrongMatKhauThiChiBaoOMatKhau() {
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.dangNhap("admin", ""));
+        assertEquals("Nhập mật khẩu.", loi.loiCua(O.MAT_KHAU));
+        assertEquals(null, loi.loiCua(O.TEN_DANG_NHAP));
+        assertTrue(daKiemTra.isEmpty());
+    }
+
+    @Test
+    void nullDuocXuLyNhuDeTrong() {
+        LoiNhapLieu loiTen = assertThrows(LoiNhapLieu.class,
+                () -> service.dangNhap(null, "Admin@123"));
+        assertEquals("Nhập tên đăng nhập.", loiTen.loiCua(O.TEN_DANG_NHAP));
+        LoiNhapLieu loiMk = assertThrows(LoiNhapLieu.class,
+                () -> service.dangNhap("admin", null));
+        assertEquals("Nhập mật khẩu.", loiMk.loiCua(O.MAT_KHAU));
+    }
+
+    @Test
+    void ac058MatKhauKhongBiCatKhoangTrangVaPhanBietHoaThuong() {
+        assertThrows(LoiDangNhap.class,
+                () -> service.dangNhap("admin", "Admin@123 "));
+        assertThrows(LoiDangNhap.class,
+                () -> service.dangNhap("admin", "ADMIN@123"));
+        // Một dấu cách không phải ô trống: vẫn kiểm tra và báo sai.
+        assertThrows(LoiDangNhap.class,
+                () -> service.dangNhap("admin", " "));
+        assertFalse(PhienDangNhap.daDangNhap());
+    }
+
+    @Test
     void dangNhapSaiSauKhiDaDangNhapThiMatPhienCu() {
         service.dangNhap("admin", "Admin@123");
         assertThrows(LoiDangNhap.class,

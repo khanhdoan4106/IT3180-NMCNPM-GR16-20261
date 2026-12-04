@@ -32,6 +32,7 @@ import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
@@ -281,6 +282,98 @@ class ChotCongNoServiceTest {
                 new BigDecimal("72.55"), new BigDecimal("5001")));
     }
 
+    @Test
+    void ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        PhaiNop truoc = phaiNopDao.luu.get(0);
+
+        PhaiNop sau = service.suaSoTien(truoc.id(), new BigDecimal("300000"),
+                "  Giảm phí  ");
+
+        assertEquals(0, new BigDecimal("300000").compareTo(sau.soTien()));
+        assertEquals(0, new BigDecimal("362500").compareTo(sau.soTienGoc()));
+        assertEquals(1, sau.nguoiSua());
+        assertEquals("Giảm phí", sau.ghiChu());
+        assertEquals("Hộ A-101 – Phí dịch vụ (11/2026) | "
+                + "Sửa số tiền từ 362.500 đ thành 300.000 đ (gốc 362.500 đ); "
+                + "ghi chú: Giảm phí", phaiNopDao.nhatKy.get(1));
+    }
+
+    @Test
+    void giaDinh33_suaVe0dVaSuaLaiLonHon0d() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+
+        PhaiNop mien = service.suaSoTien(id, BigDecimal.ZERO,
+                "Hộ khó khăn");
+        assertEquals(0, BigDecimal.ZERO.compareTo(mien.soTien()));
+        assertEquals(0, new BigDecimal("362500").compareTo(mien.soTienGoc()));
+
+        PhaiNop thuLai = service.suaSoTien(id, new BigDecimal("250000"), "   ");
+        assertEquals(0, new BigDecimal("250000").compareTo(thuLai.soTien()));
+        assertEquals(0, new BigDecimal("362500").compareTo(
+                thuLai.soTienGoc()));
+        assertEquals(null, thuLai.ghiChu());
+    }
+
+    @Test
+    void giaDinh51_thuQuyDuocSuaSoTien() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+
+        PhaiNop sau = service.suaSoTien(id, new BigDecimal("200000"), null);
+
+        assertEquals(2, sau.nguoiSua());
+        assertEquals(0, new BigDecimal("200000").compareTo(sau.soTien()));
+    }
+
+    @Test
+    void chuaDangNhapBiTuChoiKhiSuaSoTien() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+        PhienDangNhap.ketThuc();
+
+        assertThrows(LoiKhongCoQuyen.class, () -> service.suaSoTien(
+                id, BigDecimal.ZERO, null));
+        assertEquals(0, phaiNopDao.soLanSua);
+    }
+
+    @Test
+    void suaSoTienKhongHopLeBiTuChoi() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+
+        assertThrows(LoiNghiepVu.class, () -> service.suaSoTien(
+                0, BigDecimal.ZERO, null));
+        assertThrows(LoiNghiepVu.class, () -> service.suaSoTien(
+                999, BigDecimal.ZERO, null));
+
+        LoiNhapLieu loiRong = assertThrows(LoiNhapLieu.class,
+                () -> service.suaSoTien(id, null, null));
+        assertTrue(loiRong.loiCua(ChotCongNoService.O.SO_TIEN) != null);
+
+        LoiNhapLieu loiAm = assertThrows(LoiNhapLieu.class,
+                () -> service.suaSoTien(id, new BigDecimal("-1"), null));
+        assertTrue(loiAm.loiCua(ChotCongNoService.O.SO_TIEN) != null);
+
+        LoiNhapLieu loiLe = assertThrows(LoiNhapLieu.class,
+                () -> service.suaSoTien(id, new BigDecimal("100.5"), null));
+        assertTrue(loiLe.loiCua(ChotCongNoService.O.SO_TIEN) != null);
+
+        LoiNhapLieu loiGhiChu = assertThrows(LoiNhapLieu.class,
+                () -> service.suaSoTien(id, BigDecimal.ZERO,
+                        "a".repeat(201)));
+        assertTrue(loiGhiChu.loiCua(ChotCongNoService.O.GHI_CHU) != null);
+        assertEquals(0, phaiNopDao.soLanSua);
+    }
+
     /** Hộ giả: chỉ đọc danh sách hộ đang ở. */
     private static final class HoGia implements HoGiaDinhDao {
         private final List<HoGiaDinh> ds = new ArrayList<>();
@@ -381,7 +474,9 @@ class ChotCongNoServiceTest {
         private final List<PhaiNop> luu = new ArrayList<>();
         private final List<String> nhatKy = new ArrayList<>();
         private DotThu dot;
+        private int maTiepTheo = 1;
         private int soLanGhi;
+        private int soLanSua;
         private int nguoiChot;
         private int soLanDocDot;
         private boolean loiDoc;
@@ -422,7 +517,10 @@ class ChotCongNoServiceTest {
                     cu++;
                     continue;
                 }
-                luu.add(p);
+                luu.add(new PhaiNop(maTiepTheo++, dot.id(), p.hoId(),
+                        p.maCanHo(), p.tenChuHo(), p.khoanPhiId(),
+                        p.tenKhoanPhi(), p.dienTich(), p.donGia(),
+                        p.soTienGoc(), p.soTien(), null, null, null));
                 moi++;
                 ho.add(p.hoId());
                 tienMoi = tienMoi.add(p.soTien());
@@ -441,6 +539,39 @@ class ChotCongNoServiceTest {
         public List<PhaiNop> danhSachTheoThang(LocalDate thang) {
             return dot != null && dot.thang().equals(thang)
                     ? new ArrayList<>(luu) : List.of();
+        }
+
+        @Override
+        public Optional<PhaiNop> timTheoId(int id) {
+            return luu.stream().filter(p -> p.id() == id).findFirst();
+        }
+
+        @Override
+        public PhaiNop capNhatSoTien(int phaiNopId, BigDecimal soTienMoi,
+                String ghiChu, NguoiDung nguoiSua, TaoNhatKySua taoNhatKy) {
+            for (int i = 0; i < luu.size(); i++) {
+                PhaiNop truoc = luu.get(i);
+                if (truoc.id() == phaiNopId) {
+                    soLanSua++;
+                    if (truoc.soTien().compareTo(soTienMoi) == 0
+                            && Objects.equals(truoc.ghiChu(), ghiChu)) {
+                        return truoc;
+                    }
+                    PhaiNop sau = new PhaiNop(truoc.id(), truoc.dotThuId(),
+                            truoc.hoId(), truoc.maCanHo(), truoc.tenChuHo(),
+                            truoc.khoanPhiId(), truoc.tenKhoanPhi(),
+                            truoc.dienTich(), truoc.donGia(),
+                            truoc.soTienGoc(), soTienMoi, nguoiSua.id(),
+                            LocalDateTime.now(), ghiChu);
+                    luu.set(i, sau);
+                    NhatKySua nk = taoNhatKy.lap(truoc,
+                            dot != null ? dot.thang() : null);
+                    nhatKy.add(nk.doiTuong() + " | " + nk.noiDung());
+                    return sau;
+                }
+            }
+            throw new IllegalArgumentException(
+                    "Không tìm thấy khoản phải nộp cần sửa.");
         }
     }
 }
