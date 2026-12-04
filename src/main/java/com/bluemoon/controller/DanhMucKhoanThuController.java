@@ -12,6 +12,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -77,6 +78,8 @@ public class DanhMucKhoanThuController {
     @FXML
     private TextField oDonGia;
     @FXML
+    private Label loiDonGia;
+    @FXML
     private TextField oGhiChu;
     @FXML
     private DatePicker oTuNgay;
@@ -127,6 +130,7 @@ public class DanhMucKhoanThuController {
                 thongBaoThanhCong.visibleProperty());
         loiDonGiaMoi.managedProperty().bind(loiDonGiaMoi.visibleProperty());
         loiDienTich.managedProperty().bind(loiDienTich.visibleProperty());
+        loiDonGia.managedProperty().bind(loiDonGia.visibleProperty());
 
         // Khoản tự nguyện chỉ áp dụng cố định theo hộ hoặc tùy tâm đóng góp
         oCachTinh.setItems(FXCollections.observableArrayList(
@@ -139,6 +143,7 @@ public class DanhMucKhoanThuController {
             oDonGia.setDisable(khongCoDinh);
             if (khongCoDinh) {
                 oDonGia.clear();
+                anLoiO(oDonGia, loiDonGia);
             }
         });
 
@@ -301,10 +306,9 @@ public class DanhMucKhoanThuController {
             hienLoiO(oDonGiaMoi, loiDonGiaMoi, "Vui lòng nhập đơn giá mới.");
             return;
         }
-        BigDecimal donGiaMoi = docSoNguyen(chuoi);
+        BigDecimal donGiaMoi = SoTien.doc(chuoi);
         if (donGiaMoi == null) {
-            hienLoiO(oDonGiaMoi, loiDonGiaMoi,
-                    "Đơn giá chỉ gồm chữ số, vd 8.000.");
+            hienLoiO(oDonGiaMoi, loiDonGiaMoi, SoTien.SAI_DINH_DANG);
             return;
         }
         try {
@@ -419,19 +423,6 @@ public class DanhMucKhoanThuController {
         }
     }
 
-    /**
-     * Đọc số tiền nguyên đồng, bỏ dấu chấm ngăn cách hàng nghìn.
-     *
-     * @return số tiền, hoặc {@code null} khi có ký tự không phải chữ số
-     */
-    private static BigDecimal docSoNguyen(String chuoi) {
-        String sach = chuoi.trim().replace(".", "").replace(" ", "");
-        if (!sach.matches("\\d+")) {
-            return null;
-        }
-        return new BigDecimal(sach);
-    }
-
     private static void hienLoiO(TextField o, Label nhan, String cau) {
         nhan.setText(cau);
         nhan.setVisible(true);
@@ -453,11 +444,21 @@ public class DanhMucKhoanThuController {
     public void taoKhoan() {
         try {
             anThongBao();
+            anLoiO(oDonGia, loiDonGia);
             CachTinhPhi cachTinh = oCachTinh.getValue();
             BigDecimal donGia = null;
 
             if (cachTinh == CachTinhPhi.CO_DINH_THEO_HO) {
-                donGia = docSoTien(oDonGia.getText());
+                String chuoi = oDonGia.getText();
+                // Trống thì để Service báo thiếu số tiền; sai định dạng thì
+                // báo dưới ô và không lưu.
+                if (chuoi != null && !chuoi.isBlank()) {
+                    donGia = SoTien.doc(chuoi);
+                    if (donGia == null) {
+                        hienLoiO(oDonGia, loiDonGia, SoTien.SAI_DINH_DANG);
+                        return;
+                    }
+                }
             }
 
             YeuCauTaoKhoanTuNguyen yc = new YeuCauTaoKhoanTuNguyen(
@@ -487,23 +488,12 @@ public class DanhMucKhoanThuController {
         anThongBao();
     }
 
-    private BigDecimal docSoTien(String chuoi) {
-        if (chuoi == null || chuoi.isBlank()) {
-            return null;
-        }
-        try {
-            String sach = chuoi.trim().replace(".", "").replace(",", ".");
-            return new BigDecimal(sach);
-        } catch (NumberFormatException e) {
-            throw new LoiNghiepVu("Số tiền không hợp lệ.");
-        }
-    }
-
     private void xoaForm() {
         oTenKhoanThu.clear();
         oCachTinh.setValue(CachTinhPhi.KHONG_CO_DINH);
         oDonGia.clear();
         oDonGia.setDisable(true);
+        anLoiO(oDonGia, loiDonGia);
         oGhiChu.clear();
         oTuNgay.setValue(LocalDate.now());
         oDenNgay.setValue(null);
