@@ -60,9 +60,9 @@ class ThongKeDaoJdbcIT {
     @Test
     void ac047_khongCoPhieuTraVeKhong() {
         YearMonth thang = YearMonth.now();
-        assertEquals(BigDecimal.ZERO, dao.tongThu(
+        assertEquals(0, BigDecimal.ZERO.compareTo(dao.tongThu(
                 thang.atDay(1).atStartOfDay(),
-                thang.plusMonths(1).atDay(1).atStartOfDay()));
+                thang.plusMonths(1).atDay(1).atStartOfDay())));
     }
 
     private void themPhieu(LocalDateTime thoiDiem, String soTien,
@@ -70,11 +70,11 @@ class ThongKeDaoJdbcIT {
         int id;
         String sql = "INSERT INTO phieu_thu (nam, so, ho_id, tong_tien, "
                 + "hinh_thuc, nguoi_thu, thoi_diem) "
-                + "VALUES (?, ?, ?, ?, 'TIEN_MAT', ?, ?)";
+                + "VALUES (YEAR(?), ?, ?, ?, 'TIEN_MAT', ?, ?)";
         try (Connection kn = nguon.moKetNoi();
                 PreparedStatement ps = kn.prepareStatement(sql,
                         Statement.RETURN_GENERATED_KEYS)) {
-            ps.setInt(1, thoiDiem.getYear());
+            ps.setTimestamp(1, Timestamp.valueOf(thoiDiem));
             ps.setInt(2, demSo(thoiDiem.getYear()) + 1);
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, new BigDecimal(soTien));
