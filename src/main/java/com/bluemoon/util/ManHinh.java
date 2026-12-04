@@ -41,7 +41,8 @@ public enum ManHinh {
      "tam-tru-tam-vang.fxml",
             VaiTro.QUAN_TRI),
     // US-004
-    BAO_CAO_NHAN_KHAU("Báo cáo nhân khẩu", NhomMenu.HO_GIA_DINH, null,
+    BAO_CAO_NHAN_KHAU("Báo cáo nhân khẩu", NhomMenu.HO_GIA_DINH,
+            "bao-cao-nhan-khau.fxml",
             VaiTro.QUAN_TRI),
 
     // US-005 (đổi đơn giá), US-006. Chỉ Quản trị viên (giả định 51).
