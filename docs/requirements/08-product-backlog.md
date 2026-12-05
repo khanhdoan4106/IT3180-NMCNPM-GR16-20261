@@ -24,9 +24,9 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 | US-001 | Thêm thông tin hộ gia đình và diện tích căn hộ khi cư dân mới chuyển đến | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 3 |
 | US-002 | Lưu thông tin nhân khẩu và quan hệ với chủ hộ | Must | Sprint 1, Sprint 2 | TV2 Dũng | Hoàn thành (#98, #106) | 5 |
 | US-003 | Ghi nhận tạm trú, tạm vắng kèm ngày bắt đầu và kết thúc | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 5 |
-| US-004 | Xuất danh sách nhân khẩu tạm vắng | Should | Sprint 3 | TV5 Huy | Chưa bắt đầu | 3 |
-| US-026 | Đổi chủ hộ (chủ hộ mất, chuyển đi, tách hộ) | Should | Sprint 2, Sprint 3 | TV2 Dũng | Chưa bắt đầu | 3 |
-| US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2, Sprint 3 | TV2 Dũng | Chưa bắt đầu | 5 |
+| US-004 | Xuất danh sách nhân khẩu tạm vắng | Should | Sprint 3 | TV5 Huy | Hoàn thành (#133, #138); màn xem trước khi in ở Sprint 4 | 3 |
+| US-026 | Đổi chủ hộ (chủ hộ mất, chuyển đi, tách hộ) | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#123) | 3 |
+| US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#122, #127, #128) | 5 |
 
 ## EPIC-02: Quản lý danh mục và khoản thu
 
@@ -36,9 +36,9 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 |---|---|---|---|---|---|---|
 | US-005 | Hệ thống tự tính phí dịch vụ và phí quản lý theo diện tích × đơn giá | Must | Sprint 2 | TV3 Hùng | Hoàn thành (#108) | 5 |
 | US-006 | Tự tạo khoản thu tự nguyện mới theo từng đợt (VD Quỹ vì người nghèo) | Must | Sprint 1, Sprint 2 | TV3 Hùng | Hoàn thành (#97) | 3 |
-| US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Chưa bắt đầu | 5 |
-| US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3 | TV3 Hùng | Chưa bắt đầu | 3 |
-| US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Đang làm (#109, #118) | 5 |
+| US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#129, #132) | 5 |
+| US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3, Sprint 4 | TV3 Hùng | Một phần (#134, #137): AC-025 xong; AC-026 làm cùng US-011, Sprint 4 | 3 |
+| US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Hoàn thành (#109, #118, #119) | 5 |
 
 ## EPIC-03: Thu phí và thanh toán
 
@@ -46,12 +46,12 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Chưa bắt đầu | 3 |
-| US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 3 | TV4 Đạt | Chưa bắt đầu | 5 |
-| US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 3 | TV4 Đạt | Chưa bắt đầu | 3 |
+| US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#135, #137) | 3 |
+| US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 5 |
+| US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 3 |
 | US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
 | US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
-| US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 3 | TV3 Hùng | Chưa bắt đầu | 3 |
+| US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 4 | TV3 Hùng | Chưa bắt đầu (chuyển từ Sprint 3) | 3 |
 
 ## EPIC-04: Thống kê và báo cáo
 
@@ -59,7 +59,7 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-016 | Xem tổng tiền đã thu trong tháng ngay trên màn hình chính | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 5 |
+| US-016 | Xem tổng tiền đã thu trong tháng ngay trên màn hình chính | Should | Sprint 3, Sprint 4 | TV5 Huy | Một phần (#136): AC-046, AC-047 xong; tỷ lệ thu tháng (giả định 24), biểu đồ 6 tháng (giả định 46) ở Sprint 4 | 5 |
 | US-017 | Lọc danh sách hộ nợ phí quá 3 tháng | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 3 |
 | US-018 | Xuất báo cáo thu tiền ra Excel theo mẫu thủ công cũ | Could | Sprint 4 | TV5 Huy | Chưa bắt đầu | 5 |
 | US-019 | Xem tổng thu của từng khoản/quỹ theo đợt | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 3 |
