@@ -22,6 +22,7 @@ story và tiêu chí chấp nhận ở
    - 3.1. Đăng nhập (US-021)
    - 3.2. Tạo khoản thu (US-005, US-006)
    - 3.3. Nộp tiền (US-007)
+   - 3.4. Sửa số tiền phải nộp (US-008)
 4. [Kiểm thử hộp trắng](#4-kiểm-thử-hộp-trắng)
    - 4.1. Hàm kiểm tra đăng nhập
    - 4.2. Hàm kiểm tra phiếu thu
@@ -63,18 +64,20 @@ nào và khi nào thì coi là đạt.
 
 ### 2.1. Phạm vi
 
-Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 03/12/2026:
+Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12/2026
+(sau khi gộp Sprint 3: #133, #134, #135, #136):
 
 | Nhóm | Story đã có trên `main` |
 |---|---|
-| Cư trú | US-001, US-002, US-003, US-026, US-027 |
-| Khoản thu | US-005, US-006, US-009 |
-| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung) |
+| Cư trú | US-001, US-002, US-003, US-004, US-026, US-027 |
+| Khoản thu | US-005, US-006, US-008 (AC-025), US-009 |
+| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung), US-010 (tra cứu phí) |
+| Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-Các story chưa có trên `main` (US-004, US-008, US-010 – US-019, TS-004)
-chưa có trong phạm vi; test case của chúng bổ sung khi story được merge
-(mục 7). US-024, US-025 thuộc bản v2.0, không kiểm ở v1.0.
+Các phần chưa có trên `main` (US-008 AC-026, US-011 – US-015, US-017 –
+US-019, TS-004) chưa có trong phạm vi; test case của chúng bổ sung khi
+story được merge (mục 7). US-024, US-025 thuộc bản v2.0, không kiểm ở v1.0.
 
 ### 2.2. Các mức kiểm thử
 
@@ -354,6 +357,51 @@ Cột "Đã ghi" hiện nhãn bo tròn ("Chưa thu", "Không đóng", "Đã đó
 màu nhãn được kiểm thủ công; ảnh ở
 `docs/design/anh/giao-dien-figma/sau-thu-phi-1120x645.png`.
 
+### 3.4. Sửa số tiền phải nộp (US-008)
+
+Quản trị viên hoặc Thủ quỹ mở màn Chốt công nợ, chọn một khoản phải nộp
+trong bảng, bấm "Sửa số tiền". Hộp thoại hiện số tiền gốc lúc chốt, số
+tiền hiện tại, ô "Số tiền mới (đ)" và ô ghi chú. Số tiền gốc luôn giữ
+nguyên; 0 đ nghĩa là hộ được miễn khoản đó (giả định 33). Phần từ chối sửa
+khoản đã có thanh toán (AC-026) **chưa có trên `main`**.
+
+Ô "Số tiền mới" đọc như mọi ô tiền khác (`SoTien`): số nguyên đồng, dấu
+chấm ngăn cách phải đúng nhóm 3 chữ số hoặc viết liền, tối đa 12 chữ số.
+
+| Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
+|---|---|---|---|
+| Số tiền mới | M1 | Số nguyên đồng từ 1 đến 999.999.999.999, viết `300.000` hoặc `300000` | Có |
+| | M2 | 0 | Có, là miễn đóng |
+| | M3 | Để trống | Không |
+| | M4 | Có dấu trừ | Không |
+| | M5 | Phần lẻ sau dấu chấm (`10.5`), khoảng trắng giữa số (`300 000`), dấu phẩy (`10,5`), nhóm sau dấu chấm không đủ 3 chữ số, chữ | Không |
+| | M6 | Từ 13 chữ số | Không |
+| Ghi chú | G1 | Trống hoặc tối đa 200 ký tự | Có |
+| | G2 | Trên 200 ký tự | Không |
+
+| Biên | Giá trị thử | Kết quả |
+|---|---|---|
+| Số nhỏ nhất | 0 đ | Lưu, khoản thành 0 đ |
+| Dưới 0 | −1 | Bị chặn |
+| Độ dài số | `999.999.999.999` (12 chữ số); `1.000.000.000.000` (13 chữ số) | 12 chữ số lưu được; 13 chữ số bị chặn |
+| Ghi chú | 200; 201 ký tự | 200 lưu được; 201 bị chặn |
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
+|---|---|---|---|---|---|---|---|
+| ST-01 | Sửa số tiền hợp lệ | Khoản "Phí dịch vụ" hộ A-101 tháng 11/2026; số tiền mới `300.000` | 1. Đăng nhập Thủ quỹ. 2. Chốt công nợ, chọn tháng, chọn dòng. 3. Bấm "Sửa số tiền", nhập số, bấm lưu | Hiện "Đã cập nhật Phí dịch vụ hộ A-101 thành 300.000 đ."; cột Tiền gốc giữ nguyên | M1, G1 | AC-025 | `ChotCongNoServiceTest.ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc`; `ChotCongNoIT.ac025_suaSoTienGiuSoTienGocVaGhiNhatKy`; `ChotCongNoControllerTest.soHopLeKhongBaoLoi` |
+| ST-02 | Miễn đóng | Số tiền mới `0` | Như ST-01 | Khoản thành 0 đ, không còn tính là nợ | M2 | AC-025, giả định 33 | `ChotCongNoServiceTest.giaDinh33_suaVe0dVaSuaLaiLonHon0d` |
+| ST-03 | Để trống | Xóa trắng ô | Như ST-01 | Dưới ô hiện "Vui lòng nhập số tiền mới."; hộp thoại không đóng, không lưu | M3 | AC-025 | `ChotCongNoControllerTest.trongBaoNhapSoTien` |
+| ST-04 | Số âm | `-1`; `-300.000` | Như ST-01 | Dưới ô hiện "Số tiền phải nộp không được âm."; không lưu | M4 | AC-025 | `ChotCongNoControllerTest.soAmBaoKhongDuocAm`; `ChotCongNoServiceTest.suaSoTienKhongHopLeBiTuChoi` |
+| ST-05 | Phần lẻ sau dấu chấm | `10.5` | Như ST-01 | Dưới ô hiện "Số tiền ghi theo đồng, vd 10.500 hoặc 10500."; không lưu (trước đây lưu thành 105 đ) | M5 | AC-025 | `ChotCongNoControllerTest.phanLeSauDauChamBaoSaiDinhDang` |
+| ST-06 | Khoảng trắng giữa số, dấu phẩy, chữ | `300 000`; `10,5`; `abc` | Như ST-01 | Như ST-05 | M5 | AC-025 | `ChotCongNoControllerTest.khoangTrangGiuaSoBaoSaiDinhDang`, `dauPhayVaChuBaoSaiDinhDang`; `SoTienTest` |
+| ST-07 | Quá 12 chữ số | `1.000.000.000.000`; `1000000000000` | Như ST-01 | Như ST-05 | M6 | AC-025 | `ChotCongNoControllerTest.quaMuoiHaiChuSoBaoSaiDinhDang`; `SoTienTest.toiDaMuoiHaiChuSo` |
+| ST-08 | Ghi chú quá dài | Ghi chú 201 ký tự | Như ST-01 | Dưới ô ghi chú hiện "Ghi chú tối đa 200 ký tự."; không lưu | G2 | AC-025 | `ChotCongNoServiceTest.suaSoTienKhongHopLeBiTuChoi` |
+| ST-09 | Lỗi ghi nhật ký | Nhật ký không ghi được | Như ST-01 | Số tiền giữ giá trị cũ, không có dòng nhật ký | – | TS-002 | `ChotCongNoIT.suaSoTienGhiNhatKyLoiThiRollback` |
+
+Nhận xét: mọi lớp và biên của ô "Số tiền mới" có test tự động. ST-05 –
+ST-07 là lỗi tìm thấy sau khi gộp Sprint 3: ô này từng bỏ mọi dấu chấm và
+không giới hạn số chữ số, nay dùng chung cách đọc với các ô tiền khác.
+
 ## 4. Kiểm thử hộp trắng
 
 Kiểm thử hộp trắng nhìn vào mã nguồn để bảo đảm mỗi nhánh rẽ đều được
@@ -586,6 +634,9 @@ là chỗ cần bổ sung.
 | US-003 | AC-009 | Ghi tạm trú, tạm vắng có ngày bắt đầu, kết thúc | `TamTruTamVangServiceTest.tamVangChoNguoiThuongTru_DuocLuu`; `TamTruTamVangDaoJdbcIT.themVaLayKhaiBao_ThanhCong`; `NhanKhauCuTruDaoJdbcIT.tamTruLuuCungDotDauTien` | |
 | US-003 | AC-010 | Thiếu ngày thì báo lỗi | `TamTruTamVangServiceTest.thieuNgayBatDau_BaoLoi`, `thieuNgayKetThuc_BaoLoi` | |
 | US-003 | AC-011 | Ngày kết thúc trước ngày bắt đầu bị từ chối | `TamTruTamVangServiceTest.themKhaiBao_NgayBatDauLonHonNgayKetThuc_BaoLoi`; `TamTruTamVangDaoJdbcIT.dotChongNgay_DaoTuChoiVaKhongGhiNhatKy` | |
+| US-004 | AC-012 | Lập danh sách tạm vắng gồm họ tên, căn hộ, thời gian | `BaoCaoNhanKhauServiceTest.lapBaoCao_TraVeDanhSachTheoNgayDuocChon`, `lapBaoCao_ThieuNgay_BaoLoi`, `thuQuyKhongDuocLapBaoCao` | Màn Báo cáo nhân khẩu: chọn ngày, bấm "Lập báo cáo", bảng có đủ cột |
+| US-004 | AC-013 | Không có ai tạm vắng thì báo không có dữ liệu | `BaoCaoNhanKhauServiceTest.lapBaoCao_KhongCoDuLieu_TraVeDanhSachRong` | Chọn ngày không có ai tạm vắng: hiện "Không có dữ liệu nhân khẩu tạm vắng tại ngày …", nút "Xuất Excel", "In báo cáo" bị khóa |
+| US-004 | AC-014 | Xuất tệp đủ các trường | `XuatExcelTest.xuatTamVang_TaoTepDuCotVaDuLieu`, `xuatBang_SaiSoCot_BaoLoi` | Bấm "In báo cáo", chọn máy in PDF: tệp có đủ cột |
 | US-026 | AC-073 | Đổi chủ hộ, hộ vẫn đúng một chủ hộ | `NhanKhauServiceTest.doiChuHo_HopLe_GoiDao`; `NhanKhauDaoJdbcIT.doiChuHo_ThanhCongVaGhiBienDongNhatKy`, `doiChuHo_ChuHoCuRoiHo_DanhDauChuyenDi`; `ChuyenDiIT.doiChuHoRoiHoDungPhanChuyenDi` | |
 | US-026 | AC-074 | Hộ không còn thành viên khác thì từ chối | `NhanKhauDaoJdbcIT.doiChuHo_HoChiCoMotNguoi_TuChoi`; `ChuyenDiIT.chuHoKhongChuyenDiMotMinh` | |
 | US-026 | AC-075 | Chọn thành viên đã chuyển đi thì từ chối, giữ chủ hộ | `NhanKhauDaoJdbcIT.ac075_chonThanhVienDaChuyenDiThiGiuNguyenChuHo` (thêm ở PR này) | |
@@ -595,7 +646,8 @@ là chỗ cần bổ sung.
 | US-027 | AC-079 | Xem lịch sử theo hộ, mới nhất trước, không sửa xóa được | `BienDongNhanKhauServiceTest.quanTriVienXemDuocLichSuTheoHo`; `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | Màn Nhân khẩu, nút "Lịch sử biến động": danh sách chỉ đọc, không có nút sửa, xóa |
 
 Nhận xét: mọi AC nhóm Cư trú đều có test tự động; AC-075 trước đây chưa
-có, đã thêm ở PR này. Riêng phần "không sửa, xóa được" của AC-079 kiểm
+có, đã thêm ở PR #130. AC-013, AC-014 có thêm bước kiểm thử tay vì phần
+khóa nút và bản in nằm ở màn hình. Riêng phần "không sửa, xóa được" của AC-079 kiểm
 bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 
 ### 5.2. Khoản thu và thu phí
@@ -612,14 +664,30 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-009 | AC-027 | Chốt công nợ tạo khoản cho mọi hộ đang ở | `ChotCongNoServiceTest.ac027_taoKhoanChoMoiHoDangOVaMoiKhoanBatBuoc`, `giaDinh32_chotBuThangCuChiTinhHoVaKhoanCoTrongThang`; `ChotCongNoIT.chotTaoKhoanChoHoDangOVaBoQuaHoDaChuyenDi` | Màn Chốt công nợ: chốt tháng hiện tại, bảng hiện đủ khoản của các hộ đang ở |
 | US-009 | AC-028 | Chốt lại cùng tháng không tạo trùng | `ChotCongNoServiceTest.ac028_chotLaiCungThangKhongTaoTrung`, `chotLaiChiBoSungHoMoiChuyenDen`; `ChotCongNoIT.chotTrungThangKhongTaoTrung`, `csdlChanTrungThangVaTrungKhoan` | Bấm "Chốt công nợ" lần hai: báo đã chốt đủ, không có khoản mới |
 | US-009 | AC-029 | Hộ chưa có diện tích bị bỏ qua, có cảnh báo | `ChotCongNoServiceTest.ac029_hoChuaCoDienTichBiBoQuaVaCanhBao` | |
+| US-008 | AC-025 | Khoản chưa thanh toán thì lưu giá trị mới | `ChotCongNoServiceTest.ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc`, `giaDinh33_suaVe0dVaSuaLaiLonHon0d`, `giaDinh51_thuQuyDuocSuaSoTien`, `suaSoTienKhongHopLeBiTuChoi`; `ChotCongNoIT.ac025_suaSoTienGiuSoTienGocVaGhiNhatKy`; `ChotCongNoControllerTest` (mục 3.4) | |
 | US-007 | AC-022 | Lưu đúng số tiền đóng góp | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuServiceTest.k11_ac022_dongGop1dCoHinhThucLaHopLe`; `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | Ghi một số tiền bất kỳ cho một quỹ, xem câu báo và số biên lai |
 | US-007 | AC-023 | Ghi 0 đ là "không đóng", khác "chưa thu" | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột "Đã ghi" hiện "Không đóng" |
 | US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
+| US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
+| US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy phòng" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy phòng …" |
+| US-010 | AC-032 | Kết quả dưới 3 giây | **Chưa có** test tự động | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
 
-Nhận xét: mọi AC của US-005, US-006, US-007, US-009 có test tự động. AC-018
-và AC-027, AC-028 có thêm bước kiểm thử tay để xem con số trên màn hình.
+Nhận xét: mọi AC của US-005 – US-009 có test tự động. US-010 có test tự
+động cho AC-030, AC-031; AC-032 (thời gian phản hồi) chỉ đo bằng tay.
+AC-018, AC-027, AC-028, AC-030, AC-031 có thêm bước kiểm thử tay để xem
+con số và câu báo trên màn hình.
 
-### 5.3. Hệ thống
+### 5.3. Thống kê
+
+| Story | AC | Nội dung ngắn | Test tự động | Kiểm thử tay |
+|---|---|---|---|---|
+| US-016 | AC-046 | Trang chính hiện tổng tiền đã thu trong tháng | `ThongKeServiceTest.ac046_tongThuChiTinhPhieuChuaHuyTrongThangHienTai`, `chuaDangNhapBiTuChoi`, `vaiTroKhongDuocPhepBiTuChoi`; `ThongKeDaoJdbcIT.ac046_chiCongPhieuChuaHuyTrongThangDuocChon` | Lập một phiếu thu rồi mở Trang chính: thẻ "Đã thu tháng này" tăng đúng số tiền |
+| US-016 | AC-047 | Tháng chưa có giao dịch thì hiện 0 | `ThongKeServiceTest.ac047_thangChuaCoGiaoDichTraVeKhong`; `ThongKeDaoJdbcIT.ac047_khongCoPhieuTraVeKhong` | |
+
+Nhận xét: hai AC của US-016 có test tự động ở cả lớp nghiệp vụ và truy vấn
+MySQL; phiếu đã hủy không được cộng.
+
+### 5.4. Hệ thống
 
 | Story | AC | Nội dung ngắn | Test tự động | Kiểm thử tay |
 |---|---|---|---|---|
@@ -631,7 +699,7 @@ và AC-027, AC-028 có thêm bước kiểm thử tay để xem con số trên m
 | US-021 | AC-059 | Chưa đăng nhập thì phải đăng nhập | `DieuHuongTest.ac059ChuaDangNhapThiVeManDangNhap` | |
 | US-022 | AC-060 | Thủ quỹ chỉ dùng thu phí và tra cứu | `PhanQuyenTest.ac060ThuQuyChiThuPhiVaTraCuu`; `TaiKhoanServiceTest.ac060ThuQuyKhongDuocQuanLyTaiKhoan`; `ManHinhTest.bangQuyenKhopPhanQuyenMd` | Đăng nhập Thủ quỹ: menu chỉ có các mục theo [phan-quyen.md](../design/phan-quyen.md) |
 | US-022 | AC-061 | Quản trị viên dùng mọi chức năng | `PhanQuyenTest.ac061QuanTriVienDungMoiChucNang`; `TaiKhoanServiceTest.ac061QuanTriVienXemDanhSachTaiKhoan` | |
-| US-022 | AC-062 | Người không có quyền không thấy nhân khẩu, công nợ của hộ | `HoGiaDinhServiceTest.thuQuyKhongDuocXemDanhSachHo`; `NhanKhauServiceTest.thuQuyKhongDuocXemThanhVienHo`; `TamTruTamVangServiceTest.thuQuyKhongDuocXemTamTruTamVang`; `BienDongNhanKhauServiceTest.thuQuyKhongDuocXemLichSu`; `PhanQuyenTest.chuaDangNhapBiTuChoiMoiChucNang` | Phần "công nợ của hộ" kiểm khi có màn Tra cứu phí (US-010) |
+| US-022 | AC-062 | Người không có quyền không thấy nhân khẩu, công nợ của hộ | `HoGiaDinhServiceTest.thuQuyKhongDuocXemDanhSachHo`; `NhanKhauServiceTest.thuQuyKhongDuocXemThanhVienHo`; `TamTruTamVangServiceTest.thuQuyKhongDuocXemTamTruTamVang`; `BienDongNhanKhauServiceTest.thuQuyKhongDuocXemLichSu`; `PhanQuyenTest.chuaDangNhapBiTuChoiMoiChucNang`; `TraCuuPhiServiceTest.chuaDangNhap_BiTuChoi` (công nợ của hộ) | |
 | US-023 | AC-063 | Đổi mật khẩu khi mật khẩu cũ đúng | `TaiKhoanServiceTest.ac063DoiMatKhauKhiMatKhauCuDung`; `TaiKhoanDaoJdbcIT.ac063DoiMatKhau` | |
 | US-023 | AC-064 | Mật khẩu cũ sai thì từ chối | `TaiKhoanServiceTest.ac064MatKhauCuSaiThiTuChoi` | |
 | US-023 | AC-065 | Sửa thông tin cá nhân | `TaiKhoanServiceTest.ac065SuaHoTenVaSoDienThoai`, `ac065DeTrongSoDienThoaiThiXoaSo`; `TaiKhoanDaoJdbcIT.ac065CapNhatThongTin` | |
@@ -645,16 +713,17 @@ và AC-027, AC-028 có thêm bước kiểm thử tay để xem con số trên m
 Nhận xét: nhóm Hệ thống còn hai AC chưa có test tự động là AC-066 và
 AC-067 (sao lưu, khôi phục), vì chúng chạy bằng script của hệ điều hành
 và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm thử tay. AC-062
-mới kiểm được phần nhân khẩu; phần công nợ của hộ chờ màn Tra cứu phí.
+đủ cả phần nhân khẩu và phần công nợ của hộ (tra cứu phí, US-010).
 
-### 5.4. Tổng hợp
+### 5.5. Tổng hợp
 
 | Nhóm | Số AC trên `main` | Có test tự động | Chỉ kiểm thử tay | Chưa đủ |
 |---|---|---|---|---|
-| Cư trú | 18 | 18 | 0 | 0 |
-| Khoản thu và thu phí | 13 | 13 | 0 | 0 |
-| Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 1 phần của AC-062 |
-| **Tổng** | **49** | **47** | **2** | |
+| Cư trú | 21 | 21 | 0 | 0 |
+| Khoản thu và thu phí | 17 | 16 | 1 (AC-032) | 0 |
+| Thống kê | 2 | 2 | 0 | 0 |
+| Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 0 |
+| **Tổng** | **58** | **55** | **3** | |
 
 ## 6. Kết quả chạy test
 
@@ -686,10 +755,10 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 
 | Việc còn lại | Lý do | Khi nào |
 |---|---|---|
-| Test case thu khoản bắt buộc (US-011, US-012, AC-033 – AC-038) và tra cứu phí (US-010, AC-030 – AC-032) | Story chưa có trên `main`; phần lập phiếu dùng chung đã kiểm ở mục 4.2 | Sprint 3, bổ sung khi US-010, US-011 merge |
-| Test case US-004 (AC-012 – AC-014), US-008 (AC-025, AC-026) | Chưa có trên `main` | Sprint 3 (US-004), Sprint 4 (AC-026) |
-| Test case US-013 – US-019 (AC-039 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
+| Test case thu khoản bắt buộc (US-011, US-012, AC-033 – AC-038) | Story chưa có trên `main`; phần lập phiếu dùng chung đã kiểm ở mục 4.2 | Bổ sung khi US-011 merge |
+| Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
+| Test case US-013 – US-015, US-017 – US-019 (AC-039 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
+| AC-032 (tra cứu dưới 3 giây) chưa có test tự động | Cần dữ liệu cỡ thật và đo trên máy dùng thật | Đo bằng tay ở UAT lần 2 |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
-| AC-062 phần công nợ của hộ | Màn Tra cứu phí chưa có | Khi US-010 merge |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
 | Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |
