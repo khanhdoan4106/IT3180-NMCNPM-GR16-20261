@@ -21,6 +21,7 @@ public class BaoCaoNhanKhauDaoJdbc implements BaoCaoNhanKhauDao {
             + "JOIN nhan_khau n ON n.id = t.nhan_khau_id "
             + "JOIN ho_gia_dinh h ON h.id = n.ho_id "
             + "WHERE t.loai = 'TAM_VANG' "
+            + "AND n.trang_thai = 'DANG_O' AND h.trang_thai = 'DANG_O' "
             + "AND t.tu_ngay <= ? AND t.den_ngay >= ? "
             + "ORDER BY h.ma_can_ho, n.ho_ten";
 
