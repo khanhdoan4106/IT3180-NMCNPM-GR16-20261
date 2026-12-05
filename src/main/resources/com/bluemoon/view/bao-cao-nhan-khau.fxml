@@ -39,7 +39,7 @@
                 styleClass="nut-chinh"/>
     </HBox>
 
-    <VBox fx:id="vungIn" styleClass="khung" spacing="8"
+    <VBox styleClass="khung" spacing="8"
           VBox.vgrow="ALWAYS">
         <Label text="DANH SÁCH NHÂN KHẨU TẠM VẮNG"
                styleClass="tieu-de-khung"/>
