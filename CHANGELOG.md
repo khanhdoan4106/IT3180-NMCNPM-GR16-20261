@@ -11,7 +11,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   khẩu: tổng tiền các phiếu thu chưa hủy lập trong tháng hiện tại, ghi
   "1.250.000 đ"; tháng chưa có phiếu thì hiện 0 đ (AC-046, AC-047). Quản
   trị viên và Thủ quỹ xem được (giả định 51), `ThongKeService` kiểm vai
-  trò. Lỗi CSDL thì thẻ hiện "–" kèm thông báo.
+  trò. Lỗi CSDL thì thẻ hiện "–" kèm thông báo. US-016 mới xong một phần:
+  tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Sprint 4.
 - US-004: màn Báo cáo nhân khẩu (nhóm Hộ gia đình, chỉ Quản trị viên).
   Chọn ngày, hệ thống liệt kê nhân khẩu đang tạm vắng tại ngày đó: họ
   tên, ngày sinh, số CCCD, căn hộ, từ ngày, đến ngày, lý do, nơi đến
@@ -43,7 +44,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Tài liệu kiểm thử `docs/testing/test-case.md` (#74): kế hoạch kiểm thử;
   test case hộp đen (phân hoạch tương đương, giá trị biên) cho Đăng nhập,
   Tạo khoản thu và Nộp tiền; kiểm thử hộp trắng theo đường cơ bản cho hàm
-  kiểm tra đăng nhập và hàm kiểm tra phiếu thu; bảng truy vết 49 AC của các
+  kiểm tra đăng nhập và hàm kiểm tra phiếu thu; bảng truy vết 58 AC của các
   story đã có trên `main`; kết quả chạy test. Thêm 30 test cho giá trị biên
   và các đường còn thiếu (`PhieuThuServiceTest`, `DongGopControllerTest`,
   AC-075 trong `NhanKhauDaoJdbcIT`), không đổi mã chức năng.
@@ -94,8 +95,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - US-027: lịch sử biến động nhân khẩu theo hộ. Thêm hộ, thêm nhân khẩu,
   ghi tạm trú/tạm vắng và đổi chủ hộ tự ghi biến động (chuyển đến, tạm
   trú, tạm vắng, đổi chủ hộ, chuyển đi) trong cùng giao dịch, lỗi thì không
-  lưu gì (AC-077, AC-078; AC-076 phần thêm hộ, thêm nhân khẩu, chưa có
-  đánh dấu chuyển đi). Màn Nhân khẩu có nút "Lịch sử biến động" mở
+  lưu gì (AC-076 – AC-078; dòng "Chuyển đi" ghi cùng lúc đánh dấu hộ,
+  nhân khẩu chuyển đi). Màn Nhân khẩu có nút "Lịch sử biến động" mở
   danh sách chỉ đọc của hộ đang chọn, mới nhất ở trên (AC-079). Dùng bảng
   `bien_dong_nhan_khau` đã có trong `database/schema.sql`.
 - US-026: đổi chủ hộ trên màn Nhân khẩu (chỉ Quản trị viên). Chọn thành
@@ -125,6 +126,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   Trước đây "10.5" bị đọc thành 105 đ. Nhập sai như "10.5", "1.25.000",
   "10,5" thì báo dưới ô "Số tiền ghi theo đồng, vd 10.500 hoặc 10500." và
   không lưu.
+- Tài liệu: `docs/requirements/srs.md` và `08-product-backlog.md` cập nhật
+  trạng thái sau Sprint 3. US-004, US-007, US-009, US-010, US-026, US-027
+  ghi hoàn thành kèm số PR; US-008 và US-016 ghi một phần (AC-026 làm cùng
+  US-011; tỷ lệ thu tháng, biểu đồ 6 tháng ở Sprint 4); US-011, US-012,
+  US-015 chuyển sang Sprint 4. SRS tính 58 trên 79 AC đã có trên `main`.
 
 ## [v0.2.0] – 30/11/2026 – Sprint 2
 
