@@ -231,9 +231,32 @@ public class ChotCongNoService {
     }
 
     /**
+     * Kiểm tra khoản phải nộp có được sửa số tiền không (AC-026): từ chối
+     * nếu khoản đã có thanh toán và yêu cầu hủy phiếu thu trước.
+     *
+     * @param phaiNopId mã khoản phải nộp
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đủ quyền
+     * @throws LoiNghiepVu khi chưa chọn khoản hoặc khoản đã có phiếu thu
+     * @throws com.bluemoon.dao.LoiCsdl khi lỗi đọc CSDL
+     */
+    public void kiemTraDuocSuaSoTien(int phaiNopId) {
+        PhanQuyen.yeuCau(ManHinh.CHOT_CONG_NO);
+        if (phaiNopId <= 0) {
+            throw new LoiNghiepVu("Vui lòng chọn khoản phải nộp cần sửa.");
+        }
+        Optional<String> soBienLai = phaiNopDao.soBienLaiDaThu(phaiNopId);
+        if (soBienLai.isPresent()) {
+            throw new LoiNghiepVu("Khoản phải nộp đã có thanh toán (phiếu "
+                    + soBienLai.get()
+                    + "). Vui lòng hủy phiếu thu trước khi sửa.");
+        }
+    }
+
+    /**
      * Cập nhật lại số tiền phải nộp của một hộ trước khi hộ đóng (US-008,
-     * AC-025). Cho phép đặt về 0 đ (miễn giảm, giả định 33); giữ nguyên
-     * {@code so_tien_goc} và ghi nhật ký {@code SUA_SO_TIEN_PHAI_NOP}.
+     * AC-025, AC-026). Cho phép đặt về 0 đ (miễn giảm, giả định 33); giữ
+     * nguyên {@code so_tien_goc}, từ chối nếu đã có thanh toán và ghi nhật
+     * ký {@code SUA_SO_TIEN_PHAI_NOP}.
      *
      * @param phaiNopId mã khoản phải nộp cần sửa
      * @param soTienMoi số tiền mới (&ge; 0, nguyên đồng)
@@ -241,7 +264,7 @@ public class ChotCongNoService {
      * @return khoản phải nộp sau khi cập nhật
      * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đủ quyền
      * @throws LoiNhapLieu khi số tiền hoặc ghi chú không hợp lệ
-     * @throws LoiNghiepVu khi chưa chọn khoản hoặc khoản không tồn tại
+     * @throws LoiNghiepVu khi chưa chọn khoản, không tồn tại hoặc đã thu
      * @throws com.bluemoon.dao.LoiCsdl khi lỗi CSDL; không có gì được ghi
      */
     public PhaiNop suaSoTien(int phaiNopId, BigDecimal soTienMoi,
@@ -264,7 +287,7 @@ public class ChotCongNoService {
             return phaiNopDao.capNhatSoTien(phaiNopId, soTienChuan, ghiChuGon,
                     nguoiSua, (truoc, thang) -> taoNhatKySua(
                             truoc, thang, soTienChuan, ghiChuGon));
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | IllegalStateException e) {
             throw new LoiNghiepVu(e.getMessage());
         }
     }

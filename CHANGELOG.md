@@ -7,6 +7,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-008 (AC-026): từ chối sửa số tiền khoản phải nộp nếu khoản đã thuộc
+  một phiếu thu còn hiệu lực (`phai_nop_da_thu`), báo rõ số biên lai và
+  yêu cầu hủy phiếu thu trước; sau khi phiếu bị hủy mới sửa lại được.
 - US-016: Trang chính có thẻ "Đã thu tháng này" cạnh số hộ, số nhân
   khẩu: tổng tiền các phiếu thu chưa hủy lập trong tháng hiện tại, ghi
   "1.250.000 đ"; tháng chưa có phiếu thì hiện 0 đ (AC-046, AC-047). Quản
