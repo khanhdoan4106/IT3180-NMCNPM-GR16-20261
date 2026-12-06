@@ -116,7 +116,6 @@ public class TrangChinhController {
         bieuDoCongNo.setData(FXCollections.observableArrayList(
                 dungHan, treHan, conNo));
         bieuDoCongNo.setCategoryGap(32);
-        bieuDoCongNo.setBarGap(2);
 
         ThongKeCongNoThang hienTai = cacThang.get(cacThang.size() - 1);
         tyLeThuThang.setText(hienTai.daChot()
