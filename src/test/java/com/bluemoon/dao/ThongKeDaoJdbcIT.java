@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.YeuCauThemHo;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -17,10 +18,11 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Kiểm thử truy vấn tổng thu tháng trên MySQL thật (US-016). */
+/** Kiểm thử truy vấn tổng thu và công nợ tháng trên MySQL thật (US-016). */
 class ThongKeDaoJdbcIT {
 
     private final NguonKetNoi nguon = CsdlKiemThu.nguonUngDung();
@@ -63,6 +65,146 @@ class ThongKeDaoJdbcIT {
         assertEquals(0, BigDecimal.ZERO.compareTo(dao.tongThu(
                 thang.atDay(1).atStartOfDay(),
                 thang.plusMonths(1).atDay(1).atStartOfDay())));
+    }
+
+    @Test
+    void bieuDoPhanLoaiDungHanTreHanVaBoQuaPhieuHuy()
+            throws SQLException {
+        YearMonth thang = YearMonth.now().minusMonths(1);
+        int dotThuId = themDotThu(thang);
+        int dungHanId = themKhoanPhaiNop(dotThuId, "Phí A", "600000");
+        int treHanId = themKhoanPhaiNop(dotThuId, "Phí B", "200000");
+        themKhoanPhaiNop(dotThuId, "Phí C", "500000");
+        int huyId = themKhoanPhaiNop(dotThuId, "Phí D", "100000");
+
+        themPhieuChoKhoan(thang.atEndOfMonth().atTime(23, 59, 59),
+                dungHanId, new BigDecimal("600000"), false);
+        themPhieuChoKhoan(thang.plusMonths(1).atDay(1).atStartOfDay(),
+                treHanId, new BigDecimal("200000"), false);
+        themPhieuChoKhoan(thang.atEndOfMonth().atTime(12, 0),
+                huyId, new BigDecimal("100000"), true);
+
+        List<ThongKeCongNoThang> ketQua = dao.congNoTheoThang(
+                thang, thang.plusMonths(1));
+
+        assertEquals(1, ketQua.size());
+        ThongKeCongNoThang duLieu = ketQua.get(0);
+        assertEquals(new BigDecimal("1400000"),
+                duLieu.tongPhaiNop());
+        assertEquals(new BigDecimal("600000"),
+                duLieu.thuDungHan());
+        assertEquals(new BigDecimal("200000"),
+                duLieu.thuTreHan());
+        assertEquals(new BigDecimal("600000"), duLieu.conNo());
+        assertEquals(57, duLieu.tyLeThu());
+    }
+
+    private int themDotThu(YearMonth thang) throws SQLException {
+        String sql = "INSERT INTO dot_thu (thang, nguoi_chot) VALUES (?, ?)";
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sql,
+                        Statement.RETURN_GENERATED_KEYS)) {
+            ps.setDate(1, java.sql.Date.valueOf(thang.atDay(1)));
+            ps.setInt(2, quanTri.id());
+            ps.executeUpdate();
+            try (ResultSet khoa = ps.getGeneratedKeys()) {
+                khoa.next();
+                return khoa.getInt(1);
+            }
+        }
+    }
+
+    private int themKhoanPhaiNop(int dotThuId, String ten, String soTien)
+            throws SQLException {
+        int khoanPhiId;
+        String sqlKhoan = "INSERT INTO khoan_phi (ten, loai, cach_tinh, "
+                + "don_gia, tu_ngay, trang_thai) VALUES (?, 'BAT_BUOC', "
+                + "'THEO_DIEN_TICH', 1, ?, 'DANG_THU')";
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sqlKhoan,
+                        Statement.RETURN_GENERATED_KEYS)) {
+            ps.setString(1, ten);
+            ps.setDate(2, java.sql.Date.valueOf(
+                    YearMonth.now().minusMonths(1).atDay(1)));
+            ps.executeUpdate();
+            try (ResultSet khoa = ps.getGeneratedKeys()) {
+                khoa.next();
+                khoanPhiId = khoa.getInt(1);
+            }
+        }
+
+        String sqlPhaiNop = "INSERT INTO phai_nop (dot_thu_id, ho_id, "
+                + "khoan_phi_id, dien_tich, don_gia, so_tien_goc, so_tien) "
+                + "VALUES (?, ?, ?, 70, 1, ?, ?)";
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sqlPhaiNop,
+                        Statement.RETURN_GENERATED_KEYS)) {
+            BigDecimal tien = new BigDecimal(soTien);
+            ps.setInt(1, dotThuId);
+            ps.setInt(2, hoId);
+            ps.setInt(3, khoanPhiId);
+            ps.setBigDecimal(4, tien);
+            ps.setBigDecimal(5, tien);
+            ps.executeUpdate();
+            try (ResultSet khoa = ps.getGeneratedKeys()) {
+                khoa.next();
+                return khoa.getInt(1);
+            }
+        }
+    }
+
+    private void themPhieuChoKhoan(LocalDateTime thoiDiem, int phaiNopId,
+            BigDecimal soTien, boolean daHuy) throws SQLException {
+        int phieuId;
+        int nam = thoiDiem.getYear();
+        String sqlPhieu = "INSERT INTO phieu_thu (nam, so, ho_id, "
+                + "tong_tien, hinh_thuc, nguoi_thu, thoi_diem) "
+                + "VALUES (?, ?, ?, ?, 'TIEN_MAT', ?, ?)";
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sqlPhieu,
+                        Statement.RETURN_GENERATED_KEYS)) {
+            ps.setInt(1, nam);
+            ps.setInt(2, demSo(nam) + 1);
+            ps.setInt(3, hoId);
+            ps.setBigDecimal(4, soTien);
+            ps.setInt(5, quanTri.id());
+            ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
+            ps.executeUpdate();
+            try (ResultSet khoa = ps.getGeneratedKeys()) {
+                khoa.next();
+                phieuId = khoa.getInt(1);
+            }
+        }
+
+        String sqlDong = "INSERT INTO phieu_thu_chi_tiet "
+                + "(phieu_thu_id, khoan_phi_id, phai_nop_id, so_tien) "
+                + "SELECT ?, khoan_phi_id, id, ? FROM phai_nop WHERE id = ?";
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sqlDong)) {
+            ps.setInt(1, phieuId);
+            ps.setBigDecimal(2, soTien);
+            ps.setInt(3, phaiNopId);
+            ps.executeUpdate();
+        }
+        if (daHuy) {
+            try (Connection kn = nguon.moKetNoi();
+                    PreparedStatement ps = kn.prepareStatement(
+                            "UPDATE phieu_thu SET da_huy = TRUE, "
+                            + "nguoi_huy = ?, thoi_diem_huy = ?, "
+                            + "ly_do_huy = 'Kiểm thử' WHERE id = ?")) {
+                ps.setInt(1, quanTri.id());
+                ps.setTimestamp(2, Timestamp.valueOf(thoiDiem.plusHours(1)));
+                ps.setInt(3, phieuId);
+                ps.executeUpdate();
+            }
+            try (Connection kn = nguon.moKetNoi();
+                    PreparedStatement ps = kn.prepareStatement(
+                            "UPDATE phieu_thu_chi_tiet SET con_hieu_luc = "
+                            + "FALSE WHERE phieu_thu_id = ?")) {
+                ps.setInt(1, phieuId);
+                ps.executeUpdate();
+            }
+        }
     }
 
     private void themPhieu(LocalDateTime thoiDiem, String soTien,
