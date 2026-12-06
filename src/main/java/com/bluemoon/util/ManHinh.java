@@ -53,7 +53,7 @@ public enum ManHinh {
     CHOT_CONG_NO("Chốt công nợ", NhomMenu.KHOAN_THU, "chot-cong-no.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-015
-    THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, null,
+    THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, "thong-bao-phi.fxml",
             VaiTro.QUAN_TRI),
 
     // US-007, US-010, US-011, US-012 (AC-060: thu phí và tra cứu)

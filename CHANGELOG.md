@@ -7,6 +7,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-015: màn Thông báo phí (nhóm Khoản thu, chỉ Quản trị viên): chọn tháng
+  đã chốt công nợ, tìm hộ theo mã căn hộ hoặc chủ hộ (có tùy chọn hiện hộ
+  đã chuyển đi), xem trước và in thông báo từng trang theo hộ gồm các khoản
+  của tháng, khoản các tháng trước chưa đóng và tổng cần đóng (giả định 27,
+  35; bỏ qua khoản đã thu hoặc 0 đ). Hộ không còn khoản cần đóng sẽ báo lỗi
+  khi in (AC-045); "In cho tất cả" chỉ gồm hộ đang ở còn khoản cần đóng.
+  Không cần nâng cấp CSDL.
 - US-016: Trang chính có thẻ "Đã thu tháng này" cạnh số hộ, số nhân
   khẩu: tổng tiền các phiếu thu chưa hủy lập trong tháng hiện tại, ghi
   "1.250.000 đ"; tháng chưa có phiếu thì hiện 0 đ (AC-046, AC-047). Quản
