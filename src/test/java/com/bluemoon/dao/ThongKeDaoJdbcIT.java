@@ -89,13 +89,14 @@ class ThongKeDaoJdbcIT {
 
         assertEquals(1, ketQua.size());
         ThongKeCongNoThang duLieu = ketQua.get(0);
-        assertEquals(new BigDecimal("1400000"),
-                duLieu.tongPhaiNop());
-        assertEquals(new BigDecimal("600000"),
-                duLieu.thuDungHan());
-        assertEquals(new BigDecimal("200000"),
-                duLieu.thuTreHan());
-        assertEquals(new BigDecimal("600000"), duLieu.conNo());
+        assertEquals(0, new BigDecimal("1400000").compareTo(
+                duLieu.tongPhaiNop()));
+        assertEquals(0, new BigDecimal("600000").compareTo(
+                duLieu.thuDungHan()));
+        assertEquals(0, new BigDecimal("200000").compareTo(
+                duLieu.thuTreHan()));
+        assertEquals(0, new BigDecimal("600000").compareTo(
+                duLieu.conNo()));
         assertEquals(57, duLieu.tyLeThu());
     }
 
