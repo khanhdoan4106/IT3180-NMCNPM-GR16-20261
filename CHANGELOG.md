@@ -111,6 +111,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- US-004: danh sách tạm vắng chỉ gồm người đang ở thuộc hộ đang ở (giả
+  định 36); trước đây người hoặc hộ đã chuyển đi vẫn có trong danh sách và
+  tệp Excel (AC-012). Xuất Excel và in dùng ngày của lần lập báo cáo gần
+  nhất; đổi ô ngày mà chưa bấm "Lập báo cáo" thì khóa nút "Xuất Excel" và
+  "In báo cáo". Lưu tệp lỗi thì báo "Không lưu được tệp Excel. Nếu tệp đang
+  mở trong Excel, hãy đóng tệp rồi thử lại.", chi tiết ghi vào log. In đủ
+  mọi trang trên khổ A4 ngang, mỗi trang có tiêu đề, ngày báo cáo và số
+  trang (AC-014). Màn xem trước khi in (giả định 27) để Sprint 4.
 - US-010: màn Thu phí chưa nạp phần tra cứu phí nên chưa dùng được. Nay
   là tab "Tra cứu phí" đầu tiên của màn Thu phí, cùng khung với tab Đóng
   góp tự nguyện. Không có hộ khớp thì báo "Không tìm thấy phòng …" dưới
