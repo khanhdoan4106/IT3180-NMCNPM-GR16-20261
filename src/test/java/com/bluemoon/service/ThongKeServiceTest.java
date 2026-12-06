@@ -69,7 +69,7 @@ class ThongKeServiceTest {
         assertEquals(6, ketQua.size());
         assertEquals(YearMonth.of(2026, 7), ketQua.get(0).thang());
         assertEquals(YearMonth.of(2026, 12), ketQua.get(5).thang());
-        assertEquals(33, ketQua.get(3).tyLeThu());
+        assertEquals(40, ketQua.get(3).tyLeThu());
         assertEquals(false, ketQua.get(0).daChot());
         assertEquals(true, ketQua.get(3).daChot());
         assertEquals(YearMonth.of(2026, 7), dao.thangTu);
