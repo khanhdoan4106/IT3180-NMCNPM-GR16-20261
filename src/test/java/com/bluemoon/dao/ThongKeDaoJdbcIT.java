@@ -169,7 +169,9 @@ class ThongKeDaoJdbcIT {
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, soTien);
             ps.setInt(5, quanTri.id());
-            ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
+            // DATETIME khong mang mui gio: bind LocalDateTime truc tiep
+            // de driver khong dich moc cuoi thang theo timezone cua JVM.
+            ps.setObject(6, thoiDiem);
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 khoa.next();
@@ -194,7 +196,7 @@ class ThongKeDaoJdbcIT {
                             + "nguoi_huy = ?, thoi_diem_huy = ?, "
                             + "ly_do_huy = 'Kiểm thử' WHERE id = ?")) {
                 ps.setInt(1, quanTri.id());
-                ps.setTimestamp(2, Timestamp.valueOf(thoiDiem.plusHours(1)));
+                ps.setObject(2, thoiDiem.plusHours(1));
                 ps.setInt(3, phieuId);
                 ps.executeUpdate();
             }
