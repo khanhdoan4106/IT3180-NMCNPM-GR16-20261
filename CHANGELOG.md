@@ -7,33 +7,44 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
-- US-015: màn Thông báo phí (nhóm Khoản thu, chỉ Quản trị viên): chọn tháng
-  đã chốt công nợ, tìm hộ theo mã căn hộ hoặc chủ hộ (có tùy chọn hiện hộ
-  đã chuyển đi), xem trước và in thông báo từng trang theo hộ gồm các khoản
-  của tháng, khoản các tháng trước chưa đóng và tổng cần đóng (giả định 27,
-  35; bỏ qua khoản đã thu hoặc 0 đ). Hộ không còn khoản cần đóng sẽ báo lỗi
-  khi in (AC-045); "In cho tất cả" chỉ gồm hộ đang ở còn khoản cần đóng.
-  Không cần nâng cấp CSDL.
-- US-016: Trang chính có thẻ "Đã thu tháng này" cạnh số hộ, số nhân
+- US-015 (#141): màn Thông báo phí (nhóm Khoản thu, chỉ Quản trị viên):
+  chọn tháng đã chốt công nợ, tìm hộ theo mã căn hộ hoặc chủ hộ (có tùy
+  chọn hiện hộ đã chuyển đi), xem trước và in thông báo từng trang theo hộ
+  gồm các khoản của tháng, khoản các tháng trước chưa đóng và tổng cần
+  đóng (giả định 27, 35; bỏ qua khoản đã thu hoặc 0 đ). Hộ không còn khoản
+  cần đóng sẽ báo lỗi khi in (AC-045); "In cho tất cả" chỉ gồm hộ đang ở
+  còn khoản cần đóng. Không cần nâng cấp CSDL.
+
+## [v0.3.0] – 07/12/2026 – Sprint 3
+
+Kết thúc Sprint 3 (30/11 – 06/12/2026), phát hành trễ một ngày. Sprint 3
+đạt 27/35 SP. US-011, US-012 chưa có trên `main`, chuyển sang Sprint 4.
+US-016 thuộc Sprint 4, làm sớm một phần trong Sprint 3. Không đổi cấu
+trúc CSDL so với v0.2.0.
+
+### Thêm
+
+- US-016 (#136): Trang chính có thẻ "Đã thu tháng này" cạnh số hộ, số nhân
   khẩu: tổng tiền các phiếu thu chưa hủy lập trong tháng hiện tại, ghi
   "1.250.000 đ"; tháng chưa có phiếu thì hiện 0 đ (AC-046, AC-047). Quản
   trị viên và Thủ quỹ xem được (giả định 51), `ThongKeService` kiểm vai
-  trò. Lỗi CSDL thì thẻ hiện "–" kèm thông báo. US-016 mới xong một phần:
-  tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Sprint 4.
-- US-004: màn Báo cáo nhân khẩu (nhóm Hộ gia đình, chỉ Quản trị viên).
+  trò. Lỗi CSDL thì thẻ hiện "–" kèm thông báo. Một phần, Sprint 4 làm
+  sớm: tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) làm
+  tiếp ở Sprint 4.
+- US-004 (#133): màn Báo cáo nhân khẩu (nhóm Hộ gia đình, chỉ Quản trị viên).
   Chọn ngày, hệ thống liệt kê nhân khẩu đang tạm vắng tại ngày đó: họ
   tên, ngày sinh, số CCCD, căn hộ, từ ngày, đến ngày, lý do, nơi đến
   (AC-012); không có ai thì báo "Không có dữ liệu nhân khẩu tạm vắng
   tại ngày …" và khóa nút "Xuất Excel", "In báo cáo" (AC-013). Xuất tệp
   `.xlsx` có dòng ngày báo cáo và cột STT, hoặc in qua máy in (chọn được
   máy in PDF) (AC-014). Thêm thư viện Apache POI; không cần nâng cấp CSDL.
-- US-008: sửa số tiền khoản phải nộp của hộ trên màn Chốt công nợ (AC-025;
+- US-008 (#134): sửa số tiền khoản phải nộp của hộ trên màn Chốt công nợ (AC-025;
   Quản trị viên và Thủ quỹ, giả định 51). Cho phép điều chỉnh số tiền từ 0 đ
   trở lên (0 đ là miễn/không phải nợ, giả định 33), giữ nguyên `so_tien_goc`,
   lưu người sửa, thời điểm máy chủ và ghi chú; thêm ô tìm kiếm và cột Tiền
   gốc, Ghi chú trên bảng. Ghi nhật ký `SUA_SO_TIEN_PHAI_NOP` cùng giao dịch,
   lỗi thì hoàn tác toàn bộ. Không cần nâng cấp CSDL.
-- US-010: màn hình Tra cứu công nợ phí (nhúng trong màn Thu phí) cho phép Quản
+- US-010 (#135): màn hình Tra cứu công nợ phí (nhúng trong màn Thu phí) cho phép Quản
   trị viên và Thủ quỹ tìm kiếm hộ gia đình theo mã căn hộ hoặc tên chủ hộ,
   không phân biệt hoa thường và dấu tiếng Việt (giả định 40, NFR-005). Hiển thị
   chi tiết từng khoản bắt buộc chưa đóng (đợt thu, tên khoản phí, hạn nộp theo
@@ -42,26 +53,26 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   các khoản đã đóng trên phiếu thu chưa hủy và các khoản đã điều chỉnh về 0 đ
   (giả định 33). Kiểm tra phân quyền lớp 2 ở `TraCuuPhiService` qua
   `PhanQuyen.yeuCau(ManHinh.THU_PHI)`.
-- Bản thảo đặc tả yêu cầu phần mềm `docs/requirements/srs.md` (#74), theo
+- Bản thảo đặc tả yêu cầu phần mềm `docs/requirements/srs.md` (#131), theo
   IEEE 830 rút gọn: giới thiệu, tác nhân, sơ đồ use case tổng quan, luồng
   nghiệp vụ chính từ đăng nhập tới thống kê; yêu cầu chức năng theo năm
   nhóm, mỗi chức năng có US, UC, AC và trạng thái trên `main`; yêu cầu phi
   chức năng có số đo; yêu cầu dữ liệu, giao diện; phụ lục truy vết
   US – UC – AC. Tóm tắt và dẫn link tới các tệp 01–11, không đổi các tệp đó.
-- Tài liệu kiểm thử `docs/testing/test-case.md` (#74): kế hoạch kiểm thử;
+- Tài liệu kiểm thử `docs/testing/test-case.md` (#130, #137): kế hoạch kiểm thử;
   test case hộp đen (phân hoạch tương đương, giá trị biên) cho Đăng nhập,
   Tạo khoản thu và Nộp tiền; kiểm thử hộp trắng theo đường cơ bản cho hàm
   kiểm tra đăng nhập và hàm kiểm tra phiếu thu; bảng truy vết 58 AC của các
   story đã có trên `main`; kết quả chạy test. Thêm 30 test cho giá trị biên
   và các đường còn thiếu (`PhieuThuServiceTest`, `DongGopControllerTest`,
   AC-075 trong `NhanKhauDaoJdbcIT`), không đổi mã chức năng.
-- Giao diện theo thiết kế Figma (#70): bảng màu mới, menu trái nền đậm có
+- Giao diện theo thiết kế Figma (#121, issue #70): bảng màu mới, menu trái nền đậm có
   logo, ô viết tắt và thẻ người đăng nhập; thanh đầu có đường dẫn; mỗi màn
   có tiêu đề, dòng mô tả, một nút chính ở góc phải và các khung bo 12;
   trạng thái tài khoản, khoản thu là nhãn bo tròn; màn đăng nhập và tab Tạo
   tài khoản chia đôi. Nút lưu ở hàng tiêu đề ghi "Lưu …"; Enter trong ô chữ
   chạy đúng nút của khung chứa ô đó.
-- US-001, US-002: đánh dấu hộ và nhân khẩu chuyển đi (chỉ Quản trị viên),
+- US-001, US-002 (#128): đánh dấu hộ và nhân khẩu chuyển đi (chỉ Quản trị viên),
   có hỏi xác nhận vì không hoàn tác được. Hộ chuyển đi kéo theo mọi nhân
   khẩu đang ở trong một giao dịch; còn nợ thì báo số nợ trước, khoản phải
   nộp giữ nguyên (giả định 21). Mỗi nhân khẩu một dòng lịch sử "Chuyển
@@ -72,8 +83,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   đi (AC-073). Danh sách hộ, thành viên mặc định chỉ hiện người đang ở,
   có ô "Hiện cả … đã chuyển đi" và cột Trạng thái. Không cần nâng cấp
   CSDL.
-
-- US-007: màn Thu phí, tab "Đóng góp tự nguyện" cho Quản trị viên và Thủ
+- US-007 (#129): màn Thu phí, tab "Đóng góp tự nguyện" cho Quản trị viên và Thủ
   quỹ. Chọn hộ đang ở, nhập số tiền cho các quỹ đang mở trên cùng màn;
   mỗi quỹ một dòng của cùng một phiếu thu (AC-022, AC-024). Ghi 0 đ là
   "không đóng", khác "chưa thu", và chỉ ghi được khi hộ chưa có lần nào
@@ -85,8 +95,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   lập phiếu (`PhieuThuService`, `PhieuThuDao`) dùng chung cho US-011.
   Dùng bảng `phieu_thu`, `phieu_thu_chi_tiet`, `bo_dem_bien_lai` đã có
   trong `database/schema.sql`, không cần nâng cấp CSDL.
-
-- US-009: màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
+- US-009 (#118): màn hình Chốt công nợ cho Quản trị viên và Thủ quỹ (giả định
   51). Chọn tháng (tháng hiện tại hoặc tháng đã qua, giả định 32), hệ
   thống tạo khoản phải nộp của mỗi khoản bắt buộc cho mọi hộ đang ở, số
   tiền = diện tích × đơn giá hiện hành, làm tròn đến đồng; lưu kèm diện
@@ -96,29 +105,29 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   được bỏ qua kèm cảnh báo (AC-029). Ghi nhật ký `CHOT_CONG_NO` cùng giao
   dịch, lỗi thì hủy cả lần chốt. Dùng bảng `dot_thu`, `phai_nop` đã có
   trong `database/schema.sql`, không cần nâng cấp CSDL.
-- US-009: Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
+- US-009 (#119): Trang chính nhắc "Công nợ tháng MM/yyyy chưa được chốt." kèm
   nút mở màn Chốt công nợ khi tháng hiện tại chưa chốt (giả định 15); chỉ
   Quản trị viên và Thủ quỹ thấy, lỗi CSDL khi kiểm tra thì ẩn dòng nhắc.
-- US-027: lịch sử biến động nhân khẩu theo hộ. Thêm hộ, thêm nhân khẩu,
+- US-027 (#122, #127): lịch sử biến động nhân khẩu theo hộ. Thêm hộ, thêm nhân khẩu,
   ghi tạm trú/tạm vắng và đổi chủ hộ tự ghi biến động (chuyển đến, tạm
   trú, tạm vắng, đổi chủ hộ, chuyển đi) trong cùng giao dịch, lỗi thì không
   lưu gì (AC-076 – AC-078; dòng "Chuyển đi" ghi cùng lúc đánh dấu hộ,
   nhân khẩu chuyển đi). Màn Nhân khẩu có nút "Lịch sử biến động" mở
   danh sách chỉ đọc của hộ đang chọn, mới nhất ở trên (AC-079). Dùng bảng
   `bien_dong_nhan_khau` đã có trong `database/schema.sql`.
-- US-026: đổi chủ hộ trên màn Nhân khẩu (chỉ Quản trị viên). Chọn thành
+- US-026 (#123): đổi chủ hộ trên màn Nhân khẩu (chỉ Quản trị viên). Chọn thành
   viên đang ở làm chủ hộ mới; chủ hộ cũ rời hộ hoặc ở lại với quan hệ mới
   (AC-073 – AC-075). Hộ không còn thành viên nào khác thì không đổi được.
   Đổi chủ hộ, lịch sử biến động và nhật ký `DOI_CHU_HO` lưu cùng giao
   dịch.
-- TS-002: ghi nhật ký `TAO_KHOAN_TU_NGUYEN` khi tạo khoản thu tự nguyện,
+- TS-002 (#124): ghi nhật ký `TAO_KHOAN_TU_NGUYEN` khi tạo khoản thu tự nguyện,
   cùng giao dịch với khoản thu; lỗi ghi nhật ký thì khoản thu không được
   lưu. Đối tượng là tên khoản thu, nội dung gồm hình thức đóng góp, thời
   hạn, số tiền cố định và ghi chú nếu có.
 
 ### Sửa
 
-- US-004: danh sách tạm vắng chỉ gồm người đang ở thuộc hộ đang ở (giả
+- US-004 (#138): danh sách tạm vắng chỉ gồm người đang ở thuộc hộ đang ở (giả
   định 36); trước đây người hoặc hộ đã chuyển đi vẫn có trong danh sách và
   tệp Excel (AC-012). Xuất Excel và in dùng ngày của lần lập báo cáo gần
   nhất; đổi ô ngày mà chưa bấm "Lập báo cáo" thì khóa nút "Xuất Excel" và
@@ -126,26 +135,41 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   mở trong Excel, hãy đóng tệp rồi thử lại.", chi tiết ghi vào log. In đủ
   mọi trang trên khổ A4 ngang, mỗi trang có tiêu đề, ngày báo cáo và số
   trang (AC-014). Màn xem trước khi in (giả định 27) để Sprint 4.
-- US-010: màn Thu phí chưa nạp phần tra cứu phí nên chưa dùng được. Nay
+- US-010 (#137): màn Thu phí chưa nạp phần tra cứu phí nên chưa dùng được. Nay
   là tab "Tra cứu phí" đầu tiên của màn Thu phí, cùng khung với tab Đóng
   góp tự nguyện. Không có hộ khớp thì báo "Không tìm thấy phòng …" dưới
   ô tìm (AC-031); chỉ một hộ khớp, hoặc có hộ đúng mã căn hộ đã gõ, thì tự
   chọn và hiện các khoản chưa đóng (AC-030).
-- US-008: ô "Số tiền mới" của hộp thoại Sửa số tiền đọc như các ô tiền
+- US-008 (#137): ô "Số tiền mới" của hộp thoại Sửa số tiền đọc như các ô tiền
   khác: "10.5" không còn thành 105 đ, số có khoảng trắng ở giữa hay quá
   12 chữ số bị từ chối với "Số tiền ghi theo đồng, vd 10.500 hoặc
   10500." dưới ô.
-- US-007: ô số tiền ở tab Đóng góp tự nguyện, ô "Đơn giá mới" và ô "Số
+- US-007 (#132): ô số tiền ở tab Đóng góp tự nguyện, ô "Đơn giá mới" và ô "Số
   tiền cố định" của khoản thu chỉ nhận số nguyên đồng; dấu chấm ngăn cách
   phải đúng nhóm 3 chữ số (10.500, 1.250.000) hoặc viết liền (10500).
   Trước đây "10.5" bị đọc thành 105 đ. Nhập sai như "10.5", "1.25.000",
   "10,5" thì báo dưới ô "Số tiền ghi theo đồng, vd 10.500 hoặc 10500." và
   không lưu.
-- Tài liệu: `docs/requirements/srs.md` và `08-product-backlog.md` cập nhật
+- Tài liệu (#139): `docs/requirements/srs.md` và `08-product-backlog.md` cập nhật
   trạng thái sau Sprint 3. US-004, US-007, US-009, US-010, US-026, US-027
   ghi hoàn thành kèm số PR; US-008 và US-016 ghi một phần (AC-026 làm cùng
   US-011; tỷ lệ thu tháng, biểu đồ 6 tháng ở Sprint 4); US-011, US-012,
   US-015 chuyển sang Sprint 4. SRS tính 58 trên 79 AC đã có trên `main`.
+- Tài liệu: sửa CHANGELOG và ghi chú phát hành v0.2.0 (#125); bổ sung
+  CHANGELOG các story Sprint 3 (#126).
+
+### Hạn chế đã biết
+
+- US-008: chưa chặn sửa khoản phải nộp đã có phiếu thu (AC-026); làm cùng
+  US-011 ở Sprint 4.
+- US-011, US-012 (thu khoản bắt buộc, hình thức thanh toán và người thu)
+  chưa có trên `main`, chuyển sang Sprint 4, vẫn do TV4 Đạt làm.
+- US-016: chưa có tỷ lệ thu tháng và biểu đồ 6 tháng ở Trang chính.
+- US-004: in danh sách tạm vắng chưa có màn xem trước (giả định 27).
+- UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên v0.3.0 với các
+  chức năng đã có trên `main`.
+- TS-001: sao lưu chạy khi người dùng đăng nhập Windows, chưa chạy đúng
+  giờ khi máy chưa có ai đăng nhập.
 
 ## [v0.2.0] – 30/11/2026 – Sprint 2
 

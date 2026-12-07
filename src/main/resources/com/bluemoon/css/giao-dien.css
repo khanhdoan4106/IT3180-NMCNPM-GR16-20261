@@ -680,3 +680,14 @@
 .table-view .placeholder .label {
     -fx-text-fill: -mau-chu-phu;
 }
+
+/* Biểu đồ công nợ US-016: màu theo docs/design/ui.md. */
+.chart-bar.default-color0 { -fx-bar-fill: -mau-chinh-dam; }
+.chart-bar.default-color1 { -fx-bar-fill: #D97706; }
+.chart-bar.default-color2 {
+    -fx-bar-fill: #E2E8F0;
+    -fx-border-color: -mau-chu-phu;
+    -fx-border-width: 1;
+}
+.chart-legend { -fx-font-size: 14px; }
+.axis { -fx-tick-label-font-size: 14px; }
