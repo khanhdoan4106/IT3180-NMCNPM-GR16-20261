@@ -7,9 +7,21 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-016 (#142, TV5 Huy làm sớm phần Sprint 4): Trang chính có tỷ lệ thu
+  công nợ của tháng hiện tại (giả định 24) và biểu đồ "Thu phí 6 tháng gần
+  nhất" theo công nợ từng tháng đã chốt, chia Thu đúng hạn, Thu trễ hạn,
+  Còn nợ (giả định 46); tháng chưa chốt ghi "Chưa chốt". Không cần nâng cấp
+  CSDL.
 - US-008 (AC-026, #140): từ chối sửa số tiền khoản phải nộp nếu khoản đã
   thuộc một phiếu thu còn hiệu lực (`phai_nop_da_thu`), báo rõ số biên lai
   và yêu cầu hủy phiếu thu trước; sau khi phiếu bị hủy mới sửa lại được.
+
+### Sửa
+
+- US-016: trục số tiền của biểu đồ ở Trang chính có tên "Số tiền (triệu
+  đồng)", thang từ 0; tiêu đề khung theo giả định 46 "Thu phí 6 tháng gần
+  nhất". Số hộ, số nhân khẩu và phần thống kê thu đọc riêng: phần thống kê
+  lỗi thì số hộ, số nhân khẩu vẫn hiện.
 
 ## [v0.3.0] – 07/12/2026 – Sprint 3
 

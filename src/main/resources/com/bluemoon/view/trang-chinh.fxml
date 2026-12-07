@@ -62,19 +62,16 @@
         </VBox>
     </HBox>
     <VBox styleClass="khung" spacing="8">
-        <HBox alignment="CENTER_LEFT">
-            <Label text="CÔNG NỢ 6 THÁNG GẦN NHẤT"
-                   styleClass="tieu-de-khung" HBox.hgrow="ALWAYS"/>
-            <Label text="Triệu đồng" styleClass="chu-phu"/>
-        </HBox>
+        <Label text="THU PHÍ 6 THÁNG GẦN NHẤT" styleClass="tieu-de-khung"/>
         <StackedBarChart fx:id="bieuDoCongNo" animated="false"
-                         legendVisible="true" prefHeight="260.0"
-                         minHeight="230.0">
+                         legendVisible="true" prefHeight="320.0"
+                         minHeight="300.0">
             <xAxis>
                 <CategoryAxis label="Tháng"/>
             </xAxis>
             <yAxis>
-                <NumberAxis forceZeroInRange="true"/>
+                <NumberAxis label="Số tiền (triệu đồng)"
+                            forceZeroInRange="true"/>
             </yAxis>
         </StackedBarChart>
     </VBox>

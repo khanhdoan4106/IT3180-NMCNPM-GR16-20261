@@ -71,25 +71,46 @@ public class TrangChinhController {
         taiLai();
     }
 
+    /**
+     * Nạp lại số liệu. Số hộ, số nhân khẩu và phần thống kê thu (tổng thu,
+     * tỷ lệ thu, biểu đồ) đọc riêng: phần này lỗi thì phần kia vẫn hiện.
+     */
     @FXML
     private void taiLai() {
         hienNhacChot();
+        String loiCuDan = taiSoLieuCuDan();
+        String loiThongKe = taiThongKeThu();
+        String loi = loiCuDan != null ? loiCuDan : loiThongKe;
+        thongBaoLoi.setText(loi == null ? "" : loi);
+        thongBaoLoi.setVisible(loi != null);
+    }
+
+    /** Trả về câu báo lỗi, hoặc {@code null} khi đọc được. */
+    private String taiSoLieuCuDan() {
         try {
             SoLieuCuDan soLieu = cuDanService.laySoLieu();
             soHo.setText(dinhDangSo.format(soLieu.soHo()));
             soNhanKhau.setText(dinhDangSo.format(soLieu.soNhanKhau()));
-            tongThuThang.setText(dinhDangSo.format(
-                    thongKeService.tongThuThangHienTai()) + " đ");
-            hienBieuDoCongNo(thongKeService.congNoSauThangGanNhat());
-            thongBaoLoi.setVisible(false);
+            return null;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             soHo.setText(CHUA_CO_SO);
             soNhanKhau.setText(CHUA_CO_SO);
+            return loi.getMessage();
+        }
+    }
+
+    /** Trả về câu báo lỗi, hoặc {@code null} khi đọc được. */
+    private String taiThongKeThu() {
+        try {
+            tongThuThang.setText(dinhDangSo.format(
+                    thongKeService.tongThuThangHienTai()) + " đ");
+            hienBieuDoCongNo(thongKeService.congNoSauThangGanNhat());
+            return null;
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             tongThuThang.setText(CHUA_CO_SO);
             tyLeThuThang.setText(CHUA_CO_SO);
             bieuDoCongNo.setData(FXCollections.observableArrayList());
-            thongBaoLoi.setText(loi.getMessage());
-            thongBaoLoi.setVisible(true);
+            return loi.getMessage();
         }
     }
 
@@ -117,6 +138,10 @@ public class TrangChinhController {
                 dungHan, treHan, conNo));
         bieuDoCongNo.setCategoryGap(32);
 
+        if (cacThang.isEmpty()) {
+            tyLeThuThang.setText("Tỷ lệ thu công nợ: Chưa chốt");
+            return;
+        }
         ThongKeCongNoThang hienTai = cacThang.get(cacThang.size() - 1);
         tyLeThuThang.setText(hienTai.daChot()
                 ? "Tỷ lệ thu công nợ: " + hienTai.tyLeThu() + "%"
