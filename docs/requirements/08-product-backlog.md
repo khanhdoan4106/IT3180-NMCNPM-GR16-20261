@@ -15,6 +15,13 @@ Cột **Sprint** và **Phụ trách** để trống, nhóm điền ở buổi Sp
 Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (giả định 3,
 [11-chot-va-gia-dinh.md](11-chot-va-gia-dinh.md)).
 
+**Kết quả Sprint 3** (v0.3.0, Scrum Master chốt 07/12/2026): đạt 27/35 SP.
+US-011, US-012 chưa có trên `main`, chuyển sang Sprint 4, vẫn do TV4 Đạt
+làm. US-016 thuộc Sprint 4, làm sớm một phần trong Sprint 3. UAT lần 1 dời
+sang đầu Sprint 4, chạy trên v0.3.0. Cột **Phụ trách** là người được giao ở
+Sprint Planning; người làm thực tế (theo git) ghi trong cột Trạng thái khi
+khác người được giao.
+
 ## EPIC-01: Quản lý hộ gia đình và nhân khẩu
 
 Ưu tiên epic: **Must**
@@ -36,7 +43,7 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 |---|---|---|---|---|---|---|
 | US-005 | Hệ thống tự tính phí dịch vụ và phí quản lý theo diện tích × đơn giá | Must | Sprint 2 | TV3 Hùng | Hoàn thành (#108) | 5 |
 | US-006 | Tự tạo khoản thu tự nguyện mới theo từng đợt (VD Quỹ vì người nghèo) | Must | Sprint 1, Sprint 2 | TV3 Hùng | Hoàn thành (#97) | 3 |
-| US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#129, #132) | 5 |
+| US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#129, #132), TV1 Khánh làm | 5 |
 | US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3, Sprint 4 | TV3 Hùng | Một phần (#134, #137): AC-025 xong; AC-026 làm cùng US-011, Sprint 4 | 3 |
 | US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Hoàn thành (#109, #118, #119) | 5 |
 
@@ -46,7 +53,7 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#135, #137) | 3 |
+| US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#135, #137), TV2 Dũng làm | 3 |
 | US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 5 |
 | US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 3 |
 | US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
