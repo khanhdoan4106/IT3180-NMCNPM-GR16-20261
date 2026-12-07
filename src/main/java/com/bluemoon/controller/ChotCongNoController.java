@@ -198,6 +198,12 @@ public class ChotCongNoController {
             hienLoi("Vui lòng chọn một khoản phải nộp trong bảng để sửa.");
             return;
         }
+        try {
+            service.kiemTraDuocSuaSoTien(chon.id());
+        } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
+            hienLoi(e.getMessage());
+            return;
+        }
         Optional<PhaiNop> ketQua = moHopThoaiSuaSoTien(chon);
         if (ketQua.isEmpty()) {
             return;
