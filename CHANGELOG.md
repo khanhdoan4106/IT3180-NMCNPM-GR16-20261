@@ -10,6 +10,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - US-008 (AC-026, #140): từ chối sửa số tiền khoản phải nộp nếu khoản đã
   thuộc một phiếu thu còn hiệu lực (`phai_nop_da_thu`), báo rõ số biên lai
   và yêu cầu hủy phiếu thu trước; sau khi phiếu bị hủy mới sửa lại được.
+- US-015 (#141): màn Thông báo phí (nhóm Khoản thu, chỉ Quản trị viên):
+  chọn tháng đã chốt công nợ, tìm hộ theo mã căn hộ hoặc chủ hộ (có tùy
+  chọn hiện hộ đã chuyển đi), xem trước và in thông báo từng trang theo hộ
+  gồm các khoản của tháng, khoản các tháng trước chưa đóng và tổng cần
+  đóng (giả định 27, 35; bỏ qua khoản đã thu hoặc 0 đ). Hộ không còn khoản
+  cần đóng sẽ báo lỗi khi in (AC-045); "In cho tất cả" chỉ gồm hộ đang ở
+  còn khoản cần đóng. Không cần nâng cấp CSDL.
 
 ## [v0.3.0] – 07/12/2026 – Sprint 3
 
