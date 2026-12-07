@@ -20,8 +20,11 @@ import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.DangNhapService;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.ThongBaoPhiService;
+import com.bluemoon.util.MatKhau;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.Clock;
 import java.time.Instant;
@@ -43,6 +46,7 @@ class ThongBaoPhiDaoJdbcIT {
     private static final Clock GIUA_THANG_11 = Clock.fixed(
             Instant.parse("2026-11-15T03:00:00Z"),
             ZoneId.of("Asia/Ho_Chi_Minh"));
+    private static final String MAT_KHAU = "ThongBaoPhi@1";
 
     private final NguonKetNoi nguon = CsdlKiemThu.nguonUngDung();
     private final HoGiaDinhDaoJdbc hoDao = new HoGiaDinhDaoJdbc(nguon);
@@ -58,8 +62,9 @@ class ThongBaoPhiDaoJdbcIT {
     @BeforeEach
     void datLai() throws SQLException, IOException {
         CsdlKiemThu.dungLaiBang();
-        quanTri = CsdlKiemThu.taoQuanTriVien(nguon);
-        dangNhap.dangNhap("admin", "Admin@123");
+        taoQuanTriDangNhapDuoc();
+        // Thông báo phí chỉ Quản trị viên dùng (phan-quyen.md).
+        quanTri = dangNhap.dangNhap("quantri-test", MAT_KHAU);
         hoA = themHo("A-101", "72.50", "001");
         hoB = themHo("A-102", "100.00", "002");
         hoC = themHo("B-201", "80.00", "003");
@@ -70,6 +75,17 @@ class ThongBaoPhiDaoJdbcIT {
     @AfterEach
     void dangXuat() {
         dangNhap.dangXuat();
+    }
+
+    private void taoQuanTriDangNhapDuoc() throws SQLException {
+        try (Connection ketNoi = nguon.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        "INSERT INTO tai_khoan (ten_dang_nhap, mat_khau_bam, "
+                        + "ho_ten, vai_tro) VALUES ('quantri-test', ?, "
+                        + "'Quản trị test', 'QUAN_TRI')")) {
+            lenh.setString(1, MatKhau.bam(MAT_KHAU));
+            lenh.executeUpdate();
+        }
     }
 
     @Test
