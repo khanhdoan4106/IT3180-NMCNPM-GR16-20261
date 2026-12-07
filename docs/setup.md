@@ -145,3 +145,10 @@ Tệp thay ràng buộc `chk_nky_thao_tac` của bảng `nhat_ky` để thêm ha
 `SUA_THONG_TIN_TAI_KHOAN` và `DOI_MAT_KHAU`; dữ liệu nhật ký đang có được
 giữ nguyên. Chưa chạy thì đổi mật khẩu hoặc sửa thông tin cá nhân sẽ báo
 lỗi CSDL và thao tác bị hủy.
+
+### v0.3.0: không đổi cấu trúc bảng
+
+Sprint 3 dùng các bảng đã có trong `schema.sql` từ v0.2.0 (`dot_thu`,
+`phai_nop`, `phieu_thu`, `phieu_thu_chi_tiet`, `bo_dem_bien_lai`,
+`bien_dong_nhan_khau`). CSDL đang dùng từ v0.2.0 không cần chạy gì. CSDL
+từ v0.1.0 chỉ cần chạy hai mục "Bản sau v0.1.0" ở trên.

@@ -733,21 +733,22 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 
 | Lần chạy | Ngày | Lệnh | Số test | Lỗi | Bỏ qua |
 |---|---|---|---|---|---|
-| Kiểm thử đơn vị, máy người viết | 03/12/2026 | `mvn clean verify` | 257 | 0 | 0 |
-| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` | 03/12/2026 | `mvn -B verify -Pmysql` | 257 đơn vị + 64 tích hợp = 321 | 0 | 0 |
+| Kiểm thử đơn vị, máy người viết, nhánh phát hành v0.3.0 | 07/12/2026 | `mvn clean verify` | 304 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` trên `main` 0ce5dd1 | 06/12/2026 | `mvn -B verify -Pmysql` | 304 đơn vị + 72 tích hợp = 376 | 0 | 0 |
 
-Số test theo nhóm lớp sau PR này:
+Số test theo nhóm lớp ở bản v0.3.0:
 
 | Nhóm | Số lớp | Số test |
 |---|---|---|
-| Nghiệp vụ (`service`) | 13 | 199 |
-| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 14 | 58 |
-| Tích hợp MySQL (`*IT`) | 12 | 64 |
+| Nghiệp vụ (`service`) | 16 | 217 |
+| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 19 | 87 |
+| Tích hợp MySQL (`*IT`) | 15 | 72 |
 
-Bản tài liệu này đi kèm 30 test mới: 29 kiểm thử đơn vị ở
-`PhieuThuServiceTest` (14, lớp mới), `KhoanPhiServiceTest` (6),
-`DangNhapServiceTest` (4), `DongGopControllerTest` (5, lớp mới) và 1 kiểm
-thử tích hợp ở `NhanKhauDaoJdbcIT` (AC-075). Không sửa mã chức năng.
+So với lần chạy ngày 03/12/2026 (257 đơn vị, 64 tích hợp): thêm test cho
+sửa số tiền (US-008), tra cứu phí (US-010), báo cáo nhân khẩu (US-004),
+tổng thu tháng (US-016), đọc số tiền theo đồng và chia trang khi in; ba
+lớp tích hợp mới `TraCuuPhiDaoJdbcIT`, `ThongKeDaoJdbcIT`,
+`BaoCaoNhanKhauDaoJdbcIT`.
 
 ## 7. Hạn chế và việc còn lại
 

@@ -1,11 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.StackedBarChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Trang chính: mẫu View → Controller → Service → DAO → MySQL. -->
+<!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.TrangChinhController"
@@ -55,8 +58,26 @@
                 <Label text="Đã thu tháng này" styleClass="chu-phu"/>
             </HBox>
             <Label fx:id="tongThuThang" styleClass="so-lon"/>
+            <Label fx:id="tyLeThuThang" styleClass="chu-phu"/>
         </VBox>
     </HBox>
+    <VBox styleClass="khung" spacing="8">
+        <HBox alignment="CENTER_LEFT">
+            <Label text="CÔNG NỢ 6 THÁNG GẦN NHẤT"
+                   styleClass="tieu-de-khung" HBox.hgrow="ALWAYS"/>
+            <Label text="Triệu đồng" styleClass="chu-phu"/>
+        </HBox>
+        <StackedBarChart fx:id="bieuDoCongNo" animated="false"
+                         legendVisible="true" prefHeight="260.0"
+                         minHeight="230.0">
+            <xAxis>
+                <CategoryAxis label="Tháng"/>
+            </xAxis>
+            <yAxis>
+                <NumberAxis forceZeroInRange="true"/>
+            </yAxis>
+        </StackedBarChart>
+    </VBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true"
            visible="false"/>
 </VBox>
