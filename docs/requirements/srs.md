@@ -1,7 +1,7 @@
 # Đặc tả yêu cầu phần mềm (SRS) – BlueMoon v1.0
 
-**Bản thảo**, cập nhật ngày 05/12/2026, sau Sprint 3. Trạng thái các chức
-năng tính theo nhánh `main` của repo tại ngày này, gồm cả PR #138.
+**Bản thảo**, cập nhật ngày 07/12/2026, bản phát hành v0.3.0 (Sprint 3).
+Trạng thái các chức năng tính theo nhánh `main` của repo tại ngày này.
 
 Tài liệu đặc tả yêu cầu phần mềm (Software Requirements Specification,
 viết tắt SRS) mô tả phần mềm phải làm gì, cho ai và trong điều kiện nào,
@@ -454,7 +454,7 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 | Phần chưa có | Story | Sprint dự kiến |
 |---|---|---|
 | Màn xem trước khi in danh sách tạm vắng | US-004 (giả định 27) | Sprint 4 |
-| Thu tất cả, hình thức thanh toán và người thu cho khoản bắt buộc | US-011, US-012 | Sprint 4 (chuyển từ Sprint 3) |
+| Thu tất cả, hình thức thanh toán và người thu cho khoản bắt buộc | US-011, US-012 | Sprint 4 (chuyển từ Sprint 3), vẫn do TV4 Đạt làm |
 | Không sửa khoản phải nộp đã có phiếu thu | US-008 (AC-026) | Sprint 4, làm cùng US-011 |
 | In biên lai, hủy phiếu thu | US-013, US-014 | Sprint 4 (07/12 – 13/12/2026) |
 | Thông báo phí | US-015 | Sprint 4 (chuyển từ Sprint 3) |
@@ -468,6 +468,8 @@ Hạn chế khác của bản thảo:
 
 - Hiệu năng tra cứu (NFR-005, AC-032) mới kiểm bằng tay, chưa đo thời
   gian.
+- UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên v0.3.0 với các
+  chức năng đã có trên `main` (Scrum Master chốt 07/12/2026).
 - Bản thảo cần cập nhật lại khi phát hành v0.4.0 (13/12/2026) và v1.0.0
   (19/12/2026).
 
