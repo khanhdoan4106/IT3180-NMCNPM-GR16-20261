@@ -18,6 +18,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   cần đóng sẽ báo lỗi khi in (AC-045); "In cho tất cả" chỉ gồm hộ đang ở
   còn khoản cần đóng. Không cần nâng cấp CSDL.
 
+### Thay đổi
+
+- Bắt đầu Sprint 4: nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
+  đã phát hành, Sprint 4 đang làm.
+
 ## [v0.3.0] – 07/12/2026 – Sprint 3
 
 Kết thúc Sprint 3 (30/11 – 06/12/2026), phát hành trễ một ngày. Sprint 3
