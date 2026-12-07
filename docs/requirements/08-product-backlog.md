@@ -59,7 +59,7 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-016 | Xem tổng tiền đã thu trong tháng ngay trên màn hình chính | Should | Sprint 3, Sprint 4 | TV5 Huy | Một phần (#136): AC-046, AC-047 xong; tỷ lệ thu tháng (giả định 24), biểu đồ 6 tháng (giả định 46) ở Sprint 4 | 5 |
+| US-016 | Xem tổng tiền đã thu trong tháng ngay trên màn hình chính | Should | Sprint 3, Sprint 4 | TV5 Huy | Hoàn thành AC-046, AC-047 và giả định 24, 46 (biểu đồ công nợ 6 tháng, tỷ lệ thu tháng) | 5 |
 | US-017 | Lọc danh sách hộ nợ phí quá 3 tháng | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 3 |
 | US-018 | Xuất báo cáo thu tiền ra Excel theo mẫu thủ công cũ | Could | Sprint 4 | TV5 Huy | Chưa bắt đầu | 5 |
 | US-019 | Xem tổng thu của từng khoản/quỹ theo đợt | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 3 |
