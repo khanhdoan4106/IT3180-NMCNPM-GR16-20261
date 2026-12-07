@@ -5,6 +5,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- US-008 (AC-026, #140): từ chối sửa số tiền khoản phải nộp nếu khoản đã
+  thuộc một phiếu thu còn hiệu lực (`phai_nop_da_thu`), báo rõ số biên lai
+  và yêu cầu hủy phiếu thu trước; sau khi phiếu bị hủy mới sửa lại được.
+
 ## [v0.3.0] – 07/12/2026 – Sprint 3
 
 Kết thúc Sprint 3 (30/11 – 06/12/2026), phát hành trễ một ngày. Sprint 3

@@ -93,9 +93,19 @@ public interface PhaiNopDao {
     Optional<PhaiNop> timTheoId(int id);
 
     /**
-     * Cập nhật số tiền phải nộp của một khoản (US-008, AC-025) và ghi nhật
-     * ký {@code SUA_SO_TIEN_PHAI_NOP} trong cùng một giao dịch. Khóa dòng
-     * {@code phai_nop} trước khi cập nhật; {@code so_tien_goc} giữ nguyên.
+     * Số biên lai của phiếu thu còn hiệu lực đã thu khoản phải nộp này
+     * (AC-026), nếu có.
+     *
+     * @param phaiNopId mã khoản phải nộp
+     * @return số biên lai (vd {@code PT-2026-00001}), rỗng nếu chưa thu
+     */
+    Optional<String> soBienLaiDaThu(int phaiNopId);
+
+    /**
+     * Cập nhật số tiền phải nộp của một khoản (US-008, AC-025, AC-026) và ghi
+     * nhật ký {@code SUA_SO_TIEN_PHAI_NOP} trong cùng một giao dịch. Khóa dòng
+     * {@code phai_nop} trước khi cập nhật; từ chối nếu khoản đã thuộc phiếu
+     * thu còn hiệu lực; {@code so_tien_goc} giữ nguyên.
      *
      * @param phaiNopId mã khoản phải nộp
      * @param soTienMoi số tiền mới (&ge; 0)
@@ -105,6 +115,7 @@ public interface PhaiNopDao {
      *        trước khi sửa
      * @return bản ghi sau khi cập nhật
      * @throws IllegalArgumentException khi không tìm thấy khoản phải nộp
+     * @throws IllegalStateException khi khoản đã có phiếu thu còn hiệu lực
      * @throws LoiCsdl khi lỗi CSDL hoặc lỗi ghi nhật ký (hủy toàn bộ)
      */
     PhaiNop capNhatSoTien(int phaiNopId, BigDecimal soTienMoi, String ghiChu,
