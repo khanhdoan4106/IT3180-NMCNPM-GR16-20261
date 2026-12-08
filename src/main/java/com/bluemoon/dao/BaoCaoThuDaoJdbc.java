@@ -1,0 +1,82 @@
+package com.bluemoon.dao;
+
+import com.bluemoon.config.KetNoiCsdl;
+import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.ChiTietBaoCaoThu;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Bản JDBC truy vấn dữ liệu báo cáo thu theo tháng (US-018). */
+public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
+
+    private static final String SQL_BAO_CAO =
+            "SELECT pt.id AS phieu_id, pt.nam, pt.so, pt.thoi_diem, "
+            + "pt.tong_tien, h.ma_can_ho, "
+            + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
+            + "kp.id AS khoan_id, kp.ten AS ten_khoan, ct.so_tien "
+            + "FROM phieu_thu pt "
+            + "JOIN ho_gia_dinh h ON h.id = pt.ho_id "
+            + "LEFT JOIN nhan_khau ch ON ch.ho_id = h.id "
+            + "AND ch.quan_he = 'CHU_HO' "
+            + "JOIN phieu_thu_chi_tiet ct ON ct.phieu_thu_id = pt.id "
+            + "JOIN khoan_phi kp ON kp.id = ct.khoan_phi_id "
+            + "WHERE pt.da_huy = FALSE AND pt.thoi_diem >= ? "
+            + "AND pt.thoi_diem < ? "
+            + "ORDER BY pt.thoi_diem, pt.id, kp.id";
+
+    private final NguonKetNoi nguon;
+
+    /** Dùng cấu hình CSDL mặc định của ứng dụng. */
+    public BaoCaoThuDaoJdbc() {
+        this(KetNoiCsdl::moKetNoi);
+    }
+
+    /**
+     * Dùng nguồn kết nối chỉ định.
+     *
+     * @param nguon nguồn cấp kết nối CSDL
+     */
+    public BaoCaoThuDaoJdbc(NguonKetNoi nguon) {
+        this.nguon = nguon;
+    }
+
+    @Override
+    public List<ChiTietBaoCaoThu> layDuLieuTheoThang(YearMonth thang) {
+        if (thang == null) {
+            throw new IllegalArgumentException("Tháng báo cáo không hợp lệ.");
+        }
+        try (Connection ketNoi = nguon.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_BAO_CAO)) {
+            lenh.setTimestamp(1, Timestamp.valueOf(
+                    thang.atDay(1).atStartOfDay()));
+            lenh.setTimestamp(2, Timestamp.valueOf(
+                    thang.plusMonths(1).atDay(1).atStartOfDay()));
+            List<ChiTietBaoCaoThu> ketQua = new ArrayList<>();
+            try (ResultSet rs = lenh.executeQuery()) {
+                while (rs.next()) {
+                    ketQua.add(new ChiTietBaoCaoThu(
+                            rs.getInt("phieu_id"),
+                            String.format("PT-%d-%05d",
+                                    rs.getInt("nam"), rs.getInt("so")),
+                            rs.getString("ma_can_ho"),
+                            rs.getString("ten_chu_ho"),
+                            rs.getTimestamp("thoi_diem").toLocalDateTime(),
+                            rs.getBigDecimal("tong_tien"),
+                            rs.getInt("khoan_id"),
+                            rs.getString("ten_khoan"),
+                            rs.getBigDecimal("so_tien")));
+                }
+            }
+            return List.copyOf(ketQua);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+}

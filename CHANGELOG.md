@@ -7,6 +7,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-018 (#147): màn Báo cáo thu cho Quản trị viên và Thủ quỹ; chọn tháng,
+  xem trước danh sách phiếu chưa hủy và xuất sổ thu Excel gồm STT, mã căn hộ,
+  chủ hộ, từng khoản/quỹ, tổng, ngày thu, số biên lai và dòng tổng cuối.
+  Tháng không có giao dịch thì thông báo, không tạo tệp.
+
 - US-017: màn Hộ nợ đọng liệt kê các hộ còn khoản bắt buộc chưa thu
   trong ít nhất ba tháng đã chốt; hiển thị mã căn hộ, chủ hộ, số tháng nợ
   và tổng tiền nợ. Bao gồm cả hộ đã chuyển đi, không tính khoản đã thu

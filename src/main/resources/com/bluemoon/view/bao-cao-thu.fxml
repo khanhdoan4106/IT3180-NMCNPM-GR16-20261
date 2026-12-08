@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.BaoCaoThuController"
+      styleClass="trang">
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Báo cáo thu" styleClass="tieu-de-trang"/>
+            <Label text="Xuất sổ thu theo tháng ra tệp Excel để lưu trữ và đối chiếu."
+                   styleClass="mo-ta-trang" wrapText="true"/>
+        </VBox>
+    </HBox>
+    <VBox styleClass="khung" VBox.vgrow="ALWAYS">
+        <VBox styleClass="dau-khung">
+            <Label text="CHỌN THÁNG BÁO CÁO" styleClass="tieu-de-khung"/>
+            <Label text="Mỗi phiếu thu chưa hủy là một dòng; mỗi khoản thu là một cột."
+                   styleClass="mo-ta-khung" wrapText="true"/>
+        </VBox>
+        <HBox spacing="12">
+            <DatePicker fx:id="oThang" promptText="Chọn tháng"/>
+            <Button text="Xuất Excel" onAction="#xuatBaoCao"
+                    styleClass="nut-chinh"/>
+        </HBox>
+        <Label fx:id="thongBao" styleClass="chu-phu"
+               wrapText="true"/>
+        <TableView fx:id="bang" VBox.vgrow="ALWAYS"
+                   prefHeight="420" minHeight="240">
+            <placeholder>
+                <Label text="Chọn tháng để xem dữ liệu báo cáo."/>
+            </placeholder>
+            <columns>
+                <TableColumn fx:id="cotStt" text="STT" prefWidth="60"/>
+                <TableColumn fx:id="cotBienLai" text="Số biên lai"
+                             prefWidth="160"/>
+                <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
+                             prefWidth="120"/>
+                <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                             prefWidth="220"/>
+                <TableColumn fx:id="cotTong" text="Tổng tiền"
+                             prefWidth="150"/>
+                <TableColumn fx:id="cotNgayThu" text="Ngày thu"
+                             prefWidth="170"/>
+            </columns>
+        </TableView>
+    </VBox>
+</VBox>
