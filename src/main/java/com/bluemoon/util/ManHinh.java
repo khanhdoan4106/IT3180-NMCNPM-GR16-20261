@@ -70,7 +70,7 @@ public enum ManHinh {
     THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE, null,
             VaiTro.QUAN_TRI),
     // US-018. Thủ quỹ được xuất báo cáo thu (giả định 51).
-    BAO_CAO_THU("Báo cáo thu", NhomMenu.THONG_KE, null,
+    BAO_CAO_THU("Báo cáo thu", NhomMenu.THONG_KE, "bao-cao-thu.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-020, US-022, US-023. Thủ quỹ chỉ thấy tab "Tài khoản của tôi".
