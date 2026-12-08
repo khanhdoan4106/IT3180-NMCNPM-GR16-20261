@@ -7,6 +7,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-017: màn Hộ nợ đọng liệt kê các hộ còn khoản bắt buộc chưa thu
+  trong ít nhất ba tháng đã chốt; hiển thị mã căn hộ, chủ hộ, số tháng nợ
+  và tổng tiền nợ. Bao gồm cả hộ đã chuyển đi, không tính khoản đã thu
+  hoặc khoản đã điều chỉnh về 0 đ.
 - US-016 (#142, TV5 Huy làm sớm phần Sprint 4): Trang chính có tỷ lệ thu
   công nợ của tháng hiện tại (giả định 24) và biểu đồ "Thu phí 6 tháng gần
   nhất" theo công nợ từng tháng đã chốt, chia Thu đúng hạn, Thu trễ hạn,
