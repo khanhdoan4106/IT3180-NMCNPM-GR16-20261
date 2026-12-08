@@ -64,7 +64,8 @@ public enum ManHinh {
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-017
-    NO_DONG("Hộ nợ đọng", NhomMenu.THONG_KE, null, VaiTro.QUAN_TRI),
+    NO_DONG("Hộ nợ đọng", NhomMenu.THONG_KE, "no-dong.fxml",
+            VaiTro.QUAN_TRI),
     // US-019
     THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE, null,
             VaiTro.QUAN_TRI),

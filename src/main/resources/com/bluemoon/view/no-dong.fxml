@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- Danh sách hộ còn nợ phí bắt buộc từ ba tháng đã chốt. -->
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.NoDongController"
+      styleClass="trang">
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Hộ nợ đọng" styleClass="tieu-de-trang"/>
+            <Label text="Các hộ còn khoản phí bắt buộc chưa đóng trong ít nhất 3 tháng đã chốt."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <Button text="Tải lại" onAction="#taiLai"
+                styleClass="nut-chinh" minWidth="-Infinity"/>
+    </HBox>
+    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
+           wrapText="true" minHeight="-Infinity" visible="false"/>
+    <VBox styleClass="khung" VBox.vgrow="ALWAYS">
+        <VBox styleClass="dau-khung">
+            <Label text="DANH SÁCH NỢ TỪ 3 THÁNG" styleClass="tieu-de-khung"/>
+            <Label text="Tính theo các tháng đã chốt còn khoản bắt buộc chưa thu. Bao gồm cả hộ đã chuyển đi."
+                   styleClass="mo-ta-khung" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <TextField fx:id="oTimKiem"
+                   promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+        <TableView fx:id="bang" VBox.vgrow="ALWAYS"
+                   prefHeight="420" minHeight="240">
+            <placeholder>
+                <Label text="Không có hộ nợ đọng."/>
+            </placeholder>
+            <columns>
+                <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
+                             prefWidth="150"/>
+                <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                             prefWidth="300"/>
+                <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
+                             prefWidth="180"
+                             style="-fx-alignment: CENTER-RIGHT;"/>
+                <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
+                             prefWidth="220"
+                             style="-fx-alignment: CENTER-RIGHT;"/>
+            </columns>
+        </TableView>
+        <Label fx:id="thongBaoRong" styleClass="chu-phu"
+               wrapText="true" visible="false"/>
+    </VBox>
+</VBox>
