@@ -42,13 +42,15 @@ class NoDongDaoJdbcIT {
     @Test
     void demThangNoKhongTinhKhoanDaThuVaKhoanDaSuaVeKhong()
             throws SQLException {
-        YearMonth thang = YearMonth.now().minusMonths(4);
+        YearMonth thang = YearMonth.now().minusMonths(5);
         int khoanDaThu = themKhoan(thang, "Phí đã thu", "100000");
         int khoanConNo1 = themKhoan(thang.plusMonths(1),
                 "Phí còn nợ 1", "100000");
         int khoanConNo2 = themKhoan(thang.plusMonths(2),
                 "Phí còn nợ 2", "100000");
-        themKhoan(thang.plusMonths(3), "Phí miễn", "0");
+        int khoanConNo3 = themKhoan(thang.plusMonths(3),
+                "Phí còn nợ 3", "100000");
+        themKhoan(thang.plusMonths(4), "Phí miễn", "0");
 
         themPhieuThu(thang, khoanDaThu, false);
 
@@ -60,13 +62,13 @@ class NoDongDaoJdbcIT {
             ps.executeUpdate();
         }
 
-        List<com.bluemoon.model.HoNoDong> ketQua = dao.danhSachNoTu(2);
+        List<com.bluemoon.model.HoNoDong> ketQua = dao.danhSachNoTu(3);
 
         assertEquals(1, ketQua.size());
         assertEquals(3, ketQua.get(0).soThangNo());
         assertEquals("A-101", ketQua.get(0).maCanHo());
         assertEquals("Nguyễn Văn A", ketQua.get(0).tenChuHo());
-        assertEquals(0, new BigDecimal("200000").compareTo(
+        assertEquals(0, new BigDecimal("300000").compareTo(
                 ketQua.get(0).tongTienNo()));
     }
 
@@ -106,7 +108,8 @@ class NoDongDaoJdbcIT {
                 PreparedStatement ps = kn.prepareStatement(
                         "INSERT INTO phai_nop (dot_thu_id, ho_id, "
                         + "khoan_phi_id, dien_tich, don_gia, so_tien_goc, "
-                        + "so_tien) VALUES (?, ?, ?, 70, 1, ?, ?)")) {
+                        + "so_tien) VALUES (?, ?, ?, 70, 1, ?, ?)",
+                        Statement.RETURN_GENERATED_KEYS)) {
             BigDecimal tien = new BigDecimal(soTien);
             ps.setInt(1, dotThuId);
             ps.setInt(2, hoId);
@@ -114,9 +117,7 @@ class NoDongDaoJdbcIT {
             ps.setBigDecimal(4, tien);
             ps.setBigDecimal(5, tien);
             ps.executeUpdate();
-            try (ResultSet rs = ps.executeQuery(
-                    "SELECT id FROM phai_nop WHERE dot_thu_id = "
-                    + dotThuId + " AND ho_id = " + hoId)) {
+            try (ResultSet rs = ps.getGeneratedKeys()) {
                 rs.next();
                 return rs.getInt(1);
             }
