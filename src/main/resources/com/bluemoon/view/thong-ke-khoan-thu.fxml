@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.ThongKeKhoanThuController"
+      styleClass="trang">
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Thống kê theo khoản thu"
+                   styleClass="tieu-de-trang"/>
+            <Label text="Xem tổng tiền đã thu của từng khoản hoặc quỹ theo đợt."
+                   styleClass="mo-ta-trang" wrapText="true"/>
+        </VBox>
+    </HBox>
+    <VBox styleClass="khung" spacing="16" VBox.vgrow="ALWAYS">
+        <VBox styleClass="dau-khung">
+            <Label text="CHỌN KHOẢN VÀ ĐỢT THU"
+                   styleClass="tieu-de-khung"/>
+            <Label text="Khoản bắt buộc thống kê theo tháng đã chốt; khoản tự nguyện theo thời gian thu."
+                   styleClass="mo-ta-khung" wrapText="true"/>
+        </VBox>
+        <HBox spacing="12">
+            <VBox spacing="6">
+                <Label text="Khoản thu"/>
+                <ComboBox fx:id="chonKhoan" prefWidth="320"
+                          promptText="Chọn khoản thu"/>
+            </VBox>
+            <VBox spacing="6">
+                <Label text="Tháng đã chốt"/>
+                <ComboBox fx:id="chonThang" prefWidth="180"
+                          promptText="Chọn tháng" disable="true"/>
+            </VBox>
+            <VBox alignment="BOTTOM_LEFT">
+                <Button text="Thống kê" onAction="#thongKe"
+                        styleClass="nut-chinh"/>
+            </VBox>
+        </HBox>
+        <Label fx:id="nhanDot" styleClass="mo-ta-khung"/>
+        <Label text="TỔNG ĐÃ THU" styleClass="tieu-de-khung"/>
+        <Label fx:id="nhanTong" text="—" styleClass="so-lon"/>
+        <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true"/>
+    </VBox>
+</VBox>
