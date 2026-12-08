@@ -7,6 +7,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
+  chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
+  tự nguyện; hiển thị tổng tiền từ các phiếu chưa hủy, không có giao dịch
+  thì tổng bằng 0 đ.
+
 - US-018 (#147): màn Báo cáo thu cho Quản trị viên và Thủ quỹ; chọn tháng,
   xem trước danh sách phiếu chưa hủy và xuất sổ thu Excel gồm STT, mã căn hộ,
   chủ hộ, từng khoản/quỹ, tổng, ngày thu, số biên lai và dòng tổng cuối.

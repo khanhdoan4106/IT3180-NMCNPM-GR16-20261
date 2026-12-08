@@ -67,7 +67,8 @@ public enum ManHinh {
     NO_DONG("Hộ nợ đọng", NhomMenu.THONG_KE, "no-dong.fxml",
             VaiTro.QUAN_TRI),
     // US-019
-    THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE, null,
+    THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE,
+            "thong-ke-khoan-thu.fxml",
             VaiTro.QUAN_TRI),
     // US-018. Thủ quỹ được xuất báo cáo thu (giả định 51).
     BAO_CAO_THU("Báo cáo thu", NhomMenu.THONG_KE, "bao-cao-thu.fxml",

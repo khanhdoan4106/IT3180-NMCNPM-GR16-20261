@@ -1,0 +1,95 @@
+package com.bluemoon.service;
+
+import com.bluemoon.dao.KhoanPhiDao;
+import com.bluemoon.dao.ThongKeKhoanThuDao;
+import com.bluemoon.model.KetQuaThongKeKhoanThu;
+import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.LoaiKhoanPhi;
+import com.bluemoon.util.ManHinh;
+import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+/** Nghiệp vụ thống kê tổng thu theo khoản (US-019). */
+public class ThongKeKhoanThuService {
+
+    private static final DateTimeFormatter DINH_DANG_THANG =
+            DateTimeFormatter.ofPattern("MM/yyyy");
+    private static final DateTimeFormatter DINH_DANG_NGAY =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private final KhoanPhiDao khoanPhiDao;
+    private final ThongKeKhoanThuDao thongKeDao;
+
+    /**
+     * Dùng DAO chỉ định.
+     *
+     * @param khoanPhiDao DAO danh mục khoản thu
+     * @param thongKeDao DAO truy vấn số liệu
+     */
+    public ThongKeKhoanThuService(KhoanPhiDao khoanPhiDao,
+            ThongKeKhoanThuDao thongKeDao) {
+        this.khoanPhiDao = khoanPhiDao;
+        this.thongKeDao = thongKeDao;
+    }
+
+    /**
+     * Danh sách khoản thu để chọn thống kê.
+     *
+     * @return danh sách khoản thu
+     */
+    public List<KhoanPhi> danhSachKhoan() {
+        PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
+        return khoanPhiDao.layDanhSach();
+    }
+
+    /**
+     * Các tháng đã chốt có khoản phải nộp.
+     *
+     * @param khoanPhiId mã khoản thu
+     * @return các tháng đã chốt
+     */
+    public List<YearMonth> cacThangDaChot(int khoanPhiId) {
+        PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
+        KhoanPhi khoan = timKhoan(khoanPhiId);
+        if (khoan.loai() != LoaiKhoanPhi.BAT_BUOC) {
+            return List.of();
+        }
+        return thongKeDao.cacThangDaChot(khoanPhiId);
+    }
+
+    /**
+     * Tính tổng thu của khoản theo đợt quy định.
+     *
+     * @param khoanPhiId mã khoản thu
+     * @param thang tháng chốt với khoản bắt buộc, null với khoản tự nguyện
+     * @return kết quả tổng thu
+     */
+    public KetQuaThongKeKhoanThu thongKe(int khoanPhiId, YearMonth thang) {
+        PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
+        KhoanPhi khoan = timKhoan(khoanPhiId);
+        String moTa;
+        if (khoan.loai() == LoaiKhoanPhi.BAT_BUOC) {
+            if (thang == null || !thongKeDao.cacThangDaChot(khoanPhiId)
+                    .contains(thang)) {
+                throw new IllegalArgumentException(
+                        "Vui lòng chọn tháng đã chốt của khoản thu.");
+            }
+            moTa = thang.format(DINH_DANG_THANG);
+        } else {
+            moTa = DINH_DANG_NGAY.format(khoan.tuNgay())
+                    + " – " + DINH_DANG_NGAY.format(khoan.denNgay());
+            thang = null;
+        }
+        BigDecimal tong = thongKeDao.tongThu(khoanPhiId, thang);
+        return new KetQuaThongKeKhoanThu(khoan, moTa,
+                tong == null ? BigDecimal.ZERO : tong);
+    }
+
+    private KhoanPhi timKhoan(int id) {
+        return khoanPhiDao.timTheoId(id).orElseThrow(
+                () -> new IllegalArgumentException(
+                        "Không tìm thấy khoản thu đã chọn."));
+    }
+}
