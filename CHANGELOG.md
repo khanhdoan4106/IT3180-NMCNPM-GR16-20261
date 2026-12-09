@@ -52,8 +52,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trang mới, câu báo ghi đúng tổng số trang đã gửi. Sửa luôn lỗi chữ trên
   trang in co thành "..." do trang được dàn khi chưa đặt cỡ.
 
-- US-016: trục số tiền của biểu đồ ở Trang chính có tên "Số tiền (triệu
-  đồng)", thang từ 0; tiêu đề khung theo giả định 46 "Thu phí 6 tháng gần
+- US-016 (#145): đơn vị trục số tiền của biểu đồ ở Trang chính ghi
+  "Triệu đồng" nằm ngang ở đầu trục, không xoay chữ (ui.md, quy tắc biểu
+  đồ), thang từ 0; tiêu đề khung theo giả định 46 "Thu phí 6 tháng gần
   nhất". Số hộ, số nhân khẩu và phần thống kê thu đọc riêng: phần thống kê
   lỗi thì số hộ, số nhân khẩu vẫn hiện.
 
