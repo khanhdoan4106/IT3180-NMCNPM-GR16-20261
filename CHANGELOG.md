@@ -44,6 +44,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- US-015 (sửa phần in của #141): thông báo phí của một hộ in được nhiều
+  trang, các dòng khoản phí chia theo chiều cao vùng in; mỗi trang lặp lại
+  phần đầu (đơn vị, tiêu đề tháng, căn hộ, chủ hộ) và có "Trang i/n" của
+  hộ; dòng "TỔNG CỘNG CẦN ĐÓNG" và lời nhắc chỉ ở trang cuối, không bị cắt
+  (thiếu chỗ thì sang trang mới). "In cho tất cả" cho mỗi hộ bắt đầu ở
+  trang mới, câu báo ghi đúng tổng số trang đã gửi. Sửa luôn lỗi chữ trên
+  trang in co thành "..." do trang được dàn khi chưa đặt cỡ.
+
 - US-016: trục số tiền của biểu đồ ở Trang chính có tên "Số tiền (triệu
   đồng)", thang từ 0; tiêu đề khung theo giả định 46 "Thu phí 6 tháng gần
   nhất". Số hộ, số nhân khẩu và phần thống kê thu đọc riêng: phần thống kê

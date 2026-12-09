@@ -12,6 +12,7 @@ import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.ThongBaoPhiService;
+import com.bluemoon.util.ChiaTrang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -20,6 +21,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -50,6 +52,7 @@ import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
@@ -63,6 +66,14 @@ public class ThongBaoPhiController {
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter GIO_CHOT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    /** Khoảng cách giữa các dòng của trang thông báo. */
+    private static final double KHOANG_DONG = 4;
+    private static final double KHOANG_COT = 8;
+    /** Phần chừa thêm dưới đáy vùng in để không dòng nào sát mép. */
+    private static final double DU_PHONG = 4;
+    private static final double[] TY_LE_COT = {0.34, 0.28, 0.18, 0.20};
+    private static final String[] DAU_BANG =
+        {"Khoản thu", "Chi tiết tính", "Hạn nộp", "Số tiền"};
 
     private final ThongBaoPhiService service;
 
@@ -298,7 +309,7 @@ public class ThongBaoPhiController {
         hopThoai.getDialogPane().getButtonTypes().addAll(loaiIn,
                 new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
 
-        VBox trang = taoTrangThongBao(tb, 560, false);
+        VBox trang = taoTrangThongBao(tb, 560);
         trang.setPadding(new Insets(24));
         trang.setStyle("-fx-background-color: white; "
                 + "-fx-border-color: #CBD5E1; -fx-border-radius: 8; "
@@ -339,114 +350,207 @@ public class ThongBaoPhiController {
             return;
         }
         PageLayout khoGiay = congViec.getJobSettings().getPageLayout();
-        double rong = khoGiay.getPrintableWidth();
+        int soTrang = 0;
         for (ThongBaoPhiHo tb : danhSach) {
-            VBox trang = taoTrangThongBao(tb, rong, true);
-            if (!congViec.printPage(khoGiay, trang)) {
-                congViec.cancelJob();
-                hienLoi("Không thể in thông báo phí.");
-                return;
+            for (VBox trang : taoCacTrangIn(tb,
+                    khoGiay.getPrintableWidth(),
+                    khoGiay.getPrintableHeight())) {
+                if (!congViec.printPage(khoGiay, trang)) {
+                    congViec.cancelJob();
+                    hienLoi("Không thể in thông báo phí.");
+                    return;
+                }
+                soTrang++;
             }
         }
         congViec.endJob();
-        hienThanhCong("Đã gửi " + danhSach.size()
-                + " trang thông báo phí tới máy in.");
+        hienThanhCong("Đã gửi " + soTrang + " trang thông báo phí của "
+                + danhSach.size() + " hộ tới máy in.");
     }
 
     /**
-     * Dựng một trang thông báo phí (giả định 35, ui.md: chữ trang in giữ 14
-     * px).
+     * Dựng cả thông báo phí của hộ trên một trang dài cho màn xem trước
+     * (giả định 35, ui.md: chữ trang in giữ 14 px).
      */
-    static VBox taoTrangThongBao(ThongBaoPhiHo tb, double rong,
-            boolean deIn) {
+    static VBox taoTrangThongBao(ThongBaoPhiHo tb, double rong) {
+        VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb));
+        for (DongIn d : taoCacDongThan(tb, rong)) {
+            trang.getChildren().add(d.nut());
+        }
+        trang.getChildren().add(taoPhanTong(tb));
+        trang.setPrefWidth(rong);
+        trang.setPadding(Insets.EMPTY);
+        return trang;
+    }
+
+    /**
+     * Dựng các trang in thông báo phí của một hộ. Mỗi trang lặp lại phần
+     * đầu và có "Trang i/n" của hộ; các dòng khoản phí chia theo chiều cao
+     * vùng in; phần tổng cần đóng chỉ ở trang cuối và không bị cắt.
+     *
+     * @param tb thông báo phí của hộ
+     * @param rong chiều rộng vùng in
+     * @param cao chiều cao vùng in
+     * @return các trang theo thứ tự, ít nhất một trang
+     */
+    static List<VBox> taoCacTrangIn(ThongBaoPhiHo tb, double rong,
+            double cao) {
+        List<DongIn> cacDong = taoCacDongThan(tb, rong);
+        VBox phanTong = taoPhanTong(tb);
+        VBox doThu = new VBox(KHOANG_DONG, taoPhanDau(tb),
+                hangKhoan(DAU_BANG, true, rong), chanTrang(1, 1));
+        for (DongIn d : cacDong) {
+            doThu.getChildren().add(d.nut());
+        }
+        doThu.getChildren().add(phanTong);
+        doThu.setPrefWidth(rong);
+        doThu.setMaxWidth(rong);
+        new Scene(doThu);
+        doThu.applyCss();
+        // Scene chưa hiện không tự đặt cỡ gốc: đặt cỡ trước khi dàn, nếu
+        // không các nhãn bị dàn ở chiều rộng 0 và co thành "...".
+        doThu.resize(rong, doThu.prefHeight(rong));
+        doThu.layout();
+
+        double caoKhuDong = cao - DU_PHONG;
+        for (int i = 0; i < 3; i++) {
+            caoKhuDong -= ((Region) doThu.getChildren().get(i)).getHeight()
+                    + KHOANG_DONG;
+        }
+        double caoTong = phanTong.getHeight() + KHOANG_DONG;
+        List<ChiaTrang.Trang<DongIn>> cacTrang = ChiaTrang.chiaCoTong(
+                cacDong, d -> d.nut().getHeight() + KHOANG_DONG,
+                caoKhuDong, Math.min(caoTong, caoKhuDong));
+        doThu.getChildren().clear();
+
+        List<VBox> ketQua = new ArrayList<>();
+        for (int i = 0; i < cacTrang.size(); i++) {
+            ChiaTrang.Trang<DongIn> t = cacTrang.get(i);
+            VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb));
+            if (!t.dong().isEmpty() && t.dong().get(0).laKhoan()) {
+                trang.getChildren().add(hangKhoan(DAU_BANG, true, rong));
+            }
+            for (DongIn d : t.dong()) {
+                trang.getChildren().add(d.nut());
+            }
+            if (t.coTong()) {
+                trang.getChildren().add(phanTong);
+            }
+            Region dem = new Region();
+            VBox.setVgrow(dem, Priority.ALWAYS);
+            trang.getChildren().addAll(dem,
+                    chanTrang(i + 1, cacTrang.size()));
+            trang.setPrefSize(rong, cao);
+            trang.setMaxSize(rong, cao);
+            trang.setPadding(Insets.EMPTY);
+            trang.setStyle("-fx-background-color: white;");
+            new Scene(trang);
+            trang.applyCss();
+            trang.resize(rong, cao);
+            trang.layout();
+            ketQua.add(trang);
+        }
+        return ketQua;
+    }
+
+    /** Một dòng phần thân thông báo; {@code laKhoan} nếu là dòng khoản phí. */
+    private record DongIn(Region nut, boolean laKhoan) {
+    }
+
+    private static VBox taoPhanDau(ThongBaoPhiHo tb) {
         String thangStr = tenThang(tb.thang());
         Label donVi = nhan("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON",
                 "-fx-font-size: 14px; -fx-font-weight: bold;");
         Label tieuDe = nhan("THÔNG BÁO THU PHÍ THÁNG " + thangStr,
                 "-fx-font-size: 18px; -fx-font-weight: bold;");
-
         String dongHo = "Căn hộ: " + tb.maCanHo()
                 + "   |   Chủ hộ: " + tb.tenChuHo()
                 + (tb.dangO() ? "" : " (Đã chuyển đi)");
         Label thongTinHo = nhan(dongHo, "-fx-font-size: 14px;");
         Label ngayLap = nhan("Ngày lập: " + Ngay.dinhDang(LocalDate.now()),
                 "-fx-font-size: 14px;");
-
-        VBox trang = new VBox(10, donVi, tieuDe, thongTinHo, ngayLap,
+        VBox phanDau = new VBox(10, donVi, tieuDe, thongTinHo, ngayLap,
                 new Separator());
-        trang.setPrefWidth(rong);
-        trang.setPadding(Insets.EMPTY);
+        phanDau.setPadding(new Insets(0, 0, 6, 0));
+        return phanDau;
+    }
 
+    private static List<DongIn> taoCacDongThan(ThongBaoPhiHo tb,
+            double rong) {
+        String thangStr = tenThang(tb.thang());
+        List<DongIn> ds = new ArrayList<>();
         if (!tb.cacKhoanThangNay().isEmpty()) {
-            trang.getChildren().addAll(
-                    nhan("CÁC KHOẢN PHÍ THÁNG " + thangStr,
-                            "-fx-font-size: 14px; -fx-font-weight: bold;"),
-                    taoBangKhoan(tb.cacKhoanThangNay(), false, rong),
-                    hangTong("Cộng tháng " + thangStr + ":",
-                            soTien(tb.tongThangNay()), false));
+            themMuc(ds, "CÁC KHOẢN PHÍ THÁNG " + thangStr,
+                    tb.cacKhoanThangNay(), false, rong);
+            ds.add(new DongIn(hangTong("Cộng tháng " + thangStr + ":",
+                    soTien(tb.tongThangNay()), false), false));
         }
-
         if (!tb.cacKhoanNoTruoc().isEmpty()) {
-            trang.getChildren().addAll(
-                    nhan("CÁC KHOẢN THÁNG TRƯỚC CHƯA ĐÓNG",
-                            "-fx-font-size: 14px; -fx-font-weight: bold;"),
-                    taoBangKhoan(tb.cacKhoanNoTruoc(), true, rong),
-                    hangTong("Cộng nợ tháng trước:",
-                            soTien(tb.tongNoTruoc()), false));
+            themMuc(ds, "CÁC KHOẢN THÁNG TRƯỚC CHƯA ĐÓNG",
+                    tb.cacKhoanNoTruoc(), true, rong);
+            ds.add(new DongIn(hangTong("Cộng nợ tháng trước:",
+                    soTien(tb.tongNoTruoc()), false), false));
         }
+        return ds;
+    }
 
-        trang.getChildren().addAll(
-                new Separator(),
+    private static void themMuc(List<DongIn> ds, String tieuDe,
+            List<DongThongBaoPhi> cacKhoan, boolean kemThang, double rong) {
+        VBox dauMuc = new VBox(KHOANG_DONG, nhan(tieuDe,
+                "-fx-font-size: 14px; -fx-font-weight: bold;"),
+                hangKhoan(DAU_BANG, true, rong));
+        dauMuc.setPadding(new Insets(6, 0, 0, 0));
+        ds.add(new DongIn(dauMuc, false));
+        for (DongThongBaoPhi d : cacKhoan) {
+            String ten = kemThang
+                    ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
+                    : d.tenKhoanPhi();
+            String chiTiet = DienTich.dinhDang(d.dienTich())
+                    + " × " + soTien(d.donGia());
+            String[] o = {ten, chiTiet, Ngay.dinhDang(d.hanNop()),
+                soTien(d.soTien())};
+            ds.add(new DongIn(hangKhoan(o, false, rong), true));
+        }
+    }
+
+    private static VBox taoPhanTong(ThongBaoPhiHo tb) {
+        VBox phanTong = new VBox(10, new Separator(),
                 hangTong("TỔNG CỘNG CẦN ĐÓNG:",
                         soTien(tb.tongCanDong()), true),
                 nhan("Quý cư dân vui lòng nộp đủ trước ngày "
                         + Ngay.dinhDang(tb.thang().atEndOfMonth())
                         + ". Xin cảm ơn!",
                         "-fx-font-size: 14px;"));
-
-        if (deIn) {
-            new Scene(trang);
-            trang.applyCss();
-            trang.layout();
-        }
-        return trang;
+        phanTong.setPadding(new Insets(6, 0, 0, 0));
+        return phanTong;
     }
 
-    private static GridPane taoBangKhoan(List<DongThongBaoPhi> ds,
-            boolean kemThang, double rong) {
-        GridPane luoi = new GridPane();
-        luoi.setHgap(8);
-        luoi.setVgap(4);
-        luoi.setPrefWidth(rong);
+    private static Label chanTrang(int soTrang, int tongTrang) {
+        Label chan = nhan("Trang " + soTrang + "/" + tongTrang,
+                "-fx-font-size: 14px;");
+        chan.setMaxWidth(Double.MAX_VALUE);
+        chan.setAlignment(Pos.CENTER_RIGHT);
+        return chan;
+    }
 
-        ColumnConstraints c1 = new ColumnConstraints();
-        c1.setPercentWidth(34);
-        ColumnConstraints c2 = new ColumnConstraints();
-        c2.setPercentWidth(28);
-        ColumnConstraints c3 = new ColumnConstraints();
-        c3.setPercentWidth(18);
-        ColumnConstraints c4 = new ColumnConstraints();
-        c4.setPercentWidth(20);
-        luoi.getColumnConstraints().addAll(c1, c2, c3, c4);
-
-        luoi.add(oBang("Khoản thu", true, false), 0, 0);
-        luoi.add(oBang("Chi tiết tính", true, false), 1, 0);
-        luoi.add(oBang("Hạn nộp", true, false), 2, 0);
-        luoi.add(oBang("Số tiền", true, true), 3, 0);
-
-        for (int i = 0; i < ds.size(); i++) {
-            DongThongBaoPhi d = ds.get(i);
-            String ten = kemThang
-                    ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
-                    : d.tenKhoanPhi();
-            String chiTiet = DienTich.dinhDang(d.dienTich())
-                    + " × " + soTien(d.donGia());
-            luoi.add(oBang(ten, false, false), 0, i + 1);
-            luoi.add(oBang(chiTiet, false, false), 1, i + 1);
-            luoi.add(oBang(Ngay.dinhDang(d.hanNop()), false, false), 2, i + 1);
-            luoi.add(oBang(soTien(d.soTien()), false, true), 3, i + 1);
+    /** Một hàng bảng khoản phí: bốn cột theo tỷ lệ chiều rộng trang. */
+    private static GridPane hangKhoan(String[] o, boolean dau, double rong) {
+        GridPane hang = new GridPane();
+        hang.setHgap(KHOANG_COT);
+        hang.setPrefWidth(rong);
+        for (int c = 0; c < TY_LE_COT.length; c++) {
+            ColumnConstraints cot = new ColumnConstraints();
+            cot.setPercentWidth(TY_LE_COT[c] * 100);
+            hang.getColumnConstraints().add(cot);
+            Label l = nhan(o[c], "-fx-font-size: 14px;"
+                    + (dau ? " -fx-font-weight: bold;" : ""));
+            if (c == TY_LE_COT.length - 1) {
+                l.setAlignment(Pos.CENTER_RIGHT);
+                l.setPadding(new Insets(0, 4, 0, 0));
+            }
+            hang.add(l, c, 0);
         }
-        return luoi;
+        return hang;
     }
 
     private static HBox hangTong(String nhanText, String giaTri, boolean dam) {
@@ -454,27 +558,20 @@ public class ThongBaoPhiController {
                 + (dam ? "16px; -fx-font-weight: bold;" : "14px;"));
         Label benPhai = nhan(giaTri, "-fx-font-size: "
                 + (dam ? "16px" : "14px") + "; -fx-font-weight: bold;");
+        benPhai.setMinWidth(Region.USE_PREF_SIZE);
         HBox dong = new HBox(12, benTrai, benPhai);
         HBox.setHgrow(benTrai, Priority.ALWAYS);
         benTrai.setMaxWidth(Double.MAX_VALUE);
         dong.setAlignment(Pos.CENTER_RIGHT);
+        dong.setPadding(new Insets(0, 4, 0, 0));
         return dong;
-    }
-
-    private static Label oBang(String chu, boolean dau, boolean canPhai) {
-        Label o = nhan(chu, "-fx-font-size: 14px;"
-                + (dau ? " -fx-font-weight: bold;" : ""));
-        o.setMaxWidth(Double.MAX_VALUE);
-        if (canPhai) {
-            o.setAlignment(Pos.CENTER_RIGHT);
-        }
-        return o;
     }
 
     private static Label nhan(String chu, String kieu) {
         Label l = new Label(chu);
         l.setWrapText(true);
         l.setStyle(kieu);
+        l.setMaxWidth(Double.MAX_VALUE);
         return l;
     }
 
