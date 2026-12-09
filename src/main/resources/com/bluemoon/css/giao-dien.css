@@ -691,3 +691,9 @@
 }
 .chart-legend { -fx-font-size: 14px; }
 .axis { -fx-tick-label-font-size: 14px; }
+/* Đơn vị trục Y đặt ngang trên đầu trục, thẳng mép trái số trên trục. */
+.don-vi-truc {
+    -fx-font-size: 14px;
+    -fx-text-fill: -mau-chu-phu;
+    -fx-padding: 0 0 -20 5;
+}

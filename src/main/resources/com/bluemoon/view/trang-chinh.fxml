@@ -63,6 +63,9 @@
     </HBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="THU PHÍ 6 THÁNG GẦN NHẤT" styleClass="tieu-de-khung"/>
+        <!-- ui.md "Quy tắc biểu đồ": đơn vị trục Y nằm ngang ở đầu trục,
+             không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi xoay). -->
+        <Label text="Triệu đồng" styleClass="don-vi-truc"/>
         <StackedBarChart fx:id="bieuDoCongNo" animated="false"
                          legendVisible="true" prefHeight="320.0"
                          minHeight="300.0">
@@ -70,8 +73,7 @@
                 <CategoryAxis label="Tháng"/>
             </xAxis>
             <yAxis>
-                <NumberAxis label="Số tiền (triệu đồng)"
-                            forceZeroInRange="true"/>
+                <NumberAxis forceZeroInRange="true"/>
             </yAxis>
         </StackedBarChart>
     </VBox>
