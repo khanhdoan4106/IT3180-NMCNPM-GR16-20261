@@ -49,7 +49,7 @@
                 <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="170" minWidth="166"/>
+                <TableColumn fx:id="cotHoTen" styleClass="cot-nhan-dien" text="Họ và tên" prefWidth="170" minWidth="166"/>
                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
                              prefWidth="118" minWidth="118" maxWidth="118"/>
                 <TableColumn fx:id="cotCccd" text="Số CCCD"

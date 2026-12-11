@@ -106,6 +106,7 @@ public class BaoCaoNhanKhauController {
                 giaTri(d.getValue().lyDo())));
         cotNoiDen.setCellValueFactory(d -> new SimpleStringProperty(
                 giaTri(d.getValue().noiDen())));
+        CotBang.hienDuNoiDung(cotHoTen);
         CotBang.rutGonCoChuThich(cotLyDo);
         CotBang.rutGonCoChuThich(cotNoiDen);
         CotBang.gianTheoBang(bang, cotHoTen, cotLyDo, cotNoiDen);

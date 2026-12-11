@@ -138,7 +138,7 @@
                         <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="166" minWidth="166" styleClass="cot-gian"/>
+                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="166" minWidth="166" styleClass="cot-nhan-dien"/>
                         <TableColumn fx:id="cotNgaySinh" text="Ngày sinh" prefWidth="114"/>
                         <TableColumn fx:id="cotGioiTinh" text="Giới tính" prefWidth="81"/>
                         <TableColumn fx:id="cotQuanHe" text="Quan hệ" prefWidth="97"/>

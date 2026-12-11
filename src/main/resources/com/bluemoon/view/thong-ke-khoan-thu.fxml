@@ -28,7 +28,7 @@
         <HBox spacing="12">
             <VBox spacing="6">
                 <Label text="Khoản thu" styleClass="nhan-truong"/>
-                <ComboBox fx:id="chonKhoan" prefWidth="320"
+                <ComboBox fx:id="chonKhoan" prefWidth="320" minWidth="-Infinity"
                           promptText="Chọn khoản thu"/>
             </VBox>
             <VBox spacing="6">

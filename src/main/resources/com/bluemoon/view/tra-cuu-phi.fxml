@@ -43,7 +43,7 @@
                 <columns>
                     <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                                  prefWidth="120"/>
-                    <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-gian" prefWidth="240" minWidth="166"/>
+                    <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="240" minWidth="166"/>
                     <TableColumn fx:id="cotTrangThaiHo" text="Trạng thái"
                                  prefWidth="150"/>
                     <TableColumn fx:id="cotSoKhoanNo" text="Số khoản nợ"
@@ -69,7 +69,7 @@
                 <columns>
                     <TableColumn fx:id="cotDotThu" text="Tháng"
                                  prefWidth="120"/>
-                    <TableColumn fx:id="cotTenKhoanPhi" text="Khoản phí" prefWidth="280" minWidth="130" styleClass="cot-gian"/>
+                    <TableColumn fx:id="cotTenKhoanPhi" text="Khoản phí" prefWidth="280" minWidth="130" styleClass="cot-nhan-dien"/>
                     <TableColumn fx:id="cotHanNop" text="Hạn nộp"
                                  prefWidth="140"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"

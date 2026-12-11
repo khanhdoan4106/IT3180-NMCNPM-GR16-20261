@@ -146,7 +146,7 @@
                                      styleClass="cot-so" prefWidth="57"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
                                      styleClass="cot-so" prefWidth="98"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" prefWidth="200" minWidth="166" styleClass="cot-gian"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" prefWidth="200" minWidth="166" styleClass="cot-nhan-dien"/>
                         <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="120"/>
                         <TableColumn fx:id="cotSoThanhVien" text="Thành&#10;viên"
                                      styleClass="cot-so" prefWidth="65"/>

@@ -88,9 +88,9 @@
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                                      prefWidth="96" minWidth="96" maxWidth="96"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                        <TableColumn fx:id="cotChuHo" styleClass="cot-nhan-dien" text="Chủ hộ"
                                      prefWidth="170" minWidth="168"/>
-                        <TableColumn fx:id="cotKhoan" text="Khoản thu"
+                        <TableColumn fx:id="cotKhoan" styleClass="cot-nhan-dien" text="Khoản thu"
                                      prefWidth="105" minWidth="102"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
                                      prefWidth="102" minWidth="102" maxWidth="102"
