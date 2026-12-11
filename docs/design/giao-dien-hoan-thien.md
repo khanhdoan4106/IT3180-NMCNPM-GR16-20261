@@ -61,6 +61,7 @@ Tương phản đo lại (WCAG, tự tính):
 | Hộ gia đình, Nhân khẩu, Báo cáo nhân khẩu, Tạm trú, Danh mục khoản thu cuộn ngang ở 1366×768 | Gộp cách tính bề rộng cột của #153 (chữ dài nhất + 18 px, lề ô 6 px). Cột nhận diện đủ chữ, cột chữ tự do rút gọn kèm chú thích, tiêu đề dài xuống hai dòng, lề thân trang 24 px. Báo cáo nhân khẩu giữ đủ cột; in và Excel không đổi. Giữ cách của #156 cho cột chữ tự do (giãn theo bảng, `cot-gian`) thay vì bề rộng cố định của #153, vì bề rộng cố định cộng lại vượt bảng ở 1366 và gây cuộn ngang |
 | Ô tìm Hộ gia đình bị nút ép mất gợi ý ở 1120 | Gợi ý "Tìm mã căn hộ, chủ hộ", ô rộng tối thiểu 204 px, hàng nút xuống dòng khi hẹp |
 | Ô chữ xuống dòng lệch lên 3 px so với ô một dòng bên cạnh | Lề trên dưới 6 px của ô làm lệch: bỏ lề dọc trong CSS, dùng nhãn của chính ô (`wrapText`), chiều cao đo theo bề rộng cột cộng 2 × 6 px. Đo lại: lệch 0 px. Dòng tối thiểu vẫn 40 px |
+| Tên khoản thu bị rút gọn ở Danh mục khoản thu 1366 ("Quỹ vì người n…") | Tên khoản thu, khoản phí, chủ hộ, họ tên là cột nhận diện (`cot-nhan-dien`): không rút gọn, hẹp thì xuống dòng. Thiếu chỗ thì cột chữ tự do (ghi chú, lý do, nơi đến…) co trước (`CotBang.chiaCot`, có kiểm thử). Ở Danh mục 1366 bảng chỉ còn 157 px cho tên khoản khi Ghi chú đã ở mức tối thiểu (bằng tiêu đề), nên "Quỹ vì người nghèo 2026" xuống hai dòng, đủ chữ; ở 1440 một dòng. Rà Thu phí (Tra cứu phí, Đóng góp), Thống kê theo khoản thu, Chốt công nợ: tên khoản, quỹ đủ chữ ở 1366. Báo cáo thu không có cột tên khoản |
 | Màu cột "Thu trễ hạn", "Còn nợ" viết cứng trong CSS | Đưa vào biến `.root` `-mau-thu-tre-han`, `-mau-con-no`; chú giải theo cùng biến, màu không đổi |
 
 Menu trái giữ 296 px.
@@ -103,7 +104,8 @@ xuống bảng.
 | Cuộn ngang ở 1366×768 | chưa đo | 0 |
 | Cột biểu đồ rộng nhất | ~127 px (#156 trước khi sửa) | 70,3 px |
 | Ô xuống dòng lệch dọc so với ô bên cạnh | 3 px (#156 trước khi sửa) | 0 px |
-| `mvn -q verify` | qua | qua, 342 kiểm thử, 0 lỗi checkstyle |
+| Tên khoản thu, quỹ bị rút gọn ở 1366×768 | chưa đo | 0 |
+| `mvn -q verify` | qua | qua, 346 kiểm thử, 0 lỗi checkstyle |
 
 ## Ảnh trước / sau
 
@@ -127,6 +129,12 @@ xuống bảng.
 | Nhân khẩu, cuộn tới bảng | ![](anh/hoan-thien/11-nhan-khau-1366x768-sau.png) |
 | Báo cáo nhân khẩu | ![](anh/hoan-thien/12-bao-cao-nhan-khau-1366x768-sau.png) |
 | Nhật ký (ô xuống dòng căn giữa dọc) | ![](anh/hoan-thien/13-nhat-ky-1366x768-sau.png) |
+| Danh mục khoản thu, tên khoản đủ chữ | ![](anh/hoan-thien/14-danh-muc-khoan-thu-1366x768-sau.png) |
+| Đóng góp tự nguyện | ![](anh/hoan-thien/16-dong-gop-1366x768-sau.png) |
+| Thống kê theo khoản thu, chọn quỹ tên dài nhất | ![](anh/hoan-thien/18-thong-ke-khoan-thu-1366x768-sau.png) |
+| Tra cứu phí, bảng khoản phí | ![](anh/hoan-thien/19-tra-cuu-phi-1366x768-sau.png) |
+
+Ảnh 1120×645 thêm: [Danh mục khoản thu](anh/hoan-thien/15-danh-muc-khoan-thu-1120x645-sau.png), [Đóng góp](anh/hoan-thien/17-dong-gop-1120x645-sau.png).
 
 ## Chưa làm
 
@@ -134,6 +142,8 @@ xuống bảng.
   Tạm trú tạm vắng, Báo cáo nhân khẩu, Danh mục khoản thu, Chốt công nợ,
   Thông báo phí, Thu phí, Nhật ký): bảng chỉ rộng khoảng 700 px, nên giữ cột
   nhận diện đủ chữ và cho cuộn ngang thay vì cắt chữ.
+- Đóng góp tự nguyện ở 1120×645: lưới quỹ rộng hơn khung nên ô "Số tiền
+  lần này" bị che một phần bên phải (tên quỹ vẫn đủ chữ, xuống dòng).
 - CSDL thử chỉ có 6 hộ, 11 nhân khẩu, nên chưa thử chữ dài (họ tên, địa
   chỉ dài hơn 166 px, ghi chú nhiều dòng).
 - Khi chạy, JavaFX vẫn ghi một cảnh báo CSS có từ trước ("String cannot be
