@@ -27,6 +27,8 @@ Biểu tượng vẽ bằng `SVGPath`, đường vẽ lấy từ bộ Material D
 
 ## Chưa làm trong phương án này
 
+Hai việc dưới đây đã làm ở [giao diện hoàn thiện](giao-dien-hoan-thien.md).
+
 - Lưới form 3 cột tự xuống 2 cột khi cửa sổ hẹp. Việc này cần sửa từng
   `GridPane` hoặc viết lớp tiện ích riêng.
 - Bảng ít dòng vẫn cao theo khung. Chiều cao bảng đang do `VBox.vgrow`
