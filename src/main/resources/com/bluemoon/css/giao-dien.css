@@ -113,14 +113,13 @@
 
 /* ---- Nhãn trạng thái bo tròn ---- */
 
+/* Nhãn trạng thái (theo phương án Stitch): viên thuốc bo tròn hẳn, chấm
+   màu trước chữ, chữ đậm 14. */
 .nhan-trang-thai {
-    -fx-background-radius: 14;
-    -fx-padding: 3 12;
+    -fx-background-radius: 999;
+    -fx-padding: 4 12 4 10;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
-}
-
-.nhan-trang-thai {
     -fx-graphic-text-gap: 6;
 }
 
@@ -545,8 +544,8 @@
     -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 12, 11;
-    -fx-padding: 24;
-    -fx-spacing: 12;
+    -fx-padding: 20 24;
+    -fx-spacing: 8;
     -fx-min-width: 200;
     -fx-effect: dropshadow(gaussian, -mau-bong, 14, 0, 0, 2);
 }
@@ -565,11 +564,36 @@
     -fx-fill: -mau-chinh-dam;
 }
 
-/* Thẻ nhắc chốt công nợ: vạch màu cảnh báo bên trái. */
+/* Băng nhắc chốt công nợ (theo phương án Gemini): nền cảnh báo nhạt,
+   vạch màu cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải
+   thích và nút chính bên phải. */
 .khung.the-nhac {
-    -fx-background-color: -mau-vien-mo, -mau-canh-bao, -mau-be-mat;
-    -fx-background-insets: 0, 1, 1 1 1 5;
-    -fx-background-radius: 12, 11, 0 11 11 0;
+    -fx-background-color: -mau-canh-bao, -mau-nen-canh-bao;
+    -fx-background-insets: 0, 0 0 0 5;
+    -fx-background-radius: 12, 0 12 12 0;
+    -fx-padding: 18 24 18 24;
+}
+
+.the-nhac .o-bieu-tuong {
+    -fx-background-color: -mau-be-mat;
+}
+
+.the-nhac .o-bieu-tuong .bieu-tuong {
+    -fx-fill: -mau-canh-bao;
+}
+
+.tieu-de-nhac {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+/* Tác vụ nhanh ở Trang chính: nút phụ có biểu tượng, chữ thường đậm. */
+.nut-tac-vu {
+    -fx-graphic-text-gap: 10;
+}
+
+.nut-tac-vu .bieu-tuong {
+    -fx-fill: -mau-chinh-dam;
 }
 
 .dau-the {
@@ -649,6 +673,12 @@
     -fx-min-height: 40;
 }
 
+.text-field:hover,
+.combo-box:hover,
+.date-picker:hover {
+    -fx-background-color: -mau-chu-phu, -mau-be-mat;
+}
+
 .text-field:focused,
 .combo-box:focused,
 .date-picker:focused {
@@ -713,6 +743,42 @@
     -fx-spacing: 4;
 }
 
+/* Nhãn ô nhập in đậm (theo phương án 2) để tách khỏi chữ người dùng gõ. */
+.nhan-truong {
+    -fx-font-weight: bold;
+}
+
+/* Ô đánh dấu: tiêu điểm là viền màu chính quanh ô vuông. */
+.check-box > .box {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 4, 3;
+}
+
+.check-box:hover > .box {
+    -fx-background-color: -mau-chu-phu, -mau-be-mat;
+}
+
+.check-box:focused > .box {
+    -fx-background-color: -mau-chinh, -mau-be-mat;
+    -fx-background-insets: 0, 2;
+}
+
+.check-box:selected > .box {
+    -fx-background-color: -mau-chinh;
+    -fx-background-insets: 0;
+}
+
+.check-box:selected > .box > .mark {
+    -fx-background-color: white;
+}
+
+.check-box:selected:focused > .box {
+    -fx-background-color: -mau-chinh-dam, -mau-be-mat, -mau-chinh;
+    -fx-background-insets: -3, -1, 0;
+    -fx-background-radius: 6, 5, 4;
+}
+
 .chu-goi-y {
     -fx-text-fill: -mau-chu-phu;
     -fx-font-size: 14px;
@@ -770,8 +836,16 @@
     -fx-font-weight: bold;
 }
 
-.tab:focused .focus-indicator {
+.tab .focus-indicator {
     -fx-border-color: transparent;
+}
+
+/* Tiêu điểm bàn phím trên tab: viền quanh chữ tab, tab không đổi cỡ. */
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: -mau-chinh;
+    -fx-border-width: 2;
+    -fx-border-radius: 6;
+    -fx-border-insets: -4 -8 -4 -8;
 }
 
 .tab-pane > .tab-content-area {
@@ -811,7 +885,7 @@
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-alignment: center-left;
-    -fx-padding: 0 10;
+    -fx-padding: 0 6;
 }
 
 .table-row-cell {
@@ -837,7 +911,34 @@
     -fx-alignment: center-left;
     -fx-text-fill: -mau-chu;
     -fx-border-color: transparent;
-    -fx-padding: 0 10;
+    -fx-padding: 0 6;
+}
+
+/* Ô chữ xuống dòng: chừa trên dưới để các dòng chữ không sát mép dòng. */
+.table-row-cell .table-cell.o-xuong-dong {
+    -fx-padding: 6 6;
+}
+
+/* Chữ dài trong ô (CotBang.hienDuNoiDung) xuống dòng, không rút gọn "…". */
+.chu-o-xuong-dong {
+    -fx-fill: -mau-chu;
+}
+
+/* Dòng trống phía dưới bảng: nền trơn, không kẻ sọc như dòng có dữ liệu. */
+.table-row-cell:empty,
+.table-row-cell:empty:odd {
+    -fx-background-color: -mau-be-mat;
+}
+
+/* Tiêu điểm bàn phím trên dòng: viền trong 2 px, dòng không đổi cỡ. */
+.table-view:focused .table-row-cell:focused {
+    -fx-background-color: -mau-chinh, -mau-dong-re;
+    -fx-background-insets: 0, 2;
+}
+
+.table-view:focused .table-row-cell:focused:selected {
+    -fx-background-color: -mau-chinh, -mau-chinh, -mau-dong-chon;
+    -fx-background-insets: 0, 0 0 0 4, 2 2 2 6;
 }
 
 /* Cột số và tiền căn phải (ui.md): gắn lớp "cot-so" cho TableColumn. */

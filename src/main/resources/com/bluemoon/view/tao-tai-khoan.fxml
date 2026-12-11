@@ -47,7 +47,7 @@
 
                 <VBox styleClass="o-form" GridPane.columnIndex="0"
                       GridPane.rowIndex="0">
-                    <Label text="Tên đăng nhập"/>
+                    <Label styleClass="nhan-truong" text="Tên đăng nhập"/>
                     <TextField fx:id="tenDangNhap" promptText="vd: thuquy01"/>
                     <Label text="Chữ không dấu, chữ số, dấu chấm hoặc gạch dưới."
                            styleClass="chu-goi-y" wrapText="true"/>
@@ -56,7 +56,7 @@
                 </VBox>
                 <VBox styleClass="o-form" GridPane.columnIndex="1"
                       GridPane.rowIndex="0">
-                    <Label text="Họ tên"/>
+                    <Label styleClass="nhan-truong" text="Họ tên"/>
                     <TextField fx:id="hoTen"/>
                     <Label fx:id="loiHoTen" styleClass="thong-bao-loi"
                            wrapText="true" visible="false"/>
@@ -64,7 +64,7 @@
 
                 <VBox styleClass="o-form" GridPane.columnIndex="0"
                       GridPane.rowIndex="1">
-                    <Label text="Vai trò"/>
+                    <Label styleClass="nhan-truong" text="Vai trò"/>
                     <ComboBox fx:id="vaiTro" promptText="Chọn vai trò"
                               maxWidth="Infinity"/>
                     <Label fx:id="loiVaiTro" styleClass="thong-bao-loi"
@@ -73,7 +73,7 @@
 
                 <VBox styleClass="o-form" GridPane.columnIndex="0"
                       GridPane.rowIndex="2">
-                    <Label text="Mật khẩu"/>
+                    <Label styleClass="nhan-truong" text="Mật khẩu"/>
                     <PasswordField fx:id="matKhau"/>
                     <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
                            wrapText="true"/>
@@ -82,7 +82,7 @@
                 </VBox>
                 <VBox styleClass="o-form" GridPane.columnIndex="1"
                       GridPane.rowIndex="2">
-                    <Label text="Nhập lại mật khẩu"/>
+                    <Label styleClass="nhan-truong" text="Nhập lại mật khẩu"/>
                     <PasswordField fx:id="nhapLai"/>
                     <Label fx:id="loiNhapLai" styleClass="thong-bao-loi"
                            wrapText="true" visible="false"/>

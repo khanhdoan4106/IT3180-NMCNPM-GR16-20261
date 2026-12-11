@@ -15,14 +15,12 @@
 
     <HBox styleClass="dau-trang" alignment="CENTER_LEFT">
         <VBox HBox.hgrow="ALWAYS">
-            <Label text="Báo cáo nhân khẩu tạm vắng"
-                   styleClass="tieu-de-trang"/>
+            <Label text="Báo cáo nhân khẩu" styleClass="tieu-de-trang"/>
             <Label text="Lập danh sách nhân khẩu đang tạm vắng theo ngày."
                    styleClass="mo-ta-trang" wrapText="true"/>
         </VBox>
         <Button text="Xuất Excel" fx:id="nutXuatExcel"
-                onAction="#xuatExcel" styleClass="nut-chinh"
-                disable="true"/>
+                onAction="#xuatExcel" disable="true"/>
         <Button text="In báo cáo" fx:id="nutIn"
                 onAction="#inBaoCao" disable="true"/>
     </HBox>
@@ -33,7 +31,7 @@
            wrapText="true" visible="false"/>
 
     <HBox styleClass="khung" alignment="CENTER_LEFT" spacing="10">
-        <Label text="Ngày báo cáo"/>
+        <Label text="Ngày báo cáo" styleClass="nhan-truong"/>
         <DatePicker fx:id="oNgayBaoCao" promptText="ngày/tháng/năm"/>
         <Button text="Lập báo cáo" onAction="#taiBaoCao"
                 styleClass="nut-chinh"/>
@@ -51,8 +49,7 @@
                 <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="220"
-                             minWidth="120"/>
+                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="220" minWidth="150"/>
                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
                              prefWidth="120" minWidth="120" maxWidth="120"/>
                 <TableColumn fx:id="cotCccd" text="Số CCCD"

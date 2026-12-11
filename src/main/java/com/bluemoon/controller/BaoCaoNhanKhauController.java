@@ -214,7 +214,9 @@ public class BaoCaoNhanKhauController {
         }
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            hienLoi("Không tìm thấy máy in khả dụng.");
+            hienLoi("Không tìm thấy máy in. "
+                    + "Hãy bật máy in hoặc cài máy in PDF trong Windows "
+                    + "rồi bấm in lại.");
             return;
         }
         Printer mayIn = congViec.getPrinter();
@@ -237,7 +239,9 @@ public class BaoCaoNhanKhauController {
                     khoGiay.getPrintableWidth());
             if (!congViec.printPage(khoGiay, trang)) {
                 congViec.cancelJob();
-                hienLoi("Không thể in báo cáo.");
+                hienLoi("Không in được báo cáo. "
+                        + "Hãy kiểm tra máy in đang bật, còn giấy "
+                        + "rồi bấm in lại.");
                 return;
             }
         }

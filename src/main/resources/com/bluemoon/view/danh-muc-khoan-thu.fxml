@@ -52,28 +52,28 @@
                         <ColumnConstraints percentWidth="50"/>
                     </columnConstraints>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                        <Label text="Tên khoản thu *"/>
+                        <Label styleClass="nhan-truong" text="Tên khoản thu *"/>
                         <TextField onAction="#taoKhoan" fx:id="oTenKhoanThu" promptText="VD: Quỹ vì người nghèo 2026"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                        <Label text="Hình thức đóng góp *"/>
+                        <Label styleClass="nhan-truong" text="Hình thức đóng góp *"/>
                         <ComboBox fx:id="oCachTinh" maxWidth="Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
-                        <Label text="Số tiền cố định (đ)"/>
+                        <Label styleClass="nhan-truong" text="Số tiền cố định (đ)"/>
                         <TextField onAction="#taoKhoan" fx:id="oDonGia" promptText="VD: 200.000"/>
                         <Label fx:id="loiDonGia" styleClass="thong-bao-loi" wrapText="true" visible="false"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                        <Label text="Ghi chú"/>
+                        <Label styleClass="nhan-truong" text="Ghi chú"/>
                         <TextField onAction="#taoKhoan" fx:id="oGhiChu" promptText="Ghi chú thêm (tùy chọn)"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
-                        <Label text="Ngày bắt đầu *"/>
+                        <Label styleClass="nhan-truong" text="Ngày bắt đầu *"/>
                         <DatePicker fx:id="oTuNgay" maxWidth="Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="1">
-                        <Label text="Ngày kết thúc *"/>
+                        <Label styleClass="nhan-truong" text="Ngày kết thúc *"/>
                         <DatePicker fx:id="oDenNgay" maxWidth="Infinity"/>
                     </VBox>
                 </GridPane>
@@ -97,17 +97,17 @@
                    minHeight="-Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label text="Khoản phí *"/>
+                        <Label styleClass="nhan-truong" text="Khoản phí *"/>
                         <ComboBox fx:id="cboKhoanPhiBatBuoc"
                                   maxWidth="Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label text="Đơn giá hiện tại"/>
+                        <Label styleClass="nhan-truong" text="Đơn giá hiện tại"/>
                         <Label fx:id="lblDonGiaHienTai" text="-"
                                styleClass="chu-phu"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label text="Đơn giá mới (đ/m²) *"/>
+                        <Label styleClass="nhan-truong" text="Đơn giá mới (đ/m²) *"/>
                         <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" promptText="VD: 8.000"/>
                         <Label fx:id="loiDonGiaMoi" styleClass="thong-bao-loi"
                                wrapText="true" visible="false"/>
@@ -126,7 +126,7 @@
                    minHeight="-Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label text="Diện tích căn hộ (m²) *"/>
+                        <Label styleClass="nhan-truong" text="Diện tích căn hộ (m²) *"/>
                         <TextField onAction="#tinhThuPhi" fx:id="oDienTichTinhThu"
                                    promptText="VD: 72,50"
                                    onKeyReleased="#tinhThuKhiGo"/>
@@ -173,23 +173,18 @@
                 </HBox>
                 <TableView fx:id="bangKhoanThu" VBox.vgrow="ALWAYS" prefHeight="320"
                            minHeight="240">
+                    <placeholder>
+                        <Label text="Chưa có khoản thu nào."/>
+                    </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotTen" text="Tên khoản thu"
-                                     prefWidth="260"/>
-                        <TableColumn fx:id="cotLoai" text="Loại"
-                                     prefWidth="130"/>
-                        <TableColumn fx:id="cotCachTinh" text="Cách tính"
-                                     prefWidth="180"/>
-                        <TableColumn fx:id="cotDonGia" text="Mức thu / Đơn giá"
-                                     prefWidth="180"/>
-                        <TableColumn fx:id="cotTuNgay" text="Từ ngày"
-                                     prefWidth="120"/>
-                        <TableColumn fx:id="cotDenNgay" text="Đến ngày"
-                                     prefWidth="120"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="130"/>
-                        <TableColumn fx:id="cotGhiChu" text="Ghi chú"
-                                     prefWidth="180"/>
+                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-gian" prefWidth="220" minWidth="130"/>
+                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="100"/>
+                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="160"/>
+                        <TableColumn fx:id="cotDonGia" text="Mức thu / Đơn giá" prefWidth="150"/>
+                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
+                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="130"/>
+                        <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="80"/>
                     </columns>
                 </TableView>
             </VBox>

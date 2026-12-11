@@ -45,7 +45,7 @@
                            minHeight="-Infinity"/>
                 </VBox>
                 <HBox spacing="12" alignment="CENTER_LEFT">
-                    <Label text="Tháng *" minWidth="-Infinity"/>
+                    <Label text="Tháng *" styleClass="nhan-truong" minWidth="-Infinity"/>
                     <VBox spacing="4">
                         <ComboBox fx:id="cboThang" prefWidth="220"/>
                         <Label fx:id="loiThang" styleClass="thong-bao-loi"
@@ -88,10 +88,8 @@
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                                      prefWidth="100" minWidth="100" maxWidth="100"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                     prefWidth="170" minWidth="110"/>
-                        <TableColumn fx:id="cotKhoan" text="Khoản thu"
-                                     prefWidth="130" minWidth="90"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-gian" prefWidth="170" minWidth="160"/>
+                        <TableColumn fx:id="cotKhoan" text="Khoản thu" styleClass="cot-gian" prefWidth="130" minWidth="125"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
                                      prefWidth="110" minWidth="110" maxWidth="110"
                                      styleClass="cot-so"/>

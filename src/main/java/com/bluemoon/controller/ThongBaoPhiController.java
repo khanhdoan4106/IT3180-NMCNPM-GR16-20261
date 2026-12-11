@@ -336,7 +336,9 @@ public class ThongBaoPhiController {
     private void inDanhSach(List<ThongBaoPhiHo> danhSach) {
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            hienLoi("Không tìm thấy máy in khả dụng.");
+            hienLoi("Không tìm thấy máy in. "
+                    + "Hãy bật máy in hoặc cài máy in PDF trong Windows "
+                    + "rồi bấm in lại.");
             return;
         }
         Printer mayIn = congViec.getPrinter();
@@ -357,7 +359,9 @@ public class ThongBaoPhiController {
                     khoGiay.getPrintableHeight())) {
                 if (!congViec.printPage(khoGiay, trang)) {
                     congViec.cancelJob();
-                    hienLoi("Không thể in thông báo phí.");
+                    hienLoi("Không in được thông báo phí. "
+                            + "Hãy kiểm tra máy in đang bật, còn giấy "
+                            + "rồi bấm in lại.");
                     return;
                 }
                 soTrang++;

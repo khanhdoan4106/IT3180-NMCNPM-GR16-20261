@@ -198,6 +198,11 @@ public final class BieuTuong {
             + "7V13H15M11 13V11H13V13H11M7 15H9V17H7V15M15 17V15H17V17H"
             + "15M11 17V15H13V17H11Z";
 
+    /** Biểu tượng mdiAlertOutline (băng nhắc chốt công nợ). */
+    public static final String CANH_BAO =
+            "M12 2L1 21H23M12 6L19.53 19H4.47M11 10V14H13V10M11 16V18H"
+            + "13V16";
+
     /** Biểu tượng mdiLogout. */
     public static final String DANG_XUAT =
             "M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L2"

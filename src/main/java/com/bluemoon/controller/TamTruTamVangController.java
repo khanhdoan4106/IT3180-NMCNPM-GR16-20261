@@ -219,7 +219,8 @@ public class TamTruTamVangController {
     private void themKhaiBao() {
         NguoiTrongHo nk = oNhanKhau.getValue();
         if (nk == null) {
-            hienLoi("Vui lòng chọn nhân khẩu trước.");
+            hienLoi("Chưa chọn nhân khẩu. "
+                    + "Hãy chọn người cần khai báo ở ô Nhân khẩu.");
             return;
         }
         try {
