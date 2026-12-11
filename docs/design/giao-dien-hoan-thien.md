@@ -57,6 +57,11 @@ Tương phản đo lại (WCAG, tự tính):
 | Trang chính bị cắt ở 1120×645 (không cuộn được) | Phần dưới hàng tiêu đề nằm trong khung cuộn như các màn khác |
 | Báo cáo nhân khẩu có hai nút chính | "Xuất Excel" thành nút phụ; "Lập báo cáo" là nút chính |
 | Tiêu đề trang "Báo cáo nhân khẩu tạm vắng" khác tên menu và đường dẫn | Đổi thành "Báo cáo nhân khẩu"; dòng mô tả vẫn nói rõ tạm vắng |
+| Cột biểu đồ Thu phí rộng khoảng 127 px ở 1440 (`categoryGap` cố định 32), vượt 72 px của ui.md | `util/BeRongCot`: cột = min(45% khoảng mốc, 72 px), tính lại khi trục X đổi cỡ; có kiểm thử. Đo được 70,3 px ở 1440, 65,0 px ở 1366 (44% khoảng mốc), 46,6 px ở 1120 (44%) |
+| Hộ gia đình, Nhân khẩu, Báo cáo nhân khẩu, Tạm trú, Danh mục khoản thu cuộn ngang ở 1366×768 | Gộp cách tính bề rộng cột của #153 (chữ dài nhất + 18 px, lề ô 6 px). Cột nhận diện đủ chữ, cột chữ tự do rút gọn kèm chú thích, tiêu đề dài xuống hai dòng, lề thân trang 24 px. Báo cáo nhân khẩu giữ đủ cột; in và Excel không đổi. Giữ cách của #156 cho cột chữ tự do (giãn theo bảng, `cot-gian`) thay vì bề rộng cố định của #153, vì bề rộng cố định cộng lại vượt bảng ở 1366 và gây cuộn ngang |
+| Ô tìm Hộ gia đình bị nút ép mất gợi ý ở 1120 | Gợi ý "Tìm mã căn hộ, chủ hộ", ô rộng tối thiểu 204 px, hàng nút xuống dòng khi hẹp |
+| Ô chữ xuống dòng lệch lên 3 px so với ô một dòng bên cạnh | Lề trên dưới 6 px của ô làm lệch: bỏ lề dọc trong CSS, dùng nhãn của chính ô (`wrapText`), chiều cao đo theo bề rộng cột cộng 2 × 6 px. Đo lại: lệch 0 px. Dòng tối thiểu vẫn 40 px |
+| Màu cột "Thu trễ hạn", "Còn nợ" viết cứng trong CSS | Đưa vào biến `.root` `-mau-thu-tre-han`, `-mau-con-no`; chú giải theo cùng biến, màu không đổi |
 
 Menu trái giữ 296 px.
 
@@ -83,18 +88,22 @@ Menu trái giữ 296 px.
 
 ## Kiểm tra
 
-Chụp 16 màn ở 1440×1024 và 1120×645 bằng lớp chụp tạm (không commit), dùng
-CSDL có sẵn chỉ đọc. Băng "Chưa chốt" chụp bằng cách hiện băng trong bộ nhớ,
-không ghi CSDL.
+Chụp 16 màn ở 1440×1024, 1366×768 và 1120×645 bằng lớp chụp tạm (không
+commit), dùng CSDL có sẵn chỉ đọc. Băng "Chưa chốt" chụp bằng cách hiện băng
+trong bộ nhớ, không ghi CSDL. Màn có bảng dưới form chụp thêm một ảnh cuộn
+xuống bảng.
 
 | Tiêu chí | `main` | Nhánh này |
 |---|---|---|
-| Chữ bị cắt "…" | 3 lần chụp (Báo cáo nhân khẩu 1120, Nhật ký cả hai cỡ) | 0 |
+| Chữ bị cắt "…" ở cột nhận diện | 3 lần chụp (Báo cáo nhân khẩu 1120, Nhật ký cả hai cỡ) | 0 (chỉ cột chữ tự do rút gọn, có chú thích) |
 | Chữ dưới 14 px | 0 | 0 |
 | Tương phản thấp nhất | 5,44:1 | 5,44:1 |
 | Màn có hơn một nút chính | 2 lần chụp (Báo cáo nhân khẩu) | 0 |
 | Cuộn ngang ở 1440×1024 | 2 màn (Hộ gia đình, Danh mục khoản thu) | 0 |
-| `mvn -q verify` | qua | qua, 339 kiểm thử, 0 lỗi checkstyle |
+| Cuộn ngang ở 1366×768 | chưa đo | 0 |
+| Cột biểu đồ rộng nhất | ~127 px (#156 trước khi sửa) | 70,3 px |
+| Ô xuống dòng lệch dọc so với ô bên cạnh | 3 px (#156 trước khi sửa) | 0 px |
+| `mvn -q verify` | qua | qua, 342 kiểm thử, 0 lỗi checkstyle |
 
 ## Ảnh trước / sau
 
@@ -109,16 +118,24 @@ không ghi CSDL.
 | Chốt công nợ 1120×645 | ![](anh/hoan-thien/07-chot-cong-no-1120x645-truoc.png) | ![](anh/hoan-thien/07-chot-cong-no-1120x645-sau.png) |
 | Tài khoản 1120×645 | ![](anh/hoan-thien/08-tai-khoan-1120x645-truoc.png) | ![](anh/hoan-thien/08-tai-khoan-1120x645-sau.png) |
 
+Ảnh 1366×768 (chỉ có bản sau):
+
+| Màn | Ảnh |
+|---|---|
+| Trang chính, cuộn tới biểu đồ | ![](anh/hoan-thien/09-trang-chinh-1366x768-sau.png) |
+| Hộ gia đình, cuộn tới bảng | ![](anh/hoan-thien/10-ho-gia-dinh-1366x768-sau.png) |
+| Nhân khẩu, cuộn tới bảng | ![](anh/hoan-thien/11-nhan-khau-1366x768-sau.png) |
+| Báo cáo nhân khẩu | ![](anh/hoan-thien/12-bao-cao-nhan-khau-1366x768-sau.png) |
+| Nhật ký (ô xuống dòng căn giữa dọc) | ![](anh/hoan-thien/13-nhat-ky-1366x768-sau.png) |
+
 ## Chưa làm
 
-- Ở 1120×645 bảy bảng vẫn cuộn ngang (Hộ gia đình, Báo cáo nhân khẩu, Danh
-  mục khoản thu, Chốt công nợ, Thông báo phí, Thu phí, Nhật ký): bảng chỉ
-  rộng khoảng 700 px, nên giữ cột đủ chữ và cho cuộn ngang thay vì cắt chữ.
-- CSDL thử chỉ có 6 hộ, 11 nhân khẩu, nên bảng Nhân khẩu, Tạm trú tạm vắng,
-  Tài khoản chưa được thử với chữ dài. Các cột chữ dài ở đó đã có
-  `cot-gian` (xuống dòng khi hẹp).
-- Chữ xuống dòng trong ô và chữ một dòng ở ô bên cạnh có thể lệch nhau 1–2
-  px theo chiều dọc.
+- Ở 1120×645 các bảng nhiều cột vẫn cuộn ngang (Hộ gia đình, Nhân khẩu,
+  Tạm trú tạm vắng, Báo cáo nhân khẩu, Danh mục khoản thu, Chốt công nợ,
+  Thông báo phí, Thu phí, Nhật ký): bảng chỉ rộng khoảng 700 px, nên giữ cột
+  nhận diện đủ chữ và cho cuộn ngang thay vì cắt chữ.
+- CSDL thử chỉ có 6 hộ, 11 nhân khẩu, nên chưa thử chữ dài (họ tên, địa
+  chỉ dài hơn 166 px, ghi chú nhiều dòng).
 - Khi chạy, JavaFX vẫn ghi một cảnh báo CSS có từ trước ("String cannot be
   cast to Paint" ở quy tắc `.table-row-cell`); `main` cũng có, màu hiển thị
   không bị ảnh hưởng.
