@@ -61,7 +61,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   nhất". Số hộ, số nhân khẩu và phần thống kê thu đọc riêng: phần thống kê
   lỗi thì số hộ, số nhân khẩu vẫn hiện.
 
-- Bảng không cắt cột (#153): Báo cáo nhân khẩu hiện đủ 12 số CCCD và đủ
+- Bảng không cắt cột (#154): Báo cáo nhân khẩu hiện đủ 12 số CCCD và đủ
   ngày; Nhật ký thao tác và Chốt công nợ không phải cuộn ngang ở cửa sổ
   1366 px. Cột cố định (ngày giờ, mã, CCCD, số tiền) giữ độ rộng; các cột
   chữ dài (họ tên, lý do, nơi đến, đối tượng, nội dung, chủ hộ, khoản thu,
