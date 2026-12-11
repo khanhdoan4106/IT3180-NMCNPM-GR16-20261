@@ -42,7 +42,7 @@
             <columns>
                 <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                              prefWidth="150"/>
-                <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-gian" prefWidth="300" minWidth="160"/>
+                <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-gian" prefWidth="300" minWidth="166"/>
                 <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
                              prefWidth="180"
                              styleClass="cot-so"/>

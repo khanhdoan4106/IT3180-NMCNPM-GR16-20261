@@ -11,6 +11,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -121,10 +122,11 @@
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
-                <HBox spacing="12" alignment="CENTER_LEFT">
+                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem"
-                               promptText="Tìm theo mã căn hộ hoặc tên chủ hộ..."
-                               onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                               promptText="Tìm mã căn hộ, chủ hộ"
+                               prefWidth="300" minWidth="204"
+                               onKeyReleased="#timKiem"/>
                     <CheckBox fx:id="oHienDaChuyenDi"
                               text="Hiện cả hộ đã chuyển đi"
                               onAction="#timKiem" minWidth="-Infinity"/>
@@ -132,30 +134,24 @@
                             minWidth="-Infinity"/>
                     <Button text="Đánh dấu chuyển đi" onAction="#chuyenDiHo"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
-                </HBox>
+                </FlowPane>
                 <TableView fx:id="bangHo" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label fx:id="bangHoTrong" text="Chưa có hộ nào đang ở."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                     prefWidth="96"/>
-                        <TableColumn fx:id="cotLoaiCanHo" text="Loại"
-                                     prefWidth="101"/>
+                        <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ" prefWidth="72"/>
+                        <TableColumn fx:id="cotLoaiCanHo" text="Loại" prefWidth="96"/>
                         <TableColumn fx:id="cotTang" text="Tầng"
-                                     prefWidth="58" styleClass="cot-so"/>
+                                     styleClass="cot-so" prefWidth="57"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
-                                     prefWidth="102" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                     prefWidth="168"/>
-                        <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại"
-                                     prefWidth="120"/>
-                        <TableColumn fx:id="cotSoThanhVien" text="Thành viên"
-                                     prefWidth="101" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển đến"
-                                     prefWidth="148"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="148"/>
+                                     styleClass="cot-so" prefWidth="98"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" prefWidth="200" minWidth="166" styleClass="cot-gian"/>
+                        <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="120"/>
+                        <TableColumn fx:id="cotSoThanhVien" text="Thành&#10;viên"
+                                     styleClass="cot-so" prefWidth="65"/>
+                        <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển&#10;đến" prefWidth="115"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="139"/>
                     </columns>
                 </TableView>
             </VBox>

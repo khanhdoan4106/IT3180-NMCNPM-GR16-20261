@@ -117,7 +117,7 @@
    màu trước chữ, chữ đậm 14. */
 .nhan-trang-thai {
     -fx-background-radius: 999;
-    -fx-padding: 4 12 4 10;
+    -fx-padding: 4 10 4 9;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-graphic-text-gap: 6;
@@ -424,7 +424,7 @@
 }
 
 .vung-than {
-    -fx-padding: 24 32;
+    -fx-padding: 24 24;
     -fx-alignment: top-left;
 }
 

@@ -167,7 +167,7 @@ public class ChotCongNoController {
             String gc = d.getValue().ghiChu();
             return new SimpleStringProperty(gc == null ? "" : gc);
         });
-        CotBang.hienDuNoiDung(cotGhiChu);
+        CotBang.rutGonCoChuThich(cotGhiChu);
         CotBang.gianTheoBang(bangPhaiNop, cotChuHo, cotKhoan, cotGhiChu);
 
         nutSuaSoTien.disableProperty().bind(

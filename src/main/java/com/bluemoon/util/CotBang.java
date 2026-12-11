@@ -28,9 +28,9 @@ import javafx.scene.text.TextBoundsType;
  * (mã, ngày, số tiền...) giữ độ rộng khai báo trong FXML; các cột chữ dài
  * chia nhau phần còn lại của bảng nên không phải cuộn ngang. Bảng hẹp hơn
  * tổng độ rộng tối thiểu thì vẫn có thanh cuộn ngang, không cột nào bị che.
- * Cột chữ dài xuống dòng trong ô để luôn đọc đủ chữ. Mọi bảng nạp qua
- * {@link DieuHuong} còn được {@link #chuanHoa}: tiêu đề cột không bị rút
- * gọn "…" và bảng ít dòng không để lại khoảng trống lớn.
+ * Cột chữ tự do rút gọn kèm chú thích; Nhật ký cho chữ xuống dòng. Mọi
+ * bảng nạp qua {@link DieuHuong} còn được {@link #chuanHoa}: tiêu đề cột
+ * không bị rút gọn "…" và bảng ít dòng không để lại khoảng trống lớn.
  */
 public final class CotBang {
 
@@ -47,8 +47,9 @@ public final class CotBang {
     private static final double DEM_NGANG_O = 12;
 
     /**
-     * Lớp CSS đặt trên {@code TableColumn} trong FXML: cột chữ giãn theo
-     * bề rộng bảng ({@link #gianTheoBang}) và xuống dòng khi hẹp.
+     * Lớp CSS đặt trên {@code TableColumn} trong FXML: cột chữ tự do giãn
+     * theo bề rộng bảng ({@link #gianTheoBang}); hẹp thì rút gọn "…" và
+     * rê chuột vào ô để xem đủ ({@link #rutGonCoChuThich}).
      */
     public static final String LOP_COT_GIAN = "cot-gian";
 
@@ -158,6 +159,29 @@ public final class CotBang {
     }
 
     /**
+     * Cột chữ tự do: ô hẹp thì rút gọn "…", rê chuột vào ô hiện chú thích
+     * đủ chữ; ô trống thì không có chú thích.
+     *
+     * @param cot cột chữ tự do
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void rutGonCoChuThich(TableColumn<S, String> cot) {
+        cot.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(String chu, boolean rong) {
+                super.updateItem(chu, rong);
+                if (rong || chu == null || chu.isBlank()) {
+                    setText(null);
+                    setTooltip(null);
+                } else {
+                    setText(chu);
+                    setTooltip(new Tooltip(chu));
+                }
+            }
+        });
+    }
+
+    /**
      * Cho cột chữ dài xuống dòng trong ô để luôn đọc đủ chữ, kèm chú thích
      * khi rê chuột; ô trống thì không có chú thích.
      *
@@ -225,7 +249,7 @@ public final class CotBang {
             }
             gian.add(cot);
             if (cot.getCellFactory() == TableColumn.DEFAULT_CELL_FACTORY) {
-                hienDuNoiDung((TableColumn<Object, String>) cot);
+                rutGonCoChuThich((TableColumn<Object, String>) cot);
             }
         }
         if (!gian.isEmpty() && !bang.getProperties().containsKey(DA_GIAN)) {

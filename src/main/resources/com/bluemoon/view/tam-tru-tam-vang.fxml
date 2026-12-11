@@ -105,7 +105,7 @@
                                text="Chọn một hộ gia đình ở trên để xem lịch sử khai báo."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="170" minWidth="120" styleClass="cot-gian"/>
+                        <TableColumn fx:id="cotHoTen" text="Họ và tên" styleClass="cot-gian" prefWidth="170" minWidth="166"/>
                         <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="135"/>
                         <TableColumn fx:id="cotLoai" text="Loại" prefWidth="90"/>
                         <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>

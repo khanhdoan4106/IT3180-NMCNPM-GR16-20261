@@ -27,7 +27,7 @@
         <columns>
             <TableColumn fx:id="cotTenDangNhap" text="Tên đăng nhập"
                          prefWidth="180"/>
-            <TableColumn fx:id="cotHoTen" text="Họ tên" prefWidth="260" minWidth="150" styleClass="cot-gian"/>
+            <TableColumn fx:id="cotHoTen" text="Họ tên" styleClass="cot-gian" prefWidth="260" minWidth="166"/>
             <TableColumn fx:id="cotVaiTro" text="Vai trò" prefWidth="160"/>
             <TableColumn fx:id="cotTrangThai" text="Trạng thái"
                          prefWidth="180"/>

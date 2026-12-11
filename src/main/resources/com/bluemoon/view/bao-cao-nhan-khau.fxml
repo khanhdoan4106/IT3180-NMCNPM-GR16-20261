@@ -49,8 +49,7 @@
                 <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="170"
-                             minWidth="168"/>
+                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="170" minWidth="166"/>
                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
                              prefWidth="118" minWidth="118" maxWidth="118"/>
                 <TableColumn fx:id="cotCccd" text="Số CCCD"
@@ -61,10 +60,8 @@
                              prefWidth="114" minWidth="114" maxWidth="114"/>
                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                              prefWidth="114" minWidth="114" maxWidth="114"/>
-                <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="185"
-                             minWidth="182"/>
-                <TableColumn fx:id="cotNoiDen" text="Nơi đến" prefWidth="120"
-                             minWidth="76"/>
+                <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="185" minWidth="90"/>
+                <TableColumn fx:id="cotNoiDen" text="Nơi đến" prefWidth="120" minWidth="76"/>
             </columns>
         </TableView>
     </VBox>
