@@ -44,7 +44,7 @@ khác người được giao.
 | US-005 | Hệ thống tự tính phí dịch vụ và phí quản lý theo diện tích × đơn giá | Must | Sprint 2 | TV3 Hùng | Hoàn thành (#108) | 5 |
 | US-006 | Tự tạo khoản thu tự nguyện mới theo từng đợt (VD Quỹ vì người nghèo) | Must | Sprint 1, Sprint 2 | TV3 Hùng | Hoàn thành (#97) | 3 |
 | US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#129, #132), TV1 Khánh làm | 5 |
-| US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3, Sprint 4 | TV3 Hùng | Một phần (#134, #137): AC-025 xong; AC-026 làm cùng US-011, Sprint 4 | 3 |
+| US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3, Sprint 4 | TV3 Hùng | Hoàn thành (#134, #137: AC-025; #140: AC-026) | 3 |
 | US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Hoàn thành (#109, #118, #119) | 5 |
 
 ## EPIC-03: Thu phí và thanh toán
@@ -58,7 +58,7 @@ khác người được giao.
 | US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 3 |
 | US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
 | US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
-| US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 4 | TV3 Hùng | Chưa bắt đầu (chuyển từ Sprint 3) | 3 |
+| US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 4 | TV3 Hùng | Hoàn thành (#141; #149 in nhiều trang, TV1 Khánh làm) | 3 |
 
 ## EPIC-04: Thống kê và báo cáo
 
@@ -67,9 +67,9 @@ khác người được giao.
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
 | US-016 | Xem tổng tiền đã thu trong tháng ngay trên màn hình chính | Should | Sprint 3, Sprint 4 | TV5 Huy | Hoàn thành AC-046, AC-047 và giả định 24, 46 (biểu đồ công nợ 6 tháng, tỷ lệ thu tháng) | 5 |
-| US-017 | Lọc danh sách hộ nợ phí quá 3 tháng | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 3 |
-| US-018 | Xuất báo cáo thu tiền ra Excel theo mẫu thủ công cũ | Could | Sprint 4 | TV5 Huy | Chưa bắt đầu | 5 |
-| US-019 | Xem tổng thu của từng khoản/quỹ theo đợt | Should | Sprint 4 | TV5 Huy | Chưa bắt đầu | 3 |
+| US-017 | Lọc danh sách hộ nợ phí quá 3 tháng | Should | Sprint 4 | TV5 Huy | Hoàn thành (#146) | 3 |
+| US-018 | Xuất báo cáo thu tiền ra Excel theo mẫu thủ công cũ | Could | Sprint 4 | TV5 Huy | Hoàn thành (#147) | 5 |
+| US-019 | Xem tổng thu của từng khoản/quỹ theo đợt | Should | Sprint 4 | TV5 Huy | Hoàn thành (#148) | 3 |
 
 ## EPIC-05: Tài khoản, bảo mật và nền tảng hệ thống
 

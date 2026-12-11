@@ -6,6 +6,7 @@ import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.service.BaoCaoNhanKhauService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.ChiaTrang;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.XuatExcel;
 import java.io.IOException;
@@ -105,6 +106,10 @@ public class BaoCaoNhanKhauController {
                 giaTri(d.getValue().lyDo())));
         cotNoiDen.setCellValueFactory(d -> new SimpleStringProperty(
                 giaTri(d.getValue().noiDen())));
+        CotBang.hienDuNoiDung(cotHoTen);
+        CotBang.hienDuNoiDung(cotLyDo);
+        CotBang.hienDuNoiDung(cotNoiDen);
+        CotBang.gianTheoBang(bang, cotHoTen, cotLyDo, cotNoiDen);
     }
 
     private static String giaTri(String giaTri) {

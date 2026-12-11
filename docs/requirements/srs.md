@@ -1,6 +1,6 @@
 # Đặc tả yêu cầu phần mềm (SRS) – BlueMoon v1.0
 
-**Bản thảo**, cập nhật ngày 07/12/2026, bản phát hành v0.3.0 (Sprint 3).
+**Bản thảo**, cập nhật ngày 11/12/2026, trong Sprint 4 (sau v0.3.0).
 Trạng thái các chức năng tính theo nhánh `main` của repo tại ngày này.
 
 Tài liệu đặc tả yêu cầu phần mềm (Software Requirements Specification,
@@ -163,9 +163,10 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
    diện tích × đơn giá, vd căn 72,5 m² với phí dịch vụ 5.000 đ/m² phải nộp
    362.500 đ. *Đã có.*
 4. **Sửa khoản phải nộp nếu cần** (UC013, US-008), vd miễn phí cho hộ khó
-   khăn. *Đã có (AC-025); chặn sửa khoản đã có phiếu thu (AC-026) làm
-   cùng US-011, Sprint 4.*
-5. **In thông báo phí** cho từng hộ (UC015, US-015). *Chưa làm, Sprint 4.*
+   khăn; khoản đã có phiếu thu thì không sửa được. *Đã có (AC-025,
+   AC-026).*
+5. **In thông báo phí** cho từng hộ (UC015, US-015), có màn xem trước.
+   *Đã có.*
 6. **Thu phí khi cư dân đến đóng.** Thủ quỹ gõ mã phòng để xem các khoản
    chưa đóng (UC016, US-010), bấm "Thu tất cả" hoặc chọn từng khoản, chọn
    tiền mặt hoặc chuyển khoản (UC017, US-011, US-012). *Tra cứu đã có;
@@ -176,15 +177,15 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
    US-014). *Chưa làm, Sprint 4.*
 8. **Xem kết quả thu** (UC021 – UC024; US-016 – US-019): tổng thu tháng
    trên Trang chính, hộ nợ từ 3 tháng, tổng thu từng quỹ, xuất báo cáo
-   Excel theo mẫu sổ thu cũ. *Tổng thu tháng đã có (AC-046, AC-047); tỷ
-   lệ thu tháng, biểu đồ 6 tháng và các màn còn lại ở Sprint 4.*
+   Excel theo mẫu sổ thu cũ. *Đã có: tổng thu tháng, tỷ lệ thu tháng,
+   biểu đồ 6 tháng, Hộ nợ đọng, Thống kê theo khoản thu, Báo cáo thu.*
 
 Mọi bước ghi dữ liệu ở trên đều tự ghi một dòng nhật ký thao tác (TS-002),
 Quản trị viên xem lại được ở màn Nhật ký thao tác.
 
-Nhận xét: các bước 1 – 4, phần tra cứu và đóng góp tự nguyện của bước 6 và
-tổng thu tháng ở bước 8 đã chạy được trên `main`; phần thu khoản bắt buộc,
-thông báo phí, biên lai và các màn thống kê còn lại thuộc Sprint 4.
+Nhận xét: các bước 1 – 5, phần tra cứu và đóng góp tự nguyện của bước 6 và
+bước 8 đã chạy được trên `main`; phần thu khoản bắt buộc (bước 6), biên lai
+và hủy phiếu (bước 7) thuộc Sprint 4.
 
 ### 2.5. Ràng buộc
 
@@ -217,7 +218,7 @@ ngày chốt ở [11-chot-va-gia-dinh.md](11-chot-va-gia-dinh.md). Các giả đ
   định 51).
 
 Phụ thuộc: máy chủ MySQL phải chạy trong mạng nội bộ của Ban quản trị; máy
-in và Excel cần cho các chức năng in, xuất tệp ở Sprint 4.
+in và Excel cần cho các chức năng in, xuất tệp.
 
 ## 3. Yêu cầu chức năng
 
@@ -266,12 +267,12 @@ công nợ của tháng, không phải lập tay.
 |---|---|---|---|---|
 | US-005 | UC011 | Tính phí tự động, cập nhật đơn giá | AC-015 – AC-018: phí = diện tích × đơn giá; phí quản lý mặc định 7.000 đ/m², đổi được; đơn giá phí dịch vụ ngoài 2.500 – 16.500 đ/m² bị chặn; tổng hiển thị chính xác | Đã có trên `main` |
 | US-006 | UC012 | Tạo khoản thu tự nguyện | AC-019 – AC-021: khoản mới hiện trong danh mục; trùng tên trong cùng đợt thì báo; không nhập số tiền cố định vẫn lưu được | Đã có trên `main` |
-| US-008 | UC013 | Sửa khoản phải nộp của một hộ | AC-025 – AC-026: chưa có thanh toán thì lưu giá trị mới; đã có thanh toán thì từ chối, yêu cầu hủy phiếu trước | Một phần: AC-025 đã có trên `main`; AC-026 làm cùng US-011, Sprint 4 |
+| US-008 | UC013 | Sửa khoản phải nộp của một hộ | AC-025 – AC-026: chưa có thanh toán thì lưu giá trị mới; đã có thanh toán thì từ chối, yêu cầu hủy phiếu trước | Đã có trên `main` |
 | US-009 | UC014 | Chốt công nợ | AC-027 – AC-029: tạo khoản phải nộp cho mọi hộ đang ở; chốt lại không tạo trùng; hộ chưa có diện tích bị bỏ qua và cảnh báo | Đã có trên `main` (gồm nhắc chốt trên Trang chính) |
-| US-015 | UC015 | In thông báo phí cho từng hộ | AC-044 – AC-045: thông báo liệt kê khoản và số tiền cần đóng; hộ không có khoản thì báo | Sprint 4, **chưa làm** |
+| US-015 | UC015 | In thông báo phí cho từng hộ | AC-044 – AC-045: thông báo liệt kê khoản và số tiền cần đóng; hộ không có khoản thì báo | Đã có trên `main` (màn Thông báo phí, có xem trước, in nhiều trang) |
 
-Nhận xét: phần tạo công nợ và sửa khoản phải nộp (AC-025) đã có; chặn sửa
-khoản đã có phiếu thu (AC-026) và thông báo phí ở Sprint 4. Đặc tả chi tiết UC014 ở
+Nhận xét: cả nhóm khoản thu đã có trên `main`: tạo công nợ, sửa khoản phải
+nộp (chặn sửa khoản đã có phiếu thu) và thông báo phí. Đặc tả chi tiết UC014 ở
 [dac-ta-uc014-chot-cong-no.md](../design/so-do/dac-ta-uc014-chot-cong-no.md).
 
 ### 3.3. Thu phí
@@ -304,14 +305,13 @@ Thủ quỹ xuất báo cáo thu tiền ra Excel theo mẫu sổ thu cũ để l
 
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
-| US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Một phần: AC-046, AC-047 đã có trên `main` (thẻ "Đã thu tháng này" ở Trang chính); tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Sprint 4 |
-| US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Sprint 4, **chưa làm** |
-| US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Sprint 4, **chưa làm** (Could: bỏ trước nếu thiếu thời gian) |
-| US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Sprint 4, **chưa làm** |
+| US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính |
+| US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng) |
+| US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu) |
+| US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu) |
 
-Nhận xét: US-016 đã có tổng thu tháng từ Sprint 3; phần còn lại của US-016
-và ba story US-017 – US-019 thuộc Sprint 4 (07/12 – 13/12/2026), cần US-011
-và US-014 có trên `main` trước. Đặc tả chi tiết UC024 ở
+Nhận xét: cả bốn story thống kê đã có trên `main`. Tiền thu khoản bắt buộc
+chỉ có trong số liệu khi US-011 có trên `main`. Đặc tả chi tiết UC024 ở
 [dac-ta-uc024-thong-ke-khoan-thu.md](../design/so-do/dac-ta-uc024-thong-ke-khoan-thu.md).
 
 ### 3.5. Hệ thống
@@ -443,8 +443,8 @@ dẫn trong [figma-link.md](../design/figma-link.md).
 | Đối tượng | Dùng để | Trạng thái |
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
-| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; biên lai, thông báo phí và màn xem trước ở Sprint 4 |
-| Tệp Excel `.xlsx` | Xuất danh sách tạm vắng và báo cáo thu (giả định 42) | Danh sách tạm vắng đã có; báo cáo thu ở Sprint 4 |
+| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; thông báo phí in được, có màn xem trước; biên lai ở Sprint 4 |
+| Tệp Excel `.xlsx` | Xuất danh sách tạm vắng và báo cáo thu (giả định 42) | Đã có cho danh sách tạm vắng và báo cáo thu |
 
 ## 7. Hạn chế và việc còn lại
 
@@ -455,19 +455,23 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 |---|---|---|
 | Màn xem trước khi in danh sách tạm vắng | US-004 (giả định 27) | Sprint 4 |
 | Thu tất cả, hình thức thanh toán và người thu cho khoản bắt buộc | US-011, US-012 | Sprint 4 (chuyển từ Sprint 3), vẫn do TV4 Đạt làm |
-| Không sửa khoản phải nộp đã có phiếu thu | US-008 (AC-026) | Sprint 4, làm cùng US-011 |
 | In biên lai, hủy phiếu thu | US-013, US-014 | Sprint 4 (07/12 – 13/12/2026) |
-| Thông báo phí | US-015 | Sprint 4 (chuyển từ Sprint 3) |
-| Tỷ lệ thu tháng và biểu đồ 6 tháng ở Trang chính | US-016 (giả định 24, 46) | Sprint 4, TV5 Huy |
-| Nợ đọng, thống kê theo khoản, báo cáo Excel | US-017 – US-019 | Sprint 4; US-018 bỏ trước nếu thiếu thời gian |
 | Rà soát giao diện cho người lớn tuổi | TS-004 | Sprint 4 (12 – 13/12/2026) |
-| Sửa thông tin hộ, sửa nhân khẩu | Thuộc F-01, F-02; chưa có AC riêng | Chưa lên kế hoạch |
+| Sửa thông tin hộ, sửa nhân khẩu | Thuộc F-01, F-02; chưa có AC riêng | Không có ở v1.0 (xem hạn chế bên dưới) |
 | Phí gửi xe, thu hộ điện nước internet | US-024, US-025 | v2.0, ngoài phạm vi |
 
 Hạn chế khác của bản thảo:
 
 - Hiệu năng tra cứu (NFR-005, AC-032) mới kiểm bằng tay, chưa đo thời
   gian.
+- v1.0 chưa có chức năng sửa thông tin hộ và sửa nhân khẩu. Nhập sai (vd
+  diện tích căn hộ) thì phải đánh dấu chuyển đi rồi thêm lại; sai diện
+  tích làm sai số tiền các lần chốt công nợ sau. Mã `SUA_HO`,
+  `SUA_NHAN_KHAU` có sẵn trong nhật ký (TS-002) cho bản sau.
+- Bảy trường nhân khẩu bổ sung (bí danh, nơi sinh, quê quán, nơi làm
+  việc, ngày cấp CCCD, nơi cấp CCCD, ghi chú) đã có cột trong CSDL nhưng
+  chưa nhập được trên giao diện (giả định 47). Đây là hạn chế của v1.0,
+  không phải thay đổi yêu cầu.
 - UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên v0.3.0 với các
   chức năng đã có trên `main` (Scrum Master chốt 07/12/2026).
 - Bản thảo cần cập nhật lại khi phát hành v0.4.0 (13/12/2026) và v1.0.0
@@ -490,19 +494,19 @@ use case, AC và trạng thái. Ma trận gốc có thêm cột Epic, Feature �
 | US-027 | Bộ bài tập ch. 7, RAW-006 | UC010 | AC-076 – AC-079 | Cư trú | Đã có |
 | US-005 | RAW-007, RAW-008 | UC011 | AC-015 – AC-018 | Khoản thu | Đã có |
 | US-006 | RAW-009 | UC012 | AC-019 – AC-021 | Khoản thu | Đã có |
-| US-008 | RAW-012 | UC013 | AC-025 – AC-026 | Khoản thu | Một phần; AC-026 Sprint 4 |
+| US-008 | RAW-012 | UC013 | AC-025 – AC-026 | Khoản thu | Đã có |
 | US-009 | RAW-011 | UC014 | AC-027 – AC-029 | Khoản thu | Đã có |
-| US-015 | RAW-038 | UC015 | AC-044 – AC-045 | Khoản thu | Sprint 4 |
+| US-015 | RAW-038 | UC015 | AC-044 – AC-045 | Khoản thu | Đã có |
 | US-010 | RAW-013, RAW-028 | UC016 | AC-030 – AC-032 | Thu phí | Đã có |
 | US-011 | RAW-014, RAW-018 | UC017 | AC-033 – AC-035 | Thu phí | Sprint 4 |
 | US-012 | RAW-015, RAW-017 | UC017 | AC-036 – AC-038 | Thu phí | Sprint 4 |
 | US-007 | RAW-010, RAW-031 | UC018 | AC-022 – AC-024 | Thu phí | Đã có |
 | US-013 | RAW-016, RAW-032 | UC019 | AC-039 – AC-040 | Thu phí | Sprint 4 |
 | US-014 | RAW-019 | UC020 | AC-041 – AC-043 | Thu phí | Sprint 4 |
-| US-016 | RAW-020 | UC021 | AC-046 – AC-047 | Thống kê | Một phần; tỷ lệ thu, biểu đồ Sprint 4 |
-| US-017 | RAW-021 | UC022 | AC-048 – AC-049 | Thống kê | Sprint 4 |
-| US-018 | RAW-022 | UC023 | AC-050 – AC-051 | Thống kê | Sprint 4 |
-| US-019 | RAW-023 | UC024 | AC-052 – AC-053 | Thống kê | Sprint 4 |
+| US-016 | RAW-020 | UC021 | AC-046 – AC-047 | Thống kê | Đã có |
+| US-017 | RAW-021 | UC022 | AC-048 – AC-049 | Thống kê | Đã có |
+| US-018 | RAW-022 | UC023 | AC-050 – AC-051 | Thống kê | Đã có |
+| US-019 | RAW-023 | UC024 | AC-052 – AC-053 | Thống kê | Đã có |
 | US-020 | RAW-039 | UC002 | AC-054 – AC-056 | Hệ thống | Đã có |
 | US-021 | RAW-025 | UC001 | AC-057 – AC-059 | Hệ thống | Đã có |
 | US-022 | RAW-027, RAW-035 | UC003 | AC-060 – AC-062 | Hệ thống | Đã có |

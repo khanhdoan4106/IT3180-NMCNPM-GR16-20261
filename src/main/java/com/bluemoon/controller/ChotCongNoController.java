@@ -12,6 +12,7 @@ import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.SoTien;
@@ -166,6 +167,8 @@ public class ChotCongNoController {
             String gc = d.getValue().ghiChu();
             return new SimpleStringProperty(gc == null ? "" : gc);
         });
+        CotBang.hienDuNoiDung(cotGhiChu);
+        CotBang.gianTheoBang(bangPhaiNop, cotChuHo, cotKhoan, cotGhiChu);
 
         nutSuaSoTien.disableProperty().bind(
                 bangPhaiNop.getSelectionModel().selectedItemProperty()

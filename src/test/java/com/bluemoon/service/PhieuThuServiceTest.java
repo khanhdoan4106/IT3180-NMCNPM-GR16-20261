@@ -190,4 +190,30 @@ class PhieuThuServiceTest {
                 .lapPhieu(phieu(List.of(quy(10, "50000")), TIEN_MAT)));
         assertTrue(dao.daLap.isEmpty());
     }
+
+    @Test
+    void giaDinh34_daoTuChoiKhoanPhaiNopThanhLoiNghiepVu() {
+        String cauBao = "Số tiền khoản Phí dịch vụ tháng 12/2026 vừa đổi "
+                + "thành 300.000 đ. Vui lòng tra cứu lại công nợ của hộ rồi "
+                + "thu.";
+        PhieuThuDao dao = new PhieuThuDao() {
+            @Override
+            public PhieuThu lapPhieu(YeuCauLapPhieu yc, NguoiDung nguoiThu) {
+                throw new IllegalStateException(cauBao);
+            }
+
+            @Override
+            public Map<Integer, TrangThaiDongGop> dongGopCuaHo(int hoId) {
+                return Map.of();
+            }
+        };
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",
+                VaiTro.THU_QUY));
+
+        LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
+                () -> new PhieuThuService(dao).lapPhieu(phieu(List.of(
+                        DongPhieuThu.khoanPhaiNop(3, 7,
+                                new BigDecimal("377500"))), TIEN_MAT)));
+        assertEquals(cauBao, loi.getMessage());
+    }
 }

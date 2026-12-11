@@ -87,25 +87,25 @@
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                     prefWidth="100"/>
+                                     prefWidth="100" minWidth="100" maxWidth="100"/>
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                     prefWidth="170"/>
+                                     prefWidth="170" minWidth="130"/>
                         <TableColumn fx:id="cotKhoan" text="Khoản thu"
-                                     prefWidth="140"/>
+                                     prefWidth="130" minWidth="100"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
-                                     prefWidth="95"
+                                     prefWidth="100" minWidth="100" maxWidth="100"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
-                                     prefWidth="115"
+                                     prefWidth="110" minWidth="110" maxWidth="110"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
-                                     prefWidth="120"
+                                     prefWidth="130" minWidth="130" maxWidth="130"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="125"
+                                     prefWidth="130" minWidth="130" maxWidth="130"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú"
-                                     prefWidth="180"/>
+                                     prefWidth="180" minWidth="90"/>
                     </columns>
                 </TableView>
             </VBox>
