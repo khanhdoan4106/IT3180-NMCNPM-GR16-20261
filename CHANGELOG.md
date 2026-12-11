@@ -41,6 +41,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 - Bắt đầu Sprint 4 (#144): nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
   đã phát hành, Sprint 4 đang làm.
+- Tài liệu (#155): Product Backlog và SRS khớp `main` sau Sprint 4
+  (US-008 AC-026, US-015, US-016 – US-019 đã có); giả định 44, 47, 48,
+  `nhat-ky-thao-tac.md` và mục 7 SRS ghi rõ v1.0 chưa có sửa hộ, sửa nhân
+  khẩu và bảy trường nhân khẩu bổ sung chưa nhập trên giao diện (hạn chế,
+  không đổi yêu cầu); lược đồ dbml thêm `SUA_THONG_TIN_TAI_KHOAN`,
+  `DOI_MAT_KHAU` cho khớp `schema.sql`.
 - Tài liệu (#151): giả định 35 ghi theo cách in nhiều trang của #149 (phần
   đầu lặp lại, "Trang i/n" theo hộ, tổng ở trang cuối); các dòng Sprint 4
   trong CHANGELOG đều có số PR.
@@ -55,7 +61,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trang mới, câu báo ghi đúng tổng số trang đã gửi. Sửa luôn lỗi chữ trên
   trang in co thành "..." do trang được dàn khi chưa đặt cỡ.
 
-- US-016 (#145): đơn vị trục số tiền của biểu đồ ở Trang chính ghi
+- US-016 (#145, #150): đơn vị trục số tiền của biểu đồ ở Trang chính ghi
   "Triệu đồng" nằm ngang ở đầu trục, không xoay chữ (ui.md, quy tắc biểu
   đồ), thang từ 0; tiêu đề khung theo giả định 46 "Thu phí 6 tháng gần
   nhất". Số hộ, số nhân khẩu và phần thống kê thu đọc riêng: phần thống kê
