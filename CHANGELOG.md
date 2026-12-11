@@ -61,6 +61,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   nhất". Số hộ, số nhân khẩu và phần thống kê thu đọc riêng: phần thống kê
   lỗi thì số hộ, số nhân khẩu vẫn hiện.
 
+- Lập phiếu thu (#152, phần dùng chung cho US-011): trong cùng giao dịch,
+  khóa từng khoản phải nộp trên phiếu và từ chối cả phiếu nếu khoản không
+  thuộc hộ đang thu, khác khoản thu, số tiền đã bị sửa ở máy khác hoặc đã
+  nằm trong phiếu còn hiệu lực (giả định 23, 34); câu báo nêu tên khoản,
+  tháng và nhắc tra cứu lại. Đóng góp tự nguyện (US-007) không đổi.
+
 ## [v0.3.0] – 07/12/2026 – Sprint 3
 
 Kết thúc Sprint 3 (30/11 – 06/12/2026), phát hành trễ một ngày. Sprint 3
