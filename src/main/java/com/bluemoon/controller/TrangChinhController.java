@@ -7,15 +7,21 @@ import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDaoJdbc;
 import com.bluemoon.dao.ThongKeDaoJdbc;
+import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.SoLieuCuDan;
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.CuDanService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.ThongKeService;
+import com.bluemoon.util.BeRongCot;
+import com.bluemoon.util.BieuTuong;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.ManHinh;
 import java.text.NumberFormat;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -23,15 +29,29 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.chart.StackedBarChart;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 
 /**
  * Trang chính ({@code trang-chinh.fxml}): số hộ, số nhân khẩu, tổng thu
  * tháng và biểu đồ công nợ sáu tháng.
  */
 public class TrangChinhController {
+
+    /**
+     * Màn hình ở khung Tác vụ nhanh, theo thứ tự hiện; chỉ hiện màn vai trò
+     * được mở (US-022) và đã có giao diện.
+     */
+    private static final List<ManHinh> TAC_VU_NHANH = List.of(
+            ManHinh.THU_PHI, ManHinh.HO_GIA_DINH, ManHinh.NHAN_KHAU,
+            ManHinh.NO_DONG, ManHinh.BAO_CAO_THU);
+
+    /** Cạnh biểu tượng trên nút tác vụ nhanh (điểm ảnh). */
+    private static final double CANH_BIEU_TUONG_TAC_VU = 20;
 
     /** Thay chữ số khi chưa đọc được dữ liệu. */
     private static final String CHUA_CO_SO = "–";
@@ -63,12 +83,57 @@ public class TrangChinhController {
     private Label cauNhacChot;
     @FXML
     private StackedBarChart<String, Number> bieuDoCongNo;
+    @FXML
+    private VBox khungTacVuNhanh;
+    @FXML
+    private FlowPane hangTacVuNhanh;
 
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
         hangNhacChot.managedProperty().bind(hangNhacChot.visibleProperty());
+        khungTacVuNhanh.managedProperty().bind(
+                khungTacVuNhanh.visibleProperty());
+        // ui.md "Quy tắc biểu đồ": tính lại bề rộng cột khi trục X đổi
+        // cỡ (cửa sổ đổi cỡ, chú giải xuống dòng...).
+        bieuDoCongNo.getXAxis().widthProperty().addListener(
+                o -> chinhBeRongCot());
+        taoTacVuNhanh();
         taiLai();
+    }
+
+    /**
+     * Các màn ở khung Tác vụ nhanh mà vai trò được mở, theo thứ tự hiện.
+     *
+     * @param vaiTro vai trò người đăng nhập
+     * @return danh sách màn hình, rỗng khi không có màn nào
+     */
+    static List<ManHinh> tacVuNhanh(VaiTro vaiTro) {
+        List<ManHinh> duocMo = new ArrayList<>();
+        for (ManHinh manHinh : TAC_VU_NHANH) {
+            if (manHinh.duocMo(vaiTro) && manHinh.getTepFxml() != null) {
+                duocMo.add(manHinh);
+            }
+        }
+        return duocMo;
+    }
+
+    private void taoTacVuNhanh() {
+        List<ManHinh> cacMan = PhienDangNhap.nguoiDung()
+                .map(NguoiDung::vaiTro).map(TrangChinhController::tacVuNhanh)
+                .orElse(List.of());
+        for (ManHinh manHinh : cacMan) {
+            Button nut = new Button(manHinh.getTen());
+            nut.getStyleClass().add("nut-tac-vu");
+            String duongVe = BieuTuong.cua(manHinh);
+            if (duongVe != null) {
+                nut.setGraphic(BieuTuong.tao(duongVe, CANH_BIEU_TUONG_TAC_VU));
+            }
+            nut.setMinWidth(Button.USE_PREF_SIZE);
+            nut.setOnAction(e -> DieuHuong.yeuCauMo(manHinh));
+            hangTacVuNhanh.getChildren().add(nut);
+        }
+        khungTacVuNhanh.setVisible(!cacMan.isEmpty());
     }
 
     /**
@@ -136,7 +201,7 @@ public class TrangChinhController {
         }
         bieuDoCongNo.setData(FXCollections.observableArrayList(
                 dungHan, treHan, conNo));
-        bieuDoCongNo.setCategoryGap(32);
+        chinhBeRongCot();
 
         if (cacThang.isEmpty()) {
             tyLeThuThang.setText("Tỷ lệ thu công nợ: Chưa chốt");
@@ -146,6 +211,18 @@ public class TrangChinhController {
         tyLeThuThang.setText(hienTai.daChot()
                 ? "Tỷ lệ thu công nợ: " + hienTai.tyLeThu() + "%"
                 : "Tỷ lệ thu công nợ: Chưa chốt");
+    }
+
+    /**
+     * Đặt khoảng trống giữa hai cột để cột rộng 45% khoảng mốc, tối đa
+     * 72 px ({@link BeRongCot}). Cột chồng nên không có khoảng giữa các
+     * chuỗi trong một mốc.
+     */
+    private void chinhBeRongCot() {
+        int soMoc = bieuDoCongNo.getData().isEmpty() ? 0
+                : bieuDoCongNo.getData().get(0).getData().size();
+        bieuDoCongNo.setCategoryGap(BeRongCot.khoangGiuaCot(
+                bieuDoCongNo.getXAxis().getWidth(), soMoc));
     }
 
     private void themDuLieu(XYChart.Series<String, Number> chuoi,

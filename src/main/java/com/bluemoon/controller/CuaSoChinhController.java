@@ -6,16 +6,20 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.DangNhapService;
 import com.bluemoon.service.PhienDangNhap;
+import com.bluemoon.util.BieuTuong;
 import com.bluemoon.util.CuaSoUngDung;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.NhomMenu;
 import com.bluemoon.util.VietTat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.StackPane;
@@ -30,6 +34,13 @@ import javafx.scene.layout.VBox;
  */
 public class CuaSoChinhController {
 
+    /** Cạnh biểu tượng trước tên mục menu (điểm ảnh). */
+    private static final double CANH_BIEU_TUONG_MENU = 20;
+
+    /** Ngày hôm nay ở thanh đầu, vd "Thứ Sáu, 11/12/2026". */
+    private static final DateTimeFormatter NGAY_HIEN_THI = DateTimeFormatter
+            .ofPattern("EEEE, dd/MM/yyyy", Locale.forLanguageTag("vi"));
+
     @FXML
     private VBox menuTrai;
     @FXML
@@ -37,11 +48,7 @@ public class CuaSoChinhController {
     @FXML
     private Label duongDan;
     @FXML
-    private Label tenTat;
-    @FXML
-    private Label nguoiDangNhap;
-    @FXML
-    private Label vaiTroDangNhap;
+    private Label ngayHomNay;
     @FXML
     private Label tenTatMenu;
     @FXML
@@ -68,6 +75,7 @@ public class CuaSoChinhController {
             taoMenu();
         });
         taoMenu();
+        ngayHomNay.setText(NGAY_HIEN_THI.format(LocalDate.now()));
         mo(ManHinh.TRANG_CHINH);
         // Tiêu điểm đầu tiên ở menu, không rơi vào nút Đăng xuất.
         Platform.runLater(nutMenu.get(ManHinh.TRANG_CHINH)::requestFocus);
@@ -81,9 +89,6 @@ public class CuaSoChinhController {
     private void hienNguoiDung(NguoiDung nguoiDung) {
         String hoTen = nguoiDung.hoTen();
         String vaiTro = nguoiDung.vaiTro().getTen();
-        nguoiDangNhap.setText(hoTen);
-        vaiTroDangNhap.setText(vaiTro);
-        tenTat.setText(VietTat.tenNguoi(hoTen));
         nguoiDangNhapMenu.setText(hoTen);
         vaiTroMenu.setText(vaiTro);
         tenTatMenu.setText(VietTat.tenNguoi(hoTen));
@@ -116,14 +121,28 @@ public class CuaSoChinhController {
             }
             Button nut = new Button(manHinh.getTen());
             nut.getStyleClass().add("nut-menu");
-            Label vietTat = new Label(VietTat.cua(manHinh));
-            vietTat.getStyleClass().add("o-viet-tat");
-            nut.setGraphic(vietTat);
+            nut.setGraphic(hinhMuc(manHinh));
             nut.setMaxWidth(Double.MAX_VALUE);
             nut.setOnAction(e -> mo(manHinh));
             menuTrai.getChildren().add(nut);
             nutMenu.put(manHinh, nut);
         }
+    }
+
+    /**
+     * Biểu tượng đứng trước tên mục menu; màn chưa có biểu tượng thì dùng
+     * ô viết tắt hai chữ.
+     */
+    private static Node hinhMuc(ManHinh manHinh) {
+        String duongVe = BieuTuong.cua(manHinh);
+        if (duongVe != null) {
+            Node hinh = BieuTuong.tao(duongVe, CANH_BIEU_TUONG_MENU);
+            hinh.getStyleClass().add("o-bieu-tuong-menu");
+            return hinh;
+        }
+        Label vietTat = new Label(VietTat.cua(manHinh));
+        vietTat.getStyleClass().add("o-viet-tat");
+        return vietTat;
     }
 
     private void mo(ManHinh manHinh) {

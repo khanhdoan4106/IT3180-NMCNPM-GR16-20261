@@ -31,7 +31,7 @@ public class TamTruTamVangController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private static final String CHUA_CHON_HO =
-            "Vui lòng chọn một hộ gia đình ở trên.";
+            "Chọn một hộ gia đình ở trên để xem lịch sử khai báo.";
 
     private final HoGiaDinhService hoService;
     private final TamTruTamVangService ttvService;
@@ -219,7 +219,8 @@ public class TamTruTamVangController {
     private void themKhaiBao() {
         NguoiTrongHo nk = oNhanKhau.getValue();
         if (nk == null) {
-            hienLoi("Vui lòng chọn nhân khẩu trước.");
+            hienLoi("Chưa chọn nhân khẩu. "
+                    + "Hãy chọn người cần khai báo ở ô Nhân khẩu.");
             return;
         }
         try {

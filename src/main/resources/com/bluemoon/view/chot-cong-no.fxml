@@ -45,7 +45,7 @@
                            minHeight="-Infinity"/>
                 </VBox>
                 <HBox spacing="12" alignment="CENTER_LEFT">
-                    <Label text="Tháng *" minWidth="-Infinity"/>
+                    <Label text="Tháng *" styleClass="nhan-truong" minWidth="-Infinity"/>
                     <VBox spacing="4">
                         <ComboBox fx:id="cboThang" prefWidth="220"/>
                         <Label fx:id="loiThang" styleClass="thong-bao-loi"
@@ -87,25 +87,25 @@
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                     prefWidth="100" minWidth="100" maxWidth="100"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                     prefWidth="170" minWidth="130"/>
-                        <TableColumn fx:id="cotKhoan" text="Khoản thu"
-                                     prefWidth="130" minWidth="100"/>
+                                     prefWidth="96" minWidth="96" maxWidth="96"/>
+                        <TableColumn fx:id="cotChuHo" styleClass="cot-nhan-dien" text="Chủ hộ"
+                                     prefWidth="170" minWidth="168"/>
+                        <TableColumn fx:id="cotKhoan" styleClass="cot-nhan-dien" text="Khoản thu"
+                                     prefWidth="105" minWidth="102"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
-                                     prefWidth="100" minWidth="100" maxWidth="100"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     prefWidth="102" minWidth="102" maxWidth="102"
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
-                                     prefWidth="110" minWidth="110" maxWidth="110"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     prefWidth="112" minWidth="112" maxWidth="112"
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
-                                     prefWidth="130" minWidth="130" maxWidth="130"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     prefWidth="120" minWidth="120" maxWidth="120"
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="130" minWidth="130" maxWidth="130"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     prefWidth="120" minWidth="120" maxWidth="120"
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú"
-                                     prefWidth="180" minWidth="90"/>
+                                     prefWidth="80" minWidth="75"/>
                     </columns>
                 </TableView>
             </VBox>

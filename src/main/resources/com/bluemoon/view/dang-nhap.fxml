@@ -8,28 +8,57 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.shape.Circle?>
+<?import com.bluemoon.util.HinhBieuTuong?>
 
 <!-- Màn đăng nhập (US-021), 1120×645, chia đôi theo thiết kế Figma (#70).
      Ứng dụng mở lên là màn này; đăng nhập đúng mới vào cửa sổ chính. -->
 <HBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.DangNhapController">
-    <VBox styleClass="nua-gioi-thieu" prefWidth="430" minWidth="430">
-        <HBox styleClass="hang-logo">
-            <fx:include source="logo.fxml"/>
-            <Label text="BlueMoon" styleClass="ten-ung-dung-lon"/>
-        </HBox>
-        <Region VBox.vgrow="ALWAYS"/>
-        <Label text="Quản lý chung cư&#10;đơn giản và minh bạch"
-               styleClass="cau-gioi-thieu" wrapText="true"
-               minHeight="-Infinity"/>
-        <Label text="Một nơi quản lý hộ gia đình, khoản thu và công nợ cho Ban quản trị và Thủ quỹ."
-               styleClass="loi-gioi-thieu" wrapText="true"
-               minHeight="-Infinity"/>
-        <Region VBox.vgrow="ALWAYS"/>
-    </VBox>
+    <StackPane styleClass="nua-gioi-thieu, co-trang-tri" prefWidth="430"
+               minWidth="430">
+        <!-- Hình tròn trang trí mờ, không nhận chuột, không chiếm chỗ. -->
+        <Pane mouseTransparent="true" StackPane.alignment="TOP_LEFT">
+            <Circle centerX="430" centerY="80" radius="150"
+                    styleClass="vong-trang-tri"/>
+            <Circle centerX="40" centerY="610" radius="110"
+                    styleClass="vong-trang-tri"/>
+            <Circle centerX="380" centerY="520" radius="34"
+                    styleClass="vong-trang-tri, dam"/>
+        </Pane>
+        <VBox styleClass="noi-dung-gioi-thieu">
+            <HBox styleClass="hang-logo">
+                <fx:include source="logo.fxml"/>
+                <Label text="BlueMoon" styleClass="ten-ung-dung-lon"/>
+            </HBox>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label text="Quản lý chung cư&#10;đơn giản và minh bạch"
+                   styleClass="cau-gioi-thieu" wrapText="true"
+                   minHeight="-Infinity"/>
+            <Label text="Một nơi quản lý hộ gia đình, khoản thu và công nợ cho Ban quản trị và Thủ quỹ."
+                   styleClass="loi-gioi-thieu" wrapText="true"
+                   minHeight="-Infinity"/>
+            <VBox styleClass="danh-sach-diem-manh">
+                <HBox styleClass="diem-manh">
+                    <HinhBieuTuong ten="HO_GIA_DINH" canh="20"/>
+                    <Label text="Hộ gia đình, nhân khẩu, tạm trú"/>
+                </HBox>
+                <HBox styleClass="diem-manh">
+                    <HinhBieuTuong ten="THU_PHI" canh="20"/>
+                    <Label text="Khoản thu, thu phí, công nợ"/>
+                </HBox>
+                <HBox styleClass="diem-manh">
+                    <HinhBieuTuong ten="THONG_KE" canh="20"/>
+                    <Label text="Thống kê và báo cáo Excel"/>
+                </HBox>
+            </VBox>
+            <Region VBox.vgrow="ALWAYS"/>
+        </VBox>
+    </StackPane>
     <StackPane styleClass="nen-dang-nhap" HBox.hgrow="ALWAYS">
-        <VBox styleClass="form-dang-nhap" maxWidth="512"
+        <VBox styleClass="khung, form-dang-nhap" maxWidth="440"
               maxHeight="-Infinity">
             <VBox styleClass="dau-dang-nhap">
                 <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
@@ -38,13 +67,13 @@
             </VBox>
 
             <VBox styleClass="o-form">
-                <Label text="Tên đăng nhập"/>
+                <Label styleClass="nhan-truong" text="Tên đăng nhập"/>
                 <TextField fx:id="tenDangNhap"/>
                 <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"
                        wrapText="true" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label text="Mật khẩu"/>
+                <Label styleClass="nhan-truong" text="Mật khẩu"/>
                 <PasswordField fx:id="matKhau"/>
                 <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
                        wrapText="true" visible="false"/>

@@ -5,8 +5,12 @@
 <?import javafx.scene.chart.StackedBarChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import com.bluemoon.util.HinhBieuTuong?>
 
 <!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -16,67 +20,93 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Trang chính" styleClass="tieu-de-trang"/>
-            <Label text="Số liệu cư dân hiện tại."
+            <Label text="Số liệu cư dân và tình hình thu phí."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
-    <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
-    <HBox fx:id="hangNhacChot" styleClass="khung" spacing="16"
-          alignment="CENTER_LEFT" visible="false">
-        <Label text="Chưa chốt" styleClass="nhan-trang-thai, canh-bao"
-               minWidth="-Infinity"/>
-        <VBox HBox.hgrow="ALWAYS">
-            <Label fx:id="cauNhacChot" styleClass="gia-tri-chi-xem"
-                   wrapText="true" minHeight="-Infinity"/>
-            <Label text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
-                   styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
-        <Button text="Mở Chốt công nợ" onAction="#moChotCongNo"
-                styleClass="nut-chinh" minWidth="-Infinity"/>
-    </HBox>
-    <HBox styleClass="hang-the">
-        <VBox styleClass="the-so-lieu">
-            <HBox styleClass="dau-the">
-                <Label text="HG" styleClass="o-ten-tat"/>
-                <Label text="Hộ đang ở" styleClass="chu-phu"/>
-            </HBox>
-            <Label fx:id="soHo" styleClass="so-lon"/>
-        </VBox>
-        <VBox styleClass="the-so-lieu">
-            <HBox styleClass="dau-the">
-                <Label text="NK" styleClass="o-ten-tat"/>
-                <Label text="Nhân khẩu đang ở" styleClass="chu-phu"/>
-            </HBox>
-            <Label fx:id="soNhanKhau" styleClass="so-lon"/>
-        </VBox>
-        <VBox styleClass="the-so-lieu">
-            <HBox styleClass="dau-the">
-                <Label text="TH" styleClass="o-ten-tat"/>
-                <Label text="Đã thu tháng này" styleClass="chu-phu"/>
-            </HBox>
-            <Label fx:id="tongThuThang" styleClass="so-lon"/>
-            <Label fx:id="tyLeThuThang" styleClass="chu-phu"/>
-        </VBox>
-    </HBox>
-    <VBox styleClass="khung" spacing="8">
-        <Label text="THU PHÍ 6 THÁNG GẦN NHẤT" styleClass="tieu-de-khung"/>
-        <!-- ui.md "Quy tắc biểu đồ": đơn vị trục Y nằm ngang ở đầu trục,
-             không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi xoay). -->
-        <Label text="Triệu đồng" styleClass="don-vi-truc"/>
-        <StackedBarChart fx:id="bieuDoCongNo" animated="false"
-                         legendVisible="true" prefHeight="320.0"
-                         minHeight="300.0">
-            <xAxis>
-                <CategoryAxis label="Tháng"/>
-            </xAxis>
-            <yAxis>
-                <NumberAxis forceZeroInRange="true"/>
-            </yAxis>
-        </StackedBarChart>
-    </VBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true"
            visible="false"/>
+    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox styleClass="noi-dung">
+            <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
+            <HBox fx:id="hangNhacChot" styleClass="khung, the-nhac"
+                  spacing="16" alignment="CENTER_LEFT" visible="false">
+                <StackPane styleClass="o-bieu-tuong">
+                    <HinhBieuTuong ten="CANH_BAO" canh="24"/>
+                </StackPane>
+                <VBox HBox.hgrow="ALWAYS" spacing="2">
+                    <Label fx:id="cauNhacChot" styleClass="tieu-de-nhac"
+                           wrapText="true" minHeight="-Infinity"/>
+                    <Label text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
+                           wrapText="true" minHeight="-Infinity"/>
+                </VBox>
+                <Button text="Mở Chốt công nợ" onAction="#moChotCongNo"
+                        styleClass="nut-chinh" minWidth="-Infinity"/>
+            </HBox>
+            <HBox styleClass="hang-the">
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <HBox styleClass="dau-the">
+                        <StackPane styleClass="o-bieu-tuong">
+                            <HinhBieuTuong ten="TOA_NHA" canh="24"/>
+                        </StackPane>
+                        <Label text="Hộ đang ở" styleClass="chu-phu"
+                               wrapText="true" minHeight="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="soHo" styleClass="so-lon"/>
+                </VBox>
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <HBox styleClass="dau-the">
+                        <StackPane styleClass="o-bieu-tuong">
+                            <HinhBieuTuong ten="NHOM_NGUOI" canh="24"/>
+                        </StackPane>
+                        <Label text="Nhân khẩu đang ở" styleClass="chu-phu"
+                               wrapText="true" minHeight="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="soNhanKhau" styleClass="so-lon"/>
+                </VBox>
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <HBox styleClass="dau-the">
+                        <StackPane styleClass="o-bieu-tuong">
+                            <HinhBieuTuong ten="DA_THU" canh="24"/>
+                        </StackPane>
+                        <Label text="Đã thu tháng này" styleClass="chu-phu"
+                               wrapText="true" minHeight="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="tongThuThang" styleClass="so-lon"/>
+                    <Label fx:id="tyLeThuThang" styleClass="chu-phu"
+                           wrapText="true" minHeight="-Infinity"/>
+                </VBox>
+            </HBox>
+            <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
+            <VBox fx:id="khungTacVuNhanh" styleClass="khung">
+                <VBox styleClass="dau-khung">
+                    <Label text="TÁC VỤ NHANH" styleClass="tieu-de-khung"/>
+                    <Label text="Mở nhanh các việc làm hằng ngày."
+                           styleClass="mo-ta-khung" wrapText="true"
+                           minHeight="-Infinity"/>
+                </VBox>
+                <FlowPane fx:id="hangTacVuNhanh" styleClass="hang-thao-tac"/>
+            </VBox>
+            <VBox styleClass="khung" spacing="8" VBox.vgrow="ALWAYS">
+                <Label text="THU PHÍ 6 THÁNG GẦN NHẤT" styleClass="tieu-de-khung"/>
+                <!-- ui.md "Quy tắc biểu đồ": đơn vị trục Y nằm ngang ở đầu
+                     trục, không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi
+                     xoay). Biểu đồ giãn hết phần còn lại của trang. -->
+                <Label text="Triệu đồng" styleClass="don-vi-truc"/>
+                <StackedBarChart fx:id="bieuDoCongNo" animated="false"
+                                 legendVisible="true" prefHeight="300.0"
+                                 minHeight="240.0" VBox.vgrow="ALWAYS">
+                    <xAxis>
+                        <CategoryAxis label="Tháng"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis forceZeroInRange="true"/>
+                    </yAxis>
+                </StackedBarChart>
+            </VBox>
+        </VBox>
+    </ScrollPane>
 </VBox>
