@@ -51,22 +51,22 @@
                 <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="170"
-                             minWidth="130"/>
+                <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="220"
+                             minWidth="120"/>
                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
-                             prefWidth="105" minWidth="105" maxWidth="105"/>
+                             prefWidth="120" minWidth="120" maxWidth="120"/>
                 <TableColumn fx:id="cotCccd" text="Số CCCD"
-                             prefWidth="135" minWidth="135" maxWidth="135"/>
+                             prefWidth="150" minWidth="150" maxWidth="150"/>
                 <TableColumn fx:id="cotCanHo" text="Căn hộ"
-                             prefWidth="80" minWidth="80" maxWidth="80"/>
+                             prefWidth="95" minWidth="95" maxWidth="95"/>
                 <TableColumn fx:id="cotTuNgay" text="Từ ngày"
-                             prefWidth="105" minWidth="105" maxWidth="105"/>
+                             prefWidth="120" minWidth="120" maxWidth="120"/>
                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
-                             prefWidth="105" minWidth="105" maxWidth="105"/>
+                             prefWidth="120" minWidth="120" maxWidth="120"/>
                 <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="200"
-                             minWidth="100"/>
-                <TableColumn fx:id="cotNoiDen" text="Nơi đến" prefWidth="150"
-                             minWidth="100"/>
+                             minWidth="90"/>
+                <TableColumn fx:id="cotNoiDen" text="Nơi đến" prefWidth="120"
+                             minWidth="90"/>
             </columns>
         </TableView>
     </VBox>
