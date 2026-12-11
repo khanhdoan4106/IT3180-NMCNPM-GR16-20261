@@ -157,12 +157,136 @@ class PhieuThuDaoJdbcIT {
                         new BigDecimal("350000"))),
                 HinhThucThanhToan.CHUYEN_KHOAN, null, null);
 
-        dao.lapPhieu(thuPhi, thuNgan);
+        PhieuThu phieu = dao.lapPhieu(thuPhi, thuNgan);
         assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu_chi_tiet "
                 + "WHERE phai_nop_id = " + pnId));
-        // US-011 kiểm tra trước; CSDL vẫn chặn thu trùng, không lưu gì.
-        assertThrows(LoiCsdl.class, () -> dao.lapPhieu(thuPhi, thuNgan));
+        // Giả định 34: thu lại khoản đã thu bị từ chối, báo số biên lai.
+        IllegalStateException loi = assertThrows(IllegalStateException.class,
+                () -> dao.lapPhieu(thuPhi, thuNgan));
+        assertEquals("Khoản Phí dịch vụ tháng " + thang() + " đã được thu ở "
+                + "phiếu " + phieu.soBienLai() + "."
+                + PhieuThuDaoJdbc.TRA_CUU_LAI, loi.getMessage());
         assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu"));
+    }
+
+    @Test
+    void giaDinh34_khoanPhaiNopHopLeThuDuocCungDongGop() throws SQLException {
+        KhoanCuaHo k = taoKhoanPhaiNop(hoId, "350000");
+
+        PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(k.khoanId, k.pnId,
+                        new BigDecimal("350000")),
+                DongPhieuThu.dongGop(quyNgheo, new BigDecimal("20000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null), thuNgan);
+
+        assertEquals(370000, dem("SELECT tong_tien FROM phieu_thu WHERE id = "
+                + phieu.id()));
+        assertEquals(phieu.id(), dem("SELECT phieu_thu_id FROM "
+                + "phieu_thu_chi_tiet WHERE phai_nop_id = " + k.pnId));
+    }
+
+    @Test
+    void giaDinh34_khoanCuaHoKhacBiTuChoiCaPhieu() throws SQLException {
+        int hoKhac = new HoGiaDinhDaoJdbc(nguon).themHoGiaDinh(
+                new YeuCauThemHo("B-202", LoaiCanHo.CAN_HO, 2,
+                        new BigDecimal("50.00"), null, HOM_NAY.minusDays(30),
+                        "Lê Văn C", HOM_NAY.minusYears(35), "NAM",
+                        "001090000002"), thuNgan);
+        KhoanCuaHo k = taoKhoanPhaiNop(hoKhac, "250000");
+
+        IllegalStateException loi = assertThrows(IllegalStateException.class,
+                () -> dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                        DongPhieuThu.dongGop(quyNgheo,
+                                new BigDecimal("20000")),
+                        DongPhieuThu.khoanPhaiNop(k.khoanId, k.pnId,
+                                new BigDecimal("250000"))),
+                        HinhThucThanhToan.TIEN_MAT, null, null), thuNgan));
+        assertEquals("Khoản Phí dịch vụ tháng " + thang() + " không thuộc hộ "
+                + "đang thu." + PhieuThuDaoJdbc.TRA_CUU_LAI, loi.getMessage());
+        khongLuuGi();
+    }
+
+    @Test
+    void giaDinh34_khacKhoanThuBiTuChoiCaPhieu() throws SQLException {
+        KhoanCuaHo k = taoKhoanPhaiNop(hoId, "350000");
+        int khoanKhac = chen("INSERT INTO khoan_phi (ten, loai, cach_tinh, "
+                + "don_gia, tu_ngay) VALUES ('Phí quản lý', 'BAT_BUOC', "
+                + "'THEO_DIEN_TICH', 7000, '" + HOM_NAY.withDayOfMonth(1)
+                + "')");
+
+        IllegalStateException loi = assertThrows(IllegalStateException.class,
+                () -> dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                        DongPhieuThu.khoanPhaiNop(khoanKhac, k.pnId,
+                                new BigDecimal("350000"))),
+                        HinhThucThanhToan.TIEN_MAT, null, null), thuNgan));
+        assertEquals("Khoản Phí dịch vụ tháng " + thang() + " không khớp "
+                + "khoản thu ghi trên phiếu." + PhieuThuDaoJdbc.TRA_CUU_LAI,
+                loi.getMessage());
+        khongLuuGi();
+    }
+
+    @Test
+    void giaDinh34_soTienDaBiSuaBiTuChoiCaPhieu() throws SQLException {
+        KhoanCuaHo k = taoKhoanPhaiNop(hoId, "350000");
+        // Máy khác sửa số tiền (US-008) sau khi người thu đã tra cứu.
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE phai_nop SET so_tien = 300000 "
+                    + "WHERE id = " + k.pnId);
+        }
+
+        IllegalStateException loi = assertThrows(IllegalStateException.class,
+                () -> dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                        DongPhieuThu.khoanPhaiNop(k.khoanId, k.pnId,
+                                new BigDecimal("350000"))),
+                        HinhThucThanhToan.TIEN_MAT, null, null), thuNgan));
+        assertEquals("Số tiền khoản Phí dịch vụ tháng " + thang()
+                + " vừa đổi thành 300.000 đ." + PhieuThuDaoJdbc.TRA_CUU_LAI,
+                loi.getMessage());
+        khongLuuGi();
+    }
+
+    /** Mã khoản thu và khoản phải nộp vừa tạo. */
+    private record KhoanCuaHo(int khoanId, int pnId) {
+    }
+
+    /**
+     * Tạo (hoặc dùng lại) khoản "Phí dịch vụ" và đợt thu tháng này, rồi
+     * một khoản phải nộp của hộ với số tiền cho trước.
+     */
+    private KhoanCuaHo taoKhoanPhaiNop(int ho, String soTien)
+            throws SQLException {
+        int khoanId = dem("SELECT COALESCE(MAX(id), 0) FROM khoan_phi "
+                + "WHERE ten = 'Phí dịch vụ'");
+        if (khoanId == 0) {
+            khoanId = chen("INSERT INTO khoan_phi (ten, loai, cach_tinh, "
+                    + "don_gia, tu_ngay) VALUES ('Phí dịch vụ', 'BAT_BUOC', "
+                    + "'THEO_DIEN_TICH', 5000, '" + HOM_NAY.withDayOfMonth(1)
+                    + "')");
+        }
+        int dotId = dem("SELECT COALESCE(MAX(id), 0) FROM dot_thu");
+        if (dotId == 0) {
+            dotId = chen("INSERT INTO dot_thu (thang, nguoi_chot) VALUES ('"
+                    + HOM_NAY.withDayOfMonth(1) + "', " + thuNgan.id() + ")");
+        }
+        int pnId = chen("INSERT INTO phai_nop (dot_thu_id, ho_id, "
+                + "khoan_phi_id, dien_tich, don_gia, so_tien_goc, so_tien) "
+                + "VALUES (" + dotId + ", " + ho + ", " + khoanId
+                + ", 70, 5000, " + soTien + ", " + soTien + ")");
+        return new KhoanCuaHo(khoanId, pnId);
+    }
+
+    private static String thang() {
+        return String.format("%02d/%d", HOM_NAY.getMonthValue(),
+                HOM_NAY.getYear());
+    }
+
+    /** Phiếu bị từ chối: không có phiếu, dòng nào, số biên lai không tăng. */
+    private void khongLuuGi() throws SQLException {
+        assertEquals(0, dem("SELECT COUNT(*) FROM phieu_thu"));
+        assertEquals(0, dem("SELECT COUNT(*) FROM phieu_thu_chi_tiet"));
+        assertEquals(0, dem("SELECT COUNT(*) FROM bo_dem_bien_lai "
+                + "WHERE so_cuoi > 0"));
     }
 
     private YeuCauLapPhieu yc(int quy, String soTien) {
