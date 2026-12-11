@@ -16,6 +16,7 @@ import com.bluemoon.service.CuDanService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.ThongKeService;
+import com.bluemoon.util.BeRongCot;
 import com.bluemoon.util.BieuTuong;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.ManHinh;
@@ -93,6 +94,10 @@ public class TrangChinhController {
         hangNhacChot.managedProperty().bind(hangNhacChot.visibleProperty());
         khungTacVuNhanh.managedProperty().bind(
                 khungTacVuNhanh.visibleProperty());
+        // ui.md "Quy tắc biểu đồ": tính lại bề rộng cột khi trục X đổi
+        // cỡ (cửa sổ đổi cỡ, chú giải xuống dòng...).
+        bieuDoCongNo.getXAxis().widthProperty().addListener(
+                o -> chinhBeRongCot());
         taoTacVuNhanh();
         taiLai();
     }
@@ -196,7 +201,7 @@ public class TrangChinhController {
         }
         bieuDoCongNo.setData(FXCollections.observableArrayList(
                 dungHan, treHan, conNo));
-        bieuDoCongNo.setCategoryGap(32);
+        chinhBeRongCot();
 
         if (cacThang.isEmpty()) {
             tyLeThuThang.setText("Tỷ lệ thu công nợ: Chưa chốt");
@@ -206,6 +211,18 @@ public class TrangChinhController {
         tyLeThuThang.setText(hienTai.daChot()
                 ? "Tỷ lệ thu công nợ: " + hienTai.tyLeThu() + "%"
                 : "Tỷ lệ thu công nợ: Chưa chốt");
+    }
+
+    /**
+     * Đặt khoảng trống giữa hai cột để cột rộng 45% khoảng mốc, tối đa
+     * 72 px ({@link BeRongCot}). Cột chồng nên không có khoảng giữa các
+     * chuỗi trong một mốc.
+     */
+    private void chinhBeRongCot() {
+        int soMoc = bieuDoCongNo.getData().isEmpty() ? 0
+                : bieuDoCongNo.getData().get(0).getData().size();
+        bieuDoCongNo.setCategoryGap(BeRongCot.khoangGiuaCot(
+                bieuDoCongNo.getXAxis().getWidth(), soMoc));
     }
 
     private void themDuLieu(XYChart.Series<String, Number> chuoi,
