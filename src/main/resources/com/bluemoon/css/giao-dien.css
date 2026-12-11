@@ -917,16 +917,6 @@
     -fx-padding: 0 6;
 }
 
-/* Ô chữ xuống dòng: chừa trên dưới để các dòng chữ không sát mép dòng. */
-.table-row-cell .table-cell.o-xuong-dong {
-    -fx-padding: 6 6;
-}
-
-/* Chữ dài trong ô (CotBang.hienDuNoiDung) xuống dòng, không rút gọn "…". */
-.chu-o-xuong-dong {
-    -fx-fill: -mau-chu;
-}
-
 /* Dòng trống phía dưới bảng: nền trơn, không kẻ sọc như dòng có dữ liệu. */
 .table-row-cell:empty,
 .table-row-cell:empty:odd {

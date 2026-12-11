@@ -20,8 +20,6 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.control.skin.TableColumnHeader;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.scene.text.Text;
-import javafx.scene.text.TextBoundsType;
 
 /**
  * Bề rộng cột bảng theo ui.md (quy tắc cột bảng): cột nội dung cố định
@@ -43,8 +41,8 @@ public final class CotBang {
     /** Cao một dòng bảng ({@code -fx-cell-size} trong giao-dien.css). */
     private static final double CAO_DONG = 40;
 
-    /** Đệm trái phải của ô (giao-dien.css), để chữ xuống dòng vừa ô. */
-    private static final double DEM_NGANG_O = 12;
+    /** Khoảng trên, dưới chữ trong ô xuống dòng. */
+    private static final double LE_DOC_O = 6;
 
     /**
      * Lớp CSS đặt trên {@code TableColumn} trong FXML: cột chữ tự do giãn
@@ -190,26 +188,29 @@ public final class CotBang {
      */
     public static <S> void hienDuNoiDung(TableColumn<S, String> cot) {
         cot.setCellFactory(c -> new TableCell<>() {
-            private final Text chuO = new Text();
-
             {
                 getStyleClass().add("o-xuong-dong");
-                chuO.getStyleClass().add("chu-o-xuong-dong");
-                chuO.setBoundsType(TextBoundsType.LOGICAL_VERTICAL_CENTER);
-                chuO.wrappingWidthProperty().bind(
-                        cot.widthProperty().subtract(DEM_NGANG_O));
+                // Chữ nằm trong nhãn của chính ô, như ô một dòng bên cạnh,
+                // nên được căn giữa dọc giống nhau.
+                setWrapText(true);
+            }
+
+            @Override
+            protected double computePrefHeight(double rong) {
+                // TableRow hỏi chiều cao với bề rộng -1, khi đó nhãn coi
+                // chữ là một dòng: hỏi lại theo bề rộng cột.
+                return super.computePrefHeight(
+                        rong > 0 ? rong : cot.getWidth()) + 2 * LE_DOC_O;
             }
 
             @Override
             protected void updateItem(String chu, boolean rong) {
                 super.updateItem(chu, rong);
-                setText(null);
                 if (rong || chu == null || chu.isBlank()) {
-                    setGraphic(null);
+                    setText(null);
                     setTooltip(null);
                 } else {
-                    chuO.setText(chu);
-                    setGraphic(chuO);
+                    setText(chu);
                     setTooltip(new Tooltip(chu));
                 }
             }
