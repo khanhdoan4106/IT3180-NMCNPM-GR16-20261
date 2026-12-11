@@ -34,6 +34,14 @@
     -mau-nen-trung-tinh: #EEF1F6;
     -mau-nen-thong-tin: #EAF0FF;
 
+    /* Màu bóng đổ rất nhẹ cho khung và thẻ, tạo chiều sâu. */
+    -mau-bong: rgba(15, 23, 42, 0.07);
+    /* Dòng bảng khi rê chuột. */
+    -mau-dong-re: #EEF3FF;
+    /* Hình trang trí mờ trên nền màu menu (màn đăng nhập). */
+    -mau-trang-tri: rgba(255, 255, 255, 0.05);
+    -mau-trang-tri-dam: rgba(49, 92, 235, 0.35);
+
     -fx-font-family: "Be Vietnam Pro";
     -fx-font-size: 16px;
     -fx-background-color: -mau-nen;
@@ -80,12 +88,14 @@
 
 /* Một trang trong vùng thân. */
 .trang {
-    -fx-spacing: 16;
+    -fx-spacing: 20;
 }
 
-/* Các khung xếp dọc trong phần thân cuộn được. */
+/* Các khung xếp dọc trong phần thân cuộn được; chừa lề để bóng khung
+   không bị cắt. */
 .noi-dung {
-    -fx-spacing: 16;
+    -fx-spacing: 24;
+    -fx-padding: 0 4 12 0;
 }
 
 /* Thông báo: đặt managed theo visible để chỉ chiếm chỗ khi có chữ. */
@@ -108,6 +118,26 @@
     -fx-padding: 3 12;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
+}
+
+.nhan-trang-thai {
+    -fx-graphic-text-gap: 6;
+}
+
+.nhan-trang-thai .cham {
+    -fx-fill: -mau-chu-phu;
+}
+
+.nhan-trang-thai.tot .cham {
+    -fx-fill: -mau-thanh-cong;
+}
+
+.nhan-trang-thai.canh-bao .cham {
+    -fx-fill: -mau-canh-bao;
+}
+
+.nhan-trang-thai.xau .cham {
+    -fx-fill: -mau-loi;
 }
 
 .nhan-trang-thai.tot {
@@ -153,11 +183,26 @@
 
 .duong-dan {
     -fx-font-size: 16px;
+    -fx-text-fill: -mau-chu-phu;
 }
 
-.dong-phu-thanh-dau {
-    -fx-text-fill: -mau-chu-phu;
-    -fx-font-size: 14px;
+/* Ngày hôm nay ở góc phải thanh đầu, trong ô bo tròn nền nhạt. */
+.cum-ngay {
+    -fx-alignment: center-left;
+    -fx-max-height: 36;
+    -fx-spacing: 8;
+    -fx-padding: 6 14 6 12;
+    -fx-background-color: -mau-nen;
+    -fx-background-radius: 18;
+}
+
+.cum-ngay .bieu-tuong {
+    -fx-fill: -mau-chinh-dam;
+}
+
+.ngay-hom-nay {
+    -fx-font-size: 15px;
+    -fx-text-fill: -mau-chu;
 }
 
 .cum-duong-dan,
@@ -274,7 +319,7 @@
     -fx-text-fill: white;
     -fx-font-size: 16px;
     -fx-font-weight: normal;
-    -fx-graphic-text-gap: 10;
+    -fx-graphic-text-gap: 8;
     -fx-padding: 0 4 0 8;
 }
 
@@ -318,6 +363,27 @@
     -fx-text-fill: white;
 }
 
+/* Biểu tượng trước tên mục menu (BieuTuong): khung 34×28 như ô viết tắt
+   để chữ các mục thẳng hàng. */
+.o-bieu-tuong-menu {
+    -fx-min-width: 34;
+    -fx-pref-width: 34;
+    -fx-max-width: 34;
+}
+
+.nut-menu .bieu-tuong {
+    -fx-fill: -mau-chu-menu;
+}
+
+.nut-menu:hover .bieu-tuong,
+.nut-menu.dang-mo .bieu-tuong {
+    -fx-fill: white;
+}
+
+.nut-tren-nen-dam .bieu-tuong {
+    -fx-fill: -mau-chu-menu;
+}
+
 /* Thẻ người đăng nhập ở cuối menu. */
 .the-nguoi-dung {
     -fx-spacing: 8;
@@ -359,7 +425,7 @@
 }
 
 .vung-than {
-    -fx-padding: 20 24;
+    -fx-padding: 24 32;
     -fx-alignment: top-left;
 }
 
@@ -373,6 +439,45 @@
 
 .nua-gioi-thieu .label {
     -fx-text-fill: white;
+}
+
+/* Màn đăng nhập: nửa trái chuyển màu nhẹ từ màu menu sang màu menu chọn,
+   có vòng tròn trang trí mờ phía sau nội dung. */
+.nua-gioi-thieu.co-trang-tri {
+    -fx-background-color: linear-gradient(to bottom right, -mau-menu 35%,
+            -mau-menu-chon);
+    -fx-padding: 0;
+}
+
+.noi-dung-gioi-thieu {
+    -fx-padding: 48 40 32 48;
+    -fx-spacing: 24;
+}
+
+.vong-trang-tri {
+    -fx-fill: -mau-trang-tri;
+}
+
+.vong-trang-tri.dam {
+    -fx-fill: -mau-trang-tri-dam;
+}
+
+.danh-sach-diem-manh {
+    -fx-spacing: 12;
+    -fx-padding: 8 0 0 0;
+}
+
+.diem-manh {
+    -fx-alignment: center-left;
+    -fx-spacing: 12;
+}
+
+.diem-manh .bieu-tuong {
+    -fx-fill: -mau-chu-menu;
+}
+
+.nua-gioi-thieu .diem-manh .label {
+    -fx-text-fill: -mau-chu-menu;
 }
 
 .hang-logo {
@@ -422,6 +527,10 @@
     -fx-spacing: 18;
 }
 
+.khung.form-dang-nhap {
+    -fx-padding: 36 40;
+}
+
 .dau-dang-nhap {
     -fx-spacing: 4;
 }
@@ -429,16 +538,38 @@
 /* ---- Thẻ số liệu (trang chính) ---- */
 
 .hang-the {
-    -fx-spacing: 16;
+    -fx-spacing: 20;
 }
 
 .the-so-lieu {
     -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 12, 11;
-    -fx-padding: 20 24;
-    -fx-spacing: 6;
-    -fx-min-width: 220;
+    -fx-padding: 24;
+    -fx-spacing: 12;
+    -fx-min-width: 200;
+    -fx-effect: dropshadow(gaussian, -mau-bong, 14, 0, 0, 2);
+}
+
+/* Ô bo tròn nền nhạt chứa biểu tượng của thẻ số liệu. */
+.o-bieu-tuong {
+    -fx-background-color: -mau-nen-thong-tin;
+    -fx-background-radius: 12;
+    -fx-min-width: 48;
+    -fx-min-height: 48;
+    -fx-max-width: 48;
+    -fx-max-height: 48;
+}
+
+.o-bieu-tuong .bieu-tuong {
+    -fx-fill: -mau-chinh-dam;
+}
+
+/* Thẻ nhắc chốt công nợ: vạch màu cảnh báo bên trái. */
+.khung.the-nhac {
+    -fx-background-color: -mau-vien-mo, -mau-canh-bao, -mau-be-mat;
+    -fx-background-insets: 0, 1, 1 1 1 5;
+    -fx-background-radius: 12, 11, 0 11 11 0;
 }
 
 .dau-the {
@@ -449,6 +580,7 @@
 .so-lon {
     -fx-font-size: 34px;
     -fx-font-weight: bold;
+    -fx-text-fill: -mau-chu;
 }
 
 /* ---- Nút: nút không có kiểu riêng là nút phụ ---- */
@@ -525,6 +657,11 @@
 }
 
 /* Ô đang sai: viền màu lỗi, giữ nguyên kích thước. */
+/* Ô chỉ để xem (không sửa được): nền nhạt để phân biệt với ô nhập. */
+.text-field:readonly {
+    -fx-background-color: -mau-vien-mo, -mau-nen;
+}
+
 .text-field.o-sai,
 .combo-box.o-sai {
     -fx-background-color: -mau-loi, -mau-be-mat;
@@ -538,13 +675,21 @@
     -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 12, 11;
-    -fx-padding: 20 24;
+    -fx-padding: 24;
     -fx-spacing: 16;
+    -fx-effect: dropshadow(gaussian, -mau-bong, 14, 0, 0, 2);
 }
 
-/* Tiêu đề khung và dòng phụ. */
+/* Khung báo trống (trang chưa xây dựng): nội dung căn giữa. */
+.khung-trong {
+    -fx-alignment: center;
+    -fx-padding: 56 24;
+    -fx-spacing: 10;
+}
+
+/* Tiêu đề khung và dòng phụ; cách nội dung bên dưới 16 (spacing khung). */
 .dau-khung {
-    -fx-spacing: 2;
+    -fx-spacing: 4;
 }
 
 .luoi-form {
@@ -637,8 +782,10 @@
 /* ---- Bảng ---- */
 
 .table-view {
-    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 1;
 }
 
 .table-view:focused {
@@ -646,15 +793,25 @@
     -fx-background-insets: 0, 2;
 }
 
+.table-view .column-header-background {
+    -fx-background-color: -mau-nen;
+    -fx-background-radius: 7 7 0 0;
+}
+
 .table-view .column-header,
 .table-view .filler {
-    -fx-background-color: -mau-nen;
+    -fx-background-color: transparent, -mau-nen;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-border-color: transparent;
+    -fx-padding: 8 0;
 }
 
 .table-view .column-header .label {
     -fx-text-fill: -mau-chu-phu;
     -fx-font-size: 15px;
     -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0 10;
 }
 
 .table-row-cell {
@@ -666,6 +823,10 @@
     -fx-background-color: -mau-dong-xen-ke;
 }
 
+.table-row-cell:filled:hover {
+    -fx-background-color: -mau-dong-re;
+}
+
 /* Dòng chọn: vạch màu chính bên trái. */
 .table-row-cell:selected {
     -fx-background-color: -mau-chinh, -mau-dong-chon;
@@ -675,6 +836,14 @@
 .table-row-cell .table-cell {
     -fx-alignment: center-left;
     -fx-text-fill: -mau-chu;
+    -fx-border-color: transparent;
+    -fx-padding: 0 10;
+}
+
+/* Cột số và tiền căn phải (ui.md): gắn lớp "cot-so" cho TableColumn. */
+.table-row-cell .table-cell.cot-so,
+.table-view .column-header.cot-so .label {
+    -fx-alignment: center-right;
 }
 
 .table-view .placeholder .label {
@@ -689,7 +858,14 @@
     -fx-border-color: -mau-chu-phu;
     -fx-border-width: 1;
 }
-.chart-legend { -fx-font-size: 14px; }
+.chart-legend {
+    -fx-font-size: 14px;
+    -fx-background-color: transparent;
+}
+.chart-plot-background { -fx-background-color: transparent; }
+.chart-horizontal-grid-lines { -fx-stroke: -mau-vien-mo; }
+.chart-vertical-grid-lines { -fx-stroke: transparent; }
+.chart-alternative-row-fill { -fx-fill: transparent; }
 .axis { -fx-tick-label-font-size: 14px; }
 /* Đơn vị trục Y đặt ngang trên đầu trục, thẳng mép trái số trên trục. */
 .don-vi-truc {

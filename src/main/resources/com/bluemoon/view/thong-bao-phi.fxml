@@ -94,14 +94,14 @@
                                      prefWidth="135"/>
                         <TableColumn fx:id="cotThangNay" text="Khoản tháng"
                                      prefWidth="130"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotNoTruoc" text="Nợ tháng trước"
                                      prefWidth="140"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotTongCanDong"
                                      text="Tổng cần đóng"
                                      prefWidth="145"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                     </columns>
                 </TableView>
             </VBox>

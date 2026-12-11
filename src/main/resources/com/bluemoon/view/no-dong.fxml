@@ -46,10 +46,10 @@
                              prefWidth="300"/>
                 <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
                              prefWidth="180"
-                             style="-fx-alignment: CENTER-RIGHT;"/>
+                             styleClass="cot-so"/>
                 <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
                              prefWidth="220"
-                             style="-fx-alignment: CENTER-RIGHT;"/>
+                             styleClass="cot-so"/>
             </columns>
         </TableView>
         <Label fx:id="thongBaoRong" styleClass="chu-phu"

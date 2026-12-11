@@ -94,16 +94,16 @@
                                      prefWidth="140"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
                                      prefWidth="95"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
                                      prefWidth="115"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
                                      prefWidth="120"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
                                      prefWidth="125"
-                                     style="-fx-alignment: CENTER-RIGHT;"/>
+                                     styleClass="cot-so"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú"
                                      prefWidth="180"/>
                     </columns>

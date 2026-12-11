@@ -6,7 +6,9 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import com.bluemoon.util.HinhBieuTuong?>
 
 <!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -16,14 +18,14 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Trang chính" styleClass="tieu-de-trang"/>
-            <Label text="Số liệu cư dân hiện tại."
+            <Label text="Số liệu cư dân và tình hình thu phí."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
     <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
-    <HBox fx:id="hangNhacChot" styleClass="khung" spacing="16"
+    <HBox fx:id="hangNhacChot" styleClass="khung, the-nhac" spacing="16"
           alignment="CENTER_LEFT" visible="false">
         <Label text="Chưa chốt" styleClass="nhan-trang-thai, canh-bao"
                minWidth="-Infinity"/>
@@ -38,27 +40,37 @@
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
     <HBox styleClass="hang-the">
-        <VBox styleClass="the-so-lieu">
+        <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
             <HBox styleClass="dau-the">
-                <Label text="HG" styleClass="o-ten-tat"/>
-                <Label text="Hộ đang ở" styleClass="chu-phu"/>
+                <StackPane styleClass="o-bieu-tuong">
+                    <HinhBieuTuong ten="TOA_NHA" canh="24"/>
+                </StackPane>
+                <Label text="Hộ đang ở" styleClass="chu-phu"
+                       wrapText="true" minHeight="-Infinity"/>
             </HBox>
             <Label fx:id="soHo" styleClass="so-lon"/>
         </VBox>
-        <VBox styleClass="the-so-lieu">
+        <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
             <HBox styleClass="dau-the">
-                <Label text="NK" styleClass="o-ten-tat"/>
-                <Label text="Nhân khẩu đang ở" styleClass="chu-phu"/>
+                <StackPane styleClass="o-bieu-tuong">
+                    <HinhBieuTuong ten="NHOM_NGUOI" canh="24"/>
+                </StackPane>
+                <Label text="Nhân khẩu đang ở" styleClass="chu-phu"
+                       wrapText="true" minHeight="-Infinity"/>
             </HBox>
             <Label fx:id="soNhanKhau" styleClass="so-lon"/>
         </VBox>
-        <VBox styleClass="the-so-lieu">
+        <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
             <HBox styleClass="dau-the">
-                <Label text="TH" styleClass="o-ten-tat"/>
-                <Label text="Đã thu tháng này" styleClass="chu-phu"/>
+                <StackPane styleClass="o-bieu-tuong">
+                    <HinhBieuTuong ten="DA_THU" canh="24"/>
+                </StackPane>
+                <Label text="Đã thu tháng này" styleClass="chu-phu"
+                       wrapText="true" minHeight="-Infinity"/>
             </HBox>
             <Label fx:id="tongThuThang" styleClass="so-lon"/>
-            <Label fx:id="tyLeThuThang" styleClass="chu-phu"/>
+            <Label fx:id="tyLeThuThang" styleClass="chu-phu"
+                   wrapText="true" minHeight="-Infinity"/>
         </VBox>
     </HBox>
     <VBox styleClass="khung" spacing="8">

@@ -9,6 +9,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
@@ -19,6 +20,9 @@ import javafx.scene.layout.VBox;
  * chỗ.
  */
 public final class DieuHuong {
+
+    /** Cạnh biểu tượng của trang chưa xây dựng (điểm ảnh). */
+    private static final double CANH_BIEU_TUONG_TRONG = 24;
 
     /** Thư mục chứa tệp FXML trong resources. */
     private static final String THU_MUC_VIEW = "/com/bluemoon/view/";
@@ -130,10 +134,17 @@ public final class DieuHuong {
     private static Node trangDangXayDung(ManHinh manHinh) {
         Label tieuDe = new Label(manHinh.getTen());
         tieuDe.getStyleClass().add("tieu-de-trang");
+        StackPane oBieuTuong = new StackPane(BieuTuong.tao(
+                BieuTuong.cua(manHinh) != null ? BieuTuong.cua(manHinh)
+                        : BieuTuong.TRANG_CHU, CANH_BIEU_TUONG_TRONG));
+        oBieuTuong.getStyleClass().add("o-bieu-tuong");
         Label loiNhan = new Label("Chức năng này đang được xây dựng.");
+        loiNhan.getStyleClass().add("tieu-de-khung");
         Label ghiChu = new Label("Màn hình sẽ có trong các Sprint tới.");
         ghiChu.getStyleClass().add("chu-phu");
-        VBox trang = new VBox(tieuDe, loiNhan, ghiChu);
+        VBox khung = new VBox(oBieuTuong, loiNhan, ghiChu);
+        khung.getStyleClass().addAll("khung", "khung-trong");
+        VBox trang = new VBox(tieuDe, khung);
         trang.getStyleClass().add("trang");
         return trang;
     }
