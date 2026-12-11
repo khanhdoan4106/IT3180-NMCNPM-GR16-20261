@@ -90,7 +90,7 @@
                                      prefWidth="100"/>
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-gian" prefWidth="180" minWidth="160"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="135"/>
+                                     prefWidth="148"/>
                         <TableColumn fx:id="cotThangNay" text="Khoản tháng"
                                      prefWidth="130"
                                      styleClass="cot-so"/>

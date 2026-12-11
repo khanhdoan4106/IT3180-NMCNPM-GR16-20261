@@ -35,10 +35,12 @@
                 <Label text="Chưa có thao tác nào được ghi."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotThoiDiem" text="Thời điểm" prefWidth="185" minWidth="185" maxWidth="185"/>
+                <TableColumn fx:id="cotThoiDiem" text="Thời điểm"
+                             prefWidth="190" minWidth="190" maxWidth="190"/>
                 <TableColumn fx:id="cotNguoiDung" text="Người thực hiện"
-                             prefWidth="150" minWidth="150" maxWidth="150"/>
-                <TableColumn fx:id="cotThaoTac" text="Thao tác" prefWidth="195" minWidth="195" maxWidth="195"/>
+                             prefWidth="136" minWidth="136" maxWidth="136"/>
+                <TableColumn fx:id="cotThaoTac" text="Thao tác"
+                             prefWidth="212" minWidth="212" maxWidth="212"/>
                 <TableColumn fx:id="cotDoiTuong" text="Đối tượng"
                              prefWidth="280" minWidth="150"/>
                 <TableColumn fx:id="cotNoiDung" text="Nội dung thay đổi"

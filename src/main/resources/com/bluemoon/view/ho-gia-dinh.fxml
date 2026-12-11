@@ -138,15 +138,24 @@
                         <Label fx:id="bangHoTrong" text="Chưa có hộ nào đang ở."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ" prefWidth="95"/>
-                        <TableColumn fx:id="cotLoaiCanHo" text="Loại" prefWidth="90"/>
-                        <TableColumn fx:id="cotTang" text="Tầng" prefWidth="60"/>
-                        <TableColumn fx:id="cotDienTich" text="Diện tích" prefWidth="100"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-gian" prefWidth="200" minWidth="130"/>
-                        <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="120"/>
-                        <TableColumn fx:id="cotSoThanhVien" text="Thành viên" prefWidth="100"/>
-                        <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển đến" prefWidth="150"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="140"/>
+                        <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
+                                     prefWidth="96"/>
+                        <TableColumn fx:id="cotLoaiCanHo" text="Loại"
+                                     prefWidth="101"/>
+                        <TableColumn fx:id="cotTang" text="Tầng"
+                                     prefWidth="58" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotDienTich" text="Diện tích"
+                                     prefWidth="102" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                                     prefWidth="168"/>
+                        <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại"
+                                     prefWidth="120"/>
+                        <TableColumn fx:id="cotSoThanhVien" text="Thành viên"
+                                     prefWidth="101" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển đến"
+                                     prefWidth="148"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                     prefWidth="148"/>
                     </columns>
                 </TableView>
             </VBox>
