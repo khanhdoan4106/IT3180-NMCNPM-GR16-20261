@@ -62,6 +62,7 @@ Tương phản đo lại (WCAG, tự tính):
 | Ô tìm Hộ gia đình bị nút ép mất gợi ý ở 1120 | Gợi ý "Tìm mã căn hộ, chủ hộ", ô rộng tối thiểu 204 px, hàng nút xuống dòng khi hẹp |
 | Ô chữ xuống dòng lệch lên 3 px so với ô một dòng bên cạnh | Lề trên dưới 6 px của ô làm lệch: bỏ lề dọc trong CSS, dùng nhãn của chính ô (`wrapText`), chiều cao đo theo bề rộng cột cộng 2 × 6 px. Đo lại: lệch 0 px. Dòng tối thiểu vẫn 40 px |
 | Tên khoản thu bị rút gọn ở Danh mục khoản thu 1366 ("Quỹ vì người n…") | Tên khoản thu, khoản phí, chủ hộ, họ tên là cột nhận diện (`cot-nhan-dien`): không rút gọn, hẹp thì xuống dòng. Thiếu chỗ thì cột chữ tự do (ghi chú, lý do, nơi đến…) co trước (`CotBang.chiaCot`, có kiểm thử). Ở Danh mục 1366 bảng chỉ còn 157 px cho tên khoản khi Ghi chú đã ở mức tối thiểu (bằng tiêu đề), nên "Quỹ vì người nghèo 2026" xuống hai dòng, đủ chữ; ở 1440 một dòng. Rà Thu phí (Tra cứu phí, Đóng góp), Thống kê theo khoản thu, Chốt công nợ: tên khoản, quỹ đủ chữ ở 1366. Báo cáo thu không có cột tên khoản |
+| Đóng góp tự nguyện ở 1120×645: lưới quỹ rộng hơn khung, ô "Số tiền lần này" bị che 87 px bên phải | Khung quỹ hẹp hơn 900 px thì ô số tiền xuống hàng riêng dưới mỗi quỹ, có nhãn "Số tiền lần này (đ)"; ô giữ bề rộng, chữ không thu nhỏ. Rộng hơn vẫn một hàng. Kiểm tra tự động trên 16 màn × 3 cỡ (kể cả Thu phí, Chốt công nợ, Danh mục khoản thu, Tài khoản): không ô nhập, nút, ô chọn nào vượt mép khung hoặc vùng cuộn |
 | Màu cột "Thu trễ hạn", "Còn nợ" viết cứng trong CSS | Đưa vào biến `.root` `-mau-thu-tre-han`, `-mau-con-no`; chú giải theo cùng biến, màu không đổi |
 
 Menu trái giữ 296 px.
@@ -105,6 +106,7 @@ xuống bảng.
 | Cột biểu đồ rộng nhất | ~127 px (#156 trước khi sửa) | 70,3 px |
 | Ô xuống dòng lệch dọc so với ô bên cạnh | 3 px (#156 trước khi sửa) | 0 px |
 | Tên khoản thu, quỹ bị rút gọn ở 1366×768 | chưa đo | 0 |
+| Ô nhập, nút bị che (vượt mép khung) | chưa đo | 0 trên 48 lần chụp ở 1366 và 1120 |
 | `mvn -q verify` | qua | qua, 346 kiểm thử, 0 lỗi checkstyle |
 
 ## Ảnh trước / sau
@@ -142,8 +144,6 @@ xuống bảng.
   Tạm trú tạm vắng, Báo cáo nhân khẩu, Danh mục khoản thu, Chốt công nợ,
   Thông báo phí, Thu phí, Nhật ký): bảng chỉ rộng khoảng 700 px, nên giữ cột
   nhận diện đủ chữ và cho cuộn ngang thay vì cắt chữ.
-- Đóng góp tự nguyện ở 1120×645: lưới quỹ rộng hơn khung nên ô "Số tiền
-  lần này" bị che một phần bên phải (tên quỹ vẫn đủ chữ, xuống dòng).
 - CSDL thử chỉ có 6 hộ, 11 nhân khẩu, nên chưa thử chữ dài (họ tên, địa
   chỉ dài hơn 166 px, ghi chú nhiều dòng).
 - Khi chạy, JavaFX vẫn ghi một cảnh báo CSS có từ trước ("String cannot be
