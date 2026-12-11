@@ -106,8 +106,8 @@
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotHoTen" text="Họ và tên" styleClass="cot-gian" prefWidth="170" minWidth="166"/>
-                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="135"/>
-                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="90"/>
+                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="142"/>
+                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="112"/>
                         <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
                         <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
                         <TableColumn fx:id="cotDiaChi" text="Nơi đến" prefWidth="150" minWidth="100" styleClass="cot-gian"/>

@@ -177,14 +177,14 @@
                         <Label text="Chưa có khoản thu nào."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-gian" prefWidth="220" minWidth="130"/>
+                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-gian" prefWidth="220" minWidth="110"/>
                         <TableColumn fx:id="cotLoai" text="Loại" prefWidth="100"/>
                         <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="160"/>
-                        <TableColumn fx:id="cotDonGia" text="Mức thu / Đơn giá" prefWidth="150"/>
+                        <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" prefWidth="118"/>
                         <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
                         <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="130"/>
-                        <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="80"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="124"/>
+                        <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="60"/>
                     </columns>
                 </TableView>
             </VBox>
