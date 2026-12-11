@@ -102,7 +102,7 @@
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label fx:id="bangTrong"
-                               text="Vui lòng chọn một hộ gia đình ở trên."/>
+                               text="Chọn một hộ gia đình ở trên để xem lịch sử khai báo."/>
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="150"/>

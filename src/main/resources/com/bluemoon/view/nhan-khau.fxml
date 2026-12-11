@@ -22,7 +22,7 @@
 
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
-            <Label text="Quản lý nhân khẩu" styleClass="tieu-de-trang"/>
+            <Label text="Nhân khẩu" styleClass="tieu-de-trang"/>
             <Label text="Khai báo thành viên và quan hệ với chủ hộ theo từng hộ."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
@@ -135,7 +135,7 @@
                 </HBox>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
-                        <Label text="Vui lòng chọn một hộ gia đình ở trên."/>
+                        <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="200"/>
