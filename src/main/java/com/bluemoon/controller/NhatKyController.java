@@ -5,6 +5,7 @@ import com.bluemoon.dao.NhatKyDaoJdbc;
 import com.bluemoon.model.NhatKy;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NhatKyService;
+import com.bluemoon.util.CotBang;
 import java.time.format.DateTimeFormatter;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -54,6 +55,9 @@ public class NhatKyController {
         cotNoiDung.setCellValueFactory(
                 cell -> new javafx.beans.property.SimpleStringProperty(
                         cell.getValue().noiDung()));
+        CotBang.hienDuNoiDung(cotDoiTuong);
+        CotBang.hienDuNoiDung(cotNoiDung);
+        CotBang.gianTheoBang(bangNhatKy, cotDoiTuong, cotNoiDung);
         thongBaoLoi.managedProperty().bind(
                 thongBaoLoi.visibleProperty());
         taiLai();
