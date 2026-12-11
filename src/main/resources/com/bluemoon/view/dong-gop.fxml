@@ -44,7 +44,7 @@
                        GridPane.rowIndex="0" GridPane.columnIndex="2"/>
                 <Label text="Đã ghi" styleClass="chu-phu" minWidth="-Infinity"
                        GridPane.rowIndex="0" GridPane.columnIndex="3"/>
-                <Label text="Số tiền lần này (đ)" styleClass="chu-phu" minWidth="-Infinity"
+                <Label fx:id="tieuDeSoTien" text="Số tiền lần này (đ)" styleClass="chu-phu" minWidth="-Infinity"
                        GridPane.rowIndex="0" GridPane.columnIndex="4"/>
             </GridPane>
             <Label fx:id="lblKhongCoQuy" visible="false"
