@@ -91,7 +91,7 @@
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                      prefWidth="180"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="135"/>
+                                     prefWidth="148"/>
                         <TableColumn fx:id="cotThangNay" text="Khoản tháng"
                                      prefWidth="130"
                                      styleClass="cot-so"/>

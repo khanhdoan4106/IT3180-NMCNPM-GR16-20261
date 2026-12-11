@@ -143,8 +143,8 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ), vòng ngoài cách 2 px (nút chính, nút nguy hiểm). Ô không đổi kích thước khi có tiêu điểm |
-| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; trạng thái là nhãn bo tròn; bảng trống có câu báo tiếng Việt |
-| Cột bảng | Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) đủ rộng để không bị rút gọn "…" ở 1120×645; cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
+| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; ô và tiêu đề cột lề trái phải 6 px; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; trạng thái là nhãn bo tròn; bảng trống có câu báo tiếng Việt |
+| Cột bảng | Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) đủ rộng để không bị rút gọn "…" ở 1120×645: bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px. Ở 1366 px không cột nào bị rút gọn với dữ liệu `seed.sql`; bảng không đủ chỗ thì cuộn ngang chứ không rút gọn. Riêng cột chữ tự do (nội dung nhật ký, ghi chú) được rút gọn và có chú thích hiện đủ chữ; cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px; tab thường chữ phụ |
 
 ## Quy tắc biểu đồ

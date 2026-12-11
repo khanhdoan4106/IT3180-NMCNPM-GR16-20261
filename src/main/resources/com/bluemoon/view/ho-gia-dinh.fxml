@@ -139,23 +139,23 @@
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                     prefWidth="110"/>
+                                     prefWidth="96"/>
                         <TableColumn fx:id="cotLoaiCanHo" text="Loại"
-                                     prefWidth="110"/>
+                                     prefWidth="101"/>
                         <TableColumn fx:id="cotTang" text="Tầng"
-                                     prefWidth="70"/>
+                                     prefWidth="58" styleClass="cot-so"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
-                                     prefWidth="130"/>
+                                     prefWidth="102" styleClass="cot-so"/>
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                     prefWidth="200"/>
+                                     prefWidth="168"/>
                         <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại"
-                                     prefWidth="130"/>
+                                     prefWidth="120"/>
                         <TableColumn fx:id="cotSoThanhVien" text="Thành viên"
-                                     prefWidth="100"/>
+                                     prefWidth="101" styleClass="cot-so"/>
                         <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển đến"
-                                     prefWidth="140"/>
+                                     prefWidth="148"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="150"/>
+                                     prefWidth="148"/>
                     </columns>
                 </TableView>
             </VBox>

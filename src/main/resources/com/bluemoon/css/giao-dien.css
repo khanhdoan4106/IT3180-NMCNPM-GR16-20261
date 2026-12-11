@@ -811,7 +811,7 @@
     -fx-font-size: 15px;
     -fx-font-weight: bold;
     -fx-alignment: center-left;
-    -fx-padding: 0 10;
+    -fx-padding: 0 6;
 }
 
 .table-row-cell {
@@ -837,7 +837,7 @@
     -fx-alignment: center-left;
     -fx-text-fill: -mau-chu;
     -fx-border-color: transparent;
-    -fx-padding: 0 10;
+    -fx-padding: 0 6;
 }
 
 /* Cột số và tiền căn phải (ui.md): gắn lớp "cot-so" cho TableColumn. */

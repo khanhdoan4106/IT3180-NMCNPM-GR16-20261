@@ -138,17 +138,17 @@
                         <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="200"/>
-                        <TableColumn fx:id="cotNgaySinh" text="Ngày sinh" prefWidth="120"/>
-                        <TableColumn fx:id="cotGioiTinh" text="Giới tính" prefWidth="90"/>
-                        <TableColumn fx:id="cotQuanHe" text="Quan hệ" prefWidth="120"/>
-                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="150"/>
+                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="168"/>
+                        <TableColumn fx:id="cotNgaySinh" text="Ngày sinh" prefWidth="118"/>
+                        <TableColumn fx:id="cotGioiTinh" text="Giới tính" prefWidth="82"/>
+                        <TableColumn fx:id="cotQuanHe" text="Quan hệ" prefWidth="100"/>
+                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="143"/>
                         <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
-                                     prefWidth="110"/>
+                                     prefWidth="104"/>
                         <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường trú"
-                                     prefWidth="180"/>
+                                     prefWidth="341"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="150"/>
+                                     prefWidth="148"/>
                     </columns>
                 </TableView>
             </VBox>
