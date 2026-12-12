@@ -7,7 +7,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
-- #PR11: kiểm thử đo thời gian Tra cứu phí, Hộ nợ đọng, Thống kê theo khoản
+- #167: kiểm thử đo thời gian Tra cứu phí, Hộ nợ đọng, Thống kê theo khoản
   thu, Báo cáo thu trên dữ liệu 500 hộ, 12 tháng; đều phải dưới 3 giây
   (NFR-005).
 
