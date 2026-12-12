@@ -259,7 +259,7 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                     bienDongDao.ghi(ketNoi, hoId, id, LoaiBienDong.CHUYEN_DI,
                             homNay, "Cả hộ chuyển đi", nguoiDung.id());
                 }
-                nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.HO_CHUYEN_DI,
+                nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.HO_CHUYEN_DI,
                         "Hộ " + maCanHo, noiDungChuyenDi(cacTen,
                                 tongNo(ketNoi, hoId)));
                 ketNoi.commit();
@@ -458,7 +458,7 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                             LoaiBienDong.TAM_TRU, yeuCau.tamTruTu(),
                             ghiChu, nguoiDung.id());
                 }
-                nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.THEM_HO,
+                nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.THEM_HO,
                         "Hộ " + yeuCau.maCanHo(), noiDungNhatKy(yeuCau));
                 ketNoi.commit();
                 return hoId;

@@ -74,6 +74,13 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
   UPDATE hoặc DELETE.
 - Trigger trong schema chặn UPDATE/DELETE ở CSDL, kể cả khi có lời gọi
   SQL ngoài giao diện.
+- Ghi nhật ký cũng là chỗ chặn tài khoản vừa bị khóa hoặc đổi vai trò
+  (giả định 17): câu INSERT lấy người ghi từ `tai_khoan` với điều kiện
+  còn hoạt động và đúng vai trò của phiên. Không thêm được dòng nào thì
+  ném `LoiTaiKhoanHetQuyen`, giao dịch rollback và ứng dụng về màn đăng
+  nhập. Nghiệp vụ mới gọi `NhatKyDao.ghi(ketNoi, nguoiDung, ...)`; thao
+  tác ghi mà không có dòng nhật ký (chốt công nợ không có khoản mới) gọi
+  `kiemTraNguoiGhi`.
 - Thời điểm do MySQL tự điền bằng `CURRENT_TIMESTAMP`; không lấy giờ
   trên máy người dùng.
 - Màn hình hiển thị tối đa 200 dòng mới nhất, sắp xếp theo

@@ -148,9 +148,12 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                         tongTienDot(ketNoi, dotThuId));
                 // UC014 8a: không có khoản mới thì không ghi nhật ký.
                 if (soMoi > 0) {
-                    nhatKyDao.ghi(ketNoi, nguoiChot.id(),
+                    nhatKyDao.ghi(ketNoi, nguoiChot,
                             ThaoTac.CHOT_CONG_NO, doiTuongNhatKy,
                             noiDungNhatKy.apply(ketQua));
+                } else {
+                    // Vẫn có thể vừa tạo đợt thu của tháng (giả định 17).
+                    nhatKyDao.kiemTraNguoiGhi(ketNoi, nguoiChot);
                 }
                 ketNoi.commit();
                 return ketQua;
@@ -296,7 +299,7 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                 }
 
                 NhatKySua nk = taoNhatKy.lap(truoc, truocVaThang.thang());
-                nhatKyDao.ghi(ketNoi, nguoiSua.id(),
+                nhatKyDao.ghi(ketNoi, nguoiSua,
                         ThaoTac.SUA_SO_TIEN_PHAI_NOP,
                         nk.doiTuong(), nk.noiDung());
 
