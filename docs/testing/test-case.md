@@ -480,14 +480,14 @@ của người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu
 |---|---|---|---|---|---|---|
 | SD-01 | Về sớm | Đợt tạm vắng, đến ngày lùi về hôm qua | Như trên; lập Báo cáo nhân khẩu ngày hôm nay | Danh sách đợt hiện ngày mới; báo cáo hôm nay không còn người này | AC-094 | Chưa chạy |
 | SD-02 | Gia hạn | Đến ngày thêm 1 tháng | Như trên; lập báo cáo ngày nằm trong phần gia hạn | Báo cáo có người này | AC-094 | Chưa chạy |
-| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Chưa chạy |
-| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Chưa chạy |
-| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Chưa chạy |
-| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Chưa chạy |
-| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Chưa chạy |
-| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Chưa chạy |
-| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Chưa chạy |
-| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Chưa chạy |
+| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Đạt (12/12) |
+| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Đạt (12/12) |
+| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Đạt (12/12) |
+| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Đạt (12/12) |
+| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Đạt (12/12) |
+| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Đạt (12/12) |
+| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Đạt (12/12) |
+| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Đạt (12/12) |
 
 ### 3.9. Danh sách tạm trú (US-032)
 
@@ -755,10 +755,10 @@ là chỗ cần bổ sung.
 | US-029 | AC-086 | Không đổi quan hệ từ hoặc sang Chủ hộ | **Chưa có** | SN-07, SN-08 |
 | US-029 | AC-087 | Chỉ Quản trị viên thấy, sửa dân tộc, tôn giáo | **Chưa có** | SN-09 |
 | US-029 | AC-088 | Nhật ký `SUA_NHAN_KHAU`, không có biến động mới | **Chưa có** | SN-10, SN-11 |
-| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | **Chưa có** | SD-01, SD-02 |
-| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | **Chưa có** | SD-03 – SD-07 |
-| US-031 | AC-096 | Không đổi được người của đợt | **Chưa có** | SD-08 |
-| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | **Chưa có** | SD-09, SD-10 |
+| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | `TamTruTamVangServiceTest.ac094_suaDotChuanHoaRoiGoiDao`; `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi` | SD-01, SD-02 |
+| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | `TamTruTamVangServiceTest.ac095_thieuNgaySaiThuTuHoacGhiNoiDenChoTamTru`; `SuaTamTruTamVangIT.ac095_chongDotKhacHoacTrungSoGiayBiTuChoi`, `ac095_khongDoiSangTamTruChoNguoiThuongTru` | SD-03 – SD-07 |
+| US-031 | AC-096 | Không đổi được người của đợt | `SuaTamTruTamVangIT.ac096_nguoiCuaDotKhongDoi` | SD-08 |
+| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi`, `ac097_ghiNhatKyLoiThiRollbackCaLichSu` | SD-09, SD-10 |
 | US-032 | AC-098 | Danh sách người đang tạm trú tại ngày chọn | **Chưa có** | TT-01 – TT-03 |
 | US-032 | AC-099 | Không có ai thì báo, không tạo tệp | **Chưa có** | TT-04 |
 | US-032 | AC-100 | Xuất Excel, in nhiều trang có xem trước | **Chưa có** | TT-05, TT-06 |
