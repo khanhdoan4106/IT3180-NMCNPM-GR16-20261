@@ -7,6 +7,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
+  điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia
+  đình; mã căn hộ không sửa được. Đổi diện tích của hộ đã chốt công nợ thì
+  hỏi lại trước khi lưu, số tiền các tháng đã chốt giữ nguyên. Đổi ngày
+  chuyển đến thì dòng "chuyển đến" cùng hộ trong Lịch sử biến động đổi ngày
+  theo, trong cùng giao dịch (giả định 60). Nhật ký ghi
+  giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
+  quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
+
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
   tự nguyện; hiển thị tổng tiền từ các phiếu chưa hủy, không có giao dịch
@@ -39,6 +48,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thay đổi
 
+- Tài liệu (#157): thêm US-028 – US-032 (sửa hộ, sửa nhân khẩu, sửa và đóng
+  khoản thu tự nguyện, sửa đợt tạm trú/tạm vắng, danh sách tạm trú),
+  AC-080 – AC-100, giả định 53 – 59 và test case; backlog thêm 12 SP cho
+  tuần chốt.
 - Bắt đầu Sprint 4 (#144): nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
   đã phát hành, Sprint 4 đang làm.
 - Tài liệu (#155): Product Backlog và SRS khớp `main` sau Sprint 4
@@ -52,6 +65,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trong CHANGELOG đều có số PR.
 
 ### Sửa
+
+- Giả định 17 (#158): tài khoản bị khóa hoặc bị đổi vai trò khi đang mở
+  màn hình thì không ghi được gì nữa. Câu ghi nhật ký trong giao dịch kiểm
+  tra tài khoản còn hoạt động và đúng vai trò; không đúng thì hoàn tác cả
+  thao tác và về màn đăng nhập với câu "Tài khoản đã bị khóa hoặc đổi
+  quyền, vui lòng đăng nhập lại.". Không cần nâng cấp CSDL.
 
 - #164: `schema.sql`, `seed.sql` không còn tự chọn CSDL `bluemoon`; tạo và
   chọn CSDL trước khi nạp (`docs/setup.md`, mục 3). Script sao lưu nhận tên
