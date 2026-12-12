@@ -48,7 +48,9 @@ public interface HoGiaDinhDao {
     /**
      * Sửa thông tin hộ đang ở (US-028) và ghi nhật ký {@code SUA_HO} với
      * giá trị cũ, mới của từng trường đã đổi, trong cùng giao dịch. Khoản
-     * phải nộp của các tháng đã chốt không đổi (giả định 54).
+     * phải nộp của các tháng đã chốt không đổi (giả định 54). Đổi ngày
+     * chuyển đến thì ngày của các dòng chuyển đến cùng hộ trong lịch sử
+     * biến động đổi theo (giả định 60).
      *
      * @param yeuCau thông tin mới của hộ
      * @param nguoiDung người thực hiện

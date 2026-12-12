@@ -10,7 +10,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
   điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia
   đình; mã căn hộ không sửa được. Đổi diện tích của hộ đã chốt công nợ thì
-  hỏi lại trước khi lưu, số tiền các tháng đã chốt giữ nguyên. Nhật ký ghi
+  hỏi lại trước khi lưu, số tiền các tháng đã chốt giữ nguyên. Đổi ngày
+  chuyển đến thì dòng "chuyển đến" cùng hộ trong Lịch sử biến động đổi ngày
+  theo, trong cùng giao dịch (giả định 60). Nhật ký ghi
   giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
   quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
 

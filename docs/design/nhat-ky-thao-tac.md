@@ -100,6 +100,9 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 - Nội dung chỉ gồm các trường đã đổi, mỗi trường "tên: cũ → mới", cách
   nhau bằng dấu chấm phẩy, vd "Tầng: 12 → 13; Diện tích: 92,00 m² → 80,50
   m²; Số điện thoại: (trống) → 0912345678".
+- Đổi ngày chuyển đến thì cập nhật luôn ngày của các dòng `CHUYEN_DEN`
+  cùng hộ trong `bien_dong_nhan_khau` (dòng có ngày trùng ngày cũ của hộ),
+  trong cùng giao dịch (giả định 60). Ngày cũ chỉ còn ở nhật ký.
 - Không có trường nào đổi thì không UPDATE, không ghi nhật ký. Ghi nhật ký
   lỗi thì rollback.
 

@@ -283,8 +283,8 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
             ketNoi.setAutoCommit(false);
             try {
                 String maCanHo = khoaHoDangO(ketNoi, yeuCau.hoId());
-                String thayDoi = noiDungSua(
-                        docHo(ketNoi, yeuCau.hoId()), yeuCau);
+                YeuCauSuaHo cu = docHo(ketNoi, yeuCau.hoId());
+                String thayDoi = noiDungSua(cu, yeuCau);
                 if (thayDoi.isEmpty()) {
                     ketNoi.rollback();
                     return false;
@@ -298,6 +298,10 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                     ps.setDate(5, Date.valueOf(yeuCau.ngayChuyenDen()));
                     ps.setInt(6, yeuCau.hoId());
                     ps.executeUpdate();
+                }
+                if (!cu.ngayChuyenDen().equals(yeuCau.ngayChuyenDen())) {
+                    bienDongDao.suaNgayChuyenDen(ketNoi, yeuCau.hoId(),
+                            cu.ngayChuyenDen(), yeuCau.ngayChuyenDen());
                 }
                 nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.SUA_HO,
                         "Hộ " + maCanHo, thayDoi);

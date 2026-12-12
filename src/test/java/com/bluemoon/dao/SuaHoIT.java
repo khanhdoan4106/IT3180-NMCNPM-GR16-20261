@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BienDongNhanKhau;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.NguoiDung;
@@ -22,7 +23,9 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -77,6 +80,55 @@ class SuaHoIT {
                 nhatKy.get(0).noiDung());
     }
 
+    /**
+     * Giả định 60: dòng chuyển đến cùng hộ đổi ngày theo hộ; người vào hộ
+     * ngày khác và hộ khác giữ nguyên.
+     */
+    @Test
+    void doiNgayChuyenDenThiLichSuDoiTheo() throws SQLException {
+        int hoKhac = dao.themHoGiaDinh(new YeuCauThemHo("A-102",
+                LoaiCanHo.CAN_HO, 1, new BigDecimal("60"), null,
+                NGAY_DEN, "Trần Thị B", LocalDate.of(1990, 1, 1), "NU",
+                "001190000002"), quanTri);
+        themNguoi("Đi cùng hộ", NGAY_DEN);
+        themNguoi("Vào sau", NGAY_DEN.plusDays(9));
+        BienDongNhanKhauDaoJdbc lichSu = new BienDongNhanKhauDaoJdbc(nguon);
+        List<BienDongNhanKhau> truoc = lichSu.layTheoHo(hoId);
+        LocalDate ngayMoi = NGAY_DEN.minusDays(20);
+
+        assertTrue(dao.suaHo(sua(LoaiCanHo.CAN_HO, 1, "75.5", null,
+                ngayMoi), quanTri));
+
+        List<BienDongNhanKhau> sau = lichSu.layTheoHo(hoId);
+        assertEquals(3, sau.size()); // không thêm dòng mới
+        assertEquals(Map.of("Nguyễn Văn A", ngayMoi, "Đi cùng hộ", ngayMoi,
+                "Vào sau", NGAY_DEN.plusDays(9)), ngayTheoTen(sau));
+        assertEquals(truoc.stream().map(BienDongNhanKhau::thoiDiem).sorted()
+                .toList(), sau.stream().map(BienDongNhanKhau::thoiDiem)
+                .sorted().toList());
+        assertEquals(Map.of("Trần Thị B", NGAY_DEN),
+                ngayTheoTen(lichSu.layTheoHo(hoKhac)));
+        assertEquals("Ngày chuyển đến: 01/11/2026 → 12/10/2026",
+                new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0)
+                        .noiDung());
+    }
+
+    private void themNguoi(String ten, LocalDate ngay) throws SQLException {
+        chay("INSERT INTO nhan_khau (ho_id, ho_ten, ngay_sinh, gioi_tinh, "
+                + "quan_he, loai_cu_tru) VALUES (" + hoId + ", '" + ten
+                + "', '2020-01-01', 'NAM', 'CON', 'THUONG_TRU')");
+        chay("INSERT INTO bien_dong_nhan_khau (ho_id, nhan_khau_id, loai, "
+                + "ngay, nguoi_ghi) SELECT ho_id, id, 'CHUYEN_DEN', '" + ngay
+                + "', " + quanTri.id() + " FROM nhan_khau WHERE ho_ten = '"
+                + ten + "'");
+    }
+
+    private static Map<String, LocalDate> ngayTheoTen(
+            List<BienDongNhanKhau> ds) {
+        return ds.stream().collect(Collectors.toMap(
+                BienDongNhanKhau::hoTen, BienDongNhanKhau::ngay));
+    }
+
     @Test
     void khongThayDoiThiKhongGhiNhatKy() throws SQLException {
         assertFalse(dao.suaHo(sua(LoaiCanHo.CAN_HO, 1, "75.5", null,
@@ -127,9 +179,13 @@ class SuaHoIT {
 
         assertThrows(LoiCsdl.class, () -> new HoGiaDinhDaoJdbc(nguon,
                 nhatKyLoi).suaHo(sua(LoaiCanHo.CAN_HO, 9, "80", null,
-                        NGAY_DEN), quanTri));
+                        NGAY_DEN.minusDays(1)), quanTri));
 
         assertEquals(1, dao.layDanhSachDangO().get(0).tang());
+        assertEquals(NGAY_DEN,
+                dao.layDanhSachDangO().get(0).ngayChuyenDen());
+        assertEquals(Map.of("Nguyễn Văn A", NGAY_DEN), ngayTheoTen(
+                new BienDongNhanKhauDaoJdbc(nguon).layTheoHo(hoId)));
         assertEquals(1, dem("SELECT COUNT(*) FROM nhat_ky"));
     }
 

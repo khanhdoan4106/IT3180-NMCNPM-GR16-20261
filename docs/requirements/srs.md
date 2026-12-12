@@ -248,7 +248,7 @@ an phường khi được yêu cầu. Thủ quỹ không xem được nhóm này
 | US-003 | UC007 | Ghi tạm trú, tạm vắng | AC-009 – AC-011: lưu đợt có ngày bắt đầu, kết thúc; thiếu ngày thì báo; ngày kết thúc trước ngày bắt đầu thì từ chối | Đã có trên `main` |
 | US-004 | UC008 | Xuất danh sách tạm vắng cho công an | AC-012 – AC-014: danh sách gồm họ tên, căn hộ, thời gian tạm vắng; không có ai thì báo không có dữ liệu; xuất tệp Excel đủ trường | Đã có trên `main`. Màn xem trước khi in (giả định 27) ở Sprint 4 |
 | US-026 | UC009 | Đổi chủ hộ | AC-073 – AC-075: thành viên được chọn thành chủ hộ, chủ hộ cũ đổi quan hệ hoặc rời hộ; hộ không còn ai khác thì từ chối; người đã chuyển đi không được chọn | Đã có trên `main` |
-| US-027 | UC010 | Lịch sử biến động nhân khẩu | AC-076 – AC-079: mỗi lần chuyển đến, chuyển đi, tạm trú, tạm vắng ghi một dòng; thao tác lỗi thì không ghi; xem theo hộ, mới nhất trước, không sửa, xóa được | Đã có trên `main` |
+| US-027 | UC010 | Lịch sử biến động nhân khẩu | AC-076 – AC-079: mỗi lần chuyển đến, chuyển đi, tạm trú, tạm vắng ghi một dòng; thao tác lỗi thì không ghi; xem theo hộ, mới nhất trước, không sửa, xóa được (ngày chỉ đổi theo khi đính chính, giả định 60) | Đã có trên `main` |
 
 Nhận xét: nhóm Cư trú đã có 5 trên 6 story; còn US-004 và phần sửa thông
 tin nhân khẩu. Đặc tả chi tiết UC009 ở
