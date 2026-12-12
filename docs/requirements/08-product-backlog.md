@@ -2,12 +2,12 @@
 
 ## Tổng hợp
 
-**Theo MoSCoW** (tính trên 31 mục US và TS):
+**Theo MoSCoW** (tính trên 36 mục US và TS):
 
 | Ưu tiên | Số mục |
 |---|---|
-| Must | 13 |
-| Should | 14 |
+| Must | 15 |
+| Should | 17 |
 | Could | 2 |
 | Won't | 2 |
 
@@ -22,6 +22,10 @@ sang đầu Sprint 4, chạy trên v0.3.0. Cột **Phụ trách** là người �
 Sprint Planning; người làm thực tế (theo git) ghi trong cột Trạng thái khi
 khác người được giao.
 
+**Tuần chốt** (bổ sung 12/12/2026, sau buổi kiểm thử nhóm): US-028 – US-032,
+12 SP, TV1 Khánh làm. Các chức năng này thuộc F-01 – F-04, F-06 nhưng trước đây
+chưa có story riêng.
+
 ## EPIC-01: Quản lý hộ gia đình và nhân khẩu
 
 Ưu tiên epic: **Must**
@@ -34,6 +38,10 @@ khác người được giao.
 | US-004 | Xuất danh sách nhân khẩu tạm vắng | Should | Sprint 3 | TV5 Huy | Hoàn thành (#133, #138); màn xem trước khi in ở Sprint 4 | 3 |
 | US-026 | Đổi chủ hộ (chủ hộ mất, chuyển đi, tách hộ) | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#123) | 3 |
 | US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#122, #127, #128) | 5 |
+| US-028 | Sửa thông tin hộ gia đình đã nhập | Must | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 3 |
+| US-029 | Sửa thông tin nhân khẩu đã nhập | Must | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 3 |
+| US-031 | Sửa đợt tạm trú, tạm vắng đã ghi | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
+| US-032 | Lập danh sách người đang tạm trú cho công an phường | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
 
 ## EPIC-02: Quản lý danh mục và khoản thu
 
@@ -46,6 +54,7 @@ khác người được giao.
 | US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#129, #132), TV1 Khánh làm | 5 |
 | US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3, Sprint 4 | TV3 Hùng | Hoàn thành (#134, #137: AC-025; #140: AC-026) | 3 |
 | US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Hoàn thành (#109, #118, #119) | 5 |
+| US-030 | Sửa tên, thời gian, số tiền của khoản thu tự nguyện; đóng, mở lại khoản | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
 
 ## EPIC-03: Thu phí và thanh toán
 

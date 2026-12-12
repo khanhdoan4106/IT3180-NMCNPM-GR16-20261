@@ -12,6 +12,7 @@ import com.bluemoon.model.TaiKhoanMoi;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauLapPhieu;
+import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -87,6 +88,18 @@ class KhoaTaiKhoanChanGhiIT {
 
         assertEquals(1, dem("SELECT COUNT(*) FROM ho_gia_dinh"));
         assertEquals(1, dem("SELECT COUNT(*) FROM nhan_khau"));
+    }
+
+    @Test
+    void biDoiVaiTroThiKhongSuaDuocHo() throws SQLException {
+        chay("UPDATE tai_khoan SET vai_tro = 'THU_QUY'");
+
+        assertThrows(LoiTaiKhoanHetQuyen.class,
+                () -> new HoGiaDinhDaoJdbc(nguon).suaHo(new YeuCauSuaHo(
+                        hoId, LoaiCanHo.CAN_HO, 9, BigDecimal.TEN, null,
+                        HOM_NAY), nguoiDung));
+
+        assertEquals(1, dem("SELECT tang FROM ho_gia_dinh"));
     }
 
     @Test

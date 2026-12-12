@@ -11,7 +11,9 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThaoTac;
+import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
+import com.bluemoon.util.DienTich;
 import com.bluemoon.util.Ngay;
 import java.sql.Connection;
 import java.sql.Date;
@@ -19,8 +21,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Bản JDBC của {@link HoGiaDinhDao}.
@@ -68,6 +73,20 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
     private static final String SQL_KHOA_HO =
             "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
             + "WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_DOC_HO =
+            "SELECT loai_can_ho, tang, dien_tich, so_dien_thoai, "
+            + "ngay_chuyen_den FROM ho_gia_dinh WHERE id = ?";
+
+    private static final String SQL_SUA_HO =
+            "UPDATE ho_gia_dinh SET loai_can_ho = ?, tang = ?, "
+            + "dien_tich = ?, so_dien_thoai = ?, ngay_chuyen_den = ? "
+            + "WHERE id = ?";
+
+    private static final String SQL_THANG_CHOT_GAN_NHAT =
+            "SELECT MAX(dt.thang) FROM phai_nop pn "
+            + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
+            + "WHERE pn.ho_id = ?";
 
     private static final String SQL_KHOA_NK_DANG_O =
             "SELECT id, ho_ten FROM nhan_khau "
@@ -252,6 +271,109 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                     loi.addSuppressed(loiHoanTac);
                 }
                 throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public boolean suaHo(YeuCauSuaHo yeuCau, NguoiDung nguoiDung) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
+            ketNoi.setAutoCommit(false);
+            try {
+                String maCanHo = khoaHoDangO(ketNoi, yeuCau.hoId());
+                YeuCauSuaHo cu = docHo(ketNoi, yeuCau.hoId());
+                String thayDoi = noiDungSua(cu, yeuCau);
+                if (thayDoi.isEmpty()) {
+                    ketNoi.rollback();
+                    return false;
+                }
+                try (PreparedStatement ps =
+                        ketNoi.prepareStatement(SQL_SUA_HO)) {
+                    ps.setString(1, yeuCau.loaiCanHo().name());
+                    ps.setInt(2, yeuCau.tang());
+                    ps.setBigDecimal(3, yeuCau.dienTich());
+                    ps.setString(4, yeuCau.soDienThoai());
+                    ps.setDate(5, Date.valueOf(yeuCau.ngayChuyenDen()));
+                    ps.setInt(6, yeuCau.hoId());
+                    ps.executeUpdate();
+                }
+                if (!cu.ngayChuyenDen().equals(yeuCau.ngayChuyenDen())) {
+                    bienDongDao.suaNgayChuyenDen(ketNoi, yeuCau.hoId(),
+                            cu.ngayChuyenDen(), yeuCau.ngayChuyenDen());
+                }
+                nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.SUA_HO,
+                        "Hộ " + maCanHo, thayDoi);
+                ketNoi.commit();
+                return true;
+            } catch (SQLException | RuntimeException loi) {
+                try {
+                    ketNoi.rollback();
+                } catch (SQLException loiHoanTac) {
+                    loi.addSuppressed(loiHoanTac);
+                }
+                throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    /** Thông tin đang lưu của hộ, đọc sau khi đã khóa dòng. */
+    private static YeuCauSuaHo docHo(Connection ketNoi, int hoId)
+            throws SQLException {
+        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_DOC_HO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                kq.next();
+                return new YeuCauSuaHo(hoId,
+                        LoaiCanHo.valueOf(kq.getString("loai_can_ho")),
+                        kq.getInt("tang"), kq.getBigDecimal("dien_tich"),
+                        kq.getString("so_dien_thoai"),
+                        kq.getDate("ngay_chuyen_den").toLocalDate());
+            }
+        }
+    }
+
+    /**
+     * Vd "Diện tích: 75,50 m² → 80,50 m²; Số điện thoại: (trống) →
+     * 0912345678"; chuỗi rỗng khi không có trường nào đổi.
+     */
+    static String noiDungSua(YeuCauSuaHo cu, YeuCauSuaHo moi) {
+        List<String> thayDoi = new ArrayList<>();
+        themThayDoi(thayDoi, "Loại căn hộ", cu.loaiCanHo().getNhan(),
+                moi.loaiCanHo().getNhan());
+        themThayDoi(thayDoi, "Tầng", String.valueOf(cu.tang()),
+                String.valueOf(moi.tang()));
+        themThayDoi(thayDoi, "Diện tích", DienTich.dinhDang(cu.dienTich()),
+                DienTich.dinhDang(moi.dienTich()));
+        themThayDoi(thayDoi, "Số điện thoại", cu.soDienThoai(),
+                moi.soDienThoai());
+        themThayDoi(thayDoi, "Ngày chuyển đến",
+                Ngay.dinhDang(cu.ngayChuyenDen()),
+                Ngay.dinhDang(moi.ngayChuyenDen()));
+        return String.join("; ", thayDoi);
+    }
+
+    private static void themThayDoi(List<String> thayDoi, String truong,
+            String cu, String moi) {
+        if (!Objects.equals(cu, moi)) {
+            thayDoi.add(truong + ": " + (cu == null ? "(trống)" : cu)
+                    + " → " + (moi == null ? "(trống)" : moi));
+        }
+    }
+
+    @Override
+    public Optional<YearMonth> thangChotGanNhat(int hoId) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi();
+                PreparedStatement ps =
+                        ketNoi.prepareStatement(SQL_THANG_CHOT_GAN_NHAT)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                kq.next();
+                return Optional.ofNullable(kq.getDate(1))
+                        .map(ngay -> YearMonth.from(ngay.toLocalDate()));
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);

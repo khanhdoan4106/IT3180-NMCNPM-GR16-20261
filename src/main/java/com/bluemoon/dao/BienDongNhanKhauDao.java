@@ -27,6 +27,21 @@ public interface BienDongNhanKhauDao {
             int nguoiGhiId) throws SQLException;
 
     /**
+     * Đính chính ngày của các dòng chuyển đến cùng hộ khi sửa ngày chuyển
+     * đến của hộ (giả định 60), bằng chính kết nối của giao dịch đó. Chỉ
+     * đổi dòng có ngày trùng ngày cũ của hộ; người vào hộ ngày khác giữ
+     * ngày của họ. Người ghi và thời điểm ghi giữ nguyên.
+     *
+     * @param ketNoi kết nối đang ở trong transaction
+     * @param hoId mã hộ gia đình
+     * @param ngayCu ngày chuyển đến cũ của hộ
+     * @param ngayMoi ngày chuyển đến mới của hộ
+     * @throws SQLException khi không ghi được; bên gọi phải rollback
+     */
+    void suaNgayChuyenDen(Connection ketNoi, int hoId, LocalDate ngayCu,
+            LocalDate ngayMoi) throws SQLException;
+
+    /**
      * Lấy lịch sử biến động của một hộ, mới nhất trước (AC-079).
      *
      * @param hoId mã hộ gia đình
