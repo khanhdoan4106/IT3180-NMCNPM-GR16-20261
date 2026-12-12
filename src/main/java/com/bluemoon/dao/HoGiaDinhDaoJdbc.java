@@ -303,7 +303,7 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                     bienDongDao.suaNgayChuyenDen(ketNoi, yeuCau.hoId(),
                             cu.ngayChuyenDen(), yeuCau.ngayChuyenDen());
                 }
-                nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.SUA_HO,
+                nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.SUA_HO,
                         "Hộ " + maCanHo, thayDoi);
                 ketNoi.commit();
                 return true;
