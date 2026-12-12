@@ -186,7 +186,7 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                         + " đến " + Ngay.dinhDang(yc.denNgay());
                 bienDongDao.ghi(kn, hoId, yc.nhanKhauId(), loaiBd,
                         yc.tuNgay(), ghiChuBd, nguoiDung.id());
-                nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.GHI_TAM_TRU_TAM_VANG,
+                nhatKyDao.ghi(kn, nguoiDung, ThaoTac.GHI_TAM_TRU_TAM_VANG,
                         "Nhân khẩu " + nguoi[0] + " (hộ " + nguoi[1] + ")",
                         noiDungNhatKy(yc, nguoi[0]));
                 kn.commit();

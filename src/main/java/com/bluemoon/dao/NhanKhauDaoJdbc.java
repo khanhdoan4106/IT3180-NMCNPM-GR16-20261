@@ -174,7 +174,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                             ghiChu, nguoiDung.id());
                 }
                 String maCanHo = docMaCanHo(ketNoi, yc.hoId());
-                nhatKyDao.ghi(ketNoi, nguoiDung.id(), ThaoTac.THEM_NHAN_KHAU,
+                nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.THEM_NHAN_KHAU,
                         "Nhân khẩu " + yc.hoTen() + " (hộ " + maCanHo + ")",
                         noiDungNhatKy(yc, maCanHo));
                 ketNoi.commit();
@@ -326,7 +326,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                         ? " (chủ hộ cũ rời hộ)"
                         : " (chủ hộ cũ thành "
                         + yc.quanHeMoiChuHoCu().getNhan() + ")");
-                nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.DOI_CHU_HO,
+                nhatKyDao.ghi(kn, nguoiDung, ThaoTac.DOI_CHU_HO,
                         "Hộ " + maCanHo, noiDung);
 
                 kn.commit();
@@ -422,7 +422,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
         }
         bienDongDao.ghi(kn, hoId, nhanKhauId, LoaiBienDong.CHUYEN_DI,
                 LocalDate.now(), ghiChuBienDong, nguoiDung.id());
-        nhatKyDao.ghi(kn, nguoiDung.id(), ThaoTac.NHAN_KHAU_CHUYEN_DI,
+        nhatKyDao.ghi(kn, nguoiDung, ThaoTac.NHAN_KHAU_CHUYEN_DI,
                 "Nhân khẩu " + ten + " (hộ " + maCanHo + ")", noiDungNhatKy);
     }
 
