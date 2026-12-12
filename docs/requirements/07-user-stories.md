@@ -99,7 +99,7 @@ Là Ban quản trị, tôi muốn xem lịch sử nhân khẩu chuyển đến, 
 - **AC-076:** **Giả sử** BQT thêm hộ, thêm nhân khẩu hoặc đánh dấu nhân khẩu/hộ chuyển đi, **khi** lưu thành công, **thì** hệ thống ghi một dòng lịch sử cho từng nhân khẩu với loại biến động, ngày và người ghi.
 - **AC-077:** **Giả sử** BQT ghi nhận một đợt tạm trú hoặc tạm vắng, **khi** lưu thành công, **thì** lịch sử có dòng tạm trú/tạm vắng kèm ngày bắt đầu và ngày kết thúc.
 - **AC-078:** **Giả sử** thao tác bị từ chối hoặc lỗi giữa chừng, **khi** kết thúc, **thì** không có dòng lịch sử nào được ghi.
-- **AC-079:** **Giả sử** BQT chọn một hộ, **khi** mở lịch sử, **thì** hệ thống hiện các biến động của hộ, mới nhất trước; lịch sử không sửa, không xóa được.
+- **AC-079:** **Giả sử** BQT chọn một hộ, **khi** mở lịch sử, **thì** hệ thống hiện các biến động của hộ, mới nhất trước; lịch sử không sửa, không xóa được (ngày chỉ đổi theo khi đính chính thông tin hộ hoặc đợt tạm trú, tạm vắng, giả định 60).
 
 ### US-028: Sửa thông tin hộ gia đình
 

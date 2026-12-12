@@ -427,6 +427,7 @@ Các bước chung: đăng nhập Quản trị viên, mở Hộ gia đình, ch�
 | SH-08 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Hộ giữ thông tin cũ, không có dòng nhật ký | AC-083 | Chưa chạy |
 | SH-09 | Không có thay đổi | Không sửa gì | Lưu | Báo "Chưa có thay đổi", không ghi nhật ký | AC-083 | Chưa chạy |
 | SH-10 | Hộ đã chuyển đi | Bật "Hiện cả hộ đã chuyển đi", chọn hộ đã chuyển đi | Xem nút "Sửa" | Nút tắt; gọi thẳng nghiệp vụ cũng bị từ chối | AC-080, giả định 53 | Chưa chạy |
+| SH-11 | Sửa ngày chuyển đến | Ngày chuyển đến lùi 5 ngày; hộ có một người vào sau | Như trên, rồi mở Lịch sử biến động của hộ ở màn Nhân khẩu | Dòng "Chuyển đến" của người đến cùng hộ mang ngày mới; người vào sau giữ ngày cũ; không có dòng mới; Nhật ký có ngày cũ và mới | AC-080, giả định 60 | Chưa chạy |
 
 ### 3.6. Sửa nhân khẩu (US-029)
 
@@ -744,7 +745,7 @@ là chỗ cần bổ sung.
 | US-027 | AC-077 | Đợt tạm trú, tạm vắng có dòng lịch sử kèm ngày | `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | |
 | US-027 | AC-078 | Thao tác lỗi thì không ghi lịch sử | `BienDongNhanKhauDaoJdbcIT.loiGhiNhatKy_RollbackKhongDeLaiLichSuBienDong`; `ChuyenDiIT.hoChuyenDiLoiNhatKyThiKhongLuuGi`, `thanhVienChuyenDiLoiNhatKyThiKhongLuuGi` | |
 | US-027 | AC-079 | Xem lịch sử theo hộ, mới nhất trước, không sửa xóa được | `BienDongNhanKhauServiceTest.quanTriVienXemDuocLichSuTheoHo`; `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | Màn Nhân khẩu, nút "Lịch sử biến động": danh sách chỉ đọc, không có nút sửa, xóa |
-| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | **Chưa có** | SH-01, SH-10 |
+| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | **Chưa có** | SH-01, SH-10, SH-11 |
 | US-028 | AC-081 | Thiếu hoặc sai dữ liệu thì báo đúng trường, không lưu | **Chưa có** | SH-02 – SH-04 |
 | US-028 | AC-082 | Sửa diện tích: nhắc trước khi lưu, tháng đã chốt giữ nguyên | **Chưa có** | SH-05, SH-06 |
 | US-028 | AC-083 | Nhật ký `SUA_HO` cùng giao dịch | **Chưa có** | SH-06 – SH-09 |
