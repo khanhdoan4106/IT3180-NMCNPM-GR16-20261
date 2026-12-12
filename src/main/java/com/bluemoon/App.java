@@ -2,6 +2,7 @@ package com.bluemoon;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.LoiTaiKhoanHetQuyen;
 import com.bluemoon.util.CuaSoUngDung;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -53,7 +54,26 @@ public class App extends Application {
         // US-021: mở lên là màn đăng nhập; đăng nhập đúng mới vào cửa sổ
         // chính.
         CuaSoUngDung.gan(cuaSo, KIEU_DUNG_CHUNG);
+        veDangNhapKhiHetQuyen();
         CuaSoUngDung.hienDangNhap();
+    }
+
+    /**
+     * Giả định 17: thao tác ghi bị từ chối vì tài khoản vừa bị khóa hoặc
+     * đổi vai trò thì về màn đăng nhập, dù đang ở màn nào. Lỗi khác xử lý
+     * như trước.
+     */
+    private static void veDangNhapKhiHetQuyen() {
+        Thread luongGiaoDien = Thread.currentThread();
+        Thread.UncaughtExceptionHandler truoc =
+                luongGiaoDien.getUncaughtExceptionHandler();
+        luongGiaoDien.setUncaughtExceptionHandler((luong, loi) -> {
+            if (LoiTaiKhoanHetQuyen.coTrong(loi)) {
+                CuaSoUngDung.buocDangNhapLai(LoiTaiKhoanHetQuyen.CAU_BAO);
+            } else {
+                truoc.uncaughtException(luong, loi);
+            }
+        });
     }
 
     /** Nạp phông Be Vietnam Pro; CSS chỉ dùng hai độ đậm này (ui.md). */

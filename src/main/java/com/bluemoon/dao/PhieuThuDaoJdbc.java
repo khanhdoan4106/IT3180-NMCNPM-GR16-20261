@@ -154,7 +154,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     ps.executeBatch();
                 }
                 String soBienLai = PhieuThu.soBienLai(nam, so);
-                nhatKyDao.ghi(kn, nguoiThu.id(), ThaoTac.LAP_PHIEU_THU,
+                nhatKyDao.ghi(kn, nguoiThu, ThaoTac.LAP_PHIEU_THU,
                         "Phiếu " + soBienLai + " (hộ " + maCanHo + ")",
                         noiDung(moTa, tong, yc));
                 kn.commit();
