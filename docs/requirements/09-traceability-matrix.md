@@ -44,8 +44,8 @@
 | RAW-040 | EPIC-05 | F-18 | US-023 | AC-063–065 |  |
 | RAW-002 (rà soát US-002) | EPIC-01 | F-02 | US-026 | AC-073–075 | Đổi chủ hộ khi chủ hộ mất, chuyển đi, tách hộ; giả định 26 |
 | Bộ bài tập ch.7 | EPIC-01 | F-02 | US-027 | AC-076–079 | Lịch sử thay đổi nhân khẩu trong hộ |
-| RAW-001 (kiểm thử nhóm 12/12/2026) | EPIC-01 | F-01 | US-028 | AC-080–083 | Sửa hộ khi nhập nhầm; giả định 53, 54 |
-| RAW-002, RAW-003 (kiểm thử nhóm 12/12/2026) | EPIC-01 | F-02 | US-029 | AC-084–088 | Sửa nhân khẩu; giả định 48, 53, 55 |
+| RAW-001 (kiểm thử nhóm 12/12/2026) | EPIC-01 | F-01 | US-028 | AC-080–083 | Sửa hộ khi nhập nhầm; giả định 53, 54, 60; `HoGiaDinhServiceTest`, `SuaHoIT` |
+| RAW-002, RAW-003 (kiểm thử nhóm 12/12/2026) | EPIC-01 | F-02 | US-029 | AC-084–088 | Sửa nhân khẩu; giả định 48, 53, 55; `NhanKhauServiceTest`, `SuaNhanKhauIT` |
 | RAW-009 (kiểm thử nhóm 12/12/2026) | EPIC-02 | F-06 | US-030 | AC-089–093 | Sửa, đóng khoản tự nguyện; giả định 57, 59; `KhoanPhiServiceTest`, `SuaKhoanTuNguyenIT` |
 | RAW-004, RAW-005, RAW-006 (kiểm thử nhóm 12/12/2026) | EPIC-01 | F-03 | US-031 | AC-094–097 | Sửa đợt tạm trú, tạm vắng; giả định 58 |
 | RAW-004, RAW-005, NFR-006 (kiểm thử nhóm 12/12/2026) | EPIC-01 | F-04 | US-032 | AC-098–100 | Danh sách tạm trú cho công an phường |

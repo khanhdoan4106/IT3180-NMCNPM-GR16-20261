@@ -418,17 +418,17 @@ Các bước chung: đăng nhập Quản trị viên, mở Hộ gia đình, ch�
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
-| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Form sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Chưa chạy |
-| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, form giữ nguyên chế độ sửa, không lưu | AC-081 | Chưa chạy |
-| SH-03 | Giá trị biên của tầng | 0; 1; 30; 31 | Như trên | 1 và 30 lưu được; 0 và 31 báo lỗi ở tầng | AC-081 | Chưa chạy |
-| SH-04 | Diện tích không hợp lệ | 0; −5; chữ | Như trên | Báo lỗi ở diện tích, không lưu | AC-081 | Chưa chạy |
-| SH-05 | Sửa diện tích hộ đã chốt công nợ | Diện tích khác giá trị cũ | Như trên, bấm đồng ý ở hộp xác nhận | Hộp xác nhận nêu tháng chốt gần nhất và việc tháng đã chốt giữ nguyên; lưu xong số tiền ở Chốt công nợ không đổi | AC-082 | Chưa chạy |
-| SH-06 | Không đồng ý ở hộp xác nhận | Như SH-05 | Bấm hủy ở hộp xác nhận | Hộ giữ diện tích cũ, không có dòng nhật ký | AC-082, AC-083 | Chưa chạy |
-| SH-07 | Ghi nhật ký | Đổi hai trường | Như trên, rồi mở Nhật ký | Một dòng "Sửa hộ" có giá trị cũ và mới của đúng hai trường | AC-083 | Chưa chạy |
-| SH-08 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Hộ giữ thông tin cũ, không có dòng nhật ký | AC-083 | Chưa chạy |
-| SH-09 | Không có thay đổi | Không sửa gì | Lưu | Báo "Chưa có thay đổi", không ghi nhật ký | AC-083 | Chưa chạy |
-| SH-10 | Hộ đã chuyển đi | Bật "Hiện cả hộ đã chuyển đi", chọn hộ đã chuyển đi | Xem nút "Sửa" | Nút tắt; gọi thẳng nghiệp vụ cũng bị từ chối | AC-080, giả định 53 | Chưa chạy |
-| SH-11 | Sửa ngày chuyển đến | Ngày chuyển đến lùi 5 ngày; hộ có một người vào sau | Như trên, rồi mở Lịch sử biến động của hộ ở màn Nhân khẩu | Dòng "Chuyển đến" của người đến cùng hộ mang ngày mới; người vào sau giữ ngày cũ; không có dòng mới; Nhật ký có ngày cũ và mới | AC-080, giả định 60 | Chưa chạy |
+| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Form sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Đạt (12/12) |
+| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, form giữ nguyên chế độ sửa, không lưu | AC-081 | Đạt (12/12) |
+| SH-03 | Giá trị biên của tầng | 0; 1; 30; 31 | Như trên | 1 và 30 lưu được; 0 và 31 báo lỗi ở tầng | AC-081 | Đạt (12/12) |
+| SH-04 | Diện tích không hợp lệ | 0; −5; chữ | Như trên | Báo lỗi ở diện tích, không lưu | AC-081 | Đạt (12/12) |
+| SH-05 | Sửa diện tích hộ đã chốt công nợ | Diện tích khác giá trị cũ | Như trên, bấm đồng ý ở hộp xác nhận | Hộp xác nhận nêu tháng chốt gần nhất và việc tháng đã chốt giữ nguyên; lưu xong số tiền ở Chốt công nợ không đổi | AC-082 | Đạt (12/12) |
+| SH-06 | Không đồng ý ở hộp xác nhận | Như SH-05 | Bấm hủy ở hộp xác nhận | Hộ giữ diện tích cũ, không có dòng nhật ký | AC-082, AC-083 | Đạt (12/12) |
+| SH-07 | Ghi nhật ký | Đổi hai trường | Như trên, rồi mở Nhật ký | Một dòng "Sửa hộ" có giá trị cũ và mới của đúng hai trường | AC-083 | Đạt (12/12) |
+| SH-08 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Hộ giữ thông tin cũ, không có dòng nhật ký | AC-083 | Đạt (12/12) |
+| SH-09 | Không có thay đổi | Không sửa gì | Lưu | Báo "Chưa có thay đổi", không ghi nhật ký | AC-083 | Đạt (12/12) |
+| SH-10 | Hộ đã chuyển đi | Bật "Hiện cả hộ đã chuyển đi", chọn hộ đã chuyển đi | Xem nút "Sửa" | Nút tắt; gọi thẳng nghiệp vụ cũng bị từ chối | AC-080, giả định 53 | Đạt (12/12) |
+| SH-11 | Sửa ngày chuyển đến | Ngày chuyển đến lùi 5 ngày; hộ có một người vào sau | Như trên, rồi mở Lịch sử biến động của hộ ở màn Nhân khẩu | Dòng "Chuyển đến" của người đến cùng hộ mang ngày mới; người vào sau giữ ngày cũ; không có dòng mới; Nhật ký có ngày cũ và mới | AC-080, giả định 60 | Đạt (12/12) |
 
 ### 3.6. Sửa nhân khẩu (US-029)
 
@@ -438,17 +438,17 @@ người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
 | SN-01 | Sửa họ tên sai chính tả | Họ tên của chủ hộ | Như trên; mở Hộ gia đình, Thu phí, Thông báo phí, Báo cáo nhân khẩu | Mọi màn hiện tên mới | AC-084 | Chưa chạy |
-| SN-02 | Sửa các trường lý lịch | Bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp, nơi cấp CCCD, ghi chú | Như trên, bấm "Sửa" lại | Form điền sẵn giá trị vừa lưu | AC-084 | Chưa chạy |
-| SN-03 | Bỏ trống trường bắt buộc | Xóa họ tên, ngày sinh | Như trên | Báo đúng trường còn thiếu, không lưu | AC-085 | Chưa chạy |
-| SN-04 | CCCD sai định dạng | 11 số; 13 số; có chữ | Như trên | Báo số CCCD phải đủ 12 chữ số, không lưu | AC-085 | Chưa chạy |
-| SN-05 | CCCD trùng người đang ở khác | Số CCCD của người khác đang ở | Như trên | Báo trùng số CCCD, không lưu | AC-085 | Chưa chạy |
-| SN-06 | Bỏ số CCCD còn ngày cấp | Người dưới 14 tuổi, xóa số CCCD | Như trên | Không còn ngày cấp, nơi cấp của số CCCD đã bỏ, hoặc báo lỗi đúng trường | AC-085, giả định 47 | Chưa chạy |
-| SN-07 | Đổi quan hệ | Con thành Khác | Như trên | Lưu được; danh sách chọn không có "Chủ hộ"; cạnh ô có lời nhắc dùng Đổi chủ hộ | AC-086 | Chưa chạy |
-| SN-08 | Sửa chủ hộ | Chọn chủ hộ | Như trên | Ô quan hệ khóa ở "Chủ hộ"; gọi thẳng nghiệp vụ để đổi cũng bị từ chối | AC-086 | Chưa chạy |
-| SN-09 | Dân tộc, tôn giáo | Đăng nhập Thủ quỹ | Mở ứng dụng; gọi thẳng nghiệp vụ sửa | Không mở được màn sửa, không thấy hai trường; nghiệp vụ từ chối | AC-087 | Chưa chạy |
-| SN-10 | Ghi nhật ký | Đổi họ tên | Như trên, mở Nhật ký và Lịch sử biến động | Một dòng "Sửa nhân khẩu" có tên cũ và mới; lịch sử biến động không có dòng mới | AC-088 | Chưa chạy |
-| SN-11 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Nhân khẩu giữ thông tin cũ, không có dòng nhật ký | AC-088 | Chưa chạy |
-| SN-12 | Người đã chuyển đi | Chọn người đã chuyển đi | Xem nút "Sửa" | Nút tắt; nghiệp vụ từ chối | AC-084, giả định 53 | Chưa chạy |
+| SN-02 | Sửa các trường lý lịch | Bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp, nơi cấp CCCD, ghi chú | Như trên, bấm "Sửa" lại | Form điền sẵn giá trị vừa lưu | AC-084 | Đạt (12/12) |
+| SN-03 | Bỏ trống trường bắt buộc | Xóa họ tên, ngày sinh | Như trên | Báo đúng trường còn thiếu, không lưu | AC-085 | Đạt (12/12) |
+| SN-04 | CCCD sai định dạng | 11 số; 13 số; có chữ | Như trên | Báo số CCCD phải đủ 12 chữ số, không lưu | AC-085 | Đạt (12/12) |
+| SN-05 | CCCD trùng người đang ở khác | Số CCCD của người khác đang ở | Như trên | Báo trùng số CCCD, không lưu | AC-085 | Đạt (12/12) |
+| SN-06 | Bỏ số CCCD còn ngày cấp | Người dưới 14 tuổi, xóa số CCCD | Như trên | Không còn ngày cấp, nơi cấp của số CCCD đã bỏ, hoặc báo lỗi đúng trường | AC-085, giả định 47 | Đạt (12/12) |
+| SN-07 | Đổi quan hệ | Con thành Khác | Như trên | Lưu được; danh sách chọn không có "Chủ hộ"; cạnh ô có lời nhắc dùng Đổi chủ hộ | AC-086 | Đạt (12/12) |
+| SN-08 | Sửa chủ hộ | Chọn chủ hộ | Như trên | Ô quan hệ khóa ở "Chủ hộ"; gọi thẳng nghiệp vụ để đổi cũng bị từ chối | AC-086 | Đạt (12/12) |
+| SN-09 | Dân tộc, tôn giáo | Đăng nhập Thủ quỹ | Mở ứng dụng; gọi thẳng nghiệp vụ sửa | Không mở được màn sửa, không thấy hai trường; nghiệp vụ từ chối | AC-087 | Đạt (12/12) |
+| SN-10 | Ghi nhật ký | Đổi họ tên | Như trên, mở Nhật ký và Lịch sử biến động | Một dòng "Sửa nhân khẩu" có tên cũ và mới; lịch sử biến động không có dòng mới | AC-088 | Đạt (12/12) |
+| SN-11 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Nhân khẩu giữ thông tin cũ, không có dòng nhật ký | AC-088 | Đạt (12/12) |
+| SN-12 | Người đã chuyển đi | Chọn người đã chuyển đi | Xem nút "Sửa" | Nút tắt; nghiệp vụ từ chối | AC-084, giả định 53 | Đạt (12/12) |
 
 ### 3.7. Sửa và đóng khoản thu tự nguyện (US-030)
 
@@ -746,15 +746,15 @@ là chỗ cần bổ sung.
 | US-027 | AC-077 | Đợt tạm trú, tạm vắng có dòng lịch sử kèm ngày | `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | |
 | US-027 | AC-078 | Thao tác lỗi thì không ghi lịch sử | `BienDongNhanKhauDaoJdbcIT.loiGhiNhatKy_RollbackKhongDeLaiLichSuBienDong`; `ChuyenDiIT.hoChuyenDiLoiNhatKyThiKhongLuuGi`, `thanhVienChuyenDiLoiNhatKyThiKhongLuuGi` | |
 | US-027 | AC-079 | Xem lịch sử theo hộ, mới nhất trước, không sửa xóa được | `BienDongNhanKhauServiceTest.quanTriVienXemDuocLichSuTheoHo`; `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | Màn Nhân khẩu, nút "Lịch sử biến động": danh sách chỉ đọc, không có nút sửa, xóa |
-| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | **Chưa có** | SH-01, SH-10, SH-11 |
-| US-028 | AC-081 | Thiếu hoặc sai dữ liệu thì báo đúng trường, không lưu | **Chưa có** | SH-02 – SH-04 |
-| US-028 | AC-082 | Sửa diện tích: nhắc trước khi lưu, tháng đã chốt giữ nguyên | **Chưa có** | SH-05, SH-06 |
-| US-028 | AC-083 | Nhật ký `SUA_HO` cùng giao dịch | **Chưa có** | SH-06 – SH-09 |
-| US-029 | AC-084 | Sửa nhân khẩu, mọi màn dùng thông tin mới | **Chưa có** | SN-01, SN-02, SN-12 |
-| US-029 | AC-085 | Thiếu, sai hoặc trùng CCCD thì báo, không lưu | **Chưa có** | SN-03 – SN-06 |
-| US-029 | AC-086 | Không đổi quan hệ từ hoặc sang Chủ hộ | **Chưa có** | SN-07, SN-08 |
-| US-029 | AC-087 | Chỉ Quản trị viên thấy, sửa dân tộc, tôn giáo | **Chưa có** | SN-09 |
-| US-029 | AC-088 | Nhật ký `SUA_NHAN_KHAU`, không có biến động mới | **Chưa có** | SN-10, SN-11 |
+| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | `SuaHoIT.ac080_ac083_capNhatVaGhiMotDongNhatKy`, `hoDaChuyenDiHoacKhongCoThiTuChoi`, `doiNgayChuyenDenThiLichSuDoiTheo`; `HoGiaDinhServiceTest.ac080_suaHoChuanHoaRoiGoiDao` | SH-01, SH-10, SH-11 |
+| US-028 | AC-081 | Thiếu hoặc sai dữ liệu thì báo đúng trường, không lưu | `HoGiaDinhServiceTest.ac081_suaHoSaiDuLieuThiBaoDungTruongVaKhongLuu` | SH-02 – SH-04 |
+| US-028 | AC-082 | Sửa diện tích: nhắc trước khi lưu, tháng đã chốt giữ nguyên | `SuaHoIT.ac082_thangDaChotGiuNguyenSoTien`; `HoGiaDinhServiceTest.ac082_chiNhacKhiDoiDienTichCuaHoDaChot` | SH-05, SH-06 |
+| US-028 | AC-083 | Nhật ký `SUA_HO` cùng giao dịch | `SuaHoIT.ac080_ac083_capNhatVaGhiMotDongNhatKy`, `ghiNhatKyLoiThiRollback` | SH-06 – SH-09 |
+| US-029 | AC-084 | Sửa nhân khẩu, mọi màn dùng thông tin mới | `NhanKhauServiceTest.ac084_suaChuanHoaLyLichRoiGoiDao`; `SuaNhanKhauIT.ac084_ac088_luuDuBayTruongVaGhiMotDongNhatKy`, `nguoiDaChuyenDiThiTuChoi` | SN-01, SN-02, SN-12 |
+| US-029 | AC-085 | Thiếu, sai hoặc trùng CCCD thì báo, không lưu | `NhanKhauServiceTest.ac085_thieuSaiHoacTrungThiBaoVaKhongLuu`, `chuaCoCccdThiKhongNhanNgayCapNoiCap`; `SuaNhanKhauIT.ac085_cccdTrungNguoiKhacBiCsdlChan` | SN-03 – SN-06 |
+| US-029 | AC-086 | Không đổi quan hệ từ hoặc sang Chủ hộ | `SuaNhanKhauIT.ac086_khongDoiDuocChuHoQuaChucNangSua` | SN-07, SN-08 |
+| US-029 | AC-087 | Chỉ Quản trị viên thấy, sửa dân tộc, tôn giáo | `NhanKhauServiceTest.khongDuQuyenThiKhongXemKhongSuaDuoc`; `SuaNhanKhauIT.biDoiVaiTroGiuaChungThiKhongSuaDuoc` | SN-09 |
+| US-029 | AC-088 | Nhật ký `SUA_NHAN_KHAU`, không có biến động mới | `SuaNhanKhauIT.ac084_ac088_luuDuBayTruongVaGhiMotDongNhatKy`, `khongThayDoiThiKhongGhi`, `ghiNhatKyLoiThiRollback` | SN-10, SN-11 |
 | US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | **Chưa có** | SD-01, SD-02 |
 | US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | **Chưa có** | SD-03 – SD-07 |
 | US-031 | AC-096 | Không đổi được người của đợt | **Chưa có** | SD-08 |
@@ -848,8 +848,8 @@ và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm 
 | Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 0 |
 | **Tổng** | **58** | **55** | **3** | |
 
-Bảng chưa tính AC-080 – AC-100 (US-028 – US-032) vì code của năm story này
-chưa có trên `main`.
+Bảng chưa tính AC-080 – AC-100 (US-028 – US-032); số tổng cập nhật khi phát
+hành v0.4.0.
 
 ## 6. Kết quả chạy test
 

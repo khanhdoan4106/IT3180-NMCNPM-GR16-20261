@@ -457,19 +457,12 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 | Thu tất cả, hình thức thanh toán và người thu cho khoản bắt buộc | US-011, US-012 | Sprint 4 (chuyển từ Sprint 3), vẫn do TV4 Đạt làm |
 | In biên lai, hủy phiếu thu | US-013, US-014 | Sprint 4 (07/12 – 13/12/2026) |
 | Rà soát giao diện cho người lớn tuổi | TS-004 | Sprint 4 (12 – 13/12/2026) |
-| Sửa nhân khẩu | US-029 | Tuần chốt (trước v1.0.0) |
 | Phí gửi xe, thu hộ điện nước internet | US-024, US-025 | v2.0, ngoài phạm vi |
 
 Hạn chế khác của bản thảo:
 
 - Hiệu năng tra cứu (NFR-005, AC-032) mới kiểm bằng tay, chưa đo thời
   gian.
-- Chưa có chức năng sửa nhân khẩu (US-029). Nhập sai thì phải đánh dấu
-  chuyển đi rồi thêm lại. Mã `SUA_NHAN_KHAU` có sẵn trong nhật ký (TS-002).
-- Bảy trường nhân khẩu bổ sung (bí danh, nơi sinh, quê quán, nơi làm
-  việc, ngày cấp CCCD, nơi cấp CCCD, ghi chú) đã có cột trong CSDL nhưng
-  chưa nhập được trên giao diện (giả định 47). Đây là hạn chế của v1.0,
-  không phải thay đổi yêu cầu.
 - UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên v0.3.0 với các
   chức năng đã có trên `main` (Scrum Master chốt 07/12/2026).
 - Bản thảo cần cập nhật lại khi phát hành v0.4.0 (13/12/2026) và v1.0.0
