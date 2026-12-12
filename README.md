@@ -92,7 +92,9 @@ Mỗi tầng chỉ gọi tầng ngay dưới. Quy tắc nghiệp vụ nằm ở 
 ## Chạy thử
 
 1. Cài JDK 21, MySQL 8.0 và IntelliJ IDEA.
-2. Bằng tài khoản root, chạy `database/schema.sql` rồi `database/seed.sql`.
+2. Bằng tài khoản root, tạo CSDL `bluemoon`, chọn nó rồi chạy
+   `database/schema.sql`, `database/seed.sql` ([docs/setup.md](docs/setup.md),
+   mục 3).
    Tạo user MySQL cho ứng dụng (chỉ đọc, thêm, sửa dữ liệu).
 3. Sao chép `config/db.properties.example` thành `config/db.properties`,
    điền user và mật khẩu. Tệp này không commit.
@@ -129,7 +131,7 @@ hợp trên MySQL thật (lớp `*IT`): đặt `BLUEMOON_DB_URL`, `BLUEMOON_DB_U
 │   └── fonts/           phông Be Vietnam Pro (giấy phép OFL)
 ├── src/test/java/com/bluemoon/   test JUnit 5
 ├── database/
-│   ├── schema.sql       tạo CSDL và bảng
+│   ├── schema.sql       tạo bảng
 │   └── seed.sql         dữ liệu mẫu, tài khoản admin
 ├── config/
 │   ├── db.properties.example   mẫu cấu hình kết nối

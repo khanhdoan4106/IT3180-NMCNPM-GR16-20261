@@ -53,6 +53,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- #PR8: `schema.sql`, `seed.sql` không còn tự chọn CSDL `bluemoon`; tạo và
+  chọn CSDL trước khi nạp (`docs/setup.md`, mục 3). Script sao lưu nhận tên
+  CSDL qua `-Database` (mặc định `bluemoon`).
 - US-015 (#149, sửa phần in của #141): thông báo phí của một hộ in được nhiều
   trang, các dòng khoản phí chia theo chiều cao vùng in; mỗi trang lặp lại
   phần đầu (đơn vị, tiêu đề tháng, căn hộ, chủ hộ) và có "Trang i/n" của

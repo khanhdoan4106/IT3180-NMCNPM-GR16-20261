@@ -2,16 +2,19 @@
 
 ## 1. Scope
 
-The script `scripts/backup-mysql.ps1` backs up the `bluemoon` database
-using MySQL 8.0 `mysqldump.exe`.
+The script `scripts/backup-mysql.ps1` backs up one database using MySQL 8.0
+`mysqldump.exe`. The database is `bluemoon` unless another name is passed in
+`-Database` (letters, digits and underscore).
 
-- Backup filename: `bluemoon-yyyyMMdd-HHmmss.sql`.
+- Backup filename: `<database>-yyyyMMdd-HHmmss.sql`.
 - Backup directory: `C:\BlueMoonBackups`.
 - Log file: `C:\ProgramData\BlueMoon\backup.log`.
 - Last successful backup date: `C:\ProgramData\BlueMoon\last-success.txt`.
-- Retains the 7 most recent successful backups.
+- Retains the 7 most recent successful backups of each database.
 - Uses a file lock to prevent concurrent backup processes.
-- After one successful backup, further runs on the same calendar day are skipped.
+- After one successful backup of a database, further runs for it on the same
+  calendar day are skipped. Databases other than `bluemoon` use their own
+  `last-success-<database>.txt`.
 
 ## 2. Windows prerequisites and setup
 
@@ -30,6 +33,8 @@ IDENTIFIED BY 'REPLACE_WITH_A_PRIVATE_PASSWORD';
 GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON bluemoon.*
 TO 'bluemoon_backup'@'localhost';
 ```
+
+To back up a database with another name, grant the same privileges on it.
 
 If the account already exists, verify its grants rather than creating another
 account. Do not use the application account or MySQL root for routine backups.
@@ -102,6 +107,13 @@ Run from the repository root:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\backup-mysql.ps1"
+```
+
+For another database, add `-Database <name>` (also in `start-backup.vbs` if
+the automatic backup must use it):
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\backup-mysql.ps1" -Database bluemoon_nhom16
 ```
 
 Inspect the backup, log, and marker:
