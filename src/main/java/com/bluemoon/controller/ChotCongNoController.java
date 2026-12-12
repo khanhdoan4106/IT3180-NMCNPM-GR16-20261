@@ -23,7 +23,6 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -51,8 +50,6 @@ public class ChotCongNoController {
 
     /** Số tháng đã qua được chọn để chốt bù (giả định 32). */
     static final int SO_THANG_CHON = 24;
-
-    private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter GIO_CHOT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final String KIEU_O_SAI = "o-sai";
@@ -158,11 +155,11 @@ public class ChotCongNoController {
         cotDienTich.setCellValueFactory(d -> new SimpleStringProperty(
                 DienTich.dinhDang(d.getValue().dienTich())));
         cotDonGia.setCellValueFactory(d -> new SimpleStringProperty(
-                soTien(d.getValue().donGia()) + "/m²"));
+                SoTien.dinhDangDong(d.getValue().donGia()) + "/m²"));
         cotSoTienGoc.setCellValueFactory(d -> new SimpleStringProperty(
-                soTien(d.getValue().soTienGoc())));
+                SoTien.dinhDangDong(d.getValue().soTienGoc())));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
-                soTien(d.getValue().soTien())));
+                SoTien.dinhDangDong(d.getValue().soTien())));
         cotGhiChu.setCellValueFactory(d -> {
             String gc = d.getValue().ghiChu();
             return new SimpleStringProperty(gc == null ? "" : gc);
@@ -217,7 +214,8 @@ public class ChotCongNoController {
         taiThang();
         chonDongTheoId(daSua.id());
         hienThanhCong("Đã cập nhật " + daSua.tenKhoanPhi() + " hộ "
-                + daSua.maCanHo() + " thành " + soTien(daSua.soTien()) + ".");
+                + daSua.maCanHo() + " thành "
+                + SoTien.dinhDangDong(daSua.soTien()) + ".");
     }
 
     /** Chốt công nợ tháng đang chọn (UC014 bước 3–11). */
@@ -254,10 +252,11 @@ public class ChotCongNoController {
                 cau += ", giữ nguyên " + kq.soKhoanBoQua() + " khoản đã có";
             }
             hienThanhCong(cau + ". Tổng phải nộp của tháng "
-                    + soTien(kq.tongTien()) + ".");
+                    + SoTien.dinhDangDong(kq.tongTien()) + ".");
         } else if (kq.dotThuId() > 0) {
             hienThanhCong("Tháng " + thang + " đã chốt đủ, không có khoản "
-                    + "mới. Tổng phải nộp của tháng " + soTien(kq.tongTien())
+                    + "mới. Tổng phải nộp của tháng "
+                    + SoTien.dinhDangDong(kq.tongTien())
                     + ".");
         }
         if (!kq.danhSachCanhBao().isEmpty()) {
@@ -291,7 +290,7 @@ public class ChotCongNoController {
                     tong = tong.add(pn.soTien());
                 }
                 lblTongBang.setText(danhSachThang.size() + " khoản, tổng "
-                        + soTien(tong) + ".");
+                        + SoTien.dinhDangDong(tong) + ".");
                 lblBangTrong.setText("Không có khoản nào khớp từ khóa.");
             } else {
                 hienNhanThang(false);
@@ -354,8 +353,8 @@ public class ChotCongNoController {
         dau.getStyleClass().add("dau-khung");
 
         Label giaTriChuHo = chiXem(pn.tenChuHo());
-        Label giaTriGoc = chiXem(soTien(pn.soTienGoc()));
-        Label giaTriHienTai = chiXem(soTien(pn.soTien()));
+        Label giaTriGoc = chiXem(SoTien.dinhDangDong(pn.soTienGoc()));
+        Label giaTriHienTai = chiXem(SoTien.dinhDangDong(pn.soTien()));
 
         TextField oSoTien = new TextField(
                 pn.soTien().setScale(0, RoundingMode.HALF_UP)
@@ -498,10 +497,6 @@ public class ChotCongNoController {
 
     private static String tenThang(YearMonth thang) {
         return thang.format(ChotCongNoService.DINH_DANG_THANG);
-    }
-
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
     }
 
     private void anThongBao() {

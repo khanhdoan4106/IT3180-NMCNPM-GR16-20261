@@ -8,6 +8,7 @@ import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.model.YeuCauLapPhieu;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -239,7 +240,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 BigDecimal hienTai = kq.getBigDecimal("so_tien");
                 if (hienTai.compareTo(d.soTien()) != 0) {
                     throw new IllegalStateException("Số tiền khoản " + moTa
-                            + " vừa đổi thành " + soTien(hienTai) + "."
+                            + " vừa đổi thành "
+                            + SoTien.dinhDangDong(hienTai) + "."
                             + TRA_CUU_LAI);
                 }
             }
@@ -340,21 +342,18 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 ten = kq.next() ? kq.getString(1) : "Khoản thu";
             }
         }
-        String mt = ten + " " + soTien(d.soTien());
+        String mt = ten + " " + SoTien.dinhDangDong(d.soTien());
         return d.laDongGop() && d.soTien().signum() == 0
                 ? mt + " (không đóng)" : mt;
     }
 
     private static String noiDung(List<String> moTa, BigDecimal tong,
             YeuCauLapPhieu yc) {
-        String nd = String.join("; ", moTa) + "; tổng " + soTien(tong)
+        String nd = String.join("; ", moTa) + "; tổng "
+                + SoTien.dinhDangDong(tong)
                 + (yc.hinhThuc() == null ? ", không thu tiền"
                         : ", " + yc.hinhThuc().getNhan().toLowerCase(VI_VN));
         return nd.length() <= 1000 ? nd : nd.substring(0, 999) + "…";
-    }
-
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
     }
 
     @Override

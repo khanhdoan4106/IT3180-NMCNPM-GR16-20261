@@ -4,9 +4,8 @@ import com.bluemoon.dao.TraCuuPhiDao;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.util.ManHinh;
-import java.text.Normalizer;
+import com.bluemoon.util.TimKiem;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Nghiệp vụ tra cứu công nợ phí theo mã căn hộ hoặc tên chủ hộ (US-010).
@@ -43,7 +42,7 @@ public class TraCuuPhiService {
     public List<HoTraCuuPhi> timHo(String tuKhoa) {
         PhanQuyen.yeuCau(ManHinh.THU_PHI);
         List<HoTraCuuPhi> tatCa = dao.layDanhSachHoTraCuu();
-        String chuan = chuanHoa(tuKhoa);
+        String chuan = TimKiem.boDau(tuKhoa).strip();
         if (chuan.isEmpty()) {
             return tatCa;
         }
@@ -75,20 +74,6 @@ public class TraCuuPhiService {
     }
 
     private static boolean khop(String giaTri, String tuKhoaChuan) {
-        return chuanHoa(giaTri).contains(tuKhoaChuan);
-    }
-
-    /**
-     * Đổi về chữ thường và bỏ dấu tiếng Việt (gồm cả đ -> d).
-     * Nên gọi thẳng hàm tương ứng trong {@code TimKiem} nếu dự án đã có.
-     */
-    static String chuanHoa(String chuoi) {
-        if (chuoi == null) {
-            return "";
-        }
-        String cat = chuoi.trim().toLowerCase(Locale.ROOT)
-                .replace('đ', 'd');
-        String tachDau = Normalizer.normalize(cat, Normalizer.Form.NFD);
-        return tachDau.replaceAll("\\p{M}+", "");
+        return TimKiem.boDau(giaTri).strip().contains(tuKhoaChuan);
     }
 }

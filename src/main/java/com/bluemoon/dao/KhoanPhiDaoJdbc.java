@@ -8,6 +8,8 @@ import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiKhoanPhi;
+import com.bluemoon.util.Ngay;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
@@ -49,6 +51,27 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
     private static final String SQL_KIEM_TRA_TRUNG = "SELECT 1 FROM "
             + "khoan_phi WHERE LOWER(TRIM(ten)) = LOWER(TRIM(?)) "
             + "AND tu_ngay = ? LIMIT 1";
+
+    private static final String SQL_KHOA = SQL_CHON
+            + "WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_TRUNG_KHOAN_KHAC = "SELECT 1 FROM "
+            + "khoan_phi WHERE LOWER(TRIM(ten)) = LOWER(TRIM(?)) "
+            + "AND tu_ngay = ? AND id <> ? LIMIT 1";
+
+    private static final String SQL_SUA = "UPDATE khoan_phi SET ten = ?, "
+            + "cach_tinh = ?, don_gia = ?, tu_ngay = ?, den_ngay = ?, "
+            + "ghi_chu = ? WHERE id = ?";
+
+    private static final String SQL_DOI_TRANG_THAI =
+            "UPDATE khoan_phi SET trang_thai = ? WHERE id = ?";
+
+    /** Ngày phiếu chưa hủy sớm nhất và muộn nhất của một khoản. */
+    private static final String SQL_NGAY_PHIEU =
+            "SELECT MIN(DATE(p.thoi_diem)), MAX(DATE(p.thoi_diem)) "
+            + "FROM phieu_thu p JOIN phieu_thu_chi_tiet c "
+            + "ON c.phieu_thu_id = p.id "
+            + "WHERE c.khoan_phi_id = ? AND p.da_huy = FALSE";
 
     private final NguonKetNoi nguonKetNoi;
     private final NhatKyDao nhatKyDao;
@@ -109,8 +132,182 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 throw e;
             }
         } catch (SQLException e) {
+            throw doiLoi(e, kp.ten());
+        }
+    }
+
+    /**
+     * Hai máy cùng lưu một tên trong đợt thì ràng buộc của CSDL chặn máy
+     * sau; đổi thành câu báo cho người dùng.
+     */
+    private static RuntimeException doiLoi(SQLException loi, String ten) {
+        return String.valueOf(loi.getMessage()).contains("uq_kp_ten_dot")
+                ? new IllegalArgumentException(
+                        String.format(LOI_TRUNG_TEN, ten), loi)
+                : LoiCsdl.tu(loi);
+    }
+
+    @Override
+    public boolean tonTaiTenKhac(String ten, LocalDate tuNgay, int khoanId) {
+        try (Connection conn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps =
+                        conn.prepareStatement(SQL_TRUNG_KHOAN_KHAC)) {
+            ps.setString(1, ten);
+            ps.setDate(2, Date.valueOf(tuNgay));
+            ps.setInt(3, khoanId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    @Override
+    public boolean suaTuNguyen(KhoanPhi moi, NguoiDung nguoiDung) {
+        try (Connection conn = nguonKetNoi.moKetNoi()) {
+            conn.setAutoCommit(false);
+            try {
+                KhoanPhi cu = khoaKhoanTuNguyen(conn, moi.id());
+                if (cu.trangThai() != TrangThaiKhoanPhi.DANG_THU) {
+                    throw new IllegalArgumentException("Khoản đã đóng. Hãy "
+                            + "mở lại khoản trước khi sửa.");
+                }
+                String thayDoi = noiDungSua(cu, moi);
+                if (thayDoi.isEmpty()) {
+                    conn.rollback();
+                    return false;
+                }
+                kiemTraGomMoiPhieu(conn, moi);
+                try (PreparedStatement ps = conn.prepareStatement(SQL_SUA)) {
+                    ps.setString(1, moi.ten());
+                    ps.setString(2, moi.cachTinh().name());
+                    ps.setBigDecimal(3, moi.donGia());
+                    ps.setDate(4, Date.valueOf(moi.tuNgay()));
+                    ps.setDate(5, Date.valueOf(moi.denNgay()));
+                    ps.setString(6, moi.ghiChu());
+                    ps.setInt(7, moi.id());
+                    ps.executeUpdate();
+                }
+                nhatKyDao.ghi(conn, nguoiDung, ThaoTac.SUA_KHOAN_TU_NGUYEN,
+                        "Khoản thu: " + cu.ten(), thayDoi);
+                conn.commit();
+                return true;
+            } catch (SQLException | RuntimeException e) {
+                hoanTac(conn, e);
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw doiLoi(e, moi.ten());
+        }
+    }
+
+    @Override
+    public void doiTrangThai(int id, TrangThaiKhoanPhi moi,
+            NguoiDung nguoiDung) {
+        try (Connection conn = nguonKetNoi.moKetNoi()) {
+            conn.setAutoCommit(false);
+            try {
+                KhoanPhi cu = khoaKhoanTuNguyen(conn, id);
+                if (cu.trangThai() == moi) {
+                    throw new IllegalArgumentException("Khoản đang ở trạng "
+                            + "thái " + moi.getTen() + " rồi.");
+                }
+                try (PreparedStatement ps =
+                        conn.prepareStatement(SQL_DOI_TRANG_THAI)) {
+                    ps.setString(1, moi.name());
+                    ps.setInt(2, id);
+                    ps.executeUpdate();
+                }
+                nhatKyDao.ghi(conn, nguoiDung, ThaoTac.SUA_KHOAN_TU_NGUYEN,
+                        "Khoản thu: " + cu.ten(),
+                        new NoiDungThayDoi().them("Trạng thái",
+                                cu.trangThai().getTen(), moi.getTen())
+                                .noiDung());
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                hoanTac(conn, e);
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static void hoanTac(Connection conn, Exception loi) {
+        try {
+            conn.rollback();
+        } catch (SQLException loiRollback) {
+            loi.addSuppressed(loiRollback);
+        }
+    }
+
+    /** Khóa dòng khoản thu; phiếu mới cho khoản này phải chờ. */
+    private KhoanPhi khoaKhoanTuNguyen(Connection conn, int id)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_KHOA)) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    throw new IllegalArgumentException(
+                            "Khoản thu không tồn tại.");
+                }
+                KhoanPhi kp = docKhoanPhi(rs);
+                if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
+                    throw new IllegalArgumentException("Khoản bắt buộc "
+                            + "không sửa hoặc đóng ở đây.");
+                }
+                return kp;
+            }
+        }
+    }
+
+    /** AC-091: thời gian thu phải gồm ngày của mọi phiếu chưa hủy. */
+    private static void kiemTraGomMoiPhieu(Connection conn, KhoanPhi moi)
+            throws SQLException {
+        try (PreparedStatement ps = conn.prepareStatement(SQL_NGAY_PHIEU)) {
+            ps.setInt(1, moi.id());
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                Date somNhat = rs.getDate(1);
+                if (somNhat == null) {
+                    return;
+                }
+                if (moi.tuNgay().isAfter(somNhat.toLocalDate())) {
+                    throw new IllegalArgumentException("Đã có phiếu thu "
+                            + "ngày " + Ngay.dinhDang(somNhat.toLocalDate())
+                            + " nên ngày bắt đầu không được sau ngày này.");
+                }
+                LocalDate muonNhat = rs.getDate(2).toLocalDate();
+                if (moi.denNgay().isBefore(muonNhat)) {
+                    throw new IllegalArgumentException("Đã có phiếu thu "
+                            + "ngày " + Ngay.dinhDang(muonNhat) + " nên ngày "
+                            + "kết thúc không được trước ngày này.");
+                }
+            }
+        }
+    }
+
+    private static String noiDungSua(KhoanPhi cu, KhoanPhi moi) {
+        return new NoiDungThayDoi()
+                .them("Tên", cu.ten(), moi.ten())
+                .them("Hình thức", cu.cachTinh().getTen(),
+                        moi.cachTinh().getTen())
+                .them("Số tiền cố định", tien(cu.donGia()),
+                        tien(moi.donGia()))
+                .them("Ngày bắt đầu", ngay(cu.tuNgay()), ngay(moi.tuNgay()))
+                .them("Ngày kết thúc", ngay(cu.denNgay()),
+                        ngay(moi.denNgay()))
+                .them("Ghi chú", cu.ghiChu(), moi.ghiChu())
+                .noiDung();
+    }
+
+    private static String tien(BigDecimal soTien) {
+        return soTien == null ? null : SoTien.dinhDang(soTien);
+    }
+
+    private static String ngay(LocalDate ngay) {
+        return ngay == null ? null : Ngay.dinhDang(ngay);
     }
 
     private static int chenKhoanPhi(Connection conn, KhoanPhi kp)

@@ -7,6 +7,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-030 (#161): sửa tên, thời gian, số tiền cố định, ghi chú của khoản tự
+  nguyện đang thu; đóng khoản (có xác nhận) và mở lại ở Danh mục khoản thu.
+  Thời gian thu mới phải gồm ngày của mọi phiếu chưa hủy, phiếu đã lập giữ
+  nguyên số tiền. Nhật ký thêm hai mã `SUA_KHOAN_TU_NGUYEN` và
+  `SUA_TAM_TRU_TAM_VANG`; CSDL dựng trước đó cần chạy
+  `database/migration_us030_us031_nhat_ky.sql` (setup.md mục 7).
 - US-029 (#160): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
   ở màn Nhân khẩu, dùng chung form với thêm thành viên. Chủ hộ không đổi
   được quan hệ ở đây, người khác không chọn được "Chủ hộ". Nhật ký ghi giá
@@ -73,6 +79,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- #165: đơn giá và số tiền cố định tối đa 100.000.000 đ, không quá 2 chữ số
+  thập phân; quá mức thì báo dưới ô nhập. Dọn code: gộp hàm bỏ dấu, hàm
+  định dạng tiền; bỏ hàm chỉ test gọi; sửa thụt lề.
 - Giả định 17 (#158): tài khoản bị khóa hoặc bị đổi vai trò khi đang mở
   màn hình thì không ghi được gì nữa. Câu ghi nhật ký trong giao dịch kiểm
   tra tài khoản còn hoạt động và đúng vai trò; không đúng thì hoàn tác cả

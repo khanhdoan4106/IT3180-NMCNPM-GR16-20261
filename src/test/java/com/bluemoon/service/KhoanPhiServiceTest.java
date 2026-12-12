@@ -568,10 +568,71 @@ class KhoanPhiServiceTest {
         assertFalse(service.timTheoTen("Không có").isPresent());
     }
 
+    // US-030: sửa, đóng, mở lại khoản tự nguyện
+
+    private static YeuCauTaoKhoanTuNguyen quy(String ten, LocalDate tu,
+            LocalDate den) {
+        return new YeuCauTaoKhoanTuNguyen(ten, CachTinhPhi.CO_DINH_THEO_HO,
+                BigDecimal.valueOf(50_000), tu, den, "  ");
+    }
+
+    @Test
+    void ac089_suaKhoanChuanHoaRoiGoiDao() {
+        service.suaKhoanTuNguyen(7, quy("  Quỹ A ",
+                LocalDate.of(2026, 11, 1), LocalDate.of(2027, 1, 31)));
+
+        assertEquals(7, daoGia.daSua.id());
+        assertEquals("Quỹ A", daoGia.daSua.ten());
+        assertNull(daoGia.daSua.ghiChu());
+    }
+
+    @Test
+    void ac090_trungTenHoacSaiNgayThiKhongLuu() {
+        int id = service.taoKhoanTuNguyen(quy("Quỹ A",
+                LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)));
+
+        LoiNhapLieu trung = assertThrows(LoiNhapLieu.class,
+                () -> service.suaKhoanTuNguyen(id + 1, quy("quỹ a",
+                        LocalDate.of(2026, 11, 1),
+                        LocalDate.of(2026, 11, 30))));
+        assertEquals("Tên khoản thu “quỹ a” đã tồn tại trong đợt này.",
+                trung.getMessage());
+        LoiNhapLieu ngay = assertThrows(LoiNhapLieu.class,
+                () -> service.suaKhoanTuNguyen(id, quy("Quỹ A",
+                        LocalDate.of(2026, 11, 2),
+                        LocalDate.of(2026, 11, 1))));
+        assertEquals("Ngày kết thúc không được trước ngày bắt đầu.",
+                ngay.getMessage());
+        assertNull(daoGia.daSua);
+    }
+
+    @Test
+    void ac092_dongVaMoLaiGoiDao() {
+        service.dongKhoan(3);
+        assertEquals("3:DA_DONG", daoGia.trangThaiMoi);
+        service.moLaiKhoan(3);
+        assertEquals("3:DANG_THU", daoGia.trangThaiMoi);
+    }
+
+    @Test
+    void thuQuyKhongSuaKhongDongDuocKhoan() {
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ Quỹ",
+                VaiTro.THU_QUY));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.suaKhoanTuNguyen(1,
+                quy("Quỹ A", LocalDate.of(2026, 11, 1),
+                        LocalDate.of(2026, 11, 30))));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.dongKhoan(1));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.moLaiKhoan(1));
+        assertNull(daoGia.daSua);
+        assertNull(daoGia.trangThaiMoi);
+    }
+
     private static final class KhoanPhiDaoGia implements KhoanPhiDao {
         private final List<KhoanPhi> danhSach = new ArrayList<>();
         private final List<String> nhatKy = new ArrayList<>();
         private int demId = 1;
+        private KhoanPhi daSua;
+        private String trangThaiMoi;
 
         @Override
         public int them(KhoanPhi kp) {
@@ -616,6 +677,26 @@ class KhoanPhiServiceTest {
         }
 
         @Override
+        public boolean tonTaiTenKhac(String ten, LocalDate tuNgay,
+                int khoanId) {
+            return danhSach.stream().anyMatch(k -> k.id() != khoanId
+                    && k.ten().equalsIgnoreCase(ten)
+                    && k.tuNgay().equals(tuNgay));
+        }
+
+        @Override
+        public boolean suaTuNguyen(KhoanPhi khoan, NguoiDung nguoiDung) {
+            daSua = khoan;
+            return true;
+        }
+
+        @Override
+        public void doiTrangThai(int id, TrangThaiKhoanPhi moi,
+                NguoiDung nguoiDung) {
+            trangThaiMoi = id + ":" + moi.name();
+        }
+
+        @Override
         public void capNhatDonGia(int id, BigDecimal donGiaMoi,
                 NguoiDung nguoiDung, String noiDungNhatKy) {
             for (int i = 0; i < danhSach.size(); i++) {
@@ -634,5 +715,28 @@ class KhoanPhiServiceTest {
         List<String> layNhatKy() {
             return new ArrayList<>(nhatKy);
         }
+    }
+
+    @Test
+    void donGiaVuotMucHoacLeQuaHaiChuSoBiTuChoi() {
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị viên",
+                VaiTro.QUAN_TRI));
+        KhoanPhiService dichVu = new KhoanPhiService(null);
+        BigDecimal qua = KhoanPhiService.DON_GIA_TOI_DA.add(BigDecimal.ONE);
+
+        assertEquals("Đơn giá tối đa 100.000.000 đ.", assertThrows(
+                LoiNhapLieu.class, () -> dichVu.capNhatDonGia(1, qua))
+                .loiCua(KhoanPhiService.O.DON_GIA));
+        assertEquals("Đơn giá tối đa 2 chữ số thập phân.", assertThrows(
+                LoiNhapLieu.class,
+                () -> dichVu.capNhatDonGia(1, new BigDecimal("7000.005")))
+                .loiCua(KhoanPhiService.O.DON_GIA));
+        assertEquals("Số tiền cố định tối đa 100.000.000 đ.", assertThrows(
+                LoiNhapLieu.class,
+                () -> dichVu.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                        "Quỹ", CachTinhPhi.CO_DINH_THEO_HO, qua,
+                        LocalDate.of(2026, 12, 1),
+                        LocalDate.of(2026, 12, 31), null)))
+                .loiCua(KhoanPhiService.O.DON_GIA));
     }
 }
