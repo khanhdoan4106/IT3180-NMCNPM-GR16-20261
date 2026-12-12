@@ -373,7 +373,7 @@ mục 3 và 5. Bảng dưới tóm tắt mỗi bảng lưu gì và các ràng bu
 | `ho_gia_dinh` | Hộ: mã căn hộ, loại căn hộ, tầng, diện tích, ngày chuyển đến, trạng thái | Mã căn hộ không trùng giữa các hộ đang ở; diện tích lớn hơn 0 |
 | `nhan_khau` | Nhân khẩu, quan hệ với chủ hộ, loại cư trú, trạng thái | Mỗi hộ tối đa một chủ hộ; số CCCD không trùng giữa người đang ở |
 | `tam_tru_tam_vang` | Các đợt tạm trú, tạm vắng | Ngày kết thúc không trước ngày bắt đầu; ứng dụng chặn các đợt chồng ngày của cùng một người, kể cả khi hai máy cùng lưu |
-| `bien_dong_nhan_khau` | Lịch sử chuyển đến, chuyển đi, tạm trú, tạm vắng, đổi chủ hộ | Ứng dụng chỉ thêm, không sửa, xóa (giả định 20) |
+| `bien_dong_nhan_khau` | Lịch sử chuyển đến, chuyển đi, tạm trú, tạm vắng, đổi chủ hộ | Ứng dụng chỉ thêm, không xóa; chỉ sửa khi đính chính thông tin gốc (giả định 20, 60) |
 | `khoan_phi` | Khoản thu bắt buộc và tự nguyện, cách tính, đơn giá, thời gian thu | Tên không trùng trong cùng đợt (cùng ngày bắt đầu); khoản bắt buộc phải có đơn giá; ngày kết thúc không trước ngày bắt đầu |
 | `dot_thu` | Mỗi tháng đã chốt công nợ | Mỗi tháng một dòng |
 | `phai_nop` | Khoản phải nộp của mỗi hộ, mỗi khoản, mỗi tháng; lưu diện tích, đơn giá lúc chốt | Không trùng hộ – khoản – tháng; số tiền không âm |
