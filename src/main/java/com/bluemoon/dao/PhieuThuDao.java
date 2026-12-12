@@ -45,4 +45,8 @@ public interface PhieuThuDao {
      * @return theo mã khoản thu; quỹ chưa có lần nào thì không có mặt
      */
     Map<Integer, TrangThaiDongGop> dongGopCuaHo(int hoId);
+
+    /** Câu báo khi ghi 0 đ cho quỹ đã có lần ghi (giả định 29). */
+    String LOI_DA_CO_LAN_GHI =
+            "Hộ đã có lần ghi cho %s, không ghi 0 đ được nữa.";
 }

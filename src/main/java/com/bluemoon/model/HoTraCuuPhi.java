@@ -1,5 +1,7 @@
 package com.bluemoon.model;
 
+import java.math.BigDecimal;
+
 /**
  * Thông tin tóm tắt của một hộ gia đình trên màn tra cứu phí (US-010).
  *
@@ -16,5 +18,5 @@ public record HoTraCuuPhi(
         String tenChuHo,
         boolean dangO,
         int soKhoanNo,
-        long tongNo) {
+        BigDecimal tongNo) {
 }

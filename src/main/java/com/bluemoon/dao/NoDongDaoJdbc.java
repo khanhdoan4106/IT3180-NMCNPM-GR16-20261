@@ -15,7 +15,7 @@ import java.util.List;
 public class NoDongDaoJdbc implements NoDongDao {
 
     private static final String SQL_DANH_SACH =
-            "SELECT h.id AS ho_id, h.ma_can_ho, "
+            "SELECT h.id AS ho_id, h.ma_can_ho, h.trang_thai, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
             + "COUNT(DISTINCT dt.thang) AS so_thang_no, "
             + "SUM(pn.so_tien) AS tong_tien_no "
@@ -29,7 +29,7 @@ public class NoDongDaoJdbc implements NoDongDao {
             + "AND NOT EXISTS (SELECT 1 FROM phieu_thu_chi_tiet ct "
             + "JOIN phieu_thu pt ON pt.id = ct.phieu_thu_id "
             + "WHERE ct.phai_nop_id = pn.id AND pt.da_huy = FALSE) "
-            + "GROUP BY h.id, h.ma_can_ho, ch.ho_ten "
+            + "GROUP BY h.id, h.ma_can_ho, ch.ho_ten, h.trang_thai "
             + "HAVING COUNT(DISTINCT dt.thang) >= ? "
             + "ORDER BY so_thang_no DESC, h.ma_can_ho";
 
@@ -68,7 +68,8 @@ public class NoDongDaoJdbc implements NoDongDao {
                             rs.getString("ma_can_ho"),
                             rs.getString("ten_chu_ho"),
                             rs.getInt("so_thang_no"),
-                            tong == null ? BigDecimal.ZERO : tong));
+                            tong == null ? BigDecimal.ZERO : tong,
+                            "DANG_O".equals(rs.getString("trang_thai"))));
                 }
             }
             return List.copyOf(ketQua);

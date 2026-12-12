@@ -25,7 +25,7 @@ class NoDongServiceTest {
         PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
                 VaiTro.QUAN_TRI));
         HoNoDong ho = new HoNoDong(2, "A-101", "Nguyễn Văn A", 3,
-                new BigDecimal("450000"));
+                new BigDecimal("450000"), true);
         DaoGia dao = new DaoGia(List.of(ho));
 
         assertEquals(List.of(ho),

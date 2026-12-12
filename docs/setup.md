@@ -69,6 +69,12 @@ Trước mỗi test, bảng của `bluemoon_test` được xóa và tạo lại 
 `database/schema.sql` bằng user quản trị; test đọc, ghi bằng user ứng
 dụng như khi chạy thật.
 
+User ứng dụng trên máy chỉ nên có đúng `SELECT, INSERT, UPDATE` như trên CI.
+Nếu trước đây đã cấp rộng hơn (vd `ALL PRIVILEGES` hoặc thêm `DELETE`) thì
+code lỡ dùng quyền đó vẫn xanh trên máy nhưng đỏ trên CI. Kiểm bằng
+`SHOW GRANTS FOR 'bluemoon'@'localhost';`, thấy thừa thì thu hồi bằng root
+(vd `REVOKE DELETE ON bluemoon_test.* FROM 'bluemoon'@'localhost';`).
+
 `mvn verify` không có `-Pmysql` không chạy kiểm thử tích hợp. Trên GitHub,
 workflow `CI` có hai job chạy cho mọi Pull Request: `build` (`mvn -B
 verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`).
