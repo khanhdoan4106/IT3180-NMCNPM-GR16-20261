@@ -1,7 +1,7 @@
 -- Dữ liệu mẫu cho môi trường dev, chạy sau schema.sql bằng root.
 -- Tài khoản: admin / Admin@123
 -- ĐỔI MẬT KHẨU này nếu triển khai thật.
-USE bluemoon;
+-- Chọn CSDL trước khi chạy, như schema.sql (docs/setup.md, mục 3).
 -- Doc file theo UTF-8 du may chay mysql dang dung bang ma khac.
 SET NAMES utf8mb4;
 

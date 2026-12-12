@@ -1,7 +1,6 @@
 -- BlueMoon - lược đồ MySQL 8. Chạy bằng root; chạy lại được nhiều lần.
-CREATE DATABASE IF NOT EXISTS bluemoon
-    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE bluemoon;
+-- Tệp không tự chọn CSDL: tạo CSDL rồi chọn nó trước khi chạy
+-- (docs/setup.md, mục 3).
 
 -- US-020, US-021, US-023: đăng ký, đăng nhập, đổi mật khẩu
 CREATE TABLE IF NOT EXISTS tai_khoan (

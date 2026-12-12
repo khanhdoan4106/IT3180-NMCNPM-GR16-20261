@@ -52,6 +52,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   khoản thu tự nguyện, sửa đợt tạm trú/tạm vắng, danh sách tạm trú),
   AC-080 – AC-100, giả định 53 – 59 và test case; backlog thêm 12 SP cho
   tuần chốt.
+- #168: `backup-restore.md` chuyển sang tiếng Việt; `figma-link.md` ghi giao
+  diện ứng dụng là chuẩn (quyết định 02/12).
 - Bắt đầu Sprint 4 (#144): nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
   đã phát hành, Sprint 4 đang làm.
 - Tài liệu (#155): Product Backlog và SRS khớp `main` sau Sprint 4
@@ -72,6 +74,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   thao tác và về màn đăng nhập với câu "Tài khoản đã bị khóa hoặc đổi
   quyền, vui lòng đăng nhập lại.". Không cần nâng cấp CSDL.
 
+- #164: `schema.sql`, `seed.sql` không còn tự chọn CSDL `bluemoon`; tạo và
+  chọn CSDL trước khi nạp (`docs/setup.md`, mục 3). Script sao lưu nhận tên
+  CSDL qua `-Database` (mặc định `bluemoon`).
 - US-015 (#149, sửa phần in của #141): thông báo phí của một hộ in được nhiều
   trang, các dòng khoản phí chia theo chiều cao vùng in; mỗi trang lặp lại
   phần đầu (đơn vị, tiêu đề tháng, căn hộ, chủ hộ) và có "Trang i/n" của
