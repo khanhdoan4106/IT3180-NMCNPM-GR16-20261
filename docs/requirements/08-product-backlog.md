@@ -54,7 +54,7 @@ chưa có story riêng.
 | US-007 | Ghi nhận số tiền đóng góp tùy ý (kể cả 0đ) cho nhiều quỹ của một hộ | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#129, #132), TV1 Khánh làm | 5 |
 | US-008 | Cập nhật lại giá trị khoản thu của một hộ trước khi hộ đóng | Should | Sprint 3, Sprint 4 | TV3 Hùng | Hoàn thành (#134, #137: AC-025; #140: AC-026) | 3 |
 | US-009 | Hệ thống tự tạo danh sách công nợ cho tất cả các phòng vào đầu mỗi tháng | Must | Sprint 2, Sprint 3 | TV1 Khánh, TV3 Hùng | Hoàn thành (#109, #118, #119) | 5 |
-| US-030 | Sửa tên, thời gian, số tiền của khoản thu tự nguyện; đóng, mở lại khoản | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
+| US-030 | Sửa tên, thời gian, số tiền của khoản thu tự nguyện; đóng, mở lại khoản | Should | Tuần chốt | TV1 Khánh | Chờ review (#PR4) | 2 |
 
 ## EPIC-03: Thu phí và thanh toán
 
