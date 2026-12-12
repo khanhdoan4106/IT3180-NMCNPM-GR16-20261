@@ -32,7 +32,7 @@ Product Backlog là bản đề xuất ban đầu, nhóm chốt ở buổi họp
 17. **Phân quyền hai lớp (US-022):** menu ẩn chức năng vai trò không được dùng, và hệ thống kiểm tra lại vai trò ở mỗi thao tác. Tài khoản vừa bị khóa bị đăng xuất ở lần mở màn hình kế tiếp; tài khoản vừa đổi vai trò thì menu đổi theo ngay.
 18. **Quản lý tài khoản (US-022, RAW-035):** Quản trị viên đổi vai trò, khóa/mở khóa và đặt lại mật khẩu tạm cho tài khoản khác; không tự khóa hay tự đổi vai trò của mình, nên luôn còn ít nhất một Quản trị viên. Tài khoản không bị xóa.
 19. **Thông tin cá nhân (US-023):** người dùng tự sửa họ tên và số điện thoại; tên đăng nhập, vai trò do Quản trị viên quản lý. Mật khẩu mới phải nhập lại và khác mật khẩu cũ.
-20. **Lịch sử biến động nhân khẩu (US-027):** mỗi lần nhân khẩu chuyển đến, chuyển đi, đăng ký tạm trú/tạm vắng được ghi một dòng (ngày, người ghi, ghi chú) cùng lúc với thao tác đó, thao tác lỗi thì không ghi; lịch sử chỉ thêm, không sửa, không xóa. Căn cứ: Bộ bài tập chương 7 yêu cầu lưu lịch sử thay đổi nhân khẩu trong hộ.
+20. **Lịch sử biến động nhân khẩu (US-027):** mỗi lần nhân khẩu chuyển đến, chuyển đi, đăng ký tạm trú/tạm vắng được ghi một dòng (ngày, người ghi, ghi chú) cùng lúc với thao tác đó, thao tác lỗi thì không ghi; người dùng không sửa, không xóa được dòng lịch sử; ngày chỉ đổi theo khi đính chính hộ hoặc đợt tạm trú, tạm vắng (giả định 60). Căn cứ: Bộ bài tập chương 7 yêu cầu lưu lịch sử thay đổi nhân khẩu trong hộ.
 21. **Hộ chuyển đi khi còn nợ:** vẫn đánh dấu chuyển đi được (ngoài đời cư dân có thể dọn đi trước khi đóng đủ), nhưng hệ thống hiện tổng nợ và hỏi xác nhận; khoản nợ được giữ nguyên. Tra cứu phí (US-010) tìm được cả hộ đã chuyển đi còn nợ để thu tiếp, và hộ đó vẫn tính trong báo cáo nợ đọng (US-017).
 22. **Một đơn giá chung cho mọi loại căn hộ:** khoảng 2.500–16.500 đ/m² là phạm vi Ban quản trị được chọn; mỗi thời điểm áp dụng một mức chung cho căn hộ, kiot và penthouse, đổi được khi cần. Tháng đã chốt giữ đơn giá cũ.
 23. **Đóng phí:** khoản bắt buộc phải đóng đủ số tiền của khoản (AC-033: công nợ về 0); khoản tự nguyện đóng bao nhiêu ghi bấy nhiêu, ghi 0 đ là "không đóng", khác "chưa thu" (AC-023).
@@ -75,3 +75,15 @@ Giả định 52 bổ sung ngày 23/11/2026, đã thống nhất ở họp 29/11
 ([biên bản](../meeting-notes/2026-11-29-sprint-review-2.md), mục 4).
 
 52. **Quan hệ Bố/Mẹ (US-002, AC-006):** ngoài bốn quan hệ AC-006 nêu, nhân khẩu được khai báo quan hệ Bố/Mẹ với chủ hộ (hộ có bố mẹ sống cùng con là chủ hộ). Bổ sung khi hoàn thiện US-002, đã thống nhất ở họp 29/11.
+
+Giả định 53–60 bổ sung ngày 12/12/2026 sau buổi kiểm thử nhóm, cho các
+chức năng bổ sung ở tuần chốt (US-028 – US-032).
+
+53. **Không sửa mã căn hộ (US-028):** mã căn hộ gắn với phiếu thu, biên lai, công nợ; nhập sai mã thì đánh dấu hộ chuyển đi và thêm lại. Hộ, nhân khẩu đã chuyển đi chỉ xem, không sửa.
+54. **Sửa diện tích không tính lại tháng đã chốt (US-028, AC-082):** `phai_nop.so_tien` đã lưu khi chốt nên giữ nguyên; muốn sửa tiền của tháng đã chốt thì dùng US-008.
+55. **Sửa là đính chính (US-029):** biên lai, thông báo phí in lại sau khi sửa hiện tên đã sửa; nhật ký giữ tên cũ; họ tên người nộp (`nguoi_nop`) trên phiếu không đổi.
+56. **Phiếu thu không có chức năng sửa:** lập sai thì hủy và lập lại (US-014).
+57. **Sửa khoản thu tự nguyện đã có đóng góp (US-030):** vẫn sửa được tên và ghi chú; phiếu đã lập không đổi số tiền; thời gian thu phải gồm ngày của mọi phiếu chưa hủy (AC-091). Khoản bắt buộc không sửa tên, thời gian.
+58. **Đợt tạm trú, tạm vắng không đổi người (US-031, AC-096):** nhập nhầm người thì sửa đến ngày bằng từ ngày và ghi lý do "nhập nhầm", rồi ghi đợt mới cho đúng người. Đợt sau khi sửa vẫn theo giả định 11 (không chồng ngày với đợt khác của cùng người).
+59. **Đóng và mở lại khoản tự nguyện (US-030, AC-092):** đóng khoản là kết thúc đợt vận động sớm hơn đến ngày; khoản đã đóng không nhận đóng góp mới, phiếu đã lập giữ nguyên. Đóng nhầm thì mở lại được.
+60. **Sửa là đính chính cả lịch sử biến động (US-028, US-031):** sửa ngày chuyển đến của hộ thì ngày của các dòng "chuyển đến" cùng hộ trong Lịch sử biến động đổi theo trong cùng giao dịch; chỉ đổi dòng có ngày trùng ngày cũ của hộ, người vào hộ ngày khác giữ ngày của họ. Sửa đợt tạm trú, tạm vắng cũng cập nhật dòng lịch sử của đợt đó. Không thêm dòng mới; người ghi và thời điểm ghi giữ nguyên; giá trị cũ nằm ở Nhật ký.

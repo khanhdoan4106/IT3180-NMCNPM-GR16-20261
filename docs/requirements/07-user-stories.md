@@ -99,7 +99,75 @@ Là Ban quản trị, tôi muốn xem lịch sử nhân khẩu chuyển đến, 
 - **AC-076:** **Giả sử** BQT thêm hộ, thêm nhân khẩu hoặc đánh dấu nhân khẩu/hộ chuyển đi, **khi** lưu thành công, **thì** hệ thống ghi một dòng lịch sử cho từng nhân khẩu với loại biến động, ngày và người ghi.
 - **AC-077:** **Giả sử** BQT ghi nhận một đợt tạm trú hoặc tạm vắng, **khi** lưu thành công, **thì** lịch sử có dòng tạm trú/tạm vắng kèm ngày bắt đầu và ngày kết thúc.
 - **AC-078:** **Giả sử** thao tác bị từ chối hoặc lỗi giữa chừng, **khi** kết thúc, **thì** không có dòng lịch sử nào được ghi.
-- **AC-079:** **Giả sử** BQT chọn một hộ, **khi** mở lịch sử, **thì** hệ thống hiện các biến động của hộ, mới nhất trước; lịch sử không sửa, không xóa được.
+- **AC-079:** **Giả sử** BQT chọn một hộ, **khi** mở lịch sử, **thì** hệ thống hiện các biến động của hộ, mới nhất trước; lịch sử không sửa, không xóa được (ngày chỉ đổi theo khi đính chính thông tin hộ hoặc đợt tạm trú, tạm vắng, giả định 60).
+
+### US-028: Sửa thông tin hộ gia đình
+
+Là Ban quản trị, tôi muốn sửa thông tin hộ gia đình đã nhập (loại căn hộ, tầng, diện tích, số điện thoại, ngày chuyển đến), để sửa sai khi nhập nhầm mà không phải xóa rồi thêm lại.
+
+- **Epic / Feature:** EPIC-01 / F-01
+- **Nguồn:** RAW-001; kiểm thử nhóm 12/12/2026
+- **Ưu tiên:** Must
+- **Ước lượng:** 3 SP
+- **Phụ thuộc:** US-001, TS-002
+
+**Acceptance Criteria**
+
+- **AC-080:** **Giả sử** BQT đã đăng nhập và chọn một hộ đang ở, **khi** sửa loại căn hộ, tầng, diện tích, số điện thoại hoặc ngày chuyển đến rồi lưu, **thì** hệ thống cập nhật hộ và danh sách hiện thông tin mới.
+- **AC-081:** **Giả sử** đang sửa hộ, **khi** bỏ trống trường bắt buộc hoặc nhập giá trị không hợp lệ (diện tích ≤ 0, tầng ngoài 1–30), **thì** hệ thống báo đúng trường sai và không lưu.
+- **AC-082:** **Giả sử** hộ đã có tháng chốt công nợ, **khi** sửa diện tích, **thì** hệ thống nhắc trước khi lưu rằng các tháng đã chốt giữ nguyên số tiền, chỉ các lần chốt sau tính theo diện tích mới; sau khi lưu, số tiền phải nộp các tháng đã chốt không đổi.
+- **AC-083:** **Giả sử** sửa hộ thành công, **khi** kết thúc, **thì** hệ thống ghi một dòng nhật ký `SUA_HO` với giá trị cũ và mới của từng trường đã đổi, trong cùng giao dịch; thao tác lỗi hoặc hủy thì không ghi gì.
+
+### US-029: Sửa thông tin nhân khẩu
+
+Là Ban quản trị, tôi muốn sửa thông tin nhân khẩu đã nhập (họ tên, ngày sinh, giới tính, số CCCD và các trường lý lịch), để sửa sai khi nhập nhầm và giữ dữ liệu báo cáo công an phường chính xác.
+
+- **Epic / Feature:** EPIC-01 / F-02
+- **Nguồn:** RAW-002, RAW-003; kiểm thử nhóm 12/12/2026
+- **Ưu tiên:** Must
+- **Ước lượng:** 3 SP
+- **Phụ thuộc:** US-002, US-026, TS-002
+
+**Acceptance Criteria**
+
+- **AC-084:** **Giả sử** BQT đã đăng nhập và chọn một nhân khẩu đang ở, **khi** sửa họ tên, ngày sinh, giới tính, số CCCD, nghề nghiệp, các trường lý lịch bổ sung, loại cư trú, nơi thường trú hoặc ghi chú rồi lưu, **thì** hệ thống cập nhật và mọi màn hiển thị (danh sách, chủ hộ ở Hộ gia đình, Thu phí, Thông báo phí, Báo cáo nhân khẩu) dùng thông tin mới.
+- **AC-085:** **Giả sử** đang sửa nhân khẩu, **khi** bỏ trống trường bắt buộc, nhập CCCD không đủ 12 chữ số, hoặc nhập số CCCD trùng với một người đang ở khác, **thì** hệ thống báo lỗi đúng trường và không lưu.
+- **AC-086:** **Giả sử** đang sửa nhân khẩu, **khi** đổi quan hệ với chủ hộ, **thì** chỉ đổi được giữa các quan hệ không phải "Chủ hộ"; muốn đổi chủ hộ phải dùng chức năng Đổi chủ hộ (US-026), hệ thống ghi rõ điều này cạnh ô quan hệ.
+- **AC-087:** **Giả sử** người dùng không phải Quản trị viên, **khi** mở màn sửa nhân khẩu, **thì** không thấy và không sửa được dân tộc, tôn giáo (giả định 48, NFR-009).
+- **AC-088:** **Giả sử** sửa nhân khẩu thành công, **khi** kết thúc, **thì** hệ thống ghi một dòng nhật ký `SUA_NHAN_KHAU` với giá trị cũ và mới, trong cùng giao dịch; không tạo dòng lịch sử biến động.
+
+### US-031: Sửa đợt tạm trú, tạm vắng
+
+Là Ban quản trị, tôi muốn sửa một đợt tạm trú hoặc tạm vắng đã ghi (gia hạn, về sớm, sửa ngày hay lý do nhập nhầm), để danh sách tạm vắng gửi công an phường đúng thực tế.
+
+- **Epic / Feature:** EPIC-01 / F-03
+- **Nguồn:** RAW-004, RAW-005, RAW-006; kiểm thử nhóm 12/12/2026
+- **Ưu tiên:** Should
+- **Ước lượng:** 2 SP
+- **Phụ thuộc:** US-003, US-027, TS-002
+
+**Acceptance Criteria**
+
+- **AC-094:** **Giả sử** BQT chọn một đợt của nhân khẩu đang ở, **khi** sửa loại, từ ngày, đến ngày, số giấy, lý do hoặc nơi đến rồi lưu, **thì** hệ thống cập nhật và báo cáo tạm vắng, tạm trú theo ngày (US-004, US-032) dùng thông tin mới.
+- **AC-095:** **Giả sử** đang sửa đợt, **khi** bỏ trống ngày bắt đầu hoặc ngày kết thúc, nhập đến ngày trước từ ngày, nhập số giấy trùng, hoặc ghi nơi đến cho đợt tạm trú, **thì** hệ thống báo đúng lỗi và không lưu.
+- **AC-096:** **Giả sử** đang sửa đợt, **thì** không đổi được người của đợt (nhập nhầm người: xem giả định 58).
+- **AC-097:** **Giả sử** sửa thành công, **khi** kết thúc, **thì** hệ thống ghi nhật ký `SUA_TAM_TRU_TAM_VANG` trong cùng giao dịch, và lịch sử biến động của hộ (US-027) hiện đúng ngày mới.
+
+### US-032: Danh sách tạm trú cho công an phường
+
+Là Ban quản trị, tôi muốn lập danh sách người đang tạm trú tại một ngày, để cung cấp cho công an phường cùng với danh sách tạm vắng.
+
+- **Epic / Feature:** EPIC-01 / F-04
+- **Nguồn:** RAW-004, RAW-005, NFR-006; kiểm thử nhóm 12/12/2026
+- **Ưu tiên:** Should
+- **Ước lượng:** 2 SP
+- **Phụ thuộc:** US-003, US-004
+
+**Acceptance Criteria**
+
+- **AC-098:** **Giả sử** BQT mở Báo cáo nhân khẩu, **khi** chọn loại "Tạm trú" và một ngày, **thì** hệ thống hiện danh sách người đang tạm trú tại ngày đó gồm họ tên, ngày sinh, số CCCD, căn hộ, nơi thường trú, từ ngày, đến ngày, lý do, số giấy; chỉ gồm người đang ở, thuộc hộ đang ở.
+- **AC-099:** **Giả sử** không có ai tạm trú tại ngày đã chọn, **khi** lập danh sách, **thì** hệ thống báo không có dữ liệu và không tạo tệp.
+- **AC-100:** **Giả sử** danh sách đã lập, **khi** chọn xuất Excel hoặc in, **thì** tệp Excel và bản in (nhiều trang, có xem trước) đủ các cột, cùng cách với AC-014.
 
 ## EPIC-02: Quản lý danh mục và khoản thu
 
@@ -182,6 +250,24 @@ Là Thủ quỹ, tôi muốn hệ thống tự tạo danh sách công nợ cho t
 - **AC-027:** **Giả sử** đầu tháng và đã có danh mục phí, **khi** hệ thống chốt công nợ, **thì** tạo danh sách khoản phải thu cho tất cả các phòng.
 - **AC-028:** **Giả sử** công nợ tháng đã được tạo, **khi** chốt lại cùng tháng, **thì** hệ thống không tạo trùng.
 - **AC-029:** **Giả sử** hộ chưa có diện tích, **khi** chốt công nợ, **thì** hệ thống cảnh báo và bỏ qua hộ đó.
+
+### US-030: Sửa và đóng khoản thu tự nguyện
+
+Là Ban quản trị, tôi muốn sửa tên, thời gian, số tiền của một khoản thu tự nguyện đã tạo và đóng khoản khi vận động xong, để sửa sai khi nhập nhầm, gia hạn hoặc kết thúc đợt vận động.
+
+- **Epic / Feature:** EPIC-02 / F-06
+- **Nguồn:** RAW-009; kiểm thử nhóm 12/12/2026
+- **Ưu tiên:** Should
+- **Ước lượng:** 2 SP
+- **Phụ thuộc:** US-006, US-007, TS-002
+
+**Acceptance Criteria**
+
+- **AC-089:** **Giả sử** BQT chọn một khoản tự nguyện đang thu, **khi** sửa tên, từ ngày, đến ngày, số tiền cố định (hoặc bỏ số tiền cố định) hay ghi chú rồi lưu, **thì** danh mục và màn Đóng góp hiện thông tin mới.
+- **AC-090:** **Giả sử** đang sửa, **khi** tên trùng với khoản khác cùng ngày bắt đầu, hoặc đến ngày trước từ ngày, **thì** hệ thống báo đúng lỗi và không lưu.
+- **AC-091:** **Giả sử** khoản đã có đóng góp, **khi** sửa, **thì** các phiếu đã lập giữ nguyên số tiền; không cho rút đến ngày về trước ngày của phiếu gần nhất và không cho đổi từ ngày sang sau ngày của phiếu sớm nhất (chỉ tính phiếu chưa hủy).
+- **AC-092:** **Giả sử** khoản tự nguyện đang thu, **khi** BQT bấm "Đóng khoản" và xác nhận, **thì** khoản chuyển sang Đã đóng: không còn ở màn Đóng góp nhưng vẫn có trong thống kê, báo cáo; khoản đã đóng mở lại được.
+- **AC-093:** **Giả sử** sửa, đóng hoặc mở lại khoản thành công, **khi** kết thúc, **thì** hệ thống ghi một dòng nhật ký `SUA_KHOAN_TU_NGUYEN` (giá trị cũ → mới) trong cùng giao dịch. Khoản bắt buộc không sửa ở đây (đơn giá dùng chức năng sửa đơn giá hiện có).
 
 ## EPIC-03: Thu phí và thanh toán
 
