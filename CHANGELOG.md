@@ -7,7 +7,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
-- US-031 (#PR5): sửa đợt tạm trú, tạm vắng của người đang ở bằng nút "Sửa"
+- US-031 (#162): sửa đợt tạm trú, tạm vắng của người đang ở bằng nút "Sửa"
   hoặc nhấp đúp ở màn Tạm trú, tạm vắng; người của đợt không đổi. Lịch sử
   biến động đổi theo đợt đã sửa, Nhật ký ghi giá trị cũ và mới. Trùng số
   giấy báo rõ số nào, ở cả thêm và sửa.

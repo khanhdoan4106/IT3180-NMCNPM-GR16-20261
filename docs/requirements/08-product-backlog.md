@@ -40,7 +40,7 @@ chưa có story riêng.
 | US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#122, #127, #128) | 5 |
 | US-028 | Sửa thông tin hộ gia đình đã nhập | Must | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 3 |
 | US-029 | Sửa thông tin nhân khẩu đã nhập | Must | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 3 |
-| US-031 | Sửa đợt tạm trú, tạm vắng đã ghi | Should | Tuần chốt | TV1 Khánh | Chờ review (#PR5) | 2 |
+| US-031 | Sửa đợt tạm trú, tạm vắng đã ghi | Should | Tuần chốt | TV1 Khánh | Chờ review (#162) | 2 |
 | US-032 | Lập danh sách người đang tạm trú cho công an phường | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
 
 ## EPIC-02: Quản lý danh mục và khoản thu
