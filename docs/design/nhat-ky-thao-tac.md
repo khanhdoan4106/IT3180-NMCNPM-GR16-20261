@@ -21,7 +21,7 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 | `SUA_DON_GIA` | Sửa đơn giá |
 | `CHOT_CONG_NO` | Chốt công nợ |
 | `THEM_HO`, `SUA_HO`, `HO_CHUYEN_DI` | Thêm/sửa/chuyển đi hộ |
-| `THEM_NHAN_KHAU`, `SUA_NHAN_KHAU`, `NHAN_KHAU_CHUYEN_DI` | Thêm/sửa/chuyển đi nhân khẩu (v1.0 chưa có sửa nhân khẩu, `SUA_NHAN_KHAU` để sẵn) |
+| `THEM_NHAN_KHAU`, `SUA_NHAN_KHAU`, `NHAN_KHAU_CHUYEN_DI` | Thêm/sửa/chuyển đi nhân khẩu |
 | `DOI_CHU_HO` | Đổi chủ hộ |
 | `GHI_TAM_TRU_TAM_VANG` | Ghi đợt tạm trú/tạm vắng |
 | `TAO_TAI_KHOAN` | Tạo tài khoản |

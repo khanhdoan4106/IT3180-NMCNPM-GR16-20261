@@ -7,6 +7,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-029 (#PR3): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
+  ở màn Nhân khẩu, dùng chung form với thêm thành viên. Chủ hộ không đổi
+  được quan hệ ở đây, người khác không chọn được "Chủ hộ". Nhật ký ghi giá
+  trị cũ và mới của từng trường. Form thêm và sửa nhập được đủ bảy trường lý
+  lịch (bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp và nơi cấp CCCD,
+  ghi chú) và báo rõ khi một trường dài quá.
+
 - US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
   điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia
   đình; mã căn hộ không sửa được. Đổi diện tích của hộ đã chốt công nợ thì
