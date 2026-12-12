@@ -5,7 +5,9 @@ import javafx.scene.Parent;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
+import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.input.MouseButton;
 import javafx.scene.layout.GridPane;
 
 /**
@@ -19,6 +21,29 @@ public final class GiaoDienChung {
     private static final String LOP_LUOI_FORM = "luoi-form";
 
     private GiaoDienChung() {
+    }
+
+    /**
+     * Chạy {@code viec} khi nhấp đúp vào một dòng có dữ liệu của bảng; nhấp
+     * đúp tiêu đề cột hay phần trống thì không.
+     *
+     * @param bang bảng
+     * @param viec việc cần làm với dòng đang chọn
+     */
+    public static void khiNhapDupDong(TableView<?> bang, Runnable viec) {
+        bang.setOnMouseClicked(suKien -> {
+            if (suKien.getClickCount() != 2
+                    || suKien.getButton() != MouseButton.PRIMARY) {
+                return;
+            }
+            Node nut = suKien.getPickResult().getIntersectedNode();
+            while (nut != null && !(nut instanceof TableRow<?>)) {
+                nut = nut.getParent();
+            }
+            if (nut instanceof TableRow<?> dong && !dong.isEmpty()) {
+                viec.run();
+            }
+        });
     }
 
     /**
