@@ -7,7 +7,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
-- US-029 (#PR3): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
+- US-029 (#160): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
   ở màn Nhân khẩu, dùng chung form với thêm thành viên. Chủ hộ không đổi
   được quan hệ ở đây, người khác không chọn được "Chủ hộ". Nhật ký ghi giá
   trị cũ và mới của từng trường. Form thêm và sửa nhập được đủ bảy trường lý
