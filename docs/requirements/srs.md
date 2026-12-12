@@ -350,15 +350,14 @@ diện đã chốt.
 | NFR-002 | Phân quyền rõ ràng | Hai lớp: menu ẩn mục không được dùng và mỗi thao tác kiểm lại vai trò (giả định 17); 100% màn hình có dòng trong ma trận [phan-quyen.md](../design/phan-quyen.md), có test tự động đối chiếu | Đạt trên `main` |
 | NFR-003 | Sao lưu định kỳ | Sao lưu tự động hằng ngày, tên tệp có ngày giờ, giữ các bản gần nhất; khôi phục thử vào CSDL riêng, số bản ghi `ho_gia_dinh`, `nhan_khau`, `phieu_thu` khớp bản gốc (giả định 43) | Đạt, kiểm bằng tay |
 | NFR-004 | Nhật ký thao tác | Mỗi thao tác trong danh sách ở [nhat-ky-thao-tac.md](../design/nhat-ky-thao-tac.md) ghi đúng một dòng trong cùng giao dịch; thao tác lỗi thì không ghi; tài khoản ứng dụng không có quyền sửa, xóa bảng nhật ký (giả định 44) | Đạt cho thao tác hiện có |
-| NFR-005 | Tra cứu nhanh | Tra cứu theo mã phòng trả kết quả dưới 3 giây với dữ liệu bình thường (AC-032) | Màn Tra cứu phí đã có; chưa đo thời gian (AC-032 kiểm bằng tay) |
+| NFR-005 | Tra cứu nhanh | Tra cứu theo mã phòng trả kết quả dưới 3 giây với dữ liệu bình thường (AC-032) | Đạt ở tầng nghiệp vụ: `HieuNangTraCuuIT`, 500 hộ, 12 tháng đã chốt, danh sách tra cứu mất khoảng 1,3 giây ở lần chạy đầu, khoản nợ một hộ dưới 0,1 giây |
 | NFR-006 | Tuân thủ quy định | CCCD bắt buộc từ đủ 14 tuổi (giả định 5); danh sách tạm vắng có họ tên, ngày sinh, CCCD, căn hộ, thời gian, lý do (giả định 36); dân tộc, tôn giáo chỉ Quản trị viên xem (giả định 48) | Đạt trên `main` |
 | NFR-007 | Java máy tính để bàn, MySQL tập trung | Java 21, JavaFX, MySQL 8; hai máy cùng dùng thì máy này thấy dữ liệu máy kia vừa ghi (AC-071); hai máy cùng lập phiếu không trùng số biên lai (giả định 31) | Đạt trên `main` |
 | NFR-008 | Dễ dùng cho người lớn tuổi | Không chữ nào dưới 14 px; nút cao từ 44 px; mọi cặp chữ/nền tương phản từ 4,5:1; dùng đủ ở cửa sổ 1120×645 không mất nút, không cắt chữ ([ui.md](../design/ui.md)); thu phí một hộ tối đa 5 bước (AC-072) | Quy tắc chữ, nút, tương phản áp dụng cho các màn hiện có; số bước thu phí kiểm ở TS-004, Sprint 4 |
 | NFR-009 | Bảo vệ thông tin cư dân | Thủ quỹ không mở được màn Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, lịch sử biến động (AC-062); bị từ chối ở cả menu và tầng nghiệp vụ | Đạt trên `main` |
 
-Nhận xét: bảy trên chín yêu cầu đã đạt và có cách kiểm; NFR-005 có màn Tra
-cứu phí nhưng chưa đo thời gian; phần số bước của NFR-008 chỉ đo được khi
-màn Thu phí bắt buộc có trên `main`.
+Nhận xét: tám trên chín yêu cầu đã đạt và có cách kiểm; phần số bước của
+NFR-008 chỉ đo được khi màn Thu phí bắt buộc có trên `main`.
 
 ## 5. Yêu cầu dữ liệu
 
@@ -462,8 +461,8 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 
 Hạn chế khác của bản thảo:
 
-- Hiệu năng tra cứu (NFR-005, AC-032) mới kiểm bằng tay, chưa đo thời
-  gian.
+- Hiệu năng tra cứu (NFR-005, AC-032) mới đo ở tầng nghiệp vụ trên máy
+  phát triển (`HieuNangTraCuuIT`), chưa đo trên máy dùng thật.
 - Chưa có chức năng sửa nhân khẩu (US-029). Nhập sai thì phải đánh dấu
   chuyển đi rồi thêm lại. Mã `SUA_NHAN_KHAU` có sẵn trong nhật ký (TS-002).
 - Bảy trường nhân khẩu bổ sung (bí danh, nơi sinh, quê quán, nơi làm

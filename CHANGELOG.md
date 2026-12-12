@@ -15,6 +15,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   theo, trong cùng giao dịch (giả định 60). Nhật ký ghi
   giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
   quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
+- #167: kiểm thử đo thời gian Tra cứu phí, Hộ nợ đọng, Thống kê theo khoản
+  thu, Báo cáo thu trên dữ liệu 500 hộ, 12 tháng; đều phải dưới 3 giây
+  (NFR-005).
 
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
