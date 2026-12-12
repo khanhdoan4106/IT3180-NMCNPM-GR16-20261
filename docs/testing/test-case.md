@@ -459,16 +459,16 @@ khoản tự nguyện đang thu, bấm "Sửa" (hoặc nhấp đúp dòng), sử
 |---|---|---|---|---|---|---|
 | SK-01 | Sửa tên, gia hạn | Tên mới, đến ngày lùi thêm 1 tháng | Như trên, rồi mở Đóng góp | Danh mục và Đóng góp hiện tên và thời gian mới | AC-089 | Chưa chạy |
 | SK-02 | Đặt rồi bỏ số tiền cố định | Cố định 50.000 đ; sau đó không cố định | Như trên, hai lần | Cả hai lần lưu được, danh mục hiện đúng | AC-089 | Chưa chạy |
-| SK-03 | Trùng tên cùng ngày bắt đầu | Tên và từ ngày của khoản khác | Như trên | Báo tên đã tồn tại trong đợt, không lưu | AC-090 | Chưa chạy |
-| SK-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn từ ngày | Như trên | Báo lỗi ở đến ngày, không lưu | AC-090 | Chưa chạy |
-| SK-05 | Rút đến ngày về trước phiếu gần nhất | Khoản có phiếu ngày 10/12; đến ngày 09/12; 10/12 | Như trên | 09/12 bị từ chối, 10/12 lưu được | AC-091 | Chưa chạy |
-| SK-06 | Đổi từ ngày sang sau phiếu sớm nhất | Khoản có phiếu ngày 10/12; từ ngày 11/12; 10/12 | Như trên | 11/12 bị từ chối, 10/12 lưu được | AC-091 | Chưa chạy |
-| SK-07 | Phiếu đã lập không đổi | Khoản đã có đóng góp, đổi số tiền cố định | Như trên, xem lại phiếu | Số tiền trên phiếu giữ nguyên | AC-091 | Chưa chạy |
-| SK-08 | Phiếu đã hủy không chặn | Khoản chỉ có phiếu đã hủy | Như SK-05 | Lưu được | AC-091 | Chưa chạy |
-| SK-09 | Ghi nhật ký, lỗi giữa chừng | Đổi tên; giả lập lỗi khi ghi nhật ký | Lưu | Một dòng nhật ký cũ → mới; nếu lỗi thì khoản giữ như cũ | AC-093 | Chưa chạy |
-| SK-10 | Khoản bắt buộc | Chọn Phí dịch vụ | Như trên | Không sửa được tên, thời gian; đơn giá sửa ở chức năng hiện có | AC-093, giả định 57 | Chưa chạy |
+| SK-03 | Trùng tên cùng ngày bắt đầu | Tên và từ ngày của khoản khác | Như trên | Báo tên đã tồn tại trong đợt, không lưu | AC-090 | Đạt (12/12) |
+| SK-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn từ ngày | Như trên | Báo lỗi ở đến ngày, không lưu | AC-090 | Đạt (12/12) |
+| SK-05 | Rút đến ngày về trước phiếu gần nhất | Khoản có phiếu ngày 10/12; đến ngày 09/12; 10/12 | Như trên | 09/12 bị từ chối, 10/12 lưu được | AC-091 | Đạt (12/12) |
+| SK-06 | Đổi từ ngày sang sau phiếu sớm nhất | Khoản có phiếu ngày 10/12; từ ngày 11/12; 10/12 | Như trên | 11/12 bị từ chối, 10/12 lưu được | AC-091 | Đạt (12/12) |
+| SK-07 | Phiếu đã lập không đổi | Khoản đã có đóng góp, đổi số tiền cố định | Như trên, xem lại phiếu | Số tiền trên phiếu giữ nguyên | AC-091 | Đạt (12/12) |
+| SK-08 | Phiếu đã hủy không chặn | Khoản chỉ có phiếu đã hủy | Như SK-05 | Lưu được | AC-091 | Đạt (12/12) |
+| SK-09 | Ghi nhật ký, lỗi giữa chừng | Đổi tên; giả lập lỗi khi ghi nhật ký | Lưu | Một dòng nhật ký cũ → mới; nếu lỗi thì khoản giữ như cũ | AC-093 | Đạt (12/12) |
+| SK-10 | Khoản bắt buộc | Chọn Phí dịch vụ | Như trên | Không sửa được tên, thời gian; đơn giá sửa ở chức năng hiện có | AC-093, giả định 57 | Đạt (12/12) |
 | SK-11 | Đóng khoản | Khoản đang thu | Bấm "Đóng khoản", đồng ý ở hộp xác nhận; mở Đóng góp, Thống kê theo khoản thu | Danh mục ghi Đã đóng; Đóng góp không còn khoản này; thống kê vẫn có | AC-092 | Chưa chạy |
-| SK-12 | Không đồng ý đóng | Như SK-11 | Bấm hủy ở hộp xác nhận | Khoản vẫn Đang thu, không có dòng nhật ký | AC-092 | Chưa chạy |
+| SK-12 | Không đồng ý đóng | Như SK-11 | Bấm hủy ở hộp xác nhận | Khoản vẫn Đang thu, không có dòng nhật ký | AC-092 | Đạt (12/12) |
 | SK-13 | Mở lại khoản đã đóng | Khoản đã đóng | Bấm "Mở lại khoản" | Khoản trở lại màn Đóng góp; nhật ký có dòng mở lại | AC-092, AC-093 | Chưa chạy |
 
 ### 3.8. Sửa đợt tạm trú, tạm vắng (US-031)
@@ -480,14 +480,14 @@ của người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu
 |---|---|---|---|---|---|---|
 | SD-01 | Về sớm | Đợt tạm vắng, đến ngày lùi về hôm qua | Như trên; lập Báo cáo nhân khẩu ngày hôm nay | Danh sách đợt hiện ngày mới; báo cáo hôm nay không còn người này | AC-094 | Chưa chạy |
 | SD-02 | Gia hạn | Đến ngày thêm 1 tháng | Như trên; lập báo cáo ngày nằm trong phần gia hạn | Báo cáo có người này | AC-094 | Chưa chạy |
-| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Chưa chạy |
-| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Chưa chạy |
-| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Chưa chạy |
-| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Chưa chạy |
-| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Chưa chạy |
-| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Chưa chạy |
-| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Chưa chạy |
-| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Chưa chạy |
+| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Đạt (12/12) |
+| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Đạt (12/12) |
+| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Đạt (12/12) |
+| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Đạt (12/12) |
+| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Đạt (12/12) |
+| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Đạt (12/12) |
+| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Đạt (12/12) |
+| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Đạt (12/12) |
 
 ### 3.9. Danh sách tạm trú (US-032)
 
@@ -755,10 +755,10 @@ là chỗ cần bổ sung.
 | US-029 | AC-086 | Không đổi quan hệ từ hoặc sang Chủ hộ | **Chưa có** | SN-07, SN-08 |
 | US-029 | AC-087 | Chỉ Quản trị viên thấy, sửa dân tộc, tôn giáo | **Chưa có** | SN-09 |
 | US-029 | AC-088 | Nhật ký `SUA_NHAN_KHAU`, không có biến động mới | **Chưa có** | SN-10, SN-11 |
-| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | **Chưa có** | SD-01, SD-02 |
-| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | **Chưa có** | SD-03 – SD-07 |
-| US-031 | AC-096 | Không đổi được người của đợt | **Chưa có** | SD-08 |
-| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | **Chưa có** | SD-09, SD-10 |
+| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | `TamTruTamVangServiceTest.ac094_suaDotChuanHoaRoiGoiDao`; `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi` | SD-01, SD-02 |
+| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | `TamTruTamVangServiceTest.ac095_thieuNgaySaiThuTuHoacGhiNoiDenChoTamTru`; `SuaTamTruTamVangIT.ac095_chongDotKhacHoacTrungSoGiayBiTuChoi`, `ac095_khongDoiSangTamTruChoNguoiThuongTru` | SD-03 – SD-07 |
+| US-031 | AC-096 | Không đổi được người của đợt | `SuaTamTruTamVangIT.ac096_nguoiCuaDotKhongDoi` | SD-08 |
+| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi`, `ac097_ghiNhatKyLoiThiRollbackCaLichSu` | SD-09, SD-10 |
 | US-032 | AC-098 | Danh sách người đang tạm trú tại ngày chọn | **Chưa có** | TT-01 – TT-03 |
 | US-032 | AC-099 | Không có ai thì báo, không tạo tệp | **Chưa có** | TT-04 |
 | US-032 | AC-100 | Xuất Excel, in nhiều trang có xem trước | **Chưa có** | TT-05, TT-06 |
@@ -789,11 +789,11 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
 | US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy phòng" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy phòng …" |
 | US-010 | AC-032 | Kết quả dưới 3 giây | **Chưa có** test tự động | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
-| US-030 | AC-089 | Sửa khoản tự nguyện, danh mục và Đóng góp hiện thông tin mới | **Chưa có** | SK-01, SK-02 |
-| US-030 | AC-090 | Trùng tên trong đợt, sai ngày thì báo | **Chưa có** | SK-03, SK-04 |
-| US-030 | AC-091 | Phiếu đã lập giữ nguyên; thời gian thu phải gồm ngày các phiếu | **Chưa có** | SK-05 – SK-08 |
-| US-030 | AC-092 | Đóng khoản, mở lại khoản | **Chưa có** | SK-11 – SK-13 |
-| US-030 | AC-093 | Nhật ký cùng giao dịch; không sửa khoản bắt buộc | **Chưa có** | SK-09, SK-10, SK-13 |
+| US-030 | AC-089 | Sửa khoản tự nguyện, danh mục và Đóng góp hiện thông tin mới | `KhoanPhiServiceTest.ac089_suaKhoanChuanHoaRoiGoiDao`; `SuaKhoanTuNguyenIT.ac089_ac093_suaDuThongTinVaGhiCuMoi` | SK-01, SK-02 |
+| US-030 | AC-090 | Trùng tên trong đợt, sai ngày thì báo | `KhoanPhiServiceTest.ac090_trungTenHoacSaiNgayThiKhongLuu`; `SuaKhoanTuNguyenIT.ac090_trungTenCungDotBiCsdlChan` | SK-03, SK-04 |
+| US-030 | AC-091 | Phiếu đã lập giữ nguyên; thời gian thu phải gồm ngày các phiếu | `SuaKhoanTuNguyenIT.ac091_thoiGianPhaiGomNgayPhieuChuaHuy`, `ac091_phieuDaHuyKhongChan` | SK-05 – SK-08 |
+| US-030 | AC-092 | Đóng khoản, mở lại khoản | `KhoanPhiServiceTest.ac092_dongVaMoLaiGoiDao`; `SuaKhoanTuNguyenIT.ac092_dongRoiMoLaiVaKhongSuaKhoanDaDong` | SK-11 – SK-13 |
+| US-030 | AC-093 | Nhật ký cùng giao dịch; không sửa khoản bắt buộc | `SuaKhoanTuNguyenIT.ac093_khoanBatBuocKhongSuaODay`, `ac093_ghiNhatKyLoiThiRollback`; `KhoanPhiServiceTest.thuQuyKhongSuaKhongDongDuocKhoan` | SK-09, SK-10, SK-13 |
 
 Nhận xét: mọi AC của US-005 – US-009 có test tự động. US-010 có test tự
 động cho AC-030, AC-031; AC-032 (thời gian phản hồi) chỉ đo bằng tay.

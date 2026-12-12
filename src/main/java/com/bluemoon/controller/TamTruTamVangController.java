@@ -10,15 +10,19 @@ import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TamTruTamVangService;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -29,6 +33,11 @@ public class TamTruTamVangController {
 
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    private static final String TIEU_DE_THEM = "THÊM KHAI BÁO MỚI";
+    private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc.";
+    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
+            + "Người của đợt không đổi được.";
 
     private static final String CHUA_CHON_HO =
             "Chọn một hộ gia đình ở trên để xem lịch sử khai báo.";
@@ -46,6 +55,16 @@ public class TamTruTamVangController {
     @FXML private DatePicker oTuNgay;
     @FXML private DatePicker oDenNgay;
     @FXML private TextField oLyDo;
+
+    @FXML private ScrollPane cuonTrang;
+    @FXML private Label tieuDeForm;
+    @FXML private Label moTaForm;
+    @FXML private Button nutLuu;
+    @FXML private Button nutNhapLai;
+    @FXML private Button nutSua;
+
+    /** Đợt đang sửa trên form; {@code null} khi form dùng để thêm. */
+    private TamTruTamVang dotDangSua;
 
     @FXML private TableView<TamTruTamVang> bang;
     @FXML private Label bangTrong;
@@ -93,7 +112,18 @@ public class TamTruTamVangController {
         cauHinhBang();
         cauHinhChonHo();
         cauHinhChonNhanKhau();
+        nutSua.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
+                bang.getSelectionModel().selectedItemProperty(),
+                oNhanKhau.getItems()));
+        GiaoDienChung.khiNhapDupDong(bang, this::suaKhaiBao);
         taiLai();
+    }
+
+    /** Chỉ sửa được đợt của người đang ở (người có trong ô Nhân khẩu). */
+    private boolean suaDuoc(TamTruTamVang dot) {
+        return dot != null && oNhanKhau.getItems().stream()
+                .anyMatch(nk -> nk.id() == dot.nhanKhauId());
     }
 
     private void capNhatTrangThaiForm(String loai) {
@@ -148,6 +178,10 @@ public class TamTruTamVangController {
         });
         oHoGiaDinh.getSelectionModel().selectedItemProperty()
                 .addListener((ob, cu, moi) -> {
+                    // Đổi hộ thì bỏ dở việc sửa đợt của hộ cũ.
+                    if (dotDangSua != null) {
+                        xoaTrangForm();
+                    }
                     napBangKhaiBao(moi);
                     taiDanhSachNhanKhau(moi);
                 });
@@ -215,6 +249,45 @@ public class TamTruTamVangController {
         }
     }
 
+    /** Đưa đợt đang chọn lên form để sửa (US-031). */
+    @FXML
+    private void suaKhaiBao() {
+        TamTruTamVang dot = bang.getSelectionModel().getSelectedItem();
+        if (!suaDuoc(dot)) {
+            return;
+        }
+        anThongBao();
+        xoaTrangForm();
+        cheDoSua(dot);
+        oNhanKhau.getItems().stream()
+                .filter(nk -> nk.id() == dot.nhanKhauId())
+                .findFirst().ifPresent(oNhanKhau::setValue);
+        oLoaiKhaiBao.setValue(dot.loai());
+        oSoGiay.setText(dot.soGiay());
+        oTuNgay.setValue(dot.tuNgay());
+        oDenNgay.setValue(dot.denNgay());
+        oDiaChiVang.setText(dot.diaChiTamVang());
+        oLyDo.setText(dot.lyDo());
+        cuonTrang.setVvalue(0);
+        oSoGiay.requestFocus();
+    }
+
+    /**
+     * Đổi form giữa thêm và sửa đợt; khi sửa thì ô Nhân khẩu bị khóa.
+     *
+     * @param dot đợt cần sửa, {@code null} để về chế độ thêm
+     */
+    private void cheDoSua(TamTruTamVang dot) {
+        dotDangSua = dot;
+        boolean sua = dot != null;
+        tieuDeForm.setText(sua ? "Sửa đợt khai báo của " + dot.hoTen()
+                : TIEU_DE_THEM);
+        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
+        nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        oNhanKhau.setDisable(sua);
+    }
+
     @FXML
     private void themKhaiBao() {
         NguoiTrongHo nk = oNhanKhau.getValue();
@@ -240,6 +313,20 @@ public class TamTruTamVangController {
                     lyDo,
                     diaChi);
 
+            if (dotDangSua != null) {
+                int dotId = dotDangSua.id();
+                if (!ttvService.suaKhaiBao(dotId, yc)) {
+                    hienLoi("Chưa có thay đổi nào để lưu.");
+                    return;
+                }
+                xoaTrangForm();
+                napBangKhaiBao(oHoGiaDinh.getValue());
+                bang.getItems().stream().filter(d -> d.id() == dotId)
+                        .findFirst()
+                        .ifPresent(bang.getSelectionModel()::select);
+                hienThanhCong("Đã lưu thay đổi của đợt khai báo.");
+                return;
+            }
             ttvService.themKhaiBao(yc);
             xoaTrangForm();
             napBangKhaiBao(oHoGiaDinh.getValue());
@@ -255,7 +342,9 @@ public class TamTruTamVangController {
         anThongBao();
     }
 
+    /** Xóa các ô và đưa form về chế độ thêm khai báo. */
     private void xoaTrangForm() {
+        cheDoSua(null);
         oNhanKhau.setValue(null);
         oLoaiKhaiBao.setValue("TAM_TRU");
         oSoGiay.clear();

@@ -37,6 +37,47 @@ public class TamTruTamVangService {
         if (yc.nhanKhauId() <= 0) {
             throw new IllegalArgumentException("Vui lòng chọn nhân khẩu.");
         }
+        kiemTraThongTin(yc);
+        kiemTraLoaiCuTru(yc);
+        if (dao.coDotChongNgay(yc.nhanKhauId(), yc.tuNgay(), yc.denNgay())) {
+            throw new IllegalArgumentException(TamTruTamVangDao.LOI_CHONG_NGAY);
+        }
+
+        String diaChi = "TAM_TRU".equals(yc.loai())
+                ? null : yc.diaChiTamVang();
+        return dao.themKhaiBao(new YeuCauKhaiBao(yc.nhanKhauId(), yc.loai(),
+                yc.soGiay(), yc.tuNgay(), yc.denNgay(), yc.lyDo(), diaChi),
+                nguoiDung);
+    }
+
+    /**
+     * Sửa một đợt tạm trú, tạm vắng (US-031, AC-094..AC-097). Người của đợt
+     * giữ nguyên.
+     *
+     * @param dotId đợt cần sửa
+     * @param yc thông tin mới
+     * @return {@code false} khi không có gì đổi; không ghi gì
+     * @throws IllegalArgumentException khi thiếu hoặc sai thông tin, hoặc
+     *         người của đợt đã chuyển đi
+     */
+    public boolean suaKhaiBao(int dotId, YeuCauKhaiBao yc) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
+        if (dotId <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn đợt khai báo trong danh sách.");
+        }
+        kiemTraThongTin(yc);
+        if ("TAM_TRU".equals(yc.loai()) && !trong(yc.diaChiTamVang())) {
+            throw new IllegalArgumentException(
+                    "Đợt tạm trú không ghi nơi đến.");
+        }
+        return dao.suaKhaiBao(dotId, new YeuCauKhaiBao(yc.nhanKhauId(),
+                yc.loai(), gon(yc.soGiay()), yc.tuNgay(), yc.denNgay(),
+                gon(yc.lyDo()), gon(yc.diaChiTamVang())), nguoiDung);
+    }
+
+    /** Phần kiểm tra chung của thêm và sửa đợt. */
+    private static void kiemTraThongTin(YeuCauKhaiBao yc) {
         if (yc.tuNgay() == null || yc.denNgay() == null) {
             throw new IllegalArgumentException("Vui lòng nhập đủ ngày tháng.");
         }
@@ -47,22 +88,24 @@ public class TamTruTamVangService {
         if (!"TAM_TRU".equals(yc.loai()) && !"TAM_VANG".equals(yc.loai())) {
             throw new IllegalArgumentException("Loại khai báo không hợp lệ.");
         }
-        kiemTraLoaiCuTru(yc);
-        if (dao.coDotChongNgay(yc.nhanKhauId(), yc.tuNgay(), yc.denNgay())) {
-            throw new IllegalArgumentException(TamTruTamVangDao.LOI_CHONG_NGAY);
+        kiemTraDoDai("Số giấy", yc.soGiay(), 30);
+        kiemTraDoDai("Lý do", yc.lyDo(), 200);
+        kiemTraDoDai("Nơi đến", yc.diaChiTamVang(), 200);
+    }
+
+    private static void kiemTraDoDai(String truong, String chu, int toiDa) {
+        if (chu != null && chu.strip().length() > toiDa) {
+            throw new IllegalArgumentException(
+                    truong + " tối đa " + toiDa + " ký tự.");
         }
+    }
 
-        String diaChi = yc.diaChiTamVang();
-        if ("TAM_TRU".equals(yc.loai())
-                && diaChi != null && !diaChi.isBlank()) {
-            diaChi = null;
-        }
+    private static boolean trong(String chu) {
+        return chu == null || chu.isBlank();
+    }
 
-        YeuCauKhaiBao chuan = new YeuCauKhaiBao(
-                yc.nhanKhauId(), yc.loai(), yc.soGiay(), yc.tuNgay(),
-                yc.denNgay(), yc.lyDo(), diaChi);
-
-        return dao.themKhaiBao(chuan, nguoiDung);
+    private static String gon(String chu) {
+        return trong(chu) ? null : chu.strip();
     }
 
     /** Tạm trú chỉ ghi cho người tạm trú, tạm vắng cho người thường trú. */
@@ -75,13 +118,11 @@ public class TamTruTamVangService {
         if ("TAM_TRU".equals(yc.loai())
                 && loaiCuTru == LoaiCuTru.THUONG_TRU) {
             throw new IllegalArgumentException(
-                    "Người thường trú không ghi tạm trú, chỉ ghi tạm vắng.");
+                    TamTruTamVangDao.LOI_THUONG_TRU);
         }
         if ("TAM_VANG".equals(yc.loai())
                 && loaiCuTru == LoaiCuTru.TAM_TRU) {
-            throw new IllegalArgumentException(
-                    "Người tạm trú không ghi tạm vắng, chỉ ghi thêm đợt "
-                    + "tạm trú.");
+            throw new IllegalArgumentException(TamTruTamVangDao.LOI_TAM_TRU);
         }
     }
 }

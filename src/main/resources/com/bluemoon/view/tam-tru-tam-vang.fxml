@@ -21,11 +21,11 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Tạm trú, tạm vắng" styleClass="tieu-de-trang"/>
-            <Label text="Ghi khai báo mới và xem lại các đợt trước của hộ."
+            <Label text="Ghi khai báo mới, xem và sửa các đợt của hộ."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Lưu khai báo" onAction="#themKhaiBao"
+        <Button fx:id="nutLuu" text="Lưu khai báo" onAction="#themKhaiBao"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
@@ -34,7 +34,7 @@
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" visible="false"/>
 
-    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
             <HBox styleClass="khung" alignment="CENTER_LEFT">
@@ -47,8 +47,8 @@
 
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
-                    <Label text="THÊM KHAI BÁO MỚI" styleClass="tieu-de-khung"/>
-                    <Label text="Các ô có dấu * là bắt buộc."
+                    <Label fx:id="tieuDeForm" text="THÊM KHAI BÁO MỚI" styleClass="tieu-de-khung"/>
+                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -88,7 +88,7 @@
                     </VBox>
                 </GridPane>
                 <HBox styleClass="hang-nut">
-                    <Button text="Nhập lại" onAction="#nhapLai"/>
+                    <Button fx:id="nutNhapLai" text="Nhập lại" onAction="#nhapLai"/>
                 </HBox>
             </VBox>
 
@@ -99,6 +99,10 @@
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Button fx:id="nutSua" text="Sửa" onAction="#suaKhaiBao"
+                            minWidth="-Infinity"/>
+                </HBox>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label fx:id="bangTrong"
