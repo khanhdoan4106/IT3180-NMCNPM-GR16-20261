@@ -496,13 +496,13 @@ Các bước chung: đăng nhập Quản trị viên, mở Báo cáo nhân khẩ
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
-| TT-01 | Có người đang tạm trú | Ngày nằm trong một đợt tạm trú; đúng từ ngày; đúng đến ngày | Như trên | Danh sách có người đó, đủ họ tên, ngày sinh, CCCD, căn hộ, nơi thường trú, từ ngày, đến ngày, lý do, số giấy | AC-098 | Chưa chạy |
-| TT-02 | Ngoài thời hạn | Trước từ ngày 1 ngày; sau đến ngày 1 ngày | Như trên | Không có người đó | AC-098 | Chưa chạy |
-| TT-03 | Người, hộ đã chuyển đi | Đợt tạm trú của người đã chuyển đi | Như trên | Không có người đó | AC-098 | Chưa chạy |
-| TT-04 | Không có ai | Ngày không có đợt tạm trú nào | Như trên | Báo không có dữ liệu; nút xuất, in tắt | AC-099 | Chưa chạy |
+| TT-01 | Có người đang tạm trú | Ngày nằm trong một đợt tạm trú; đúng từ ngày; đúng đến ngày | Như trên | Danh sách có người đó, đủ họ tên, ngày sinh, CCCD, căn hộ, nơi thường trú, từ ngày, đến ngày, lý do, số giấy | AC-098 | Đạt (12/12) |
+| TT-02 | Ngoài thời hạn | Trước từ ngày 1 ngày; sau đến ngày 1 ngày | Như trên | Không có người đó | AC-098 | Đạt (12/12) |
+| TT-03 | Người, hộ đã chuyển đi | Đợt tạm trú của người đã chuyển đi | Như trên | Không có người đó | AC-098 | Đạt (12/12) |
+| TT-04 | Không có ai | Ngày không có đợt tạm trú nào | Như trên | Báo không có dữ liệu; nút xuất, in tắt | AC-099 | Đạt (12/12) |
 | TT-05 | Xuất Excel | Danh sách có dữ liệu | Bấm "Xuất Excel" | Tệp đủ các cột | AC-100 | Chưa chạy |
 | TT-06 | In nhiều trang | Danh sách dài hơn một trang | Bấm "In báo cáo" | Xem trước được từng trang rồi mới gửi máy in | AC-100 | Chưa chạy |
-| TT-07 | Tạm vắng giữ như cũ | Mở màn lần đầu | Không chọn loại | Loại mặc định là Tạm vắng, kết quả như trước | AC-012 – AC-014 | Chưa chạy |
+| TT-07 | Tạm vắng giữ như cũ | Mở màn lần đầu | Không chọn loại | Loại mặc định là Tạm vắng, kết quả như trước | AC-012 – AC-014 | Đạt (12/12) |
 
 ## 4. Kiểm thử hộp trắng
 
@@ -759,9 +759,9 @@ là chỗ cần bổ sung.
 | US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | **Chưa có** | SD-03 – SD-07 |
 | US-031 | AC-096 | Không đổi được người của đợt | **Chưa có** | SD-08 |
 | US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | **Chưa có** | SD-09, SD-10 |
-| US-032 | AC-098 | Danh sách người đang tạm trú tại ngày chọn | **Chưa có** | TT-01 – TT-03 |
-| US-032 | AC-099 | Không có ai thì báo, không tạo tệp | **Chưa có** | TT-04 |
-| US-032 | AC-100 | Xuất Excel, in nhiều trang có xem trước | **Chưa có** | TT-05, TT-06 |
+| US-032 | AC-098 | Danh sách người đang tạm trú tại ngày chọn | `BaoCaoNhanKhauDaoJdbcIT.ac098_tamTruCoNoiThuongTruSoGiayVaDungThoiHan`, `ac098_tamTruCuaNguoiHoDaChuyenDiKhongCoTrongDanhSach`; `BaoCaoNhanKhauServiceTest.ac098_lapDanhSachTamTruTheoNgayDuocChon` | TT-01 – TT-03 |
+| US-032 | AC-099 | Không có ai thì báo, không tạo tệp | Chạy tay TT-04 | TT-04 |
+| US-032 | AC-100 | Xuất Excel, in nhiều trang có xem trước | `XuatExcelTest.ac100_xuatTamTruDuCot`; xem trước chạy tay, chưa in ra máy in | TT-05, TT-06 |
 
 Nhận xét: mọi AC của US-001 – US-004, US-026, US-027 đều có test tự động;
 AC-075 trước đây chưa có, đã thêm ở PR #130. AC-013, AC-014 có thêm bước kiểm thử tay vì phần

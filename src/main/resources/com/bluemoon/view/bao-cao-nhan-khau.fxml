@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
@@ -16,12 +17,12 @@
     <HBox styleClass="dau-trang" alignment="CENTER_LEFT">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Báo cáo nhân khẩu" styleClass="tieu-de-trang"/>
-            <Label text="Lập danh sách nhân khẩu đang tạm vắng theo ngày."
+            <Label text="Danh sách tạm vắng, tạm trú theo ngày."
                    styleClass="mo-ta-trang" wrapText="true"/>
         </VBox>
-        <Button text="Xuất Excel" fx:id="nutXuatExcel"
+        <Button text="Xuất Excel" fx:id="nutXuatExcel" minWidth="-Infinity"
                 onAction="#xuatExcel" disable="true"/>
-        <Button text="In báo cáo" fx:id="nutIn"
+        <Button text="In báo cáo" fx:id="nutIn" minWidth="-Infinity"
                 onAction="#inBaoCao" disable="true"/>
     </HBox>
 
@@ -31,20 +32,23 @@
            wrapText="true" visible="false"/>
 
     <HBox styleClass="khung" alignment="CENTER_LEFT" spacing="10">
-        <Label text="Ngày báo cáo" styleClass="nhan-truong"/>
+        <Label text="Loại" styleClass="nhan-truong" minWidth="-Infinity"/>
+        <ComboBox fx:id="oLoai" minWidth="-Infinity"/>
+        <Label text="Ngày báo cáo" styleClass="nhan-truong"
+               minWidth="-Infinity"/>
         <DatePicker fx:id="oNgayBaoCao" promptText="ngày/tháng/năm"/>
         <Button text="Lập báo cáo" onAction="#taiBaoCao"
-                styleClass="nut-chinh"/>
+                styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
     <VBox styleClass="khung" spacing="8"
           VBox.vgrow="ALWAYS">
-        <Label text="DANH SÁCH NHÂN KHẨU TẠM VẮNG"
+        <Label fx:id="tieuDeBang" text="DANH SÁCH NHÂN KHẨU TẠM VẮNG"
                styleClass="tieu-de-khung"/>
         <Label fx:id="ngayBaoCaoIn" text="Ngày báo cáo"/>
         <Label fx:id="thongBaoRong" visible="false"
                styleClass="chu-phu" wrapText="true"/>
-        <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="260">
+        <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="140">
             <placeholder>
                 <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
             </placeholder>
@@ -56,12 +60,16 @@
                              prefWidth="143" minWidth="143" maxWidth="143"/>
                 <TableColumn fx:id="cotCanHo" text="Căn hộ"
                              prefWidth="72" minWidth="72" maxWidth="72"/>
+                <TableColumn fx:id="cotThuongTru" text="Nơi thường trú"
+                             prefWidth="185" minWidth="130" visible="false"/>
                 <TableColumn fx:id="cotTuNgay" text="Từ ngày"
                              prefWidth="114" minWidth="114" maxWidth="114"/>
                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                              prefWidth="114" minWidth="114" maxWidth="114"/>
                 <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="185" minWidth="90"/>
                 <TableColumn fx:id="cotNoiDen" text="Nơi đến" prefWidth="120" minWidth="76"/>
+                <TableColumn fx:id="cotSoGiay" text="Số giấy"
+                             prefWidth="96" minWidth="80" visible="false"/>
             </columns>
         </TableView>
     </VBox>

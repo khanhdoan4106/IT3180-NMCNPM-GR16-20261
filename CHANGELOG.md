@@ -15,6 +15,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   theo, trong cùng giao dịch (giả định 60). Nhật ký ghi
   giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
   quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
+- US-032 (#163): Báo cáo nhân khẩu có thêm loại "Tạm trú" (mặc định vẫn là
+  "Tạm vắng"): danh sách người đang tạm trú tại ngày chọn kèm nơi thường
+  trú, số giấy; xuất Excel và in. In cả hai loại đều xem trước từng trang,
+  chữ dài xuống dòng trong ô thay vì bị cắt.
 
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
