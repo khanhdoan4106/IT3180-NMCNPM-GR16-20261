@@ -43,6 +43,28 @@ class XuatExcelTest {
     }
 
     @Test
+    void ac100_xuatTamTruDuCot() throws Exception {
+        Path tep = thuMucTam.resolve("tam-tru.xlsx");
+        DongBaoCaoNhanKhau dong = new DongBaoCaoNhanKhau(
+                "Nguyễn Văn B", LocalDate.of(1990, 1, 2), "012345678902",
+                "A-102", LocalDate.of(2026, 12, 1),
+                LocalDate.of(2026, 12, 10), "Đi học", null, "Nam Định",
+                "TT-1");
+
+        XuatExcel.xuatTamTru(tep, LocalDate.of(2026, 12, 3), List.of(dong));
+
+        try (var workbook = WorkbookFactory.create(tep.toFile())) {
+            var sheet = workbook.getSheet("Danh sach tam tru");
+            assertEquals("Nơi thường trú",
+                    sheet.getRow(1).getCell(5).getStringCellValue());
+            assertEquals("Nam Định",
+                    sheet.getRow(2).getCell(5).getStringCellValue());
+            assertEquals("TT-1",
+                    sheet.getRow(2).getCell(9).getStringCellValue());
+        }
+    }
+
+    @Test
     void xuatBang_SaiSoCot_BaoLoi() {
         assertThrows(IllegalArgumentException.class,
                 () -> XuatExcel.xuatBang(

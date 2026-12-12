@@ -6,11 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,6 +72,51 @@ class BaoCaoNhanKhauDaoJdbcIT {
         hoDao.chuyenDi(hoId, quanTri);
 
         assertTrue(dao.layDanhSachTamVang(HOM_NAY).isEmpty());
+    }
+
+    @Test
+    void ac098_tamTruCoNoiThuongTruSoGiayVaDungThoiHan()
+            throws Exception {
+        int hoId = themHo("A-104", "001090000007");
+        int nkId = themTamTru(hoId, "Đỗ Thị E", "001092000008");
+        ghiSoGiay(nkId);
+
+        List<DongBaoCaoNhanKhau> ds = dao.layDanhSachTamTru(HOM_NAY);
+
+        assertEquals(1, ds.size());
+        assertEquals("Nam Định", ds.get(0).noiThuongTru());
+        assertEquals("TT-7", ds.get(0).soGiay());
+        assertEquals("A-104", ds.get(0).maCanHo());
+        assertEquals(1, dao.layDanhSachTamTru(HOM_NAY.minusDays(2)).size());
+        assertEquals(1, dao.layDanhSachTamTru(HOM_NAY.plusDays(5)).size());
+        assertTrue(dao.layDanhSachTamTru(HOM_NAY.minusDays(3)).isEmpty());
+        assertTrue(dao.layDanhSachTamTru(HOM_NAY.plusDays(6)).isEmpty());
+        assertTrue(dao.layDanhSachTamVang(HOM_NAY).isEmpty());
+    }
+
+    @Test
+    void ac098_tamTruCuaNguoiHoDaChuyenDiKhongCoTrongDanhSach() {
+        int hoId = themHo("A-105", "001090000009");
+        int nkId = themTamTru(hoId, "Vũ Văn G", "001092000010");
+        nkDao.chuyenDi(nkId, quanTri);
+
+        assertTrue(dao.layDanhSachTamTru(HOM_NAY).isEmpty());
+    }
+
+    /** Thêm người tạm trú; hệ thống tự ghi đợt tạm trú kèm theo. */
+    private int themTamTru(int hoId, String ten, String cccd) {
+        return nkDao.themNhanKhau(new YeuCauThemNhanKhau(hoId, ten,
+                HOM_NAY.minusYears(25), "NU", "KHAC", cccd, null, null,
+                null, LoaiCuTru.TAM_TRU, "Nam Định", HOM_NAY.minusDays(2),
+                HOM_NAY.plusDays(5)), quanTri);
+    }
+
+    private void ghiSoGiay(int nhanKhauId) throws Exception {
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE tam_tru_tam_vang SET so_giay = 'TT-7' "
+                    + "WHERE nhan_khau_id = " + nhanKhauId);
+        }
     }
 
     private int themHo(String maCanHo, String cccd) {

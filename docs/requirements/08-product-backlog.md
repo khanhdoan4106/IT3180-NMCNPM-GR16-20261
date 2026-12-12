@@ -41,7 +41,7 @@ chưa có story riêng.
 | US-028 | Sửa thông tin hộ gia đình đã nhập | Must | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 3 |
 | US-029 | Sửa thông tin nhân khẩu đã nhập | Must | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 3 |
 | US-031 | Sửa đợt tạm trú, tạm vắng đã ghi | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
-| US-032 | Lập danh sách người đang tạm trú cho công an phường | Should | Tuần chốt | TV1 Khánh | Chưa bắt đầu | 2 |
+| US-032 | Lập danh sách người đang tạm trú cho công an phường | Should | Tuần chốt | TV1 Khánh | Chờ review (#PR6) | 2 |
 
 ## EPIC-02: Quản lý danh mục và khoản thu
 

@@ -7,6 +7,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-032 (#PR6): Báo cáo nhân khẩu có thêm loại "Tạm trú" (mặc định vẫn là
+  "Tạm vắng"): danh sách người đang tạm trú tại ngày chọn kèm nơi thường
+  trú, số giấy; xuất Excel và in. In cả hai loại đều xem trước từng trang,
+  chữ dài xuống dòng trong ô thay vì bị cắt.
+
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
   tự nguyện; hiển thị tổng tiền từ các phiếu chưa hủy, không có giao dịch
