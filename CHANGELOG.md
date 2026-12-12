@@ -39,6 +39,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thay đổi
 
+- #PR12: `backup-restore.md` chuyển sang tiếng Việt; `figma-link.md` ghi giao
+  diện ứng dụng là chuẩn (quyết định 02/12).
 - Bắt đầu Sprint 4 (#144): nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
   đã phát hành, Sprint 4 đang làm.
 - Tài liệu (#155): Product Backlog và SRS khớp `main` sau Sprint 4
