@@ -417,8 +417,8 @@ Các bước chung: đăng nhập Quản trị viên, mở Hộ gia đình, ch�
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
-| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Cửa sổ sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Chưa chạy |
-| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, cửa sổ không đóng, không lưu | AC-081 | Chưa chạy |
+| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Form sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Chưa chạy |
+| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, form giữ nguyên chế độ sửa, không lưu | AC-081 | Chưa chạy |
 | SH-03 | Giá trị biên của tầng | 0; 1; 30; 31 | Như trên | 1 và 30 lưu được; 0 và 31 báo lỗi ở tầng | AC-081 | Chưa chạy |
 | SH-04 | Diện tích không hợp lệ | 0; −5; chữ | Như trên | Báo lỗi ở diện tích, không lưu | AC-081 | Chưa chạy |
 | SH-05 | Sửa diện tích hộ đã chốt công nợ | Diện tích khác giá trị cũ | Như trên, bấm đồng ý ở hộp xác nhận | Hộp xác nhận nêu tháng chốt gần nhất và việc tháng đã chốt giữ nguyên; lưu xong số tiền ở Chốt công nợ không đổi | AC-082 | Chưa chạy |
@@ -436,7 +436,7 @@ người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
 | SN-01 | Sửa họ tên sai chính tả | Họ tên của chủ hộ | Như trên; mở Hộ gia đình, Thu phí, Thông báo phí, Báo cáo nhân khẩu | Mọi màn hiện tên mới | AC-084 | Chưa chạy |
-| SN-02 | Sửa các trường lý lịch | Bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp, nơi cấp CCCD, ghi chú | Như trên, mở lại cửa sổ sửa | Cửa sổ điền sẵn giá trị vừa lưu | AC-084 | Chưa chạy |
+| SN-02 | Sửa các trường lý lịch | Bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp, nơi cấp CCCD, ghi chú | Như trên, bấm "Sửa" lại | Form điền sẵn giá trị vừa lưu | AC-084 | Chưa chạy |
 | SN-03 | Bỏ trống trường bắt buộc | Xóa họ tên, ngày sinh | Như trên | Báo đúng trường còn thiếu, không lưu | AC-085 | Chưa chạy |
 | SN-04 | CCCD sai định dạng | 11 số; 13 số; có chữ | Như trên | Báo số CCCD phải đủ 12 chữ số, không lưu | AC-085 | Chưa chạy |
 | SN-05 | CCCD trùng người đang ở khác | Số CCCD của người khác đang ở | Như trên | Báo trùng số CCCD, không lưu | AC-085 | Chưa chạy |
@@ -483,7 +483,7 @@ của người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu
 | SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Chưa chạy |
 | SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Chưa chạy |
 | SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Chưa chạy |
-| SD-08 | Không đổi người | Bất kỳ đợt nào | Mở cửa sổ sửa | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Chưa chạy |
+| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Chưa chạy |
 | SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Chưa chạy |
 | SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Chưa chạy |
 
