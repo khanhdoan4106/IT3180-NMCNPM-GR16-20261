@@ -7,7 +7,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
-- US-030 (#PR4): sửa tên, thời gian, số tiền cố định, ghi chú của khoản tự
+- US-030 (#161): sửa tên, thời gian, số tiền cố định, ghi chú của khoản tự
   nguyện đang thu; đóng khoản (có xác nhận) và mở lại ở Danh mục khoản thu.
   Thời gian thu mới phải gồm ngày của mọi phiếu chưa hủy, phiếu đã lập giữ
   nguyên số tiền. Nhật ký thêm hai mã `SUA_KHOAN_TU_NGUYEN` và
