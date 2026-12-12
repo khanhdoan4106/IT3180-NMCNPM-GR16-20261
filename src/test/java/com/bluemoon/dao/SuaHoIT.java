@@ -1,0 +1,169 @@
+package com.bluemoon.dao;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.HoGiaDinh;
+import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.NhatKy;
+import com.bluemoon.model.ThaoTac;
+import com.bluemoon.model.YeuCauSuaHo;
+import com.bluemoon.model.YeuCauThemHo;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Sửa thông tin hộ trên MySQL thật (US-028, AC-080..AC-083). */
+class SuaHoIT {
+
+    private static final LocalDate NGAY_DEN = LocalDate.of(2026, 11, 1);
+
+    private final NguonKetNoi nguon = CsdlKiemThu.nguonUngDung();
+    private final HoGiaDinhDaoJdbc dao = new HoGiaDinhDaoJdbc(nguon);
+    private NguoiDung quanTri;
+    private int hoId;
+
+    @BeforeEach
+    void datLai() throws SQLException, IOException {
+        CsdlKiemThu.dungLaiBang();
+        quanTri = CsdlKiemThu.taoQuanTriVien(nguon);
+        hoId = dao.themHoGiaDinh(new YeuCauThemHo("A-101",
+                LoaiCanHo.CAN_HO, 1, new BigDecimal("75.50"), null,
+                NGAY_DEN, "Nguyễn Văn A", LocalDate.of(1990, 1, 1), "NAM",
+                "001090000001"), quanTri);
+    }
+
+    private YeuCauSuaHo sua(LoaiCanHo loai, int tang, String dienTich,
+            String dienThoai, LocalDate ngay) {
+        return new YeuCauSuaHo(hoId, loai, tang, new BigDecimal(dienTich),
+                dienThoai, ngay);
+    }
+
+    @Test
+    void ac080_ac083_capNhatVaGhiMotDongNhatKy() throws SQLException {
+        assertTrue(dao.suaHo(sua(LoaiCanHo.PENTHOUSE, 13, "80.5",
+                "0912345678", NGAY_DEN.minusDays(1)), quanTri));
+
+        HoGiaDinh ho = dao.layDanhSachDangO().get(0);
+        assertEquals("A-101", ho.maCanHo());
+        assertEquals(LoaiCanHo.PENTHOUSE, ho.loaiCanHo());
+        assertEquals(13, ho.tang());
+        assertEquals(new BigDecimal("80.50"), ho.dienTich());
+        assertEquals("0912345678", ho.soDienThoai());
+        assertEquals(NGAY_DEN.minusDays(1), ho.ngayChuyenDen());
+
+        List<NhatKy> nhatKy = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(5);
+        assertEquals(2, nhatKy.size()); // thêm hộ + sửa hộ
+        assertEquals(ThaoTac.SUA_HO, nhatKy.get(0).thaoTac());
+        assertEquals("Hộ A-101", nhatKy.get(0).doiTuong());
+        assertEquals("Loại căn hộ: " + LoaiCanHo.CAN_HO.getNhan() + " → "
+                + LoaiCanHo.PENTHOUSE.getNhan() + "; Tầng: 1 → 13; "
+                + "Diện tích: 75,50 m² → 80,50 m²; "
+                + "Số điện thoại: (trống) → 0912345678; "
+                + "Ngày chuyển đến: 01/11/2026 → 31/10/2026",
+                nhatKy.get(0).noiDung());
+    }
+
+    @Test
+    void khongThayDoiThiKhongGhiNhatKy() throws SQLException {
+        assertFalse(dao.suaHo(sua(LoaiCanHo.CAN_HO, 1, "75.5", null,
+                NGAY_DEN), quanTri));
+        assertEquals(1, dem("SELECT COUNT(*) FROM nhat_ky"));
+    }
+
+    @Test
+    void ac082_thangDaChotGiuNguyenSoTien() throws SQLException {
+        assertEquals(Optional.empty(), dao.thangChotGanNhat(hoId));
+        for (String thang : List.of("2026-10-01", "2026-11-01")) {
+            chay("INSERT INTO dot_thu (thang, nguoi_chot) VALUES ('" + thang
+                    + "', " + quanTri.id() + ")");
+        }
+        chay("INSERT INTO khoan_phi (ten, loai, cach_tinh, don_gia, tu_ngay)"
+                + " VALUES ('Phí dịch vụ', 'BAT_BUOC', 'THEO_DIEN_TICH', "
+                + "5000, '2026-01-01')");
+        chay("INSERT INTO phai_nop (dot_thu_id, ho_id, khoan_phi_id, "
+                + "dien_tich, don_gia, so_tien_goc, so_tien) SELECT d.id, "
+                + hoId + ", k.id, 75.50, 5000, 377500, 377500 "
+                + "FROM dot_thu d, khoan_phi k");
+        assertEquals(Optional.of(YearMonth.of(2026, 11)),
+                dao.thangChotGanNhat(hoId));
+
+        assertTrue(dao.suaHo(sua(LoaiCanHo.CAN_HO, 1, "100", null,
+                NGAY_DEN), quanTri));
+
+        assertEquals(2, dem("SELECT COUNT(*) FROM phai_nop WHERE "
+                + "so_tien = 377500 AND so_tien_goc = 377500 "
+                + "AND dien_tich = 75.50"));
+    }
+
+    @Test
+    void ghiNhatKyLoiThiRollback() throws SQLException {
+        NhatKyDao nhatKyLoi = new NhatKyDao() {
+            @Override
+            public void ghi(Connection ketNoi, int taiKhoanId,
+                    ThaoTac thaoTac, String doiTuong, String noiDung)
+                    throws SQLException {
+                throw new SQLException("Lỗi giả lập khi ghi nhật ký.");
+            }
+
+            @Override
+            public List<NhatKy> danhSachMoiNhat(int gioiHan) {
+                return List.of();
+            }
+        };
+
+        assertThrows(LoiCsdl.class, () -> new HoGiaDinhDaoJdbc(nguon,
+                nhatKyLoi).suaHo(sua(LoaiCanHo.CAN_HO, 9, "80", null,
+                        NGAY_DEN), quanTri));
+
+        assertEquals(1, dao.layDanhSachDangO().get(0).tang());
+        assertEquals(1, dem("SELECT COUNT(*) FROM nhat_ky"));
+    }
+
+    @Test
+    void hoDaChuyenDiHoacKhongCoThiTuChoi() throws SQLException {
+        dao.chuyenDi(hoId, quanTri);
+        int nhatKyTruoc = dem("SELECT COUNT(*) FROM nhat_ky");
+
+        IllegalArgumentException loi = assertThrows(
+                IllegalArgumentException.class, () -> dao.suaHo(
+                        sua(LoaiCanHo.CAN_HO, 9, "80", null, NGAY_DEN),
+                        quanTri));
+        assertEquals("Hộ A-101 đã chuyển đi trước đó.", loi.getMessage());
+        assertThrows(IllegalArgumentException.class, () -> dao.suaHo(
+                new YeuCauSuaHo(hoId + 1000, LoaiCanHo.CAN_HO, 9,
+                        BigDecimal.TEN, null, NGAY_DEN), quanTri));
+
+        assertEquals(1, dao.layDanhSachDaChuyenDi().get(0).tang());
+        assertEquals(nhatKyTruoc, dem("SELECT COUNT(*) FROM nhat_ky"));
+    }
+
+    private void chay(String sql) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate(sql);
+        }
+    }
+
+    private int dem(String sql) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement();
+                ResultSet kq = lenh.executeQuery(sql)) {
+            kq.next();
+            return kq.getInt(1);
+        }
+    }
+}

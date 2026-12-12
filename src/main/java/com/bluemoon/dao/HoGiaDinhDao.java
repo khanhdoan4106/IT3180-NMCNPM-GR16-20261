@@ -2,8 +2,11 @@ package com.bluemoon.dao;
 
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Truy cập dữ liệu hộ gia đình trong CSDL
@@ -41,6 +44,26 @@ public interface HoGiaDinhDao {
      * @return định danh ({@code id}) của hộ vừa tạo
      */
     int themHoGiaDinh(YeuCauThemHo yeuCau, NguoiDung nguoiDung);
+
+    /**
+     * Sửa thông tin hộ đang ở (US-028) và ghi nhật ký {@code SUA_HO} với
+     * giá trị cũ, mới của từng trường đã đổi, trong cùng giao dịch. Khoản
+     * phải nộp của các tháng đã chốt không đổi (giả định 54).
+     *
+     * @param yeuCau thông tin mới của hộ
+     * @param nguoiDung người thực hiện
+     * @return {@code false} khi không có trường nào đổi; không ghi gì
+     * @throws IllegalArgumentException khi không có hộ hoặc hộ đã chuyển đi
+     */
+    boolean suaHo(YeuCauSuaHo yeuCau, NguoiDung nguoiDung);
+
+    /**
+     * Tháng chốt công nợ gần nhất có khoản phải nộp của hộ (AC-082).
+     *
+     * @param hoId mã hộ
+     * @return tháng, rỗng khi hộ chưa có tháng nào được chốt
+     */
+    Optional<YearMonth> thangChotGanNhat(int hoId);
 
     /**
      * Các hộ đã chuyển đi, xếp theo mã căn hộ. Số thành viên là số nhân

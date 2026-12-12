@@ -7,6 +7,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
+  điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia
+  đình; mã căn hộ không sửa được. Đổi diện tích của hộ đã chốt công nợ thì
+  hỏi lại trước khi lưu, số tiền các tháng đã chốt giữ nguyên. Nhật ký ghi
+  giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
+  quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
+
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
   tự nguyện; hiển thị tổng tiền từ các phiếu chưa hủy, không có giao dịch

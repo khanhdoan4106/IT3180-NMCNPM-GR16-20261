@@ -20,7 +20,7 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 | `TAO_KHOAN_TU_NGUYEN` | Tạo khoản thu tự nguyện |
 | `SUA_DON_GIA` | Sửa đơn giá |
 | `CHOT_CONG_NO` | Chốt công nợ |
-| `THEM_HO`, `SUA_HO`, `HO_CHUYEN_DI` | Thêm/sửa/chuyển đi hộ (v1.0 chưa có sửa hộ, `SUA_HO` để sẵn) |
+| `THEM_HO`, `SUA_HO`, `HO_CHUYEN_DI` | Thêm/sửa/chuyển đi hộ |
 | `THEM_NHAN_KHAU`, `SUA_NHAN_KHAU`, `NHAN_KHAU_CHUYEN_DI` | Thêm/sửa/chuyển đi nhân khẩu (v1.0 chưa có sửa nhân khẩu, `SUA_NHAN_KHAU` để sẵn) |
 | `DOI_CHU_HO` | Đổi chủ hộ |
 | `GHI_TAM_TRU_TAM_VANG` | Ghi đợt tạm trú/tạm vắng |
@@ -92,6 +92,16 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
   đầu tiên lưu cùng giao dịch, không ghi thêm dòng nhật ký riêng).
 - Nếu INSERT nhật ký lỗi, transaction rollback cả hộ, chủ hộ và nhật ký;
   lỗi CSDL được chuyển thành `LoiCsdl`.
+
+## Tích hợp đã hoàn thành: sửa hộ (SUA_HO, US-028)
+
+- `HoGiaDinhDaoJdbc.suaHo` khóa dòng hộ, đọc giá trị đang lưu, so với giá
+  trị mới, UPDATE rồi ghi `SUA_HO` bằng cùng Connection trước khi commit.
+- Nội dung chỉ gồm các trường đã đổi, mỗi trường "tên: cũ → mới", cách
+  nhau bằng dấu chấm phẩy, vd "Tầng: 12 → 13; Diện tích: 92,00 m² → 80,50
+  m²; Số điện thoại: (trống) → 0912345678".
+- Không có trường nào đổi thì không UPDATE, không ghi nhật ký. Ghi nhật ký
+  lỗi thì rollback.
 
 ## Tích hợp đã hoàn thành: thêm nhân khẩu (THEM_NHAN_KHAU)
 
@@ -197,6 +207,6 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 ## Phần còn phải tích hợp
 
 Các nghiệp vụ còn lại vẫn cần được tích hợp theo cùng nguyên tắc
-transaction, gồm sửa hộ, sửa nhân khẩu và các nghiệp vụ thu phí. Chỉ ghi các sự kiện khi nghiệp vụ
+transaction, gồm sửa nhân khẩu và các nghiệp vụ thu phí. Chỉ ghi các sự kiện khi nghiệp vụ
 tương ứng thực sự tồn tại; không ghi sau khi transaction nghiệp vụ đã
 commit.

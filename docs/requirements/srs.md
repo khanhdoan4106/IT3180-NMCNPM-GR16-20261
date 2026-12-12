@@ -243,7 +243,7 @@ an phường khi được yêu cầu. Thủ quỹ không xem được nhóm này
 
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
-| US-001 | UC005 | Thêm hộ gia đình; đánh dấu hộ chuyển đi | AC-001 – AC-004: thêm hộ đủ thông tin thì hiện trong danh sách, lưu đúng diện tích, báo ô còn thiếu, chặn trùng mã căn hộ | Đã có trên `main`. Sửa thông tin hộ **chưa có trên `main`** |
+| US-001, US-028 | UC005 | Thêm, sửa hộ gia đình; đánh dấu hộ chuyển đi | AC-001 – AC-004: thêm hộ đủ thông tin thì hiện trong danh sách, lưu đúng diện tích, báo ô còn thiếu, chặn trùng mã căn hộ. AC-080 – AC-083: sửa thông tin hộ (trừ mã căn hộ), nhắc khi đổi diện tích của hộ đã chốt công nợ, ghi nhật ký | Đã có trên `main` |
 | US-002 | UC006 | Khai báo nhân khẩu; đánh dấu nhân khẩu chuyển đi | AC-005 – AC-008: lưu nhân khẩu và cập nhật số thành viên, lưu quan hệ với chủ hộ (thêm Bố/Mẹ, giả định 52), từ chối chủ hộ thứ hai, chặn trùng CCCD | Đã có trên `main`. Sửa nhân khẩu **chưa có trên `main`** |
 | US-003 | UC007 | Ghi tạm trú, tạm vắng | AC-009 – AC-011: lưu đợt có ngày bắt đầu, kết thúc; thiếu ngày thì báo; ngày kết thúc trước ngày bắt đầu thì từ chối | Đã có trên `main` |
 | US-004 | UC008 | Xuất danh sách tạm vắng cho công an | AC-012 – AC-014: danh sách gồm họ tên, căn hộ, thời gian tạm vắng; không có ai thì báo không có dữ liệu; xuất tệp Excel đủ trường | Đã có trên `main`. Màn xem trước khi in (giả định 27) ở Sprint 4 |
@@ -251,7 +251,7 @@ an phường khi được yêu cầu. Thủ quỹ không xem được nhóm này
 | US-027 | UC010 | Lịch sử biến động nhân khẩu | AC-076 – AC-079: mỗi lần chuyển đến, chuyển đi, tạm trú, tạm vắng ghi một dòng; thao tác lỗi thì không ghi; xem theo hộ, mới nhất trước, không sửa, xóa được | Đã có trên `main` |
 
 Nhận xét: nhóm Cư trú đã có 5 trên 6 story; còn US-004 và phần sửa thông
-tin hộ, nhân khẩu. Đặc tả chi tiết UC009 ở
+tin nhân khẩu. Đặc tả chi tiết UC009 ở
 [dac-ta-uc009-doi-chu-ho.md](../design/so-do/dac-ta-uc009-doi-chu-ho.md).
 
 ### 3.2. Khoản thu
@@ -457,17 +457,15 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 | Thu tất cả, hình thức thanh toán và người thu cho khoản bắt buộc | US-011, US-012 | Sprint 4 (chuyển từ Sprint 3), vẫn do TV4 Đạt làm |
 | In biên lai, hủy phiếu thu | US-013, US-014 | Sprint 4 (07/12 – 13/12/2026) |
 | Rà soát giao diện cho người lớn tuổi | TS-004 | Sprint 4 (12 – 13/12/2026) |
-| Sửa thông tin hộ, sửa nhân khẩu | Thuộc F-01, F-02; chưa có AC riêng | Không có ở v1.0 (xem hạn chế bên dưới) |
+| Sửa nhân khẩu | US-029 | Tuần chốt (trước v1.0.0) |
 | Phí gửi xe, thu hộ điện nước internet | US-024, US-025 | v2.0, ngoài phạm vi |
 
 Hạn chế khác của bản thảo:
 
 - Hiệu năng tra cứu (NFR-005, AC-032) mới kiểm bằng tay, chưa đo thời
   gian.
-- v1.0 chưa có chức năng sửa thông tin hộ và sửa nhân khẩu. Nhập sai (vd
-  diện tích căn hộ) thì phải đánh dấu chuyển đi rồi thêm lại; sai diện
-  tích làm sai số tiền các lần chốt công nợ sau. Mã `SUA_HO`,
-  `SUA_NHAN_KHAU` có sẵn trong nhật ký (TS-002) cho bản sau.
+- Chưa có chức năng sửa nhân khẩu (US-029). Nhập sai thì phải đánh dấu
+  chuyển đi rồi thêm lại. Mã `SUA_NHAN_KHAU` có sẵn trong nhật ký (TS-002).
 - Bảy trường nhân khẩu bổ sung (bí danh, nơi sinh, quê quán, nơi làm
   việc, ngày cấp CCCD, nơi cấp CCCD, ghi chú) đã có cột trong CSDL nhưng
   chưa nhập được trên giao diện (giả định 47). Đây là hạn chế của v1.0,
@@ -487,6 +485,7 @@ use case, AC và trạng thái. Ma trận gốc có thêm cột Epic, Feature �
 | US / TS | RAW | UC | AC | Nhóm | Trạng thái |
 |---|---|---|---|---|---|
 | US-001 | RAW-001 | UC005 | AC-001 – AC-004 | Cư trú | Đã có |
+| US-028 | RAW-001 | UC005 | AC-080 – AC-083 | Cư trú | Đã có |
 | US-002 | RAW-002, RAW-003 | UC006 | AC-005 – AC-008 | Cư trú | Đã có |
 | US-003 | RAW-004, RAW-005 | UC007 | AC-009 – AC-011 | Cư trú | Đã có |
 | US-004 | RAW-006, RAW-036 | UC008 | AC-012 – AC-014 | Cư trú | Đã có |

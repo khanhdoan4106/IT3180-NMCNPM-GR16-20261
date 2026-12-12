@@ -10,24 +10,32 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
+import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
+import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -39,6 +47,12 @@ public class HoGiaDinhController {
 
     private static final String NHAN_NAM = "Nam";
     private static final String NHAN_NU = "Nữ";
+    private static final String TIEU_DE_THEM = "THÊM HỘ GIA ĐÌNH MỚI";
+    private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
+            + "ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú.";
+    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
+            + "Mã căn hộ không sửa được: nhập sai mã thì đánh dấu hộ chuyển "
+            + "đi rồi thêm lại.";
 
    private final DateTimeFormatter dinhDangNgay;
     private final HoGiaDinhService hoGiaDinhService;
@@ -109,6 +123,22 @@ public class HoGiaDinhController {
     @FXML
     private CheckBox oHienDaChuyenDi;
 
+    @FXML
+    private ScrollPane cuonTrang;
+    @FXML
+    private Label tieuDeForm;
+    @FXML
+    private Label moTaForm;
+    @FXML
+    private Button nutLuu;
+    @FXML
+    private Button nutNhapLai;
+    @FXML
+    private Button nutSua;
+
+    /** Hộ đang sửa trên form; {@code null} khi form dùng để thêm hộ. */
+    private HoGiaDinh hoDangSua;
+
     /** Mã các hộ đã chuyển đi trong bảng đang hiện. */
     private Set<Integer> hoDaChuyenDi = new HashSet<>();
 
@@ -141,7 +171,16 @@ public class HoGiaDinhController {
         oTamTruDen.disableProperty().bind(khongTamTru);
 
         cauHinhBang();
+        nutSua.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> !suaDuoc(bangHo.getSelectionModel().getSelectedItem()),
+                bangHo.getSelectionModel().selectedItemProperty()));
+        GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
         taiLai();
+    }
+
+    /** Chỉ sửa được hộ đang ở (giả định 53). */
+    private boolean suaDuoc(HoGiaDinh ho) {
+        return ho != null && !hoDaChuyenDi.contains(ho.id());
     }
 
     private void cauHinhBang() {
@@ -204,7 +243,103 @@ public class HoGiaDinhController {
         }
     }
 
+    /** Lưu form: thêm hộ mới, hoặc lưu thay đổi của hộ đang sửa. */
     @FXML
+    private void luu() {
+        if (hoDangSua == null) {
+            themHo();
+        } else {
+            luuSuaHo();
+        }
+    }
+
+    /** Đưa hộ đang chọn lên form để sửa (US-028). */
+    @FXML
+    private void suaHo() {
+        HoGiaDinh ho = bangHo.getSelectionModel().getSelectedItem();
+        if (!suaDuoc(ho)) {
+            return;
+        }
+        anThongBao();
+        xoaTrangForm();
+        cheDoSua(ho);
+        oMaCanHo.setText(ho.maCanHo());
+        oLoaiCanHo.setValue(ho.loaiCanHo());
+        oTang.setText(String.valueOf(ho.tang()));
+        oDienTich.setText(DienTich.dinhDang(ho.dienTich())
+                .replace(" " + DienTich.DON_VI, "").replace(".", ""));
+        oSoDienThoai.setText(ho.soDienThoai());
+        oNgayChuyenDen.setValue(ho.ngayChuyenDen());
+        cuonTrang.setVvalue(0);
+        oLoaiCanHo.requestFocus();
+    }
+
+    /**
+     * Đổi form giữa thêm hộ và sửa hộ: khi sửa, mã căn hộ chỉ xem và các ô
+     * về chủ hộ ẩn đi (chủ hộ là một nhân khẩu).
+     *
+     * @param ho hộ cần sửa, {@code null} để về chế độ thêm
+     */
+    private void cheDoSua(HoGiaDinh ho) {
+        hoDangSua = ho;
+        boolean sua = ho != null;
+        tieuDeForm.setText(sua ? "Sửa thông tin hộ " + ho.maCanHo()
+                : TIEU_DE_THEM);
+        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
+        nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        oMaCanHo.setEditable(!sua);
+        oMaCanHo.setFocusTraversable(!sua);
+        for (Node o : List.of(oTenChuHo, oNgaySinhChuHo, oGioiTinhChuHo,
+                oCccdChuHo, oLoaiCuTruChuHo, oNoiThuongTruChuHo, oTamTruTu,
+                oTamTruDen)) {
+            // Ẩn cả ô lẫn nhãn; LuoiForm dồn các ô còn lại.
+            o.getParent().setVisible(!sua);
+            o.getParent().setManaged(!sua);
+        }
+    }
+
+    private void luuSuaHo() {
+        anThongBao();
+        HoGiaDinh ho = hoDangSua;
+        try {
+            YeuCauSuaHo yc = new YeuCauSuaHo(ho.id(), oLoaiCanHo.getValue(),
+                    docSoNguyen(oTang.getText(), "Tầng"),
+                    docSoThuc(oDienTich.getText(), "Diện tích"),
+                    oSoDienThoai.getText(), oNgayChuyenDen.getValue());
+            Optional<YearMonth> thangChot =
+                    hoGiaDinhService.thangChotCanNhac(ho, yc);
+            if (thangChot.isPresent() && !HopThoai.xacNhan(
+                    "Đổi diện tích hộ " + ho.maCanHo() + "?",
+                    nhacDienTich(ho.dienTich(), yc.dienTich(),
+                            thangChot.get()), "Lưu thay đổi")) {
+                return;
+            }
+            if (!hoGiaDinhService.suaHoGiaDinh(yc)) {
+                hienLoi("Chưa có thay đổi nào để lưu.");
+                return;
+            }
+            xoaTrangForm();
+            napBang();
+            bangHo.getItems().stream().filter(h -> h.id() == ho.id())
+                    .findFirst()
+                    .ifPresent(bangHo.getSelectionModel()::select);
+            hienThanhCong("Đã lưu thay đổi của hộ " + ho.maCanHo() + ".");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /** Câu nhắc trước khi đổi diện tích của hộ đã chốt công nợ (AC-082). */
+    static String nhacDienTich(BigDecimal cu, BigDecimal moi,
+            YearMonth thangChot) {
+        return "Diện tích đổi từ " + DienTich.dinhDang(cu) + " thành "
+                + DienTich.dinhDang(moi) + ". Hộ đã chốt công nợ đến tháng "
+                + thangChot.format(DateTimeFormatter.ofPattern("MM/yyyy"))
+                + ": các tháng đã chốt giữ nguyên số tiền, chỉ các lần chốt "
+                + "sau tính theo diện tích mới.";
+    }
+
     private void themHo() {
         try {
             Integer tang = docSoNguyen(oTang.getText(), "Tầng");
@@ -268,6 +403,9 @@ public class HoGiaDinhController {
                 return;
             }
             int soNguoi = hoGiaDinhService.chuyenDi(ho.id());
+            if (hoDangSua != null && hoDangSua.id() == ho.id()) {
+                xoaTrangForm();
+            }
             napBang();
             hienThanhCong("Đã đánh dấu hộ " + ho.maCanHo() + " chuyển đi cùng "
                     + soNguoi + " nhân khẩu.");
@@ -316,7 +454,9 @@ public class HoGiaDinhController {
         }
     }
 
+    /** Xóa các ô và đưa form về chế độ thêm hộ. */
     private void xoaTrangForm() {
+        cheDoSua(null);
         oMaCanHo.clear();
         oLoaiCanHo.setValue(LoaiCanHo.CAN_HO);
         oTang.clear();

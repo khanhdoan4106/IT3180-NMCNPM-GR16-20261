@@ -11,7 +11,7 @@ import javafx.scene.layout.GridPane;
  * Lưới form ba cột (ui.md, mục Bố cục): lưới hẹp hơn
  * {@link #NGUONG_HAI_COT} điểm ảnh thì xếp lại thành hai cột để nhãn và ô
  * nhập không bị chật. Các ô giữ thứ tự đọc từ trái sang phải, trên xuống
- * dưới như khai báo trong FXML.
+ * dưới như khai báo trong FXML; ô bị ẩn thì các ô sau dồn lên.
  */
 public final class LuoiForm {
 
@@ -47,6 +47,10 @@ public final class LuoiForm {
     public static void gan(GridPane luoi) {
         List<Node> cacO = theoThuTuDoc(luoi);
         xep(luoi, cacO, soCot(luoi.getWidth()));
+        for (Node o : cacO) {
+            o.managedProperty().addListener((ob, cu, moi) -> xep(luoi, cacO,
+                    luoi.getColumnConstraints().size()));
+        }
         luoi.widthProperty().addListener((o, cu, moi) -> {
             int soCot = soCot(moi.doubleValue());
             if (soCot != luoi.getColumnConstraints().size()) {
@@ -70,7 +74,8 @@ public final class LuoiForm {
     }
 
     /**
-     * Đặt lại cột đều nhau và vị trí từng ô cho {@code soCot} cột.
+     * Đặt lại cột đều nhau và vị trí từng ô cho {@code soCot} cột. Ô đang
+     * ẩn ({@code managed = false}) không chiếm chỗ.
      *
      * @param luoi lưới form
      * @param cacO các ô theo thứ tự đọc
@@ -84,9 +89,13 @@ public final class LuoiForm {
             cot.add(rang);
         }
         luoi.getColumnConstraints().setAll(cot);
-        for (int i = 0; i < cacO.size(); i++) {
-            GridPane.setRowIndex(cacO.get(i), i / soCot);
-            GridPane.setColumnIndex(cacO.get(i), i % soCot);
+        int i = 0;
+        for (Node o : cacO) {
+            if (o.isManaged()) {
+                GridPane.setRowIndex(o, i / soCot);
+                GridPane.setColumnIndex(o, i % soCot);
+                i++;
+            }
         }
     }
 

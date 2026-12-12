@@ -59,4 +59,26 @@ class LuoiFormTest {
         assertEquals(1, GridPane.getRowIndex(o[3]));
         assertEquals(0, GridPane.getColumnIndex(o[3]));
     }
+
+    @Test
+    void oBiAnThiCacOSauDonLen() {
+        GridPane luoi = new GridPane();
+        Pane[] o = new Pane[5];
+        for (int i = 0; i < o.length; i++) {
+            o[i] = new Pane();
+            luoi.add(o[i], i % 3, i / 3);
+        }
+        LuoiForm.gan(luoi);
+
+        o[1].setManaged(false);
+        assertEquals(1, GridPane.getColumnIndex(o[2]));
+        assertEquals(2, GridPane.getColumnIndex(o[3]));
+        assertEquals(1, GridPane.getRowIndex(o[4]));
+        assertEquals(0, GridPane.getColumnIndex(o[4]));
+
+        o[1].setManaged(true);
+        assertEquals(1, GridPane.getColumnIndex(o[1]));
+        assertEquals(2, GridPane.getColumnIndex(o[2]));
+        assertEquals(1, GridPane.getColumnIndex(o[4]));
+    }
 }
