@@ -42,6 +42,16 @@ public final class SoTien {
     }
 
     /**
+     * Viết số tiền kèm đơn vị để hiển thị, vd 50000 thành "50.000 đ".
+     *
+     * @param soTien số tiền (đồng)
+     * @return số có dấu chấm ngăn cách hàng nghìn và " đ"
+     */
+    public static String dinhDangDong(BigDecimal soTien) {
+        return dinhDang(soTien) + " đ";
+    }
+
+    /**
      * Đọc số tiền, bỏ khoảng trắng hai đầu.
      *
      * @param chuoi chữ trong ô nhập

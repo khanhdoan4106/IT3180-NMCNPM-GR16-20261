@@ -7,14 +7,13 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.util.ManHinh;
+import com.bluemoon.util.TimKiem;
 import java.math.BigDecimal;
-import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -66,11 +65,11 @@ public class HoGiaDinhService {
         if (tuKhoa == null || tuKhoa.isBlank()) {
             return tatCa;
         }
-        String chuan = boDau(tuKhoa.trim());
+        String chuan = TimKiem.boDau(tuKhoa.trim());
         List<HoGiaDinh> ketQua = new ArrayList<>();
         for (HoGiaDinh ho : tatCa) {
-            if (boDau(ho.maCanHo()).contains(chuan)
-                    || boDau(ho.tenChuHo()).contains(chuan)) {
+            if (TimKiem.boDau(ho.maCanHo()).contains(chuan)
+                    || TimKiem.boDau(ho.tenChuHo()).contains(chuan)) {
                 ketQua.add(ho);
             }
         }
@@ -87,10 +86,11 @@ public class HoGiaDinhService {
     public List<HoGiaDinh> timKiem(String tuKhoa, boolean caDaChuyenDi) {
         List<HoGiaDinh> ketQua = new ArrayList<>(timKiem(tuKhoa));
         if (caDaChuyenDi) {
-            String chuan = tuKhoa == null ? "" : boDau(tuKhoa.trim());
+            String chuan = tuKhoa == null ? "" : TimKiem.boDau(tuKhoa.trim());
             for (HoGiaDinh ho : hoGiaDinhDao.layDanhSachDaChuyenDi()) {
-                if (chuan.isEmpty() || boDau(ho.maCanHo()).contains(chuan)
-                        || boDau(ho.tenChuHo()).contains(chuan)) {
+                if (chuan.isEmpty()
+                        || TimKiem.boDau(ho.maCanHo()).contains(chuan)
+                        || TimKiem.boDau(ho.tenChuHo()).contains(chuan)) {
                     ketQua.add(ho);
                 }
             }
@@ -349,16 +349,5 @@ public class HoGiaDinhService {
             return null;
         }
         return chuoi.trim();
-    }
-
-    private static String boDau(String chuoi) {
-        if (chuoi == null) {
-            return "";
-        }
-        String phanTach = Normalizer.normalize(chuoi, Normalizer.Form.NFD);
-        return phanTach.replaceAll("\\p{M}+", "")
-                .replace('đ', 'd')
-                .replace('Đ', 'D')
-                .toLowerCase(Locale.ROOT);
     }
 }

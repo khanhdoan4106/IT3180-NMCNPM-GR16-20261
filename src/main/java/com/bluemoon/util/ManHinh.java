@@ -31,15 +31,14 @@ public enum ManHinh {
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-001
-    HO_GIA_DINH("Hộ gia đình", NhomMenu.HO_GIA_DINH, 
-    "ho-gia-dinh.fxml", VaiTro.QUAN_TRI),
+    HO_GIA_DINH("Hộ gia đình", NhomMenu.HO_GIA_DINH,
+            "ho-gia-dinh.fxml", VaiTro.QUAN_TRI),
     // US-002
-    NHAN_KHAU("Nhân khẩu", NhomMenu.HO_GIA_DINH, 
-    "nhan-khau.fxml", VaiTro.QUAN_TRI),
+    NHAN_KHAU("Nhân khẩu", NhomMenu.HO_GIA_DINH,
+            "nhan-khau.fxml", VaiTro.QUAN_TRI),
     // US-003
     TAM_TRU_TAM_VANG("Tạm trú, tạm vắng", NhomMenu.HO_GIA_DINH,
-     "tam-tru-tam-vang.fxml",
-            VaiTro.QUAN_TRI),
+            "tam-tru-tam-vang.fxml", VaiTro.QUAN_TRI),
     // US-004
     BAO_CAO_NHAN_KHAU("Báo cáo nhân khẩu", NhomMenu.HO_GIA_DINH,
             "bao-cao-nhan-khau.fxml",

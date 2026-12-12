@@ -79,6 +79,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- #PR9: đơn giá và số tiền cố định tối đa 100.000.000 đ, không quá 2 chữ số
+  thập phân; quá mức thì báo dưới ô nhập. Dọn code: gộp hàm bỏ dấu, hàm
+  định dạng tiền; bỏ hàm chỉ test gọi; sửa thụt lề.
 - Giả định 17 (#158): tài khoản bị khóa hoặc bị đổi vai trò khi đang mở
   màn hình thì không ghi được gì nữa. Câu ghi nhật ký trong giao dịch kiểm
   tra tài khoản còn hoạt động và đúng vai trò; không đúng thì hoàn tác cả
