@@ -137,6 +137,23 @@ class ThongKeKhoanThuServiceTest {
         }
 
         @Override
+        public boolean tonTaiTenKhac(String ten, LocalDate tuNgay,
+                int khoanId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean suaTuNguyen(KhoanPhi khoan, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void doiTrangThai(int id, TrangThaiKhoanPhi moi,
+                NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void capNhatDonGia(int id, BigDecimal d, NguoiDung n,
                 String nd) {
             throw new UnsupportedOperationException();

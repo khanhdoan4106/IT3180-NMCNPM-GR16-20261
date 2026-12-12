@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.TrangThaiKhoanPhi;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -39,6 +40,45 @@ public interface KhoanPhiDao {
      * @throws LoiCsdl khi không đọc được CSDL
      */
     boolean tonTaiTenTrongDot(String ten, LocalDate tuNgay);
+
+    /** Câu báo khi tên đã dùng cho khoản khác cùng ngày bắt đầu. */
+    String LOI_TRUNG_TEN = "Tên khoản thu “%s” đã tồn tại trong đợt này.";
+
+    /**
+     * Như {@link #tonTaiTenTrongDot} nhưng không tính khoản đang sửa
+     * (AC-090).
+     *
+     * @param ten tên khoản thu cần kiểm tra
+     * @param tuNgay ngày bắt đầu đợt thu
+     * @param khoanId khoản đang sửa
+     * @return {@code true} nếu khoản khác cùng đợt đã dùng tên này
+     */
+    boolean tonTaiTenKhac(String ten, LocalDate tuNgay, int khoanId);
+
+    /**
+     * Sửa khoản tự nguyện đang thu và ghi nhật ký
+     * {@code SUA_KHOAN_TU_NGUYEN} trong cùng giao dịch (US-030). Phiếu đã
+     * lập không đổi; thời gian thu phải gồm ngày của mọi phiếu chưa hủy.
+     *
+     * @param khoan thông tin mới, {@code id} là khoản cần sửa
+     * @param nguoiDung người thực hiện
+     * @return {@code false} khi không có gì đổi; không ghi gì
+     * @throws IllegalArgumentException khi không sửa được: khoản bắt buộc,
+     *         đã đóng, trùng tên, hoặc thời gian bỏ sót phiếu đã lập
+     */
+    boolean suaTuNguyen(KhoanPhi khoan, NguoiDung nguoiDung);
+
+    /**
+     * Đóng hoặc mở lại khoản tự nguyện và ghi nhật ký trong cùng giao dịch
+     * (AC-092).
+     *
+     * @param id mã khoản thu
+     * @param moi trạng thái mới
+     * @param nguoiDung người thực hiện
+     * @throws IllegalArgumentException khi là khoản bắt buộc hoặc khoản đã ở
+     *         trạng thái đó
+     */
+    void doiTrangThai(int id, TrangThaiKhoanPhi moi, NguoiDung nguoiDung);
 
     /**
      * Lấy danh sách tất cả các khoản thu trong hệ thống, sắp xếp giảm dần
