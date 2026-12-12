@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.LoaiCuTru;
+import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
@@ -14,6 +15,7 @@ import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,7 @@ class NhanKhauServiceTest {
 
     private YeuCauThemNhanKhau daLuu;
     private YeuCauDoiChuHo daDoiChuHo;
+    private YeuCauThemNhanKhau daSua;
     // Tạo DAO giả để test logic của Service
     private final NhanKhauDao daoGia = new NhanKhauDao() {
         @Override
@@ -44,6 +47,23 @@ class NhanKhauServiceTest {
             daLuu = yc;
             return 1;
         }
+        @Override
+        public Optional<YeuCauThemNhanKhau> layThongTin(int nhanKhauId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public boolean cccdCuaNguoiKhac(String soCccd, int nhanKhauId) {
+            return "012345678901".equals(soCccd);
+        }
+
+        @Override
+        public boolean suaNhanKhau(int nhanKhauId, YeuCauThemNhanKhau yc,
+                NguoiDung nguoiDung) {
+            daSua = yc;
+            return true;
+        }
+
         @Override
         public void doiChuHo(YeuCauDoiChuHo yc, NguoiDung nguoiDung) {
             daDoiChuHo = yc;
@@ -130,7 +150,7 @@ class NhanKhauServiceTest {
 
         Exception loi = assertThrows(IllegalArgumentException.class,
                 () -> service.themNhanKhau(yc));
-        assertEquals("Số CCCD 012345678901 đã tồn tại trong hệ thống.",
+        assertEquals("Số CCCD 012345678901 đã thuộc về một người đang ở.",
                 loi.getMessage());
     }
 
@@ -158,6 +178,77 @@ class NhanKhauServiceTest {
                 LocalDate.now().minusYears(5), "NU", "BO_ME", "", null, null,
                 null));
         assertEquals("BO_ME", daLuu.quanHe());
+    }
+
+    // US-029: sửa thông tin nhân khẩu
+
+    private static YeuCauThemNhanKhau sua(String hoTen, String cccd,
+            LyLichBoSung lyLich) {
+        return new YeuCauThemNhanKhau(1, hoTen,
+                LocalDate.now().minusYears(20), "NAM", "CON", cccd, null,
+                null, null, LoaiCuTru.THUONG_TRU, null, null, null, lyLich);
+    }
+
+    private static LyLichBoSung capCccd(LocalDate ngayCap, String noiCap) {
+        return new LyLichBoSung(null, null, null, null, ngayCap, noiCap,
+                null);
+    }
+
+    private String loiKhiSua(YeuCauThemNhanKhau yc) {
+        String loi = assertThrows(IllegalArgumentException.class,
+                () -> service.suaNhanKhau(5, yc)).getMessage();
+        assertNull(daSua);
+        return loi;
+    }
+
+    @Test
+    void ac084_suaChuanHoaLyLichRoiGoiDao() {
+        service.suaNhanKhau(5, sua("  Nguyễn Văn A ", "012345678902",
+                new LyLichBoSung("  Tí ", "", null, "Nhà máy",
+                        LocalDate.now().minusYears(1), "Cục CS", "  ")));
+
+        assertEquals("Nguyễn Văn A", daSua.hoTen());
+        assertEquals("Tí", daSua.lyLich().biDanh());
+        assertNull(daSua.lyLich().noiSinh());
+        assertNull(daSua.lyLich().ghiChu());
+    }
+
+    @Test
+    void ac085_thieuSaiHoacTrungThiBaoVaKhongLuu() {
+        assertEquals("Vui lòng nhập đầy đủ: họ tên",
+                loiKhiSua(sua(" ", "012345678902", LyLichBoSung.TRONG)));
+        assertEquals("Số CCCD phải gồm đúng 12 chữ số.",
+                loiKhiSua(sua("A", "123", LyLichBoSung.TRONG)));
+        assertEquals("Số CCCD 012345678901 đã thuộc về một người đang ở.",
+                loiKhiSua(sua("A", "012345678901", LyLichBoSung.TRONG)));
+        assertEquals("Họ tên tối đa 100 ký tự.", loiKhiSua(sua(
+                "a".repeat(101), "012345678902", LyLichBoSung.TRONG)));
+        assertEquals("Ngày cấp CCCD phải từ ngày sinh đến ngày hôm nay.",
+                loiKhiSua(sua("A", "012345678902",
+                        capCccd(LocalDate.now().plusDays(1), null))));
+    }
+
+    @Test
+    void chuaCoCccdThiKhongNhanNgayCapNoiCap() {
+        YeuCauThemNhanKhau yc = new YeuCauThemNhanKhau(1, "Bé",
+                LocalDate.now().minusYears(5), "NU", "CON", "", null, null,
+                null, LoaiCuTru.THUONG_TRU, null, null, null,
+                capCccd(null, "Cục CS"));
+
+        assertEquals("Chưa có số CCCD thì để trống ngày cấp và nơi cấp "
+                + "CCCD.", loiKhiSua(yc));
+    }
+
+    @Test
+    void khongDuQuyenThiKhongXemKhongSuaDuoc() {
+        PhienDangNhap.batDau(new NguoiDung(
+                2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.layThongTin(5));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.suaNhanKhau(
+                5, sua("A", "012345678902", LyLichBoSung.TRONG)));
+        PhienDangNhap.ketThuc();
+        assertThrows(LoiKhongCoQuyen.class, () -> service.layThongTin(5));
+        assertNull(daSua);
     }
 
     @Test
