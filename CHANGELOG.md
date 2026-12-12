@@ -53,7 +53,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
-- #PR10: giờ lập phiếu, nhật ký theo giờ Việt Nam dù máy chủ MySQL đặt múi
+- #166: giờ lập phiếu, nhật ký theo giờ Việt Nam dù máy chủ MySQL đặt múi
   giờ khác; hai máy cùng ghi 0 đ cho một hộ chỉ lưu được một; tổng phiếu quá
   lớn thì báo trước khi ghi; Hộ nợ đọng ghi "(Đã chuyển đi)"; xuất Excel
   không còn in cảnh báo Log4j.
