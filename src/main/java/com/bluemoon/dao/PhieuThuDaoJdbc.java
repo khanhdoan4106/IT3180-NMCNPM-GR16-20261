@@ -18,10 +18,13 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /** Bản JDBC của {@link PhieuThuDao}. */
 public class PhieuThuDaoJdbc implements PhieuThuDao {
@@ -30,6 +33,10 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
     public static final String LOI_HO_DA_CHUYEN_DI =
             "Hộ đã chuyển đi chỉ thu các khoản còn nợ.";
 
+    /** Câu báo khi công nợ đã thay đổi ở máy khác. */
+    public static final String LOI_KHOAN_NO_THAY_DOI =
+            "Khoản nợ vừa được thu hoặc thay đổi. Hãy tải lại công nợ.";
+
     /** Số biên lai lớn nhất trong một năm (chk_bdbl_so_cuoi). */
     static final int SO_TOI_DA = 99999;
 
@@ -37,6 +44,11 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             + "FROM ho_gia_dinh WHERE id = ? FOR UPDATE";
 
     private static final String SQL_GIO_MAY_CHU = "SELECT NOW()";
+
+    private static final String SQL_KHOA_KHOAN_PHAI_NOP = "SELECT pn.ho_id, "
+            + "pn.khoan_phi_id, pn.so_tien, ct.id AS da_thu "
+            + "FROM phai_nop pn LEFT JOIN phieu_thu_chi_tiet ct "
+            + "ON ct.phai_nop_da_thu = pn.id WHERE pn.id = ? FOR UPDATE";
 
     private static final String SQL_TAO_DEM = "INSERT IGNORE INTO "
             + "bo_dem_bien_lai (nam, so_cuoi) VALUES (?, 0)";
@@ -101,6 +113,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             kn.setAutoCommit(false);
             try {
                 String maCanHo = khoaHo(kn, yc);
+                khoaVaKiemTraKhoanNo(kn, yc);
                 LocalDateTime thoiDiem = gioMayChu(kn);
                 int nam = thoiDiem.getYear();
                 int so = capSo(kn, nam);
@@ -140,11 +153,57 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 } catch (SQLException loiHoanTac) {
                     loi.addSuppressed(loiHoanTac);
                 }
+                if (loi instanceof SQLException sql && laThuTrung(sql)) {
+                    throw new IllegalArgumentException(
+                            LOI_KHOAN_NO_THAY_DOI, sql);
+                }
                 throw loi;
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    private static void khoaVaKiemTraKhoanNo(Connection kn,
+            YeuCauLapPhieu yc) throws SQLException {
+        List<DongPhieuThu> ds = yc.cacDong().stream()
+                .filter(d -> !d.laDongGop())
+                .sorted(Comparator.comparing(DongPhieuThu::phaiNopId))
+                .toList();
+        Set<Integer> daKiemTra = new HashSet<>();
+        try (PreparedStatement ps = kn.prepareStatement(
+                SQL_KHOA_KHOAN_PHAI_NOP)) {
+            for (DongPhieuThu d : ds) {
+                if (d.phaiNopId() <= 0 || d.khoanPhiId() <= 0
+                        || !daKiemTra.add(d.phaiNopId())) {
+                    throw new IllegalArgumentException(
+                            LOI_KHOAN_NO_THAY_DOI);
+                }
+                ps.setInt(1, d.phaiNopId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next() || rs.getInt("ho_id") != yc.hoId()
+                            || rs.getInt("khoan_phi_id") != d.khoanPhiId()
+                            || rs.getObject("da_thu") != null
+                            || rs.getBigDecimal("so_tien") == null
+                            || rs.getBigDecimal("so_tien").compareTo(
+                                    d.soTien()) != 0) {
+                        throw new IllegalArgumentException(
+                                LOI_KHOAN_NO_THAY_DOI);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean laThuTrung(SQLException loi) {
+        for (SQLException e = loi; e != null; e = e.getNextException()) {
+            if (e.getErrorCode() == 1062 && e.getMessage() != null
+                    && e.getMessage().contains(
+                            "uq_ptct_phai_nop_da_thu")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Khóa dòng hộ; hộ đã chuyển đi chỉ thu khoản còn nợ (giả định 39). */

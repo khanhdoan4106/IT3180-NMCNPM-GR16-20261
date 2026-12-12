@@ -26,6 +26,10 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -161,8 +165,145 @@ class PhieuThuDaoJdbcIT {
         assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu_chi_tiet "
                 + "WHERE phai_nop_id = " + pnId));
         // US-011 kiểm tra trước; CSDL vẫn chặn thu trùng, không lưu gì.
-        assertThrows(LoiCsdl.class, () -> dao.lapPhieu(thuPhi, thuNgan));
+        IllegalArgumentException loi = assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.lapPhieu(thuPhi, thuNgan));
+        assertEquals(PhieuThuDaoJdbc.LOI_KHOAN_NO_THAY_DOI, loi.getMessage());
         assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu"));
+    }
+
+    @Test
+    void ac033_thuTatCaMotPhieuVaCapNhatCongNo() throws SQLException {
+        int dot = taoDot();
+        int phiA = taoKhoanBatBuoc("Phí dịch vụ", 350000);
+        int phiB = taoKhoanBatBuoc("Phí quản lý", 490000);
+        int noA = taoPhaiNop(dot, phiA, 350000);
+        int noB = taoPhaiNop(dot, phiB, 490000);
+
+        PhieuThu p = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(phiA, noA,
+                        new BigDecimal("350000")),
+                DongPhieuThu.khoanPhaiNop(phiB, noB,
+                        new BigDecimal("490000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null), thuNgan);
+
+        assertEquals(0, new BigDecimal("840000").compareTo(p.tongTien()));
+        assertEquals(HOM_NAY, p.thoiDiem().toLocalDate());
+        assertEquals(2, dem("SELECT COUNT(*) FROM phieu_thu_chi_tiet "
+                + "WHERE phieu_thu_id = " + p.id()));
+        assertEquals(0, new TraCuuPhiDaoJdbc(nguon)
+                .layKhoanNoTheoHo(hoId).size());
+    }
+
+    @Test
+    void ac034_chiThuKhoanDuocChon() throws SQLException {
+        int dot = taoDot();
+        int phiA = taoKhoanBatBuoc("Phí dịch vụ", 350000);
+        int phiB = taoKhoanBatBuoc("Phí quản lý", 490000);
+        int noA = taoPhaiNop(dot, phiA, 350000);
+        taoPhaiNop(dot, phiB, 490000);
+
+        dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(phiA, noA,
+                        new BigDecimal("350000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null), thuNgan);
+
+        assertEquals(1, new TraCuuPhiDaoJdbc(nguon)
+                .layKhoanNoTheoHo(hoId).size());
+        assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu_chi_tiet"));
+    }
+
+    @Test
+    void khoanNoVuaSuaThiTuChoiVaKhongCapSoBienLai() throws SQLException {
+        int dot = taoDot();
+        int phi = taoKhoanBatBuoc("Phí dịch vụ", 350000);
+        int no = taoPhaiNop(dot, phi, 350000);
+        YeuCauLapPhieu yc = new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(phi, no,
+                        new BigDecimal("350000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null);
+        try (Connection kn = nguon.moKetNoi();
+                Statement st = kn.createStatement()) {
+            st.executeUpdate("UPDATE phai_nop SET so_tien = 360000 WHERE id = "
+                    + no);
+        }
+
+        IllegalArgumentException loi = assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.lapPhieu(yc, thuNgan));
+        assertEquals(PhieuThuDaoJdbc.LOI_KHOAN_NO_THAY_DOI, loi.getMessage());
+        assertEquals(0, dem("SELECT COUNT(*) FROM phieu_thu"));
+        assertEquals(0, dem("SELECT COUNT(*) FROM bo_dem_bien_lai WHERE nam = "
+                + LocalDate.now().getYear()));
+    }
+
+    @Test
+    void ac033_gopKhoanBatBuocVaDongGopCungPhieu() throws SQLException {
+        int dot = taoDot();
+        int phi = taoKhoanBatBuoc("Phí dịch vụ", 350000);
+        int no = taoPhaiNop(dot, phi, 350000);
+
+        PhieuThu p = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(phi, no,
+                        new BigDecimal("350000")),
+                DongPhieuThu.dongGop(quyNgheo, new BigDecimal("50000"))),
+                HinhThucThanhToan.CHUYEN_KHOAN, null, null), thuNgan);
+
+        assertEquals(0, new BigDecimal("400000").compareTo(p.tongTien()));
+        assertEquals(2, dem("SELECT COUNT(*) FROM phieu_thu_chi_tiet "
+                + "WHERE phieu_thu_id = " + p.id()));
+    }
+
+    @Test
+    void haiMayThuCungKhoanChiMotPhieuDuocLap() throws Exception {
+        int dot = taoDot();
+        int phi = taoKhoanBatBuoc("Phí dịch vụ", 350000);
+        int no = taoPhaiNop(dot, phi, 350000);
+        YeuCauLapPhieu yc = new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(phi, no,
+                        new BigDecimal("350000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null);
+        CountDownLatch batDau = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        try {
+            Future<Boolean> a = pool.submit(() -> thuSauKhiCho(batDau, yc));
+            Future<Boolean> b = pool.submit(() -> thuSauKhiCho(batDau, yc));
+            batDau.countDown();
+            assertEquals(1, (a.get() ? 1 : 0) + (b.get() ? 1 : 0));
+            assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu"));
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    private boolean thuSauKhiCho(CountDownLatch batDau, YeuCauLapPhieu yc)
+            throws InterruptedException {
+        batDau.await();
+        try {
+            dao.lapPhieu(yc, thuNgan);
+            return true;
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
+    private int taoDot() throws SQLException {
+        return chen("INSERT INTO dot_thu (thang, nguoi_chot) VALUES ('"
+                + HOM_NAY.withDayOfMonth(1) + "', " + thuNgan.id() + ")");
+    }
+
+    private int taoKhoanBatBuoc(String ten, int soTien) throws SQLException {
+        return chen("INSERT INTO khoan_phi (ten, loai, cach_tinh, don_gia, "
+                + "tu_ngay) VALUES ('" + ten + "', 'BAT_BUOC', "
+                + "'THEO_DIEN_TICH', 5000, '" + HOM_NAY.withDayOfMonth(1)
+                + "')");
+    }
+
+    private int taoPhaiNop(int dot, int phi, int soTien) throws SQLException {
+        return chen("INSERT INTO phai_nop (dot_thu_id, ho_id, khoan_phi_id, "
+                + "dien_tich, don_gia, so_tien_goc, so_tien) VALUES (" + dot
+                + ", " + hoId + ", " + phi + ", 70, 5000, " + soTien + ", "
+                + soTien + ")");
     }
 
     private YeuCauLapPhieu yc(int quy, String soTien) {

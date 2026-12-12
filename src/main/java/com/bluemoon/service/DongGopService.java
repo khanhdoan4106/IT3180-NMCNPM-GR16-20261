@@ -126,6 +126,14 @@ public class DongGopService {
     public PhieuThu ghiDongGop(int hoId,
             Map<Integer, BigDecimal> soTienTheoQuy,
             HinhThucThanhToan hinhThuc, String nguoiNop, String ghiChu) {
+        List<DongPhieuThu> cacDong = taoCacDongGop(hoId, soTienTheoQuy);
+        return phieuThuService.lapPhieu(new YeuCauLapPhieu(hoId, cacDong,
+                hinhThuc, nguoiNop, ghiChu));
+    }
+
+    /** Kiểm tra và tạo các dòng quỹ để ghép vào phiếu thu chung. */
+    public List<DongPhieuThu> taoCacDongGop(int hoId,
+            Map<Integer, BigDecimal> soTienTheoQuy) {
         PhanQuyen.yeuCau(ManHinh.THU_PHI);
         if (hoId <= 0) {
             throw new LoiNghiepVu("Vui lòng chọn hộ gia đình.");
@@ -156,7 +164,6 @@ public class DongGopService {
             }
             cacDong.add(DongPhieuThu.dongGop(quy.id(), soTien));
         }
-        return phieuThuService.lapPhieu(new YeuCauLapPhieu(hoId, cacDong,
-                hinhThuc, nguoiNop, ghiChu));
+        return cacDong;
     }
 }

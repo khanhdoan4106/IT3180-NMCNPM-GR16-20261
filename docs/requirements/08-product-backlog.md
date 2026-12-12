@@ -47,7 +47,7 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
 | US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#135, #137) | 3 |
-| US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 5 |
+| US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Đang triển khai trên nhánh `us-011-thu-tat-ca` | 5 |
 | US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Chưa bắt đầu (chuyển từ Sprint 3) | 3 |
 | US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
 | US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |

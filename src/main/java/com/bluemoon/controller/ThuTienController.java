@@ -1,0 +1,273 @@
+package com.bluemoon.controller;
+
+import com.bluemoon.dao.HoGiaDinhDaoJdbc;
+import com.bluemoon.dao.KhoanPhiDaoJdbc;
+import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.PhieuThuDaoJdbc;
+import com.bluemoon.dao.TraCuuPhiDaoJdbc;
+import com.bluemoon.model.DongPhieuThu;
+import com.bluemoon.model.HinhThucThanhToan;
+import com.bluemoon.model.HoTraCuuPhi;
+import com.bluemoon.model.KhoanNo;
+import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.PhieuThu;
+import com.bluemoon.model.YeuCauLapPhieu;
+import com.bluemoon.service.DongGopService;
+import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.service.PhieuThuService;
+import com.bluemoon.service.TraCuuPhiService;
+import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.util.SoTien;
+import java.math.BigDecimal;
+import java.text.NumberFormat;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.fxml.FXML;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
+
+/** Màn thu các khoản bắt buộc của một hộ (US-011). */
+public class ThuTienController {
+
+    private static final Locale VI = Locale.forLanguageTag("vi-VN");
+    private static final DateTimeFormatter NGAY =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private final TraCuuPhiService traCuu;
+    private final DongGopService dongGop;
+    private final PhieuThuService phieuThu;
+    private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
+    @FXML private ComboBox<HoTraCuuPhi> oHo;
+    @FXML private TableView<DongNo> bangNo;
+    @FXML private TableColumn<DongNo, Boolean> cotChon;
+    @FXML private TableColumn<DongNo, String> cotThang;
+    @FXML private TableColumn<DongNo, String> cotKhoan;
+    @FXML private TableColumn<DongNo, String> cotTien;
+    @FXML private VBox danhSachQuy;
+    @FXML private ComboBox<HinhThucThanhToan> oHinhThuc;
+    @FXML private TextField oNguoiNop;
+    @FXML private TextField oGhiChu;
+    @FXML private Label nhanTongNo;
+    @FXML private Label nhanTongPhieu;
+    @FXML private Label nhanNgayThu;
+    @FXML private Label loi;
+    @FXML private Label thanhCong;
+
+    public ThuTienController() {
+        PhieuThuDaoJdbc dao = new PhieuThuDaoJdbc();
+        traCuu = new TraCuuPhiService(new TraCuuPhiDaoJdbc());
+        dongGop = new DongGopService(new HoGiaDinhDaoJdbc(),
+                new KhoanPhiDaoJdbc(), dao);
+        phieuThu = new PhieuThuService(dao);
+    }
+
+    @FXML
+    private void initialize() {
+        loi.managedProperty().bind(loi.visibleProperty());
+        thanhCong.managedProperty().bind(thanhCong.visibleProperty());
+        oHo.setConverter(new StringConverter<>() {
+            @Override public String toString(HoTraCuuPhi h) {
+                return h == null ? "" : h.maCanHo() + " - " + h.tenChuHo();
+            }
+            @Override public HoTraCuuPhi fromString(String s) { return null; }
+        });
+        oHinhThuc.getItems().setAll(HinhThucThanhToan.values());
+        oHinhThuc.setConverter(new StringConverter<>() {
+            @Override public String toString(HinhThucThanhToan h) {
+                return h == null ? "" : h.getNhan();
+            }
+            @Override public HinhThucThanhToan fromString(String s) {
+                return null;
+            }
+        });
+        oHinhThuc.setValue(null);
+        bangNo.setEditable(true);
+        cotChon.setCellValueFactory(c -> c.getValue().chon);
+        cotChon.setCellFactory(CheckBoxTableCell.forTableColumn(cotChon));
+        cotThang.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().no.nhanDotThu()));
+        cotKhoan.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().no.tenKhoanPhi()));
+        cotTien.setCellValueFactory(c -> new SimpleStringProperty(tien(
+                c.getValue().no.soTien())));
+        oHo.valueProperty().addListener((obs, cu, moi) -> {
+            if (cu != null && (moi == null || cu.hoId() != moi.hoId())) {
+                oQuy.values().forEach(TextField::clear);
+            }
+            taiCongNo(moi);
+        });
+        nhanNgayThu.setText("Ngày thu dự kiến: "
+                + LocalDate.now().format(NGAY));
+        taiLai();
+    }
+
+    @FXML public void taiLai() {
+        try {
+            HoTraCuuPhi cu = oHo.getValue();
+            List<HoTraCuuPhi> ds = traCuu.timHo("");
+            oHo.getItems().setAll(ds);
+            HoTraCuuPhi giu = cu == null ? null : ds.stream()
+                    .filter(h -> h.hoId() == cu.hoId())
+                    .findFirst()
+                    .orElse(null);
+            oHo.setValue(giu);
+            taoDanhSachQuy(dongGop.quyDangMo());
+            taiCongNo(giu);
+        } catch (LoiKhongCoQuyen | LoiCsdl e) {
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private void taiCongNo(HoTraCuuPhi ho) {
+        bangNo.getItems().clear();
+        nhanTongNo.setText(tien(0));
+        capNhatQuyChuyenDi(ho != null && !ho.dangO());
+        if (ho == null) { capNhatTong(); return; }
+        try {
+            KetQuaCongNo kq = traCuu.layCongNoCuaHo(ho.hoId());
+            List<DongNo> ds = new ArrayList<>();
+            for (KhoanNo n : kq.cacKhoanNo()) {
+                DongNo dong = new DongNo(n);
+                dong.chon.addListener((obs, cu, moi) -> capNhatTong());
+                ds.add(dong);
+            }
+            bangNo.getItems().setAll(ds);
+            nhanTongNo.setText(tien(kq.tongNo()));
+            capNhatTong();
+        } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException e) {
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private void taoDanhSachQuy(List<KhoanPhi> ds) {
+        danhSachQuy.getChildren().clear();
+        oQuy.clear();
+        for (KhoanPhi q : ds) {
+            TextField o = new TextField();
+            o.setPromptText("Số tiền, để trống nếu bỏ qua");
+            o.textProperty().addListener((obs, cu, moi) -> capNhatTong());
+            oQuy.put(q.id(), o);
+            danhSachQuy.getChildren().add(new HBox(10,
+                    new Label(q.ten()), o));
+        }
+    }
+
+    @FXML public void thuTatCa() {
+        if (bangNo.getItems().isEmpty()) {
+            hienLoi("Hộ không còn khoản phí bắt buộc nào chưa đóng.");
+            return;
+        }
+        bangNo.getItems().forEach(d -> d.chon.set(true));
+    }
+
+    @FXML public void boChon() {
+        bangNo.getItems().forEach(d -> d.chon.set(false));
+    }
+
+    @FXML public void xacNhanThu() {
+        anThongBao();
+        HoTraCuuPhi ho = oHo.getValue();
+        if (ho == null) { hienLoi("Vui lòng chọn hộ gia đình."); return; }
+        List<DongPhieuThu> dong = new ArrayList<>();
+        for (DongNo d : bangNo.getItems()) {
+            if (d.chon.get()) {
+                dong.add(DongPhieuThu.khoanPhaiNop(d.no.khoanPhiId(),
+                        d.no.phaiNopId(), BigDecimal.valueOf(d.no.soTien())));
+            }
+        }
+        Map<Integer, BigDecimal> tienQuy = new LinkedHashMap<>();
+        for (var muc : oQuy.entrySet()) {
+            String text = muc.getValue().getText();
+            if (text == null || text.isBlank()) continue;
+            BigDecimal so = SoTien.doc(text);
+            if (so == null) { hienLoi(SoTien.SAI_DINH_DANG); return; }
+            tienQuy.put(muc.getKey(), so);
+        }
+        try {
+            dong.addAll(dongGop.taoCacDongGop(ho.hoId(), tienQuy));
+            if (dong.isEmpty()) {
+                hienLoi("Chọn khoản cần thu hoặc nhập tiền đóng góp.");
+                return;
+            }
+            BigDecimal tong = dong.stream().map(DongPhieuThu::soTien)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            if (tong.signum() > 0 && oHinhThuc.getValue() == null) {
+                hienLoi("Vui lòng chọn hình thức thanh toán."); return;
+            }
+            PhieuThu p = phieuThu.lapPhieu(new YeuCauLapPhieu(ho.hoId(),
+                    dong, oHinhThuc.getValue(), oNguoiNop.getText(),
+                    oGhiChu.getText()));
+            oNguoiNop.clear(); oGhiChu.clear(); oHinhThuc.setValue(null);
+            oQuy.values().forEach(TextField::clear);
+            bangNo.getItems().forEach(d -> d.chon.set(false));
+            taiCongNo(ho);
+            nhanNgayThu.setText("Ngày thu: "
+                    + p.thoiDiem().toLocalDate().format(NGAY));
+            thanhCong.setText("Đã lập phiếu " + p.soBienLai() + ", tổng "
+                    + tien(p.tongTien()) + ".");
+            thanhCong.setVisible(true);
+        } catch (LoiNghiepVu | IllegalArgumentException
+                | LoiKhongCoQuyen | LoiCsdl e) {
+            if (PhieuThuDaoJdbc.LOI_KHOAN_NO_THAY_DOI.equals(e.getMessage())) {
+                taiCongNo(ho);
+            }
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private void capNhatTong() {
+        BigDecimal tong = bangNo.getItems().stream().filter(d -> d.chon.get())
+                .map(d -> BigDecimal.valueOf(d.no.soTien()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (oHo.getValue() != null && oHo.getValue().dangO()) {
+            for (TextField o : oQuy.values()) {
+                BigDecimal so = SoTien.doc(o.getText());
+                if (so != null) tong = tong.add(so);
+            }
+        }
+        nhanTongPhieu.setText(tien(tong));
+    }
+
+    private void capNhatQuyChuyenDi(boolean daChuyenDi) {
+        for (TextField o : oQuy.values()) {
+            o.setDisable(daChuyenDi);
+            if (daChuyenDi) o.clear();
+        }
+    }
+
+    private void hienLoi(String s) {
+        thanhCong.setVisible(false); loi.setText(s); loi.setVisible(true);
+    }
+    private void anThongBao() {
+        loi.setVisible(false);
+        thanhCong.setVisible(false);
+    }
+    private static String tien(long n) {
+        return NumberFormat.getIntegerInstance(VI).format(n) + " đ";
+    }
+    private static String tien(BigDecimal n) {
+        return NumberFormat.getIntegerInstance(VI).format(n) + " đ";
+    }
+
+    private static final class DongNo {
+        private final KhoanNo no;
+        private final BooleanProperty chon = new SimpleBooleanProperty(false);
+        private DongNo(KhoanNo no) { this.no = no; }
+    }
+}

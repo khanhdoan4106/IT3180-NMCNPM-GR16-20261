@@ -65,6 +65,9 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
     private static final String SQL_KHOA_PHAI_NOP = "SELECT id FROM phai_nop "
             + "WHERE id = ? FOR UPDATE";
 
+    private static final String SQL_KHOAN_DA_THU = "SELECT id FROM "
+            + "phieu_thu_chi_tiet WHERE phai_nop_da_thu = ? LIMIT 1";
+
     private static final String SQL_CAP_NHAT_SO_TIEN = "UPDATE phai_nop "
             + "SET so_tien = ?, nguoi_sua = ?, ngay_sua = CURRENT_TIMESTAMP, "
             + "ghi_chu = ? WHERE id = ?";
@@ -256,6 +259,10 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                     ketNoi.commit();
                     return truoc;
                 }
+                if (daThu(ketNoi, phaiNopId)) {
+                    throw new IllegalArgumentException("Khoản phải nộp đã "
+                            + "được thu. Hãy hủy phiếu thu trước khi sửa.");
+                }
 
                 try (PreparedStatement lenh = ketNoi.prepareStatement(
                         SQL_CAP_NHAT_SO_TIEN)) {
@@ -291,6 +298,16 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static boolean daThu(Connection ketNoi, int phaiNopId)
+            throws SQLException {
+        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_KHOAN_DA_THU)) {
+            ps.setInt(1, phaiNopId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
         }
     }
 

@@ -71,13 +71,13 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 |---|---|
 | Cư trú | US-001, US-002, US-003, US-004, US-026, US-027 |
 | Khoản thu | US-005, US-006, US-008 (AC-025), US-009 |
-| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung), US-010 (tra cứu phí) |
+| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung), US-010 (tra cứu phí), US-011 (đang triển khai trên nhánh riêng) |
 | Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-Các phần chưa có trên `main` (US-008 AC-026, US-011 – US-015, US-017 –
-US-019, TS-004) chưa có trong phạm vi; test case của chúng bổ sung khi
-story được merge (mục 7). US-024, US-025 thuộc bản v2.0, không kiểm ở v1.0.
+US-008 AC-026 và US-011 được bổ sung trong nhánh hiện tại; US-012 – US-015,
+US-017 – US-019, TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
+bản v2.0, không kiểm ở v1.0.
 
 ### 2.2. Các mức kiểm thử
 
@@ -303,9 +303,17 @@ một hộ đang ở, nhập số tiền cho các quỹ đang mở rồi bấm "
 Mỗi lần lưu tạo một phiếu thu có số biên lai dạng `PT-<năm>-<5 chữ số>`.
 Ghi 0 đ nghĩa là "đã hỏi, hộ không đóng", khác "chưa thu" (AC-023).
 
-Phần thu khoản bắt buộc (US-011 Thu tất cả, US-012 Hình thức thanh toán)
-**chưa có trên `main`**; test case của phần đó bổ sung khi US-011 merge.
-Phần lập phiếu dùng chung cho cả hai đã được kiểm ở mục 4.2.
+Phần thu khoản bắt buộc (US-011) dùng chung phiếu thu với US-007. Người
+dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác nhận hình thức.
+Đóng góp tự nguyện có thể được ghi chung trên phiếu.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
+|---|---|---|---|---|---|---|
+| TT-01 | Thu tất cả | Hộ có hai khoản nợ | Chọn hộ, bấm "Thu tất cả", xác nhận | Một phiếu hai dòng, tổng đúng và hết nợ | AC-033, AC-035 | `PhieuThuDaoJdbcIT.ac033_thuTatCaMotPhieuVaCapNhatCongNo` |
+| TT-02 | Thu một phần | Hộ có hai khoản nợ | Chỉ chọn một khoản, xác nhận | Phiếu chỉ có khoản đã chọn; khoản kia còn nợ | AC-034 | `PhieuThuDaoJdbcIT.ac034_chiThuKhoanDuocChon` |
+| TT-03 | Công nợ vừa bị sửa | Số tiền trên màn hình cũ | Máy khác sửa khoản rồi xác nhận thu | Từ chối phiếu, không cấp số biên lai | Giả định 34 | `PhieuThuDaoJdbcIT.khoanNoVuaSuaThiTuChoiVaKhongCapSoBienLai` |
+| TT-04 | Gộp khoản bắt buộc và quỹ | Có nợ và quỹ đang mở | Chọn khoản nợ, nhập đóng góp, xác nhận | Một phiếu có hai dòng, tổng đúng | AC-033, AC-035 | `PhieuThuDaoJdbcIT.ac033_gopKhoanBatBuocVaDongGopCungPhieu` |
+| TT-05 | Hai máy thu cùng khoản | Hai yêu cầu cho cùng khoản nợ | Xác nhận gần như đồng thời | Chỉ một phiếu được lưu | AC-033 | `PhieuThuDaoJdbcIT.haiMayThuCungKhoanChiMotPhieuDuocLap` |
 
 | Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
 |---|---|---|---|
@@ -755,7 +763,7 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 
 | Việc còn lại | Lý do | Khi nào |
 |---|---|---|
-| Test case thu khoản bắt buộc (US-011, US-012, AC-033 – AC-038) | Story chưa có trên `main`; phần lập phiếu dùng chung đã kiểm ở mục 4.2 | Bổ sung khi US-011 merge |
+| Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp chưa chạy | Chạy với MySQL trước khi merge |
 | Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
 | Test case US-013 – US-015, US-017 – US-019 (AC-039 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
 | AC-032 (tra cứu dưới 3 giây) chưa có test tự động | Cần dữ liệu cỡ thật và đo trên máy dùng thật | Đo bằng tay ở UAT lần 2 |

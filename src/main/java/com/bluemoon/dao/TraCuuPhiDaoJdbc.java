@@ -37,7 +37,7 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
             + "ELSE 1 END, h.ma_can_ho ASC";
 
     private static final String SQL_KHOAN_NO_THEO_HO =
-            "SELECT pn.id, pn.ho_id, dt.thang, "
+            "SELECT pn.id, pn.ho_id, dt.thang, pn.khoan_phi_id, "
             + "kp.ten AS ten_khoan_phi, pn.so_tien "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
@@ -103,6 +103,7 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
                             kq.getInt("ho_id"),
                             thangDot.getYear(),
                             thangDot.getMonthValue(),
+                            kq.getInt("khoan_phi_id"),
                             kq.getString("ten_khoan_phi"),
                             kq.getBigDecimal("so_tien").longValue()));
                 }
