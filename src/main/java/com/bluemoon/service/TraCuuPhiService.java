@@ -4,6 +4,7 @@ import com.bluemoon.dao.TraCuuPhiDao;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.util.ManHinh;
+import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.util.List;
 import java.util.Locale;
@@ -30,7 +31,7 @@ public class TraCuuPhiService {
      * @param cacKhoanNo danh sách khoản bắt buộc chưa đóng lớn hơn 0
      * @param tongNo tổng số tiền còn phải nộp (đồng)
      */
-    public record KetQuaCongNo(List<KhoanNo> cacKhoanNo, long tongNo) {
+    public record KetQuaCongNo(List<KhoanNo> cacKhoanNo, BigDecimal tongNo) {
     }
 
     /**
@@ -68,9 +69,10 @@ public class TraCuuPhiService {
                     "Vui lòng chọn hộ gia đình hợp lệ.");
         }
         List<KhoanNo> hopLe = dao.layKhoanNoTheoHo(hoId).stream()
-                .filter(k -> k.soTien() > 0)
+                .filter(k -> k.soTien().signum() > 0)
                 .toList();
-        long tong = hopLe.stream().mapToLong(KhoanNo::soTien).sum();
+        BigDecimal tong = hopLe.stream().map(KhoanNo::soTien)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new KetQuaCongNo(hopLe, tong);
     }
 

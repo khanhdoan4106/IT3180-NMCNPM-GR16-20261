@@ -87,6 +87,17 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             + "WHERE p.ho_id = ? AND p.da_huy = FALSE "
             + "AND ct.phai_nop_id IS NULL GROUP BY ct.khoan_phi_id";
 
+    /** Lớn nhất vừa cột phieu_thu.tong_tien DECIMAL(14, 2). */
+    private static final BigDecimal TONG_TOI_DA =
+            new BigDecimal("999999999999");
+
+    private static final String SQL_CO_LAN_GHI = "SELECT kp.ten "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
+            + "JOIN khoan_phi kp ON kp.id = ct.khoan_phi_id "
+            + "WHERE p.ho_id = ? AND p.da_huy = FALSE "
+            + "AND ct.phai_nop_id IS NULL AND ct.khoan_phi_id = ? LIMIT 1";
+
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
 
     private static final DateTimeFormatter THANG =
@@ -126,6 +137,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             kn.setAutoCommit(false);
             try {
                 String maCanHo = khoaHo(kn, yc);
+                kiemTraGhiKhongDong(kn, yc);
                 kiemTraKhoanPhaiNop(kn, yc);
                 LocalDateTime thoiDiem = gioMayChu(kn);
                 int nam = thoiDiem.getYear();
@@ -133,6 +145,10 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 BigDecimal tong = BigDecimal.ZERO;
                 for (DongPhieuThu d : yc.cacDong()) {
                     tong = tong.add(d.soTien());
+                }
+                if (tong.compareTo(TONG_TOI_DA) > 0) {
+                    throw new IllegalStateException("Tổng tiền phiếu lớn hơn "
+                            + soTien(TONG_TOI_DA) + ", không lưu được.");
                 }
                 int phieuId = themPhieu(kn, yc, nguoiThu, nam, so, tong,
                         thoiDiem);
@@ -190,6 +206,29 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     throw new IllegalArgumentException(LOI_HO_DA_CHUYEN_DI);
                 }
                 return kq.getString("ma_can_ho");
+            }
+        }
+    }
+
+    /**
+     * 0 đ chỉ ghi khi hộ chưa có lần nào cho quỹ (giả định 29). Đọc sau khi
+     * đã khóa dòng hộ, nên hai máy cùng ghi cho một hộ không lọt cả hai.
+     */
+    private static void kiemTraGhiKhongDong(Connection kn, YeuCauLapPhieu yc)
+            throws SQLException {
+        for (DongPhieuThu d : yc.cacDong()) {
+            if (!d.laDongGop() || d.soTien().signum() != 0) {
+                continue;
+            }
+            try (PreparedStatement ps = kn.prepareStatement(SQL_CO_LAN_GHI)) {
+                ps.setInt(1, yc.hoId());
+                ps.setInt(2, d.khoanPhiId());
+                try (ResultSet kq = ps.executeQuery()) {
+                    if (kq.next()) {
+                        throw new IllegalStateException(String.format(
+                                LOI_DA_CO_LAN_GHI, kq.getString(1)));
+                    }
+                }
             }
         }
     }
