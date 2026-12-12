@@ -75,3 +75,14 @@ Giả định 52 bổ sung ngày 23/11/2026, đã thống nhất ở họp 29/11
 ([biên bản](../meeting-notes/2026-11-29-sprint-review-2.md), mục 4).
 
 52. **Quan hệ Bố/Mẹ (US-002, AC-006):** ngoài bốn quan hệ AC-006 nêu, nhân khẩu được khai báo quan hệ Bố/Mẹ với chủ hộ (hộ có bố mẹ sống cùng con là chủ hộ). Bổ sung khi hoàn thiện US-002, đã thống nhất ở họp 29/11.
+
+Giả định 53–59 bổ sung ngày 12/12/2026 sau buổi kiểm thử nhóm, cho các
+chức năng bổ sung ở tuần chốt (US-028 – US-032).
+
+53. **Không sửa mã căn hộ (US-028):** mã căn hộ gắn với phiếu thu, biên lai, công nợ; nhập sai mã thì đánh dấu hộ chuyển đi và thêm lại. Hộ, nhân khẩu đã chuyển đi chỉ xem, không sửa.
+54. **Sửa diện tích không tính lại tháng đã chốt (US-028, AC-082):** `phai_nop.so_tien` đã lưu khi chốt nên giữ nguyên; muốn sửa tiền của tháng đã chốt thì dùng US-008.
+55. **Sửa là đính chính (US-029):** biên lai, thông báo phí in lại sau khi sửa hiện tên đã sửa; nhật ký giữ tên cũ; họ tên người nộp (`nguoi_nop`) trên phiếu không đổi.
+56. **Phiếu thu không có chức năng sửa:** lập sai thì hủy và lập lại (US-014).
+57. **Sửa khoản thu tự nguyện đã có đóng góp (US-030):** vẫn sửa được tên và ghi chú; phiếu đã lập không đổi số tiền; thời gian thu phải gồm ngày của mọi phiếu chưa hủy (AC-091). Khoản bắt buộc không sửa tên, thời gian.
+58. **Đợt tạm trú, tạm vắng không đổi người (US-031, AC-096):** nhập nhầm người thì sửa đến ngày bằng từ ngày và ghi lý do "nhập nhầm", rồi ghi đợt mới cho đúng người. Đợt sau khi sửa vẫn theo giả định 11 (không chồng ngày với đợt khác của cùng người).
+59. **Đóng và mở lại khoản tự nguyện (US-030, AC-092):** đóng khoản là kết thúc đợt vận động sớm hơn đến ngày; khoản đã đóng không nhận đóng góp mới, phiếu đã lập giữ nguyên. Đóng nhầm thì mở lại được.
