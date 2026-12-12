@@ -670,10 +670,11 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
 | US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
 | US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy phòng" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy phòng …" |
-| US-010 | AC-032 | Kết quả dưới 3 giây | **Chưa có** test tự động | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
+| US-010 | AC-032 | Kết quả dưới 3 giây | `HieuNangTraCuuIT.traCuuPhiDuoi3Giay` (500 hộ, 12 tháng đã chốt) | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
 
 Nhận xét: mọi AC của US-005 – US-009 có test tự động. US-010 có test tự
-động cho AC-030, AC-031; AC-032 (thời gian phản hồi) chỉ đo bằng tay.
+động cho AC-030 – AC-032; AC-032 đo ở tầng nghiệp vụ, chưa gồm thời gian vẽ
+giao diện.
 AC-018, AC-027, AC-028, AC-030, AC-031 có thêm bước kiểm thử tay để xem
 con số và câu báo trên màn hình.
 
@@ -720,10 +721,10 @@ và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm 
 | Nhóm | Số AC trên `main` | Có test tự động | Chỉ kiểm thử tay | Chưa đủ |
 |---|---|---|---|---|
 | Cư trú | 21 | 21 | 0 | 0 |
-| Khoản thu và thu phí | 17 | 16 | 1 (AC-032) | 0 |
+| Khoản thu và thu phí | 17 | 17 | 0 | 0 |
 | Thống kê | 2 | 2 | 0 | 0 |
 | Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 0 |
-| **Tổng** | **58** | **55** | **3** | |
+| **Tổng** | **58** | **56** | **2** | |
 
 ## 6. Kết quả chạy test
 
@@ -759,7 +760,7 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 | Test case thu khoản bắt buộc (US-011, US-012, AC-033 – AC-038) | Story chưa có trên `main`; phần lập phiếu dùng chung đã kiểm ở mục 4.2 | Bổ sung khi US-011 merge |
 | Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
 | Test case US-013 – US-015, US-017 – US-019 (AC-039 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
-| AC-032 (tra cứu dưới 3 giây) chưa có test tự động | Cần dữ liệu cỡ thật và đo trên máy dùng thật | Đo bằng tay ở UAT lần 2 |
+| AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo bằng tay ở UAT lần 2 |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
 | Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |

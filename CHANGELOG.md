@@ -7,6 +7,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- #PR11: kiểm thử đo thời gian Tra cứu phí, Hộ nợ đọng, Thống kê theo khoản
+  thu, Báo cáo thu trên dữ liệu 500 hộ, 12 tháng; đều phải dưới 3 giây
+  (NFR-005).
+
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
   tự nguyện; hiển thị tổng tiền từ các phiếu chưa hủy, không có giao dịch
