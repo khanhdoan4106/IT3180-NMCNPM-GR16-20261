@@ -47,7 +47,7 @@ public class NhatKyService {
             throw new IllegalArgumentException(
                     "Thiếu thông tin để ghi nhật ký.");
         }
-        nhatKyDao.ghi(ketNoi, nguoiDung.id(), thaoTac, doiTuong, noiDung);
+        nhatKyDao.ghi(ketNoi, nguoiDung, thaoTac, doiTuong, noiDung);
     }
 
     /**

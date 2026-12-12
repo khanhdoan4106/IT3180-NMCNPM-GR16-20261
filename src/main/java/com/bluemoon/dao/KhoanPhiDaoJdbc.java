@@ -93,7 +93,7 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 int id = chenKhoanPhi(conn, kp);
                 if (nguoiDung != null
                         && kp.loai() == LoaiKhoanPhi.TU_NGUYEN) {
-                    nhatKyDao.ghi(conn, nguoiDung.id(),
+                    nhatKyDao.ghi(conn, nguoiDung,
                             ThaoTac.TAO_KHOAN_TU_NGUYEN,
                             "Khoản thu: " + kp.ten(),
                             noiDungTaoKhoanTuNguyen(kp));
@@ -251,7 +251,7 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 }
 
                 if (nguoiDung != null && nhatKyDao != null) {
-                    nhatKyDao.ghi(conn, nguoiDung.id(), ThaoTac.SUA_DON_GIA,
+                    nhatKyDao.ghi(conn, nguoiDung, ThaoTac.SUA_DON_GIA,
                             "Khoản phí: " + tenKhoan, noiDungNhatKy);
                 }
                 conn.commit();

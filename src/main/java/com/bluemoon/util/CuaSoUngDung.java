@@ -3,12 +3,14 @@ package com.bluemoon.util;
 import com.bluemoon.service.PhienDangNhap;
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.stage.Window;
 
 /**
  * Cửa sổ duy nhất của ứng dụng, chuyển giữa màn đăng nhập và cửa sổ chính
@@ -58,6 +60,23 @@ public final class CuaSoUngDung {
     public static void hienDangNhap(String cauBao) {
         cauBaoDangNhap = cauBao;
         hienDangNhap();
+    }
+
+    /**
+     * Kết thúc phiên, đóng các hộp thoại đang mở rồi về màn đăng nhập kèm
+     * câu báo: thao tác ghi bị từ chối vì tài khoản bị khóa hoặc đổi vai
+     * trò (giả định 17).
+     *
+     * @param cauBao câu báo tiếng Việt
+     */
+    public static void buocDangNhapLai(String cauBao) {
+        PhienDangNhap.ketThuc();
+        for (Window khac : List.copyOf(Window.getWindows())) {
+            if (khac != cuaSo) {
+                khac.hide();
+            }
+        }
+        hienDangNhap(cauBao);
     }
 
     /**

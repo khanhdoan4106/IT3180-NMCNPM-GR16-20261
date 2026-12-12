@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- US-001: Quản lý hộ gia đình. -->
+<!-- US-001, US-028: Quản lý hộ gia đình. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.HoGiaDinhController"
@@ -24,11 +24,11 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Hộ gia đình" styleClass="tieu-de-trang"/>
-            <Label text="Thêm hộ mới chuyển đến và tra cứu các hộ đang ở."
+            <Label text="Thêm hộ mới chuyển đến, sửa thông tin và tra cứu các hộ đang ở."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Lưu hộ gia đình" onAction="#themHo"
+        <Button fx:id="nutLuu" text="Lưu hộ gia đình" onAction="#luu"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
@@ -37,13 +37,13 @@
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" visible="false"/>
 
-    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
-                    <Label text="THÊM HỘ GIA ĐÌNH MỚI" styleClass="tieu-de-khung"/>
-                    <Label text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú."
+                    <Label fx:id="tieuDeForm" text="THÊM HỘ GIA ĐÌNH MỚI" styleClass="tieu-de-khung"/>
+                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -55,7 +55,7 @@
                     </columnConstraints>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Mã căn hộ *"/>
-                        <TextField onAction="#themHo" fx:id="oMaCanHo" promptText="VD: A-101"/>
+                        <TextField onAction="#luu" fx:id="oMaCanHo" promptText="VD: A-101"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Loại căn hộ *"/>
@@ -63,15 +63,15 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="2">
                         <Label styleClass="nhan-truong" text="Tầng (1–30) *"/>
-                        <TextField onAction="#themHo" fx:id="oTang" promptText="VD: 5"/>
+                        <TextField onAction="#luu" fx:id="oTang" promptText="VD: 5"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Diện tích (m²) *"/>
-                        <TextField onAction="#themHo" fx:id="oDienTich" promptText="VD: 72,50"/>
+                        <TextField onAction="#luu" fx:id="oDienTich" promptText="VD: 72,50"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Tên chủ hộ *"/>
-                        <TextField onAction="#themHo" fx:id="oTenChuHo" promptText="Họ và tên chủ hộ"/>
+                        <TextField onAction="#luu" fx:id="oTenChuHo" promptText="Họ và tên chủ hộ"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="2">
                         <Label styleClass="nhan-truong" text="Ngày sinh chủ hộ *"/>
@@ -83,11 +83,11 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Số CCCD chủ hộ"/>
-                        <TextField onAction="#themHo" fx:id="oCccdChuHo" promptText="12 chữ số"/>
+                        <TextField onAction="#luu" fx:id="oCccdChuHo" promptText="12 chữ số"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="2">
                         <Label styleClass="nhan-truong" text="Số điện thoại"/>
-                        <TextField onAction="#themHo" fx:id="oSoDienThoai" promptText="Tùy chọn"/>
+                        <TextField onAction="#luu" fx:id="oSoDienThoai" promptText="Tùy chọn"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Ngày chuyển đến *"/>
@@ -99,7 +99,7 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="2">
                         <Label styleClass="nhan-truong" text="Nơi thường trú (tạm trú *)"/>
-                        <TextField onAction="#themHo" fx:id="oNoiThuongTruChuHo"/>
+                        <TextField onAction="#luu" fx:id="oNoiThuongTruChuHo"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="4" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Tạm trú từ ngày (tạm trú *)"/>
@@ -111,7 +111,7 @@
                     </VBox>
                 </GridPane>
                 <HBox styleClass="hang-nut">
-                    <Button text="Nhập lại" onAction="#nhapLai"/>
+                    <Button fx:id="nutNhapLai" text="Nhập lại" onAction="#nhapLai"/>
                 </HBox>
             </VBox>
 
@@ -132,6 +132,8 @@
                               onAction="#timKiem" minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
+                    <Button fx:id="nutSua" text="Sửa" onAction="#suaHo"
+                            minWidth="-Infinity"/>
                     <Button text="Đánh dấu chuyển đi" onAction="#chuyenDiHo"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </FlowPane>
@@ -146,7 +148,7 @@
                                      styleClass="cot-so" prefWidth="57"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
                                      styleClass="cot-so" prefWidth="98"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" prefWidth="200" minWidth="166" styleClass="cot-nhan-dien"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ" prefWidth="200" minWidth="160" styleClass="cot-nhan-dien"/>
                         <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="120"/>
                         <TableColumn fx:id="cotSoThanhVien" text="Thành&#10;viên"
                                      styleClass="cot-so" prefWidth="65"/>

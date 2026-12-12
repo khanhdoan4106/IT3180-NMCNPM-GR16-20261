@@ -4,15 +4,18 @@ import com.bluemoon.dao.HoGiaDinhDao;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
 import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.Period;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
 /**
  * Nghiệp vụ quản lý hộ gia đình (US-001).
@@ -22,6 +25,12 @@ public class HoGiaDinhService {
     private static final int TANG_TOI_THIEU = 1;
     private static final int TANG_TOI_DA = 30;
     private static final int TUOI_BAT_BUOC_CCCD = 14;
+    /** Cột ho_gia_dinh.dien_tich là DECIMAL(6,2). */
+    private static final BigDecimal DIEN_TICH_TOI_DA =
+            new BigDecimal("9999.99");
+    private static final int SO_LE_DIEN_TICH = 2;
+    /** Cột ho_gia_dinh.so_dien_thoai là VARCHAR(15). */
+    private static final int DAI_SO_DIEN_THOAI = 15;
 
     private final HoGiaDinhDao hoGiaDinhDao;
 
@@ -178,6 +187,100 @@ public class HoGiaDinhService {
         return hoGiaDinhDao.themHoGiaDinh(daChuanHoa, nguoiDung);
     }
 
+    /**
+     * Sửa thông tin hộ đang ở (US-028, AC-080..AC-083). Mã căn hộ không
+     * sửa được; hộ đã chuyển đi bị từ chối (giả định 53).
+     *
+     * @param yc thông tin mới của hộ
+     * @return {@code false} khi không có trường nào đổi; không ghi gì
+     * @throws IllegalArgumentException nếu thiếu hoặc sai dữ liệu, hoặc hộ
+     *         đã chuyển đi
+     */
+    public boolean suaHoGiaDinh(YeuCauSuaHo yc) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.HO_GIA_DINH);
+        kiemTraSua(yc);
+        return hoGiaDinhDao.suaHo(new YeuCauSuaHo(yc.hoId(),
+                yc.loaiCanHo(), yc.tang(), yc.dienTich(),
+                chuanHoaTuyChon(yc.soDienThoai()), yc.ngayChuyenDen()),
+                nguoiDung);
+    }
+
+    /**
+     * Kiểm tra dữ liệu sửa và cho biết có phải nhắc trước khi lưu không:
+     * đổi diện tích của hộ đã có tháng chốt công nợ (AC-082).
+     *
+     * @param cu thông tin hộ đang hiện trên màn hình
+     * @param yc thông tin mới của hộ
+     * @return tháng chốt gần nhất cần nhắc, rỗng khi không phải nhắc
+     * @throws IllegalArgumentException nếu thiếu hoặc sai dữ liệu
+     */
+    public Optional<YearMonth> thangChotCanNhac(HoGiaDinh cu,
+            YeuCauSuaHo yc) {
+        PhanQuyen.yeuCau(ManHinh.HO_GIA_DINH);
+        kiemTraSua(yc);
+        return cu.dienTich().compareTo(yc.dienTich()) == 0 ? Optional.empty()
+                : hoGiaDinhDao.thangChotGanNhat(yc.hoId());
+    }
+
+    private static void kiemTraSua(YeuCauSuaHo yc) {
+        kiemTraChonHo(yc == null ? 0 : yc.hoId());
+        baoThieu(truongHoConThieu(yc.loaiCanHo(), yc.tang(), yc.dienTich(),
+                yc.ngayChuyenDen()));
+        kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
+    }
+
+    /** Các trường bắt buộc của hộ, dùng chung khi thêm và khi sửa. */
+    private static List<String> truongHoConThieu(Object loaiCanHo,
+            Integer tang, BigDecimal dienTich, LocalDate ngayChuyenDen) {
+        List<String> thieu = new ArrayList<>();
+        if (loaiCanHo == null) {
+            thieu.add("loại căn hộ");
+        }
+        if (tang == null) {
+            thieu.add("tầng");
+        }
+        if (dienTich == null) {
+            thieu.add("diện tích");
+        }
+        if (ngayChuyenDen == null) {
+            thieu.add("ngày chuyển đến");
+        }
+        return thieu;
+    }
+
+    private static void baoThieu(List<String> thieu) {
+        if (!thieu.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Vui lòng nhập đầy đủ: " + String.join(", ", thieu) + ".");
+        }
+    }
+
+    /** Miền giá trị của hộ, dùng chung khi thêm và khi sửa. */
+    private static void kiemTraThongTinHo(int tang, BigDecimal dienTich,
+            String soDienThoai) {
+        if (tang < TANG_TOI_THIEU || tang > TANG_TOI_DA) {
+            throw new IllegalArgumentException(
+                    "Tầng phải nằm trong khoảng từ 1 đến 30.");
+        }
+        if (dienTich.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException(
+                    "Diện tích căn hộ phải lớn hơn 0.");
+        }
+        if (dienTich.compareTo(DIEN_TICH_TOI_DA) > 0) {
+            throw new IllegalArgumentException(
+                    "Diện tích căn hộ tối đa 9.999,99 m².");
+        }
+        if (dienTich.stripTrailingZeros().scale() > SO_LE_DIEN_TICH) {
+            throw new IllegalArgumentException(
+                    "Diện tích căn hộ chỉ nhận tối đa hai chữ số lẻ.");
+        }
+        String dienThoai = chuanHoaTuyChon(soDienThoai);
+        if (dienThoai != null && dienThoai.length() > DAI_SO_DIEN_THOAI) {
+            throw new IllegalArgumentException(
+                    "Số điện thoại tối đa 15 ký tự.");
+        }
+    }
+
     private void kiemTraTruongBatBuoc(YeuCauThemHo yc) {
         if (yc == null) {
             throw new IllegalArgumentException("Dữ liệu hộ không hợp lệ.");
@@ -186,18 +289,8 @@ public class HoGiaDinhService {
         if (trong(yc.maCanHo())) {
             thieu.add("mã căn hộ");
         }
-        if (yc.loaiCanHo() == null) {
-            thieu.add("loại căn hộ");
-        }
-        if (yc.tang() == null) {
-            thieu.add("tầng");
-        }
-        if (yc.dienTich() == null) {
-            thieu.add("diện tích");
-        }
-        if (yc.ngayChuyenDen() == null) {
-            thieu.add("ngày chuyển đến");
-        }
+        thieu.addAll(truongHoConThieu(yc.loaiCanHo(), yc.tang(),
+                yc.dienTich(), yc.ngayChuyenDen()));
         if (trong(yc.tenChuHo())) {
             thieu.add("tên chủ hộ");
         }
@@ -210,21 +303,11 @@ public class HoGiaDinhService {
         if (yc.loaiCuTruChuHo() == null) {
             thieu.add("loại cư trú chủ hộ");
         }
-        if (!thieu.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Vui lòng nhập đầy đủ: " + String.join(", ", thieu) + ".");
-        }
+        baoThieu(thieu);
     }
 
     private void kiemTraMienGiaTri(YeuCauThemHo yc) {
-        if (yc.tang() < TANG_TOI_THIEU || yc.tang() > TANG_TOI_DA) {
-            throw new IllegalArgumentException(
-                    "Tầng phải nằm trong khoảng từ 1 đến 30.");
-        }
-        if (yc.dienTich().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "Diện tích căn hộ phải lớn hơn 0.");
-        }
+        kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
         int tuoi = Period.between(
                 yc.ngaySinhChuHo(), LocalDate.now()).getYears();
         String cccd = chuanHoaTuyChon(yc.cccdChuHo());

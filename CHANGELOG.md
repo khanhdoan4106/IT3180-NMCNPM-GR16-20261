@@ -7,6 +7,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
+  điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia
+  đình; mã căn hộ không sửa được. Đổi diện tích của hộ đã chốt công nợ thì
+  hỏi lại trước khi lưu, số tiền các tháng đã chốt giữ nguyên. Đổi ngày
+  chuyển đến thì dòng "chuyển đến" cùng hộ trong Lịch sử biến động đổi ngày
+  theo, trong cùng giao dịch (giả định 60). Nhật ký ghi
+  giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
+  quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
 - US-032 (#163): Báo cáo nhân khẩu có thêm loại "Tạm trú" (mặc định vẫn là
   "Tạm vắng"): danh sách người đang tạm trú tại ngày chọn kèm nơi thường
   trú, số giấy; xuất Excel và in. In cả hai loại đều xem trước từng trang,
@@ -61,6 +69,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trong CHANGELOG đều có số PR.
 
 ### Sửa
+
+- Giả định 17 (#158): tài khoản bị khóa hoặc bị đổi vai trò khi đang mở
+  màn hình thì không ghi được gì nữa. Câu ghi nhật ký trong giao dịch kiểm
+  tra tài khoản còn hoạt động và đúng vai trò; không đúng thì hoàn tác cả
+  thao tác và về màn đăng nhập với câu "Tài khoản đã bị khóa hoặc đổi
+  quyền, vui lòng đăng nhập lại.". Không cần nâng cấp CSDL.
 
 - US-015 (#149, sửa phần in của #141): thông báo phí của một hộ in được nhiều
   trang, các dòng khoản phí chia theo chiều cao vùng in; mỗi trang lặp lại

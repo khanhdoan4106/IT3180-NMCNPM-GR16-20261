@@ -185,6 +185,17 @@ class ThongBaoPhiServiceTest {
         }
 
         @Override
+        public boolean suaHo(com.bluemoon.model.YeuCauSuaHo yeuCau,
+                NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Optional<YearMonth> thangChotGanNhat(int hoId) {
+            return java.util.Optional.empty();
+        }
+
+        @Override
         public List<HoGiaDinh> layDanhSachDangO() {
             soLanDoc++;
             return new ArrayList<>(dangO);
