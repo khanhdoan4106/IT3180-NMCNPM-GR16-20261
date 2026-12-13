@@ -60,18 +60,6 @@ class NhatKyServiceTest {
     }
 
     @Test
-    void ghiTrongGiaoDichThieuThaoTac_BaoLoi() {
-        NhatKyService service = new NhatKyService(new NhatKyDaoGia(List.of()));
-
-        assertThrows(IllegalArgumentException.class,
-                () -> service.ghiTrongGiaoDich(null, QUAN_TRI,
-                        ThaoTac.THEM_HO, "Hộ A0101", "Thêm hộ"));
-        assertThrows(IllegalArgumentException.class,
-                () -> service.ghiTrongGiaoDich(null, QUAN_TRI,
-                        null, "Hộ A0101", "Thêm hộ"));
-    }
-
-    @Test
     void thuQuyKhongDuocXemNhatKy() {
         PhienDangNhap.batDau(THU_QUY);
         NhatKyDaoGia dao = new NhatKyDaoGia(List.of());

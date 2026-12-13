@@ -17,13 +17,13 @@ import com.bluemoon.util.DienTich;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -62,8 +62,6 @@ import javafx.util.StringConverter;
  * {@code thong-bao-phi.fxml}).
  */
 public class ThongBaoPhiController {
-
-    private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter GIO_CHOT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     /** Khoảng cách giữa các dòng của trang thông báo. */
@@ -180,11 +178,11 @@ public class ThongBaoPhiController {
                 d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
         NhanTrangThai.gan(cotTrangThai);
         cotThangNay.setCellValueFactory(d -> new SimpleStringProperty(
-                soTien(d.getValue().tienThangNay())));
+                SoTien.dinhDangDong(d.getValue().tienThangNay())));
         cotNoTruoc.setCellValueFactory(d -> new SimpleStringProperty(
-                soTien(d.getValue().tienNoTruoc())));
+                SoTien.dinhDangDong(d.getValue().tienNoTruoc())));
         cotTongCanDong.setCellValueFactory(d -> new SimpleStringProperty(
-                soTien(d.getValue().tongCanDong())));
+                SoTien.dinhDangDong(d.getValue().tongCanDong())));
     }
 
     /** Nạp lại danh sách tháng đã chốt và bảng hộ. */
@@ -292,7 +290,8 @@ public class ThongBaoPhiController {
                 tong = tong.add(h.tongCanDong());
             }
             lblTongBang.setText(ds.size() + " hộ (" + soHoConNo
-                    + " hộ còn khoản cần đóng), tổng " + soTien(tong) + ".");
+                    + " hộ còn khoản cần đóng), tổng "
+                    + SoTien.dinhDangDong(tong) + ".");
             lblBangTrong.setText("Không có hộ nào khớp điều kiện.");
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
@@ -487,13 +486,13 @@ public class ThongBaoPhiController {
             themMuc(ds, "CÁC KHOẢN PHÍ THÁNG " + thangStr,
                     tb.cacKhoanThangNay(), false, rong);
             ds.add(new DongIn(hangTong("Cộng tháng " + thangStr + ":",
-                    soTien(tb.tongThangNay()), false), false));
+                    SoTien.dinhDangDong(tb.tongThangNay()), false), false));
         }
         if (!tb.cacKhoanNoTruoc().isEmpty()) {
             themMuc(ds, "CÁC KHOẢN THÁNG TRƯỚC CHƯA ĐÓNG",
                     tb.cacKhoanNoTruoc(), true, rong);
             ds.add(new DongIn(hangTong("Cộng nợ tháng trước:",
-                    soTien(tb.tongNoTruoc()), false), false));
+                    SoTien.dinhDangDong(tb.tongNoTruoc()), false), false));
         }
         return ds;
     }
@@ -510,9 +509,9 @@ public class ThongBaoPhiController {
                     ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
                     : d.tenKhoanPhi();
             String chiTiet = DienTich.dinhDang(d.dienTich())
-                    + " × " + soTien(d.donGia());
+                    + " × " + SoTien.dinhDangDong(d.donGia());
             String[] o = {ten, chiTiet, Ngay.dinhDang(d.hanNop()),
-                soTien(d.soTien())};
+                SoTien.dinhDangDong(d.soTien())};
             ds.add(new DongIn(hangKhoan(o, false, rong), true));
         }
     }
@@ -520,7 +519,7 @@ public class ThongBaoPhiController {
     private static VBox taoPhanTong(ThongBaoPhiHo tb) {
         VBox phanTong = new VBox(10, new Separator(),
                 hangTong("TỔNG CỘNG CẦN ĐÓNG:",
-                        soTien(tb.tongCanDong()), true),
+                        SoTien.dinhDangDong(tb.tongCanDong()), true),
                 nhan("Quý cư dân vui lòng nộp đủ trước ngày "
                         + Ngay.dinhDang(tb.thang().atEndOfMonth())
                         + ". Xin cảm ơn!",
@@ -581,10 +580,6 @@ public class ThongBaoPhiController {
 
     private static String tenThang(YearMonth thang) {
         return thang.format(ChotCongNoService.DINH_DANG_THANG);
-    }
-
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
     }
 
     private void anThongBao() {

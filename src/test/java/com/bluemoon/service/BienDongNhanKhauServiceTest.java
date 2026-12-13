@@ -49,6 +49,13 @@ class BienDongNhanKhauServiceTest {
         }
 
         @Override
+        public void suaDotTamTru(Connection ketNoi, int nhanKhauId,
+                LoaiBienDong loaiCu, LocalDate ngayCu, LoaiBienDong loaiMoi,
+                LocalDate ngayMoi, String ghiChu) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public List<BienDongNhanKhau> layTheoHo(int hoId) {
             this.hoIdDaGoi = hoId;
             return duLieu;
