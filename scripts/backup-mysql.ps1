@@ -1,18 +1,27 @@
 # BlueMoon - TS-001
-# Automatic backup of bluemoon when the current Windows user signs in.
-# At most one successful backup is created per calendar day.
+# Automatic backup of one database (default: bluemoon) when the current
+# Windows user signs in. At most one successful backup per database is
+# created per calendar day.
+
+param(
+    [ValidatePattern('^[A-Za-z0-9_]+$')]
+    [string]$Database = "bluemoon"
+)
 
 $ErrorActionPreference = "Stop"
 $MySqlDump = "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqldump.exe"
 $ConfigPath = "C:\ProgramData\BlueMoon\backup.cnf"
 $BackupDir = "C:\BlueMoonBackups"
 $LogPath = "C:\ProgramData\BlueMoon\backup.log"
-$MarkerPath = "C:\ProgramData\BlueMoon\last-success.txt"
+# The default database keeps the old marker name.
+$MarkerName = "last-success.txt"
+if ($Database -ne "bluemoon") { $MarkerName = "last-success-$Database.txt" }
+$MarkerPath = Join-Path "C:\ProgramData\BlueMoon" $MarkerName
 $LockPath = "C:\ProgramData\BlueMoon\backup.lock"
 $KeepCount = 7
 $Today = Get-Date -Format "yyyyMMdd"
 $Timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$FileName = "bluemoon-$Timestamp.sql"
+$FileName = "$Database-$Timestamp.sql"
 $FinalPath = Join-Path $BackupDir $FileName
 $TempPath = "$FinalPath.tmp"
 $ErrorPath = "$TempPath.err"
@@ -46,12 +55,12 @@ try {
     if (Test-Path $MarkerPath) {
         $LastDate = (Get-Content $MarkerPath -Raw).Trim()
         if ($LastDate -eq $Today) {
-            Write-BackupLog "BO QUA: Hom nay da sao luu thanh cong."
+            Write-BackupLog "BO QUA: Hom nay da sao luu $Database thanh cong."
             exit 0
         }
     }
 
-    Write-BackupLog "BAT DAU sao luu CSDL bluemoon."
+    Write-BackupLog "BAT DAU sao luu CSDL $Database."
     Remove-Item $TempPath -Force -ErrorAction SilentlyContinue
     Remove-Item $ErrorPath -Force -ErrorAction SilentlyContinue
 
@@ -64,7 +73,7 @@ try {
         "--hex-blob"
         "--no-tablespaces"
         "--set-gtid-purged=OFF"
-        "bluemoon"
+        $Database
     )
 
     # Redirect native output directly to a file to avoid UTF-16 in Windows PowerShell 5.1.
@@ -85,7 +94,8 @@ try {
     Set-Content -Path $MarkerPath -Value $Today
     Write-BackupLog "THANH CONG: $FileName ($SizeMB MB)."
 
-    $OldBackups = Get-ChildItem $BackupDir -Filter "bluemoon-*.sql" -File |
+    $OldBackups = Get-ChildItem $BackupDir -Filter "$Database-*.sql" -File |
+        Where-Object { $_.Name -match "^$Database-\d{8}-\d{6}\.sql$" } |
         Sort-Object LastWriteTime -Descending |
         Select-Object -Skip $KeepCount
     foreach ($OldFile in $OldBackups) {

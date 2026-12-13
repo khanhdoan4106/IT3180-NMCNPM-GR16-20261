@@ -21,8 +21,22 @@ IntelliJ → Open → chọn thư mục repo → Trust Project, chờ tải thư
 
 ## 3. Dựng cơ sở dữ liệu và cấu hình kết nối
 
-1. Mở MySQL Workbench, kết nối bằng tài khoản root; chạy
-   `database/schema.sql`, rồi `database/seed.sql` (biểu tượng tia sét).
+1. Tạo CSDL rồi nạp `database/schema.sql`, sau đó `database/seed.sql`,
+   bằng tài khoản root. Hai tệp **không tự chọn CSDL**, nên phải chọn
+   trước. Cách dùng MySQL Workbench: mở một cửa sổ truy vấn, chạy
+   ```sql
+   CREATE DATABASE IF NOT EXISTS bluemoon
+       CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   Trong khung SCHEMAS bấm làm mới, nhấp đúp `bluemoon` (tên in đậm là đang
+   chọn), rồi mở từng tệp và chạy (biểu tượng tia sét). Hoặc dùng dòng lệnh
+   tại thư mục gốc repo (PowerShell; `cmd /c` để tiếng Việt không bị đổi
+   mã khi đưa tệp vào `mysql`):
+   ```powershell
+   $mysql = '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"'
+   cmd /c "$mysql -u root -p --default-character-set=utf8mb4 bluemoon < database\schema.sql"
+   cmd /c "$mysql -u root -p --default-character-set=utf8mb4 bluemoon < database\seed.sql"
+   ```
 2. Tạo user cho ứng dụng, mỗi người tự đặt mật khẩu. User này chỉ được đọc,
    thêm và sửa dữ liệu; tạo bảng là việc của root:
    ```sql
@@ -82,6 +96,7 @@ verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`).
 | `release version 21 not supported` | Chọn JDK 21 trong Project Structure |
 | `'mvn' is not recognized` | Chạy bằng bảng Maven trong IntelliJ |
 | `mvn verify` báo lỗi Checkstyle | Dòng quá 80 cột hoặc có tab: [quy ước mã](design/coding-convention.md) |
+| `ERROR 1046: No database selected` khi chạy `schema.sql`, `seed.sql` | Chưa chọn CSDL (mục 3, bước 1) |
 | `CREATE USER` báo user đã tồn tại | Bỏ qua, chạy tiếp `GRANT` |
 | `command denied to user 'bluemoon'@'localhost'` khi chạy `schema.sql` | Đang chạy bằng user ứng dụng; các script trong `database/` chạy bằng root |
 
