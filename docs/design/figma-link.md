@@ -2,7 +2,13 @@
 
 **Figma:** [BlueMoon – UI Design](https://www.figma.com/design/1JVmtDW4UetdW4hcKxae0H/BlueMoon-%E2%80%93-UI-Design)
 
-## Phạm vi thiết kế hiện tại
+## Chuẩn giao diện
+
+Theo quyết định ngày 02/12, **giao diện của ứng dụng đang chạy là chuẩn**.
+File Figma là tài liệu tham khảo; chỗ nào Figma khác ứng dụng thì lấy ứng
+dụng và [ui.md](ui.md).
+
+## Phạm vi thiết kế trong Figma
 
 Các màn hình thuộc phạm vi thiết kế Sprint 1:
 
@@ -15,7 +21,8 @@ Các màn hình thuộc phạm vi thiết kế Sprint 1:
 
 ## Ghi chú
 
-- Các phương án màu đang được giữ để nhóm thảo luận và thống nhất trong buổi họp Sprint; chưa xem là quyết định cuối cùng.
-- Các màn hình ngoài phạm vi hiện tại được gom vào nhóm **Future Work** trong file Figma để tham khảo cho các Sprint sau.
-- File Figma là tài liệu thiết kế đang tiếp tục hoàn thiện. Chi tiết giao diện và nghiệp vụ cần được nhóm review trước khi xem là bản bàn giao cuối cùng.
+- Các phương án màu trong Figma không phải quyết định; màu đang dùng ghi ở
+  [ui.md](ui.md).
+- Các màn hình ngoài phạm vi trên được gom vào nhóm **Future Work** trong
+  file Figma để tham khảo.
 - Quy chuẩn giao diện chung: [ui.md](ui.md).

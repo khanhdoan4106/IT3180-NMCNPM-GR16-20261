@@ -55,7 +55,8 @@ public class NoDongController {
         cotMaCanHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().tenChuHo()));
+                d.getValue().tenChuHo()
+                        + (d.getValue().dangO() ? "" : " (Đã chuyển đi)")));
         cotSoThangNo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().soThangNo() + " tháng"));
         cotTongTienNo.setCellValueFactory(d -> new SimpleStringProperty(

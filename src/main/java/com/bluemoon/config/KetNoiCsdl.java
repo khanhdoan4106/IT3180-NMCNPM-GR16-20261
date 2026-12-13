@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.Properties;
 
 /**
@@ -29,10 +30,30 @@ public final class KetNoiCsdl {
      * @throws SQLException khi thiếu cấu hình hoặc không kết nối được
      */
     public static Connection moKetNoi() throws SQLException {
-        Properties cauHinh = docCauHinh(TEP_CAU_HINH);
-        return DriverManager.getConnection(cauHinh.getProperty("url"),
-                cauHinh.getProperty("user"),
+        return moKetNoi(docCauHinh(TEP_CAU_HINH));
+    }
+
+    /**
+     * Mở kết nối theo cấu hình cho trước, đặt múi giờ phiên là giờ Việt Nam
+     * để {@code NOW()} và {@code CURRENT_TIMESTAMP} (giờ lập phiếu, giờ nhật
+     * ký) không phụ thuộc múi giờ của máy chủ MySQL.
+     *
+     * @param cauHinh có {@code url}, {@code user}, {@code password}
+     * @return kết nối mới; người gọi tự đóng
+     * @throws SQLException khi không kết nối được
+     */
+    public static Connection moKetNoi(Properties cauHinh)
+            throws SQLException {
+        Connection ketNoi = DriverManager.getConnection(
+                cauHinh.getProperty("url"), cauHinh.getProperty("user"),
                 cauHinh.getProperty("password"));
+        try (Statement lenh = ketNoi.createStatement()) {
+            lenh.execute("SET time_zone = '+07:00'");
+        } catch (SQLException e) {
+            ketNoi.close();
+            throw e;
+        }
+        return ketNoi;
     }
 
     /**

@@ -25,6 +25,12 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.Future;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.CountDownLatch;
+import java.util.ArrayList;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -243,6 +249,51 @@ class PhieuThuDaoJdbcIT {
         assertEquals("Số tiền khoản Phí dịch vụ tháng " + thang()
                 + " vừa đổi thành 300.000 đ." + PhieuThuDaoJdbc.TRA_CUU_LAI,
                 loi.getMessage());
+        khongLuuGi();
+    }
+
+    @Test
+    void giaDinh29_haiMayCungGhi0dThiChiMotMayLuuDuoc() throws Exception {
+        CountDownLatch xuatPhat = new CountDownLatch(1);
+        ExecutorService haiMay = Executors.newFixedThreadPool(2);
+        try {
+            List<Future<Boolean>> kq = new ArrayList<>();
+            for (int i = 0; i < 2; i++) {
+                kq.add(haiMay.submit(() -> {
+                    xuatPhat.await();
+                    try {
+                        dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                                DongPhieuThu.dongGop(quyNgheo,
+                                        BigDecimal.ZERO)),
+                                null, null, null), thuNgan);
+                        return true;
+                    } catch (IllegalStateException daCo) {
+                        assertEquals("Hộ đã có lần ghi cho Quỹ vì người "
+                                + "nghèo, không ghi 0 đ được nữa.",
+                                daCo.getMessage());
+                        return false;
+                    }
+                }));
+            }
+            xuatPhat.countDown();
+            assertTrue(kq.get(0).get(30, TimeUnit.SECONDS)
+                    ^ kq.get(1).get(30, TimeUnit.SECONDS));
+        } finally {
+            haiMay.shutdownNow();
+        }
+        assertEquals(1, dem("SELECT COUNT(*) FROM phieu_thu"));
+    }
+
+    @Test
+    void tongTienVuotCotThiKhongLuuGi() throws SQLException {
+        BigDecimal lon = new BigDecimal("999999999999");
+
+        assertThrows(IllegalStateException.class, () -> dao.lapPhieu(
+                new YeuCauLapPhieu(hoId, List.of(
+                        DongPhieuThu.dongGop(quyNgheo, lon),
+                        DongPhieuThu.dongGop(quyKhuyenHoc, lon)),
+                        HinhThucThanhToan.TIEN_MAT, null, null), thuNgan));
+
         khongLuuGi();
     }
 
