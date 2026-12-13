@@ -51,6 +51,19 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             + "WHERE nhan_khau_id = ? AND tu_ngay <= ? AND den_ngay >= ? "
             + "LIMIT 1";
 
+    private static final String SQL_DOT =
+            "SELECT nhan_khau_id, loai, so_giay, tu_ngay, den_ngay, ly_do, "
+            + "dia_chi_tam_vang FROM tam_tru_tam_vang WHERE id = ?";
+
+    private static final String SQL_CHONG_NGAY_KHAC =
+            "SELECT 1 FROM tam_tru_tam_vang WHERE nhan_khau_id = ? "
+            + "AND tu_ngay <= ? AND den_ngay >= ? AND id <> ? LIMIT 1";
+
+    private static final String SQL_SUA =
+            "UPDATE tam_tru_tam_vang SET loai = ?, so_giay = ?, "
+            + "tu_ngay = ?, den_ngay = ?, ly_do = ?, dia_chi_tam_vang = ? "
+            + "WHERE id = ?";
+
     private static final String SQL_TEN_NGUOI =
             "SELECT n.ho_ten, h.ma_can_ho, n.ho_id FROM nhan_khau n "
             + "JOIN ho_gia_dinh h ON h.id = n.ho_id WHERE n.id = ?";
@@ -180,12 +193,9 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
 
                 String[] nguoi = docTenNguoi(kn, yc.nhanKhauId());
                 int hoId = Integer.parseInt(nguoi[2]);
-                LoaiBienDong loaiBd = "TAM_TRU".equals(yc.loai())
-                        ? LoaiBienDong.TAM_TRU : LoaiBienDong.TAM_VANG;
-                String ghiChuBd = "Từ " + Ngay.dinhDang(yc.tuNgay())
-                        + " đến " + Ngay.dinhDang(yc.denNgay());
-                bienDongDao.ghi(kn, hoId, yc.nhanKhauId(), loaiBd,
-                        yc.tuNgay(), ghiChuBd, nguoiDung.id());
+                bienDongDao.ghi(kn, hoId, yc.nhanKhauId(),
+                        loaiBienDong(yc.loai()), yc.tuNgay(),
+                        ghiChuBienDong(yc), nguoiDung.id());
                 nhatKyDao.ghi(kn, nguoiDung, ThaoTac.GHI_TAM_TRU_TAM_VANG,
                         "Nhân khẩu " + nguoi[0] + " (hộ " + nguoi[1] + ")",
                         noiDungNhatKy(yc, nguoi[0]));
@@ -200,8 +210,157 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                 throw loi;
             }
         } catch (SQLException e) {
-            throw LoiCsdl.tu(e);
+            throw doiLoi(e, yc);
         }
+    }
+
+    @Override
+    public boolean suaKhaiBao(int dotId, YeuCauKhaiBao yc,
+            NguoiDung nguoiDung) {
+        try (Connection kn = nguon.moKetNoi()) {
+            kn.setAutoCommit(false);
+            try {
+                // Khóa nhân khẩu trước rồi mới đọc đợt, cùng thứ tự với khi
+                // thêm đợt, để hai máy không tạo được đợt chồng nhau.
+                int nhanKhauId = docDot(kn, SQL_DOT, dotId).nhanKhauId();
+                LoaiCuTru cuTru =
+                        docLoaiCuTru(kn, SQL_KHOA_NHAN_KHAU, nhanKhauId);
+                if (cuTru == null) {
+                    throw new IllegalArgumentException("Người của đợt này "
+                            + "đã chuyển đi, không sửa được.");
+                }
+                YeuCauKhaiBao cu =
+                        docDot(kn, SQL_DOT + " FOR UPDATE", dotId);
+                String thayDoi = noiDungSua(cu, yc);
+                if (thayDoi.isEmpty()) {
+                    kn.rollback();
+                    return false;
+                }
+                if (!cu.loai().equals(yc.loai())) {
+                    kiemTraLoai(yc.loai(), cuTru);
+                }
+                if (coDotKhacChongNgay(kn, dotId, nhanKhauId, yc)) {
+                    throw new IllegalArgumentException(LOI_CHONG_NGAY);
+                }
+                try (PreparedStatement ps = kn.prepareStatement(SQL_SUA)) {
+                    ps.setString(1, yc.loai());
+                    ps.setString(2, yc.soGiay());
+                    ps.setDate(3, Date.valueOf(yc.tuNgay()));
+                    ps.setDate(4, Date.valueOf(yc.denNgay()));
+                    ps.setString(5, yc.lyDo());
+                    ps.setString(6, yc.diaChiTamVang());
+                    ps.setInt(7, dotId);
+                    ps.executeUpdate();
+                }
+                bienDongDao.suaDotTamTru(kn, nhanKhauId,
+                        loaiBienDong(cu.loai()), cu.tuNgay(),
+                        loaiBienDong(yc.loai()), yc.tuNgay(),
+                        ghiChuBienDong(yc));
+                String[] nguoi = docTenNguoi(kn, nhanKhauId);
+                nhatKyDao.ghi(kn, nguoiDung, ThaoTac.SUA_TAM_TRU_TAM_VANG,
+                        "Nhân khẩu " + nguoi[0] + " (hộ " + nguoi[1] + ")",
+                        thayDoi);
+                kn.commit();
+                return true;
+            } catch (SQLException | RuntimeException loi) {
+                try {
+                    kn.rollback();
+                } catch (SQLException loiRollback) {
+                    loi.addSuppressed(loiRollback);
+                }
+                throw loi;
+            }
+        } catch (SQLException e) {
+            throw doiLoi(e, yc);
+        }
+    }
+
+    /** Ràng buộc của CSDL thành câu báo cho người dùng. */
+    private static RuntimeException doiLoi(SQLException loi,
+            YeuCauKhaiBao yc) {
+        String chu = String.valueOf(loi.getMessage());
+        if (chu.contains("so_giay")) {
+            return new IllegalArgumentException(
+                    String.format(LOI_TRUNG_SO_GIAY, yc.soGiay()), loi);
+        }
+        if (chu.contains("chk_ttv_ngay")) {
+            return new IllegalArgumentException(
+                    "Ngày kết thúc không được trước ngày bắt đầu.", loi);
+        }
+        if (chu.contains("chk_ttv_dia_chi")) {
+            return new IllegalArgumentException(
+                    "Đợt tạm trú không ghi nơi đến.", loi);
+        }
+        return LoiCsdl.tu(loi);
+    }
+
+    private static YeuCauKhaiBao docDot(Connection kn, String sql, int dotId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(sql)) {
+            ps.setInt(1, dotId);
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()) {
+                    throw new IllegalArgumentException(
+                            "Không tìm thấy đợt khai báo.");
+                }
+                return new YeuCauKhaiBao(kq.getInt("nhan_khau_id"),
+                        kq.getString("loai"), kq.getString("so_giay"),
+                        kq.getDate("tu_ngay").toLocalDate(),
+                        kq.getDate("den_ngay").toLocalDate(),
+                        kq.getString("ly_do"),
+                        kq.getString("dia_chi_tam_vang"));
+            }
+        }
+    }
+
+    private static void kiemTraLoai(String loai, LoaiCuTru cuTru) {
+        if ("TAM_TRU".equals(loai) && cuTru == LoaiCuTru.THUONG_TRU) {
+            throw new IllegalArgumentException(LOI_THUONG_TRU);
+        }
+        if ("TAM_VANG".equals(loai) && cuTru == LoaiCuTru.TAM_TRU) {
+            throw new IllegalArgumentException(LOI_TAM_TRU);
+        }
+    }
+
+    private static boolean coDotKhacChongNgay(Connection kn, int dotId,
+            int nhanKhauId, YeuCauKhaiBao yc) throws SQLException {
+        try (PreparedStatement ps =
+                kn.prepareStatement(SQL_CHONG_NGAY_KHAC)) {
+            ps.setInt(1, nhanKhauId);
+            ps.setDate(2, Date.valueOf(yc.denNgay()));
+            ps.setDate(3, Date.valueOf(yc.tuNgay()));
+            ps.setInt(4, dotId);
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next();
+            }
+        }
+    }
+
+    private static String noiDungSua(YeuCauKhaiBao cu, YeuCauKhaiBao moi) {
+        return new NoiDungThayDoi()
+                .them("Loại", nhanLoai(cu.loai()), nhanLoai(moi.loai()))
+                .them("Từ ngày", Ngay.dinhDang(cu.tuNgay()),
+                        Ngay.dinhDang(moi.tuNgay()))
+                .them("Đến ngày", Ngay.dinhDang(cu.denNgay()),
+                        Ngay.dinhDang(moi.denNgay()))
+                .them("Số giấy", cu.soGiay(), moi.soGiay())
+                .them("Lý do", cu.lyDo(), moi.lyDo())
+                .them("Nơi đến", cu.diaChiTamVang(), moi.diaChiTamVang())
+                .noiDung();
+    }
+
+    private static String nhanLoai(String loai) {
+        return "TAM_TRU".equals(loai) ? "Tạm trú" : "Tạm vắng";
+    }
+
+    private static LoaiBienDong loaiBienDong(String loai) {
+        return "TAM_TRU".equals(loai)
+                ? LoaiBienDong.TAM_TRU : LoaiBienDong.TAM_VANG;
+    }
+
+    private static String ghiChuBienDong(YeuCauKhaiBao yc) {
+        return "Từ " + Ngay.dinhDang(yc.tuNgay())
+                + " đến " + Ngay.dinhDang(yc.denNgay());
     }
 
     private static LoaiCuTru docLoaiCuTru(Connection kn, String sql,

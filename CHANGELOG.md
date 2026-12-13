@@ -13,6 +13,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trị cũ và mới của từng trường. Form thêm và sửa nhập được đủ bảy trường lý
   lịch (bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp và nơi cấp CCCD,
   ghi chú) và báo rõ khi một trường dài quá.
+- US-031 (#162): sửa đợt tạm trú, tạm vắng của người đang ở bằng nút "Sửa"
+  hoặc nhấp đúp ở màn Tạm trú, tạm vắng; người của đợt không đổi. Lịch sử
+  biến động đổi theo đợt đã sửa, Nhật ký ghi giá trị cũ và mới. Trùng số
+  giấy báo rõ số nào, ở cả thêm và sửa.
+
 - US-030 (#161): sửa tên, thời gian, số tiền cố định, ghi chú của khoản tự
   nguyện đang thu; đóng khoản (có xác nhận) và mở lại ở Danh mục khoản thu.
   Thời gian thu mới phải gồm ngày của mọi phiếu chưa hủy, phiếu đã lập giữ
