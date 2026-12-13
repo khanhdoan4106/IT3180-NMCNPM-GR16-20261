@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 class TraCuuPhiControllerTest {
 
     private static HoTraCuuPhi ho(String ma) {
-        return new HoTraCuuPhi(1, ma, "Nguyễn Văn A", true, 0, 0);
+        return new HoTraCuuPhi(1, ma, "Nguyễn Văn A", true, 0,
+                java.math.BigDecimal.ZERO);
     }
 
     @Test

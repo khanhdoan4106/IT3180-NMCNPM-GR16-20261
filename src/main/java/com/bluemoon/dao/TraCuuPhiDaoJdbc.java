@@ -80,7 +80,7 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
                         kq.getString("ten_chu_ho"),
                         dangO,
                         kq.getInt("so_khoan_no"),
-                        kq.getBigDecimal("tong_no").longValue()));
+                        kq.getBigDecimal("tong_no")));
             }
             return ds;
         } catch (SQLException e) {
@@ -104,7 +104,7 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
                             thangDot.getYear(),
                             thangDot.getMonthValue(),
                             kq.getString("ten_khoan_phi"),
-                            kq.getBigDecimal("so_tien").longValue()));
+                            kq.getBigDecimal("so_tien")));
                 }
                 return ds;
             }

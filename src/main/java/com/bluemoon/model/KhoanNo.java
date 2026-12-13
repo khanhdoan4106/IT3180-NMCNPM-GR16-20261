@@ -1,5 +1,6 @@
 package com.bluemoon.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
@@ -19,7 +20,7 @@ public record KhoanNo(
         int nam,
         int thang,
         String tenKhoanPhi,
-        long soTien) {
+        BigDecimal soTien) {
 
     /**
      * Hạn nộp của khoản bắt buộc là ngày cuối tháng chốt công nợ (giả định 46).
