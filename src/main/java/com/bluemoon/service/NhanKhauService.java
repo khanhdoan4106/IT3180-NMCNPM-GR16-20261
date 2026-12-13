@@ -1,12 +1,12 @@
 package com.bluemoon.service;
 
-import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.util.ManHinh;
 import java.time.LocalDate;

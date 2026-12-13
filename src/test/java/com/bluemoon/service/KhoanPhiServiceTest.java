@@ -716,4 +716,27 @@ class KhoanPhiServiceTest {
             return new ArrayList<>(nhatKy);
         }
     }
+
+    @Test
+    void donGiaVuotMucHoacLeQuaHaiChuSoBiTuChoi() {
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị viên",
+                VaiTro.QUAN_TRI));
+        KhoanPhiService dichVu = new KhoanPhiService(null);
+        BigDecimal qua = KhoanPhiService.DON_GIA_TOI_DA.add(BigDecimal.ONE);
+
+        assertEquals("Đơn giá tối đa 100.000.000 đ.", assertThrows(
+                LoiNhapLieu.class, () -> dichVu.capNhatDonGia(1, qua))
+                .loiCua(KhoanPhiService.O.DON_GIA));
+        assertEquals("Đơn giá tối đa 2 chữ số thập phân.", assertThrows(
+                LoiNhapLieu.class,
+                () -> dichVu.capNhatDonGia(1, new BigDecimal("7000.005")))
+                .loiCua(KhoanPhiService.O.DON_GIA));
+        assertEquals("Số tiền cố định tối đa 100.000.000 đ.", assertThrows(
+                LoiNhapLieu.class,
+                () -> dichVu.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                        "Quỹ", CachTinhPhi.CO_DINH_THEO_HO, qua,
+                        LocalDate.of(2026, 12, 1),
+                        LocalDate.of(2026, 12, 31), null)))
+                .loiCua(KhoanPhiService.O.DON_GIA));
+    }
 }

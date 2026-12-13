@@ -192,7 +192,8 @@ public class DanhMucKhoanThuController {
 
         cboKhoanPhiBatBuoc.valueProperty().addListener((obs, cu, moi) -> {
             if (moi != null && moi.donGia() != null) {
-                lblDonGiaHienTai.setText(soTien(moi.donGia()) + "/m²");
+                lblDonGiaHienTai.setText(
+                        SoTien.dinhDangDong(moi.donGia()) + "/m²");
             } else {
                 lblDonGiaHienTai.setText("-");
             }
@@ -261,16 +262,12 @@ public class DanhMucKhoanThuController {
         }
         if (kp.loai() == LoaiKhoanPhi.BAT_BUOC
                 && kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH) {
-            return soTien(dg) + "/m²";
+            return SoTien.dinhDangDong(dg) + "/m²";
         }
-        return soTien(dg) + "/hộ";
+        return SoTien.dinhDangDong(dg) + "/hộ";
     }
 
     /** Số tiền theo ui.md: dấu chấm ngăn cách hàng nghìn, kèm "đ". */
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
-    }
-
     /**
      * Tải lại danh sách khoản thu từ CSDL và hiển thị lên bảng.
      */
@@ -358,7 +355,7 @@ public class DanhMucKhoanThuController {
             napKhoanBatBuoc();
             napBang();
             hienThanhCong("Đã cập nhật đơn giá " + chon.ten() + " thành "
-                    + soTien(donGiaMoi) + "/m².");
+                    + SoTien.dinhDangDong(donGiaMoi) + "/m².");
         } catch (LoiNhapLieu e) {
             String cau = e.loiCua(KhoanPhiService.O.DON_GIA);
             hienLoiO(oDonGiaMoi, loiDonGiaMoi,
@@ -426,19 +423,19 @@ public class DanhMucKhoanThuController {
         BigDecimal tong = null;
         if (dgDichVu != null) {
             BigDecimal phi = khoanPhiService.tinhPhi(dienTich, dgDichVu);
-            lblKetQuaPhiDichVu.setText(soTien(phi));
+            lblKetQuaPhiDichVu.setText(SoTien.dinhDangDong(phi));
             tong = phi;
         } else {
             lblKetQuaPhiDichVu.setText("-");
         }
         if (dgQuanLy != null) {
             BigDecimal phi = khoanPhiService.tinhPhi(dienTich, dgQuanLy);
-            lblKetQuaPhiQuanLy.setText(soTien(phi));
+            lblKetQuaPhiQuanLy.setText(SoTien.dinhDangDong(phi));
             tong = tong == null ? phi : tong.add(phi);
         } else {
             lblKetQuaPhiQuanLy.setText("-");
         }
-        lblTongCongPhi.setText(tong == null ? "-" : soTien(tong));
+        lblTongCongPhi.setText(tong == null ? "-" : SoTien.dinhDangDong(tong));
     }
 
     private void datRongKetQuaTinhThu() {

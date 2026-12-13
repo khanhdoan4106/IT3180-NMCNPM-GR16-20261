@@ -1,8 +1,5 @@
 package com.bluemoon.dao;
 
-
-
-import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.LoaiBienDong;
@@ -12,6 +9,7 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.ThaoTac;
+import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.util.Ngay;
 import java.sql.Connection;
@@ -82,7 +80,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
 
     private static final String SQL_MA_CAN_HO =
             "SELECT ma_can_ho FROM ho_gia_dinh WHERE id = ?";
-    
+
     private static final String SQL_KHOA_HO =
             "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
             + "WHERE id = ? FOR UPDATE";
