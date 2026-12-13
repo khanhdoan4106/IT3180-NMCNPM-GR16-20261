@@ -418,17 +418,17 @@ Các bước chung: đăng nhập Quản trị viên, mở Hộ gia đình, ch�
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
-| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Form sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Chưa chạy |
-| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, form giữ nguyên chế độ sửa, không lưu | AC-081 | Chưa chạy |
-| SH-03 | Giá trị biên của tầng | 0; 1; 30; 31 | Như trên | 1 và 30 lưu được; 0 và 31 báo lỗi ở tầng | AC-081 | Chưa chạy |
-| SH-04 | Diện tích không hợp lệ | 0; −5; chữ | Như trên | Báo lỗi ở diện tích, không lưu | AC-081 | Chưa chạy |
-| SH-05 | Sửa diện tích hộ đã chốt công nợ | Diện tích khác giá trị cũ | Như trên, bấm đồng ý ở hộp xác nhận | Hộp xác nhận nêu tháng chốt gần nhất và việc tháng đã chốt giữ nguyên; lưu xong số tiền ở Chốt công nợ không đổi | AC-082 | Chưa chạy |
-| SH-06 | Không đồng ý ở hộp xác nhận | Như SH-05 | Bấm hủy ở hộp xác nhận | Hộ giữ diện tích cũ, không có dòng nhật ký | AC-082, AC-083 | Chưa chạy |
-| SH-07 | Ghi nhật ký | Đổi hai trường | Như trên, rồi mở Nhật ký | Một dòng "Sửa hộ" có giá trị cũ và mới của đúng hai trường | AC-083 | Chưa chạy |
-| SH-08 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Hộ giữ thông tin cũ, không có dòng nhật ký | AC-083 | Chưa chạy |
-| SH-09 | Không có thay đổi | Không sửa gì | Lưu | Báo "Chưa có thay đổi", không ghi nhật ký | AC-083 | Chưa chạy |
-| SH-10 | Hộ đã chuyển đi | Bật "Hiện cả hộ đã chuyển đi", chọn hộ đã chuyển đi | Xem nút "Sửa" | Nút tắt; gọi thẳng nghiệp vụ cũng bị từ chối | AC-080, giả định 53 | Chưa chạy |
-| SH-11 | Sửa ngày chuyển đến | Ngày chuyển đến lùi 5 ngày; hộ có một người vào sau | Như trên, rồi mở Lịch sử biến động của hộ ở màn Nhân khẩu | Dòng "Chuyển đến" của người đến cùng hộ mang ngày mới; người vào sau giữ ngày cũ; không có dòng mới; Nhật ký có ngày cũ và mới | AC-080, giả định 60 | Chưa chạy |
+| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Form sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Đạt (12/12) |
+| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, form giữ nguyên chế độ sửa, không lưu | AC-081 | Đạt (12/12) |
+| SH-03 | Giá trị biên của tầng | 0; 1; 30; 31 | Như trên | 1 và 30 lưu được; 0 và 31 báo lỗi ở tầng | AC-081 | Đạt (12/12) |
+| SH-04 | Diện tích không hợp lệ | 0; −5; chữ | Như trên | Báo lỗi ở diện tích, không lưu | AC-081 | Đạt (12/12) |
+| SH-05 | Sửa diện tích hộ đã chốt công nợ | Diện tích khác giá trị cũ | Như trên, bấm đồng ý ở hộp xác nhận | Hộp xác nhận nêu tháng chốt gần nhất và việc tháng đã chốt giữ nguyên; lưu xong số tiền ở Chốt công nợ không đổi | AC-082 | Đạt (12/12) |
+| SH-06 | Không đồng ý ở hộp xác nhận | Như SH-05 | Bấm hủy ở hộp xác nhận | Hộ giữ diện tích cũ, không có dòng nhật ký | AC-082, AC-083 | Đạt (12/12) |
+| SH-07 | Ghi nhật ký | Đổi hai trường | Như trên, rồi mở Nhật ký | Một dòng "Sửa hộ" có giá trị cũ và mới của đúng hai trường | AC-083 | Đạt (12/12) |
+| SH-08 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Hộ giữ thông tin cũ, không có dòng nhật ký | AC-083 | Đạt (12/12) |
+| SH-09 | Không có thay đổi | Không sửa gì | Lưu | Báo "Chưa có thay đổi", không ghi nhật ký | AC-083 | Đạt (12/12) |
+| SH-10 | Hộ đã chuyển đi | Bật "Hiện cả hộ đã chuyển đi", chọn hộ đã chuyển đi | Xem nút "Sửa" | Nút tắt; gọi thẳng nghiệp vụ cũng bị từ chối | AC-080, giả định 53 | Đạt (12/12) |
+| SH-11 | Sửa ngày chuyển đến | Ngày chuyển đến lùi 5 ngày; hộ có một người vào sau | Như trên, rồi mở Lịch sử biến động của hộ ở màn Nhân khẩu | Dòng "Chuyển đến" của người đến cùng hộ mang ngày mới; người vào sau giữ ngày cũ; không có dòng mới; Nhật ký có ngày cũ và mới | AC-080, giả định 60 | Đạt (12/12) |
 
 ### 3.6. Sửa nhân khẩu (US-029)
 
@@ -480,14 +480,14 @@ của người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu
 |---|---|---|---|---|---|---|
 | SD-01 | Về sớm | Đợt tạm vắng, đến ngày lùi về hôm qua | Như trên; lập Báo cáo nhân khẩu ngày hôm nay | Danh sách đợt hiện ngày mới; báo cáo hôm nay không còn người này | AC-094 | Chưa chạy |
 | SD-02 | Gia hạn | Đến ngày thêm 1 tháng | Như trên; lập báo cáo ngày nằm trong phần gia hạn | Báo cáo có người này | AC-094 | Chưa chạy |
-| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Chưa chạy |
-| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Chưa chạy |
-| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Chưa chạy |
-| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Chưa chạy |
-| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Chưa chạy |
-| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Chưa chạy |
-| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Chưa chạy |
-| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Chưa chạy |
+| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Đạt (12/12) |
+| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Đạt (12/12) |
+| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Đạt (12/12) |
+| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Đạt (12/12) |
+| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Đạt (12/12) |
+| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Đạt (12/12) |
+| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Đạt (12/12) |
+| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Đạt (12/12) |
 
 ### 3.9. Danh sách tạm trú (US-032)
 
@@ -746,19 +746,19 @@ là chỗ cần bổ sung.
 | US-027 | AC-077 | Đợt tạm trú, tạm vắng có dòng lịch sử kèm ngày | `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | |
 | US-027 | AC-078 | Thao tác lỗi thì không ghi lịch sử | `BienDongNhanKhauDaoJdbcIT.loiGhiNhatKy_RollbackKhongDeLaiLichSuBienDong`; `ChuyenDiIT.hoChuyenDiLoiNhatKyThiKhongLuuGi`, `thanhVienChuyenDiLoiNhatKyThiKhongLuuGi` | |
 | US-027 | AC-079 | Xem lịch sử theo hộ, mới nhất trước, không sửa xóa được | `BienDongNhanKhauServiceTest.quanTriVienXemDuocLichSuTheoHo`; `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | Màn Nhân khẩu, nút "Lịch sử biến động": danh sách chỉ đọc, không có nút sửa, xóa |
-| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | **Chưa có** | SH-01, SH-10, SH-11 |
-| US-028 | AC-081 | Thiếu hoặc sai dữ liệu thì báo đúng trường, không lưu | **Chưa có** | SH-02 – SH-04 |
-| US-028 | AC-082 | Sửa diện tích: nhắc trước khi lưu, tháng đã chốt giữ nguyên | **Chưa có** | SH-05, SH-06 |
-| US-028 | AC-083 | Nhật ký `SUA_HO` cùng giao dịch | **Chưa có** | SH-06 – SH-09 |
+| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | `SuaHoIT.ac080_ac083_capNhatVaGhiMotDongNhatKy`, `hoDaChuyenDiHoacKhongCoThiTuChoi`, `doiNgayChuyenDenThiLichSuDoiTheo`; `HoGiaDinhServiceTest.ac080_suaHoChuanHoaRoiGoiDao` | SH-01, SH-10, SH-11 |
+| US-028 | AC-081 | Thiếu hoặc sai dữ liệu thì báo đúng trường, không lưu | `HoGiaDinhServiceTest.ac081_suaHoSaiDuLieuThiBaoDungTruongVaKhongLuu` | SH-02 – SH-04 |
+| US-028 | AC-082 | Sửa diện tích: nhắc trước khi lưu, tháng đã chốt giữ nguyên | `SuaHoIT.ac082_thangDaChotGiuNguyenSoTien`; `HoGiaDinhServiceTest.ac082_chiNhacKhiDoiDienTichCuaHoDaChot` | SH-05, SH-06 |
+| US-028 | AC-083 | Nhật ký `SUA_HO` cùng giao dịch | `SuaHoIT.ac080_ac083_capNhatVaGhiMotDongNhatKy`, `ghiNhatKyLoiThiRollback` | SH-06 – SH-09 |
 | US-029 | AC-084 | Sửa nhân khẩu, mọi màn dùng thông tin mới | `NhanKhauServiceTest.ac084_suaChuanHoaLyLichRoiGoiDao`; `SuaNhanKhauIT.ac084_ac088_luuDuBayTruongVaGhiMotDongNhatKy`, `nguoiDaChuyenDiThiTuChoi` | SN-01, SN-02, SN-12 |
 | US-029 | AC-085 | Thiếu, sai hoặc trùng CCCD thì báo, không lưu | `NhanKhauServiceTest.ac085_thieuSaiHoacTrungThiBaoVaKhongLuu`, `chuaCoCccdThiKhongNhanNgayCapNoiCap`; `SuaNhanKhauIT.ac085_cccdTrungNguoiKhacBiCsdlChan` | SN-03 – SN-06 |
 | US-029 | AC-086 | Không đổi quan hệ từ hoặc sang Chủ hộ | `SuaNhanKhauIT.ac086_khongDoiDuocChuHoQuaChucNangSua` | SN-07, SN-08 |
 | US-029 | AC-087 | Chỉ Quản trị viên thấy, sửa dân tộc, tôn giáo | `NhanKhauServiceTest.khongDuQuyenThiKhongXemKhongSuaDuoc`; `SuaNhanKhauIT.biDoiVaiTroGiuaChungThiKhongSuaDuoc` | SN-09 |
 | US-029 | AC-088 | Nhật ký `SUA_NHAN_KHAU`, không có biến động mới | `SuaNhanKhauIT.ac084_ac088_luuDuBayTruongVaGhiMotDongNhatKy`, `khongThayDoiThiKhongGhi`, `ghiNhatKyLoiThiRollback` | SN-10, SN-11 |
-| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | **Chưa có** | SD-01, SD-02 |
-| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | **Chưa có** | SD-03 – SD-07 |
-| US-031 | AC-096 | Không đổi được người của đợt | **Chưa có** | SD-08 |
-| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | **Chưa có** | SD-09, SD-10 |
+| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | `TamTruTamVangServiceTest.ac094_suaDotChuanHoaRoiGoiDao`; `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi` | SD-01, SD-02 |
+| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | `TamTruTamVangServiceTest.ac095_thieuNgaySaiThuTuHoacGhiNoiDenChoTamTru`; `SuaTamTruTamVangIT.ac095_chongDotKhacHoacTrungSoGiayBiTuChoi`, `ac095_khongDoiSangTamTruChoNguoiThuongTru` | SD-03 – SD-07 |
+| US-031 | AC-096 | Không đổi được người của đợt | `SuaTamTruTamVangIT.ac096_nguoiCuaDotKhongDoi` | SD-08 |
+| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi`, `ac097_ghiNhatKyLoiThiRollbackCaLichSu` | SD-09, SD-10 |
 | US-032 | AC-098 | Danh sách người đang tạm trú tại ngày chọn | **Chưa có** | TT-01 – TT-03 |
 | US-032 | AC-099 | Không có ai thì báo, không tạo tệp | **Chưa có** | TT-04 |
 | US-032 | AC-100 | Xuất Excel, in nhiều trang có xem trước | **Chưa có** | TT-05, TT-06 |
@@ -848,8 +848,8 @@ và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm 
 | Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 0 |
 | **Tổng** | **58** | **55** | **3** | |
 
-Bảng chưa tính AC-080 – AC-100 (US-028 – US-032) vì code của năm story này
-chưa có trên `main`.
+Bảng chưa tính AC-080 – AC-100 (US-028 – US-032); số tổng cập nhật khi phát
+hành v0.4.0.
 
 ## 6. Kết quả chạy test
 
