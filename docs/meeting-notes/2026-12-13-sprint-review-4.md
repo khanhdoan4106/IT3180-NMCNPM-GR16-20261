@@ -1,21 +1,22 @@
 # Sprint Review 4, Retrospective và kế hoạch tuần chốt
 
 - **Thời gian:** Chủ nhật 13/12/2026
-- **Thành phần:** ⟨ghi sau họp⟩
-- **Vắng:** ⟨ghi sau họp⟩
+- **Thành phần:** Đoàn Quốc Khánh (TV1, Scrum Master, chủ trì), Nguyễn Đình
+  Dũng (TV2), Đinh Phi Hùng (TV3), Cao Thành Đạt (TV4), Vũ Nhật Huy (TV5)
+- **Vắng:** không
 
 Phần Sprint 3 của buổi họp ghi ở
 [biên bản Sprint Review 3](2026-12-13-sprint-review-3.md). Số liệu dưới đây
-lấy từ `main` và GitHub sáng 13/12, trước buổi họp.
+lấy từ `main` và GitHub sáng 13/12.
 
 ## 1. Chương trình họp
 
 | # | Nội dung | Kết quả |
 |---|---|---|
-| 1 | Sprint Review 4: demo các story đã vào `main`, đối chiếu Sprint Goal | Mục 2 |
-| 2 | Xác nhận các quyết định giữa hai buổi họp | Mục 3 |
+| 1 | Sprint Review 4: đối chiếu Sprint Goal và story | Mục 2 |
+| 2 | Các quyết định giữa hai buổi họp | Mục 3 |
 | 3 | Retrospective Sprint 4 | Mục 4 |
-| 4 | Các nội dung cần chốt | Mục 5 |
+| 4 | Các nội dung đã chốt | Mục 5 |
 | 5 | Kế hoạch tuần chốt | Mục 6 |
 
 ## 2. Sprint Review 4
@@ -36,8 +37,6 @@ Sprint 4: Thứ Hai 07/12/2026 – Chủ nhật 13/12/2026, mốc `v0.4.0`. Kế
 thu; chưa đạt phần Thủ quỹ in biên lai và hủy phiếu thu.** 33/47 SP đã vào
 `main`. 47 SP gồm 27 SP theo Issue #74, 8 SP chuyển từ Sprint 3 (US-011,
 US-012) và 12 SP bổ sung ngày 12/12.
-
-Demo: ⟨ghi sau họp⟩
 
 ### 2.2. Story của Sprint 4
 
@@ -78,47 +77,51 @@ Trên `main` sáng 13/12: 365 test đơn vị và 125 test tích hợp trên MyS
 
 ## 3. Quyết định Scrum Master giữa hai buổi họp
 
-| Ngày | Quyết định | Ý kiến nhóm |
-|---|---|---|
-| 07/12 | Bốn quyết định khi phát hành `v0.3.0`, ghi ở [biên bản Sprint Review 3](2026-12-13-sprint-review-3.md) mục 3. | |
-| 11/12 | TS-004 chuyển từ TV2 Dũng sang TV1 Khánh. | |
-| 12/12 | Yêu cầu thay đổi từ buổi kiểm thử nhóm: Feature F-01, F-02, F-04, F-06 có "sửa" hoặc "tạm trú" nhưng bị bỏ sót khi tách story. Bổ sung US-028 – US-032 (12 SP, AC-080 – AC-100, giả định 53 – 59); US-031 sửa đợt tạm trú, tạm vắng (F-03) bổ sung cùng đợt. | |
-| 12/12 | Phiếu thu không sửa; lập sai thì hủy và lập lại (US-014). | |
+Cả nhóm đồng ý các quyết định dưới đây.
+
+| Ngày | Quyết định |
+|---|---|
+| 07/12 | Bốn quyết định khi phát hành `v0.3.0`, ghi ở [biên bản Sprint Review 3](2026-12-13-sprint-review-3.md) mục 3. |
+| 11/12 | TS-004 chuyển từ TV2 Dũng sang TV1 Khánh. |
+| 12/12 | Yêu cầu thay đổi từ buổi kiểm thử nhóm: Feature F-01, F-02, F-04, F-06 có "sửa" hoặc "tạm trú" nhưng bị bỏ sót khi tách story. Bổ sung US-028 – US-032 (12 SP, AC-080 – AC-100, giả định 53 – 59); US-031 sửa đợt tạm trú, tạm vắng (F-03) bổ sung cùng đợt. |
+| 12/12 | Phiếu thu không sửa; lập sai thì hủy và lập lại (US-014). |
 
 ## 4. Retrospective Sprint 4
 
-Cột "Đề xuất để thảo luận" là đề xuất của Scrum Master, chưa phải ý kiến
-của nhóm.
+| Câu hỏi | Nội dung nhóm thống nhất |
+|---|---|
+| Giữ | Rà soát sau khi gộp, trước khi phát hành (#145, #149, #150, #152, #154). Pull Request có ảnh và bước kiểm tra tay. Người viết phần code gốc làm reviewer khi người khác sửa (#150). |
+| Bỏ | Code đẩy lên muộn: #141, #142 mở ngày 06/12, cuối Sprint 3; nhánh US-011 đến 12/12 mới có commit, chưa mở Pull Request. Tự gộp Pull Request sát lúc phát hành (07/12: #142 gộp 15:30, PR phát hành #143 gộp 15:33). Bảng Project không khớp repo: Issue đã đóng (#10, #15, #16, #18, #23 – #27) vẫn ở cột Sprint Backlog hoặc Product Backlog. |
+| Thử ở tuần chốt | Chỉ Scrum Master gộp vào `main`. Mở Pull Request nháp ngay khi có commit đầu tiên. Bảng Project chỉ ghi "Đang làm" khi repo đã có nhánh hoặc Pull Request; cập nhật cột khi merge. |
 
-| Câu hỏi | Đề xuất để thảo luận (Scrum Master) | Ý kiến của nhóm |
+## 5. Nội dung đã chốt
+
+| # | Nội dung | Quyết định |
 |---|---|---|
-| Giữ | Rà soát sau khi gộp, trước khi phát hành (#145, #149, #150, #152, #154). Pull Request có ảnh và bước kiểm tra tay. Người viết phần code gốc làm reviewer khi người khác sửa (#150). | ⟨ghi sau họp⟩ |
-| Bỏ | Code đẩy lên muộn: #141, #142 mở ngày 06/12, cuối Sprint 3; nhánh US-011 đến 12/12 mới có commit, chưa mở Pull Request. Tự gộp Pull Request sát lúc phát hành (07/12: #142 gộp 15:30, PR phát hành #143 gộp 15:33). Bảng Project không khớp repo: Issue đã đóng (#10, #15, #16, #18, #23 – #27) vẫn ở cột Sprint Backlog hoặc Product Backlog. | ⟨ghi sau họp⟩ |
-| Thử ở tuần chốt | Đẩy nhánh và mở Pull Request nháp ngay ngày đầu làm. Trong thời gian phát hành chỉ Scrum Master gộp vào `main`. Cập nhật cột trên bảng Project khi merge. | ⟨ghi sau họp⟩ |
-
-## 5. Nội dung cần chốt
-
-| # | Nội dung | Đề xuất (Scrum Master) | Quyết định |
-|---|---|---|---|
-| 1 | US-011 của TV4 Đạt | Gộp `main` mới nhất vào nhánh và mở Pull Request. | |
-| 2 | US-012 – US-014 | Giữ TV4 Đạt hay chia lại, kèm hạn cho từng story. | |
-| 3 | UAT | Bỏ UAT lần 1; UAT lần 2 khoảng 17/12; TV2 Dũng viết kịch bản trước 15/12. | |
-| 4 | `v0.4.0` | Phát hành hôm nay, ghi US-011 – US-014 là hạn chế đã biết. | |
-| 5 | Báo cáo, slide, kịch bản demo (Issue #74 mục 7) | Phân công người phụ trách từng tài liệu. | |
-| 6 | Mốc nộp | `v1.0.0` ngày 19/12, nộp bài trước 20/12. | |
+| 1 | US-011 | TV4 Đạt gộp `main` vào nhánh `feature/US-011-thu-tat-ca-cac-khoan`, giữ phần đã có trên `main` (#140, #152), mở Pull Request trong buổi chiều 13/12, TV1 Khánh review. Chiều 13/12 TV4 Đạt chưa làm thì TV1 Khánh nhận US-011 – US-014: US-011 làm tiếp trên nhánh của TV4 Đạt, giữ commit `a10ef79` của TV4 Đạt. |
+| 2 | US-012 – US-014 | TV4 Đạt làm ngay sau khi US-011 vào `main`, gộp trước 16/12; quá 16/12 chưa có Pull Request thì Scrum Master chia lại để kịp UAT lần 2. Trường hợp TV1 Khánh đã nhận theo mục 1 thì TV1 Khánh làm, gộp trước 16/12. |
+| 3 | UAT | Bỏ UAT lần 1. UAT lần 2 ngày 17/12. TV2 Dũng soạn kịch bản theo AC của mọi story trên `main` và dữ liệu mẫu trước 15/12, TV1 Khánh review. |
+| 4 | `v0.4.0` | Phát hành ngày 13/12 với các story đã có trên `main`; US-011 – US-014 ghi là hạn chế. |
+| 5 | Hồ sơ nộp cuối kỳ (Issue #74 mục 7) | Báo cáo: TV1 Khánh tổng hợp, mỗi thành viên viết phần story mình làm trước 17/12. Slide và kịch bản demo: TV3 Hùng. SRS, tài liệu kiểm thử, hướng dẫn cài đặt: TV1 Khánh cập nhật lần cuối. Hạn chung 18/12. |
+| 6 | Mốc nộp | Phát hành `v1.0.0` ngày 19/12, nộp bài trước 20/12. |
 
 ## 6. Kế hoạch tuần chốt
 
-Thứ Hai 14/12/2026 – Chủ nhật 20/12/2026. Không nhận story mới; chỉ sửa
-lỗi, sửa theo kết quả kiểm thử và hoàn thiện tài liệu nộp.
+Thứ Hai 14/12/2026 – Chủ nhật 20/12/2026. Không nhận story mới; chỉ làm nốt
+US-011 – US-014, sửa lỗi, sửa theo kết quả kiểm thử và hoàn thiện tài liệu
+nộp.
 
 | # | Việc | Người phụ trách | Hạn |
 |---|---|---|---|
-| 1 | US-011 – US-014 theo quyết định ở mục 5 | ⟨ghi sau họp⟩ | ⟨ghi sau họp⟩ |
-| 2 | Kịch bản và dữ liệu UAT lần 2 | ⟨ghi sau họp⟩ | ⟨ghi sau họp⟩ |
-| 3 | Chạy UAT lần 2, sửa lỗi phát hiện | Cả nhóm | ⟨ghi sau họp⟩ |
-| 4 | Rà SRS, tài liệu kiểm thử, hướng dẫn cài đặt (chạy thử trên máy sạch) | ⟨ghi sau họp⟩ | ⟨ghi sau họp⟩ |
-| 5 | Báo cáo | ⟨ghi sau họp⟩ | ⟨ghi sau họp⟩ |
-| 6 | Slide và kịch bản demo | ⟨ghi sau họp⟩ | ⟨ghi sau họp⟩ |
-| 7 | Phát hành `v1.0.0` | ⟨ghi sau họp⟩ | 19/12 |
-| 8 | Nộp bài | ⟨ghi sau họp⟩ | Trước 20/12 |
+| 1 | Mở Pull Request US-011 | TV4 Đạt (chưa làm thì TV1 Khánh nhận) | Chiều 13/12 |
+| 2 | US-011 – US-014 vào `main` | TV4 Đạt hoặc TV1 Khánh theo mục 5 | Trước 16/12 |
+| 3 | Góp ý review Báo cáo thu, tỷ lệ đầu cột biểu đồ, test case AC-048 – AC-053 | TV5 Huy | 15/12 |
+| 4 | Test case AC-026, AC-044, AC-045; Javadoc `ThongBaoPhiService` | TV3 Hùng | 15/12 |
+| 5 | Kịch bản và dữ liệu mẫu UAT lần 2 | TV2 Dũng, TV1 Khánh review | Trước 15/12 |
+| 6 | Chạy UAT lần 2, sửa lỗi phát hiện | Cả nhóm | Chạy 17/12, sửa xong trước 19/12 |
+| 7 | Phần báo cáo của từng story | Mỗi thành viên | Trước 17/12 |
+| 8 | Tổng hợp báo cáo | TV1 Khánh | 18/12 |
+| 9 | Slide và kịch bản demo | TV3 Hùng | 18/12 |
+| 10 | SRS, tài liệu kiểm thử, hướng dẫn cài đặt bản cuối | TV1 Khánh | 18/12 |
+| 11 | Phát hành `v1.0.0` | TV1 Khánh | 19/12 |
+| 12 | Nộp bài | Cả nhóm | Trước 20/12 |

@@ -1,8 +1,9 @@
 # Sprint Review 3 và Retrospective 3 (họp muộn)
 
 - **Thời gian:** Chủ nhật 13/12/2026, đầu buổi Sprint Review 4
-- **Thành phần:** ⟨ghi sau họp⟩
-- **Vắng:** ⟨ghi sau họp⟩
+- **Thành phần:** Đoàn Quốc Khánh (TV1, Scrum Master, chủ trì), Nguyễn Đình
+  Dũng (TV2), Đinh Phi Hùng (TV3), Cao Thành Đạt (TV4), Vũ Nhật Huy (TV5)
+- **Vắng:** không
 
 Buổi Sprint Review 3, Retrospective 3 và Sprint Planning 4 dự kiến Chủ nhật
 06/12 không họp được. Scrum Master chốt các quyết định ngày 07/12 và phát
@@ -14,7 +15,7 @@ review và retrospective Sprint 3 làm muộn ở đầu buổi họp 13/12.
 | # | Nội dung | Kết quả |
 |---|---|---|
 | 1 | Sprint Review 3: đối chiếu Sprint Goal và story | Mục 2 |
-| 2 | Xác nhận các quyết định ngày 07/12 | Mục 3 |
+| 2 | Các quyết định ngày 07/12 | Mục 3 |
 | 3 | Retrospective Sprint 3 | Mục 4 |
 
 ## 2. Sprint Review 3
@@ -60,22 +61,20 @@ hoạch Issue #73.
 
 ## 3. Quyết định Scrum Master ngày 07/12
 
-Bốn quyết định dưới đây chốt khi phát hành, chưa qua họp nhóm.
+Bốn quyết định dưới đây chốt khi phát hành. Cả nhóm đồng ý ở buổi họp
+13/12.
 
-| # | Quyết định | Ý kiến nhóm |
-|---|---|---|
-| 1 | US-011, US-012 chuyển sang Sprint 4, vẫn do TV4 Đạt làm. Sprint 3 đạt 27/35 SP. | |
-| 2 | US-004 ghi người làm là TV5 Huy (#133, #138). | |
-| 3 | UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên `v0.3.0`. | |
-| 4 | #140, #141, #142 không vào `v0.3.0`, vào `v0.4.0`. | |
+| # | Quyết định |
+|---|---|
+| 1 | US-011, US-012 chuyển sang Sprint 4, vẫn do TV4 Đạt làm. Sprint 3 đạt 27/35 SP. |
+| 2 | US-004 ghi người làm là TV5 Huy (#133, #138). |
+| 3 | UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên `v0.3.0`. |
+| 4 | #140, #141, #142 không vào `v0.3.0`, vào `v0.4.0`. |
 
 ## 4. Retrospective Sprint 3
 
-Cột "Đề xuất để thảo luận" là đề xuất của Scrum Master, chưa phải ý kiến
-của nhóm.
-
-| Câu hỏi | Đề xuất để thảo luận (Scrum Master) | Ý kiến của nhóm |
-|---|---|---|
-| Giữ | Pull Request theo story, CI xanh cả hai job mới merge. Sau khi gộp thì chạy thử lại trên `main` và sửa ngay bằng Pull Request riêng (#137, #138). | ⟨ghi sau họp⟩ |
-| Bỏ | Chuỗi việc nối tiếp qua nhiều người (US-010 → US-011 → US-012): US-011 chưa vào `main` kéo theo US-012 và AC-026. Merge màn hình chưa gắn vào ứng dụng (tab Tra cứu phí của US-010 đến #137 mới dùng được). | ⟨ghi sau họp⟩ |
-| Thử | Mỗi Pull Request ghi các bước chạy tay trên ứng dụng kèm ảnh. Không họp được thì trong ngày hôm đó chốt bằng văn bản trong nhóm chat. | ⟨ghi sau họp⟩ |
+| Câu hỏi | Nội dung nhóm thống nhất |
+|---|---|
+| Giữ | Pull Request theo story, CI xanh cả hai job mới merge. Sau khi gộp thì chạy thử lại trên `main` và sửa ngay bằng Pull Request riêng (#137, #138). |
+| Bỏ | Chuỗi việc nối tiếp qua nhiều người (US-010 → US-011 → US-012): US-011 chưa vào `main` kéo theo US-012 và AC-026. Merge màn hình chưa gắn vào ứng dụng (tab Tra cứu phí của US-010 đến #137 mới dùng được). |
+| Thử | Mỗi Pull Request ghi các bước chạy tay trên ứng dụng kèm ảnh. Không họp được thì trong ngày hôm đó chốt bằng văn bản trong nhóm chat. |
