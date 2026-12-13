@@ -7,6 +7,24 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-029 (#160): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
+  ở màn Nhân khẩu, dùng chung form với thêm thành viên. Chủ hộ không đổi
+  được quan hệ ở đây, người khác không chọn được "Chủ hộ". Nhật ký ghi giá
+  trị cũ và mới của từng trường. Form thêm và sửa nhập được đủ bảy trường lý
+  lịch (bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp và nơi cấp CCCD,
+  ghi chú) và báo rõ khi một trường dài quá.
+- US-031 (#162): sửa đợt tạm trú, tạm vắng của người đang ở bằng nút "Sửa"
+  hoặc nhấp đúp ở màn Tạm trú, tạm vắng; người của đợt không đổi. Lịch sử
+  biến động đổi theo đợt đã sửa, Nhật ký ghi giá trị cũ và mới. Trùng số
+  giấy báo rõ số nào, ở cả thêm và sửa.
+
+- US-030 (#161): sửa tên, thời gian, số tiền cố định, ghi chú của khoản tự
+  nguyện đang thu; đóng khoản (có xác nhận) và mở lại ở Danh mục khoản thu.
+  Thời gian thu mới phải gồm ngày của mọi phiếu chưa hủy, phiếu đã lập giữ
+  nguyên số tiền. Nhật ký thêm hai mã `SUA_KHOAN_TU_NGUYEN` và
+  `SUA_TAM_TRU_TAM_VANG`; CSDL dựng trước đó cần chạy
+  `database/migration_us030_us031_nhat_ky.sql` (setup.md mục 7).
+
 - US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
   điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia
   đình; mã căn hộ không sửa được. Đổi diện tích của hộ đã chốt công nợ thì
@@ -15,6 +33,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   theo, trong cùng giao dịch (giả định 60). Nhật ký ghi
   giá trị cũ và mới của từng trường. Thêm và sửa hộ báo rõ khi diện tích
   quá 9.999,99 m², quá hai chữ số lẻ hoặc số điện thoại quá 15 ký tự.
+- US-032 (#163): Báo cáo nhân khẩu có thêm loại "Tạm trú" (mặc định vẫn là
+  "Tạm vắng"): danh sách người đang tạm trú tại ngày chọn kèm nơi thường
+  trú, số giấy; xuất Excel và in. In cả hai loại đều xem trước từng trang,
+  chữ dài xuống dòng trong ô thay vì bị cắt.
 
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
@@ -52,6 +74,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   khoản thu tự nguyện, sửa đợt tạm trú/tạm vắng, danh sách tạm trú),
   AC-080 – AC-100, giả định 53 – 59 và test case; backlog thêm 12 SP cho
   tuần chốt.
+- #168: `backup-restore.md` chuyển sang tiếng Việt; `figma-link.md` ghi giao
+  diện ứng dụng là chuẩn (quyết định 02/12).
 - Bắt đầu Sprint 4 (#144): nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
   đã phát hành, Sprint 4 đang làm.
 - Tài liệu (#155): Product Backlog và SRS khớp `main` sau Sprint 4
@@ -66,6 +90,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- #165: đơn giá và số tiền cố định tối đa 100.000.000 đ, không quá 2 chữ số
+  thập phân; quá mức thì báo dưới ô nhập. Dọn code: gộp hàm bỏ dấu, hàm
+  định dạng tiền; bỏ hàm chỉ test gọi; sửa thụt lề.
 - #166: giờ lập phiếu, nhật ký theo giờ Việt Nam dù máy chủ MySQL đặt múi
   giờ khác; hai máy cùng ghi 0 đ cho một hộ chỉ lưu được một; tổng phiếu quá
   lớn thì báo trước khi ghi; Hộ nợ đọng ghi "(Đã chuyển đi)"; xuất Excel
@@ -76,6 +103,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   thao tác và về màn đăng nhập với câu "Tài khoản đã bị khóa hoặc đổi
   quyền, vui lòng đăng nhập lại.". Không cần nâng cấp CSDL.
 
+- #164: `schema.sql`, `seed.sql` không còn tự chọn CSDL `bluemoon`; tạo và
+  chọn CSDL trước khi nạp (`docs/setup.md`, mục 3). Script sao lưu nhận tên
+  CSDL qua `-Database` (mặc định `bluemoon`).
 - US-015 (#149, sửa phần in của #141): thông báo phí của một hộ in được nhiều
   trang, các dòng khoản phí chia theo chiều cao vùng in; mỗi trang lặp lại
   phần đầu (đơn vị, tiêu đề tháng, căn hộ, chủ hộ) và có "Trang i/n" của

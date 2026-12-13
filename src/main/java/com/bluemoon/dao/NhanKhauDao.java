@@ -5,6 +5,7 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Giao diện truy cập dữ liệu bảng nhan_khau (US-002).
@@ -35,6 +36,47 @@ public interface NhanKhauDao {
      * @return định danh (id) của dòng dữ liệu mới
      */
     int themNhanKhau(YeuCauThemNhanKhau yeuCau, NguoiDung nguoiDung);
+
+    /** Câu báo khi số CCCD đã thuộc về một người đang ở (AC-008, AC-085). */
+    String LOI_TRUNG_CCCD = "Số CCCD %s đã thuộc về một người đang ở.";
+
+    /** Câu báo khi đổi quan hệ chủ hộ bằng chức năng sửa (AC-086). */
+    String LOI_SUA_CHU_HO = "Không đổi được chủ hộ ở đây. Hãy dùng chức "
+            + "năng Đổi chủ hộ.";
+
+    /**
+     * Đọc đủ thông tin khai báo của một nhân khẩu để đưa lên form sửa, gồm
+     * cả dân tộc, tôn giáo (giả định 48). Ngày của đợt tạm trú để trống.
+     *
+     * @param nhanKhauId mã nhân khẩu
+     * @return thông tin, rỗng khi không có
+     */
+    Optional<YeuCauThemNhanKhau> layThongTin(int nhanKhauId);
+
+    /**
+     * Số CCCD có đang thuộc về người đang ở khác không.
+     *
+     * @param soCccd số CCCD cần kiểm tra
+     * @param nhanKhauId người đang sửa, không tính người này
+     * @return {@code true} nếu trùng với người khác
+     */
+    boolean cccdCuaNguoiKhac(String soCccd, int nhanKhauId);
+
+    /**
+     * Sửa thông tin nhân khẩu đang ở và ghi nhật ký {@code SUA_NHAN_KHAU}
+     * trong cùng giao dịch (US-029). Không đổi hộ, không ghi lịch sử biến
+     * động. Chủ hộ giữ quan hệ "Chủ hộ"; người khác không thành chủ hộ.
+     *
+     * @param nhanKhauId mã nhân khẩu
+     * @param yeuCau thông tin mới
+     * @param nguoiDung người thực hiện
+     * @return {@code false} khi không có trường nào đổi; không ghi gì
+     * @throws IllegalArgumentException khi không sửa được: người hoặc hộ đã
+     *         chuyển đi, đổi chủ hộ, trùng số CCCD
+     */
+    boolean suaNhanKhau(int nhanKhauId, YeuCauThemNhanKhau yeuCau,
+            NguoiDung nguoiDung);
+
     /** Câu báo khi hộ không còn thành viên nào khác đang ở (AC-074). */
     String LOI_KHONG_CON_THANH_VIEN =
             "Hộ không còn thành viên khác đang ở. Nếu cả hộ rời đi, hãy "

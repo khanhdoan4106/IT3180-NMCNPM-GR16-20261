@@ -19,7 +19,6 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -38,8 +37,6 @@ import javafx.util.StringConverter;
  * ghi lần này, nhập 0 nếu hộ không đóng.
  */
 public class DongGopController {
-
-    private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final String KIEU_O_SAI = "o-sai";
 
     /**
@@ -268,7 +265,7 @@ public class DongGopController {
             TrangThaiDongGop tt = daGhi.getOrDefault(quy.id(),
                     TrangThaiDongGop.CHUA_THU);
             nhan.setText(tt.chuaThu() || tt.khongDong() ? tt.getNhan()
-                    : tt.getNhan() + " " + soTien(tt.tong()));
+                    : tt.getNhan() + " " + SoTien.dinhDangDong(tt.tong()));
             // Nhãn bo tròn: đã đóng xanh, không đóng cam, chưa thu xám.
             nhan.getStyleClass().addAll("nhan-trang-thai", tt.chuaThu()
                     ? "trung-tinh" : tt.khongDong() ? "canh-bao" : "tot");
@@ -284,7 +281,7 @@ public class DongGopController {
     private static String mucDong(KhoanPhi quy) {
         return quy.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
                 && quy.donGia() != null
-                ? soTien(quy.donGia()) + "/hộ" : "Tùy tâm";
+                ? SoTien.dinhDangDong(quy.donGia()) + "/hộ" : "Tùy tâm";
     }
 
     private void capNhatTong() {
@@ -295,7 +292,7 @@ public class DongGopController {
                 tong = tong.add(so);
             }
         }
-        lblTong.setText("Tổng lần này: " + soTien(tong));
+        lblTong.setText("Tổng lần này: " + SoTien.dinhDangDong(tong));
     }
 
     /** Lưu các quỹ có nhập số tiền thành một phiếu thu. */
@@ -349,7 +346,7 @@ public class DongGopController {
             hienThanhCong("Đã lập phiếu " + phieu.soBienLai() + " cho hộ "
                     + ho.maCanHo() + (phieu.tongTien().signum() == 0
                     ? ", không thu tiền."
-                    : ", tổng " + soTien(phieu.tongTien()) + "."));
+                    : ", tổng " + SoTien.dinhDangDong(phieu.tongTien()) + "."));
         } catch (LoiNghiepVu | IllegalArgumentException | LoiKhongCoQuyen
                 | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -386,10 +383,6 @@ public class DongGopController {
      */
     static BigDecimal docSoTien(String chuoi) {
         return SoTien.doc(chuoi);
-    }
-
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
     }
 
     private void anThongBao() {
