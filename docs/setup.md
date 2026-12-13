@@ -152,3 +152,17 @@ Sprint 3 dùng các bảng đã có trong `schema.sql` từ v0.2.0 (`dot_thu`,
 `phai_nop`, `phieu_thu`, `phieu_thu_chi_tiet`, `bo_dem_bien_lai`,
 `bien_dong_nhan_khau`). CSDL đang dùng từ v0.2.0 không cần chạy gì. CSDL
 từ v0.1.0 chỉ cần chạy hai mục "Bản sau v0.1.0" ở trên.
+
+### Tuần chốt: nhật ký sửa khoản tự nguyện, sửa tạm trú (US-030, US-031)
+
+Chạy một lần bằng root trên từng CSDL đang dùng. Trong PowerShell, đứng ở
+thư mục dự án (đổi `bluemoon` thành tên CSDL cần nâng cấp):
+
+```powershell
+Get-Content database/migration_us030_us031_nhat_ky.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 bluemoon
+```
+
+Tệp thay ràng buộc `chk_nky_thao_tac` của bảng `nhat_ky` để thêm hai mã
+`SUA_KHOAN_TU_NGUYEN` và `SUA_TAM_TRU_TAM_VANG`; dữ liệu nhật ký đang có
+được giữ nguyên. Chưa chạy thì sửa, đóng, mở lại khoản tự nguyện hoặc sửa
+đợt tạm trú sẽ báo lỗi CSDL và thao tác bị hủy.
