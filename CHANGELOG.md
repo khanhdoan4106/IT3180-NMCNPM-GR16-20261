@@ -74,6 +74,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   khoản thu tự nguyện, sửa đợt tạm trú/tạm vắng, danh sách tạm trú),
   AC-080 – AC-100, giả định 53 – 59 và test case; backlog thêm 12 SP cho
   tuần chốt.
+- #168: `backup-restore.md` chuyển sang tiếng Việt; `figma-link.md` ghi giao
+  diện ứng dụng là chuẩn (quyết định 02/12).
 - Bắt đầu Sprint 4 (#144): nâng phiên bản lên `0.4.0-SNAPSHOT`; README ghi v0.3.0
   đã phát hành, Sprint 4 đang làm.
 - Tài liệu (#155): Product Backlog và SRS khớp `main` sau Sprint 4
