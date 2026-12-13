@@ -37,6 +37,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   "Tạm vắng"): danh sách người đang tạm trú tại ngày chọn kèm nơi thường
   trú, số giấy; xuất Excel và in. In cả hai loại đều xem trước từng trang,
   chữ dài xuống dòng trong ô thay vì bị cắt.
+- #167: kiểm thử đo thời gian Tra cứu phí, Hộ nợ đọng, Thống kê theo khoản
+  thu, Báo cáo thu trên dữ liệu 500 hộ, 12 tháng; đều phải dưới 3 giây
+  (NFR-005).
 
 - US-019 (#148): màn Thống kê theo khoản thu cho Quản trị viên; chọn khoản thu,
   chọn tháng đã chốt với khoản bắt buộc hoặc xem theo khoảng thu của quỹ
