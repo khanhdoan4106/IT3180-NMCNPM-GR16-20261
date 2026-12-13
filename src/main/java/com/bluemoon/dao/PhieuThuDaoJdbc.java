@@ -149,7 +149,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 }
                 if (tong.compareTo(TONG_TOI_DA) > 0) {
                     throw new IllegalStateException("Tổng tiền phiếu lớn hơn "
-                            + soTien(TONG_TOI_DA) + ", không lưu được.");
+                            + SoTien.dinhDangDong(TONG_TOI_DA)
+                            + ", không lưu được.");
                 }
                 int phieuId = themPhieu(kn, yc, nguoiThu, nam, so, tong,
                         thoiDiem);
