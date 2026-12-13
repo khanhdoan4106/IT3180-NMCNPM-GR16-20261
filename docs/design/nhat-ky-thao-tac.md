@@ -19,11 +19,13 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 | `SUA_SO_TIEN_PHAI_NOP` | Sửa số tiền phải nộp |
 | `TAO_KHOAN_TU_NGUYEN` | Tạo khoản thu tự nguyện |
 | `SUA_DON_GIA` | Sửa đơn giá |
+| `SUA_KHOAN_TU_NGUYEN` | Sửa, đóng, mở lại khoản thu tự nguyện |
 | `CHOT_CONG_NO` | Chốt công nợ |
 | `THEM_HO`, `SUA_HO`, `HO_CHUYEN_DI` | Thêm/sửa/chuyển đi hộ |
 | `THEM_NHAN_KHAU`, `SUA_NHAN_KHAU`, `NHAN_KHAU_CHUYEN_DI` | Thêm/sửa/chuyển đi nhân khẩu |
 | `DOI_CHU_HO` | Đổi chủ hộ |
 | `GHI_TAM_TRU_TAM_VANG` | Ghi đợt tạm trú/tạm vắng |
+| `SUA_TAM_TRU_TAM_VANG` | Sửa đợt tạm trú/tạm vắng |
 | `TAO_TAI_KHOAN` | Tạo tài khoản |
 | `SUA_THONG_TIN_TAI_KHOAN` | Sửa họ tên, số điện thoại tài khoản |
 | `DOI_MAT_KHAU` | Người dùng tự đổi mật khẩu |

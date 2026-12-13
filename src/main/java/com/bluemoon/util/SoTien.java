@@ -1,6 +1,7 @@
 package com.bluemoon.util;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /**
@@ -27,6 +28,17 @@ public final class SoTien {
             "0|[1-9]\\d{0,11}|[1-9]\\d{0,2}(\\.\\d{3}){1,3}");
 
     private SoTien() {
+    }
+
+    /**
+     * Viết số tiền như khi gõ vào ô: dấu chấm ngăn cách hàng nghìn, không
+     * kèm đơn vị, vd 50000 thành "50.000".
+     *
+     * @param soTien số tiền (đồng)
+     * @return chuỗi đọc lại được bằng {@link #doc}
+     */
+    public static String dinhDang(BigDecimal soTien) {
+        return String.format(Locale.forLanguageTag("vi-VN"), "%,.0f", soTien);
     }
 
     /**

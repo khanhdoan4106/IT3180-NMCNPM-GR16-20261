@@ -5,11 +5,14 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
+import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauTaoKhoanTuNguyen;
 import com.bluemoon.service.KhoanPhiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
@@ -21,9 +24,11 @@ import java.util.Locale;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -37,6 +42,10 @@ public class DanhMucKhoanThuController {
 
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final String KIEU_O_SAI = "o-sai";
+    private static final String TIEU_DE_TAO = "TẠO KHOẢN THU TỰ NGUYỆN MỚI";
+    private static final String MO_TA_TAO = "Các ô có dấu * là bắt buộc.";
+    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
+            + "Phiếu đã lập giữ nguyên số tiền.";
 
     private final KhoanPhiService khoanPhiService;
 
@@ -85,6 +94,24 @@ public class DanhMucKhoanThuController {
     private DatePicker oTuNgay;
     @FXML
     private DatePicker oDenNgay;
+
+    @FXML
+    private ScrollPane cuonTrang;
+    @FXML
+    private Label tieuDeForm;
+    @FXML
+    private Label moTaForm;
+    @FXML
+    private Button nutLuu;
+    @FXML
+    private Button nutNhapLai;
+    @FXML
+    private Button nutSua;
+    @FXML
+    private Button nutDongMo;
+
+    /** Khoản đang sửa trên form; {@code null} khi form dùng để tạo mới. */
+    private KhoanPhi dangSua;
 
     @FXML
     private TextField oTimKiem;
@@ -185,7 +212,21 @@ public class DanhMucKhoanThuController {
                 });
 
         cauHinhBang();
+        bangKhoanThu.getSelectionModel().selectedItemProperty()
+                .addListener((obs, cu, moi) -> capNhatNut(moi));
+        capNhatNut(null);
+        GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
         taiLai();
+    }
+
+    /** Sửa được khoản tự nguyện đang thu; đóng, mở lại khoản tự nguyện. */
+    private void capNhatNut(KhoanPhi kp) {
+        boolean tuNguyen = kp != null && kp.loai() == LoaiKhoanPhi.TU_NGUYEN;
+        boolean daDong = tuNguyen
+                && kp.trangThai() == TrangThaiKhoanPhi.DA_DONG;
+        nutSua.setDisable(!tuNguyen || daDong);
+        nutDongMo.setDisable(!tuNguyen);
+        nutDongMo.setText(daDong ? "Mở lại khoản" : "Đóng khoản");
     }
 
     private void cauHinhBang() {
@@ -437,8 +478,82 @@ public class DanhMucKhoanThuController {
         o.getStyleClass().remove(KIEU_O_SAI);
     }
 
+    /** Đưa khoản tự nguyện đang chọn lên form để sửa (US-030). */
+    @FXML
+    private void suaKhoan() {
+        KhoanPhi kp = bangKhoanThu.getSelectionModel().getSelectedItem();
+        if (kp == null || nutSua.isDisabled()) {
+            return;
+        }
+        anThongBao();
+        xoaForm();
+        cheDoSua(kp);
+        oTenKhoanThu.setText(kp.ten());
+        oCachTinh.setValue(kp.cachTinh());
+        oDonGia.setText(kp.donGia() == null ? ""
+                : SoTien.dinhDang(kp.donGia()));
+        oTuNgay.setValue(kp.tuNgay());
+        oDenNgay.setValue(kp.denNgay());
+        oGhiChu.setText(kp.ghiChu());
+        cuonTrang.setVvalue(0);
+        oTenKhoanThu.requestFocus();
+    }
+
+    /** Đóng khoản đang thu sau khi hỏi lại, hoặc mở lại khoản đã đóng. */
+    @FXML
+    private void dongMoKhoan() {
+        KhoanPhi kp = bangKhoanThu.getSelectionModel().getSelectedItem();
+        if (kp == null) {
+            return;
+        }
+        anThongBao();
+        boolean moLai = kp.trangThai() == TrangThaiKhoanPhi.DA_DONG;
+        if (!moLai && !HopThoai.xacNhan("Đóng khoản “" + kp.ten() + "”?",
+                "Khoản đã đóng không còn ở màn Đóng góp, vẫn có trong thống "
+                + "kê và báo cáo. Có thể mở lại sau.", "Đóng khoản")) {
+            return;
+        }
+        try {
+            if (moLai) {
+                khoanPhiService.moLaiKhoan(kp.id());
+            } else {
+                khoanPhiService.dongKhoan(kp.id());
+            }
+            if (dangSua != null && dangSua.id() == kp.id()) {
+                xoaForm();
+            }
+            napBang();
+            chonTrongBang(kp.id());
+            hienThanhCong((moLai ? "Đã mở lại khoản " : "Đã đóng khoản ")
+                    + kp.ten() + ".");
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl e) {
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private void chonTrongBang(int id) {
+        bangKhoanThu.getItems().stream().filter(k -> k.id() == id)
+                .findFirst()
+                .ifPresent(bangKhoanThu.getSelectionModel()::select);
+    }
+
     /**
-     * Xử lý sự kiện bấm nút "Lưu khoản thu" (US-006, AC-019).
+     * Đổi form giữa tạo và sửa khoản tự nguyện.
+     *
+     * @param kp khoản cần sửa, {@code null} để về chế độ tạo
+     */
+    private void cheDoSua(KhoanPhi kp) {
+        dangSua = kp;
+        boolean sua = kp != null;
+        tieuDeForm.setText(sua ? "Sửa khoản thu " + kp.ten() : TIEU_DE_TAO);
+        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_TAO);
+        nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khoản thu");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+    }
+
+    /**
+     * Xử lý sự kiện bấm nút "Lưu khoản thu" (US-006, AC-019) hoặc "Lưu thay
+     * đổi" khi đang sửa (US-030).
      */
     @FXML
     public void taoKhoan() {
@@ -469,12 +584,26 @@ public class DanhMucKhoanThuController {
                     oDenNgay.getValue(),
                     oGhiChu.getText());
 
+            if (dangSua != null) {
+                int id = dangSua.id();
+                if (!khoanPhiService.suaKhoanTuNguyen(id, yc)) {
+                    hienLoi("Chưa có thay đổi nào để lưu.");
+                    return;
+                }
+                xoaForm();
+                napBang();
+                chonTrongBang(id);
+                hienThanhCong("Đã lưu thay đổi của khoản "
+                        + yc.ten().strip() + ".");
+                return;
+            }
             khoanPhiService.taoKhoanTuNguyen(yc);
             xoaForm();
             napKhoanBatBuoc();
             napBang();
             hienThanhCong("Đã tạo khoản thu tự nguyện thành công.");
-        } catch (LoiNhapLieu | LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
+        } catch (LoiNhapLieu | LoiNghiepVu | IllegalArgumentException
+                | LoiKhongCoQuyen | LoiCsdl e) {
             hienLoi(e.getMessage());
         }
     }
@@ -488,7 +617,9 @@ public class DanhMucKhoanThuController {
         anThongBao();
     }
 
+    /** Xóa các ô và đưa form về chế độ tạo khoản mới. */
     private void xoaForm() {
+        cheDoSua(null);
         oTenKhoanThu.clear();
         oCachTinh.setValue(CachTinhPhi.KHONG_CO_DINH);
         oDonGia.clear();

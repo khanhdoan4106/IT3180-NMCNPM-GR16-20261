@@ -13,6 +13,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   trị cũ và mới của từng trường. Form thêm và sửa nhập được đủ bảy trường lý
   lịch (bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp và nơi cấp CCCD,
   ghi chú) và báo rõ khi một trường dài quá.
+- US-030 (#161): sửa tên, thời gian, số tiền cố định, ghi chú của khoản tự
+  nguyện đang thu; đóng khoản (có xác nhận) và mở lại ở Danh mục khoản thu.
+  Thời gian thu mới phải gồm ngày của mọi phiếu chưa hủy, phiếu đã lập giữ
+  nguyên số tiền. Nhật ký thêm hai mã `SUA_KHOAN_TU_NGUYEN` và
+  `SUA_TAM_TRU_TAM_VANG`; CSDL dựng trước đó cần chạy
+  `database/migration_us030_us031_nhat_ky.sql` (setup.md mục 7).
 
 - US-028 (#159): sửa thông tin hộ đang ở (loại căn hộ, tầng, diện tích, số
   điện thoại, ngày chuyển đến) bằng nút "Sửa" hoặc nhấp đúp ở màn Hộ gia

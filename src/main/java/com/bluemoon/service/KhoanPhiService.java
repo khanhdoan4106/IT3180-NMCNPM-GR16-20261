@@ -131,44 +131,83 @@ public class KhoanPhiService {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(
                 ManHinh.DANH_MUC_KHOAN_THU);
 
+        KhoanPhi moi = kiemTraKhoanTuNguyen(0, yc);
+
+        // AC-020: kiểm tra trùng tên trong cùng đợt (cùng ngày bắt đầu)
+        if (khoanPhiDao.tonTaiTenTrongDot(moi.ten(), moi.tuNgay())) {
+            throw loiTrungTen(moi.ten());
+        }
+
+        return khoanPhiDao.them(moi, nguoiDung);
+    }
+
+    /**
+     * Sửa khoản thu tự nguyện đang thu (US-030, AC-089..AC-091, AC-093).
+     *
+     * @param id mã khoản thu
+     * @param yc thông tin mới
+     * @return {@code false} khi không có gì đổi; không ghi gì
+     * @throws LoiKhongCoQuyen khi không phải Quản trị viên
+     * @throws LoiNhapLieu khi thông tin nhập vào không hợp lệ hoặc bị trùng
+     * @throws IllegalArgumentException khi khoản không sửa được (bắt buộc,
+     *         đã đóng) hoặc thời gian thu bỏ sót phiếu đã lập
+     */
+    public boolean suaKhoanTuNguyen(int id, YeuCauTaoKhoanTuNguyen yc) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(
+                ManHinh.DANH_MUC_KHOAN_THU);
+        KhoanPhi moi = kiemTraKhoanTuNguyen(id, yc);
+        if (khoanPhiDao.tonTaiTenKhac(moi.ten(), moi.tuNgay(), id)) {
+            throw loiTrungTen(moi.ten());
+        }
+        return khoanPhiDao.suaTuNguyen(moi, nguoiDung);
+    }
+
+    /**
+     * Đóng khoản tự nguyện: không còn ở màn Đóng góp, vẫn có trong thống
+     * kê, báo cáo (AC-092).
+     *
+     * @param id mã khoản thu
+     */
+    public void dongKhoan(int id) {
+        khoanPhiDao.doiTrangThai(id, TrangThaiKhoanPhi.DA_DONG,
+                PhanQuyen.yeuCau(ManHinh.DANH_MUC_KHOAN_THU));
+    }
+
+    /**
+     * Mở lại khoản đã đóng (AC-092, giả định 59).
+     *
+     * @param id mã khoản thu
+     */
+    public void moLaiKhoan(int id) {
+        khoanPhiDao.doiTrangThai(id, TrangThaiKhoanPhi.DANG_THU,
+                PhanQuyen.yeuCau(ManHinh.DANH_MUC_KHOAN_THU));
+    }
+
+    private static LoiNhapLieu loiTrungTen(String ten) {
+        return new LoiNhapLieu(Collections.singletonMap(O.TEN,
+                String.format(KhoanPhiDao.LOI_TRUNG_TEN, ten)));
+    }
+
+    /** Kiểm tra form khoản tự nguyện, dùng chung cho tạo và sửa. */
+    private KhoanPhi kiemTraKhoanTuNguyen(int id,
+            YeuCauTaoKhoanTuNguyen yc) {
         if (yc == null) {
             throw new LoiNghiepVu("Dữ liệu khoản thu không hợp lệ.");
         }
-
         Map<O, String> loi = new LinkedHashMap<>();
-
         String tenChuanHoa = kiemTraTen(yc.ten(), loi);
         kiemTraCachTinhVaDonGia(yc.cachTinh(), yc.donGia(), loi);
         kiemTraThoiGian(yc.tuNgay(), yc.denNgay(), loi);
-
         if (!loi.isEmpty()) {
             throw new LoiNhapLieu(loi);
         }
-
-        // AC-020: kiểm tra trùng tên trong cùng đợt (cùng ngày bắt đầu)
-        if (khoanPhiDao.tonTaiTenTrongDot(tenChuanHoa, yc.tuNgay())) {
-            throw new LoiNhapLieu(Collections.singletonMap(
-                    O.TEN, "Tên khoản thu “" + tenChuanHoa
-                            + "” đã tồn tại trong đợt này."));
-        }
-
         BigDecimal donGiaLuu = (yc.cachTinh() == CachTinhPhi.KHONG_CO_DINH)
                 ? null : yc.donGia();
         String ghiChuLuu = (yc.ghiChu() == null || yc.ghiChu().isBlank())
                 ? null : yc.ghiChu().trim();
-
-        KhoanPhi moi = new KhoanPhi(
-                0,
-                tenChuanHoa,
-                LoaiKhoanPhi.TU_NGUYEN,
-                yc.cachTinh(),
-                donGiaLuu,
-                yc.tuNgay(),
-                yc.denNgay(),
-                TrangThaiKhoanPhi.DANG_THU,
-                ghiChuLuu);
-
-        return khoanPhiDao.them(moi, nguoiDung);
+        return new KhoanPhi(id, tenChuanHoa, LoaiKhoanPhi.TU_NGUYEN,
+                yc.cachTinh(), donGiaLuu, yc.tuNgay(), yc.denNgay(),
+                TrangThaiKhoanPhi.DANG_THU, ghiChuLuu);
     }
 
     private String kiemTraTen(String ten, Map<O, String> loi) {
