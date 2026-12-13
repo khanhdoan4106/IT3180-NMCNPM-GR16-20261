@@ -63,7 +63,7 @@ Demo: ⟨ghi sau họp⟩
 
 ### 2.3. Pull Request đã merge trong Sprint 4
 
-Trên `main` sáng 13/12: 365 test đơn vị và 118 test tích hợp trên MySQL,
+Trên `main` sáng 13/12: 365 test đơn vị và 125 test tích hợp trên MySQL,
 0 lỗi.
 
 | Nhóm việc | Pull Request |
@@ -73,10 +73,8 @@ Trên `main` sáng 13/12: 365 test đơn vị và 118 test tích hợp trên MyS
 | Báo cáo, thống kê: US-016 – US-019 | #142, #145, #146, #147, #148, #150 |
 | Giao diện (TS-004) | #154, #156 |
 | Story bổ sung: US-028 – US-032 | #157, #159, #160, #161, #162, #163 |
-| Sửa lỗi, cài đặt, tài liệu | #151, #155, #158, #164, #165, #168 |
-
-Còn mở, chưa merge: #166 (sửa các điểm kỹ thuật), #167 (đo thời gian các
-màn tra cứu).
+| Sửa lỗi, cài đặt, tài liệu | #151, #155, #158, #164, #165, #166, #168 |
+| Đo thời gian các màn tra cứu (NFR-005) | #167 |
 
 ## 3. Quyết định Scrum Master giữa hai buổi họp
 
