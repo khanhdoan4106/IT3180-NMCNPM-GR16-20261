@@ -26,7 +26,7 @@
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Lưu khoản thu" onAction="#taoKhoan"
+        <Button fx:id="nutLuu" text="Lưu khoản thu" onAction="#taoKhoan"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
 
@@ -35,14 +35,14 @@
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" visible="false"/>
 
-    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
             <!-- Khung tạo khoản thu tự nguyện mới (US-006) -->
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
-                    <Label text="TẠO KHOẢN THU TỰ NGUYỆN MỚI" styleClass="tieu-de-khung"/>
-                    <Label text="Các ô có dấu * là bắt buộc."
+                    <Label fx:id="tieuDeForm" text="TẠO KHOẢN THU TỰ NGUYỆN MỚI" styleClass="tieu-de-khung"/>
+                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -78,7 +78,7 @@
                     </VBox>
                 </GridPane>
                 <HBox styleClass="hang-nut">
-                    <Button text="Nhập lại" onAction="#nhapLai"/>
+                    <Button fx:id="nutNhapLai" text="Nhập lại" onAction="#nhapLai"/>
                 </HBox>
             </VBox>
 
@@ -160,7 +160,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH CÁC KHOẢN THU" styleClass="tieu-de-khung"/>
-                    <Label text="Chọn một khoản bắt buộc để đổi đơn giá."
+                    <Label text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -168,6 +168,10 @@
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo tên khoản thu..."
                                onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
+                            minWidth="-Infinity"/>
+                    <Button fx:id="nutDongMo" text="Đóng khoản"
+                            onAction="#dongMoKhoan" minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
                 </HBox>

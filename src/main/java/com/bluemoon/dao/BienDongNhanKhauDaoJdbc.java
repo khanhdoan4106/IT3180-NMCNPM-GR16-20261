@@ -25,6 +25,10 @@ public class BienDongNhanKhauDaoJdbc implements BienDongNhanKhauDao {
             "UPDATE bien_dong_nhan_khau SET ngay = ? "
             + "WHERE ho_id = ? AND loai = 'CHUYEN_DEN' AND ngay = ?";
 
+    private static final String SQL_SUA_DOT =
+            "UPDATE bien_dong_nhan_khau SET loai = ?, ngay = ?, ghi_chu = ? "
+            + "WHERE nhan_khau_id = ? AND loai = ? AND ngay = ?";
+
     private static final String SQL_LAY_THEO_HO =
             "SELECT b.id, b.ho_id, b.nhan_khau_id, n.ho_ten, b.loai, "
             + "b.ngay, b.ghi_chu, t.ten_dang_nhap, b.thoi_diem "
@@ -69,6 +73,21 @@ public class BienDongNhanKhauDaoJdbc implements BienDongNhanKhauDao {
             ps.setDate(1, Date.valueOf(ngayMoi));
             ps.setInt(2, hoId);
             ps.setDate(3, Date.valueOf(ngayCu));
+            ps.executeUpdate();
+        }
+    }
+
+    @Override
+    public void suaDotTamTru(Connection ketNoi, int nhanKhauId,
+            LoaiBienDong loaiCu, LocalDate ngayCu, LoaiBienDong loaiMoi,
+            LocalDate ngayMoi, String ghiChu) throws SQLException {
+        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_SUA_DOT)) {
+            ps.setString(1, loaiMoi.name());
+            ps.setDate(2, java.sql.Date.valueOf(ngayMoi));
+            ps.setString(3, ghiChu);
+            ps.setInt(4, nhanKhauId);
+            ps.setString(5, loaiCu.name());
+            ps.setDate(6, java.sql.Date.valueOf(ngayCu));
             ps.executeUpdate();
         }
     }

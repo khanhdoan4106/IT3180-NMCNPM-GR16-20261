@@ -216,8 +216,10 @@ class TaiKhoanServiceTest {
     void baoMoiOTrongCungLuc() {
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.taoTaiKhoan(" ", "", null, "", ""));
-        assertEquals(List.of(O.TEN_DANG_NHAP, O.HO_TEN, O.VAI_TRO,
-                O.MAT_KHAU), List.copyOf(loi.getLoiTheoO().keySet()));
+        // Câu chung ghép câu của từng ô theo đúng thứ tự trên form.
+        assertEquals(String.join(" ", loi.loiCua(O.TEN_DANG_NHAP),
+                loi.loiCua(O.HO_TEN), loi.loiCua(O.VAI_TRO),
+                loi.loiCua(O.MAT_KHAU)), loi.getMessage());
         assertTrue(dao.daThem.isEmpty());
     }
 
@@ -356,8 +358,8 @@ class TaiKhoanServiceTest {
         dangNhapThuQuy();
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.capNhatThongTin("  ", "abc"));
-        assertEquals(List.of(O.HO_TEN, O.SO_DIEN_THOAI),
-                List.copyOf(loi.getLoiTheoO().keySet()));
+        assertEquals(String.join(" ", loi.loiCua(O.HO_TEN),
+                loi.loiCua(O.SO_DIEN_THOAI)), loi.getMessage());
         assertNotNull(assertThrows(LoiNhapLieu.class,
                 () -> service.capNhatThongTin("A".repeat(101), ""))
                 .loiCua(O.HO_TEN));
@@ -418,7 +420,7 @@ class TaiKhoanServiceTest {
                         "MatKhauMoi@3"));
         assertEquals("Mật khẩu nhập lại chưa khớp.",
                 loi.loiCua(O.NHAP_LAI_MAT_KHAU));
-        assertFalse(loi.getLoiTheoO().containsKey(O.MAT_KHAU_CU));
+        assertNull(loi.loiCua(O.MAT_KHAU_CU));
         assertEquals(0, dao.soLanGhi);
     }
 
