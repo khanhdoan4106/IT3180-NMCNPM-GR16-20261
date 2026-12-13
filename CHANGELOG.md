@@ -7,6 +7,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- US-029 (#160): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
+  ở màn Nhân khẩu, dùng chung form với thêm thành viên. Chủ hộ không đổi
+  được quan hệ ở đây, người khác không chọn được "Chủ hộ". Nhật ký ghi giá
+  trị cũ và mới của từng trường. Form thêm và sửa nhập được đủ bảy trường lý
+  lịch (bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp và nơi cấp CCCD,
+  ghi chú) và báo rõ khi một trường dài quá.
 - US-031 (#162): sửa đợt tạm trú, tạm vắng của người đang ở bằng nút "Sửa"
   hoặc nhấp đúp ở màn Tạm trú, tạm vắng; người của đợt không đổi. Lịch sử
   biến động đổi theo đợt đã sửa, Nhật ký ghi giá trị cũ và mới. Trùng số

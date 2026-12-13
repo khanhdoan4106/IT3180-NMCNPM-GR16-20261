@@ -3,6 +3,7 @@ package com.bluemoon.service;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.LoaiCuTru;
+import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
@@ -49,18 +50,79 @@ public class NhanKhauService {
     public int themNhanKhau(YeuCauThemNhanKhau yc) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
         kiemTraTruongBatBuoc(yc);
-        LocalDate homNay = LocalDate.now();
-        if (yc.ngaySinh().isAfter(homNay)) {
-            throw new IllegalArgumentException(
-                    "Ngày sinh không được sau ngày hôm nay.");
-        }
+        kiemTraNgaySinh(yc);
         if (QuanHe.tuMa(yc.quanHe()) == QuanHe.CHU_HO) {
             throw new IllegalArgumentException("Mỗi hộ chỉ có một chủ hộ.");
         }
-        boolean tamTru = yc.loaiCuTru() == LoaiCuTru.TAM_TRU;
-        if (tamTru) {
-            kiemTraTamTru(yc);
+        if (yc.loaiCuTru() == LoaiCuTru.TAM_TRU) {
+            kiemTraNoiThuongTru(yc);
+            kiemTraThoiHanTamTru(yc);
         }
+        YeuCauThemNhanKhau daChuanHoa = kiemTraVaChuanHoa(yc);
+        String cccd = daChuanHoa.soCccd();
+        if (cccd != null && nhanKhauDao.tonTaiCccdDangO(cccd)) {
+            throw new IllegalArgumentException(
+                    String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd));
+        }
+        return nhanKhauDao.themNhanKhau(daChuanHoa, nguoiDung);
+    }
+
+    /**
+     * Thông tin của một nhân khẩu để đưa lên form sửa, gồm cả dân tộc, tôn
+     * giáo nên chỉ Quản trị viên đọc được (giả định 48).
+     *
+     * @param nhanKhauId mã nhân khẩu
+     * @return thông tin đang lưu
+     * @throws IllegalArgumentException khi không có nhân khẩu này
+     */
+    public YeuCauThemNhanKhau layThongTin(int nhanKhauId) {
+        PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        return nhanKhauDao.layThongTin(nhanKhauId).orElseThrow(
+                () -> new IllegalArgumentException(
+                        "Không tìm thấy nhân khẩu."));
+    }
+
+    /**
+     * Sửa thông tin nhân khẩu đang ở (US-029, AC-084..AC-088), cùng phần
+     * kiểm tra với thêm nhân khẩu. Ngày của đợt tạm trú không sửa ở đây.
+     *
+     * @param nhanKhauId mã nhân khẩu
+     * @param yc thông tin mới
+     * @return {@code false} khi không có trường nào đổi; không ghi gì
+     * @throws IllegalArgumentException nếu thiếu hoặc sai dữ liệu, đổi chủ
+     *         hộ, hoặc người đã chuyển đi
+     */
+    public boolean suaNhanKhau(int nhanKhauId, YeuCauThemNhanKhau yc) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        if (nhanKhauId <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn nhân khẩu trong danh sách.");
+        }
+        kiemTraTruongBatBuoc(yc);
+        kiemTraNgaySinh(yc);
+        if (yc.loaiCuTru() == LoaiCuTru.TAM_TRU) {
+            kiemTraNoiThuongTru(yc);
+        }
+        YeuCauThemNhanKhau daChuanHoa = kiemTraVaChuanHoa(yc);
+        String cccd = daChuanHoa.soCccd();
+        if (cccd != null && nhanKhauDao.cccdCuaNguoiKhac(cccd, nhanKhauId)) {
+            throw new IllegalArgumentException(
+                    String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd));
+        }
+        return nhanKhauDao.suaNhanKhau(nhanKhauId, daChuanHoa, nguoiDung);
+    }
+
+    private static void kiemTraNgaySinh(YeuCauThemNhanKhau yc) {
+        if (yc.ngaySinh().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Ngày sinh không được sau ngày hôm nay.");
+        }
+    }
+
+    /** Kiểm tra CCCD, lý lịch, độ dài; bỏ khoảng trắng thừa. */
+    private static YeuCauThemNhanKhau kiemTraVaChuanHoa(
+            YeuCauThemNhanKhau yc) {
+        boolean tamTru = yc.loaiCuTru() == LoaiCuTru.TAM_TRU;
 
         String cccd = chuanHoa(yc.soCccd());
         if (cccd != null) {
@@ -68,34 +130,62 @@ public class NhanKhauService {
                 throw new IllegalArgumentException(
                         "Số CCCD phải gồm đúng 12 chữ số.");
             }
-            if (nhanKhauDao.tonTaiCccdDangO(cccd)) {
-                throw new IllegalArgumentException(
-                        "Số CCCD " + cccd + " đã tồn tại trong hệ thống.");
-            }
         } else {
-            int tuoi = Period.between(yc.ngaySinh(), homNay).getYears();
+            int tuoi = Period.between(yc.ngaySinh(), LocalDate.now())
+                    .getYears();
             if (tuoi >= TUOI_CAP_CCCD) {
                 throw new IllegalArgumentException(
                         "Công dân từ đủ 14 tuổi bắt buộc nhập số CCCD.");
             }
         }
 
-        YeuCauThemNhanKhau daChuanHoa = new YeuCauThemNhanKhau(
+        return new YeuCauThemNhanKhau(
                 yc.hoId(),
-                yc.hoTen().trim(),
+                gon("Họ tên", yc.hoTen(), 100),
                 yc.ngaySinh(),
                 yc.gioiTinh(),
                 yc.quanHe(),
                 cccd,
-                chuanHoa(yc.danToc()),
-                chuanHoa(yc.tonGiao()),
-                chuanHoa(yc.ngheNghiep()),
+                gon("Dân tộc", yc.danToc(), 50),
+                gon("Tôn giáo", yc.tonGiao(), 50),
+                gon("Nghề nghiệp", yc.ngheNghiep(), 100),
                 yc.loaiCuTru(),
-                tamTru ? chuanHoa(yc.noiThuongTru()) : null,
+                tamTru ? gon("Nơi thường trú", yc.noiThuongTru(), 200)
+                        : null,
                 tamTru ? yc.tamTruTu() : null,
-                tamTru ? yc.tamTruDen() : null);
+                tamTru ? yc.tamTruDen() : null,
+                lyLichDaKiemTra(yc, cccd != null));
+    }
 
-        return nhanKhauDao.themNhanKhau(daChuanHoa, nguoiDung);
+    private static LyLichBoSung lyLichDaKiemTra(YeuCauThemNhanKhau yc,
+            boolean coCccd) {
+        LyLichBoSung ll = yc.lyLich();
+        LocalDate ngayCap = ll.ngayCapCccd();
+        String noiCap = gon("Nơi cấp CCCD", ll.noiCapCccd(), 150);
+        if (!coCccd && (ngayCap != null || noiCap != null)) {
+            throw new IllegalArgumentException("Chưa có số CCCD thì để "
+                    + "trống ngày cấp và nơi cấp CCCD.");
+        }
+        if (ngayCap != null && (ngayCap.isAfter(LocalDate.now())
+                || ngayCap.isBefore(yc.ngaySinh()))) {
+            throw new IllegalArgumentException("Ngày cấp CCCD phải từ ngày "
+                    + "sinh đến ngày hôm nay.");
+        }
+        return new LyLichBoSung(gon("Bí danh", ll.biDanh(), 100),
+                gon("Nơi sinh", ll.noiSinh(), 150),
+                gon("Quê quán", ll.queQuan(), 150),
+                gon("Nơi làm việc", ll.noiLamViec(), 150),
+                ngayCap, noiCap, gon("Ghi chú", ll.ghiChu(), 500));
+    }
+
+    /** Bỏ khoảng trắng hai đầu; trống thì null; dài quá cột CSDL thì báo. */
+    private static String gon(String truong, String chuoi, int daiToiDa) {
+        String kq = chuanHoa(chuoi);
+        if (kq != null && kq.length() > daiToiDa) {
+            throw new IllegalArgumentException(
+                    truong + " tối đa " + daiToiDa + " ký tự.");
+        }
+        return kq;
     }
 
     private void kiemTraTruongBatBuoc(YeuCauThemNhanKhau yc) {
@@ -124,11 +214,14 @@ public class NhanKhauService {
         }
     }
 
-    private void kiemTraTamTru(YeuCauThemNhanKhau yc) {
+    private static void kiemTraNoiThuongTru(YeuCauThemNhanKhau yc) {
         if (chuanHoa(yc.noiThuongTru()) == null) {
             throw new IllegalArgumentException(
                     "Người tạm trú bắt buộc nhập nơi thường trú.");
         }
+    }
+
+    private static void kiemTraThoiHanTamTru(YeuCauThemNhanKhau yc) {
         if (yc.tamTruTu() == null || yc.tamTruDen() == null) {
             throw new IllegalArgumentException(
                     "Người tạm trú bắt buộc nhập thời hạn tạm trú.");
@@ -141,8 +234,6 @@ public class NhanKhauService {
 
     private static String chuanHoa(String chuoi) {
         return (chuoi == null || chuoi.isBlank()) ? null : chuoi.trim();
- 
- 
     }
 
     /**
