@@ -93,6 +93,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - #165: đơn giá và số tiền cố định tối đa 100.000.000 đ, không quá 2 chữ số
   thập phân; quá mức thì báo dưới ô nhập. Dọn code: gộp hàm bỏ dấu, hàm
   định dạng tiền; bỏ hàm chỉ test gọi; sửa thụt lề.
+- #166: giờ lập phiếu, nhật ký theo giờ Việt Nam dù máy chủ MySQL đặt múi
+  giờ khác; hai máy cùng ghi 0 đ cho một hộ chỉ lưu được một; tổng phiếu quá
+  lớn thì báo trước khi ghi; Hộ nợ đọng ghi "(Đã chuyển đi)"; xuất Excel
+  không còn in cảnh báo Log4j.
 - Giả định 17 (#158): tài khoản bị khóa hoặc bị đổi vai trò khi đang mở
   màn hình thì không ghi được gì nữa. Câu ghi nhật ký trong giao dịch kiểm
   tra tài khoản còn hoạt động và đúng vai trò; không đúng thì hoàn tác cả

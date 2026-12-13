@@ -8,6 +8,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.util.NhanTrangThai;
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -189,7 +190,7 @@ public class TraCuuPhiController {
         nhanCanhBaoChuyenDi.setVisible(false);
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         bangKhoanNo.getItems().clear();
-        nhanTongCongNo.setText(dinhDangTien(0));
+        nhanTongCongNo.setText(dinhDangTien(BigDecimal.ZERO));
     }
 
     /**
@@ -237,7 +238,7 @@ public class TraCuuPhiController {
         thongBaoLoi.setVisible(false);
     }
 
-    private static String dinhDangTien(long soTien) {
+    private static String dinhDangTien(BigDecimal soTien) {
         return DINH_DANG_TIEN.format(soTien) + " đ";
     }
 }
