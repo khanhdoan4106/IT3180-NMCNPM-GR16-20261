@@ -60,7 +60,7 @@ public enum ManHinh {
     THU_PHI("Thu phí", NhomMenu.THU_PHI, "thu-phi.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-013, US-014 (Thủ quỹ chỉ hủy phiếu mình lập, giả định 28)
-    PHIEU_THU("Phiếu thu", NhomMenu.THU_PHI, null,
+    PHIEU_THU("Phiếu thu", NhomMenu.THU_PHI, "phieu-thu.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-017

@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.LoaiCanHo;
@@ -44,6 +45,7 @@ class PhieuThuDaoJdbcIT {
 
     private final NguonKetNoi nguon = CsdlKiemThu.nguonUngDung();
     private final PhieuThuDaoJdbc dao = new PhieuThuDaoJdbc(nguon);
+    private final BienLaiDaoJdbc bienLaiDao = new BienLaiDaoJdbc(nguon);
     private NguoiDung thuNgan;
     private int hoId;
     private int quyNgheo;
@@ -96,6 +98,37 @@ class PhieuThuDaoJdbcIT {
         Map<Integer, TrangThaiDongGop> tt = dao.dongGopCuaHo(hoId);
         assertEquals(0, new BigDecimal("150000")
                 .compareTo(tt.get(quyNgheo).tong()));
+    }
+
+    @Test
+    void ac039_ac040_docDuLieuBienLaiVaDemSoLanIn() throws SQLException {
+        PhieuThu phieu = dao.lapPhieu(yc(quyNgheo, "25000"), thuNgan);
+
+        BienLai chuaIn = bienLaiDao.tim(phieu.id()).orElseThrow();
+        assertEquals(phieu.soBienLai(), chuaIn.soBienLai());
+        assertEquals("A-101", chuaIn.maCanHo());
+        assertEquals("Test Admin", chuaIn.nguoiThu());
+        assertEquals(phieu.thoiDiem(), chuaIn.thoiDiem());
+        assertEquals("Quỹ vì người nghèo", chuaIn.cacKhoan().get(0)
+                .tenKhoan());
+        assertEquals(0, chuaIn.soLanIn());
+
+        assertEquals(1, bienLaiDao.ghiNhanDaIn(phieu.id()));
+        BienLai daIn = bienLaiDao.tim(phieu.id()).orElseThrow();
+        assertEquals(1, daIn.soLanIn());
+        assertEquals(2, bienLaiDao.ghiNhanDaIn(phieu.id()));
+        assertEquals(2, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
+    }
+
+    @Test
+    void phieuKhongThuTienKhongDuocGhiNhanIn() {
+        PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.dongGop(quyNgheo, BigDecimal.ZERO)), null,
+                null, null), thuNgan);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bienLaiDao.ghiNhanDaIn(phieu.id()));
+        assertEquals(0, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
     }
 
     @Test

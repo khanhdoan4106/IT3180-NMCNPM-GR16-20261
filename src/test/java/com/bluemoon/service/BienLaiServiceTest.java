@@ -1,0 +1,65 @@
+package com.bluemoon.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.bluemoon.dao.BienLaiDao;
+import com.bluemoon.model.BienLai;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+
+class BienLaiServiceTest {
+
+    private static final class BienLaiDaoGia implements BienLaiDao {
+        private int soLanIn;
+
+        @Override
+        public List<BienLai> danhSachMoiNhat() {
+            return List.of();
+        }
+
+        @Override
+        public Optional<BienLai> tim(int phieuId) {
+            return Optional.empty();
+        }
+
+        @Override
+        public int ghiNhanDaIn(int phieuId) {
+            return ++soLanIn;
+        }
+    }
+
+    private static BienLai bienLai(BigDecimal tong, int soLanIn,
+            boolean daHuy) {
+        return new BienLai(1, "PT-2026-00001", "A-101", "TIEN_MAT",
+                "Nguyễn Văn A", "Trần Thị B",
+                LocalDateTime.of(2026, 12, 14, 9, 0), tong, soLanIn, daHuy,
+                List.of());
+    }
+
+    @Test
+    void chiChoInPhieuConHieuLucCoTien() {
+        BienLaiService.kiemTraDuocIn(bienLai(new BigDecimal("1"), 0, false));
+        assertThrows(IllegalArgumentException.class,
+                () -> BienLaiService.kiemTraDuocIn(
+                        bienLai(BigDecimal.ZERO, 0, false)));
+        assertThrows(IllegalArgumentException.class,
+                () -> BienLaiService.kiemTraDuocIn(
+                        bienLai(new BigDecimal("1"), 0, true)));
+        assertEquals("Vui lòng chọn phiếu thu.", assertThrows(
+                IllegalArgumentException.class,
+                () -> BienLaiService.kiemTraDuocIn(null)).getMessage());
+    }
+
+    @Test
+    void demMoiLanInSauKhiInThanhCong() {
+        BienLaiDaoGia dao = new BienLaiDaoGia();
+        BienLaiService service = new BienLaiService(dao);
+
+        assertEquals(1, service.ghiNhanDaIn(1));
+        assertEquals(2, service.ghiNhanDaIn(1));
+    }
+}

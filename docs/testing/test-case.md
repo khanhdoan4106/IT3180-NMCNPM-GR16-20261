@@ -75,8 +75,9 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 | Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-US-008 AC-026 và US-011 được bổ sung trong nhánh hiện tại; US-012 – US-015,
-US-017 – US-019, TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
+US-008 AC-026 và US-011 được bổ sung trên các nhánh tính năng; US-012 và
+US-013 cũng được bổ sung trên nhánh riêng; US-014, US-015, US-017 – US-019,
+TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
 bản v2.0, không kiểm ở v1.0.
 
 ### 2.2. Các mức kiểm thử
@@ -305,7 +306,8 @@ Ghi 0 đ nghĩa là "đã hỏi, hộ không đóng", khác "chưa thu" (AC-023)
 
 Phần thu khoản bắt buộc (US-011) dùng chung phiếu thu với US-007. Người
 dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác nhận hình thức.
-Đóng góp tự nguyện có thể được ghi chung trên phiếu.
+Đóng góp tự nguyện có thể được ghi chung trên phiếu. Để in, mở menu
+"Phiếu thu", chọn phiếu còn hiệu lực có tiền, xem trước rồi chọn máy in.
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
 |---|---|---|---|---|---|---|
@@ -314,6 +316,9 @@ dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác 
 | TT-03 | Công nợ vừa bị sửa | Số tiền trên màn hình cũ | Máy khác sửa khoản rồi xác nhận thu | Từ chối phiếu, không cấp số biên lai | Giả định 34 | `PhieuThuDaoJdbcIT.khoanNoVuaSuaThiTuChoiVaKhongCapSoBienLai` |
 | TT-04 | Gộp khoản bắt buộc và quỹ | Có nợ và quỹ đang mở | Chọn khoản nợ, nhập đóng góp, xác nhận | Một phiếu có hai dòng, tổng đúng | AC-033, AC-035 | `PhieuThuDaoJdbcIT.ac033_gopKhoanBatBuocVaDongGopCungPhieu` |
 | TT-05 | Hai máy thu cùng khoản | Hai yêu cầu cho cùng khoản nợ | Xác nhận gần như đồng thời | Chỉ một phiếu được lưu | AC-033 | `PhieuThuDaoJdbcIT.haiMayThuCungKhoanChiMotPhieuDuocLap` |
+| TT-06 | In biên lai lần đầu | Phiếu còn hiệu lực, tổng lớn hơn 0 | Mở Phiếu thu, chọn phiếu, xem trước, chọn máy in và in | Biên lai có số, căn hộ, khoản, tổng bằng số và chữ, ngày thu, người nộp, người thu, chỗ ký; số lần in tăng lên 1 | AC-039 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; `SoTienBangChuTest` |
+| TT-07 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI"; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
+| TT-08 | Phiếu 0 đồng hoặc đã hủy | Chọn phiếu không thu tiền hoặc đã hủy | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuConHieuLucCoTien`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
 
 | Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
 |---|---|---|---|
@@ -765,7 +770,8 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 |---|---|---|
 | Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp chưa chạy | Chạy với MySQL trước khi merge |
 | Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
-| Test case US-013 – US-015, US-017 – US-019 (AC-039 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
+| US-013 (AC-039–040) | TT-06–TT-08 đã bổ sung; unit test đạt; chờ test MySQL và máy in | Trước khi merge |
+| Test case US-014, US-015, US-017 – US-019 (AC-041 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
 | AC-032 (tra cứu dưới 3 giây) chưa có test tự động | Cần dữ liệu cỡ thật và đo trên máy dùng thật | Đo bằng tay ở UAT lần 2 |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
