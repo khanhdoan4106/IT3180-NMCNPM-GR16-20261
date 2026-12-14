@@ -186,7 +186,7 @@ class PhieuThuServiceTest {
         PhieuThuDaoGia dao = new PhieuThuDaoGia();
         PhienDangNhap.batDau(new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",
                 VaiTro.THU_QUY));
-        new PhieuThuService(dao).huyPhieu(7, "  Thu nhầm  ");
+        new PhieuThuService(dao).huyPhieu(7, "  Thu\n\nnhầm  ");
         PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
                 VaiTro.QUAN_TRI));
         new PhieuThuService(dao).huyPhieu(8, "Thu nhầm");

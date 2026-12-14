@@ -91,11 +91,13 @@ public class PhieuThuService {
 
     /**
      * @param lyDo lý do người dùng nhập
-     * @return lý do đã cắt khoảng trắng hai đầu
+     * @return lý do đã bỏ khoảng trắng thừa và xuống dòng
      * @throws LoiNghiepVu khi để trống hoặc dài quá
      */
     public static String kiemTraLyDo(String lyDo) {
-        String daCat = lyDo == null ? "" : lyDo.strip();
+        // Gộp xuống dòng thành dấu cách để lý do in gọn trên biên lai.
+        String daCat = lyDo == null ? ""
+                : lyDo.replaceAll("\\s+", " ").strip();
         if (daCat.isEmpty()) {
             throw new LoiNghiepVu("Vui lòng nhập lý do hủy phiếu.");
         }

@@ -12,11 +12,14 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Phiếu thu" styleClass="tieu-de-trang"/>
-            <Label text="Xem trước và in biên lai của phiếu đã lập."
+            <Label text="Xem, in biên lai và hủy phiếu lập nhầm trong ngày."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
+        <Button fx:id="nutHuy" text="Hủy phiếu" onAction="#huyPhieu"
+                styleClass="nut-nguy-hiem" disable="true"
+                minWidth="-Infinity"/>
         <Button fx:id="nutIn" text="Xem trước / In biên lai"
                 onAction="#xemTruocVaIn" styleClass="nut-chinh"
                 disable="true" minWidth="-Infinity"/>
@@ -28,19 +31,21 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="PHIẾU THU MỚI NHẤT" styleClass="tieu-de-khung"/>
-            <Label text="Chọn phiếu còn hiệu lực và có tiền để xem trước hoặc in lại. Hiện tối đa 500 phiếu."
+            <Label text="Chọn một phiếu để in biên lai hoặc hủy. Hiện tối đa 500 phiếu mới nhất."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
         <TableView fx:id="bangPhieu" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="cotSo" text="Số biên lai" prefWidth="180"/>
-                <TableColumn fx:id="cotHo" text="Căn hộ" prefWidth="110"/>
-                <TableColumn fx:id="cotNgay" text="Ngày thu" prefWidth="160"/>
-                <TableColumn fx:id="cotTong" text="Tổng tiền" styleClass="cot-so" prefWidth="150"/>
-                <TableColumn fx:id="cotSoLanIn" text="Số lần in" styleClass="cot-so" prefWidth="100"/>
-                <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="140"/>
+                <TableColumn fx:id="cotSo" text="Số biên lai" prefWidth="150"/>
+                <TableColumn fx:id="cotHo" text="Căn hộ" prefWidth="80"/>
+                <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="120"/>
+                <TableColumn fx:id="cotNgay" text="Ngày thu" prefWidth="170"/>
+                <TableColumn fx:id="cotTong" text="Tổng tiền" styleClass="cot-so" prefWidth="110"/>
+                <TableColumn fx:id="cotSoLanIn" text="Số lần in" styleClass="cot-so" prefWidth="85"/>
             </columns>
         </TableView>
+        <Label fx:id="chiTietHuy" styleClass="mo-ta-khung" wrapText="true"
+               minHeight="-Infinity" visible="false" managed="false"/>
     </VBox>
 </VBox>
