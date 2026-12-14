@@ -25,6 +25,9 @@
         <Tab text="Tra cứu phí">
             <fx:include source="tra-cuu-phi.fxml"/>
         </Tab>
+        <Tab text="Thu khoản bắt buộc">
+            <fx:include source="thu-khoan.fxml"/>
+        </Tab>
         <Tab text="Đóng góp tự nguyện">
             <fx:include source="dong-gop.fxml"/>
         </Tab>

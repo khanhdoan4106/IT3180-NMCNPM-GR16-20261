@@ -36,8 +36,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
     static final int SO_TOI_DA = 99999;
 
     /** Câu nhắc cuối mỗi lỗi khoản phải nộp (giả định 34). */
-    static final String TRA_CUU_LAI = " Vui lòng tra cứu lại công nợ của hộ "
-            + "rồi thu.";
+    public static final String TRA_CUU_LAI = " Vui lòng tra cứu lại công "
+            + "nợ của hộ rồi thu.";
 
     /**
      * Khóa một khoản phải nộp kèm tên khoản và tháng; chỉ khóa dòng

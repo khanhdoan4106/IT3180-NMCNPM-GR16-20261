@@ -64,6 +64,7 @@
 
 ## Ghi chú thiết kế
 
-- Đi đúng kiến trúc View → Controller → Service → DAO: `thu-phi.fxml`, `ThuPhiController`, `ThuPhiService`, `PhieuThuDao`/`PhieuThuDaoJdbc`; Service kiểm quyền bằng `PhanQuyen.yeuCau(ManHinh.THU_PHI)`. Các lớp này chưa có trong mã nguồn, tên đặt theo quy ước ở `kien-truc.md` mục 3 và tên `PhieuThuDao` đã dùng ở biểu đồ tuần tự UC023.
+- Đi theo kiến trúc View → Controller → Service → DAO: tab `thu-khoan.fxml`, `ThuTienController`, `TraCuuPhiService`, `DongGopService`, `PhieuThuService` và `PhieuThuDao`/`PhieuThuDaoJdbc`. Service kiểm quyền bằng `PhanQuyen.yeuCau(ManHinh.THU_PHI)`.
 - Chặn thu trùng ở CSDL bằng cột sinh `phai_nop_da_thu` (UNIQUE); số biên lai lấy từ `bo_dem_bien_lai` khóa theo năm trong cùng giao dịch, nên hủy giao dịch thì số không nhảy.
 - Đóng góp tự nguyện trên cùng màn hình thuộc UC018; khi lập phiếu chung, các dòng đóng góp lưu cùng phiếu với `phai_nop_id` để trống.
+- Tab thu hỗ trợ chọn tất cả hoặc từng khoản, tự cộng tổng và hiển thị ngày thu sau khi lập phiếu.
