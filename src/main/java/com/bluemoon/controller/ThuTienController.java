@@ -33,6 +33,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -50,6 +51,7 @@ public class ThuTienController {
     private final TraCuuPhiService traCuu;
     private final DongGopService dongGop;
     private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
+    @FXML private ScrollPane cuon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
     @FXML private TableView<DongNo> bangNo;
     @FXML private TableColumn<DongNo, Boolean> cotChon;
@@ -212,6 +214,7 @@ public class ThuTienController {
             thanhCong.setText("Đã lập phiếu " + p.soBienLai() + ", tổng "
                     + tien(p.tongTien()) + ".");
             thanhCong.setVisible(true);
+            cuonToiThongBao();
         } catch (LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
             // Câu báo từ DAO khi khoản phải nộp đã đổi ở máy khác.
@@ -245,6 +248,11 @@ public class ThuTienController {
 
     private void hienLoi(String s) {
         thanhCong.setVisible(false); loi.setText(s); loi.setVisible(true);
+        cuonToiThongBao();
+    }
+    /** Thông báo nằm ở đầu vùng cuộn, nút xác nhận ở cuối (ui.md). */
+    private void cuonToiThongBao() {
+        cuon.setVvalue(0);
     }
     private void anThongBao() {
         loi.setVisible(false);
