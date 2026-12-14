@@ -5,10 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.DongBienLai;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -87,6 +89,15 @@ class BienLaiServiceTest {
         assertEquals("Vui lòng chọn phiếu thu.", assertThrows(
                 IllegalArgumentException.class,
                 () -> BienLaiService.kiemTraDuocIn(null)).getMessage());
+    }
+
+    @Test
+    void dongBatBuocGhiThangConDongGopThiKhong() {
+        assertEquals("Phí dịch vụ – tháng 11/2026", new DongBienLai(
+                "Phí dịch vụ", YearMonth.of(2026, 11), BigDecimal.ONE)
+                .moTa());
+        assertEquals("Quỹ khuyến học", new DongBienLai("Quỹ khuyến học",
+                null, BigDecimal.ONE).moTa());
     }
 
     @Test

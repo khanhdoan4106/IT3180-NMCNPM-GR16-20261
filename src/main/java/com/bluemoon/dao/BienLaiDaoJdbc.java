@@ -6,10 +6,12 @@ import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongBienLai;
 import com.bluemoon.model.NguoiDung;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -40,9 +42,12 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             + CHU_HO
             + "WHERE p.id = ?";
 
-    private static final String SQL_CAC_KHOAN = "SELECT k.ten, ct.so_tien "
-            + "FROM phieu_thu_chi_tiet ct JOIN khoan_phi k "
-            + "ON k.id = ct.khoan_phi_id WHERE ct.phieu_thu_id = ? "
+    private static final String SQL_CAC_KHOAN = "SELECT k.ten, d.thang, "
+            + "ct.so_tien FROM phieu_thu_chi_tiet ct "
+            + "JOIN khoan_phi k ON k.id = ct.khoan_phi_id "
+            + "LEFT JOIN phai_nop pn ON pn.id = ct.phai_nop_id "
+            + "LEFT JOIN dot_thu d ON d.id = pn.dot_thu_id "
+            + "WHERE ct.phieu_thu_id = ? "
             + "ORDER BY ct.id";
 
     private static final String SQL_GHI_NHAN_IN = "UPDATE phieu_thu "
@@ -149,7 +154,10 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             ps.setInt(1, phieuId);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
+                    Date thang = rs.getDate("thang");
                     ketQua.add(new DongBienLai(rs.getString("ten"),
+                            thang == null ? null
+                                    : YearMonth.from(thang.toLocalDate()),
                             rs.getBigDecimal("so_tien")));
                 }
             }

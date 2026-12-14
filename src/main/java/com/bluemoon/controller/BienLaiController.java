@@ -201,7 +201,7 @@ public class BienLaiController {
         trang.getChildren().add(nhan("CÁC KHOẢN THU", 11, true));
         for (DongBienLai dong : phieu.cacKhoan()) {
             HBox hang = new HBox(12);
-            Label ten = nhan(dong.tenKhoan(), 10, false);
+            Label ten = nhan(dong.moTa(), 10, false);
             Label soTien = nhan(tien(dong.soTien()), 10, false);
             ten.setWrapText(true);
             HBox.setHgrow(ten, Priority.ALWAYS);
