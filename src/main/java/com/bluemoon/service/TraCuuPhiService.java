@@ -4,9 +4,9 @@ import com.bluemoon.dao.TraCuuPhiDao;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.util.ManHinh;
-import java.text.Normalizer;
+import com.bluemoon.util.TimKiem;
+import java.math.BigDecimal;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Nghiệp vụ tra cứu công nợ phí theo mã căn hộ hoặc tên chủ hộ (US-010).
@@ -30,7 +30,7 @@ public class TraCuuPhiService {
      * @param cacKhoanNo danh sách khoản bắt buộc chưa đóng lớn hơn 0
      * @param tongNo tổng số tiền còn phải nộp (đồng)
      */
-    public record KetQuaCongNo(List<KhoanNo> cacKhoanNo, long tongNo) {
+    public record KetQuaCongNo(List<KhoanNo> cacKhoanNo, BigDecimal tongNo) {
     }
 
     /**
@@ -43,7 +43,7 @@ public class TraCuuPhiService {
     public List<HoTraCuuPhi> timHo(String tuKhoa) {
         PhanQuyen.yeuCau(ManHinh.THU_PHI);
         List<HoTraCuuPhi> tatCa = dao.layDanhSachHoTraCuu();
-        String chuan = chuanHoa(tuKhoa);
+        String chuan = TimKiem.boDau(tuKhoa).strip();
         if (chuan.isEmpty()) {
             return tatCa;
         }
@@ -68,27 +68,14 @@ public class TraCuuPhiService {
                     "Vui lòng chọn hộ gia đình hợp lệ.");
         }
         List<KhoanNo> hopLe = dao.layKhoanNoTheoHo(hoId).stream()
-                .filter(k -> k.soTien() > 0)
+                .filter(k -> k.soTien().signum() > 0)
                 .toList();
-        long tong = hopLe.stream().mapToLong(KhoanNo::soTien).sum();
+        BigDecimal tong = hopLe.stream().map(KhoanNo::soTien)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
         return new KetQuaCongNo(hopLe, tong);
     }
 
     private static boolean khop(String giaTri, String tuKhoaChuan) {
-        return chuanHoa(giaTri).contains(tuKhoaChuan);
-    }
-
-    /**
-     * Đổi về chữ thường và bỏ dấu tiếng Việt (gồm cả đ -> d).
-     * Nên gọi thẳng hàm tương ứng trong {@code TimKiem} nếu dự án đã có.
-     */
-    static String chuanHoa(String chuoi) {
-        if (chuoi == null) {
-            return "";
-        }
-        String cat = chuoi.trim().toLowerCase(Locale.ROOT)
-                .replace('đ', 'd');
-        String tachDau = Normalizer.normalize(cat, Normalizer.Form.NFD);
-        return tachDau.replaceAll("\\p{M}+", "");
+        return TimKiem.boDau(giaTri).strip().contains(tuKhoaChuan);
     }
 }

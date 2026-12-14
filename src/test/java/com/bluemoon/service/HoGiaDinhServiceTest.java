@@ -1,6 +1,7 @@
 package com.bluemoon.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,11 +12,14 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
+import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -220,6 +224,9 @@ class HoGiaDinhServiceTest {
         private YeuCauThemHo daLuu;
         private final List<HoGiaDinh> daChuyenDi = new ArrayList<>();
         private int hoChuyenDi;
+        private YeuCauSuaHo daSua;
+        private YearMonth thangChot;
+        private boolean coThayDoi = true;
         private NguoiDung nguoiChuyenDi;
 
         @Override
@@ -264,6 +271,17 @@ class HoGiaDinhServiceTest {
         }
 
         @Override
+        public boolean suaHo(YeuCauSuaHo yc, NguoiDung nguoiDung) {
+            daSua = yc;
+            return coThayDoi;
+        }
+
+        @Override
+        public Optional<YearMonth> thangChotGanNhat(int hoId) {
+            return Optional.ofNullable(thangChot);
+        }
+
+        @Override
         public BigDecimal tongNoCuaHo(int hoId) {
             return new BigDecimal("150000");
         }
@@ -279,6 +297,84 @@ class HoGiaDinhServiceTest {
     private static HoGiaDinh ho(int id, String ma, String chuHo) {
         return new HoGiaDinh(id, ma, LoaiCanHo.CAN_HO, 1,
                 new BigDecimal("50.00"), chuHo, null, 1, LocalDate.now());
+    }
+
+    // US-028: sửa thông tin hộ
+
+    private static YeuCauSuaHo sua(Integer tang, String dienTich,
+            String dienThoai) {
+        return new YeuCauSuaHo(7, LoaiCanHo.CAN_HO, tang,
+                dienTich == null ? null : new BigDecimal(dienTich),
+                dienThoai, LocalDate.of(2026, 11, 1));
+    }
+
+    private static String loiKhiSua(YeuCauSuaHo yc) {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        String loi = assertThrows(IllegalArgumentException.class,
+                () -> new HoGiaDinhService(dao).suaHoGiaDinh(yc))
+                .getMessage();
+        assertNull(dao.daSua);
+        return loi;
+    }
+
+    @Test
+    void ac080_suaHoChuanHoaRoiGoiDao() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+
+        assertTrue(service.suaHoGiaDinh(sua(1, "80.5", " 0912345678 ")));
+        assertEquals("0912345678", dao.daSua.soDienThoai());
+        assertTrue(service.suaHoGiaDinh(sua(30, "9999.99", "  ")));
+        assertNull(dao.daSua.soDienThoai());
+
+        dao.coThayDoi = false;
+        assertFalse(service.suaHoGiaDinh(sua(30, "80.5", null)));
+    }
+
+    @Test
+    void ac081_suaHoSaiDuLieuThiBaoDungTruongVaKhongLuu() {
+        assertEquals("Vui lòng nhập đầy đủ: loại căn hộ, tầng, diện tích, "
+                + "ngày chuyển đến.", loiKhiSua(new YeuCauSuaHo(
+                        7, null, null, null, null, null)));
+        assertTrue(loiKhiSua(sua(0, "80", null)).startsWith("Tầng"));
+        assertTrue(loiKhiSua(sua(31, "80", null)).startsWith("Tầng"));
+        assertTrue(loiKhiSua(sua(5, "0", null)).startsWith("Diện tích"));
+        assertTrue(loiKhiSua(sua(5, "-5", null)).startsWith("Diện tích"));
+        assertTrue(loiKhiSua(sua(5, "10000", null)).contains("9.999,99"));
+        assertTrue(loiKhiSua(sua(5, "80.555", null)).contains("hai chữ số"));
+        assertTrue(loiKhiSua(sua(5, "80", "0912345678901234"))
+                .startsWith("Số điện thoại"));
+    }
+
+    @Test
+    void ac082_chiNhacKhiDoiDienTichCuaHoDaChot() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+        HoGiaDinh cu = ho(7, "A-101", "Nguyễn Văn A"); // 50,00 m²
+
+        assertTrue(service.thangChotCanNhac(cu, sua(1, "60", null))
+                .isEmpty());
+        dao.thangChot = YearMonth.of(2026, 11);
+        assertEquals(Optional.of(YearMonth.of(2026, 11)),
+                service.thangChotCanNhac(cu, sua(1, "60", null)));
+        assertTrue(service.thangChotCanNhac(cu, sua(9, "50.0", null))
+                .isEmpty());
+        assertThrows(IllegalArgumentException.class,
+                () -> service.thangChotCanNhac(cu, sua(1, "0", null)));
+    }
+
+    @Test
+    void khongDuQuyenThiKhongSuaDuocHo() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+        PhienDangNhap.batDau(new NguoiDung(
+                2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.suaHoGiaDinh(sua(1, "80", null)));
+        PhienDangNhap.ketThuc();
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.suaHoGiaDinh(sua(1, "80", null)));
+        assertNull(dao.daSua);
     }
 
     @Test

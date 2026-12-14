@@ -36,9 +36,22 @@ class BienDongNhanKhauServiceTest {
         }
 
         @Override
+        public void suaNgayChuyenDen(Connection ketNoi, int hoId,
+                LocalDate ngayCu, LocalDate ngayMoi) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void ghi(Connection ketNoi, int hoId, int nhanKhauId,
                 LoaiBienDong loai, LocalDate ngay, String ghiChu,
                 int nguoiGhiId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void suaDotTamTru(Connection ketNoi, int nhanKhauId,
+                LoaiBienDong loaiCu, LocalDate ngayCu, LoaiBienDong loaiMoi,
+                LocalDate ngayMoi, String ghiChu) {
             throw new UnsupportedOperationException();
         }
 

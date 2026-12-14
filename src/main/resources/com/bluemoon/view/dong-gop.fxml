@@ -22,7 +22,7 @@
                wrapText="true" visible="false"/>
 
         <HBox styleClass="khung" alignment="CENTER_LEFT">
-            <Label text="Hộ gia đình *" minWidth="-Infinity"/>
+            <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
             <ComboBox fx:id="oHo" prefWidth="320"
                       promptText="Chọn mã hộ - tên chủ hộ..."/>
             <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
@@ -44,7 +44,7 @@
                        GridPane.rowIndex="0" GridPane.columnIndex="2"/>
                 <Label text="Đã ghi" styleClass="chu-phu" minWidth="-Infinity"
                        GridPane.rowIndex="0" GridPane.columnIndex="3"/>
-                <Label text="Số tiền lần này (đ)" styleClass="chu-phu" minWidth="-Infinity"
+                <Label fx:id="tieuDeSoTien" text="Số tiền lần này (đ)" styleClass="chu-phu" minWidth="-Infinity"
                        GridPane.rowIndex="0" GridPane.columnIndex="4"/>
             </GridPane>
             <Label fx:id="lblKhongCoQuy" visible="false"
@@ -60,16 +60,16 @@
                        minHeight="-Infinity"/>
             </VBox>
             <GridPane hgap="16" vgap="10">
-                <Label text="Hình thức thanh toán *"
+                <Label text="Hình thức thanh toán *" styleClass="nhan-truong"
                        GridPane.rowIndex="0" GridPane.columnIndex="0"/>
                 <ComboBox fx:id="oHinhThuc" prefWidth="200"
                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                <Label text="Người nộp"
+                <Label text="Người nộp" styleClass="nhan-truong"
                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                 <TextField fx:id="oNguoiNop" promptText="Họ tên, nếu khác chủ hộ"
                            onAction="#luu"
                            GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                <Label text="Ghi chú"
+                <Label text="Ghi chú" styleClass="nhan-truong"
                        GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                 <TextField fx:id="oGhiChu" promptText="Tùy chọn" onAction="#luu"
                            GridPane.rowIndex="2" GridPane.columnIndex="1"/>

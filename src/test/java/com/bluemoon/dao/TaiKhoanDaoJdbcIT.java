@@ -194,7 +194,9 @@ class TaiKhoanDaoJdbcIT {
         assertFalse(dao.doiVaiTro(a, VaiTro.THU_QUY, quanTri));
         assertTrue(dao.timTheoId(a).orElseThrow().hoatDong());
         assertTrue(dao.datHoatDong(b, true, quanTri));
-        assertTrue(dao.datHoatDong(a, false, quanTri));
+        // Giả định 18: không tự khóa; Quản trị viên thứ hai khóa.
+        assertTrue(dao.datHoatDong(a, false,
+                dao.timTheoId(b).orElseThrow().nguoiDung()));
         assertFalse(dao.datHoatDong(a + 1000, true, quanTri));
         assertEquals("KHOA_TAI_KHOAN", thaoTacNhatKyCuoi());
         assertEquals("Trạng thái: Đang hoạt động → Đã khóa",

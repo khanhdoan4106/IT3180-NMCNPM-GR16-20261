@@ -18,9 +18,9 @@ import java.util.Set;
  *
  * <p>Cách US-011 dùng: dựng mỗi khoản phải nộp được chọn thành
  * {@link DongPhieuThu#khoanPhaiNop}, gom vào {@link YeuCauLapPhieu} kèm
- * hình thức thanh toán, người nộp, ghi chú rồi gọi {@link #lapPhieu}. Kiểm
- * tra khoản vừa được thu hoặc vừa bị sửa ở máy khác (giả định 34) là phần
- * của US-011.
+ * hình thức thanh toán, người nộp, ghi chú rồi gọi {@link #lapPhieu}. Khoản
+ * khác hộ, khác khoản thu, vừa được thu hoặc vừa bị sửa ở máy khác bị từ
+ * chối cả phiếu trong giao dịch lập phiếu (giả định 23, 34).
  */
 public class PhieuThuService {
 
@@ -48,11 +48,18 @@ public class PhieuThuService {
      * @param yc dữ liệu phiếu
      * @return phiếu vừa lập kèm số biên lai
      * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đủ quyền
-     * @throws LoiNghiepVu khi dữ liệu phiếu không hợp lệ
+     * @throws LoiNghiepVu khi dữ liệu phiếu không hợp lệ, hộ đã chuyển đi
+     *         mà phiếu có đóng góp, hoặc một khoản phải nộp không còn khớp
+     *         CSDL (giả định 34)
      */
     public PhieuThu lapPhieu(YeuCauLapPhieu yc) {
         NguoiDung nguoiThu = PhanQuyen.yeuCau(ManHinh.THU_PHI);
-        return phieuThuDao.lapPhieu(kiemTra(yc), nguoiThu);
+        YeuCauLapPhieu daKiem = kiemTra(yc);
+        try {
+            return phieuThuDao.lapPhieu(daKiem, nguoiThu);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new LoiNghiepVu(e.getMessage());
+        }
     }
 
     /**

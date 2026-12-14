@@ -13,17 +13,32 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   không đủ chỗ; dưới cùng là thẻ người đăng nhập và nút Đăng xuất. Danh
   sách mục theo `ManHinh` và phân quyền, không theo menu minh họa trong
   Figma.
-- Mỗi mục menu có ô viết tắt hai chữ (`VietTat`, không trùng nhau); mục
-  đang mở nền sáng hơn, chữ đậm, có vạch màu chính bên trái.
+- Mỗi mục menu có biểu tượng 20 px (`BieuTuong`, vẽ bằng `SVGPath`, bộ
+  Material Design Icons, giấy phép Apache 2.0); màn chưa có biểu tượng thì
+  dùng ô viết tắt hai chữ (`VietTat`, không trùng nhau). Mục đang mở nền
+  sáng hơn, chữ đậm, có vạch màu chính bên trái. Trong FXML dùng
+  `<HinhBieuTuong ten="…"/>` với tên hằng trong `BieuTuong`.
 - Thanh đầu nền trắng, viền dưới mờ: bên trái là đường dẫn "BlueMoon /
-  Nhóm / Màn hình" (bỏ nhóm khi trùng tên màn), bên phải là người đăng
-  nhập. Không có ô tìm nhanh và chuông thông báo vì không có trong yêu
-  cầu.
+  Nhóm / Màn hình" (bỏ nhóm khi trùng tên màn), bên phải là ngày hôm nay
+  (vd "Thứ Sáu, 11/12/2026"). Người đăng nhập chỉ hiện một lần, ở thẻ cuối
+  menu cạnh nút Đăng xuất, không lặp lại trên thanh đầu. Không có ô tìm
+  nhanh và chuông thông báo vì không có trong yêu cầu.
 - Mỗi màn: hàng tiêu đề (`dau-trang`) gồm tiêu đề, một dòng mô tả và nút
   chính ở góc phải; hàng này và thông báo luôn nhìn thấy, phần dưới cuộn
-  được. Nội dung chia thành khung trắng bo 12 (`khung`); đầu khung
+  được. Nội dung chia thành khung trắng bo 12 (`khung`), có bóng đổ rất
+  nhẹ (màu `-mau-bong`), cách nhau 24, đệm trong 24; đầu khung
   (`dau-khung`) là tiêu đề in hoa đậm và một dòng phụ. Nhãn đứng trên ô
-  nhập (`o-form` trong `luoi-form`).
+  nhập (`o-form` trong `luoi-form`), in đậm bằng lớp `nhan-truong`.
+- Lưới form ba cột (`luoi-form` có ba `ColumnConstraints`) tự xếp lại hai
+  cột khi lưới hẹp hơn 900 px (`LuoiForm`), giữ thứ tự đọc; không cần gọi
+  riêng ở controller vì `DieuHuong` áp cho mọi màn vừa nạp
+  (`GiaoDienChung`).
+- Trang chính: thẻ số liệu, khung "Tác vụ nhanh" (nút phụ có biểu tượng mở
+  các màn có sẵn, lọc theo vai trò như menu) và biểu đồ giãn hết phần còn
+  lại. Tháng hiện tại chưa chốt thì có băng nhắc ở trên cùng: nền cảnh báo
+  nhạt, vạch cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải
+  thích và nút chính "Mở Chốt công nợ" bên phải. Phần dưới hàng tiêu đề
+  cuộn được như các màn khác.
 - **Mỗi màn tối đa một nút chính**; các nút khác là nút phụ. Màn Tài khoản
   tính theo từng tab, nút chính nằm trong khung của tab.
 - Màn đăng nhập và tab Tạo tài khoản chia đôi: trái nền màu menu có logo
@@ -64,6 +79,10 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 | thành công | `#166534` trên `#E6F4EC` | Thông báo, nhãn Đang ở, Đang hoạt động, Đang thu |
 | cảnh báo | `#8A4B08` trên `#FFF3DC` | Thông báo, nhãn cần chú ý |
 | trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã đóng, Đã chuyển đi |
+| dòng rê chuột | `#EEF3FF` | Dòng bảng khi rê chuột, dòng có tiêu điểm |
+| nền cảnh báo | `#FFF3DC` | Nền nhãn cảnh báo, băng nhắc chốt công nợ |
+| bóng khung | `rgba(15, 23, 42, 0.07)` | Bóng đổ của khung, thẻ số liệu |
+| trang trí | trắng 5% / màu chính 35% | Vòng tròn mờ trên nửa trái màn đăng nhập (không có chữ đè lên) |
 
 **Vì sao không dùng màu trạng thái trong Figma:** `#C64651`, `#16865B`,
 `#B97813`, `#697586` chỉ đạt 4,45, 4,26, 3,40, 4,36:1 trên nền `#F5F7FB` và
@@ -75,8 +94,8 @@ Màu riêng cho biểu đồ công nợ:
 | Phần | Màu |
 |---|---|
 | Thu đúng hạn | màu chính đậm |
-| Thu trễ hạn | `#D97706` |
-| Còn nợ | nền `#E2E8F0`, viền màu chữ phụ |
+| Thu trễ hạn | `#D97706` (biến `-mau-thu-tre-han`) |
+| Còn nợ | nền `#E2E8F0` (biến `-mau-con-no`), viền màu chữ phụ `#526077`: 6,37:1 trên nền trắng, đạt ≥ 3:1 (WCAG 1.4.11) |
 
 ## Tương phản
 
@@ -90,15 +109,20 @@ Màu riêng cho biểu đồ công nợ:
 | Chữ trắng / màu chính; màu chính đậm | 5,44; 7,48 |
 | Chữ trắng / màu menu; menu rê; menu chọn | 17,04; 14,00; 11,17 |
 | Chữ menu / màu menu; menu thẻ | 9,61; 7,84 |
-| Chữ / nền; dòng xen kẽ; dòng chọn | 16,65; 17,06; 14,17 |
+| Chữ / nền; dòng xen kẽ; dòng chọn; dòng rê chuột | 16,65; 17,06; 14,17; 16,07 |
+| Chữ menu / menu chọn (cuối dải màu màn đăng nhập) | 6,30 |
+| Màu chính đậm (biểu tượng) / nền thông tin | 6,55 |
 | Chữ phụ / bề mặt; nền; nền trung tính | 6,37; 5,94; 5,62 |
 | Màu chính đậm / nền; nền thông tin | 6,97; 6,55 |
 | Lỗi / bề mặt; nền; nền lỗi | 6,47; 6,03; 5,66 |
 | Thành công / bề mặt; nền; nền thành công | 7,13; 6,65; 6,29 |
 | Cảnh báo / bề mặt; nền; nền cảnh báo | 6,79; 6,34; 6,18 |
+| Chữ / nền cảnh báo (băng nhắc) | 16,24 |
+| Chữ phụ / dòng rê chuột | 5,73 |
 
-- Trạng thái trong bảng là nhãn bo tròn (`NhanTrangThai`), luôn ghi đủ
-  chữ; màu chỉ hỗ trợ.
+- Trạng thái trong bảng là nhãn dạng viên thuốc (`NhanTrangThai`, bo tròn
+  hẳn, đệm 4 12 4 10, chữ đậm 14) có chấm tròn cùng màu chữ đứng trước,
+  luôn ghi đủ chữ; màu chỉ hỗ trợ.
 - Thêm màu mới thì đo tương phản trước khi dùng.
 
 ## Chữ
@@ -117,6 +141,8 @@ nhãn trục biểu đồ, dòng phụ, thông báo lỗi. Trang in giữ chữ 
 | Số lớn | 34 / Bold | Thẻ số liệu |
 | Nội dung | 16 / Regular | Dữ liệu trong bảng, ô nhập, nhãn |
 | Nhãn bảng | 15 / Bold | Tiêu đề cột |
+| Nhãn ô nhập | 16 / Bold | Nhãn trên ô nhập (`nhan-truong`) |
+| Tiêu đề băng nhắc | 17 / Bold | Câu nhắc chốt công nợ ở Trang chính |
 | Chú thích | 14–16 / Regular | Ghi chú, gợi ý dưới ô, trục biểu đồ |
 | Nút | 16 / Bold | Chữ trên nút |
 
@@ -131,10 +157,11 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ |
 | Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
-| Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ |
-| Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ), vòng ngoài cách 2 px (nút chính, nút nguy hiểm). Ô không đổi kích thước khi có tiêu điểm |
-| Bảng | Hàng tiêu đề nền màu nền, chữ phụ 15 đậm; dòng cao 40, xen kẽ trắng / xám nhạt; dòng chọn có vạch màu chính bên trái; trạng thái là nhãn bo tròn; bảng trống có câu báo tiếng Việt |
-| Cột bảng | Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) đủ rộng để không bị rút gọn "…" ở 1120×645; cột số và tiền căn phải |
+| Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ; rê chuột viền màu chữ phụ |
+| Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
+| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
+| Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu, khoản phí) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
+| Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng (ít nhất 3 dòng), khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px; tab thường chữ phụ |
 
 ## Quy tắc biểu đồ
@@ -146,9 +173,12 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 - **Cột đúng tỷ lệ** với thang Y, không cắt gốc, không phóng đại; cột chồng
   thì các phần cùng đơn vị, cộng lại đúng chiều cao cột. Ghi số liệu trên
   đầu cột khi cần.
-- **Bề rộng cột** khoảng 45% khoảng cách giữa hai mốc, tối đa 72 px.
+- **Bề rộng cột** khoảng 45% khoảng cách giữa hai mốc, tối đa 72 px
+  (`util/BeRongCot`, tính lại khi trục X đổi cỡ).
 - **Chú giải** khi có từ hai chuỗi dữ liệu, đặt dưới biểu đồ. Phần "còn
   thiếu" dùng màu trung tính nhạt có viền, không dùng đỏ đặc.
+- **Chỉ vẽ chuỗi có dữ liệu thật:** không thêm chuỗi ứng dụng không lưu (vd
+  "Miễn giảm"), không dùng số liệu mẫu.
 - **Kỳ chưa kết thúc** ghi rõ bằng chú thích (vd "Tháng 11 đang thu, tính
   đến hôm nay"); kỳ chưa có số liệu ghi chữ tại vị trí của kỳ (vd "Chưa
   chốt"), không vẽ cột 0.

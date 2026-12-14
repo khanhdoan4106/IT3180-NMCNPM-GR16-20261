@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.DongPhieuThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiCanHo;
@@ -13,11 +15,14 @@ import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhatKy;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiKhoanPhi;
+import com.bluemoon.model.YeuCauLapPhieu;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.DangNhapService;
+import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.util.MatKhau;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -226,6 +231,39 @@ class ChotCongNoIT {
         assertEquals(null, hienTai.nguoiSua());
         assertEquals(null, hienTai.ghiChu());
         assertEquals(nhatKyTruoc, demNhatKy());
+    }
+
+    @Test
+    void ac026_khoanDaCoPhieuThuBiChanVaHuyPhieuXongDuocSua()
+            throws SQLException {
+        ChotCongNoService service = service(new PhaiNopDaoJdbc(nguon));
+        service.chot(THANG_11);
+        PhaiNop muc = service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.maCanHo().equals("A-101")
+                        && p.tenKhoanPhi().equals("Phí dịch vụ"))
+                .findFirst().orElseThrow();
+
+        PhieuThu phieu = new PhieuThuDaoJdbc(nguon).lapPhieu(
+                new YeuCauLapPhieu(hoA, List.of(DongPhieuThu.khoanPhaiNop(
+                        muc.khoanPhiId(), muc.id(), muc.soTien())),
+                        HinhThucThanhToan.TIEN_MAT, "Chủ hộ A-101", null),
+                thuQuy);
+
+        LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
+                () -> service.suaSoTien(muc.id(), BigDecimal.ZERO, "Thử sửa"));
+        assertTrue(loi.getMessage().contains(phieu.soBienLai()));
+        assertTrue(loi.getMessage().contains("hủy phiếu thu trước"));
+
+        // Khi phiếu thu bị hủy (con_hieu_luc = FALSE), được phép sửa lại.
+        chay("UPDATE phieu_thu SET da_huy = TRUE, nguoi_huy = "
+                + thuQuy.id() + ", thoi_diem_huy = NOW(), "
+                + "ly_do_huy = 'Nhập nhầm' WHERE id = " + phieu.id());
+        chay("UPDATE phieu_thu_chi_tiet SET con_hieu_luc = FALSE "
+                + "WHERE phieu_thu_id = " + phieu.id());
+
+        PhaiNop sau = service.suaSoTien(muc.id(), BigDecimal.ZERO,
+                "Sau hủy phiếu");
+        assertEquals(0, BigDecimal.ZERO.compareTo(sau.soTien()));
     }
 
     private ChotCongNoService service(PhaiNopDao phaiNopDao) {

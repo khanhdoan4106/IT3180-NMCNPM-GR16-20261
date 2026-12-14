@@ -25,6 +25,7 @@ class TamTruTamVangServiceTest {
     private LoaiCuTru loaiCuTru = LoaiCuTru.TAM_TRU;
     private boolean chongNgay;
     private YeuCauKhaiBao daLuu;
+    private YeuCauKhaiBao daSua;
 
     private final TamTruTamVangDao dao = new TamTruTamVangDao() {
         @Override
@@ -49,6 +50,13 @@ class TamTruTamVangServiceTest {
         }
 
         @Override
+        public boolean suaKhaiBao(int dotId, YeuCauKhaiBao yc,
+                NguoiDung nguoiDung) {
+            daSua = yc;
+            return true;
+        }
+
+        @Override
         public int themKhaiBao(YeuCauKhaiBao yc, NguoiDung nguoiDung) {
             daLuu = yc;
             return 1;
@@ -66,6 +74,55 @@ class TamTruTamVangServiceTest {
     @AfterEach
     void dangXuat() {
         PhienDangNhap.ketThuc();
+    }
+
+    // US-031: sửa đợt tạm trú, tạm vắng
+
+    private static YeuCauKhaiBao dot(String loai, String soGiay, LocalDate tu,
+            LocalDate den, String noiDen) {
+        return new YeuCauKhaiBao(1, loai, soGiay, tu, den, "  ", noiDen);
+    }
+
+    private String loiKhiSua(YeuCauKhaiBao yc) {
+        String loi = org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> service.suaKhaiBao(3, yc)).getMessage();
+        org.junit.jupiter.api.Assertions.assertNull(daSua);
+        return loi;
+    }
+
+    @Test
+    void ac094_suaDotChuanHoaRoiGoiDao() {
+        service.suaKhaiBao(3, dot("TAM_VANG", " G1 ",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 9),
+                " Huế "));
+
+        org.junit.jupiter.api.Assertions.assertEquals("G1", daSua.soGiay());
+        org.junit.jupiter.api.Assertions.assertEquals("Huế",
+                daSua.diaChiTamVang());
+        org.junit.jupiter.api.Assertions.assertNull(daSua.lyDo());
+    }
+
+    @Test
+    void ac095_thieuNgaySaiThuTuHoacGhiNoiDenChoTamTru() {
+        LocalDate ngay = LocalDate.of(2026, 12, 1);
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Vui lòng nhập đủ ngày tháng.",
+                loiKhiSua(dot("TAM_TRU", null, null, ngay, null)));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Ngày bắt đầu không được lớn hơn ngày kết thúc.",
+                loiKhiSua(dot("TAM_TRU", null, ngay, ngay.minusDays(1),
+                        null)));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Đợt tạm trú không ghi nơi đến.",
+                loiKhiSua(dot("TAM_TRU", null, ngay, ngay, "Huế")));
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Số giấy tối đa 30 ký tự.", loiKhiSua(dot("TAM_TRU",
+                        "a".repeat(31), ngay, ngay, null)));
+        // Đến ngày bằng từ ngày thì lưu được.
+        org.junit.jupiter.api.Assertions.assertTrue(
+                service.suaKhaiBao(3, dot("TAM_VANG", null, ngay, ngay,
+                        null)));
     }
 
     @Test

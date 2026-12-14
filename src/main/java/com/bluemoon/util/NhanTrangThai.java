@@ -5,12 +5,16 @@ import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.shape.Circle;
 
 /**
  * Nhãn trạng thái bo tròn trong bảng (docs/design/ui.md): vẫn ghi đủ chữ,
  * màu chỉ hỗ trợ.
  */
 public final class NhanTrangThai {
+
+    /** Bán kính chấm màu trước chữ trạng thái (điểm ảnh). */
+    private static final double BAN_KINH_CHAM = 4;
 
     /** Kiểu nhãn, ứng với lớp CSS cùng tên. */
     public enum Kieu {
@@ -79,6 +83,11 @@ public final class NhanTrangThai {
 
             {
                 setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+                // Chấm tròn trước chữ, cùng màu chữ của nhãn (CSS lớp
+                // "cham"); màu chỉ hỗ trợ, chữ vẫn ghi đủ trạng thái.
+                Circle cham = new Circle(BAN_KINH_CHAM);
+                cham.getStyleClass().add("cham");
+                nhan.setGraphic(cham);
             }
 
             @Override

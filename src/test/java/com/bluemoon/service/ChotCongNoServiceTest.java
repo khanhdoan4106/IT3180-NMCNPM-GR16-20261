@@ -30,8 +30,10 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -374,6 +376,40 @@ class ChotCongNoServiceTest {
         assertEquals(0, phaiNopDao.soLanSua);
     }
 
+    @Test
+    void ac026_khoanDaCoThanhToanBiTuChoiVaYeuCauHuyPhieuTruoc() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+        phaiNopDao.daThu.put(id, "PT-2026-00001");
+
+        LoiNghiepVu loiKiemTra = assertThrows(LoiNghiepVu.class,
+                () -> service.kiemTraDuocSuaSoTien(id));
+        assertTrue(loiKiemTra.getMessage().contains("PT-2026-00001"));
+        assertTrue(loiKiemTra.getMessage().contains("hủy phiếu thu trước"));
+
+        LoiNghiepVu loiSua = assertThrows(LoiNghiepVu.class,
+                () -> service.suaSoTien(id, BigDecimal.ZERO, "Thử sửa"));
+        assertTrue(loiSua.getMessage().contains("PT-2026-00001"));
+        assertEquals(0, new BigDecimal("362500").compareTo(
+                phaiNopDao.luu.get(0).soTien()));
+        assertEquals(1, phaiNopDao.nhatKy.size());
+    }
+
+    @Test
+    void ac026_sauKhiHuyPhieuThuDuocSuaLai() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+        phaiNopDao.daThu.put(id, "PT-2026-00001");
+        phaiNopDao.daThu.remove(id);
+
+        service.kiemTraDuocSuaSoTien(id);
+        PhaiNop sau = service.suaSoTien(id, new BigDecimal("100000"),
+                "Sau hủy phiếu");
+        assertEquals(0, new BigDecimal("100000").compareTo(sau.soTien()));
+    }
+
     /** Hộ giả: chỉ đọc danh sách hộ đang ở. */
     private static final class HoGia implements HoGiaDinhDao {
         private final List<HoGiaDinh> ds = new ArrayList<>();
@@ -382,6 +418,17 @@ class ChotCongNoServiceTest {
         void them(int id, String ma, String dienTich, LocalDate den) {
             ds.add(new HoGiaDinh(id, ma, LoaiCanHo.CAN_HO, 1,
                     new BigDecimal(dienTich), "Chủ hộ " + ma, null, 1, den));
+        }
+
+        @Override
+        public boolean suaHo(com.bluemoon.model.YeuCauSuaHo yeuCau,
+                NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public java.util.Optional<YearMonth> thangChotGanNhat(int hoId) {
+            return java.util.Optional.empty();
         }
 
         @Override
@@ -463,6 +510,23 @@ class ChotCongNoServiceTest {
         }
 
         @Override
+        public boolean tonTaiTenKhac(String ten, LocalDate tuNgay,
+                int khoanId) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean suaTuNguyen(KhoanPhi khoan, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void doiTrangThai(int id, TrangThaiKhoanPhi moi,
+                NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
         public void capNhatDonGia(int id, BigDecimal donGiaMoi,
                 NguoiDung nguoiDung, String noiDungNhatKy) {
             throw new UnsupportedOperationException();
@@ -473,6 +537,7 @@ class ChotCongNoServiceTest {
     private static final class PhaiNopGia implements PhaiNopDao, DotThuDao {
         private final List<PhaiNop> luu = new ArrayList<>();
         private final List<String> nhatKy = new ArrayList<>();
+        private final Map<Integer, String> daThu = new HashMap<>();
         private DotThu dot;
         private int maTiepTheo = 1;
         private int soLanGhi;
@@ -547,8 +612,19 @@ class ChotCongNoServiceTest {
         }
 
         @Override
+        public Optional<String> soBienLaiDaThu(int phaiNopId) {
+            return Optional.ofNullable(daThu.get(phaiNopId));
+        }
+
+        @Override
         public PhaiNop capNhatSoTien(int phaiNopId, BigDecimal soTienMoi,
                 String ghiChu, NguoiDung nguoiSua, TaoNhatKySua taoNhatKy) {
+            String bienLai = daThu.get(phaiNopId);
+            if (bienLai != null) {
+                throw new IllegalStateException(
+                        "Khoản phải nộp đã có thanh toán (phiếu "
+                        + bienLai + "). Vui lòng hủy phiếu thu trước khi sửa.");
+            }
             for (int i = 0; i < luu.size(); i++) {
                 PhaiNop truoc = luu.get(i);
                 if (truoc.id() == phaiNopId) {

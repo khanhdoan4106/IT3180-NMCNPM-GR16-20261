@@ -21,8 +21,22 @@ IntelliJ → Open → chọn thư mục repo → Trust Project, chờ tải thư
 
 ## 3. Dựng cơ sở dữ liệu và cấu hình kết nối
 
-1. Mở MySQL Workbench, kết nối bằng tài khoản root; chạy
-   `database/schema.sql`, rồi `database/seed.sql` (biểu tượng tia sét).
+1. Tạo CSDL rồi nạp `database/schema.sql`, sau đó `database/seed.sql`,
+   bằng tài khoản root. Hai tệp **không tự chọn CSDL**, nên phải chọn
+   trước. Cách dùng MySQL Workbench: mở một cửa sổ truy vấn, chạy
+   ```sql
+   CREATE DATABASE IF NOT EXISTS bluemoon
+       CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+   Trong khung SCHEMAS bấm làm mới, nhấp đúp `bluemoon` (tên in đậm là đang
+   chọn), rồi mở từng tệp và chạy (biểu tượng tia sét). Hoặc dùng dòng lệnh
+   tại thư mục gốc repo (PowerShell; `cmd /c` để tiếng Việt không bị đổi
+   mã khi đưa tệp vào `mysql`):
+   ```powershell
+   $mysql = '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe"'
+   cmd /c "$mysql -u root -p --default-character-set=utf8mb4 bluemoon < database\schema.sql"
+   cmd /c "$mysql -u root -p --default-character-set=utf8mb4 bluemoon < database\seed.sql"
+   ```
 2. Tạo user cho ứng dụng, mỗi người tự đặt mật khẩu. User này chỉ được đọc,
    thêm và sửa dữ liệu; tạo bảng là việc của root:
    ```sql
@@ -69,6 +83,12 @@ Trước mỗi test, bảng của `bluemoon_test` được xóa và tạo lại 
 `database/schema.sql` bằng user quản trị; test đọc, ghi bằng user ứng
 dụng như khi chạy thật.
 
+User ứng dụng trên máy chỉ nên có đúng `SELECT, INSERT, UPDATE` như trên CI.
+Nếu trước đây đã cấp rộng hơn (vd `ALL PRIVILEGES` hoặc thêm `DELETE`) thì
+code lỡ dùng quyền đó vẫn xanh trên máy nhưng đỏ trên CI. Kiểm bằng
+`SHOW GRANTS FOR 'bluemoon'@'localhost';`, thấy thừa thì thu hồi bằng root
+(vd `REVOKE DELETE ON bluemoon_test.* FROM 'bluemoon'@'localhost';`).
+
 `mvn verify` không có `-Pmysql` không chạy kiểm thử tích hợp. Trên GitHub,
 workflow `CI` có hai job chạy cho mọi Pull Request: `build` (`mvn -B
 verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`).
@@ -82,6 +102,7 @@ verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`).
 | `release version 21 not supported` | Chọn JDK 21 trong Project Structure |
 | `'mvn' is not recognized` | Chạy bằng bảng Maven trong IntelliJ |
 | `mvn verify` báo lỗi Checkstyle | Dòng quá 80 cột hoặc có tab: [quy ước mã](design/coding-convention.md) |
+| `ERROR 1046: No database selected` khi chạy `schema.sql`, `seed.sql` | Chưa chọn CSDL (mục 3, bước 1) |
 | `CREATE USER` báo user đã tồn tại | Bỏ qua, chạy tiếp `GRANT` |
 | `command denied to user 'bluemoon'@'localhost'` khi chạy `schema.sql` | Đang chạy bằng user ứng dụng; các script trong `database/` chạy bằng root |
 
@@ -145,3 +166,24 @@ Tệp thay ràng buộc `chk_nky_thao_tac` của bảng `nhat_ky` để thêm ha
 `SUA_THONG_TIN_TAI_KHOAN` và `DOI_MAT_KHAU`; dữ liệu nhật ký đang có được
 giữ nguyên. Chưa chạy thì đổi mật khẩu hoặc sửa thông tin cá nhân sẽ báo
 lỗi CSDL và thao tác bị hủy.
+
+### v0.3.0: không đổi cấu trúc bảng
+
+Sprint 3 dùng các bảng đã có trong `schema.sql` từ v0.2.0 (`dot_thu`,
+`phai_nop`, `phieu_thu`, `phieu_thu_chi_tiet`, `bo_dem_bien_lai`,
+`bien_dong_nhan_khau`). CSDL đang dùng từ v0.2.0 không cần chạy gì. CSDL
+từ v0.1.0 chỉ cần chạy hai mục "Bản sau v0.1.0" ở trên.
+
+### Tuần chốt: nhật ký sửa khoản tự nguyện, sửa tạm trú (US-030, US-031)
+
+Chạy một lần bằng root trên từng CSDL đang dùng. Trong PowerShell, đứng ở
+thư mục dự án (đổi `bluemoon` thành tên CSDL cần nâng cấp):
+
+```powershell
+Get-Content database/migration_us030_us031_nhat_ky.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 bluemoon
+```
+
+Tệp thay ràng buộc `chk_nky_thao_tac` của bảng `nhat_ky` để thêm hai mã
+`SUA_KHOAN_TU_NGUYEN` và `SUA_TAM_TRU_TAM_VANG`; dữ liệu nhật ký đang có
+được giữ nguyên. Chưa chạy thì sửa, đóng, mở lại khoản tự nguyện hoặc sửa
+đợt tạm trú sẽ báo lỗi CSDL và thao tác bị hủy.
