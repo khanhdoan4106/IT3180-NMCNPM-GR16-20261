@@ -111,7 +111,7 @@ public class BienLaiController {
                     taoNoiDung(dayDu, inLai, 520));
             xemTruoc.setFitToWidth(true);
             xemTruoc.setPrefViewportWidth(560);
-            xemTruoc.setPrefViewportHeight(620);
+            xemTruoc.setPrefViewportHeight(480);
             hopThoai.getDialogPane().setContent(xemTruoc);
             hopThoai.showAndWait().filter(nutChonMayIn::equals)
                     .ifPresent(boQua -> in(dayDu, inLai));
@@ -168,9 +168,9 @@ public class BienLaiController {
         trang.setPadding(new Insets(24));
         trang.setPrefWidth(rong);
         trang.setMaxWidth(rong);
-        Label tenDonVi = nhan("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 12, true);
+        Label tenDonVi = nhan("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 14, true);
         Label tieuDe = nhan("BIÊN LAI THU TIỀN", 18, true);
-        Label docLap = nhan("Độc lập - Tự do - Hạnh phúc", 10, false);
+        Label docLap = nhan("Độc lập - Tự do - Hạnh phúc", 14, false);
         tenDonVi.setMaxWidth(Double.MAX_VALUE);
         tieuDe.setMaxWidth(Double.MAX_VALUE);
         docLap.setMaxWidth(Double.MAX_VALUE);
@@ -179,45 +179,45 @@ public class BienLaiController {
         docLap.setStyle(docLap.getStyle() + "-fx-alignment: center;");
         trang.getChildren().addAll(tenDonVi, docLap, tieuDe);
         if (inLai) {
-            Label banInLai = nhan("BẢN IN LẠI", 13, true);
+            Label banInLai = nhan("BẢN IN LẠI", 14, true);
             banInLai.setMaxWidth(Double.MAX_VALUE);
             banInLai.setStyle(banInLai.getStyle() + "-fx-alignment: center;");
             trang.getChildren().add(banInLai);
         }
         trang.getChildren().add(nhan("Số biên lai: " + phieu.soBienLai(),
-                11, true));
-        trang.getChildren().add(nhan("Căn hộ: " + phieu.maCanHo(), 11,
+                14, true));
+        trang.getChildren().add(nhan("Căn hộ: " + phieu.maCanHo(), 14,
                 false));
         trang.getChildren().add(nhan("Chủ hộ: " + giaTri(phieu.tenChuHo()),
-                11, false));
+                14, false));
         trang.getChildren().add(nhan("Người nộp: "
-                + giaTri(phieu.nguoiNop()), 11, false));
+                + giaTri(phieu.nguoiNop()), 14, false));
         trang.getChildren().add(nhan("Ngày thu: "
-                + NGAY_GIO.format(phieu.thoiDiem()), 11, false));
-        trang.getChildren().add(nhan("Người thu: " + phieu.nguoiThu(), 11,
+                + NGAY_GIO.format(phieu.thoiDiem()), 14, false));
+        trang.getChildren().add(nhan("Người thu: " + phieu.nguoiThu(), 14,
                 false));
         trang.getChildren().add(nhan("Hình thức: "
-                + giaTriHinhThuc(phieu.hinhThuc()), 11, false));
-        trang.getChildren().add(nhan("CÁC KHOẢN THU", 11, true));
+                + giaTriHinhThuc(phieu.hinhThuc()), 14, false));
+        trang.getChildren().add(nhan("CÁC KHOẢN THU", 14, true));
         for (DongBienLai dong : phieu.cacKhoan()) {
             HBox hang = new HBox(12);
-            Label ten = nhan(dong.moTa(), 10, false);
-            Label soTien = nhan(tien(dong.soTien()), 10, false);
+            Label ten = nhan(dong.moTa(), 14, false);
+            Label soTien = nhan(tien(dong.soTien()), 14, false);
             ten.setWrapText(true);
             HBox.setHgrow(ten, Priority.ALWAYS);
             hang.getChildren().addAll(ten, soTien);
             trang.getChildren().add(hang);
         }
         trang.getChildren().add(nhan("TỔNG CỘNG: " + tien(phieu.tongTien()),
-                13, true));
+                14, true));
         Label bangChu = nhan("Bằng chữ: "
-                + SoTienBangChu.doc(phieu.tongTien()), 10, false);
+                + SoTienBangChu.doc(phieu.tongTien()), 14, false);
         bangChu.setWrapText(true);
         trang.getChildren().add(bangChu);
-        trang.getChildren().add(nhan("Cảm ơn quý cư dân!", 10, false));
+        trang.getChildren().add(nhan("Cảm ơn quý cư dân!", 14, false));
         HBox kyTen = new HBox(24,
-                nhan("Người nộp", 10, true),
-                nhan("Người thu", 10, true));
+                nhan("Người nộp", 14, true),
+                nhan("Người thu", 14, true));
         trang.getChildren().add(kyTen);
         return trang;
     }
