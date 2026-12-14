@@ -5,6 +5,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v0.4.0] – 14/12/2026 – Sprint 4
+
+Kết thúc Sprint 4 (07/12 – 13/12/2026), phát hành trễ một ngày. Sprint 4 đạt
+33/47 SP. US-011 – US-014 chưa có trên `main`, làm trong tuần chốt. CSDL từ
+v0.3.0 cần chạy `database/migration_us030_us031_nhat_ky.sql` bằng root.
+
 ### Thêm
 
 - US-029 (#160): sửa thông tin nhân khẩu đang ở bằng nút "Sửa" hoặc nhấp đúp
@@ -438,6 +444,8 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.4.0...main
+[v0.4.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.3.0...v0.4.0
+[v0.3.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...v0.2.0
 [v0.1.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0

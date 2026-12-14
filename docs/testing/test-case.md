@@ -860,22 +860,20 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 
 | Lần chạy | Ngày | Lệnh | Số test | Lỗi | Bỏ qua |
 |---|---|---|---|---|---|
-| Kiểm thử đơn vị, máy người viết, nhánh phát hành v0.3.0 | 07/12/2026 | `mvn clean verify` | 304 | 0 | 0 |
-| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` trên `main` 0ce5dd1 | 06/12/2026 | `mvn -B verify -Pmysql` | 304 đơn vị + 72 tích hợp = 376 | 0 | 0 |
+| Kiểm thử đơn vị, máy người viết, nhánh phát hành v0.4.0 | 14/12/2026 | `mvn clean verify` | 365 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` trên `main` 9520fcc | 14/12/2026 | `mvn -B verify -Pmysql` | 365 đơn vị + 125 tích hợp = 490 | 0 | 0 |
 
-Số test theo nhóm lớp ở bản v0.3.0:
+Số test theo nhóm lớp ở bản v0.4.0:
 
 | Nhóm | Số lớp | Số test |
 |---|---|---|
-| Nghiệp vụ (`service`) | 16 | 217 |
-| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 19 | 87 |
-| Tích hợp MySQL (`*IT`) | 15 | 72 |
+| Nghiệp vụ (`service`) | 20 | 254 |
+| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 24 | 111 |
+| Tích hợp MySQL (`*IT`) | 25 | 125 |
 
-So với lần chạy ngày 03/12/2026 (257 đơn vị, 64 tích hợp): thêm test cho
-sửa số tiền (US-008), tra cứu phí (US-010), báo cáo nhân khẩu (US-004),
-tổng thu tháng (US-016), đọc số tiền theo đồng và chia trang khi in; ba
-lớp tích hợp mới `TraCuuPhiDaoJdbcIT`, `ThongKeDaoJdbcIT`,
-`BaoCaoNhanKhauDaoJdbcIT`.
+So với bản v0.3.0 (304 đơn vị, 72 tích hợp): thêm test cho thông báo phí,
+hộ nợ đọng, báo cáo thu, thống kê theo khoản thu, US-028 – US-032 và đo thời
+gian các màn tra cứu (NFR-005).
 
 ## 7. Hạn chế và việc còn lại
 
