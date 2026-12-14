@@ -31,15 +31,14 @@ public enum ManHinh {
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-001
-    HO_GIA_DINH("Hộ gia đình", NhomMenu.HO_GIA_DINH, 
-    "ho-gia-dinh.fxml", VaiTro.QUAN_TRI),
+    HO_GIA_DINH("Hộ gia đình", NhomMenu.HO_GIA_DINH,
+            "ho-gia-dinh.fxml", VaiTro.QUAN_TRI),
     // US-002
-    NHAN_KHAU("Nhân khẩu", NhomMenu.HO_GIA_DINH, 
-    "nhan-khau.fxml", VaiTro.QUAN_TRI),
+    NHAN_KHAU("Nhân khẩu", NhomMenu.HO_GIA_DINH,
+            "nhan-khau.fxml", VaiTro.QUAN_TRI),
     // US-003
     TAM_TRU_TAM_VANG("Tạm trú, tạm vắng", NhomMenu.HO_GIA_DINH,
-     "tam-tru-tam-vang.fxml",
-            VaiTro.QUAN_TRI),
+            "tam-tru-tam-vang.fxml", VaiTro.QUAN_TRI),
     // US-004
     BAO_CAO_NHAN_KHAU("Báo cáo nhân khẩu", NhomMenu.HO_GIA_DINH,
             "bao-cao-nhan-khau.fxml",
@@ -53,7 +52,7 @@ public enum ManHinh {
     CHOT_CONG_NO("Chốt công nợ", NhomMenu.KHOAN_THU, "chot-cong-no.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-015
-    THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, null,
+    THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, "thong-bao-phi.fxml",
             VaiTro.QUAN_TRI),
 
     // US-007, US-010, US-011, US-012 (AC-060: thu phí và tra cứu)
@@ -64,12 +63,14 @@ public enum ManHinh {
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-017
-    NO_DONG("Hộ nợ đọng", NhomMenu.THONG_KE, null, VaiTro.QUAN_TRI),
+    NO_DONG("Hộ nợ đọng", NhomMenu.THONG_KE, "no-dong.fxml",
+            VaiTro.QUAN_TRI),
     // US-019
-    THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE, null,
+    THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE,
+            "thong-ke-khoan-thu.fxml",
             VaiTro.QUAN_TRI),
     // US-018. Thủ quỹ được xuất báo cáo thu (giả định 51).
-    BAO_CAO_THU("Báo cáo thu", NhomMenu.THONG_KE, null,
+    BAO_CAO_THU("Báo cáo thu", NhomMenu.THONG_KE, "bao-cao-thu.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
     // US-020, US-022, US-023. Thủ quỹ chỉ thấy tab "Tài khoản của tôi".

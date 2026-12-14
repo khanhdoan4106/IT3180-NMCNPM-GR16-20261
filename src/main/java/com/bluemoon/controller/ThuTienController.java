@@ -98,6 +98,7 @@ public class ThuTienController {
         });
         oHinhThuc.setValue(null);
         bangNo.setEditable(true);
+        bangNo.setPlaceholder(new Label("Chọn hộ để xem khoản chưa đóng."));
         cotChon.setCellValueFactory(c -> c.getValue().chon);
         cotChon.setCellFactory(CheckBoxTableCell.forTableColumn(cotChon));
         cotThang.setCellValueFactory(c -> new SimpleStringProperty(
@@ -139,6 +140,8 @@ public class ThuTienController {
         nhanTongNo.setText(tien(0));
         capNhatQuyChuyenDi(ho != null && !ho.dangO());
         if (ho == null) { capNhatTong(); return; }
+        bangNo.setPlaceholder(
+                new Label("Hộ không còn khoản bắt buộc nào chưa đóng."));
         try {
             KetQuaCongNo kq = traCuu.layCongNoCuaHo(ho.hoId());
             List<DongNo> ds = new ArrayList<>();
@@ -161,6 +164,7 @@ public class ThuTienController {
         for (KhoanPhi q : ds) {
             TextField o = new TextField();
             o.setPromptText("Số tiền, để trống nếu bỏ qua");
+            o.setPrefWidth(300);
             o.textProperty().addListener((obs, cu, moi) -> capNhatTong());
             oQuy.put(q.id(), o);
             danhSachQuy.getChildren().add(new HBox(10,
@@ -188,7 +192,7 @@ public class ThuTienController {
         for (DongNo d : bangNo.getItems()) {
             if (d.chon.get()) {
                 dong.add(DongPhieuThu.khoanPhaiNop(d.no.khoanPhiId(),
-                        d.no.phaiNopId(), BigDecimal.valueOf(d.no.soTien())));
+                        d.no.phaiNopId(), d.no.soTien()));
             }
         }
         Map<Integer, BigDecimal> tienQuy = new LinkedHashMap<>();
@@ -224,7 +228,9 @@ public class ThuTienController {
             thanhCong.setVisible(true);
         } catch (LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
-            if (PhieuThuDaoJdbc.LOI_KHOAN_NO_THAY_DOI.equals(e.getMessage())) {
+            // Câu báo từ DAO khi khoản phải nộp đã đổi ở máy khác.
+            if (e.getMessage() != null
+                    && e.getMessage().endsWith(PhieuThuDaoJdbc.TRA_CUU_LAI)) {
                 taiCongNo(ho);
             }
             hienLoi(e.getMessage());
@@ -233,7 +239,7 @@ public class ThuTienController {
 
     private void capNhatTong() {
         BigDecimal tong = bangNo.getItems().stream().filter(d -> d.chon.get())
-                .map(d -> BigDecimal.valueOf(d.no.soTien()))
+                .map(d -> d.no.soTien())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         if (oHo.getValue() != null && oHo.getValue().dangO()) {
             for (TextField o : oQuy.values()) {

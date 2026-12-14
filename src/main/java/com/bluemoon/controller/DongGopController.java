@@ -16,12 +16,13 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
@@ -36,9 +37,13 @@ import javafx.util.StringConverter;
  * ghi lần này, nhập 0 nếu hộ không đóng.
  */
 public class DongGopController {
-
-    private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final String KIEU_O_SAI = "o-sai";
+
+    /**
+     * Khung quỹ hẹp hơn mức này (1120×645, cỡ tối thiểu theo ui.md) thì ô
+     * số tiền xuống hàng riêng dưới mỗi quỹ, để không bị lưới che.
+     */
+    static final double NGUONG_XEP_DOC = 900;
 
     private final DongGopService service;
 
@@ -50,6 +55,8 @@ public class DongGopController {
     private ComboBox<HoGiaDinh> oHo;
     @FXML
     private GridPane luoiQuy;
+    @FXML
+    private Label tieuDeSoTien;
     @FXML
     private Label lblKhongCoQuy;
     @FXML
@@ -66,6 +73,13 @@ public class DongGopController {
     /** Dòng báo lỗi dưới từng ô số tiền, theo mã quỹ. */
     private final Map<Integer, Label> loiTheoQuy = new LinkedHashMap<>();
     private final Map<Integer, KhoanPhi> quyTheoMa = new LinkedHashMap<>();
+    /**
+     * Các phần của từng hàng quỹ: tên, thời gian, mức đóng, trạng thái, ô
+     * số tiền (kèm dòng lỗi), nhãn ô số tiền khi xếp dọc.
+     */
+    private final List<Node[]> hangQuy = new ArrayList<>();
+    /** Đang xếp ô số tiền xuống hàng riêng. */
+    private boolean xepDoc;
 
     /** Dùng các DAO JDBC mặc định. */
     public DongGopController() {
@@ -117,6 +131,9 @@ public class DongGopController {
             }
         });
         oHinhThuc.setValue(HinhThucThanhToan.TIEN_MAT);
+        tieuDeSoTien.managedProperty().bind(tieuDeSoTien.visibleProperty());
+        luoiQuy.parentProperty().addListener((o, cu, moi) -> ngheKhung());
+        ngheKhung();
         taiLai();
     }
 
@@ -149,12 +166,13 @@ public class DongGopController {
         oTheoQuy.clear();
         loiTheoQuy.clear();
         quyTheoMa.clear();
-        int hang = 1;
+        hangQuy.clear();
         for (KhoanPhi quy : cacQuy) {
             quyTheoMa.put(quy.id(), quy);
             TextField o = new TextField();
             o.setPromptText("VD: 50.000");
             o.setPrefColumnCount(8);
+            o.setMaxWidth(Region.USE_PREF_SIZE);
             o.setOnAction(e -> luu());
             o.setOnKeyReleased(e -> capNhatTong());
             oTheoQuy.put(quy.id(), o);
@@ -169,14 +187,59 @@ public class DongGopController {
             Label ten = new Label(quy.ten());
             ten.setWrapText(true);
             ten.setMinWidth(160);
-            luoiQuy.addRow(hang++, ten,
-                    giuRong(new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
-                            + Ngay.dinhDang(quy.denNgay()))),
-                    giuRong(new Label(mucDong(quy))), trangThai,
-                    new VBox(4, o, loi));
+            Label nhanO = new Label("Số tiền lần này (đ)");
+            nhanO.getStyleClass().add("chu-phu");
+            nhanO.setMinWidth(Region.USE_PREF_SIZE);
+            nhanO.setLabelFor(o);
+            hangQuy.add(new Node[] {ten,
+                giuRong(new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
+                        + Ngay.dinhDang(quy.denNgay()))),
+                giuRong(new Label(mucDong(quy))), trangThai,
+                new VBox(4, o, loi), nhanO});
         }
+        xepLuoi();
         lblKhongCoQuy.setVisible(cacQuy.isEmpty());
         capNhatTong();
+    }
+
+    /** Nghe bề rộng khung chứa lưới quỹ để đổi cách xếp khi hẹp. */
+    private void ngheKhung() {
+        if (luoiQuy.getParent() instanceof Region khung) {
+            khung.widthProperty().addListener((o, cu, moi) -> {
+                boolean hep = moi.doubleValue() > 0
+                        && moi.doubleValue() < NGUONG_XEP_DOC;
+                if (hep != xepDoc) {
+                    xepDoc = hep;
+                    xepLuoi();
+                }
+            });
+        }
+    }
+
+    /**
+     * Đặt các hàng quỹ vào lưới. Rộng: mỗi quỹ một hàng, ô số tiền ở cột
+     * cuối. Hẹp: ô số tiền xuống hàng riêng dưới quỹ, có nhãn, để lưới không
+     * rộng hơn khung.
+     */
+    private void xepLuoi() {
+        luoiQuy.getChildren().removeIf(n -> {
+            Integer hang = GridPane.getRowIndex(n);
+            return hang != null && hang > 0;
+        });
+        tieuDeSoTien.setVisible(!xepDoc);
+        int hang = 1;
+        for (Node[] p : hangQuy) {
+            for (Node n : p) {
+                GridPane.clearConstraints(n);
+            }
+            if (xepDoc) {
+                luoiQuy.addRow(hang++, p[0], p[1], p[2], p[3]);
+                luoiQuy.add(p[5], 0, hang);
+                luoiQuy.add(p[4], 1, hang++, 3, 1);
+            } else {
+                luoiQuy.addRow(hang++, p[0], p[1], p[2], p[3], p[4]);
+            }
+        }
     }
 
     private void hienTrangThai() {
@@ -202,7 +265,7 @@ public class DongGopController {
             TrangThaiDongGop tt = daGhi.getOrDefault(quy.id(),
                     TrangThaiDongGop.CHUA_THU);
             nhan.setText(tt.chuaThu() || tt.khongDong() ? tt.getNhan()
-                    : tt.getNhan() + " " + soTien(tt.tong()));
+                    : tt.getNhan() + " " + SoTien.dinhDangDong(tt.tong()));
             // Nhãn bo tròn: đã đóng xanh, không đóng cam, chưa thu xám.
             nhan.getStyleClass().addAll("nhan-trang-thai", tt.chuaThu()
                     ? "trung-tinh" : tt.khongDong() ? "canh-bao" : "tot");
@@ -218,7 +281,7 @@ public class DongGopController {
     private static String mucDong(KhoanPhi quy) {
         return quy.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
                 && quy.donGia() != null
-                ? soTien(quy.donGia()) + "/hộ" : "Tùy tâm";
+                ? SoTien.dinhDangDong(quy.donGia()) + "/hộ" : "Tùy tâm";
     }
 
     private void capNhatTong() {
@@ -229,7 +292,7 @@ public class DongGopController {
                 tong = tong.add(so);
             }
         }
-        lblTong.setText("Tổng lần này: " + soTien(tong));
+        lblTong.setText("Tổng lần này: " + SoTien.dinhDangDong(tong));
     }
 
     /** Lưu các quỹ có nhập số tiền thành một phiếu thu. */
@@ -283,7 +346,7 @@ public class DongGopController {
             hienThanhCong("Đã lập phiếu " + phieu.soBienLai() + " cho hộ "
                     + ho.maCanHo() + (phieu.tongTien().signum() == 0
                     ? ", không thu tiền."
-                    : ", tổng " + soTien(phieu.tongTien()) + "."));
+                    : ", tổng " + SoTien.dinhDangDong(phieu.tongTien()) + "."));
         } catch (LoiNghiepVu | IllegalArgumentException | LoiKhongCoQuyen
                 | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -320,10 +383,6 @@ public class DongGopController {
      */
     static BigDecimal docSoTien(String chuoi) {
         return SoTien.doc(chuoi);
-    }
-
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
     }
 
     private void anThongBao() {

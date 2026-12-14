@@ -83,20 +83,21 @@ class TraCuuPhiDaoJdbcIT {
         assertEquals("A101", ho1.maCanHo());
         assertTrue(ho1.dangO());
         assertEquals(1, ho1.soKhoanNo());
-        assertEquals(560000L, ho1.tongNo());
+        assertEquals(0, BigDecimal.valueOf(560000).compareTo(ho1.tongNo()));
 
         HoTraCuuPhi ho2 = dsHo.get(1);
         assertEquals("A102", ho2.maCanHo());
         assertEquals("Trần Thị B", ho2.tenChuHo());
         assertFalse(ho2.dangO());
-        assertEquals(480000L, ho2.tongNo());
+        assertEquals(0, BigDecimal.valueOf(480000).compareTo(ho2.tongNo()));
 
         List<KhoanNo> noHo1 = dao.layKhoanNoTheoHo(hoDangO);
         assertEquals(1, noHo1.size());
         assertEquals("Phí dịch vụ", noHo1.get(0).tenKhoanPhi());
         assertEquals(2026, noHo1.get(0).nam());
         assertEquals(11, noHo1.get(0).thang());
-        assertEquals(560000L, noHo1.get(0).soTien());
+        assertEquals(0, BigDecimal.valueOf(560000)
+                .compareTo(noHo1.get(0).soTien()));
     }
 
     private int chenDotThu(LocalDate thang) throws Exception {

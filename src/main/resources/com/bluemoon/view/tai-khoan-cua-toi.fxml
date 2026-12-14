@@ -33,13 +33,13 @@
                 <Label fx:id="vaiTro" styleClass="gia-tri-chi-xem"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label text="Họ tên"/>
+                <Label styleClass="nhan-truong" text="Họ tên"/>
                 <TextField fx:id="hoTen" onAction="#luuThongTin"/>
                 <Label fx:id="loiHoTen" styleClass="thong-bao-loi"
                        wrapText="true" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label text="Số điện thoại"/>
+                <Label styleClass="nhan-truong" text="Số điện thoại"/>
                 <TextField fx:id="soDienThoai" promptText="vd: 0912345678"
                            onAction="#luuThongTin"/>
                 <Label text="Không bắt buộc." styleClass="chu-goi-y"/>
@@ -61,13 +61,13 @@
                    minHeight="-Infinity"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label text="Mật khẩu hiện tại"/>
+                <Label styleClass="nhan-truong" text="Mật khẩu hiện tại"/>
                 <PasswordField fx:id="matKhauCu" onAction="#doiMatKhau"/>
                 <Label fx:id="loiMatKhauCu" styleClass="thong-bao-loi"
                        wrapText="true" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label text="Mật khẩu mới"/>
+                <Label styleClass="nhan-truong" text="Mật khẩu mới"/>
                 <PasswordField fx:id="matKhauMoi" onAction="#doiMatKhau"/>
                 <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
                        wrapText="true"/>
@@ -75,7 +75,7 @@
                        wrapText="true" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label text="Nhập lại mật khẩu mới"/>
+                <Label styleClass="nhan-truong" text="Nhập lại mật khẩu mới"/>
                 <PasswordField fx:id="nhapLai" onAction="#doiMatKhau"/>
                 <Label fx:id="loiNhapLai" styleClass="thong-bao-loi"
                        wrapText="true" visible="false"/>

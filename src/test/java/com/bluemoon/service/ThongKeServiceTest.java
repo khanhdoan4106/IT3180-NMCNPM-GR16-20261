@@ -3,17 +3,21 @@ package com.bluemoon.service;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import com.bluemoon.dao.ThongKeDao;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Kiểm thử tổng thu tháng (US-016, AC-046, AC-047). */
+/** Kiểm thử số liệu tổng thu và biểu đồ công nợ (US-016). */
 class ThongKeServiceTest {
 
     private static final Clock DONG_HO = Clock.fixed(
@@ -49,6 +53,30 @@ class ThongKeServiceTest {
     }
 
     @Test
+    void bieuDoTraVeSauThangVaGhiNhanThangChuaChot() {
+        PhienDangNhap.batDau(new NguoiDung(4, "admin", "Quản trị",
+                VaiTro.QUAN_TRI));
+        YearMonth thangChot = YearMonth.of(2026, 10);
+        ThongKeCongNoThang duLieu = new ThongKeCongNoThang(thangChot,
+                new BigDecimal("1000000"), new BigDecimal("300000"),
+                new BigDecimal("100000"), new BigDecimal("600000"), true);
+        DaoGiaLap dao = new DaoGiaLap(BigDecimal.ZERO);
+        dao.cacThang = List.of(duLieu);
+
+        List<ThongKeCongNoThang> ketQua =
+                new ThongKeService(dao, DONG_HO).congNoSauThangGanNhat();
+
+        assertEquals(6, ketQua.size());
+        assertEquals(YearMonth.of(2026, 7), ketQua.get(0).thang());
+        assertEquals(YearMonth.of(2026, 12), ketQua.get(5).thang());
+        assertEquals(40, ketQua.get(3).tyLeThu());
+        assertEquals(false, ketQua.get(0).daChot());
+        assertEquals(true, ketQua.get(3).daChot());
+        assertEquals(YearMonth.of(2026, 7), dao.thangTu);
+        assertEquals(YearMonth.of(2027, 1), dao.thangDen);
+    }
+
+    @Test
     void chuaDangNhapBiTuChoi() {
         ThongKeService service = new ThongKeService(
                 new DaoGiaLap(BigDecimal.ZERO), DONG_HO);
@@ -68,12 +96,14 @@ class ThongKeServiceTest {
                 service::tongThuThangHienTai);
     }
 
-    private static final class DaoGiaLap
-            implements com.bluemoon.dao.ThongKeDao {
+    private static final class DaoGiaLap implements ThongKeDao {
 
         private final BigDecimal tong;
         private LocalDateTime tu;
         private LocalDateTime den;
+        private YearMonth thangTu;
+        private YearMonth thangDen;
+        private List<ThongKeCongNoThang> cacThang = List.of();
 
         DaoGiaLap(BigDecimal tong) {
             this.tong = tong;
@@ -84,6 +114,14 @@ class ThongKeServiceTest {
             this.tu = tu;
             this.den = den;
             return tong;
+        }
+
+        @Override
+        public List<ThongKeCongNoThang> congNoTheoThang(
+                YearMonth tu, YearMonth den) {
+            thangTu = tu;
+            thangDen = den;
+            return cacThang;
         }
     }
 }

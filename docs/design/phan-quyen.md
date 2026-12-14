@@ -101,6 +101,10 @@ Hai lớp kiểm tra theo giả định 17, đã cài ở US-022 (#94).
   khóa (`tai_khoan.hoat_dong = FALSE`) thì `PhienDangNhap.ketThuc()` và về
   màn đăng nhập; vai trò đã đổi thì cập nhật phiên và tạo lại menu.
 
+- **Đang ở trên màn (giả định 17):** tài khoản bị khóa hoặc đổi vai trò khi
+  màn đang mở thì lần lưu kế tiếp bị từ chối, xem
+  [nhat-ky-thao-tac.md](nhat-ky-thao-tac.md).
+
 ### 3.2. Lớp 2: Service
 
 - Mỗi hàm `public` của Service thay đổi hoặc đọc dữ liệu lấy người đang
