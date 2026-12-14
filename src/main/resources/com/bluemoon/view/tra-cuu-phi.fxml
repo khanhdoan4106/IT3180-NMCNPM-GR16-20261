@@ -43,14 +43,13 @@
                 <columns>
                     <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                                  prefWidth="120"/>
-                    <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                 prefWidth="240"/>
+                    <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="240" minWidth="166"/>
                     <TableColumn fx:id="cotTrangThaiHo" text="Trạng thái"
                                  prefWidth="150"/>
                     <TableColumn fx:id="cotSoKhoanNo" text="Số khoản nợ"
-                                 prefWidth="130" style="-fx-alignment: CENTER-RIGHT;"/>
+                                 prefWidth="130" styleClass="cot-so"/>
                     <TableColumn fx:id="cotTongNoHo" text="Tổng nợ"
-                                 prefWidth="170" style="-fx-alignment: CENTER-RIGHT;"/>
+                                 prefWidth="170" styleClass="cot-so"/>
                 </columns>
             </TableView>
         </VBox>
@@ -70,12 +69,11 @@
                 <columns>
                     <TableColumn fx:id="cotDotThu" text="Tháng"
                                  prefWidth="120"/>
-                    <TableColumn fx:id="cotTenKhoanPhi" text="Khoản phí"
-                                 prefWidth="280"/>
+                    <TableColumn fx:id="cotTenKhoanPhi" text="Khoản phí" prefWidth="280" minWidth="130" styleClass="cot-nhan-dien"/>
                     <TableColumn fx:id="cotHanNop" text="Hạn nộp"
                                  prefWidth="140"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                 prefWidth="180" style="-fx-alignment: CENTER-RIGHT;"/>
+                                 prefWidth="180" styleClass="cot-so"/>
                 </columns>
             </TableView>
             <HBox spacing="12" alignment="CENTER_RIGHT">

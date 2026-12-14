@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.ThaoTac;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -65,8 +66,12 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
     private static final String SQL_KHOA_PHAI_NOP = "SELECT id FROM phai_nop "
             + "WHERE id = ? FOR UPDATE";
 
-    private static final String SQL_KHOAN_DA_THU = "SELECT id FROM "
-            + "phieu_thu_chi_tiet WHERE phai_nop_da_thu = ? LIMIT 1";
+    private static final String SQL_DA_THU = "SELECT pt.nam, pt.so "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu pt ON pt.id = ct.phieu_thu_id "
+            + "WHERE ct.phai_nop_da_thu = ?";
+
+    private static final String SQL_DA_THU_KHOA = SQL_DA_THU + " FOR UPDATE";
 
     private static final String SQL_CAP_NHAT_SO_TIEN = "UPDATE phai_nop "
             + "SET so_tien = ?, nguoi_sua = ?, ngay_sua = CURRENT_TIMESTAMP, "
@@ -143,9 +148,12 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                         tongTienDot(ketNoi, dotThuId));
                 // UC014 8a: không có khoản mới thì không ghi nhật ký.
                 if (soMoi > 0) {
-                    nhatKyDao.ghi(ketNoi, nguoiChot.id(),
+                    nhatKyDao.ghi(ketNoi, nguoiChot,
                             ThaoTac.CHOT_CONG_NO, doiTuongNhatKy,
                             noiDungNhatKy.apply(ketQua));
+                } else {
+                    // Vẫn có thể vừa tạo đợt thu của tháng (giả định 17).
+                    nhatKyDao.kiemTraNguoiGhi(ketNoi, nguoiChot);
                 }
                 ketNoi.commit();
                 return ketQua;
@@ -244,12 +252,29 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
     }
 
     @Override
+    public Optional<String> soBienLaiDaThu(int phaiNopId) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
+            return docSoBienLaiDaThu(ketNoi, phaiNopId, SQL_DA_THU);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
     public PhaiNop capNhatSoTien(int phaiNopId, BigDecimal soTienMoi,
             String ghiChu, NguoiDung nguoiSua, TaoNhatKySua taoNhatKy) {
         try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
             ketNoi.setAutoCommit(false);
             try {
                 khoaDongPhaiNop(ketNoi, phaiNopId);
+                Optional<String> soBienLai = docSoBienLaiDaThu(
+                        ketNoi, phaiNopId, SQL_DA_THU_KHOA);
+                if (soBienLai.isPresent()) {
+                    throw new IllegalStateException(
+                            "Khoản phải nộp đã có thanh toán (phiếu "
+                            + soBienLai.get()
+                            + "). Vui lòng hủy phiếu thu trước khi sửa.");
+                }
                 DongVaThang truocVaThang = docTheoId(ketNoi, phaiNopId)
                         .orElseThrow(() -> new IllegalArgumentException(
                                 "Không tìm thấy khoản phải nộp cần sửa."));
@@ -258,10 +283,6 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                         && Objects.equals(truoc.ghiChu(), ghiChu)) {
                     ketNoi.commit();
                     return truoc;
-                }
-                if (daThu(ketNoi, phaiNopId)) {
-                    throw new IllegalArgumentException("Khoản phải nộp đã "
-                            + "được thu. Hãy hủy phiếu thu trước khi sửa.");
                 }
 
                 try (PreparedStatement lenh = ketNoi.prepareStatement(
@@ -278,7 +299,7 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                 }
 
                 NhatKySua nk = taoNhatKy.lap(truoc, truocVaThang.thang());
-                nhatKyDao.ghi(ketNoi, nguoiSua.id(),
+                nhatKyDao.ghi(ketNoi, nguoiSua,
                         ThaoTac.SUA_SO_TIEN_PHAI_NOP,
                         nk.doiTuong(), nk.noiDung());
 
@@ -301,16 +322,6 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
         }
     }
 
-    private static boolean daThu(Connection ketNoi, int phaiNopId)
-            throws SQLException {
-        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_KHOAN_DA_THU)) {
-            ps.setInt(1, phaiNopId);
-            try (ResultSet rs = ps.executeQuery()) {
-                return rs.next();
-            }
-        }
-    }
-
     private static void khoaDongPhaiNop(Connection ketNoi, int phaiNopId)
             throws SQLException {
         try (PreparedStatement lenh = ketNoi.prepareStatement(
@@ -321,6 +332,20 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                     throw new IllegalArgumentException(
                             "Không tìm thấy khoản phải nộp cần sửa.");
                 }
+            }
+        }
+    }
+
+    private static Optional<String> docSoBienLaiDaThu(Connection ketNoi,
+            int phaiNopId, String sql) throws SQLException {
+        try (PreparedStatement lenh = ketNoi.prepareStatement(sql)) {
+            lenh.setInt(1, phaiNopId);
+            try (ResultSet kq = lenh.executeQuery()) {
+                if (!kq.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(PhieuThu.soBienLai(
+                        kq.getInt("nam"), kq.getInt("so")));
             }
         }
     }

@@ -73,6 +73,7 @@ public class BienLaiController {
                 .addListener((obs, cu, moi) -> nutIn.setDisable(
                         moi == null || moi.daHuy()
                                 || moi.tongTien().signum() <= 0));
+        bangPhieu.setPlaceholder(new Label("Chưa có phiếu thu nào."));
         taiLai();
     }
 

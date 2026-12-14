@@ -23,6 +23,11 @@ story và tiêu chí chấp nhận ở
    - 3.2. Tạo khoản thu (US-005, US-006)
    - 3.3. Nộp tiền (US-007)
    - 3.4. Sửa số tiền phải nộp (US-008)
+   - 3.5. Sửa hộ gia đình (US-028)
+   - 3.6. Sửa nhân khẩu (US-029)
+   - 3.7. Sửa và đóng khoản thu tự nguyện (US-030)
+   - 3.8. Sửa đợt tạm trú, tạm vắng (US-031)
+   - 3.9. Danh sách tạm trú (US-032)
 4. [Kiểm thử hộp trắng](#4-kiểm-thử-hộp-trắng)
    - 4.1. Hàm kiểm tra đăng nhập
    - 4.2. Hàm kiểm tra phiếu thu
@@ -40,7 +45,7 @@ nghiệp vụ (hộ gia đình, khoản thu, phiếu thu…) theo
 |---|---|
 | User story (US) | Một yêu cầu viết theo dạng "Là …, tôi muốn …, để …", vd US-021 Đăng nhập |
 | Tiêu chí chấp nhận (AC) | Điều kiện cụ thể để một user story được coi là làm xong, viết dạng "Giả sử … khi … thì …", vd AC-058 "sai mật khẩu thì hệ thống từ chối". Mỗi AC có mã AC-xxx |
-| Giả định | Quyết định nhóm tự chốt khi đề bài chưa nói rõ, đánh số 1–52 trong [11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md) |
+| Giả định | Quyết định nhóm tự chốt khi đề bài chưa nói rõ, đánh số 1–59 trong [11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md) |
 | Test case (TC) | Một lần thử: dữ liệu vào, các bước làm và kết quả mong đợi. Mỗi TC có mã riêng, vd DN-04 |
 | Test tự động | Đoạn mã chạy lại test case và tự so kết quả, không cần người bấm. Ghi theo dạng `TênLớp.tênHàm` |
 | Kiểm thử thủ công | Người kiểm thử tự mở ứng dụng, làm theo các bước và nhìn kết quả trên màn hình |
@@ -193,6 +198,7 @@ là tài khoản mẫu trong `database/seed.sql`.
 | DN-10 | Tài khoản bị khóa, đúng mật khẩu | Tài khoản đã bị khóa ở màn Tài khoản | 1. Quản trị viên khóa tài khoản. 2. Đăng nhập bằng tài khoản đó | Hiện "Tài khoản này đã bị khóa. Liên hệ Quản trị viên để được mở lại."; không vào được | T1, M1, S2 | AC-058 (giả định 18) | `DangNhapServiceTest.taiKhoanBiKhoaKhongDangNhapDuoc` |
 | DN-11 | Tài khoản bị khóa, sai mật khẩu | Như DN-10 nhưng sai mật khẩu | Như DN-10 | Hiện "Tên đăng nhập hoặc mật khẩu không đúng." (không lộ là tài khoản bị khóa) | T1, M2, S2 | AC-058 | `DangNhapServiceTest.taiKhoanBiKhoaSaiMatKhauChiBaoSaiThongTin` |
 | DN-12 | Đang dùng thì bị khóa | Thủ quỹ đang đăng nhập; Quản trị viên khóa ở máy khác | Thủ quỹ mở một màn bất kỳ | Bị đưa về màn Đăng nhập với câu "Tài khoản của bạn vừa bị khóa nên đã được đăng xuất. …" | S2 | US-022 (giả định 17) | `DangNhapServiceTest.biKhoaKhiDangDungThiKetThucPhien` |
+| DN-13 | Đang mở màn thì bị khóa hoặc đổi vai trò | Đang ở màn Đóng góp; Quản trị viên khóa tài khoản (hoặc đổi vai trò) ở máy khác | Nhập số tiền rồi lưu | Không có phiếu nào được lập; về màn Đăng nhập với câu "Tài khoản đã bị khóa hoặc đổi quyền, vui lòng đăng nhập lại." | S2 | US-022 (giả định 17) | `KhoaTaiKhoanChanGhiIT` (6 test); `LoiTaiKhoanHetQuyenTest` |
 | DN-13 | Chưa đăng nhập mà mở chức năng | Không đăng nhập | Tìm cách mở màn quản lý | Luôn quay về màn Đăng nhập | – | AC-059 | `DieuHuongTest.ac059ChuaDangNhapThiVeManDangNhap` |
 | DN-14 | Máy chủ MySQL tắt | MySQL dừng | Mở ứng dụng | Hộp thoại "Không kết nối được máy chủ MySQL. …" rồi ứng dụng thoát | – | AC-070 | `LoiCsdlTest.mayChuChuaChay`; thủ công (ảnh `docs/design/anh/ts-003/loi-may-chu.png`) |
 
@@ -304,9 +310,12 @@ một hộ đang ở, nhập số tiền cho các quỹ đang mở rồi bấm "
 Mỗi lần lưu tạo một phiếu thu có số biên lai dạng `PT-<năm>-<5 chữ số>`.
 Ghi 0 đ nghĩa là "đã hỏi, hộ không đóng", khác "chưa thu" (AC-023).
 
-Phần thu khoản bắt buộc (US-011) dùng chung phiếu thu với US-007. Người
-dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác nhận hình thức.
-Đóng góp tự nguyện có thể được ghi chung trên phiếu. Để in, mở menu
+Phần thu khoản bắt buộc (US-011) dùng chung phiếu thu với US-007. Theo
+US-012, người thu chọn Tiền mặt hoặc Chuyển khoản; hệ thống lưu tài khoản
+đang đăng nhập và thời điểm lấy từ máy chủ CSDL. Khi tổng tiền lớn hơn 0,
+chưa chọn hình thức thì không được xác nhận. Đóng góp tự nguyện có thể
+được ghi chung trên phiếu.
+Để in, mở menu
 "Phiếu thu", chọn phiếu còn hiệu lực có tiền, xem trước rồi chọn máy in.
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
@@ -316,9 +325,11 @@ dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác 
 | TT-03 | Công nợ vừa bị sửa | Số tiền trên màn hình cũ | Máy khác sửa khoản rồi xác nhận thu | Từ chối phiếu, không cấp số biên lai | Giả định 34 | `PhieuThuDaoJdbcIT.khoanNoVuaSuaThiTuChoiVaKhongCapSoBienLai` |
 | TT-04 | Gộp khoản bắt buộc và quỹ | Có nợ và quỹ đang mở | Chọn khoản nợ, nhập đóng góp, xác nhận | Một phiếu có hai dòng, tổng đúng | AC-033, AC-035 | `PhieuThuDaoJdbcIT.ac033_gopKhoanBatBuocVaDongGopCungPhieu` |
 | TT-05 | Hai máy thu cùng khoản | Hai yêu cầu cho cùng khoản nợ | Xác nhận gần như đồng thời | Chỉ một phiếu được lưu | AC-033 | `PhieuThuDaoJdbcIT.haiMayThuCungKhoanChiMotPhieuDuocLap` |
-| TT-06 | In biên lai lần đầu | Phiếu còn hiệu lực, tổng lớn hơn 0 | Mở Phiếu thu, chọn phiếu, xem trước, chọn máy in và in | Biên lai có số, căn hộ, khoản, tổng bằng số và chữ, ngày thu, người nộp, người thu, chỗ ký; số lần in tăng lên 1 | AC-039 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; `SoTienBangChuTest` |
-| TT-07 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI"; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
-| TT-08 | Phiếu 0 đồng hoặc đã hủy | Chọn phiếu không thu tiền hoặc đã hủy | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuConHieuLucCoTien`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
+| TT-06 | Chuyển khoản và truy vết người thu, thời điểm | Một khoản/quỹ thu 25.000 đ; chọn Chuyển khoản; đăng nhập thủ quỹ | Xác nhận thu | Phiếu lưu `CHUYEN_KHOAN`, đúng tài khoản người thu; thời điểm trong DB trùng thời điểm máy chủ trả về trên phiếu | AC-036, AC-037 | `PhieuThuDaoJdbcIT.ac036_ac037_luuChuyenKhoanNguoiThuVaThoiDiemMayChu` |
+| TT-07 | Có tiền nhưng bỏ trống hình thức | Tổng tiền 1 đ; không chọn hình thức | Xác nhận thu | Báo "Vui lòng chọn hình thức thanh toán."; không lập phiếu | AC-038 | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
+| TT-08 | In biên lai lần đầu | Phiếu còn hiệu lực, tổng lớn hơn 0 | Mở Phiếu thu, chọn phiếu, xem trước, chọn máy in và in | Biên lai có số, căn hộ, khoản, tổng bằng số và chữ, ngày thu, người nộp, người thu, chỗ ký; số lần in tăng lên 1 | AC-039 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; `SoTienBangChuTest` |
+| TT-09 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI"; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
+| TT-10 | Phiếu 0 đồng hoặc đã hủy | Chọn phiếu không thu tiền hoặc đã hủy | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuConHieuLucCoTien`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
 
 | Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
 |---|---|---|---|
@@ -414,6 +425,102 @@ chấm ngăn cách phải đúng nhóm 3 chữ số hoặc viết liền, tối 
 Nhận xét: mọi lớp và biên của ô "Số tiền mới" có test tự động. ST-05 –
 ST-07 là lỗi tìm thấy sau khi gộp Sprint 3: ô này từng bỏ mọi dấu chấm và
 không giới hạn số chữ số, nay dùng chung cách đọc với các ô tiền khác.
+
+### 3.5. Sửa hộ gia đình (US-028)
+
+Mục 3.5 – 3.9 viết trước khi làm code. Cột "Kết quả" điền test tự động và
+kết quả kiểm thử tay ở Pull Request của từng story.
+
+Các bước chung: đăng nhập Quản trị viên, mở Hộ gia đình, chọn hộ A1205
+đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa ô nêu ở cột dữ liệu vào, lưu.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| SH-01 | Sửa thông tin hợp lệ | Loại căn hộ Penthouse, tầng 13, diện tích 80,5, số điện thoại mới, ngày chuyển đến lùi 1 ngày | Như trên | Form sửa điền sẵn dữ liệu cũ, mã căn hộ không sửa được; lưu xong danh sách hiện thông tin mới | AC-080 | Đạt (12/12) |
+| SH-02 | Bỏ trống trường bắt buộc | Xóa trắng tầng, diện tích, ngày chuyển đến | Như trên | Báo đúng các trường còn thiếu, form giữ nguyên chế độ sửa, không lưu | AC-081 | Đạt (12/12) |
+| SH-03 | Giá trị biên của tầng | 0; 1; 30; 31 | Như trên | 1 và 30 lưu được; 0 và 31 báo lỗi ở tầng | AC-081 | Đạt (12/12) |
+| SH-04 | Diện tích không hợp lệ | 0; −5; chữ | Như trên | Báo lỗi ở diện tích, không lưu | AC-081 | Đạt (12/12) |
+| SH-05 | Sửa diện tích hộ đã chốt công nợ | Diện tích khác giá trị cũ | Như trên, bấm đồng ý ở hộp xác nhận | Hộp xác nhận nêu tháng chốt gần nhất và việc tháng đã chốt giữ nguyên; lưu xong số tiền ở Chốt công nợ không đổi | AC-082 | Đạt (12/12) |
+| SH-06 | Không đồng ý ở hộp xác nhận | Như SH-05 | Bấm hủy ở hộp xác nhận | Hộ giữ diện tích cũ, không có dòng nhật ký | AC-082, AC-083 | Đạt (12/12) |
+| SH-07 | Ghi nhật ký | Đổi hai trường | Như trên, rồi mở Nhật ký | Một dòng "Sửa hộ" có giá trị cũ và mới của đúng hai trường | AC-083 | Đạt (12/12) |
+| SH-08 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Hộ giữ thông tin cũ, không có dòng nhật ký | AC-083 | Đạt (12/12) |
+| SH-09 | Không có thay đổi | Không sửa gì | Lưu | Báo "Chưa có thay đổi", không ghi nhật ký | AC-083 | Đạt (12/12) |
+| SH-10 | Hộ đã chuyển đi | Bật "Hiện cả hộ đã chuyển đi", chọn hộ đã chuyển đi | Xem nút "Sửa" | Nút tắt; gọi thẳng nghiệp vụ cũng bị từ chối | AC-080, giả định 53 | Đạt (12/12) |
+| SH-11 | Sửa ngày chuyển đến | Ngày chuyển đến lùi 5 ngày; hộ có một người vào sau | Như trên, rồi mở Lịch sử biến động của hộ ở màn Nhân khẩu | Dòng "Chuyển đến" của người đến cùng hộ mang ngày mới; người vào sau giữ ngày cũ; không có dòng mới; Nhật ký có ngày cũ và mới | AC-080, giả định 60 | Đạt (12/12) |
+
+### 3.6. Sửa nhân khẩu (US-029)
+
+Các bước chung: đăng nhập Quản trị viên, mở Nhân khẩu, chọn hộ, chọn một
+người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| SN-01 | Sửa họ tên sai chính tả | Họ tên của chủ hộ | Như trên; mở Hộ gia đình, Thu phí, Thông báo phí, Báo cáo nhân khẩu | Mọi màn hiện tên mới | AC-084 | Chưa chạy |
+| SN-02 | Sửa các trường lý lịch | Bí danh, nơi sinh, quê quán, nơi làm việc, ngày cấp, nơi cấp CCCD, ghi chú | Như trên, bấm "Sửa" lại | Form điền sẵn giá trị vừa lưu | AC-084 | Đạt (12/12) |
+| SN-03 | Bỏ trống trường bắt buộc | Xóa họ tên, ngày sinh | Như trên | Báo đúng trường còn thiếu, không lưu | AC-085 | Đạt (12/12) |
+| SN-04 | CCCD sai định dạng | 11 số; 13 số; có chữ | Như trên | Báo số CCCD phải đủ 12 chữ số, không lưu | AC-085 | Đạt (12/12) |
+| SN-05 | CCCD trùng người đang ở khác | Số CCCD của người khác đang ở | Như trên | Báo trùng số CCCD, không lưu | AC-085 | Đạt (12/12) |
+| SN-06 | Bỏ số CCCD còn ngày cấp | Người dưới 14 tuổi, xóa số CCCD | Như trên | Không còn ngày cấp, nơi cấp của số CCCD đã bỏ, hoặc báo lỗi đúng trường | AC-085, giả định 47 | Đạt (12/12) |
+| SN-07 | Đổi quan hệ | Con thành Khác | Như trên | Lưu được; danh sách chọn không có "Chủ hộ"; cạnh ô có lời nhắc dùng Đổi chủ hộ | AC-086 | Đạt (12/12) |
+| SN-08 | Sửa chủ hộ | Chọn chủ hộ | Như trên | Ô quan hệ khóa ở "Chủ hộ"; gọi thẳng nghiệp vụ để đổi cũng bị từ chối | AC-086 | Đạt (12/12) |
+| SN-09 | Dân tộc, tôn giáo | Đăng nhập Thủ quỹ | Mở ứng dụng; gọi thẳng nghiệp vụ sửa | Không mở được màn sửa, không thấy hai trường; nghiệp vụ từ chối | AC-087 | Đạt (12/12) |
+| SN-10 | Ghi nhật ký | Đổi họ tên | Như trên, mở Nhật ký và Lịch sử biến động | Một dòng "Sửa nhân khẩu" có tên cũ và mới; lịch sử biến động không có dòng mới | AC-088 | Đạt (12/12) |
+| SN-11 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Nhân khẩu giữ thông tin cũ, không có dòng nhật ký | AC-088 | Đạt (12/12) |
+| SN-12 | Người đã chuyển đi | Chọn người đã chuyển đi | Xem nút "Sửa" | Nút tắt; nghiệp vụ từ chối | AC-084, giả định 53 | Đạt (12/12) |
+
+### 3.7. Sửa và đóng khoản thu tự nguyện (US-030)
+
+Các bước chung: đăng nhập Quản trị viên, mở Danh mục khoản thu, chọn một
+khoản tự nguyện đang thu, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| SK-01 | Sửa tên, gia hạn | Tên mới, đến ngày lùi thêm 1 tháng | Như trên, rồi mở Đóng góp | Danh mục và Đóng góp hiện tên và thời gian mới | AC-089 | Chưa chạy |
+| SK-02 | Đặt rồi bỏ số tiền cố định | Cố định 50.000 đ; sau đó không cố định | Như trên, hai lần | Cả hai lần lưu được, danh mục hiện đúng | AC-089 | Chưa chạy |
+| SK-03 | Trùng tên cùng ngày bắt đầu | Tên và từ ngày của khoản khác | Như trên | Báo tên đã tồn tại trong đợt, không lưu | AC-090 | Đạt (12/12) |
+| SK-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn từ ngày | Như trên | Báo lỗi ở đến ngày, không lưu | AC-090 | Đạt (12/12) |
+| SK-05 | Rút đến ngày về trước phiếu gần nhất | Khoản có phiếu ngày 10/12; đến ngày 09/12; 10/12 | Như trên | 09/12 bị từ chối, 10/12 lưu được | AC-091 | Đạt (12/12) |
+| SK-06 | Đổi từ ngày sang sau phiếu sớm nhất | Khoản có phiếu ngày 10/12; từ ngày 11/12; 10/12 | Như trên | 11/12 bị từ chối, 10/12 lưu được | AC-091 | Đạt (12/12) |
+| SK-07 | Phiếu đã lập không đổi | Khoản đã có đóng góp, đổi số tiền cố định | Như trên, xem lại phiếu | Số tiền trên phiếu giữ nguyên | AC-091 | Đạt (12/12) |
+| SK-08 | Phiếu đã hủy không chặn | Khoản chỉ có phiếu đã hủy | Như SK-05 | Lưu được | AC-091 | Đạt (12/12) |
+| SK-09 | Ghi nhật ký, lỗi giữa chừng | Đổi tên; giả lập lỗi khi ghi nhật ký | Lưu | Một dòng nhật ký cũ → mới; nếu lỗi thì khoản giữ như cũ | AC-093 | Đạt (12/12) |
+| SK-10 | Khoản bắt buộc | Chọn Phí dịch vụ | Như trên | Không sửa được tên, thời gian; đơn giá sửa ở chức năng hiện có | AC-093, giả định 57 | Đạt (12/12) |
+| SK-11 | Đóng khoản | Khoản đang thu | Bấm "Đóng khoản", đồng ý ở hộp xác nhận; mở Đóng góp, Thống kê theo khoản thu | Danh mục ghi Đã đóng; Đóng góp không còn khoản này; thống kê vẫn có | AC-092 | Chưa chạy |
+| SK-12 | Không đồng ý đóng | Như SK-11 | Bấm hủy ở hộp xác nhận | Khoản vẫn Đang thu, không có dòng nhật ký | AC-092 | Đạt (12/12) |
+| SK-13 | Mở lại khoản đã đóng | Khoản đã đóng | Bấm "Mở lại khoản" | Khoản trở lại màn Đóng góp; nhật ký có dòng mở lại | AC-092, AC-093 | Chưa chạy |
+
+### 3.8. Sửa đợt tạm trú, tạm vắng (US-031)
+
+Các bước chung: đăng nhập Quản trị viên, mở Tạm trú/tạm vắng, chọn một đợt
+của người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| SD-01 | Về sớm | Đợt tạm vắng, đến ngày lùi về hôm qua | Như trên; lập Báo cáo nhân khẩu ngày hôm nay | Danh sách đợt hiện ngày mới; báo cáo hôm nay không còn người này | AC-094 | Chưa chạy |
+| SD-02 | Gia hạn | Đến ngày thêm 1 tháng | Như trên; lập báo cáo ngày nằm trong phần gia hạn | Báo cáo có người này | AC-094 | Chưa chạy |
+| SD-03 | Bỏ trống ngày | Xóa từ ngày; xóa đến ngày | Như trên | Báo đúng ngày còn thiếu, không lưu | AC-095 | Đạt (12/12) |
+| SD-04 | Đến ngày trước từ ngày | Đến ngày sớm hơn 1 ngày; bằng từ ngày | Như trên | Sớm hơn bị từ chối, bằng nhau lưu được | AC-095 | Đạt (12/12) |
+| SD-05 | Số giấy trùng | Số giấy của đợt khác | Như trên | Báo số giấy đã có, không lưu | AC-095 | Đạt (12/12) |
+| SD-06 | Nơi đến cho đợt tạm trú | Đợt tạm trú, ghi nơi đến | Gọi thẳng nghiệp vụ | Báo lỗi ở nơi đến, không lưu | AC-095 | Đạt (12/12) |
+| SD-07 | Chồng ngày với đợt khác | Ngày nằm trong một đợt khác của cùng người | Như trên | Báo trùng thời gian, không lưu; không tự chồng với chính đợt đang sửa | AC-095, giả định 11 | Đạt (12/12) |
+| SD-08 | Không đổi người | Bất kỳ đợt nào | Bấm "Sửa" | Người của đợt chỉ hiện, không chọn lại được | AC-096 | Đạt (12/12) |
+| SD-09 | Nhật ký và lịch sử biến động | Đổi từ ngày | Như trên; mở Nhật ký và Lịch sử biến động | Một dòng nhật ký cũ → mới; dòng lịch sử của đợt hiện ngày mới, không thêm dòng | AC-097 | Đạt (12/12) |
+| SD-10 | Lỗi giữa chừng | Giả lập lỗi khi ghi nhật ký | Lưu | Đợt và lịch sử giữ như cũ, không có dòng nhật ký | AC-097 | Đạt (12/12) |
+
+### 3.9. Danh sách tạm trú (US-032)
+
+Các bước chung: đăng nhập Quản trị viên, mở Báo cáo nhân khẩu, chọn loại
+"Tạm trú", chọn ngày, bấm "Lập báo cáo".
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| TT-01 | Có người đang tạm trú | Ngày nằm trong một đợt tạm trú; đúng từ ngày; đúng đến ngày | Như trên | Danh sách có người đó, đủ họ tên, ngày sinh, CCCD, căn hộ, nơi thường trú, từ ngày, đến ngày, lý do, số giấy | AC-098 | Đạt (12/12) |
+| TT-02 | Ngoài thời hạn | Trước từ ngày 1 ngày; sau đến ngày 1 ngày | Như trên | Không có người đó | AC-098 | Đạt (12/12) |
+| TT-03 | Người, hộ đã chuyển đi | Đợt tạm trú của người đã chuyển đi | Như trên | Không có người đó | AC-098 | Đạt (12/12) |
+| TT-04 | Không có ai | Ngày không có đợt tạm trú nào | Như trên | Báo không có dữ liệu; nút xuất, in tắt | AC-099 | Đạt (12/12) |
+| TT-05 | Xuất Excel | Danh sách có dữ liệu | Bấm "Xuất Excel" | Tệp đủ các cột | AC-100 | Chưa chạy |
+| TT-06 | In nhiều trang | Danh sách dài hơn một trang | Bấm "In báo cáo" | Xem trước được từng trang rồi mới gửi máy in | AC-100 | Chưa chạy |
+| TT-07 | Tạm vắng giữ như cũ | Mở màn lần đầu | Không chọn loại | Loại mặc định là Tạm vắng, kết quả như trước | AC-012 – AC-014 | Đạt (12/12) |
 
 ## 4. Kiểm thử hộp trắng
 
@@ -657,9 +764,25 @@ là chỗ cần bổ sung.
 | US-027 | AC-077 | Đợt tạm trú, tạm vắng có dòng lịch sử kèm ngày | `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | |
 | US-027 | AC-078 | Thao tác lỗi thì không ghi lịch sử | `BienDongNhanKhauDaoJdbcIT.loiGhiNhatKy_RollbackKhongDeLaiLichSuBienDong`; `ChuyenDiIT.hoChuyenDiLoiNhatKyThiKhongLuuGi`, `thanhVienChuyenDiLoiNhatKyThiKhongLuuGi` | |
 | US-027 | AC-079 | Xem lịch sử theo hộ, mới nhất trước, không sửa xóa được | `BienDongNhanKhauServiceTest.quanTriVienXemDuocLichSuTheoHo`; `BienDongNhanKhauDaoJdbcIT.themHoVaNhanKhauVaTamVang_GhiDuLichSuMoiNhatTruoc` | Màn Nhân khẩu, nút "Lịch sử biến động": danh sách chỉ đọc, không có nút sửa, xóa |
+| US-028 | AC-080 | Sửa thông tin hộ, danh sách hiện thông tin mới | `SuaHoIT.ac080_ac083_capNhatVaGhiMotDongNhatKy`, `hoDaChuyenDiHoacKhongCoThiTuChoi`, `doiNgayChuyenDenThiLichSuDoiTheo`; `HoGiaDinhServiceTest.ac080_suaHoChuanHoaRoiGoiDao` | SH-01, SH-10, SH-11 |
+| US-028 | AC-081 | Thiếu hoặc sai dữ liệu thì báo đúng trường, không lưu | `HoGiaDinhServiceTest.ac081_suaHoSaiDuLieuThiBaoDungTruongVaKhongLuu` | SH-02 – SH-04 |
+| US-028 | AC-082 | Sửa diện tích: nhắc trước khi lưu, tháng đã chốt giữ nguyên | `SuaHoIT.ac082_thangDaChotGiuNguyenSoTien`; `HoGiaDinhServiceTest.ac082_chiNhacKhiDoiDienTichCuaHoDaChot` | SH-05, SH-06 |
+| US-028 | AC-083 | Nhật ký `SUA_HO` cùng giao dịch | `SuaHoIT.ac080_ac083_capNhatVaGhiMotDongNhatKy`, `ghiNhatKyLoiThiRollback` | SH-06 – SH-09 |
+| US-029 | AC-084 | Sửa nhân khẩu, mọi màn dùng thông tin mới | `NhanKhauServiceTest.ac084_suaChuanHoaLyLichRoiGoiDao`; `SuaNhanKhauIT.ac084_ac088_luuDuBayTruongVaGhiMotDongNhatKy`, `nguoiDaChuyenDiThiTuChoi` | SN-01, SN-02, SN-12 |
+| US-029 | AC-085 | Thiếu, sai hoặc trùng CCCD thì báo, không lưu | `NhanKhauServiceTest.ac085_thieuSaiHoacTrungThiBaoVaKhongLuu`, `chuaCoCccdThiKhongNhanNgayCapNoiCap`; `SuaNhanKhauIT.ac085_cccdTrungNguoiKhacBiCsdlChan` | SN-03 – SN-06 |
+| US-029 | AC-086 | Không đổi quan hệ từ hoặc sang Chủ hộ | `SuaNhanKhauIT.ac086_khongDoiDuocChuHoQuaChucNangSua` | SN-07, SN-08 |
+| US-029 | AC-087 | Chỉ Quản trị viên thấy, sửa dân tộc, tôn giáo | `NhanKhauServiceTest.khongDuQuyenThiKhongXemKhongSuaDuoc`; `SuaNhanKhauIT.biDoiVaiTroGiuaChungThiKhongSuaDuoc` | SN-09 |
+| US-029 | AC-088 | Nhật ký `SUA_NHAN_KHAU`, không có biến động mới | `SuaNhanKhauIT.ac084_ac088_luuDuBayTruongVaGhiMotDongNhatKy`, `khongThayDoiThiKhongGhi`, `ghiNhatKyLoiThiRollback` | SN-10, SN-11 |
+| US-031 | AC-094 | Sửa đợt, báo cáo tạm vắng dùng thông tin mới | `TamTruTamVangServiceTest.ac094_suaDotChuanHoaRoiGoiDao`; `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi` | SD-01, SD-02 |
+| US-031 | AC-095 | Thiếu ngày, sai ngày, trùng số giấy, sai nơi đến thì báo | `TamTruTamVangServiceTest.ac095_thieuNgaySaiThuTuHoacGhiNoiDenChoTamTru`; `SuaTamTruTamVangIT.ac095_chongDotKhacHoacTrungSoGiayBiTuChoi`, `ac095_khongDoiSangTamTruChoNguoiThuongTru` | SD-03 – SD-07 |
+| US-031 | AC-096 | Không đổi được người của đợt | `SuaTamTruTamVangIT.ac096_nguoiCuaDotKhongDoi` | SD-08 |
+| US-031 | AC-097 | Nhật ký và lịch sử biến động theo ngày mới | `SuaTamTruTamVangIT.ac094_ac097_suaDotThiLichSuVaBaoCaoDungNgayMoi`, `ac097_ghiNhatKyLoiThiRollbackCaLichSu` | SD-09, SD-10 |
+| US-032 | AC-098 | Danh sách người đang tạm trú tại ngày chọn | `BaoCaoNhanKhauDaoJdbcIT.ac098_tamTruCoNoiThuongTruSoGiayVaDungThoiHan`, `ac098_tamTruCuaNguoiHoDaChuyenDiKhongCoTrongDanhSach`; `BaoCaoNhanKhauServiceTest.ac098_lapDanhSachTamTruTheoNgayDuocChon` | TT-01 – TT-03 |
+| US-032 | AC-099 | Không có ai thì báo, không tạo tệp | Chạy tay TT-04 | TT-04 |
+| US-032 | AC-100 | Xuất Excel, in nhiều trang có xem trước | `XuatExcelTest.ac100_xuatTamTruDuCot`; xem trước chạy tay, chưa in ra máy in | TT-05, TT-06 |
 
-Nhận xét: mọi AC nhóm Cư trú đều có test tự động; AC-075 trước đây chưa
-có, đã thêm ở PR #130. AC-013, AC-014 có thêm bước kiểm thử tay vì phần
+Nhận xét: mọi AC của US-001 – US-004, US-026, US-027 đều có test tự động;
+AC-075 trước đây chưa có, đã thêm ở PR #130. AC-013, AC-014 có thêm bước kiểm thử tay vì phần
 khóa nút và bản in nằm ở màn hình. Riêng phần "không sửa, xóa được" của AC-079 kiểm
 bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 
@@ -683,10 +806,16 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
 | US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
 | US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy phòng" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy phòng …" |
-| US-010 | AC-032 | Kết quả dưới 3 giây | **Chưa có** test tự động | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
+| US-010 | AC-032 | Kết quả dưới 3 giây | `HieuNangTraCuuIT.traCuuPhiDuoi3Giay` (500 hộ, 12 tháng đã chốt) | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
+| US-030 | AC-089 | Sửa khoản tự nguyện, danh mục và Đóng góp hiện thông tin mới | `KhoanPhiServiceTest.ac089_suaKhoanChuanHoaRoiGoiDao`; `SuaKhoanTuNguyenIT.ac089_ac093_suaDuThongTinVaGhiCuMoi` | SK-01, SK-02 |
+| US-030 | AC-090 | Trùng tên trong đợt, sai ngày thì báo | `KhoanPhiServiceTest.ac090_trungTenHoacSaiNgayThiKhongLuu`; `SuaKhoanTuNguyenIT.ac090_trungTenCungDotBiCsdlChan` | SK-03, SK-04 |
+| US-030 | AC-091 | Phiếu đã lập giữ nguyên; thời gian thu phải gồm ngày các phiếu | `SuaKhoanTuNguyenIT.ac091_thoiGianPhaiGomNgayPhieuChuaHuy`, `ac091_phieuDaHuyKhongChan` | SK-05 – SK-08 |
+| US-030 | AC-092 | Đóng khoản, mở lại khoản | `KhoanPhiServiceTest.ac092_dongVaMoLaiGoiDao`; `SuaKhoanTuNguyenIT.ac092_dongRoiMoLaiVaKhongSuaKhoanDaDong` | SK-11 – SK-13 |
+| US-030 | AC-093 | Nhật ký cùng giao dịch; không sửa khoản bắt buộc | `SuaKhoanTuNguyenIT.ac093_khoanBatBuocKhongSuaODay`, `ac093_ghiNhatKyLoiThiRollback`; `KhoanPhiServiceTest.thuQuyKhongSuaKhongDongDuocKhoan` | SK-09, SK-10, SK-13 |
 
 Nhận xét: mọi AC của US-005 – US-009 có test tự động. US-010 có test tự
-động cho AC-030, AC-031; AC-032 (thời gian phản hồi) chỉ đo bằng tay.
+động cho AC-030 – AC-032; AC-032 đo ở tầng nghiệp vụ, chưa gồm thời gian vẽ
+giao diện.
 AC-018, AC-027, AC-028, AC-030, AC-031 có thêm bước kiểm thử tay để xem
 con số và câu báo trên màn hình.
 
@@ -733,10 +862,13 @@ và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm 
 | Nhóm | Số AC trên `main` | Có test tự động | Chỉ kiểm thử tay | Chưa đủ |
 |---|---|---|---|---|
 | Cư trú | 21 | 21 | 0 | 0 |
-| Khoản thu và thu phí | 17 | 16 | 1 (AC-032) | 0 |
+| Khoản thu và thu phí | 17 | 17 | 0 | 0 |
 | Thống kê | 2 | 2 | 0 | 0 |
 | Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 0 |
-| **Tổng** | **58** | **55** | **3** | |
+| **Tổng** | **58** | **56** | **2** | |
+
+Bảng chưa tính AC-080 – AC-100 (US-028 – US-032); số tổng cập nhật khi phát
+hành v0.4.0.
 
 ## 6. Kết quả chạy test
 
@@ -746,21 +878,20 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 
 | Lần chạy | Ngày | Lệnh | Số test | Lỗi | Bỏ qua |
 |---|---|---|---|---|---|
-| Kiểm thử đơn vị, máy người viết | 03/12/2026 | `mvn clean verify` | 257 | 0 | 0 |
-| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` | 03/12/2026 | `mvn -B verify -Pmysql` | 257 đơn vị + 64 tích hợp = 321 | 0 | 0 |
+| Kiểm thử đơn vị, máy người viết, nhánh phát hành v0.4.0 | 14/12/2026 | `mvn clean verify` | 365 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, CI job `build-mysql` trên `main` 9520fcc | 14/12/2026 | `mvn -B verify -Pmysql` | 365 đơn vị + 125 tích hợp = 490 | 0 | 0 |
 
-Số test theo nhóm lớp sau PR này:
+Số test theo nhóm lớp ở bản v0.4.0:
 
 | Nhóm | Số lớp | Số test |
 |---|---|---|
-| Nghiệp vụ (`service`) | 13 | 199 |
-| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 14 | 58 |
-| Tích hợp MySQL (`*IT`) | 12 | 64 |
+| Nghiệp vụ (`service`) | 20 | 254 |
+| Tiện ích, cấu hình, mô hình, giao diện (`util`, `config`, `model`, `dao`, `controller`; không cần MySQL) | 24 | 111 |
+| Tích hợp MySQL (`*IT`) | 25 | 125 |
 
-Bản tài liệu này đi kèm 30 test mới: 29 kiểm thử đơn vị ở
-`PhieuThuServiceTest` (14, lớp mới), `KhoanPhiServiceTest` (6),
-`DangNhapServiceTest` (4), `DongGopControllerTest` (5, lớp mới) và 1 kiểm
-thử tích hợp ở `NhanKhauDaoJdbcIT` (AC-075). Không sửa mã chức năng.
+So với bản v0.3.0 (304 đơn vị, 72 tích hợp): thêm test cho thông báo phí,
+hộ nợ đọng, báo cáo thu, thống kê theo khoản thu, US-028 – US-032 và đo thời
+gian các màn tra cứu (NFR-005).
 
 ## 7. Hạn chế và việc còn lại
 
@@ -768,11 +899,13 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 
 | Việc còn lại | Lý do | Khi nào |
 |---|---|---|
-| Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp chưa chạy | Chạy với MySQL trước khi merge |
+| Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp chạy ở CI job `build-mysql` | Trước khi merge |
+| Test case US-012 (AC-036 – AC-038) | Story chưa có trên `main` | Bổ sung khi US-012 merge |
+| Test tự động và kết quả của AC-080 – AC-100 (US-028 – US-032) | Story mới, code ở các Pull Request sau | Điền ở Pull Request của từng story |
 | Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
-| US-013 (AC-039–040) | TT-06–TT-08 đã bổ sung; unit test đạt; chờ test MySQL và máy in | Trước khi merge |
+| US-013 (AC-039–040) | TT-08–TT-10 đã bổ sung; unit test đạt; chờ test MySQL và máy in | Trước khi merge |
 | Test case US-014, US-015, US-017 – US-019 (AC-041 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
-| AC-032 (tra cứu dưới 3 giây) chưa có test tự động | Cần dữ liệu cỡ thật và đo trên máy dùng thật | Đo bằng tay ở UAT lần 2 |
+| AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo bằng tay ở UAT lần 2 |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
 | Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |

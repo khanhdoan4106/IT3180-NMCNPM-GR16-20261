@@ -35,13 +35,4 @@ public class LoiNhapLieu extends RuntimeException {
     public String loiCua(Object o) {
         return loiTheoO.get(o);
     }
-
-    /**
-     * Các ô sai và câu báo.
-     *
-     * @return bản chỉ đọc
-     */
-    public Map<Object, String> getLoiTheoO() {
-        return loiTheoO;
-    }
 }

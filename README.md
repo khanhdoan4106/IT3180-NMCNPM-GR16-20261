@@ -41,9 +41,9 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
 |---|---|---|---|---|
 | Sprint 1 | 16/11 – 22/11/2026 | Nền tảng Java + MySQL, đăng ký và đăng nhập, hộ gia đình, nhân khẩu, tạm trú/tạm vắng, tạo khoản thu tự nguyện, sao lưu CSDL | [`v0.1.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0) | Đã phát hành |
 | Sprint 2 | 23/11 – 29/11/2026 | Phân quyền, quản lý tài khoản, tính phí tự động, nhật ký thao tác | [`v0.2.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.2.0) | Đã phát hành |
-| Sprint 3 | 30/11 – 06/12/2026 | Chốt công nợ, đổi chủ hộ, lịch sử biến động nhân khẩu, tra cứu phí, thu tất cả các khoản, hình thức thanh toán và người thu, đóng góp tự nguyện, sửa khoản thu, thông báo phí, báo cáo nhân khẩu; UAT lần 1 | `v0.3.0` | Đang làm |
-| Sprint 4 | 07/12 – 13/12/2026 | In biên lai, hủy phiếu thu, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện | `v0.4.0` | Chưa bắt đầu |
-| Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: sửa lỗi UAT, UAT lần 2, tài liệu nộp | `v1.0.0` | Chưa bắt đầu |
+| Sprint 3 | 30/11 – 06/12/2026 | Chốt công nợ, sửa khoản phải nộp, tra cứu phí, đóng góp tự nguyện, đổi chủ hộ, lịch sử biến động và chuyển đi, báo cáo nhân khẩu, tổng thu tháng (một phần) | [`v0.3.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.3.0) | Đã phát hành |
+| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện; UAT lần 1 | [`v0.4.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.4.0) | Đã phát hành (thu tất cả các khoản, biên lai, hủy phiếu chuyển sang tuần chốt) |
+| Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: làm nốt US-011 – US-014, UAT lần 2, sửa lỗi, tài liệu nộp | `v1.0.0` (19/12) | Đang làm |
 
 - Hạn từng Sprint: [milestone][milestone].
 - Kế hoạch chi tiết: Sprint 2 [#72][kh72], Sprint 3 [#73][kh73], Sprint 4
@@ -92,7 +92,9 @@ Mỗi tầng chỉ gọi tầng ngay dưới. Quy tắc nghiệp vụ nằm ở 
 ## Chạy thử
 
 1. Cài JDK 21, MySQL 8.0 và IntelliJ IDEA.
-2. Bằng tài khoản root, chạy `database/schema.sql` rồi `database/seed.sql`.
+2. Bằng tài khoản root, tạo CSDL `bluemoon`, chọn nó rồi chạy
+   `database/schema.sql`, `database/seed.sql` ([docs/setup.md](docs/setup.md),
+   mục 3).
    Tạo user MySQL cho ứng dụng (chỉ đọc, thêm, sửa dữ liệu).
 3. Sao chép `config/db.properties.example` thành `config/db.properties`,
    điền user và mật khẩu. Tệp này không commit.
@@ -129,7 +131,7 @@ hợp trên MySQL thật (lớp `*IT`): đặt `BLUEMOON_DB_URL`, `BLUEMOON_DB_U
 │   └── fonts/           phông Be Vietnam Pro (giấy phép OFL)
 ├── src/test/java/com/bluemoon/   test JUnit 5
 ├── database/
-│   ├── schema.sql       tạo CSDL và bảng
+│   ├── schema.sql       tạo bảng
 │   └── seed.sql         dữ liệu mẫu, tài khoản admin
 ├── config/
 │   ├── db.properties.example   mẫu cấu hình kết nối

@@ -1,5 +1,6 @@
 package com.bluemoon.model;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 
@@ -21,11 +22,11 @@ public record KhoanNo(
         int thang,
         int khoanPhiId,
         String tenKhoanPhi,
-        long soTien) {
+        BigDecimal soTien) {
 
     /** Tương thích với các chỗ gọi cũ chưa cần mã khoản thu. */
     public KhoanNo(int phaiNopId, int hoId, int nam, int thang,
-            String tenKhoanPhi, long soTien) {
+            String tenKhoanPhi, BigDecimal soTien) {
         this(phaiNopId, hoId, nam, thang, 0, tenKhoanPhi, soTien);
     }
 

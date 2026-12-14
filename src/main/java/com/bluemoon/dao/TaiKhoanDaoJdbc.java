@@ -110,7 +110,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                         id = khoa.getInt(1);
                     }
                 }
-                nhatKyDao.ghi(ketNoi, nguoiThucHien.id(), ThaoTac.TAO_TAI_KHOAN,
+                nhatKyDao.ghi(ketNoi, nguoiThucHien, ThaoTac.TAO_TAI_KHOAN,
                         DOI_TUONG + taiKhoan.tenDangNhap(),
                         "Tạo tài khoản " + taiKhoan.tenDangNhap()
                                 + ", họ tên " + taiKhoan.hoTen()
@@ -183,7 +183,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                     lenh.setInt(3, id);
                     lenh.executeUpdate();
                 }
-                nhatKyDao.ghi(ketNoi, nguoiThucHien.id(),
+                nhatKyDao.ghi(ketNoi, nguoiThucHien,
                         ThaoTac.SUA_THONG_TIN_TAI_KHOAN,
                         DOI_TUONG + tenDangNhap,
                         "Họ tên: " + hoTenCu + " → " + hoTen
@@ -224,7 +224,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                     lenh.setInt(2, id);
                     lenh.executeUpdate();
                 }
-                nhatKyDao.ghi(ketNoi, nguoiThucHien.id(), ThaoTac.DOI_MAT_KHAU,
+                nhatKyDao.ghi(ketNoi, nguoiThucHien, ThaoTac.DOI_MAT_KHAU,
                         DOI_TUONG + tenDangNhap,
                         "Tự đổi mật khẩu của tài khoản " + tenDangNhap);
                 ketNoi.commit();
@@ -300,7 +300,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                     lenh.setInt(2, id);
                     lenh.executeUpdate();
                 }
-                nhatKyDao.ghi(ketNoi, nguoiThucHien.id(),
+                nhatKyDao.ghi(ketNoi, nguoiThucHien,
                         ThaoTac.DAT_LAI_MAT_KHAU, DOI_TUONG + tenDangNhap,
                         "Đặt lại mật khẩu cho tài khoản " + tenDangNhap);
                 ketNoi.commit();
@@ -366,7 +366,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                     thamSo.dat(lenh);
                     lenh.executeUpdate();
                 }
-                nhatKyDao.ghi(ketNoi, nguoiThucHien.id(), thaoTac,
+                nhatKyDao.ghi(ketNoi, nguoiThucHien, thaoTac,
                         DOI_TUONG + tenDangNhap,
                         (thaoTac == ThaoTac.DOI_VAI_TRO
                                 ? "Vai trò: " : "Trạng thái: ")

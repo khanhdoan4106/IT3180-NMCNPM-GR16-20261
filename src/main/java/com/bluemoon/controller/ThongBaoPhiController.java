@@ -1,0 +1,601 @@
+package com.bluemoon.controller;
+
+import com.bluemoon.dao.DotThuDaoJdbc;
+import com.bluemoon.dao.HoGiaDinhDaoJdbc;
+import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.ThongBaoPhiDaoJdbc;
+import com.bluemoon.model.DongThongBaoPhi;
+import com.bluemoon.model.DotThu;
+import com.bluemoon.model.HoThongBaoPhi;
+import com.bluemoon.model.ThongBaoPhiHo;
+import com.bluemoon.service.ChotCongNoService;
+import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.service.ThongBaoPhiService;
+import com.bluemoon.util.ChiaTrang;
+import com.bluemoon.util.DienTich;
+import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.SoTien;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.print.PageLayout;
+import javafx.print.PageOrientation;
+import javafx.print.Paper;
+import javafx.print.Printer;
+import javafx.print.PrinterJob;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Separator;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.stage.Window;
+import javafx.util.StringConverter;
+
+/**
+ * Điều khiển màn hình Thông báo phí (US-015, UC015,
+ * {@code thong-bao-phi.fxml}).
+ */
+public class ThongBaoPhiController {
+    private static final DateTimeFormatter GIO_CHOT =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    /** Khoảng cách giữa các dòng của trang thông báo. */
+    private static final double KHOANG_DONG = 4;
+    private static final double KHOANG_COT = 8;
+    /** Phần chừa thêm dưới đáy vùng in để không dòng nào sát mép. */
+    private static final double DU_PHONG = 4;
+    private static final double[] TY_LE_COT = {0.34, 0.28, 0.18, 0.20};
+    private static final String[] DAU_BANG =
+        {"Khoản thu", "Chi tiết tính", "Hạn nộp", "Số tiền"};
+
+    private final ThongBaoPhiService service;
+
+    @FXML
+    private ComboBox<YearMonth> cboThang;
+    @FXML
+    private Label lblTrangThaiThang;
+    @FXML
+    private TextField oTimKiem;
+    @FXML
+    private CheckBox oHienDaChuyenDi;
+    @FXML
+    private Label thongBaoLoi;
+    @FXML
+    private Label thongBaoThanhCong;
+    @FXML
+    private Label lblTieuDeBang;
+    @FXML
+    private Label lblTongBang;
+    @FXML
+    private Label lblBangTrong;
+    @FXML
+    private Button nutXemTruoc;
+    @FXML
+    private Button nutInHo;
+    @FXML
+    private Button nutInTatCa;
+    @FXML
+    private TableView<HoThongBaoPhi> bangHo;
+    @FXML
+    private TableColumn<HoThongBaoPhi, String> cotMaCanHo;
+    @FXML
+    private TableColumn<HoThongBaoPhi, String> cotChuHo;
+    @FXML
+    private TableColumn<HoThongBaoPhi, String> cotTrangThai;
+    @FXML
+    private TableColumn<HoThongBaoPhi, String> cotThangNay;
+    @FXML
+    private TableColumn<HoThongBaoPhi, String> cotNoTruoc;
+    @FXML
+    private TableColumn<HoThongBaoPhi, String> cotTongCanDong;
+
+    /** Dùng các DAO JDBC mặc định. */
+    public ThongBaoPhiController() {
+        this(new ThongBaoPhiService(new HoGiaDinhDaoJdbc(),
+                new DotThuDaoJdbc(), new ThongBaoPhiDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (kiểm thử).
+     *
+     * @param service nghiệp vụ thông báo phí
+     */
+    public ThongBaoPhiController(ThongBaoPhiService service) {
+        this.service = service;
+    }
+
+    @FXML
+    private void initialize() {
+        thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
+        thongBaoThanhCong.managedProperty().bind(
+                thongBaoThanhCong.visibleProperty());
+
+        cboThang.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(YearMonth thang) {
+                return thang == null ? "" : "Tháng " + tenThang(thang);
+            }
+
+            @Override
+            public YearMonth fromString(String s) {
+                return null;
+            }
+        });
+        cboThang.valueProperty().addListener((o, cu, moi) -> {
+            anThongBao();
+            napBangHo();
+        });
+        oTimKiem.textProperty().addListener((o, cu, moi) -> napBangHo());
+        oHienDaChuyenDi.selectedProperty().addListener(
+                (o, cu, moi) -> napBangHo());
+
+        cauHinhBang();
+        nutXemTruoc.disableProperty().bind(
+                bangHo.getSelectionModel().selectedItemProperty().isNull());
+        nutInHo.disableProperty().bind(
+                bangHo.getSelectionModel().selectedItemProperty().isNull());
+        bangHo.setOnMouseClicked(suKien -> {
+            if (suKien.getClickCount() == 2
+                    && bangHo.getSelectionModel().getSelectedItem() != null) {
+                xemTruocHo();
+            }
+        });
+
+        taiLai();
+    }
+
+    private void cauHinhBang() {
+        cotMaCanHo.setCellValueFactory(d ->
+                new SimpleStringProperty(d.getValue().maCanHo()));
+        cotChuHo.setCellValueFactory(d ->
+                new SimpleStringProperty(d.getValue().tenChuHo()));
+        cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
+        NhanTrangThai.gan(cotTrangThai);
+        cotThangNay.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().tienThangNay())));
+        cotNoTruoc.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().tienNoTruoc())));
+        cotTongCanDong.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().tongCanDong())));
+    }
+
+    /** Nạp lại danh sách tháng đã chốt và bảng hộ. */
+    @FXML
+    public void taiLai() {
+        anThongBao();
+        YearMonth dangChon = cboThang.getValue();
+        try {
+            List<YearMonth> cacThang = service.danhSachThangDaChot();
+            cboThang.setItems(FXCollections.observableArrayList(cacThang));
+            if (cacThang.isEmpty()) {
+                cboThang.setValue(null);
+                nutInTatCa.setDisable(true);
+                lblTrangThaiThang.setText("Chưa có tháng nào được chốt.");
+                lblTieuDeBang.setText("DANH SÁCH HỘ");
+                lblTongBang.setText("");
+                lblBangTrong.setText("Chưa có tháng nào được chốt công nợ.");
+                bangHo.getItems().clear();
+                return;
+            }
+            nutInTatCa.setDisable(false);
+            YearMonth chon = (dangChon != null && cacThang.contains(dangChon))
+                    ? dangChon : cacThang.get(0);
+            if (!chon.equals(cboThang.getValue())) {
+                cboThang.setValue(chon);
+            } else {
+                napBangHo();
+            }
+        } catch (LoiKhongCoQuyen | LoiCsdl e) {
+            bangHo.getItems().clear();
+            nutInTatCa.setDisable(true);
+            hienLoi(e.getMessage());
+        }
+    }
+
+    /** Mở màn xem trước thông báo phí cho hộ đang chọn (giả định 27). */
+    @FXML
+    public void xemTruocHo() {
+        anThongBao();
+        Optional<ThongBaoPhiHo> tb = docThongBaoHoDangChon();
+        if (tb.isEmpty()) {
+            return;
+        }
+        moHopThoaiXemTruoc(tb.get());
+    }
+
+    /** In thông báo phí cho hộ đang chọn (AC-044, AC-045). */
+    @FXML
+    public void inHo() {
+        anThongBao();
+        Optional<ThongBaoPhiHo> tb = docThongBaoHoDangChon();
+        if (tb.isEmpty()) {
+            return;
+        }
+        inDanhSach(List.of(tb.get()));
+    }
+
+    /** In thông báo phí cho mọi hộ đang ở còn khoản cần đóng (giả định 35). */
+    @FXML
+    public void inTatCa() {
+        anThongBao();
+        YearMonth thang = cboThang.getValue();
+        try {
+            List<ThongBaoPhiHo> ds = service.taoThongBaoTatCa(thang);
+            inDanhSach(ds);
+        } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private Optional<ThongBaoPhiHo> docThongBaoHoDangChon() {
+        YearMonth thang = cboThang.getValue();
+        HoThongBaoPhi chon = bangHo.getSelectionModel().getSelectedItem();
+        if (chon == null) {
+            hienLoi("Vui lòng chọn một hộ trong danh sách.");
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(service.taoThongBaoChoHo(thang, chon.hoId()));
+        } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
+            hienLoi(e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private void napBangHo() {
+        YearMonth thang = cboThang.getValue();
+        if (thang == null) {
+            bangHo.getItems().clear();
+            return;
+        }
+        String ten = tenThang(thang);
+        lblTieuDeBang.setText("CÔNG NỢ THÁNG " + ten);
+        try {
+            Optional<DotThu> dot = service.xemDotThu(thang);
+            lblTrangThaiThang.setText(dot.map(d -> "Chốt lúc "
+                    + d.ngayChot().format(GIO_CHOT) + ".").orElse(""));
+            List<HoThongBaoPhi> ds = service.danhSachHo(thang,
+                    oTimKiem.getText(), oHienDaChuyenDi.isSelected());
+            bangHo.getItems().setAll(ds);
+            long soHoConNo = ds.stream()
+                    .filter(h -> h.tongCanDong().signum() > 0).count();
+            BigDecimal tong = BigDecimal.ZERO;
+            for (HoThongBaoPhi h : ds) {
+                tong = tong.add(h.tongCanDong());
+            }
+            lblTongBang.setText(ds.size() + " hộ (" + soHoConNo
+                    + " hộ còn khoản cần đóng), tổng "
+                    + SoTien.dinhDangDong(tong) + ".");
+            lblBangTrong.setText("Không có hộ nào khớp điều kiện.");
+        } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
+            bangHo.getItems().clear();
+            lblTongBang.setText("");
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private void moHopThoaiXemTruoc(ThongBaoPhiHo tb) {
+        Dialog<Void> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Xem trước thông báo phí – Hộ " + tb.maCanHo());
+        ButtonType loaiIn = new ButtonType(
+                "In thông báo", ButtonBar.ButtonData.OK_DONE);
+        hopThoai.getDialogPane().getButtonTypes().addAll(loaiIn,
+                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+
+        VBox trang = taoTrangThongBao(tb, 560);
+        trang.setPadding(new Insets(24));
+        trang.setStyle("-fx-background-color: white; "
+                + "-fx-border-color: #CBD5E1; -fx-border-radius: 8; "
+                + "-fx-background-radius: 8;");
+
+        ScrollPane cuon = new ScrollPane(trang);
+        cuon.setFitToWidth(true);
+        cuon.setPrefSize(620, 520);
+        cuon.getStyleClass().add("cuon-form");
+
+        HopThoai.ganKieu(hopThoai);
+        hopThoai.getDialogPane().setContent(cuon);
+        hopThoai.getDialogPane().lookupButton(loaiIn).getStyleClass()
+                .add("nut-chinh");
+        hopThoai.setResultConverter(nut -> {
+            if (nut == loaiIn) {
+                inDanhSach(List.of(tb));
+            }
+            return null;
+        });
+        hopThoai.showAndWait();
+    }
+
+    private void inDanhSach(List<ThongBaoPhiHo> danhSach) {
+        PrinterJob congViec = PrinterJob.createPrinterJob();
+        if (congViec == null) {
+            hienLoi("Không tìm thấy máy in. "
+                    + "Hãy bật máy in hoặc cài máy in PDF trong Windows "
+                    + "rồi bấm in lại.");
+            return;
+        }
+        Printer mayIn = congViec.getPrinter();
+        congViec.getJobSettings().setPageLayout(mayIn.createPageLayout(
+                Paper.A4, PageOrientation.PORTRAIT,
+                Printer.MarginType.DEFAULT));
+        Window cuaSo = bangHo.getScene() == null
+                ? null : bangHo.getScene().getWindow();
+        if (!congViec.showPrintDialog(cuaSo)) {
+            congViec.cancelJob();
+            return;
+        }
+        PageLayout khoGiay = congViec.getJobSettings().getPageLayout();
+        int soTrang = 0;
+        for (ThongBaoPhiHo tb : danhSach) {
+            for (VBox trang : taoCacTrangIn(tb,
+                    khoGiay.getPrintableWidth(),
+                    khoGiay.getPrintableHeight())) {
+                if (!congViec.printPage(khoGiay, trang)) {
+                    congViec.cancelJob();
+                    hienLoi("Không in được thông báo phí. "
+                            + "Hãy kiểm tra máy in đang bật, còn giấy "
+                            + "rồi bấm in lại.");
+                    return;
+                }
+                soTrang++;
+            }
+        }
+        congViec.endJob();
+        hienThanhCong("Đã gửi " + soTrang + " trang thông báo phí của "
+                + danhSach.size() + " hộ tới máy in.");
+    }
+
+    /**
+     * Dựng cả thông báo phí của hộ trên một trang dài cho màn xem trước
+     * (giả định 35, ui.md: chữ trang in giữ 14 px).
+     */
+    static VBox taoTrangThongBao(ThongBaoPhiHo tb, double rong) {
+        VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb));
+        for (DongIn d : taoCacDongThan(tb, rong)) {
+            trang.getChildren().add(d.nut());
+        }
+        trang.getChildren().add(taoPhanTong(tb));
+        trang.setPrefWidth(rong);
+        trang.setPadding(Insets.EMPTY);
+        return trang;
+    }
+
+    /**
+     * Dựng các trang in thông báo phí của một hộ. Mỗi trang lặp lại phần
+     * đầu và có "Trang i/n" của hộ; các dòng khoản phí chia theo chiều cao
+     * vùng in; phần tổng cần đóng chỉ ở trang cuối và không bị cắt.
+     *
+     * @param tb thông báo phí của hộ
+     * @param rong chiều rộng vùng in
+     * @param cao chiều cao vùng in
+     * @return các trang theo thứ tự, ít nhất một trang
+     */
+    static List<VBox> taoCacTrangIn(ThongBaoPhiHo tb, double rong,
+            double cao) {
+        List<DongIn> cacDong = taoCacDongThan(tb, rong);
+        VBox phanTong = taoPhanTong(tb);
+        VBox doThu = new VBox(KHOANG_DONG, taoPhanDau(tb),
+                hangKhoan(DAU_BANG, true, rong), chanTrang(1, 1));
+        for (DongIn d : cacDong) {
+            doThu.getChildren().add(d.nut());
+        }
+        doThu.getChildren().add(phanTong);
+        doThu.setPrefWidth(rong);
+        doThu.setMaxWidth(rong);
+        new Scene(doThu);
+        doThu.applyCss();
+        // Scene chưa hiện không tự đặt cỡ gốc: đặt cỡ trước khi dàn, nếu
+        // không các nhãn bị dàn ở chiều rộng 0 và co thành "...".
+        doThu.resize(rong, doThu.prefHeight(rong));
+        doThu.layout();
+
+        double caoKhuDong = cao - DU_PHONG;
+        for (int i = 0; i < 3; i++) {
+            caoKhuDong -= ((Region) doThu.getChildren().get(i)).getHeight()
+                    + KHOANG_DONG;
+        }
+        double caoTong = phanTong.getHeight() + KHOANG_DONG;
+        List<ChiaTrang.Trang<DongIn>> cacTrang = ChiaTrang.chiaCoTong(
+                cacDong, d -> d.nut().getHeight() + KHOANG_DONG,
+                caoKhuDong, Math.min(caoTong, caoKhuDong));
+        doThu.getChildren().clear();
+
+        List<VBox> ketQua = new ArrayList<>();
+        for (int i = 0; i < cacTrang.size(); i++) {
+            ChiaTrang.Trang<DongIn> t = cacTrang.get(i);
+            VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb));
+            if (!t.dong().isEmpty() && t.dong().get(0).laKhoan()) {
+                trang.getChildren().add(hangKhoan(DAU_BANG, true, rong));
+            }
+            for (DongIn d : t.dong()) {
+                trang.getChildren().add(d.nut());
+            }
+            if (t.coTong()) {
+                trang.getChildren().add(phanTong);
+            }
+            Region dem = new Region();
+            VBox.setVgrow(dem, Priority.ALWAYS);
+            trang.getChildren().addAll(dem,
+                    chanTrang(i + 1, cacTrang.size()));
+            trang.setPrefSize(rong, cao);
+            trang.setMaxSize(rong, cao);
+            trang.setPadding(Insets.EMPTY);
+            trang.setStyle("-fx-background-color: white;");
+            new Scene(trang);
+            trang.applyCss();
+            trang.resize(rong, cao);
+            trang.layout();
+            ketQua.add(trang);
+        }
+        return ketQua;
+    }
+
+    /** Một dòng phần thân thông báo; {@code laKhoan} nếu là dòng khoản phí. */
+    private record DongIn(Region nut, boolean laKhoan) {
+    }
+
+    private static VBox taoPhanDau(ThongBaoPhiHo tb) {
+        String thangStr = tenThang(tb.thang());
+        Label donVi = nhan("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON",
+                "-fx-font-size: 14px; -fx-font-weight: bold;");
+        Label tieuDe = nhan("THÔNG BÁO THU PHÍ THÁNG " + thangStr,
+                "-fx-font-size: 18px; -fx-font-weight: bold;");
+        String dongHo = "Căn hộ: " + tb.maCanHo()
+                + "   |   Chủ hộ: " + tb.tenChuHo()
+                + (tb.dangO() ? "" : " (Đã chuyển đi)");
+        Label thongTinHo = nhan(dongHo, "-fx-font-size: 14px;");
+        Label ngayLap = nhan("Ngày lập: " + Ngay.dinhDang(LocalDate.now()),
+                "-fx-font-size: 14px;");
+        VBox phanDau = new VBox(10, donVi, tieuDe, thongTinHo, ngayLap,
+                new Separator());
+        phanDau.setPadding(new Insets(0, 0, 6, 0));
+        return phanDau;
+    }
+
+    private static List<DongIn> taoCacDongThan(ThongBaoPhiHo tb,
+            double rong) {
+        String thangStr = tenThang(tb.thang());
+        List<DongIn> ds = new ArrayList<>();
+        if (!tb.cacKhoanThangNay().isEmpty()) {
+            themMuc(ds, "CÁC KHOẢN PHÍ THÁNG " + thangStr,
+                    tb.cacKhoanThangNay(), false, rong);
+            ds.add(new DongIn(hangTong("Cộng tháng " + thangStr + ":",
+                    SoTien.dinhDangDong(tb.tongThangNay()), false), false));
+        }
+        if (!tb.cacKhoanNoTruoc().isEmpty()) {
+            themMuc(ds, "CÁC KHOẢN THÁNG TRƯỚC CHƯA ĐÓNG",
+                    tb.cacKhoanNoTruoc(), true, rong);
+            ds.add(new DongIn(hangTong("Cộng nợ tháng trước:",
+                    SoTien.dinhDangDong(tb.tongNoTruoc()), false), false));
+        }
+        return ds;
+    }
+
+    private static void themMuc(List<DongIn> ds, String tieuDe,
+            List<DongThongBaoPhi> cacKhoan, boolean kemThang, double rong) {
+        VBox dauMuc = new VBox(KHOANG_DONG, nhan(tieuDe,
+                "-fx-font-size: 14px; -fx-font-weight: bold;"),
+                hangKhoan(DAU_BANG, true, rong));
+        dauMuc.setPadding(new Insets(6, 0, 0, 0));
+        ds.add(new DongIn(dauMuc, false));
+        for (DongThongBaoPhi d : cacKhoan) {
+            String ten = kemThang
+                    ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
+                    : d.tenKhoanPhi();
+            String chiTiet = DienTich.dinhDang(d.dienTich())
+                    + " × " + SoTien.dinhDangDong(d.donGia());
+            String[] o = {ten, chiTiet, Ngay.dinhDang(d.hanNop()),
+                SoTien.dinhDangDong(d.soTien())};
+            ds.add(new DongIn(hangKhoan(o, false, rong), true));
+        }
+    }
+
+    private static VBox taoPhanTong(ThongBaoPhiHo tb) {
+        VBox phanTong = new VBox(10, new Separator(),
+                hangTong("TỔNG CỘNG CẦN ĐÓNG:",
+                        SoTien.dinhDangDong(tb.tongCanDong()), true),
+                nhan("Quý cư dân vui lòng nộp đủ trước ngày "
+                        + Ngay.dinhDang(tb.thang().atEndOfMonth())
+                        + ". Xin cảm ơn!",
+                        "-fx-font-size: 14px;"));
+        phanTong.setPadding(new Insets(6, 0, 0, 0));
+        return phanTong;
+    }
+
+    private static Label chanTrang(int soTrang, int tongTrang) {
+        Label chan = nhan("Trang " + soTrang + "/" + tongTrang,
+                "-fx-font-size: 14px;");
+        chan.setMaxWidth(Double.MAX_VALUE);
+        chan.setAlignment(Pos.CENTER_RIGHT);
+        return chan;
+    }
+
+    /** Một hàng bảng khoản phí: bốn cột theo tỷ lệ chiều rộng trang. */
+    private static GridPane hangKhoan(String[] o, boolean dau, double rong) {
+        GridPane hang = new GridPane();
+        hang.setHgap(KHOANG_COT);
+        hang.setPrefWidth(rong);
+        for (int c = 0; c < TY_LE_COT.length; c++) {
+            ColumnConstraints cot = new ColumnConstraints();
+            cot.setPercentWidth(TY_LE_COT[c] * 100);
+            hang.getColumnConstraints().add(cot);
+            Label l = nhan(o[c], "-fx-font-size: 14px;"
+                    + (dau ? " -fx-font-weight: bold;" : ""));
+            if (c == TY_LE_COT.length - 1) {
+                l.setAlignment(Pos.CENTER_RIGHT);
+                l.setPadding(new Insets(0, 4, 0, 0));
+            }
+            hang.add(l, c, 0);
+        }
+        return hang;
+    }
+
+    private static HBox hangTong(String nhanText, String giaTri, boolean dam) {
+        Label benTrai = nhan(nhanText, "-fx-font-size: "
+                + (dam ? "16px; -fx-font-weight: bold;" : "14px;"));
+        Label benPhai = nhan(giaTri, "-fx-font-size: "
+                + (dam ? "16px" : "14px") + "; -fx-font-weight: bold;");
+        benPhai.setMinWidth(Region.USE_PREF_SIZE);
+        HBox dong = new HBox(12, benTrai, benPhai);
+        HBox.setHgrow(benTrai, Priority.ALWAYS);
+        benTrai.setMaxWidth(Double.MAX_VALUE);
+        dong.setAlignment(Pos.CENTER_RIGHT);
+        dong.setPadding(new Insets(0, 4, 0, 0));
+        return dong;
+    }
+
+    private static Label nhan(String chu, String kieu) {
+        Label l = new Label(chu);
+        l.setWrapText(true);
+        l.setStyle(kieu);
+        l.setMaxWidth(Double.MAX_VALUE);
+        return l;
+    }
+
+    private static String tenThang(YearMonth thang) {
+        return thang.format(ChotCongNoService.DINH_DANG_THANG);
+    }
+
+    private void anThongBao() {
+        thongBaoLoi.setVisible(false);
+        thongBaoThanhCong.setVisible(false);
+    }
+
+    private void hienLoi(String cau) {
+        thongBaoThanhCong.setVisible(false);
+        thongBaoLoi.setText(cau);
+        thongBaoLoi.setVisible(true);
+    }
+
+    private void hienThanhCong(String cau) {
+        thongBaoLoi.setVisible(false);
+        thongBaoThanhCong.setText(cau);
+        thongBaoThanhCong.setVisible(true);
+    }
+}

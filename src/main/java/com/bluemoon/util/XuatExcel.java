@@ -53,6 +53,38 @@ public final class XuatExcel {
     }
 
     /**
+     * Xuất danh sách tạm trú (US-032).
+     *
+     * @param duongDan vị trí tệp đích
+     * @param ngay ngày lập báo cáo
+     * @param duLieu dữ liệu báo cáo
+     * @throws IOException khi không ghi được tệp
+     */
+    public static void xuatTamTru(Path duongDan, LocalDate ngay,
+            List<DongBaoCaoNhanKhau> duLieu) throws IOException {
+        List<List<String>> cacDong = new ArrayList<>();
+        for (int i = 0; i < duLieu.size(); i++) {
+            DongBaoCaoNhanKhau item = duLieu.get(i);
+            cacDong.add(List.of(
+                    String.valueOf(i + 1),
+                    item.hoTen(),
+                    NGAY.format(item.ngaySinh()),
+                    giaTri(item.soCccd()),
+                    item.maCanHo(),
+                    giaTri(item.noiThuongTru()),
+                    NGAY.format(item.tuNgay()),
+                    NGAY.format(item.denNgay()),
+                    giaTri(item.lyDo()),
+                    giaTri(item.soGiay())));
+        }
+        xuatBang(duongDan, "Danh sach tam tru",
+                List.of("STT", "Họ và tên", "Ngày sinh", "Số CCCD",
+                        "Căn hộ", "Nơi thường trú", "Từ ngày", "Đến ngày",
+                        "Lý do", "Số giấy"),
+                List.of("Ngày báo cáo: " + NGAY.format(ngay)), cacDong);
+    }
+
+    /**
      * Xuất bảng Excel dùng chung cho các báo cáo khác trong ứng dụng.
      *
      * @param duongDan vị trí tệp đích

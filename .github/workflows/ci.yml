@@ -57,13 +57,14 @@ jobs:
             CREATE USER '$BLUEMOON_DB_USER'@'%' IDENTIFIED BY '$BLUEMOON_DB_PASSWORD';
             GRANT SELECT, INSERT, UPDATE ON bluemoon_test.* TO '$BLUEMOON_DB_USER'@'%';
             SHOW GRANTS FOR '$BLUEMOON_DB_USER'@'%';"
-      - name: Nạp schema.sql và seed.sql (nếu có)
+      - name: Nạp schema.sql và seed.sql vào bluemoon_test
         run: |
           for tep in schema seed; do
             if [ -f "database/$tep.sql" ]; then
               mysql -h127.0.0.1 -P3306 -uroot -p"$BLUEMOON_DB_ADMIN_PASSWORD" \
-                --default-character-set=utf8mb4 < "database/$tep.sql"
-              echo "Đã nạp database/$tep.sql"
+                --default-character-set=utf8mb4 bluemoon_test \
+                < "database/$tep.sql"
+              echo "Đã nạp database/$tep.sql vào bluemoon_test"
             fi
           done
       - name: Build, test và kiểm thử tích hợp MySQL

@@ -8,6 +8,7 @@ import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.model.YeuCauLapPhieu;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -17,14 +18,12 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /** Bản JDBC của {@link PhieuThuDao}. */
 public class PhieuThuDaoJdbc implements PhieuThuDao {
@@ -33,22 +32,34 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
     public static final String LOI_HO_DA_CHUYEN_DI =
             "Hộ đã chuyển đi chỉ thu các khoản còn nợ.";
 
-    /** Câu báo khi công nợ đã thay đổi ở máy khác. */
-    public static final String LOI_KHOAN_NO_THAY_DOI =
-            "Khoản nợ vừa được thu hoặc thay đổi. Hãy tải lại công nợ.";
-
     /** Số biên lai lớn nhất trong một năm (chk_bdbl_so_cuoi). */
     static final int SO_TOI_DA = 99999;
+
+    /** Câu nhắc cuối mỗi lỗi khoản phải nộp (giả định 34). */
+    public static final String TRA_CUU_LAI = " Vui lòng tra cứu lại công "
+            + "nợ của hộ rồi thu.";
+
+    /**
+     * Khóa một khoản phải nộp kèm tên khoản và tháng; chỉ khóa dòng
+     * {@code phai_nop}, không khóa khoản thu và đợt thu dùng chung.
+     */
+    private static final String SQL_KHOA_PHAI_NOP = "SELECT pn.ho_id, "
+            + "pn.khoan_phi_id, pn.so_tien, kp.ten, dt.thang "
+            + "FROM phai_nop pn "
+            + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
+            + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
+            + "WHERE pn.id = ? FOR UPDATE OF pn";
+
+    /** Số biên lai của phiếu còn hiệu lực đã thu khoản phải nộp. */
+    private static final String SQL_PHIEU_DA_THU = "SELECT p.nam, p.so "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
+            + "WHERE ct.phai_nop_da_thu = ?";
 
     private static final String SQL_KHOA_HO = "SELECT ma_can_ho, trang_thai "
             + "FROM ho_gia_dinh WHERE id = ? FOR UPDATE";
 
     private static final String SQL_GIO_MAY_CHU = "SELECT NOW()";
-
-    private static final String SQL_KHOA_KHOAN_PHAI_NOP = "SELECT pn.ho_id, "
-            + "pn.khoan_phi_id, pn.so_tien, ct.id AS da_thu "
-            + "FROM phai_nop pn LEFT JOIN phieu_thu_chi_tiet ct "
-            + "ON ct.phai_nop_da_thu = pn.id WHERE pn.id = ? FOR UPDATE";
 
     private static final String SQL_TAO_DEM = "INSERT IGNORE INTO "
             + "bo_dem_bien_lai (nam, so_cuoi) VALUES (?, 0)";
@@ -77,7 +88,21 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             + "WHERE p.ho_id = ? AND p.da_huy = FALSE "
             + "AND ct.phai_nop_id IS NULL GROUP BY ct.khoan_phi_id";
 
+    /** Lớn nhất vừa cột phieu_thu.tong_tien DECIMAL(14, 2). */
+    private static final BigDecimal TONG_TOI_DA =
+            new BigDecimal("999999999999");
+
+    private static final String SQL_CO_LAN_GHI = "SELECT kp.ten "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
+            + "JOIN khoan_phi kp ON kp.id = ct.khoan_phi_id "
+            + "WHERE p.ho_id = ? AND p.da_huy = FALSE "
+            + "AND ct.phai_nop_id IS NULL AND ct.khoan_phi_id = ? LIMIT 1";
+
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
+
+    private static final DateTimeFormatter THANG =
+            DateTimeFormatter.ofPattern("MM/yyyy");
 
     private final NguonKetNoi nguonKetNoi;
     private final NhatKyDao nhatKyDao;
@@ -113,13 +138,19 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             kn.setAutoCommit(false);
             try {
                 String maCanHo = khoaHo(kn, yc);
-                khoaVaKiemTraKhoanNo(kn, yc);
+                kiemTraGhiKhongDong(kn, yc);
+                kiemTraKhoanPhaiNop(kn, yc);
                 LocalDateTime thoiDiem = gioMayChu(kn);
                 int nam = thoiDiem.getYear();
                 int so = capSo(kn, nam);
                 BigDecimal tong = BigDecimal.ZERO;
                 for (DongPhieuThu d : yc.cacDong()) {
                     tong = tong.add(d.soTien());
+                }
+                if (tong.compareTo(TONG_TOI_DA) > 0) {
+                    throw new IllegalStateException("Tổng tiền phiếu lớn hơn "
+                            + SoTien.dinhDangDong(TONG_TOI_DA)
+                            + ", không lưu được.");
                 }
                 int phieuId = themPhieu(kn, yc, nguoiThu, nam, so, tong,
                         thoiDiem);
@@ -141,7 +172,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     ps.executeBatch();
                 }
                 String soBienLai = PhieuThu.soBienLai(nam, so);
-                nhatKyDao.ghi(kn, nguoiThu.id(), ThaoTac.LAP_PHIEU_THU,
+                nhatKyDao.ghi(kn, nguoiThu, ThaoTac.LAP_PHIEU_THU,
                         "Phiếu " + soBienLai + " (hộ " + maCanHo + ")",
                         noiDung(moTa, tong, yc));
                 kn.commit();
@@ -153,57 +184,11 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 } catch (SQLException loiHoanTac) {
                     loi.addSuppressed(loiHoanTac);
                 }
-                if (loi instanceof SQLException sql && laThuTrung(sql)) {
-                    throw new IllegalArgumentException(
-                            LOI_KHOAN_NO_THAY_DOI, sql);
-                }
                 throw loi;
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
-    }
-
-    private static void khoaVaKiemTraKhoanNo(Connection kn,
-            YeuCauLapPhieu yc) throws SQLException {
-        List<DongPhieuThu> ds = yc.cacDong().stream()
-                .filter(d -> !d.laDongGop())
-                .sorted(Comparator.comparing(DongPhieuThu::phaiNopId))
-                .toList();
-        Set<Integer> daKiemTra = new HashSet<>();
-        try (PreparedStatement ps = kn.prepareStatement(
-                SQL_KHOA_KHOAN_PHAI_NOP)) {
-            for (DongPhieuThu d : ds) {
-                if (d.phaiNopId() <= 0 || d.khoanPhiId() <= 0
-                        || !daKiemTra.add(d.phaiNopId())) {
-                    throw new IllegalArgumentException(
-                            LOI_KHOAN_NO_THAY_DOI);
-                }
-                ps.setInt(1, d.phaiNopId());
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next() || rs.getInt("ho_id") != yc.hoId()
-                            || rs.getInt("khoan_phi_id") != d.khoanPhiId()
-                            || rs.getObject("da_thu") != null
-                            || rs.getBigDecimal("so_tien") == null
-                            || rs.getBigDecimal("so_tien").compareTo(
-                                    d.soTien()) != 0) {
-                        throw new IllegalArgumentException(
-                                LOI_KHOAN_NO_THAY_DOI);
-                    }
-                }
-            }
-        }
-    }
-
-    private static boolean laThuTrung(SQLException loi) {
-        for (SQLException e = loi; e != null; e = e.getNextException()) {
-            if (e.getErrorCode() == 1062 && e.getMessage() != null
-                    && e.getMessage().contains(
-                            "uq_ptct_phai_nop_da_thu")) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Khóa dòng hộ; hộ đã chuyển đi chỉ thu khoản còn nợ (giả định 39). */
@@ -223,6 +208,93 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     throw new IllegalArgumentException(LOI_HO_DA_CHUYEN_DI);
                 }
                 return kq.getString("ma_can_ho");
+            }
+        }
+    }
+
+    /**
+     * 0 đ chỉ ghi khi hộ chưa có lần nào cho quỹ (giả định 29). Đọc sau khi
+     * đã khóa dòng hộ, nên hai máy cùng ghi cho một hộ không lọt cả hai.
+     */
+    private static void kiemTraGhiKhongDong(Connection kn, YeuCauLapPhieu yc)
+            throws SQLException {
+        for (DongPhieuThu d : yc.cacDong()) {
+            if (!d.laDongGop() || d.soTien().signum() != 0) {
+                continue;
+            }
+            try (PreparedStatement ps = kn.prepareStatement(SQL_CO_LAN_GHI)) {
+                ps.setInt(1, yc.hoId());
+                ps.setInt(2, d.khoanPhiId());
+                try (ResultSet kq = ps.executeQuery()) {
+                    if (kq.next()) {
+                        throw new IllegalStateException(String.format(
+                                LOI_DA_CO_LAN_GHI, kq.getString(1)));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Khóa và đối chiếu từng khoản phải nộp trên phiếu với CSDL (giả định
+     * 23, 34): phải thuộc đúng hộ, đúng khoản thu, số tiền bằng số tiền
+     * hiện tại và chưa nằm trong phiếu còn hiệu lực. Sai một dòng thì từ
+     * chối cả phiếu. Khóa theo thứ tự mã tăng dần để hai máy cùng thu
+     * không chờ nhau vòng tròn. Dòng đóng góp tự nguyện bỏ qua.
+     */
+    private static void kiemTraKhoanPhaiNop(Connection kn, YeuCauLapPhieu yc)
+            throws SQLException {
+        List<DongPhieuThu> cacDong = new ArrayList<>();
+        for (DongPhieuThu d : yc.cacDong()) {
+            if (!d.laDongGop()) {
+                cacDong.add(d);
+            }
+        }
+        cacDong.sort((a, b) -> Integer.compare(a.phaiNopId(), b.phaiNopId()));
+        for (DongPhieuThu d : cacDong) {
+            kiemTraMotKhoan(kn, yc.hoId(), d);
+        }
+    }
+
+    private static void kiemTraMotKhoan(Connection kn, int hoId,
+            DongPhieuThu d) throws SQLException {
+        String moTa;
+        try (PreparedStatement ps = kn.prepareStatement(SQL_KHOA_PHAI_NOP)) {
+            ps.setInt(1, d.phaiNopId());
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()) {
+                    throw new IllegalStateException("Không tìm thấy khoản "
+                            + "phải nộp trên phiếu." + TRA_CUU_LAI);
+                }
+                moTa = kq.getString("ten") + " tháng " + kq.getDate("thang")
+                        .toLocalDate().format(THANG);
+                if (kq.getInt("ho_id") != hoId) {
+                    throw new IllegalStateException("Khoản " + moTa
+                            + " không thuộc hộ đang thu." + TRA_CUU_LAI);
+                }
+                if (kq.getInt("khoan_phi_id") != d.khoanPhiId()) {
+                    throw new IllegalStateException("Khoản " + moTa
+                            + " không khớp khoản thu ghi trên phiếu."
+                            + TRA_CUU_LAI);
+                }
+                BigDecimal hienTai = kq.getBigDecimal("so_tien");
+                if (hienTai.compareTo(d.soTien()) != 0) {
+                    throw new IllegalStateException("Số tiền khoản " + moTa
+                            + " vừa đổi thành "
+                            + SoTien.dinhDangDong(hienTai) + "."
+                            + TRA_CUU_LAI);
+                }
+            }
+        }
+        try (PreparedStatement ps = kn.prepareStatement(SQL_PHIEU_DA_THU)) {
+            ps.setInt(1, d.phaiNopId());
+            try (ResultSet kq = ps.executeQuery()) {
+                if (kq.next()) {
+                    throw new IllegalStateException("Khoản " + moTa
+                            + " đã được thu ở phiếu " + PhieuThu.soBienLai(
+                                    kq.getInt("nam"), kq.getInt("so"))
+                            + "." + TRA_CUU_LAI);
+                }
             }
         }
     }
@@ -310,21 +382,18 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 ten = kq.next() ? kq.getString(1) : "Khoản thu";
             }
         }
-        String mt = ten + " " + soTien(d.soTien());
+        String mt = ten + " " + SoTien.dinhDangDong(d.soTien());
         return d.laDongGop() && d.soTien().signum() == 0
                 ? mt + " (không đóng)" : mt;
     }
 
     private static String noiDung(List<String> moTa, BigDecimal tong,
             YeuCauLapPhieu yc) {
-        String nd = String.join("; ", moTa) + "; tổng " + soTien(tong)
+        String nd = String.join("; ", moTa) + "; tổng "
+                + SoTien.dinhDangDong(tong)
                 + (yc.hinhThuc() == null ? ", không thu tiền"
                         : ", " + yc.hinhThuc().getNhan().toLowerCase(VI_VN));
         return nd.length() <= 1000 ? nd : nd.substring(0, 999) + "…";
-    }
-
-    private static String soTien(BigDecimal giaTri) {
-        return String.format(VI_VN, "%,.0f đ", giaTri);
     }
 
     @Override
