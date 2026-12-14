@@ -2,10 +2,14 @@ package com.bluemoon.service;
 
 import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.util.ManHinh;
 import java.util.List;
 import java.util.Optional;
 
-/** Nghiệp vụ xem và in biên lai (US-013). */
+/**
+ * Nghiệp vụ xem và in biên lai (US-013). Mọi hàm chỉ cho vai trò mở được
+ * màn Phiếu thu (phan-quyen.md mục 1).
+ */
 public class BienLaiService {
 
     private final BienLaiDao bienLaiDao;
@@ -21,6 +25,7 @@ public class BienLaiService {
      * @return tối đa 500 phiếu mới nhất
      */
     public List<BienLai> danhSachMoiNhat() {
+        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
         return bienLaiDao.danhSachMoiNhat();
     }
 
@@ -29,6 +34,7 @@ public class BienLaiService {
      * @return thông tin phiếu nếu tồn tại
      */
     public Optional<BienLai> tim(int phieuId) {
+        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
         return bienLaiDao.tim(phieuId);
     }
 
@@ -38,6 +44,7 @@ public class BienLaiService {
      * @param bienLai phiếu cần in
      */
     public static void kiemTraDuocIn(BienLai bienLai) {
+        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
         if (bienLai == null) {
             throw new IllegalArgumentException("Vui lòng chọn phiếu thu.");
         }
@@ -58,6 +65,7 @@ public class BienLaiService {
      * @return số lần in mới
      */
     public int ghiNhanDaIn(int phieuId) {
+        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
         return bienLaiDao.ghiNhanDaIn(phieuId);
     }
 }

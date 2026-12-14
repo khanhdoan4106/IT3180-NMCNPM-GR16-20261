@@ -5,13 +5,42 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class BienLaiServiceTest {
+
+    @BeforeEach
+    void dangNhap() {
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+    }
+
+    @AfterEach
+    void dangXuat() {
+        PhienDangNhap.ketThuc();
+    }
+
+    @Test
+    void chuaDangNhapThiMoiHamDeuBiTuChoi() {
+        PhienDangNhap.ketThuc();
+        BienLaiDaoGia dao = new BienLaiDaoGia();
+        BienLaiService service = new BienLaiService(dao);
+
+        assertThrows(LoiKhongCoQuyen.class, service::danhSachMoiNhat);
+        assertThrows(LoiKhongCoQuyen.class, () -> service.tim(1));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.ghiNhanDaIn(1));
+        assertThrows(LoiKhongCoQuyen.class, () -> BienLaiService
+                .kiemTraDuocIn(bienLai(BigDecimal.ONE, 0, false)));
+        assertEquals(0, dao.soLanIn);
+    }
 
     private static final class BienLaiDaoGia implements BienLaiDao {
         private int soLanIn;

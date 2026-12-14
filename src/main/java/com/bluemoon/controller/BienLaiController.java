@@ -5,6 +5,7 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongBienLai;
 import com.bluemoon.service.BienLaiService;
+import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.SoTienBangChu;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -83,7 +84,7 @@ public class BienLaiController {
         thongBaoThanhCong.setVisible(false);
         try {
             bangPhieu.getItems().setAll(bienLai.danhSachMoiNhat());
-        } catch (LoiCsdl e) {
+        } catch (LoiCsdl | LoiKhongCoQuyen e) {
             hienLoi(e.getMessage());
         }
     }
@@ -114,7 +115,7 @@ public class BienLaiController {
             hopThoai.getDialogPane().setContent(xemTruoc);
             hopThoai.showAndWait().filter(nutChonMayIn::equals)
                     .ifPresent(boQua -> in(dayDu, inLai));
-        } catch (LoiCsdl | IllegalArgumentException e) {
+        } catch (LoiCsdl | LoiKhongCoQuyen | IllegalArgumentException e) {
             hienLoi(e.getMessage());
         }
     }
@@ -154,7 +155,7 @@ public class BienLaiController {
             thongBaoThanhCong.setText("Đã gửi biên lai " + phieu.soBienLai()
                     + " tới máy in.");
             thongBaoThanhCong.setVisible(true);
-        } catch (LoiCsdl | IllegalArgumentException e) {
+        } catch (LoiCsdl | LoiKhongCoQuyen | IllegalArgumentException e) {
             hienLoi("Biên lai đã được gửi tới máy in nhưng không ghi được "
                     + "số lần in. Hãy tải lại danh sách.");
         }
