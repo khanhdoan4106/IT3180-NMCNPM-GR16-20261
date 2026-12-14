@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.LoaiCanHo;
@@ -51,6 +52,7 @@ class PhieuThuDaoJdbcIT {
 
     private final NguonKetNoi nguon = CsdlKiemThu.nguonUngDung();
     private final PhieuThuDaoJdbc dao = new PhieuThuDaoJdbc(nguon);
+    private final BienLaiDaoJdbc bienLaiDao = new BienLaiDaoJdbc(nguon);
     private NguoiDung thuNgan;
     private int hoId;
     private int quyNgheo;
@@ -121,6 +123,55 @@ class PhieuThuDaoJdbcIT {
         assertEquals(phieu.thoiDiem(), thoiDiem("SELECT thoi_diem "
                 + "FROM phieu_thu WHERE id = " + phieu.id()));
         assertEquals(dem("SELECT YEAR(NOW())"), phieu.nam());
+    }
+
+    @Test
+    void taiKhoanBiKhoaKhongDuocInVaSoLanInGiuNguyen() throws SQLException {
+        PhieuThu phieu = dao.lapPhieu(yc(quyNgheo, "25000"), thuNgan);
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE tai_khoan SET hoat_dong = FALSE "
+                    + "WHERE id = " + thuNgan.id());
+        }
+
+        assertThrows(LoiTaiKhoanHetQuyen.class,
+                () -> bienLaiDao.kiemTraNguoiIn(thuNgan));
+        assertThrows(LoiTaiKhoanHetQuyen.class,
+                () -> bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
+        assertEquals(0, dem("SELECT so_lan_in FROM phieu_thu WHERE id = "
+                + phieu.id()));
+    }
+
+    @Test
+    void ac039_ac040_docDuLieuBienLaiVaDemSoLanIn() throws SQLException {
+        PhieuThu phieu = dao.lapPhieu(yc(quyNgheo, "25000"), thuNgan);
+
+        BienLai chuaIn = bienLaiDao.tim(phieu.id()).orElseThrow();
+        assertEquals(phieu.soBienLai(), chuaIn.soBienLai());
+        assertEquals("A-101", chuaIn.maCanHo());
+        assertEquals("Nguyễn Văn A", chuaIn.tenChuHo());
+        assertEquals("Test Admin", chuaIn.nguoiThu());
+        assertEquals(phieu.thoiDiem(), chuaIn.thoiDiem());
+        assertEquals("Quỹ vì người nghèo", chuaIn.cacKhoan().get(0)
+                .tenKhoan());
+        assertEquals(0, chuaIn.soLanIn());
+
+        assertEquals(1, bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
+        BienLai daIn = bienLaiDao.tim(phieu.id()).orElseThrow();
+        assertEquals(1, daIn.soLanIn());
+        assertEquals(2, bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
+        assertEquals(2, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
+    }
+
+    @Test
+    void phieuKhongThuTienKhongDuocGhiNhanIn() {
+        PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.dongGop(quyNgheo, BigDecimal.ZERO)), null,
+                null, null), thuNgan);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
+        assertEquals(0, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
     }
 
     @Test

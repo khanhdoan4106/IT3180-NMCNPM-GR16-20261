@@ -1,0 +1,181 @@
+package com.bluemoon.dao;
+
+import com.bluemoon.config.KetNoiCsdl;
+import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BienLai;
+import com.bluemoon.model.DongBienLai;
+import com.bluemoon.model.NguoiDung;
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+/** Bản JDBC của {@link BienLaiDao}. */
+public class BienLaiDaoJdbc implements BienLaiDao {
+
+    /** Chủ hộ tại lúc in (giả định 37); mỗi hộ tối đa một (chu_ho_cua). */
+    private static final String CHU_HO = "LEFT JOIN nhan_khau ch "
+            + "ON ch.ho_id = h.id AND ch.quan_he = 'CHU_HO' ";
+
+    private static final String SQL_DANH_SACH = "SELECT p.id, p.nam, p.so, "
+            + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
+            + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
+            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy "
+            + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
+            + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
+            + CHU_HO
+            + ""
+            + "ORDER BY p.thoi_diem DESC, p.id DESC LIMIT 500";
+
+    private static final String SQL_PHIEU = "SELECT p.id, p.nam, p.so, "
+            + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
+            + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
+            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy "
+            + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
+            + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
+            + CHU_HO
+            + "WHERE p.id = ?";
+
+    private static final String SQL_CAC_KHOAN = "SELECT k.ten, d.thang, "
+            + "ct.so_tien FROM phieu_thu_chi_tiet ct "
+            + "JOIN khoan_phi k ON k.id = ct.khoan_phi_id "
+            + "LEFT JOIN phai_nop pn ON pn.id = ct.phai_nop_id "
+            + "LEFT JOIN dot_thu d ON d.id = pn.dot_thu_id "
+            + "WHERE ct.phieu_thu_id = ? "
+            + "ORDER BY ct.id";
+
+    private static final String SQL_GHI_NHAN_IN = "UPDATE phieu_thu "
+            + "SET so_lan_in = so_lan_in + 1 WHERE id = ? "
+            + "AND tong_tien > 0 AND da_huy = FALSE";
+
+    private final NguonKetNoi nguonKetNoi;
+
+    /** Dùng cấu hình CSDL mặc định của ứng dụng. */
+    public BienLaiDaoJdbc() {
+        this(KetNoiCsdl::moKetNoi);
+    }
+
+    /**
+     * Dùng nguồn kết nối chỉ định.
+     *
+     * @param nguonKetNoi nguồn cấp kết nối CSDL
+     */
+    public BienLaiDaoJdbc(NguonKetNoi nguonKetNoi) {
+        this.nguonKetNoi = nguonKetNoi;
+    }
+
+    @Override
+    public List<BienLai> danhSachMoiNhat() {
+        List<BienLai> ketQua = new ArrayList<>();
+        try (Connection kn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(SQL_DANH_SACH);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ketQua.add(docPhieu(rs, List.of()));
+            }
+            return ketQua;
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public Optional<BienLai> tim(int phieuId) {
+        try (Connection kn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(SQL_PHIEU)) {
+            ps.setInt(1, phieuId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return Optional.empty();
+                }
+                return Optional.of(docPhieu(rs, cacKhoan(kn, phieuId)));
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public void kiemTraNguoiIn(NguoiDung nguoi) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            new NhatKyDaoJdbc(nguonKetNoi).kiemTraNguoiGhi(kn, nguoi);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public int ghiNhanDaIn(int phieuId, NguoiDung nguoi) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            kn.setAutoCommit(false);
+            try {
+                new NhatKyDaoJdbc(nguonKetNoi).kiemTraNguoiGhi(kn, nguoi);
+                int soLanIn = tangSoLanIn(kn, phieuId);
+                kn.commit();
+                return soLanIn;
+            } catch (SQLException | RuntimeException e) {
+                kn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static int tangSoLanIn(Connection kn, int phieuId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_GHI_NHAN_IN)) {
+            ps.setInt(1, phieuId);
+            if (ps.executeUpdate() != 1) {
+                throw new IllegalArgumentException(
+                        "Phiếu không tồn tại, đã hủy hoặc không thu tiền.");
+            }
+            try (PreparedStatement doc = kn.prepareStatement(
+                    "SELECT so_lan_in FROM phieu_thu WHERE id = ?")) {
+                doc.setInt(1, phieuId);
+                try (ResultSet rs = doc.executeQuery()) {
+                    rs.next();
+                    return rs.getInt(1);
+                }
+            }
+        }
+    }
+
+    private static List<DongBienLai> cacKhoan(Connection kn, int phieuId)
+            throws SQLException {
+        List<DongBienLai> ketQua = new ArrayList<>();
+        try (PreparedStatement ps = kn.prepareStatement(SQL_CAC_KHOAN)) {
+            ps.setInt(1, phieuId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    Date thang = rs.getDate("thang");
+                    ketQua.add(new DongBienLai(rs.getString("ten"),
+                            thang == null ? null
+                                    : YearMonth.from(thang.toLocalDate()),
+                            rs.getBigDecimal("so_tien")));
+                }
+            }
+        }
+        return ketQua;
+    }
+
+    private static BienLai docPhieu(ResultSet rs, List<DongBienLai> cacKhoan)
+            throws SQLException {
+        int nam = rs.getInt("nam");
+        int so = rs.getInt("so");
+        Timestamp timestamp = rs.getTimestamp("thoi_diem");
+        return new BienLai(rs.getInt("id"),
+                com.bluemoon.model.PhieuThu.soBienLai(nam, so),
+                rs.getString("ma_can_ho"), rs.getString("ten_chu_ho"),
+                rs.getString("hinh_thuc"),
+                rs.getString("nguoi_nop"), rs.getString("nguoi_thu"),
+                timestamp.toLocalDateTime(), rs.getBigDecimal("tong_tien"),
+                rs.getInt("so_lan_in"), rs.getBoolean("da_huy"), cacKhoan);
+    }
+}

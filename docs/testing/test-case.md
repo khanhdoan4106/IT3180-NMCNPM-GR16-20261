@@ -80,9 +80,9 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 | Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-US-008 AC-026, US-011 và US-012 được bổ sung trên các nhánh tính năng;
-US-013 – US-015, US-017 – US-019, TS-004 vẫn chưa có trên `main`.
-US-024, US-025 thuộc
+US-008 AC-026 và US-011 được bổ sung trên các nhánh tính năng; US-012 và
+US-013 cũng được bổ sung trên nhánh riêng; US-014, US-015, US-017 – US-019,
+TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
 bản v2.0, không kiểm ở v1.0.
 
 ### 2.2. Các mức kiểm thử
@@ -315,6 +315,8 @@ US-012, người thu chọn Tiền mặt hoặc Chuyển khoản; hệ thống l
 đang đăng nhập và thời điểm lấy từ máy chủ CSDL. Khi tổng tiền lớn hơn 0,
 chưa chọn hình thức thì không được xác nhận. Đóng góp tự nguyện có thể
 được ghi chung trên phiếu.
+Để in, mở menu
+"Phiếu thu", chọn phiếu còn hiệu lực có tiền, xem trước rồi chọn máy in.
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
 |---|---|---|---|---|---|---|
@@ -325,6 +327,9 @@ chưa chọn hình thức thì không được xác nhận. Đóng góp tự ngu
 | TT-05 | Hai máy thu cùng khoản | Hai yêu cầu cho cùng khoản nợ | Xác nhận gần như đồng thời | Chỉ một phiếu được lưu | AC-033 | `PhieuThuDaoJdbcIT.haiMayThuCungKhoanChiMotPhieuDuocLap` |
 | TT-06 | Chuyển khoản và truy vết người thu, thời điểm | Một khoản/quỹ thu 25.000 đ; chọn Chuyển khoản; đăng nhập thủ quỹ | Xác nhận thu | Phiếu lưu `CHUYEN_KHOAN`, đúng tài khoản người thu; thời điểm trong DB trùng thời điểm máy chủ trả về trên phiếu | AC-036, AC-037 | `PhieuThuDaoJdbcIT.ac036_ac037_luuChuyenKhoanNguoiThuVaThoiDiemMayChu` |
 | TT-07 | Có tiền nhưng bỏ trống hình thức | Tổng tiền 1 đ; không chọn hình thức | Xác nhận thu | Báo "Vui lòng chọn hình thức thanh toán."; không lập phiếu | AC-038 | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
+| TT-08 | In biên lai lần đầu | Phiếu còn hiệu lực, tổng lớn hơn 0 | Mở Phiếu thu, chọn phiếu, xem trước, chọn máy in và in | Biên lai có số, căn hộ, khoản, tổng bằng số và chữ, ngày thu, người nộp, người thu, chỗ ký; số lần in tăng lên 1 | AC-039 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; `SoTienBangChuTest` |
+| TT-09 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI"; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
+| TT-10 | Phiếu 0 đồng hoặc đã hủy | Chọn phiếu không thu tiền hoặc đã hủy | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuConHieuLucCoTien`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
 
 | Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
 |---|---|---|---|
@@ -898,7 +903,8 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 | Test case US-012 (AC-036 – AC-038) | Story chưa có trên `main` | Bổ sung khi US-012 merge |
 | Test tự động và kết quả của AC-080 – AC-100 (US-028 – US-032) | Story mới, code ở các Pull Request sau | Điền ở Pull Request của từng story |
 | Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
-| Test case US-013 – US-015, US-017 – US-019 (AC-039 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
+| US-013 (AC-039–040) | TT-08–TT-10 đã bổ sung; unit test đạt; chờ test MySQL và máy in | Trước khi merge |
+| Test case US-014, US-015, US-017 – US-019 (AC-041 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
 | AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo bằng tay ở UAT lần 2 |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |

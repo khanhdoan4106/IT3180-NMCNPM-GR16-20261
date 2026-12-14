@@ -289,7 +289,7 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Sprint 4 (chuyển từ Sprint 3), **chưa có trên `main`**; phần lập phiếu dùng chung đã có |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã hoàn thành trên nhánh `feature/US-012-hinh-thuc-thanh-toan-nguoi-thu`; dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
-| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Sprint 4, **chưa làm** |
+| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã triển khai trên nhánh `feature/US-013-in-bien-lai`; unit test đạt, chờ test MySQL và kiểm tra máy in |
 | US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Sprint 4, **chưa làm** |
 
 Nhận xét: đây là nhóm còn nhiều việc nhất. Phần lập phiếu thu (số biên

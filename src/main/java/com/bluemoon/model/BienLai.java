@@ -1,0 +1,25 @@
+package com.bluemoon.model;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+/** Dữ liệu phiếu thu dùng để xem trước và in biên lai (US-013). */
+public record BienLai(
+        int id,
+        String soBienLai,
+        String maCanHo,
+        String tenChuHo,
+        String hinhThuc,
+        String nguoiNop,
+        String nguoiThu,
+        LocalDateTime thoiDiem,
+        BigDecimal tongTien,
+        int soLanIn,
+        boolean daHuy,
+        List<DongBienLai> cacKhoan) {
+
+    public BienLai {
+        cacKhoan = List.copyOf(cacKhoan);
+    }
+}
