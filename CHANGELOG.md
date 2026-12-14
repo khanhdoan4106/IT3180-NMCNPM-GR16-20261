@@ -5,6 +5,10 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Bắt đầu tuần chốt: nâng phiên bản lên `1.0.0-SNAPSHOT`.
+
 ## [v0.4.0] – 14/12/2026 – Sprint 4
 
 Kết thúc Sprint 4 (07/12 – 13/12/2026), phát hành trễ một ngày. Sprint 4 đạt
