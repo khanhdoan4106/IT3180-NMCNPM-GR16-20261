@@ -5,6 +5,19 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- US-014: hủy phiếu thu lập nhầm trong ngày ở màn Phiếu thu, bắt buộc lý
+  do và hỏi xác nhận. Các khoản phải nộp trở lại chưa đóng, đóng góp trong
+  phiếu không còn được tính. Quản trị viên hủy được mọi phiếu, Thủ quỹ chỉ
+  hủy phiếu mình lập. Phiếu hủy được giữ lại kèm người hủy, thời điểm, lý
+  do; biên lai của phiếu đó vẫn xem, in được và ghi "ĐÃ HỦY".
+
+### Sửa
+
+- Biên lai in nhiều trang: đo chiều cao sau khi áp cỡ chữ, dòng dài không
+  còn bị cắt thành "...".
+
 ### Thay đổi
 
 - Bắt đầu tuần chốt: nâng phiên bản lên `1.0.0-SNAPSHOT`.

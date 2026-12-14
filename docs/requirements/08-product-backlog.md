@@ -66,7 +66,7 @@ chưa có story riêng.
 | US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Đang triển khai trên nhánh `us-011-thu-tat-ca` | 5 |
 | US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Hoàn thành trên nhánh `feature/US-012-hinh-thuc-thanh-toan-nguoi-thu`; kiểm thử AC-036–AC-038 | 3 |
 | US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Đã triển khai trên nhánh `feature/US-013-in-bien-lai`; chờ test MySQL và kiểm tra máy in | 3 |
-| US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | Chưa bắt đầu | 3 |
+| US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | TV1 Khánh làm, chờ review và gộp | 3 |
 | US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 4 | TV3 Hùng | Hoàn thành (#141; #149 in nhiều trang, TV1 Khánh làm) | 3 |
 
 ## EPIC-04: Thống kê và báo cáo
