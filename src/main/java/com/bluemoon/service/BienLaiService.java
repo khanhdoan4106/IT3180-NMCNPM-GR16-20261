@@ -48,10 +48,6 @@ public class BienLaiService {
         if (bienLai == null) {
             throw new IllegalArgumentException("Vui lòng chọn phiếu thu.");
         }
-        if (bienLai.daHuy()) {
-            throw new IllegalArgumentException(
-                    "Phiếu đã hủy, không thể in biên lai.");
-        }
         if (bienLai.tongTien().signum() <= 0) {
             throw new IllegalArgumentException(
                     "Phiếu không thu tiền, không thể in biên lai.");

@@ -17,6 +17,9 @@ public record BienLai(
         BigDecimal tongTien,
         int soLanIn,
         boolean daHuy,
+        String nguoiHuy,
+        LocalDateTime thoiDiemHuy,
+        String lyDoHuy,
         List<DongBienLai> cacKhoan) {
 
     public BienLai {

@@ -33,6 +33,18 @@ class PhieuThuServiceTest {
     private static final class PhieuThuDaoGia implements PhieuThuDao {
         private final List<YeuCauLapPhieu> daLap = new ArrayList<>();
         private NguoiDung nguoiThu;
+        private final List<String> huy = new ArrayList<>();
+        private RuntimeException loiHuy;
+
+        @Override
+        public String huyPhieu(int phieuId, String lyDo, NguoiDung nguoi,
+                boolean chiPhieuCuaMinh) {
+            huy.add(phieuId + "|" + lyDo + "|" + chiPhieuCuaMinh);
+            if (loiHuy != null) {
+                throw loiHuy;
+            }
+            return "PT-2026-00001";
+        }
 
         @Override
         public PhieuThu lapPhieu(YeuCauLapPhieu yc, NguoiDung nguoiThu) {
@@ -170,6 +182,56 @@ class PhieuThuServiceTest {
     }
 
     @Test
+    void us014_thuQuyChiDuocHuyPhieuCuaMinhConQuanTriThiMoiPhieu() {
+        PhieuThuDaoGia dao = new PhieuThuDaoGia();
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",
+                VaiTro.THU_QUY));
+        new PhieuThuService(dao).huyPhieu(7, "  Thu nhầm  ");
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
+                VaiTro.QUAN_TRI));
+        new PhieuThuService(dao).huyPhieu(8, "Thu nhầm");
+
+        assertEquals(List.of("7|Thu nhầm|true", "8|Thu nhầm|false"),
+                dao.huy);
+    }
+
+    @Test
+    void us014_thieuLyDoHoacQuaDaiThiKhongHuy() {
+        PhieuThuDaoGia dao = new PhieuThuDaoGia();
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",
+                VaiTro.THU_QUY));
+        PhieuThuService service = new PhieuThuService(dao);
+
+        for (String lyDo : new String[] {null, "", "   "}) {
+            assertEquals("Vui lòng nhập lý do hủy phiếu.", assertThrows(
+                    LoiNghiepVu.class, () -> service.huyPhieu(7, lyDo))
+                    .getMessage());
+        }
+        assertThrows(LoiNghiepVu.class,
+                () -> service.huyPhieu(7, "a".repeat(201)));
+        assertTrue(dao.huy.isEmpty());
+        service.huyPhieu(7, "a".repeat(200));
+        assertEquals(1, dao.huy.size());
+    }
+
+    @Test
+    void us014_chuaDangNhapKhongHuyDuocVaLoiNghiepVuGiuCauBao() {
+        PhieuThuDaoGia dao = new PhieuThuDaoGia();
+        PhieuThuService service = new PhieuThuService(dao);
+        PhienDangNhap.ketThuc();
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.huyPhieu(7, "Thu nhầm"));
+        assertTrue(dao.huy.isEmpty());
+
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",
+                VaiTro.THU_QUY));
+        dao.loiHuy = new IllegalStateException("Phiếu đã hủy trước đó.");
+        assertEquals("Phiếu đã hủy trước đó.", assertThrows(
+                LoiNghiepVu.class, () -> service.huyPhieu(7, "Thu nhầm"))
+                .getMessage());
+    }
+
+    @Test
     void ac037_nguoiThuLaNguoiDangDangNhap() {
         PhieuThuDaoGia dao = new PhieuThuDaoGia();
         NguoiDung thuQuy = new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",
@@ -205,6 +267,12 @@ class PhieuThuServiceTest {
             @Override
             public Map<Integer, TrangThaiDongGop> dongGopCuaHo(int hoId) {
                 return Map.of();
+            }
+
+            @Override
+            public String huyPhieu(int phieuId, String lyDo,
+                    NguoiDung nguoiHuy, boolean chiPhieuCuaMinh) {
+                return "";
             }
         };
         PhienDangNhap.batDau(new NguoiDung(2, "thuquy01", "Nguyễn Văn Hùng",

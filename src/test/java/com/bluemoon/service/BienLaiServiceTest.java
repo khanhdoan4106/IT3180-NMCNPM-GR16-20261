@@ -74,18 +74,17 @@ class BienLaiServiceTest {
                 "TIEN_MAT",
                 "Nguyễn Văn A", "Trần Thị B",
                 LocalDateTime.of(2026, 12, 14, 9, 0), tong, soLanIn, daHuy,
-                List.of());
+                null, null, null, List.of());
     }
 
     @Test
-    void chiChoInPhieuConHieuLucCoTien() {
+    void chiChoInPhieuCoTienKeCaDaHuy() {
         BienLaiService.kiemTraDuocIn(bienLai(new BigDecimal("1"), 0, false));
         assertThrows(IllegalArgumentException.class,
                 () -> BienLaiService.kiemTraDuocIn(
                         bienLai(BigDecimal.ZERO, 0, false)));
-        assertThrows(IllegalArgumentException.class,
-                () -> BienLaiService.kiemTraDuocIn(
-                        bienLai(new BigDecimal("1"), 0, true)));
+        // US-014: phiếu đã hủy vẫn in được, biên lai ghi "ĐÃ HỦY".
+        BienLaiService.kiemTraDuocIn(bienLai(new BigDecimal("1"), 0, true));
         assertEquals("Vui lòng chọn phiếu thu.", assertThrows(
                 IllegalArgumentException.class,
                 () -> BienLaiService.kiemTraDuocIn(null)).getMessage());

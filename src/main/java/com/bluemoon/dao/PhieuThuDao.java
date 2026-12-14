@@ -46,6 +46,27 @@ public interface PhieuThuDao {
      */
     Map<Integer, TrangThaiDongGop> dongGopCuaHo(int hoId);
 
+    /**
+     * Hủy một phiếu thu trong một giao dịch (US-014): khóa hộ rồi khóa
+     * phiếu; đánh dấu {@code da_huy} kèm người hủy, thời điểm máy chủ và
+     * lý do; bỏ hiệu lực các dòng để khoản phải nộp trở lại chưa đóng; ghi
+     * nhật ký {@code HUY_PHIEU_THU}; rồi mới commit. Phiếu không bị xóa.
+     *
+     * @param phieuId mã phiếu thu
+     * @param lyDo lý do hủy, đã kiểm tra ở Service
+     * @param nguoiHuy tài khoản đang đăng nhập
+     * @param chiPhieuCuaMinh {@code true} thì chỉ hủy được phiếu do chính
+     *        người hủy lập (giả định 28)
+     * @return số biên lai của phiếu vừa hủy
+     * @throws IllegalArgumentException khi không có phiếu
+     * @throws IllegalStateException khi phiếu đã hủy, không lập trong ngày
+     *         (AC-042) hoặc do người khác lập
+     * @throws LoiTaiKhoanHetQuyen khi tài khoản đã bị khóa hoặc đổi vai trò
+     * @throws LoiCsdl khi lỗi CSDL
+     */
+    String huyPhieu(int phieuId, String lyDo, NguoiDung nguoiHuy,
+            boolean chiPhieuCuaMinh);
+
     /** Câu báo khi ghi 0 đ cho quỹ đã có lần ghi (giả định 29). */
     String LOI_DA_CO_LAN_GHI =
             "Hộ đã có lần ghi cho %s, không ghi 0 đ được nữa.";

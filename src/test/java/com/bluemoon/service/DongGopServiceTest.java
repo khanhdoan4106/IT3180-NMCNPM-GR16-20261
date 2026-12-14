@@ -302,6 +302,12 @@ class DongGopServiceTest {
         private int nguoiThu;
 
         @Override
+        public String huyPhieu(int phieuId, String lyDo, NguoiDung nguoi,
+                boolean chiPhieuCuaMinh) {
+            return "PT-2026-00001";
+        }
+
+        @Override
         public PhieuThu lapPhieu(YeuCauLapPhieu yc, NguoiDung nguoi) {
             daLap.add(yc);
             nguoiThu = nguoi.id();

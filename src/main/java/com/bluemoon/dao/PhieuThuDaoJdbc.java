@@ -59,6 +59,24 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
     private static final String SQL_KHOA_HO = "SELECT ma_can_ho, trang_thai "
             + "FROM ho_gia_dinh WHERE id = ? FOR UPDATE";
 
+    private static final String SQL_HO_CUA_PHIEU =
+            "SELECT ho_id FROM phieu_thu WHERE id = ?";
+
+    /** Ngày của phiếu so với ngày máy chủ dữ liệu (giả định 38). */
+    private static final String SQL_KHOA_PHIEU = "SELECT nam, so, "
+            + "tong_tien, nguoi_thu, da_huy, "
+            + "DATE(thoi_diem) = CURDATE() AS trong_ngay "
+            + "FROM phieu_thu WHERE id = ? FOR UPDATE";
+
+    private static final String SQL_HUY_PHIEU = "UPDATE phieu_thu "
+            + "SET da_huy = TRUE, nguoi_huy = ?, thoi_diem_huy = NOW(), "
+            + "ly_do_huy = ? WHERE id = ?";
+
+    /** Cột phai_nop_da_thu thành NULL, khoản phải nộp thu lại được. */
+    private static final String SQL_BO_HIEU_LUC = "UPDATE "
+            + "phieu_thu_chi_tiet SET con_hieu_luc = FALSE "
+            + "WHERE phieu_thu_id = ?";
+
     private static final String SQL_GIO_MAY_CHU = "SELECT NOW()";
 
     private static final String SQL_TAO_DEM = "INSERT IGNORE INTO "
@@ -188,6 +206,99 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public String huyPhieu(int phieuId, String lyDo, NguoiDung nguoiHuy,
+            boolean chiPhieuCuaMinh) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            kn.setAutoCommit(false);
+            try {
+                String maCanHo = khoaHoCuaPhieu(kn, phieuId);
+                String soBienLai;
+                BigDecimal tong;
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_KHOA_PHIEU)) {
+                    ps.setInt(1, phieuId);
+                    try (ResultSet kq = ps.executeQuery()) {
+                        kq.next();
+                        soBienLai = PhieuThu.soBienLai(kq.getInt("nam"),
+                                kq.getInt("so"));
+                        tong = kq.getBigDecimal("tong_tien");
+                        kiemTraDuocHuy(kq, soBienLai, nguoiHuy,
+                                chiPhieuCuaMinh);
+                    }
+                }
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_HUY_PHIEU)) {
+                    ps.setInt(1, nguoiHuy.id());
+                    ps.setString(2, lyDo);
+                    ps.setInt(3, phieuId);
+                    ps.executeUpdate();
+                }
+                try (PreparedStatement ps = kn.prepareStatement(
+                        SQL_BO_HIEU_LUC)) {
+                    ps.setInt(1, phieuId);
+                    ps.executeUpdate();
+                }
+                nhatKyDao.ghi(kn, nguoiHuy, ThaoTac.HUY_PHIEU_THU,
+                        "Phiếu " + soBienLai + " (hộ " + maCanHo + ")",
+                        "Tổng " + SoTien.dinhDangDong(tong) + "; lý do: "
+                                + lyDo);
+                kn.commit();
+                return soBienLai;
+            } catch (SQLException | RuntimeException loi) {
+                try {
+                    kn.rollback();
+                } catch (SQLException loiHoanTac) {
+                    loi.addSuppressed(loiHoanTac);
+                }
+                throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    /** Khóa hộ trước phiếu, cùng thứ tự khóa với lập phiếu. */
+    private static String khoaHoCuaPhieu(Connection kn, int phieuId)
+            throws SQLException {
+        int hoId;
+        try (PreparedStatement ps = kn.prepareStatement(SQL_HO_CUA_PHIEU)) {
+            ps.setInt(1, phieuId);
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()) {
+                    throw new IllegalArgumentException(
+                            "Không tìm thấy phiếu thu.");
+                }
+                hoId = kq.getInt(1);
+            }
+        }
+        try (PreparedStatement ps = kn.prepareStatement(SQL_KHOA_HO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                kq.next();
+                return kq.getString("ma_can_ho");
+            }
+        }
+    }
+
+    private static void kiemTraDuocHuy(ResultSet phieu, String soBienLai,
+            NguoiDung nguoiHuy, boolean chiPhieuCuaMinh)
+            throws SQLException {
+        if (phieu.getBoolean("da_huy")) {
+            throw new IllegalStateException("Phiếu " + soBienLai
+                    + " đã hủy trước đó.");
+        }
+        if (chiPhieuCuaMinh && phieu.getInt("nguoi_thu") != nguoiHuy.id()) {
+            throw new IllegalStateException("Phiếu " + soBienLai + " do "
+                    + "người khác lập. Thủ quỹ chỉ hủy được phiếu do mình "
+                    + "lập; hãy nhờ Quản trị viên.");
+        }
+        if (!phieu.getBoolean("trong_ngay")) {
+            throw new IllegalStateException("Phiếu " + soBienLai + " không "
+                    + "lập trong hôm nay nên không hủy được.");
         }
     }
 
