@@ -216,6 +216,50 @@ class DongGopServiceTest {
                         HinhThucThanhToan.TIEN_MAT, null, null)));
     }
 
+    @Test
+    void ac033_thuChiKhoanBatBuocKhongNhapQuyVanLapDuocPhieu() {
+        PhieuThu phieu = service.thuTien(1, List.of(khoanNo()), Map.of(),
+                HinhThucThanhToan.TIEN_MAT, null, null);
+
+        assertEquals(List.of(khoanNo()), phieuDao.daLap.get(0).cacDong());
+        assertEquals(0, new BigDecimal("362500")
+                .compareTo(phieu.tongTien()));
+    }
+
+    @Test
+    void thuChiQuyKhongChonKhoanBatBuoc() {
+        service.thuTien(1, List.of(), Map.of(10, BigDecimal.TEN),
+                HinhThucThanhToan.TIEN_MAT, null, null);
+
+        assertEquals(List.of(DongPhieuThu.dongGop(10, BigDecimal.TEN)),
+                phieuDao.daLap.get(0).cacDong());
+    }
+
+    @Test
+    void thuCaKhoanBatBuocVaQuyTrongMotPhieu() {
+        service.thuTien(1, List.of(khoanNo()), Map.of(10, BigDecimal.TEN),
+                HinhThucThanhToan.CHUYEN_KHOAN, null, null);
+
+        assertEquals(List.of(khoanNo(),
+                DongPhieuThu.dongGop(10, BigDecimal.TEN)),
+                phieuDao.daLap.get(0).cacDong());
+    }
+
+    @Test
+    void khongChonKhoanVaKhongNhapQuyThiBaoLoi() {
+        LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
+                () -> service.thuTien(1, List.of(), Map.of(),
+                        HinhThucThanhToan.TIEN_MAT, null, null));
+
+        assertEquals("Chọn khoản cần thu hoặc nhập tiền đóng góp.",
+                loi.getMessage());
+        assertTrue(phieuDao.daLap.isEmpty());
+    }
+
+    private static DongPhieuThu khoanNo() {
+        return DongPhieuThu.khoanPhaiNop(15, 101, new BigDecimal("362500"));
+    }
+
     private static KhoanPhi quy(int id, String ten, LocalDate tu,
             LocalDate den, TrangThaiKhoanPhi trangThai) {
         return new KhoanPhi(id, ten, LoaiKhoanPhi.TU_NGUYEN,

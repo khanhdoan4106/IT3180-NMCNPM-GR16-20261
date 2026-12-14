@@ -12,6 +12,7 @@
 <ScrollPane xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.ThuTienController"
+      fx:id="cuon"
       styleClass="cuon-form" fitToWidth="true" hbarPolicy="NEVER">
   <content><VBox styleClass="noi-dung" spacing="12">
     <Label fx:id="loi" styleClass="thong-bao-loi" wrapText="true" visible="false"/>

@@ -11,11 +11,9 @@ import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.PhieuThu;
-import com.bluemoon.model.YeuCauLapPhieu;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
-import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.util.SoTien;
@@ -35,6 +33,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -51,8 +50,8 @@ public class ThuTienController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private final TraCuuPhiService traCuu;
     private final DongGopService dongGop;
-    private final PhieuThuService phieuThu;
     private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
+    @FXML private ScrollPane cuon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
     @FXML private TableView<DongNo> bangNo;
     @FXML private TableColumn<DongNo, Boolean> cotChon;
@@ -74,7 +73,6 @@ public class ThuTienController {
         traCuu = new TraCuuPhiService(new TraCuuPhiDaoJdbc());
         dongGop = new DongGopService(new HoGiaDinhDaoJdbc(),
                 new KhoanPhiDaoJdbc(), dao);
-        phieuThu = new PhieuThuService(dao);
     }
 
     @FXML
@@ -204,19 +202,9 @@ public class ThuTienController {
             tienQuy.put(muc.getKey(), so);
         }
         try {
-            dong.addAll(dongGop.taoCacDongGop(ho.hoId(), tienQuy));
-            if (dong.isEmpty()) {
-                hienLoi("Chọn khoản cần thu hoặc nhập tiền đóng góp.");
-                return;
-            }
-            BigDecimal tong = dong.stream().map(DongPhieuThu::soTien)
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-            if (tong.signum() > 0 && oHinhThuc.getValue() == null) {
-                hienLoi("Vui lòng chọn hình thức thanh toán."); return;
-            }
-            PhieuThu p = phieuThu.lapPhieu(new YeuCauLapPhieu(ho.hoId(),
-                    dong, oHinhThuc.getValue(), oNguoiNop.getText(),
-                    oGhiChu.getText()));
+            PhieuThu p = dongGop.thuTien(ho.hoId(), dong, tienQuy,
+                    oHinhThuc.getValue(), oNguoiNop.getText(),
+                    oGhiChu.getText());
             oNguoiNop.clear(); oGhiChu.clear(); oHinhThuc.setValue(null);
             oQuy.values().forEach(TextField::clear);
             bangNo.getItems().forEach(d -> d.chon.set(false));
@@ -226,6 +214,7 @@ public class ThuTienController {
             thanhCong.setText("Đã lập phiếu " + p.soBienLai() + ", tổng "
                     + tien(p.tongTien()) + ".");
             thanhCong.setVisible(true);
+            cuonToiThongBao();
         } catch (LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
             // Câu báo từ DAO khi khoản phải nộp đã đổi ở máy khác.
@@ -259,6 +248,11 @@ public class ThuTienController {
 
     private void hienLoi(String s) {
         thanhCong.setVisible(false); loi.setText(s); loi.setVisible(true);
+        cuonToiThongBao();
+    }
+    /** Thông báo nằm ở đầu vùng cuộn, nút xác nhận ở cuối (ui.md). */
+    private void cuonToiThongBao() {
+        cuon.setVvalue(0);
     }
     private void anThongBao() {
         loi.setVisible(false);
