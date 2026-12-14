@@ -141,6 +141,20 @@ class PhieuThuHuyIT {
     }
 
     @Test
+    void danhSachChoBietNguoiThuVaPhieuCoTrongNgayKhong()
+            throws SQLException {
+        lap(thuQuy);
+        BienLai homNay = new BienLaiDaoJdbc(nguon).danhSachMoiNhat().get(0);
+        sua("UPDATE phieu_thu SET thoi_diem = thoi_diem - INTERVAL 1 DAY, "
+                + "nam = YEAR(thoi_diem)");
+        BienLai homQua = new BienLaiDaoJdbc(nguon).danhSachMoiNhat().get(0);
+
+        assertEquals(thuQuy.id(), homNay.nguoiThuId());
+        assertTrue(homNay.trongNgay());
+        assertTrue(!homQua.trongNgay());
+    }
+
+    @Test
     void khongHuyDuocPhieuDaHuy() throws SQLException {
         PhieuThu phieu = lap(thuQuy);
         PhienKiemThu.batDau(thuQuy);

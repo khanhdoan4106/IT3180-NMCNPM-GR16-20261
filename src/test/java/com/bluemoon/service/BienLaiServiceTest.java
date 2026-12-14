@@ -40,6 +40,8 @@ class BienLaiServiceTest {
         assertThrows(LoiKhongCoQuyen.class, () -> service.tim(1));
         assertThrows(LoiKhongCoQuyen.class, () -> service.ghiNhanDaIn(1));
         assertThrows(LoiKhongCoQuyen.class, service::kiemTraNguoiIn);
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.lyDoKhongHuy(phieuCua(2, true)));
         assertThrows(LoiKhongCoQuyen.class, () -> BienLaiService
                 .kiemTraDuocIn(bienLai(BigDecimal.ONE, 0, false)));
         assertEquals(0, dao.soLanIn);
@@ -72,9 +74,33 @@ class BienLaiServiceTest {
             boolean daHuy) {
         return new BienLai(1, "PT-2026-00001", "A-101", "Lê Văn C",
                 "TIEN_MAT",
-                "Nguyễn Văn A", "Trần Thị B",
+                "Nguyễn Văn A", "Trần Thị B", 2, true,
                 LocalDateTime.of(2026, 12, 14, 9, 0), tong, soLanIn, daHuy,
                 null, null, null, List.of());
+    }
+
+    @Test
+    void lyDoKhongHuyTheoNgayVaNguoiLap() {
+        BienLaiService service = new BienLaiService(new BienLaiDaoGia());
+
+        assertEquals(Optional.empty(), service.lyDoKhongHuy(phieuCua(2,
+                true)));
+        assertEquals("phiếu không lập trong hôm nay.", service
+                .lyDoKhongHuy(phieuCua(2, false)).orElseThrow());
+        assertEquals("phiếu do người khác lập, Thủ quỹ chỉ hủy phiếu mình "
+                + "lập.", service.lyDoKhongHuy(phieuCua(9, true))
+                .orElseThrow());
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
+                VaiTro.QUAN_TRI));
+        assertEquals(Optional.empty(), service.lyDoKhongHuy(phieuCua(9,
+                true)));
+    }
+
+    private static BienLai phieuCua(int nguoiThuId, boolean trongNgay) {
+        return new BienLai(1, "PT-2026-00001", "A-101", "Lê Văn C",
+                "TIEN_MAT", null, "Trần Thị B", nguoiThuId, trongNgay,
+                LocalDateTime.of(2026, 12, 14, 9, 0), BigDecimal.ONE, 0,
+                false, null, null, null, List.of());
     }
 
     @Test

@@ -12,6 +12,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   phiếu không còn được tính. Quản trị viên hủy được mọi phiếu, Thủ quỹ chỉ
   hủy phiếu mình lập. Phiếu hủy được giữ lại kèm người hủy, thời điểm, lý
   do; biên lai của phiếu đó vẫn xem, in được và ghi "ĐÃ HỦY".
+- Màn Phiếu thu: ô tìm theo số biên lai hoặc căn hộ, cột "Người thu"; phiếu
+  không hủy được thì nút "Hủy phiếu" mờ và có dòng nói lý do.
+
+### Thay đổi
+
+- Biên lai bỏ dòng "Độc lập - Tự do - Hạnh phúc".
 
 ### Sửa
 

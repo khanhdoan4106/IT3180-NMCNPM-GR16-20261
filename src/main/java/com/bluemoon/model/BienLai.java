@@ -13,6 +13,8 @@ public record BienLai(
         String hinhThuc,
         String nguoiNop,
         String nguoiThu,
+        int nguoiThuId,
+        boolean trongNgay,
         LocalDateTime thoiDiem,
         BigDecimal tongTien,
         int soLanIn,

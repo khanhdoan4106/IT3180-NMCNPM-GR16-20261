@@ -3,6 +3,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -35,17 +36,19 @@
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
+        <TextField fx:id="oTim" promptText="Tìm theo số biên lai hoặc căn hộ..."/>
         <TableView fx:id="bangPhieu" VBox.vgrow="ALWAYS">
             <columns>
-                <TableColumn fx:id="cotSo" text="Số biên lai" prefWidth="155"/>
+                <TableColumn fx:id="cotSo" text="Số biên lai" prefWidth="165"/>
                 <TableColumn fx:id="cotHo" text="Căn hộ" prefWidth="75"/>
                 <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="135"/>
                 <TableColumn fx:id="cotNgay" text="Ngày thu" prefWidth="163"/>
                 <TableColumn fx:id="cotTong" text="Tổng tiền" styleClass="cot-so" prefWidth="107"/>
+                <TableColumn fx:id="cotNguoiThu" text="Người thu" prefWidth="200"/>
                 <TableColumn fx:id="cotSoLanIn" text="Số lần in" styleClass="cot-so" prefWidth="85"/>
             </columns>
         </TableView>
-        <Label fx:id="chiTietHuy" styleClass="mo-ta-khung" wrapText="true"
+        <Label fx:id="ghiChuPhieu" styleClass="mo-ta-khung" wrapText="true"
                minHeight="-Infinity" visible="false" managed="false"/>
     </VBox>
 </VBox>

@@ -30,7 +30,9 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
             + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
             + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
-            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy "
+            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
+            + "p.nguoi_thu AS nguoi_thu_id, "
+            + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
             + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
             + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
             + CHU_HO
@@ -42,7 +44,9 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
             + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
             + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
-            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy "
+            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
+            + "p.nguoi_thu AS nguoi_thu_id, "
+            + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
             + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
             + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
             + CHU_HO
@@ -183,6 +187,7 @@ public class BienLaiDaoJdbc implements BienLaiDao {
                 rs.getString("ma_can_ho"), rs.getString("ten_chu_ho"),
                 rs.getString("hinh_thuc"),
                 rs.getString("nguoi_nop"), rs.getString("nguoi_thu"),
+                rs.getInt("nguoi_thu_id"), rs.getBoolean("trong_ngay"),
                 timestamp.toLocalDateTime(), rs.getBigDecimal("tong_tien"),
                 rs.getInt("so_lan_in"), rs.getBoolean("da_huy"),
                 rs.getString("nguoi_huy"),
