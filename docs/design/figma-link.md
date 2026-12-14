@@ -44,10 +44,10 @@ Rà soát các story Sprint 3 theo backlog. Không vẽ lại các màn đã có
 - Màn thu tiền (hình thức thanh toán, người thu): chuyển sang phạm vi thiết
   kế Sprint 4 để thống nhất với luồng biên lai và hủy phiếu.
 
-### Sprint 4 – bộ màn hình cần thiết kế
+### Sprint 4 – màn 17–24
 
-Thiết kế theo khung giao diện hiện tại để nhóm lập trình có thể sử dụng
-ngay từ đầu Sprint:
+8 màn đã dựng xong trong nhóm "Sprint 3–4 (handoff)" của file Figma (TV1
+xác nhận trên Figma ngày 14/12/2026), theo khung giao diện hiện tại:
 
 1. **Thu tiền:** chọn hình thức thanh toán, hiển thị/chọn người thu và
    thông tin người nộp; thiết kế luồng xác nhận lập phiếu.
