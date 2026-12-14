@@ -9,6 +9,7 @@ public record BienLai(
         int id,
         String soBienLai,
         String maCanHo,
+        String tenChuHo,
         String hinhThuc,
         String nguoiNop,
         String nguoiThu,

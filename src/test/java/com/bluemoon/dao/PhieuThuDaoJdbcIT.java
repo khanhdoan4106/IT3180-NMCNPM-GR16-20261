@@ -149,6 +149,7 @@ class PhieuThuDaoJdbcIT {
         BienLai chuaIn = bienLaiDao.tim(phieu.id()).orElseThrow();
         assertEquals(phieu.soBienLai(), chuaIn.soBienLai());
         assertEquals("A-101", chuaIn.maCanHo());
+        assertEquals("Nguyễn Văn A", chuaIn.tenChuHo());
         assertEquals("Test Admin", chuaIn.nguoiThu());
         assertEquals(phieu.thoiDiem(), chuaIn.thoiDiem());
         assertEquals("Quỹ vì người nghèo", chuaIn.cacKhoan().get(0)

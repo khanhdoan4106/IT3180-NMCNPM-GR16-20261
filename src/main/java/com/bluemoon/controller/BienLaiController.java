@@ -188,6 +188,8 @@ public class BienLaiController {
                 11, true));
         trang.getChildren().add(nhan("Căn hộ: " + phieu.maCanHo(), 11,
                 false));
+        trang.getChildren().add(nhan("Chủ hộ: " + giaTri(phieu.tenChuHo()),
+                11, false));
         trang.getChildren().add(nhan("Người nộp: "
                 + giaTri(phieu.nguoiNop()), 11, false));
         trang.getChildren().add(nhan("Ngày thu: "

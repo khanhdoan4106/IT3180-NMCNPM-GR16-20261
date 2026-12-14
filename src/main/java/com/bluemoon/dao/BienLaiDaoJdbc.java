@@ -17,18 +17,28 @@ import java.util.Optional;
 /** Bản JDBC của {@link BienLaiDao}. */
 public class BienLaiDaoJdbc implements BienLaiDao {
 
+    /** Chủ hộ tại lúc in (giả định 37); mỗi hộ tối đa một (chu_ho_cua). */
+    private static final String CHU_HO = "LEFT JOIN nhan_khau ch "
+            + "ON ch.ho_id = h.id AND ch.quan_he = 'CHU_HO' ";
+
     private static final String SQL_DANH_SACH = "SELECT p.id, p.nam, p.so, "
-            + "h.ma_can_ho, p.hinh_thuc, p.nguoi_nop, t.ho_ten AS nguoi_thu, "
+            + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
+            + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
             + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy "
             + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
             + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
+            + CHU_HO
+            + ""
             + "ORDER BY p.thoi_diem DESC, p.id DESC LIMIT 500";
 
     private static final String SQL_PHIEU = "SELECT p.id, p.nam, p.so, "
-            + "h.ma_can_ho, p.hinh_thuc, p.nguoi_nop, t.ho_ten AS nguoi_thu, "
+            + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
+            + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
             + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy "
             + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
-            + "JOIN tai_khoan t ON t.id = p.nguoi_thu WHERE p.id = ?";
+            + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
+            + CHU_HO
+            + "WHERE p.id = ?";
 
     private static final String SQL_CAC_KHOAN = "SELECT k.ten, ct.so_tien "
             + "FROM phieu_thu_chi_tiet ct JOIN khoan_phi k "
@@ -154,7 +164,8 @@ public class BienLaiDaoJdbc implements BienLaiDao {
         Timestamp timestamp = rs.getTimestamp("thoi_diem");
         return new BienLai(rs.getInt("id"),
                 com.bluemoon.model.PhieuThu.soBienLai(nam, so),
-                rs.getString("ma_can_ho"), rs.getString("hinh_thuc"),
+                rs.getString("ma_can_ho"), rs.getString("ten_chu_ho"),
+                rs.getString("hinh_thuc"),
                 rs.getString("nguoi_nop"), rs.getString("nguoi_thu"),
                 timestamp.toLocalDateTime(), rs.getBigDecimal("tong_tien"),
                 rs.getInt("so_lan_in"), rs.getBoolean("da_huy"), cacKhoan);
