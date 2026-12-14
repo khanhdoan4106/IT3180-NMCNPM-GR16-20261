@@ -140,7 +140,8 @@ public class ThuTienController {
         nhanTongNo.setText(tien(0));
         capNhatQuyChuyenDi(ho != null && !ho.dangO());
         if (ho == null) { capNhatTong(); return; }
-        bangNo.setPlaceholder(new Label("Hộ không còn khoản bắt buộc nào chưa đóng."));
+        bangNo.setPlaceholder(
+                new Label("Hộ không còn khoản bắt buộc nào chưa đóng."));
         try {
             KetQuaCongNo kq = traCuu.layCongNoCuaHo(ho.hoId());
             List<DongNo> ds = new ArrayList<>();
