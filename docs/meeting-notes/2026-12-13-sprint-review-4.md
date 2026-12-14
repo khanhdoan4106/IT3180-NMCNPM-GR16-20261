@@ -98,12 +98,12 @@ Cả nhóm đồng ý các quyết định dưới đây.
 
 | # | Nội dung | Quyết định |
 |---|---|---|
-| 1 | US-011 | TV4 Đạt gộp `main` vào nhánh `feature/US-011-thu-tat-ca-cac-khoan`, giữ phần đã có trên `main` (#140, #152), mở Pull Request trong buổi chiều 13/12, TV1 Khánh review. Chiều 13/12 TV4 Đạt chưa làm thì TV1 Khánh nhận US-011 – US-014: US-011 làm tiếp trên nhánh của TV4 Đạt, giữ commit `a10ef79` của TV4 Đạt. |
-| 2 | US-012 – US-014 | TV4 Đạt làm ngay sau khi US-011 vào `main`, gộp trước 16/12; quá 16/12 chưa có Pull Request thì Scrum Master chia lại để kịp UAT lần 2. Trường hợp TV1 Khánh đã nhận theo mục 1 thì TV1 Khánh làm, gộp trước 16/12. |
+| 1 | US-011 | Giữ TV4 Đạt. TV4 Đạt gộp `main` vào nhánh `feature/US-011-thu-tat-ca-cac-khoan`, giữ phần đã có trên `main` (#140, #152), mở Pull Request; TV1 Khánh review. |
+| 2 | US-012 – US-014 | Giữ TV4 Đạt, làm ngay sau khi US-011 vào `main`, gộp trước 16/12. Quá 16/12 chưa có Pull Request thì Scrum Master chia lại để kịp UAT lần 2. |
 | 3 | UAT | Bỏ UAT lần 1. UAT lần 2 ngày 17/12. TV2 Dũng soạn kịch bản theo AC của mọi story trên `main` và dữ liệu mẫu trước 15/12, TV1 Khánh review. |
-| 4 | `v0.4.0` | Phát hành ngày 13/12 với các story đã có trên `main`; US-011 – US-014 ghi là hạn chế. |
+| 4 | `v0.4.0` | Phát hành với các story đã có trên `main`; US-011 – US-014 ghi là hạn chế. |
 | 5 | Hồ sơ nộp cuối kỳ (Issue #74 mục 7) | Báo cáo: TV1 Khánh tổng hợp, mỗi thành viên viết phần story mình làm trước 17/12. Slide và kịch bản demo: TV3 Hùng. SRS, tài liệu kiểm thử, hướng dẫn cài đặt: TV1 Khánh cập nhật lần cuối. Hạn chung 18/12. |
-| 6 | Mốc nộp | Phát hành `v1.0.0` ngày 19/12, nộp bài trước 20/12. |
+| 6 | Mốc nộp | Phát hành `v1.0.0` ngày 19/12 (bản cuối, bàn giao), nộp bài trước 20/12. |
 
 ## 6. Kế hoạch tuần chốt
 
@@ -113,15 +113,16 @@ nộp.
 
 | # | Việc | Người phụ trách | Hạn |
 |---|---|---|---|
-| 1 | Mở Pull Request US-011 | TV4 Đạt (chưa làm thì TV1 Khánh nhận) | Chiều 13/12 |
-| 2 | US-011 – US-014 vào `main` | TV4 Đạt hoặc TV1 Khánh theo mục 5 | Trước 16/12 |
+| 1 | US-011: gộp `main` vào nhánh, mở Pull Request | TV4 Đạt, TV1 Khánh review | Trước 16/12 |
+| 2 | US-012 – US-014 vào `main` | TV4 Đạt | Trước 16/12 |
 | 3 | Góp ý review Báo cáo thu, tỷ lệ đầu cột biểu đồ, test case AC-048 – AC-053 | TV5 Huy | 15/12 |
 | 4 | Test case AC-026, AC-044, AC-045; Javadoc `ThongBaoPhiService` | TV3 Hùng | 15/12 |
 | 5 | Kịch bản và dữ liệu mẫu UAT lần 2 | TV2 Dũng, TV1 Khánh review | Trước 15/12 |
-| 6 | Chạy UAT lần 2, sửa lỗi phát hiện | Cả nhóm | Chạy 17/12, sửa xong trước 19/12 |
-| 7 | Phần báo cáo của từng story | Mỗi thành viên | Trước 17/12 |
-| 8 | Tổng hợp báo cáo | TV1 Khánh | 18/12 |
-| 9 | Slide và kịch bản demo | TV3 Hùng | 18/12 |
-| 10 | SRS, tài liệu kiểm thử, hướng dẫn cài đặt bản cuối | TV1 Khánh | 18/12 |
-| 11 | Phát hành `v1.0.0` | TV1 Khánh | 19/12 |
-| 12 | Nộp bài | Cả nhóm | Trước 20/12 |
+| 6 | Mở Pull Request cho nhánh `docs/figma-sprint-3-4-scope` | TV4 Đạt | Trong tuần chốt |
+| 7 | Chạy UAT lần 2, sửa lỗi phát hiện | Cả nhóm | Chạy 17/12, sửa xong trước 19/12 |
+| 8 | Phần báo cáo của từng story | Mỗi thành viên | Trước 17/12 |
+| 9 | Tổng hợp báo cáo | TV1 Khánh | 18/12 |
+| 10 | Slide và kịch bản demo | TV3 Hùng | 18/12 |
+| 11 | SRS, tài liệu kiểm thử, hướng dẫn cài đặt bản cuối | TV1 Khánh | 18/12 |
+| 12 | Phát hành `v1.0.0` (bản cuối, bàn giao) | TV1 Khánh | 19/12 |
+| 13 | Nộp bài | Cả nhóm | Trước 20/12 |
