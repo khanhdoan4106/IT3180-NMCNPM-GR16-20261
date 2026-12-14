@@ -24,6 +24,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.Future;
@@ -91,6 +92,8 @@ class PhieuThuDaoJdbcIT {
                 + "WHERE id = " + phieu.id()));
         assertEquals(thuNgan.id(), dem("SELECT nguoi_thu FROM phieu_thu "
                 + "WHERE id = " + phieu.id()));
+        assertEquals(phieu.thoiDiem(), thoiDiem("SELECT thoi_diem "
+                + "FROM phieu_thu WHERE id = " + phieu.id()));
 
         NhatKy nk = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0);
         assertEquals(ThaoTac.LAP_PHIEU_THU, nk.thaoTac());
@@ -102,6 +105,22 @@ class PhieuThuDaoJdbcIT {
         Map<Integer, TrangThaiDongGop> tt = dao.dongGopCuaHo(hoId);
         assertEquals(0, new BigDecimal("150000")
                 .compareTo(tt.get(quyNgheo).tong()));
+    }
+
+    @Test
+    void ac036_ac037_luuChuyenKhoanNguoiThuVaThoiDiemMayChu()
+            throws SQLException {
+        PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.dongGop(quyNgheo, new BigDecimal("25000"))),
+                HinhThucThanhToan.CHUYEN_KHOAN, null, null), thuNgan);
+
+        assertEquals("CHUYEN_KHOAN", chu("SELECT hinh_thuc FROM phieu_thu "
+                + "WHERE id = " + phieu.id()));
+        assertEquals(thuNgan.id(), dem("SELECT nguoi_thu FROM phieu_thu "
+                + "WHERE id = " + phieu.id()));
+        assertEquals(phieu.thoiDiem(), thoiDiem("SELECT thoi_diem "
+                + "FROM phieu_thu WHERE id = " + phieu.id()));
+        assertEquals(dem("SELECT YEAR(NOW())"), phieu.nam());
     }
 
     @Test
@@ -533,6 +552,15 @@ class PhieuThuDaoJdbcIT {
                 ResultSet kq = ps.executeQuery()) {
             kq.next();
             return kq.getString(1);
+        }
+    }
+
+    private LocalDateTime thoiDiem(String sql) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sql);
+                ResultSet kq = ps.executeQuery()) {
+            kq.next();
+            return kq.getTimestamp(1).toLocalDateTime();
         }
     }
 }
