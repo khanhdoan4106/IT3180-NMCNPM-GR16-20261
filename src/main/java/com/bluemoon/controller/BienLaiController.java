@@ -6,14 +6,18 @@ import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongBienLai;
 import com.bluemoon.service.BienLaiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.util.ChiaTrang;
 import com.bluemoon.util.SoTienBangChu;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.print.PageLayout;
 import javafx.print.PageOrientation;
 import javafx.print.Paper;
@@ -30,6 +34,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
@@ -39,6 +44,10 @@ public class BienLaiController {
     private static final Locale VI = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter NGAY_GIO =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    /** Khoảng cách giữa các dòng của biên lai. */
+    private static final double KHOANG_DONG = 2;
+    /** Chừa thêm dưới đáy vùng in để không dòng nào sát mép. */
+    private static final double DU_PHONG = 4;
     private final BienLaiService bienLai = new BienLaiService(
             new BienLaiDaoJdbc());
 
@@ -136,16 +145,17 @@ public class BienLaiController {
             congViec.cancelJob();
             return;
         }
-        VBox trang = taoNoiDung(phieu, inLai,
-                congViec.getJobSettings().getPageLayout()
-                        .getPrintableWidth());
-        new Scene(trang);
-        trang.applyCss();
-        trang.layout();
+        PageLayout trangIn = congViec.getJobSettings().getPageLayout();
         bienLai.kiemTraNguoiIn();
-        if (!congViec.printPage(
-                congViec.getJobSettings().getPageLayout(), trang)
-                || !congViec.endJob()) {
+        for (VBox trang : taoCacTrangIn(phieu, inLai,
+                trangIn.getPrintableWidth(), trangIn.getPrintableHeight())) {
+            if (!congViec.printPage(trangIn, trang)) {
+                congViec.cancelJob();
+                hienLoi("Không thể gửi biên lai tới máy in.");
+                return;
+            }
+        }
+        if (!congViec.endJob()) {
             congViec.cancelJob();
             hienLoi("Không thể gửi biên lai tới máy in.");
             return;
@@ -162,68 +172,143 @@ public class BienLaiController {
         }
     }
 
-    private static VBox taoNoiDung(BienLai phieu, boolean inLai,
-            double rong) {
-        VBox trang = new VBox(10);
+    /** Cả biên lai trên một trang dài, dùng cho màn xem trước. */
+    static VBox taoNoiDung(BienLai phieu, boolean inLai, double rong) {
+        VBox trang = new VBox(KHOANG_DONG, taoPhanDau(phieu, inLai));
+        for (DongBienLai dong : phieu.cacKhoan()) {
+            trang.getChildren().add(hangKhoan(dong));
+        }
+        trang.getChildren().add(taoPhanCuoi(phieu));
         trang.setPadding(new Insets(24));
         trang.setPrefWidth(rong);
         trang.setMaxWidth(rong);
-        Label tenDonVi = nhan("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 14, true);
-        Label tieuDe = nhan("BIÊN LAI THU TIỀN", 18, true);
-        Label docLap = nhan("Độc lập - Tự do - Hạnh phúc", 14, false);
-        tenDonVi.setMaxWidth(Double.MAX_VALUE);
-        tieuDe.setMaxWidth(Double.MAX_VALUE);
-        docLap.setMaxWidth(Double.MAX_VALUE);
-        tenDonVi.setStyle(tenDonVi.getStyle() + "-fx-alignment: center;");
-        tieuDe.setStyle(tieuDe.getStyle() + "-fx-alignment: center;");
-        docLap.setStyle(docLap.getStyle() + "-fx-alignment: center;");
-        trang.getChildren().addAll(tenDonVi, docLap, tieuDe);
-        if (inLai) {
-            Label banInLai = nhan("BẢN IN LẠI", 14, true);
-            banInLai.setMaxWidth(Double.MAX_VALUE);
-            banInLai.setStyle(banInLai.getStyle() + "-fx-alignment: center;");
-            trang.getChildren().add(banInLai);
-        }
-        trang.getChildren().add(nhan("Số biên lai: " + phieu.soBienLai(),
-                14, true));
-        trang.getChildren().add(nhan("Căn hộ: " + phieu.maCanHo(), 14,
-                false));
-        trang.getChildren().add(nhan("Chủ hộ: " + giaTri(phieu.tenChuHo()),
-                14, false));
-        trang.getChildren().add(nhan("Người nộp: "
-                + giaTri(phieu.nguoiNop()), 14, false));
-        trang.getChildren().add(nhan("Ngày thu: "
-                + NGAY_GIO.format(phieu.thoiDiem()), 14, false));
-        trang.getChildren().add(nhan("Người thu: " + phieu.nguoiThu(), 14,
-                false));
-        trang.getChildren().add(nhan("Hình thức: "
-                + giaTriHinhThuc(phieu.hinhThuc()), 14, false));
-        trang.getChildren().add(nhan("CÁC KHOẢN THU", 14, true));
-        for (DongBienLai dong : phieu.cacKhoan()) {
-            HBox hang = new HBox(12);
-            Label ten = nhan(dong.moTa(), 14, false);
-            Label soTien = nhan(tien(dong.soTien()), 14, false);
-            ten.setWrapText(true);
-            HBox.setHgrow(ten, Priority.ALWAYS);
-            hang.getChildren().addAll(ten, soTien);
-            trang.getChildren().add(hang);
-        }
-        trang.getChildren().add(nhan("TỔNG CỘNG: " + tien(phieu.tongTien()),
-                14, true));
-        Label bangChu = nhan("Bằng chữ: "
-                + SoTienBangChu.doc(phieu.tongTien()), 14, false);
-        bangChu.setWrapText(true);
-        trang.getChildren().add(bangChu);
-        trang.getChildren().add(nhan("Cảm ơn quý cư dân!", 14, false));
-        HBox kyTen = new HBox(24,
-                nhan("Người nộp", 14, true),
-                nhan("Người thu", 14, true));
-        trang.getChildren().add(kyTen);
         return trang;
+    }
+
+    /**
+     * Các trang in, như thông báo phí (giả định 35): mỗi trang lặp lại phần
+     * đầu và có "Trang i/n"; tổng tiền và chỗ ký chỉ ở trang cuối.
+     *
+     * @param phieu biên lai cần in
+     * @param inLai có ghi "BẢN IN LẠI" hay không
+     * @param rong chiều rộng vùng in
+     * @param cao chiều cao vùng in
+     * @return các trang theo thứ tự, ít nhất một trang
+     */
+    static List<VBox> taoCacTrangIn(BienLai phieu, boolean inLai,
+            double rong, double cao) {
+        List<HBox> cacDong = phieu.cacKhoan().stream()
+                .map(BienLaiController::hangKhoan).toList();
+        VBox phanDau = taoPhanDau(phieu, inLai);
+        VBox phanCuoi = taoPhanCuoi(phieu);
+        Label chan = chanTrang(1, 1);
+        VBox doThu = new VBox(KHOANG_DONG, phanDau, chan, phanCuoi);
+        doThu.getChildren().addAll(cacDong);
+        danTrang(doThu, rong, doThu.prefHeight(rong));
+
+        double caoKhuDong = cao - DU_PHONG - phanDau.getHeight()
+                - chan.getHeight() - 2 * KHOANG_DONG;
+        double caoCuoi = phanCuoi.getHeight() + KHOANG_DONG;
+        List<ChiaTrang.Trang<HBox>> cacTrang = ChiaTrang.chiaCoTong(cacDong,
+                d -> d.getHeight() + KHOANG_DONG, caoKhuDong,
+                Math.min(caoCuoi, caoKhuDong));
+        doThu.getChildren().clear();
+
+        List<VBox> ketQua = new ArrayList<>();
+        for (int i = 0; i < cacTrang.size(); i++) {
+            VBox dau = taoPhanDau(phieu, inLai);
+            if (cacTrang.get(i).dong().isEmpty()) {
+                // Trang chỉ có tổng: bỏ tiêu đề "CÁC KHOẢN THU" cuối đầu.
+                dau.getChildren().remove(dau.getChildren().size() - 1);
+            }
+            VBox trang = new VBox(KHOANG_DONG, dau);
+            trang.getChildren().addAll(cacTrang.get(i).dong());
+            if (cacTrang.get(i).coTong()) {
+                trang.getChildren().add(phanCuoi);
+            }
+            Region dem = new Region();
+            VBox.setVgrow(dem, Priority.ALWAYS);
+            trang.getChildren().addAll(dem,
+                    chanTrang(i + 1, cacTrang.size()));
+            trang.setStyle("-fx-background-color: white;");
+            danTrang(trang, rong, cao);
+            ketQua.add(trang);
+        }
+        return ketQua;
+    }
+
+    /** Dàn trang chưa hiện: đặt cỡ trước, nếu không nhãn co thành "...". */
+    private static void danTrang(VBox trang, double rong, double cao) {
+        trang.setPrefSize(rong, cao);
+        trang.setMaxSize(rong, cao);
+        new Scene(trang);
+        trang.applyCss();
+        trang.resize(rong, cao);
+        trang.layout();
+    }
+
+    private static VBox taoPhanDau(BienLai phieu, boolean inLai) {
+        VBox dau = new VBox(KHOANG_DONG,
+                giua("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 14, true),
+                giua("Độc lập - Tự do - Hạnh phúc", 14, false),
+                giua("BIÊN LAI THU TIỀN", 18, true));
+        if (inLai) {
+            dau.getChildren().add(giua("BẢN IN LẠI", 14, true));
+        }
+        dau.getChildren().addAll(
+                nhan("Số biên lai: " + phieu.soBienLai(), 14, true),
+                nhan("Căn hộ: " + phieu.maCanHo(), 14, false),
+                nhan("Chủ hộ: " + giaTri(phieu.tenChuHo()), 14, false),
+                nhan("Người nộp: " + giaTri(phieu.nguoiNop()), 14, false),
+                nhan("Ngày thu: " + NGAY_GIO.format(phieu.thoiDiem()), 14,
+                        false),
+                nhan("Người thu: " + phieu.nguoiThu(), 14, false),
+                nhan("Hình thức: " + giaTriHinhThuc(phieu.hinhThuc()), 14,
+                        false),
+                nhan("CÁC KHOẢN THU", 14, true));
+        return dau;
+    }
+
+    private static HBox hangKhoan(DongBienLai dong) {
+        Label ten = nhan(dong.moTa(), 14, false);
+        ten.setMaxWidth(Double.MAX_VALUE);
+        Label soTien = nhan(tien(dong.soTien()), 14, false);
+        soTien.setMinWidth(Region.USE_PREF_SIZE);
+        HBox.setHgrow(ten, Priority.ALWAYS);
+        return new HBox(12, ten, soTien);
+    }
+
+    private static VBox taoPhanCuoi(BienLai phieu) {
+        Region giuaHaiChuKy = new Region();
+        HBox.setHgrow(giuaHaiChuKy, Priority.ALWAYS);
+        HBox kyTen = new HBox(nhan("Người nộp", 14, true), giuaHaiChuKy,
+                nhan("Người thu", 14, true));
+        kyTen.setPadding(new Insets(0, 24, 0, 24));
+        return new VBox(KHOANG_DONG,
+                nhan("TỔNG CỘNG: " + tien(phieu.tongTien()), 14, true),
+                nhan("Bằng chữ: " + SoTienBangChu.doc(phieu.tongTien()), 14,
+                        false),
+                nhan("Cảm ơn quý cư dân!", 14, false),
+                kyTen);
+    }
+
+    private static Label giua(String chu, int coChu, boolean dam) {
+        Label l = nhan(chu, coChu, dam);
+        l.setMaxWidth(Double.MAX_VALUE);
+        l.setAlignment(Pos.CENTER);
+        return l;
+    }
+
+    private static Label chanTrang(int soTrang, int tongTrang) {
+        Label chan = nhan("Trang " + soTrang + "/" + tongTrang, 14, false);
+        chan.setMaxWidth(Double.MAX_VALUE);
+        chan.setAlignment(Pos.CENTER_RIGHT);
+        return chan;
     }
 
     private static Label nhan(String chu, int coChu, boolean dam) {
         Label nhan = new Label(chu);
+        nhan.setWrapText(true);
         nhan.setStyle("-fx-font-size: " + coChu + "px;"
                 + (dam ? " -fx-font-weight: bold;" : ""));
         return nhan;
