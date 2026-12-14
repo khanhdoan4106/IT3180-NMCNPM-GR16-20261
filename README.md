@@ -42,8 +42,8 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
 | Sprint 1 | 16/11 – 22/11/2026 | Nền tảng Java + MySQL, đăng ký và đăng nhập, hộ gia đình, nhân khẩu, tạm trú/tạm vắng, tạo khoản thu tự nguyện, sao lưu CSDL | [`v0.1.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0) | Đã phát hành |
 | Sprint 2 | 23/11 – 29/11/2026 | Phân quyền, quản lý tài khoản, tính phí tự động, nhật ký thao tác | [`v0.2.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.2.0) | Đã phát hành |
 | Sprint 3 | 30/11 – 06/12/2026 | Chốt công nợ, sửa khoản phải nộp, tra cứu phí, đóng góp tự nguyện, đổi chủ hộ, lịch sử biến động và chuyển đi, báo cáo nhân khẩu, tổng thu tháng (một phần) | [`v0.3.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.3.0) | Đã phát hành |
-| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện; UAT lần 1 | `v0.4.0` | Đang làm |
-| Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: sửa lỗi UAT, UAT lần 2, tài liệu nộp | `v1.0.0` | Chưa bắt đầu |
+| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện; UAT lần 1 | [`v0.4.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.4.0) | Đã phát hành (thu tất cả các khoản, biên lai, hủy phiếu chuyển sang tuần chốt) |
+| Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: làm nốt US-011 – US-014, UAT lần 2, sửa lỗi, tài liệu nộp | `v1.0.0` (19/12) | Đang làm |
 
 - Hạn từng Sprint: [milestone][milestone].
 - Kế hoạch chi tiết: Sprint 2 [#72][kh72], Sprint 3 [#73][kh73], Sprint 4
