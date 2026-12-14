@@ -75,8 +75,9 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 | Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-US-008 AC-026 và US-011 được bổ sung trong nhánh hiện tại; US-012 – US-015,
-US-017 – US-019, TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
+US-008 AC-026, US-011 và US-012 được bổ sung trên các nhánh tính năng;
+US-013 – US-015, US-017 – US-019, TS-004 vẫn chưa có trên `main`.
+US-024, US-025 thuộc
 bản v2.0, không kiểm ở v1.0.
 
 ### 2.2. Các mức kiểm thử
@@ -303,9 +304,11 @@ một hộ đang ở, nhập số tiền cho các quỹ đang mở rồi bấm "
 Mỗi lần lưu tạo một phiếu thu có số biên lai dạng `PT-<năm>-<5 chữ số>`.
 Ghi 0 đ nghĩa là "đã hỏi, hộ không đóng", khác "chưa thu" (AC-023).
 
-Phần thu khoản bắt buộc (US-011) dùng chung phiếu thu với US-007. Người
-dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác nhận hình thức.
-Đóng góp tự nguyện có thể được ghi chung trên phiếu.
+Phần thu khoản bắt buộc (US-011) dùng chung phiếu thu với US-007. Theo
+US-012, người thu chọn Tiền mặt hoặc Chuyển khoản; hệ thống lưu tài khoản
+đang đăng nhập và thời điểm lấy từ máy chủ CSDL. Khi tổng tiền lớn hơn 0,
+chưa chọn hình thức thì không được xác nhận. Đóng góp tự nguyện có thể
+được ghi chung trên phiếu.
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
 |---|---|---|---|---|---|---|
@@ -314,6 +317,8 @@ dùng có thể chọn từng khoản hoặc bấm "Thu tất cả", rồi xác 
 | TT-03 | Công nợ vừa bị sửa | Số tiền trên màn hình cũ | Máy khác sửa khoản rồi xác nhận thu | Từ chối phiếu, không cấp số biên lai | Giả định 34 | `PhieuThuDaoJdbcIT.khoanNoVuaSuaThiTuChoiVaKhongCapSoBienLai` |
 | TT-04 | Gộp khoản bắt buộc và quỹ | Có nợ và quỹ đang mở | Chọn khoản nợ, nhập đóng góp, xác nhận | Một phiếu có hai dòng, tổng đúng | AC-033, AC-035 | `PhieuThuDaoJdbcIT.ac033_gopKhoanBatBuocVaDongGopCungPhieu` |
 | TT-05 | Hai máy thu cùng khoản | Hai yêu cầu cho cùng khoản nợ | Xác nhận gần như đồng thời | Chỉ một phiếu được lưu | AC-033 | `PhieuThuDaoJdbcIT.haiMayThuCungKhoanChiMotPhieuDuocLap` |
+| TT-06 | Chuyển khoản và truy vết người thu, thời điểm | Một khoản/quỹ thu 25.000 đ; chọn Chuyển khoản; đăng nhập thủ quỹ | Xác nhận thu | Phiếu lưu `CHUYEN_KHOAN`, đúng tài khoản người thu; thời điểm trong DB trùng thời điểm máy chủ trả về trên phiếu | AC-036, AC-037 | `PhieuThuDaoJdbcIT.ac036_ac037_luuChuyenKhoanNguoiThuVaThoiDiemMayChu` |
+| TT-07 | Có tiền nhưng bỏ trống hình thức | Tổng tiền 1 đ; không chọn hình thức | Xác nhận thu | Báo "Vui lòng chọn hình thức thanh toán."; không lập phiếu | AC-038 | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
 
 | Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
 |---|---|---|---|
