@@ -59,13 +59,23 @@ public class BienLaiService {
     }
 
     /**
+     * Gọi trước khi gửi tới máy in: tài khoản bị khóa thì không được in.
+     *
+     * @throws com.bluemoon.dao.LoiTaiKhoanHetQuyen khi tài khoản đã bị khóa
+     *         hoặc đổi vai trò
+     */
+    public void kiemTraNguoiIn() {
+        bienLaiDao.kiemTraNguoiIn(PhanQuyen.yeuCau(ManHinh.PHIEU_THU));
+    }
+
+    /**
      * Ghi nhận một lần in thành công.
      *
      * @param phieuId mã phiếu
      * @return số lần in mới
      */
     public int ghiNhanDaIn(int phieuId) {
-        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
-        return bienLaiDao.ghiNhanDaIn(phieuId);
+        return bienLaiDao.ghiNhanDaIn(phieuId,
+                PhanQuyen.yeuCau(ManHinh.PHIEU_THU));
     }
 }

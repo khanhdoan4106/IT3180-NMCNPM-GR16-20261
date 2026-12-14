@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongBienLai;
+import com.bluemoon.model.NguoiDung;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -86,9 +87,35 @@ public class BienLaiDaoJdbc implements BienLaiDao {
     }
 
     @Override
-    public int ghiNhanDaIn(int phieuId) {
-        try (Connection kn = nguonKetNoi.moKetNoi();
-                PreparedStatement ps = kn.prepareStatement(SQL_GHI_NHAN_IN)) {
+    public void kiemTraNguoiIn(NguoiDung nguoi) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            new NhatKyDaoJdbc(nguonKetNoi).kiemTraNguoiGhi(kn, nguoi);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public int ghiNhanDaIn(int phieuId, NguoiDung nguoi) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            kn.setAutoCommit(false);
+            try {
+                new NhatKyDaoJdbc(nguonKetNoi).kiemTraNguoiGhi(kn, nguoi);
+                int soLanIn = tangSoLanIn(kn, phieuId);
+                kn.commit();
+                return soLanIn;
+            } catch (SQLException | RuntimeException e) {
+                kn.rollback();
+                throw e;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static int tangSoLanIn(Connection kn, int phieuId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_GHI_NHAN_IN)) {
             ps.setInt(1, phieuId);
             if (ps.executeUpdate() != 1) {
                 throw new IllegalArgumentException(
@@ -102,8 +129,6 @@ public class BienLaiDaoJdbc implements BienLaiDao {
                     return rs.getInt(1);
                 }
             }
-        } catch (SQLException e) {
-            throw LoiCsdl.tu(e);
         }
     }
 

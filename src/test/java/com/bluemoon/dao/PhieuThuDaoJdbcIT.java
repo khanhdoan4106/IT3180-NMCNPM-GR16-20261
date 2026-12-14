@@ -126,6 +126,23 @@ class PhieuThuDaoJdbcIT {
     }
 
     @Test
+    void taiKhoanBiKhoaKhongDuocInVaSoLanInGiuNguyen() throws SQLException {
+        PhieuThu phieu = dao.lapPhieu(yc(quyNgheo, "25000"), thuNgan);
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE tai_khoan SET hoat_dong = FALSE "
+                    + "WHERE id = " + thuNgan.id());
+        }
+
+        assertThrows(LoiTaiKhoanHetQuyen.class,
+                () -> bienLaiDao.kiemTraNguoiIn(thuNgan));
+        assertThrows(LoiTaiKhoanHetQuyen.class,
+                () -> bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
+        assertEquals(0, dem("SELECT so_lan_in FROM phieu_thu WHERE id = "
+                + phieu.id()));
+    }
+
+    @Test
     void ac039_ac040_docDuLieuBienLaiVaDemSoLanIn() throws SQLException {
         PhieuThu phieu = dao.lapPhieu(yc(quyNgheo, "25000"), thuNgan);
 
@@ -138,10 +155,10 @@ class PhieuThuDaoJdbcIT {
                 .tenKhoan());
         assertEquals(0, chuaIn.soLanIn());
 
-        assertEquals(1, bienLaiDao.ghiNhanDaIn(phieu.id()));
+        assertEquals(1, bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
         BienLai daIn = bienLaiDao.tim(phieu.id()).orElseThrow();
         assertEquals(1, daIn.soLanIn());
-        assertEquals(2, bienLaiDao.ghiNhanDaIn(phieu.id()));
+        assertEquals(2, bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
         assertEquals(2, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
     }
 
@@ -152,7 +169,7 @@ class PhieuThuDaoJdbcIT {
                 null, null), thuNgan);
 
         assertThrows(IllegalArgumentException.class,
-                () -> bienLaiDao.ghiNhanDaIn(phieu.id()));
+                () -> bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
         assertEquals(0, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
     }
 

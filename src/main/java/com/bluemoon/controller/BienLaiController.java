@@ -142,6 +142,7 @@ public class BienLaiController {
         new Scene(trang);
         trang.applyCss();
         trang.layout();
+        bienLai.kiemTraNguoiIn();
         if (!congViec.printPage(
                 congViec.getJobSettings().getPageLayout(), trang)
                 || !congViec.endJob()) {

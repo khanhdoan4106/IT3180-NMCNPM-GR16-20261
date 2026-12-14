@@ -37,6 +37,7 @@ class BienLaiServiceTest {
         assertThrows(LoiKhongCoQuyen.class, service::danhSachMoiNhat);
         assertThrows(LoiKhongCoQuyen.class, () -> service.tim(1));
         assertThrows(LoiKhongCoQuyen.class, () -> service.ghiNhanDaIn(1));
+        assertThrows(LoiKhongCoQuyen.class, service::kiemTraNguoiIn);
         assertThrows(LoiKhongCoQuyen.class, () -> BienLaiService
                 .kiemTraDuocIn(bienLai(BigDecimal.ONE, 0, false)));
         assertEquals(0, dao.soLanIn);
@@ -56,7 +57,11 @@ class BienLaiServiceTest {
         }
 
         @Override
-        public int ghiNhanDaIn(int phieuId) {
+        public void kiemTraNguoiIn(NguoiDung nguoi) {
+        }
+
+        @Override
+        public int ghiNhanDaIn(int phieuId, NguoiDung nguoi) {
             return ++soLanIn;
         }
     }

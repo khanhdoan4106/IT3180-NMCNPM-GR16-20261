@@ -1,6 +1,7 @@
 package com.bluemoon.dao;
 
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.NguoiDung;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,10 +24,21 @@ public interface BienLaiDao {
     Optional<BienLai> tim(int phieuId);
 
     /**
-     * Tăng số lần in sau khi máy in đã nhận biên lai.
+     * Kiểm tra người in còn được ghi, gọi trước khi gửi tới máy in.
+     *
+     * @param nguoi người đang đăng nhập
+     * @throws LoiTaiKhoanHetQuyen khi tài khoản đã bị khóa hoặc đổi vai trò
+     */
+    void kiemTraNguoiIn(NguoiDung nguoi);
+
+    /**
+     * Tăng số lần in sau khi máy in đã nhận biên lai; kiểm tài khoản trong
+     * cùng giao dịch (giả định 17).
      *
      * @param phieuId mã phiếu thu
+     * @param nguoi người đang đăng nhập
      * @return số lần in mới
+     * @throws LoiTaiKhoanHetQuyen khi tài khoản đã bị khóa hoặc đổi vai trò
      */
-    int ghiNhanDaIn(int phieuId);
+    int ghiNhanDaIn(int phieuId, NguoiDung nguoi);
 }
