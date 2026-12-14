@@ -96,6 +96,9 @@ v0.3.0 cần chạy `database/migration_us030_us031_nhat_ky.sql` bằng root.
 
 ### Thay đổi
 
+- #170 (TV4 Đạt): thiết kế Figma Sprint 3–4, 8 màn 17–24 (thu tiền, biên lai,
+  hủy phiếu, thông báo phí, tổng thu tháng, lọc nợ, thống kê khoản thu, xuất
+  báo cáo), cập nhật `figma-link.md`.
 - Tài liệu (#157): thêm US-028 – US-032 (sửa hộ, sửa nhân khẩu, sửa và đóng
   khoản thu tự nguyện, sửa đợt tạm trú/tạm vắng, danh sách tạm trú),
   AC-080 – AC-100, giả định 53 – 59 và test case; backlog thêm 12 SP cho
