@@ -98,7 +98,7 @@ Cả nhóm đồng ý các quyết định dưới đây.
 
 | # | Nội dung | Quyết định |
 |---|---|---|
-| 1 | US-011 | Giữ TV4 Đạt. TV4 Đạt gộp `main` vào nhánh `feature/US-011-thu-tat-ca-cac-khoan`, giữ phần đã có trên `main` (#140, #152), mở Pull Request; TV1 Khánh review. |
+| 1 | US-011 | Giữ TV4 Đạt. TV4 Đạt gộp `main` vào nhánh `feature/US-011-thu-tat-ca-cac-khoan`, giữ phần đã có trên `main` (#140, #152), mở Pull Request trước 22h ngày 14/12, vào `main` trước hết ngày 15/12; TV1 Khánh review. |
 | 2 | US-012 – US-014 | Giữ TV4 Đạt, làm ngay sau khi US-011 vào `main`, gộp trước 16/12. Quá 16/12 chưa có Pull Request thì Scrum Master chia lại để kịp UAT lần 2. |
 | 3 | UAT | Bỏ UAT lần 1. UAT lần 2 ngày 17/12. TV2 Dũng soạn kịch bản theo AC của mọi story trên `main` và dữ liệu mẫu trước 15/12, TV1 Khánh review. |
 | 4 | `v0.4.0` | Phát hành với các story đã có trên `main`; US-011 – US-014 ghi là hạn chế. |
@@ -113,7 +113,7 @@ nộp.
 
 | # | Việc | Người phụ trách | Hạn |
 |---|---|---|---|
-| 1 | US-011: gộp `main` vào nhánh, mở Pull Request | TV4 Đạt, TV1 Khánh review | Trước 16/12 |
+| 1 | US-011: gộp `main` vào nhánh, mở Pull Request; vào `main` | TV4 Đạt, TV1 Khánh review | Mở PR trước 22h 14/12; vào `main` trước hết 15/12 |
 | 2 | US-012 – US-014 vào `main` | TV4 Đạt | Trước 16/12 |
 | 3 | Góp ý review Báo cáo thu, tỷ lệ đầu cột biểu đồ, test case AC-048 – AC-053 | TV5 Huy | 15/12 |
 | 4 | Test case AC-026, AC-044, AC-045; Javadoc `ThongBaoPhiService` | TV3 Hùng | 15/12 |
