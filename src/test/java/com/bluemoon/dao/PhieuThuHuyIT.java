@@ -174,6 +174,59 @@ class PhieuThuHuyIT {
     }
 
     @Test
+    void giaDinh28_huyMotPhieuChiLoaiDongGopCuaPhieuDo() throws SQLException {
+        PhieuThu giu = dao.lapPhieu(dongGop("20000"), thuQuy);
+        PhieuThu huy = lap(thuQuy);
+        PhienKiemThu.batDau(thuQuy);
+
+        service.huyPhieu(huy.id(), "Thu nhầm");
+
+        assertEquals(1, dao.dongGopCuaHo(hoId).get(quy).soLan());
+        assertBang("20000", dao.dongGopCuaHo(hoId).get(quy).tong());
+        assertBang("20000", new ThongKeKhoanThuDaoJdbc(nguon)
+                .tongThu(quy, THANG));
+        // Hủy nốt: hộ trở lại "chưa thu" nên ghi 0 đ được (giả định 29).
+        service.huyPhieu(giu.id(), "Thu nhầm");
+        dao.lapPhieu(dongGop("0"), thuQuy);
+        assertTrue(dao.dongGopCuaHo(hoId).get(quy).khongDong());
+    }
+
+    @Test
+    void giaDinh38_trongNgayTinhTheoGioMayChuDuLieu() throws SQLException {
+        PhieuThu phieu = lap(thuQuy);
+        PhienKiemThu.batDau(thuQuy);
+        // Đồng hồ máy chủ CSDL chạy sang ngày mai, máy thu ngân giữ nguyên.
+        PhieuThuService ngayMai = new PhieuThuService(new PhieuThuDaoJdbc(
+                () -> {
+                    Connection kn = nguon.moKetNoi();
+                    try (Statement lenh = kn.createStatement()) {
+                        lenh.execute("SET timestamp = "
+                                + "UNIX_TIMESTAMP() + 86400");
+                    }
+                    return kn;
+                }));
+
+        assertThrows(LoiNghiepVu.class,
+                () -> ngayMai.huyPhieu(phieu.id(), "Thu nhầm"));
+        conHieuLuc();
+        // Đầu ngày hôm nay vẫn là "trong ngày", trước đó một giây thì không.
+        sua("UPDATE phieu_thu SET thoi_diem = "
+                + "TIMESTAMP(CURDATE()) - INTERVAL 1 SECOND, "
+                + "nam = YEAR(thoi_diem)");
+        assertThrows(LoiNghiepVu.class,
+                () -> service.huyPhieu(phieu.id(), "Thu nhầm"));
+        sua("UPDATE phieu_thu SET thoi_diem = TIMESTAMP(CURDATE()), "
+                + "nam = YEAR(thoi_diem)");
+        service.huyPhieu(phieu.id(), "Thu nhầm");
+    }
+
+    private YeuCauLapPhieu dongGop(String soTien) {
+        return new YeuCauLapPhieu(hoId, List.of(DongPhieuThu.dongGop(quy,
+                new BigDecimal(soTien))), new BigDecimal(soTien).signum() == 0
+                        ? null : HinhThucThanhToan.TIEN_MAT, null, null);
+    }
+
+    @Test
     void taiKhoanBiKhoaKhongHuyDuoc() throws SQLException {
         PhieuThu phieu = lap(thuQuy);
         sua("UPDATE tai_khoan SET hoat_dong = FALSE WHERE id = "

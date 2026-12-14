@@ -174,7 +174,7 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
    quỹ đang mở (UC018, US-007), mỗi lần lưu là một phiếu thu có số biên
    lai `PT-2026-00001`. *Đã có.*
 7. **In biên lai, hủy phiếu thu nhầm trong ngày** (UC019, UC020; US-013,
-   US-014). *Chưa làm, Sprint 4.*
+   US-014). *Đã có: in biên lai. Hủy phiếu thu làm trong tuần chốt.*
 8. **Xem kết quả thu** (UC021 – UC024; US-016 – US-019): tổng thu tháng
    trên Trang chính, hộ nợ từ 3 tháng, tổng thu từng quỹ, xuất báo cáo
    Excel theo mẫu sổ thu cũ. *Đã có: tổng thu tháng, tỷ lệ thu tháng,
@@ -183,9 +183,9 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
 Mọi bước ghi dữ liệu ở trên đều tự ghi một dòng nhật ký thao tác (TS-002),
 Quản trị viên xem lại được ở màn Nhật ký thao tác.
 
-Nhận xét: các bước 1 – 5, phần tra cứu và đóng góp tự nguyện của bước 6 và
-bước 8 đã chạy được trên `main`; phần thu khoản bắt buộc (bước 6), biên lai
-và hủy phiếu (bước 7) thuộc Sprint 4.
+Nhận xét: các bước 1 – 5, phần tra cứu và đóng góp tự nguyện của bước 6, phần
+in biên lai của bước 7 và bước 8 đã chạy được trên `main`; phần thu khoản bắt
+buộc (bước 6) và hủy phiếu (bước 7) thuộc Sprint 4.
 
 ### 2.5. Ràng buộc
 
@@ -289,7 +289,7 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Sprint 4 (chuyển từ Sprint 3), **chưa có trên `main`**; phần lập phiếu dùng chung đã có |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã hoàn thành trên nhánh `feature/US-012-hinh-thuc-thanh-toan-nguoi-thu`; dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
-| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã triển khai trên nhánh `feature/US-013-in-bien-lai`; unit test đạt, chờ test MySQL và kiểm tra máy in |
+| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); test MySQL đạt, chưa in thử trên máy in thật |
 | US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Sprint 4, đã làm trong tuần chốt, chờ gộp |
 
 Nhận xét: đây là nhóm còn nhiều việc nhất. Phần lập phiếu thu (số biên
@@ -442,7 +442,7 @@ dẫn trong [figma-link.md](../design/figma-link.md).
 | Đối tượng | Dùng để | Trạng thái |
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
-| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; thông báo phí in được, có màn xem trước; biên lai ở Sprint 4 |
+| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; thông báo phí in được, có màn xem trước; biên lai in được, có màn xem trước |
 | Tệp Excel `.xlsx` | Xuất danh sách tạm vắng và báo cáo thu (giả định 42) | Đã có cho danh sách tạm vắng và báo cáo thu |
 
 ## 7. Hạn chế và việc còn lại
