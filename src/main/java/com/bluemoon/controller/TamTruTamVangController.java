@@ -297,12 +297,9 @@ public class TamTruTamVangController {
             return;
         }
         try {
-            String soGiay = oSoGiay.getText().isBlank()
-                    ? null : oSoGiay.getText().trim();
-            String lyDo = oLyDo.getText().isBlank()
-                    ? null : oLyDo.getText().trim();
-            String diaChi = oDiaChiVang.getText().isBlank()
-                    ? null : oDiaChiVang.getText().trim();
+            String soGiay = gonHoacNull(oSoGiay.getText());
+            String lyDo = gonHoacNull(oLyDo.getText());
+            String diaChi = gonHoacNull(oDiaChiVang.getText());
 
             YeuCauKhaiBao yc = new YeuCauKhaiBao(
                     nk.id(),
@@ -334,6 +331,15 @@ public class TamTruTamVangController {
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
+    }
+
+    /**
+     * Chữ đã cắt khoảng trắng, hoặc {@code null} nếu ô trống. Ô được điền
+     * từ đợt không có số giấy, lý do, nơi đến trả về {@code null} chứ không
+     * phải chuỗi rỗng.
+     */
+    static String gonHoacNull(String chu) {
+        return chu == null || chu.isBlank() ? null : chu.trim();
     }
 
     @FXML
