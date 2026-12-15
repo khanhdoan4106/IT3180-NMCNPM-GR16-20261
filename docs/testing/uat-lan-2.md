@@ -7,7 +7,7 @@ vẹn, phủ AC-001 đến AC-100 (34 story của v1.0). Biên bản ở cuối 
 
 - Mã nguồn: `main` tại `00223dc` (đã gồm `df856ed` và #180).
 - CSDL: `bluemoon_uat` trên MySQL 8.0 tạm ở cổng 3399; tài khoản ứng dụng chỉ
-  có `SELECT, INSERT, UPDATE` như `database/tao-tai-khoan.sql`.
+  có `SELECT, INSERT, UPDATE` như [setup.md mục 3](../setup.md).
 - Kịch bản do **một chương trình điều khiển giao diện JavaFX thật** thực hiện
   (đăng nhập, bấm menu, điền ô, bấm nút, đọc bảng và thông báo), đối chiếu thêm
   với CSDL. Đây không phải người bấm chuột: cảm nhận khi dùng, máy in, hộp
