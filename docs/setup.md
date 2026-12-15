@@ -187,3 +187,8 @@ Tệp thay ràng buộc `chk_nky_thao_tac` của bảng `nhat_ky` để thêm ha
 `SUA_KHOAN_TU_NGUYEN` và `SUA_TAM_TRU_TAM_VANG`; dữ liệu nhật ký đang có
 được giữ nguyên. Chưa chạy thì sửa, đóng, mở lại khoản tự nguyện hoặc sửa
 đợt tạm trú sẽ báo lỗi CSDL và thao tác bị hủy.
+
+### v1.0.0: không đổi cấu trúc bảng
+
+`schema.sql` không đổi so với v0.4.0. CSDL đang dùng từ v0.4.0 không cần
+chạy gì; từ bản cũ hơn thì chạy các mục ở trên theo thứ tự.
