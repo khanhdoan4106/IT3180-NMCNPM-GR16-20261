@@ -23,9 +23,11 @@ public final class VietTat {
             case HO_GIA_DINH -> "HG";
             case NHAN_KHAU -> "NK";
             case TAM_TRU_TAM_VANG -> "TT";
+            case PHUONG_TIEN -> "PX";
             case BAO_CAO_NHAN_KHAU -> "BN";
             case DANH_MUC_KHOAN_THU -> "KT";
             case CHOT_CONG_NO -> "CN";
+            case NHAP_THU_HO -> "TH";
             case THONG_BAO_PHI -> "TB";
             case THU_PHI -> "TP";
             case PHIEU_THU -> "PT";

@@ -36,9 +36,11 @@ Theo đúng thứ tự trong `ManHinh` (cũng là thứ tự trên menu trái).
 | Hộ gia đình (`HO_GIA_DINH`) | Hộ gia đình | US-001 | Có | Không | AC-060, AC-062 |
 | Nhân khẩu (`NHAN_KHAU`) | Hộ gia đình | US-002 | Có | Không | AC-060, AC-062; giả định 48 |
 | Tạm trú, tạm vắng (`TAM_TRU_TAM_VANG`) | Hộ gia đình | US-003 | Có | Không | AC-060, AC-062 |
+| Phương tiện (`PHUONG_TIEN`) | Hộ gia đình | US-024 | Có | Không | AC-109 |
 | Báo cáo nhân khẩu (`BAO_CAO_NHAN_KHAU`) | Hộ gia đình | US-004 | Có | Không | AC-060, AC-062 |
 | Danh mục khoản thu (`DANH_MUC_KHOAN_THU`) | Khoản thu | US-005 (đổi đơn giá), US-006 | Có | Không | AC-016; US-006 "Là Ban quản trị"; giả định 51 |
 | Chốt công nợ (`CHOT_CONG_NO`) | Khoản thu | US-009, US-008 (sửa khoản phải nộp của hộ) | Có | Có | Giả định 15, 32, 51 |
+| Nhập thu hộ (`NHAP_THU_HO`) | Khoản thu | US-025 | Có | Không | AC-116 |
 | Thông báo phí (`THONG_BAO_PHI`) | Khoản thu | US-015 | Có | Không | AC-060; US-015 "Là Ban quản trị" |
 | Thu phí (`THU_PHI`) | Thu phí | US-007, US-010, US-011, US-012 | Có | Có | AC-060 (thu phí và tra cứu) |
 | Phiếu thu (`PHIEU_THU`) | Thu phí | US-013, US-014 | Có | Có; hủy phiếu theo mục 1.2 | AC-060; giả định 28 |
