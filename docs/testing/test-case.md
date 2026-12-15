@@ -76,12 +76,13 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 |---|---|
 | Cư trú | US-001, US-002, US-003, US-004, US-026, US-027 |
 | Khoản thu | US-005, US-006, US-008 (AC-025), US-009 |
-| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung), US-010 (tra cứu phí), US-011 (đang triển khai trên nhánh riêng) |
+| Thu phí | US-007 (đóng góp tự nguyện; phần lập phiếu dùng chung), US-010 (tra cứu phí), US-011 – US-013 (gộp trong tuần chốt) |
 | Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-US-008 AC-026 và US-011 được bổ sung trên các nhánh tính năng; US-012 và
-US-013 cũng được bổ sung trên nhánh riêng; US-014, US-015, US-017 – US-019,
+US-011 (#172), US-012 (#173) và US-013 (#174) vào `main` sau ngày đó; US-014
+làm ở #178. US-008 AC-026 được bổ sung trên nhánh tính năng;
+US-015, US-017 – US-019,
 TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
 bản v2.0, không kiểm ở v1.0.
 
@@ -329,7 +330,22 @@ chưa chọn hình thức thì không được xác nhận. Đóng góp tự ngu
 | TT-07 | Có tiền nhưng bỏ trống hình thức | Tổng tiền 1 đ; không chọn hình thức | Xác nhận thu | Báo "Vui lòng chọn hình thức thanh toán."; không lập phiếu | AC-038 | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
 | TT-08 | In biên lai lần đầu | Phiếu còn hiệu lực, tổng lớn hơn 0 | Mở Phiếu thu, chọn phiếu, xem trước, chọn máy in và in | Biên lai có số, căn hộ, khoản, tổng bằng số và chữ, ngày thu, người nộp, người thu, chỗ ký; số lần in tăng lên 1 | AC-039 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; `SoTienBangChuTest` |
 | TT-09 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI"; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
-| TT-10 | Phiếu 0 đồng hoặc đã hủy | Chọn phiếu không thu tiền hoặc đã hủy | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuConHieuLucCoTien`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
+| TT-10 | Phiếu 0 đồng | Chọn phiếu không thu tiền | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuCoTienKeCaDaHuy`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
+
+Để hủy phiếu lập nhầm, mở menu "Phiếu thu", chọn phiếu, bấm "Hủy phiếu",
+nhập lý do rồi xác nhận.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
+|---|---|---|---|---|---|---|
+| HP-01 | Hủy phiếu trong ngày | Phiếu vừa lập có khoản bắt buộc và quỹ | Chọn phiếu, "Hủy phiếu", nhập lý do, "Tiếp tục", "Hủy phiếu" | Báo "Đã hủy phiếu …"; trạng thái "Đã hủy"; tra cứu phí hiện lại khoản nợ, tổng thu tháng giảm, đóng góp không còn tính | AC-041 | `PhieuThuHuyIT.ac041_huyThiCongNoVaSoLieuThuTroLaiNhuChuaThu` |
+| HP-02 | Thiếu lý do hoặc không xác nhận | Lý do để trống | Bấm "Tiếp tục"; sau đó nhập lý do rồi bấm "Không hủy" | Báo "Vui lòng nhập lý do hủy phiếu."; bấm "Không hủy" thì phiếu giữ nguyên | AC-041 | `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy`; bước xác nhận chạy tay |
+| HP-03 | Phiếu ngày trước | Phiếu lập hôm qua; đăng nhập Quản trị viên | Chọn phiếu trong danh sách | Nút "Hủy phiếu" mờ, dưới bảng ghi "phiếu không lập trong hôm nay"; nghiệp vụ cũng từ chối | AC-042 | `PhieuThuHuyIT.ac042_phieuNgayTruocKhongHuyDuocKeCaQuanTri` |
+| HP-04 | Lưu vết phiếu hủy | Phiếu đã hủy ở HP-01 | Chọn phiếu trong danh sách | Dòng dưới bảng ghi người hủy, thời điểm, lý do; phiếu vẫn còn, giữ số biên lai | AC-043 | `PhieuThuHuyIT.ac043_phieuHuyConNguyenKemNguoiHuyThoiDiemLyDoVaNhatKy` |
+| HP-05 | Biên lai phiếu đã hủy | Phiếu đã hủy | "Xem trước / In biên lai" | Có chữ "ĐÃ HỦY", người hủy và lý do; in nhiều trang thì trang nào cũng có "ĐÃ HỦY" | AC-043 | `BienLaiServiceTest.chiChoInPhieuCoTienKeCaDaHuy`; bản in chạy tay |
+| HP-06 | Hủy lần hai | Phiếu đã hủy | Chọn phiếu | Nút "Hủy phiếu" tắt; nghiệp vụ cũng từ chối | AC-041 | `PhieuThuHuyIT.khongHuyDuocPhieuDaHuy`, `haiMayCungHuyChiMotMayThanhCong` |
+| HP-07 | Thủ quỹ hủy phiếu người khác | Phiếu do Quản trị viên lập; đăng nhập Thủ quỹ | Chọn phiếu trong danh sách | Nút "Hủy phiếu" mờ, dưới bảng ghi phiếu do người khác lập; nghiệp vụ cũng từ chối | Giả định 28 | `PhieuThuHuyIT.thuQuyKhongHuyDuocPhieuNguoiKhacLap`; `BienLaiServiceTest.lyDoKhongHuyTheoNgayVaNguoiLap` |
+| HP-08 | Tài khoản vừa bị khóa | Khóa tài khoản đang mở màn Phiếu thu | Hủy như HP-01 | Không hủy, đưa về màn đăng nhập | Giả định 17 | `PhieuThuHuyIT.taiKhoanBiKhoaKhongHuyDuoc`, `loiGhiNhatKyThiHoanTacCaGiaoDich` |
+| HP-09 | Tìm phiếu | Có nhiều phiếu | Gõ một phần số biên lai hoặc mã căn hộ vào ô tìm | Bảng chỉ còn phiếu khớp; xóa ô tìm thì hiện lại đủ | Không có AC (khung Figma 19) | `BienLaiControllerTest.locTheoSoBienLaiHoacCanHo` |
 
 | Ô / điều kiện | Lớp | Mô tả lớp | Hợp lệ |
 |---|---|---|---|
@@ -807,6 +823,9 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
 | US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy phòng" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy phòng …" |
 | US-010 | AC-032 | Kết quả dưới 3 giây | `HieuNangTraCuuIT.traCuuPhiDuoi3Giay` (500 hộ, 12 tháng đã chốt) | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
+| US-014 | AC-041 | Hủy trong ngày kèm lý do, khôi phục công nợ | `PhieuThuHuyIT.ac041_huyThiCongNoVaSoLieuThuTroLaiNhuChuaThu`; `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy` | HP-01, HP-02 |
+| US-014 | AC-042 | Phiếu ngày trước không hủy được | `PhieuThuHuyIT.ac042_phieuNgayTruocKhongHuyDuocKeCaQuanTri` | HP-03 |
+| US-014 | AC-043 | Giữ phiếu hủy kèm người hủy | `PhieuThuHuyIT.ac043_phieuHuyConNguyenKemNguoiHuyThoiDiemLyDoVaNhatKy` | HP-04, HP-05 |
 | US-030 | AC-089 | Sửa khoản tự nguyện, danh mục và Đóng góp hiện thông tin mới | `KhoanPhiServiceTest.ac089_suaKhoanChuanHoaRoiGoiDao`; `SuaKhoanTuNguyenIT.ac089_ac093_suaDuThongTinVaGhiCuMoi` | SK-01, SK-02 |
 | US-030 | AC-090 | Trùng tên trong đợt, sai ngày thì báo | `KhoanPhiServiceTest.ac090_trungTenHoacSaiNgayThiKhongLuu`; `SuaKhoanTuNguyenIT.ac090_trungTenCungDotBiCsdlChan` | SK-03, SK-04 |
 | US-030 | AC-091 | Phiếu đã lập giữ nguyên; thời gian thu phải gồm ngày các phiếu | `SuaKhoanTuNguyenIT.ac091_thoiGianPhaiGomNgayPhieuChuaHuy`, `ac091_phieuDaHuyKhongChan` | SK-05 – SK-08 |
@@ -899,13 +918,14 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 
 | Việc còn lại | Lý do | Khi nào |
 |---|---|---|
-| Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp chạy ở CI job `build-mysql` | Trước khi merge |
-| Test case US-012 (AC-036 – AC-038) | Story chưa có trên `main` | Bổ sung khi US-012 merge |
+| Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp đạt ở CI job `build-mysql` | Đã xong (#172) |
+| Test case US-012 (AC-036 – AC-038) | TT-06, TT-07 đã thêm; test đạt trên CI | Đã xong (#173) |
 | Test tự động và kết quả của AC-080 – AC-100 (US-028 – US-032) | Story mới, code ở các Pull Request sau | Điền ở Pull Request của từng story |
 | Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
-| US-013 (AC-039–040) | TT-08–TT-10 đã bổ sung; unit test đạt; chờ test MySQL và máy in | Trước khi merge |
-| Test case US-014, US-015, US-017 – US-019 (AC-041 – AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
+| US-013 (AC-039–040) | TT-08 – TT-10 đã thêm, test MySQL đạt (#174); chưa in ra máy in thật | UAT 17/12/2026 |
+| Test case US-015, US-017 – US-019 (AC-044, AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
 | AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo bằng tay ở UAT lần 2 |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
+| Chạy tay HP-01 – HP-08, in biên lai đã hủy ra máy in | US-014 làm trong tuần chốt | UAT 17/12/2026 |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
 | Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |

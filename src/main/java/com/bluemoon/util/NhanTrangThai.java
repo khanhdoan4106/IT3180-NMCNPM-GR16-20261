@@ -57,9 +57,10 @@ public final class NhanTrangThai {
             return Kieu.TRUNG_TINH;
         }
         return switch (trangThai) {
-            case "Đang ở", "Hoạt động", "Đang hoạt động", "Đang thu" ->
+            case "Đang ở", "Hoạt động", "Đang hoạt động", "Đang thu",
+                    "Còn hiệu lực" ->
                     Kieu.TOT;
-            case "Bị khóa", "Đã khóa" -> Kieu.XAU;
+            case "Bị khóa", "Đã khóa", "Đã hủy" -> Kieu.XAU;
             case "Chuyển đến" -> Kieu.TOT;
             case "Tạm vắng" -> Kieu.CANH_BAO;
             default -> Kieu.TRUNG_TINH;

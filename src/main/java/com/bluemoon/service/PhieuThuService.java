@@ -4,6 +4,7 @@ import com.bluemoon.dao.PhieuThuDao;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhieuThu;
+import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauLapPhieu;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
@@ -29,6 +30,9 @@ public class PhieuThuService {
 
     /** Ghi chú tối đa (cột phieu_thu.ghi_chu). */
     public static final int GHI_CHU_TOI_DA = 255;
+
+    /** Lý do hủy tối đa (cột phieu_thu.ly_do_huy). */
+    public static final int LY_DO_HUY_TOI_DA = 200;
 
     private final PhieuThuDao phieuThuDao;
 
@@ -60,6 +64,48 @@ public class PhieuThuService {
         } catch (IllegalArgumentException | IllegalStateException e) {
             throw new LoiNghiepVu(e.getMessage());
         }
+    }
+
+    /**
+     * Hủy phiếu thu lập nhầm trong ngày (US-014, AC-041 – AC-043). Quản
+     * trị viên hủy được mọi phiếu, Thủ quỹ chỉ hủy phiếu mình lập (giả
+     * định 28).
+     *
+     * @param phieuId mã phiếu thu
+     * @param lyDo lý do hủy, bắt buộc
+     * @return số biên lai của phiếu vừa hủy
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đủ quyền
+     * @throws LoiNghiepVu khi thiếu lý do, lý do quá dài, phiếu đã hủy,
+     *         không lập trong ngày hoặc do người khác lập
+     */
+    public String huyPhieu(int phieuId, String lyDo) {
+        NguoiDung nguoiHuy = PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
+        String daCat = kiemTraLyDo(lyDo);
+        try {
+            return phieuThuDao.huyPhieu(phieuId, daCat, nguoiHuy,
+                    nguoiHuy.vaiTro() != VaiTro.QUAN_TRI);
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new LoiNghiepVu(e.getMessage());
+        }
+    }
+
+    /**
+     * @param lyDo lý do người dùng nhập
+     * @return lý do đã bỏ khoảng trắng thừa và xuống dòng
+     * @throws LoiNghiepVu khi để trống hoặc dài quá
+     */
+    public static String kiemTraLyDo(String lyDo) {
+        // Gộp xuống dòng thành dấu cách để lý do in gọn trên biên lai.
+        String daCat = lyDo == null ? ""
+                : lyDo.replaceAll("\\s+", " ").strip();
+        if (daCat.isEmpty()) {
+            throw new LoiNghiepVu("Vui lòng nhập lý do hủy phiếu.");
+        }
+        if (daCat.length() > LY_DO_HUY_TOI_DA) {
+            throw new LoiNghiepVu("Lý do hủy tối đa " + LY_DO_HUY_TOI_DA
+                    + " ký tự.");
+        }
+        return daCat;
     }
 
     /**

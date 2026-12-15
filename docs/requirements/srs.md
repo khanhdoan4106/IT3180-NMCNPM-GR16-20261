@@ -169,12 +169,12 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
    *Đã có.*
 6. **Thu phí khi cư dân đến đóng.** Thủ quỹ gõ mã phòng để xem các khoản
    chưa đóng (UC016, US-010), bấm "Thu tất cả" hoặc chọn từng khoản, chọn
-   tiền mặt hoặc chuyển khoản (UC017, US-011, US-012). *Tra cứu đã có;
-   thu khoản bắt buộc chưa có, Sprint 4.* Cùng lúc, Thủ quỹ ghi đóng góp tự nguyện cho các
+   tiền mặt hoặc chuyển khoản (UC017, US-011, US-012). *Đã có.* Cùng
+   lúc, Thủ quỹ ghi đóng góp tự nguyện cho các
    quỹ đang mở (UC018, US-007), mỗi lần lưu là một phiếu thu có số biên
    lai `PT-2026-00001`. *Đã có.*
 7. **In biên lai, hủy phiếu thu nhầm trong ngày** (UC019, UC020; US-013,
-   US-014). *Chưa làm, Sprint 4.*
+   US-014). *Đã có: in biên lai. Hủy phiếu thu làm trong tuần chốt, chờ review (#178).*
 8. **Xem kết quả thu** (UC021 – UC024; US-016 – US-019): tổng thu tháng
    trên Trang chính, hộ nợ từ 3 tháng, tổng thu từng quỹ, xuất báo cáo
    Excel theo mẫu sổ thu cũ. *Đã có: tổng thu tháng, tỷ lệ thu tháng,
@@ -183,9 +183,8 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
 Mọi bước ghi dữ liệu ở trên đều tự ghi một dòng nhật ký thao tác (TS-002),
 Quản trị viên xem lại được ở màn Nhật ký thao tác.
 
-Nhận xét: các bước 1 – 5, phần tra cứu và đóng góp tự nguyện của bước 6 và
-bước 8 đã chạy được trên `main`; phần thu khoản bắt buộc (bước 6), biên lai
-và hủy phiếu (bước 7) thuộc Sprint 4.
+Nhận xét: các bước 1 – 6, phần in biên lai của bước 7 và bước 8 đã chạy được
+trên `main`; hủy phiếu (bước 7) đang chờ review ở #178.
 
 ### 2.5. Ràng buộc
 
@@ -286,11 +285,11 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
 | US-010 | UC016 | Tra cứu phí theo mã phòng | AC-030 – AC-032: hiện hộ và các khoản chưa đóng; mã không có thì báo "Không tìm thấy phòng"; kết quả dưới 3 giây | Đã có trên `main` (màn Thu phí, tab Tra cứu phí); AC-032 kiểm bằng tay, chưa đo |
-| US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Sprint 4 (chuyển từ Sprint 3), **chưa có trên `main`**; phần lập phiếu dùng chung đã có |
-| US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã hoàn thành trên nhánh `feature/US-012-hinh-thuc-thanh-toan-nguoi-thu`; dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
+| US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172) |
+| US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã có trên `main` (#173); dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
-| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã triển khai trên nhánh `feature/US-013-in-bien-lai`; unit test đạt, chờ test MySQL và kiểm tra máy in |
-| US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Sprint 4, **chưa làm** |
+| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); test MySQL đạt, chưa in thử trên máy in thật |
+| US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Làm trong tuần chốt ở #178, chờ review |
 
 Nhận xét: đây là nhóm còn nhiều việc nhất. Phần lập phiếu thu (số biên
 lai liên tục, người thu, giờ máy chủ, ghi nhật ký) đã có cùng US-007 và
@@ -433,8 +432,8 @@ Bảng dưới dẫn tới ảnh chụp cửa sổ ứng dụng thật trên `ma
 ![Trang chính](../design/anh/giao-dien-figma/sau-trang-chinh-1440x1024.png)
 
 Các màn mới của Sprint 3 (Tra cứu phí, Chốt công nợ có sửa số tiền, Báo
-cáo nhân khẩu) và các màn chưa có trên `main` (Thu khoản bắt buộc, Phiếu
-thu, Thông báo phí, các màn Thống kê) chưa có ảnh chụp; thiết kế ở tệp Figma
+cáo nhân khẩu) và các màn Thu khoản bắt buộc, Phiếu thu, Thông báo phí,
+Thống kê chưa có ảnh chụp trong tài liệu này; thiết kế ở tệp Figma
 dẫn trong [figma-link.md](../design/figma-link.md).
 
 ### 6.4. Giao diện với phần cứng và phần mềm khác
@@ -442,7 +441,7 @@ dẫn trong [figma-link.md](../design/figma-link.md).
 | Đối tượng | Dùng để | Trạng thái |
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
-| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; thông báo phí in được, có màn xem trước; biên lai ở Sprint 4 |
+| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; thông báo phí in được, có màn xem trước; biên lai in được, có màn xem trước |
 | Tệp Excel `.xlsx` | Xuất danh sách tạm vắng và báo cáo thu (giả định 42) | Đã có cho danh sách tạm vắng và báo cáo thu |
 
 ## 7. Hạn chế và việc còn lại

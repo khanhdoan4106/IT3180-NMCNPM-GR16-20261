@@ -2,11 +2,17 @@ package com.bluemoon.controller;
 
 import com.bluemoon.dao.BienLaiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.PhieuThuDaoJdbc;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongBienLai;
 import com.bluemoon.service.BienLaiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.ChiaTrang;
+import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.TimKiem;
 import com.bluemoon.util.SoTienBangChu;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -14,7 +20,13 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -32,13 +44,15 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
-/** Màn hình xem, xem trước và in lại biên lai (US-013). */
+/** Màn hình Phiếu thu: xem, in biên lai (US-013), hủy phiếu (US-014). */
 public class BienLaiController {
 
     private static final Locale VI = Locale.forLanguageTag("vi-VN");
@@ -51,6 +65,14 @@ public class BienLaiController {
     private final BienLaiService bienLai = new BienLaiService(
             new BienLaiDaoJdbc());
 
+    private final PhieuThuService phieuThu = new PhieuThuService(
+            new PhieuThuDaoJdbc());
+
+    private final ObservableList<BienLai> cacPhieu =
+            FXCollections.observableArrayList();
+
+    @FXML private TextField oTim;
+    @FXML private TableColumn<BienLai, String> cotNguoiThu;
     @FXML private TableView<BienLai> bangPhieu;
     @FXML private TableColumn<BienLai, String> cotSo;
     @FXML private TableColumn<BienLai, String> cotHo;
@@ -59,6 +81,8 @@ public class BienLaiController {
     @FXML private TableColumn<BienLai, String> cotSoLanIn;
     @FXML private TableColumn<BienLai, String> cotTrangThai;
     @FXML private Button nutIn;
+    @FXML private Button nutHuy;
+    @FXML private Label ghiChuPhieu;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
 
@@ -80,10 +104,21 @@ public class BienLaiController {
         cotTrangThai.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().daHuy() ? "Đã hủy" : "Còn hiệu lực"));
         bangPhieu.getSelectionModel().selectedItemProperty()
-                .addListener((obs, cu, moi) -> nutIn.setDisable(
-                        moi == null || moi.daHuy()
-                                || moi.tongTien().signum() <= 0));
-        bangPhieu.setPlaceholder(new Label("Chưa có phiếu thu nào."));
+                .addListener((obs, cu, moi) -> chonPhieu(moi));
+        NhanTrangThai.gan(cotTrangThai);
+        cotNguoiThu.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().nguoiThu()));
+        FilteredList<BienLai> daLoc = new FilteredList<>(cacPhieu);
+        SortedList<BienLai> daXep = new SortedList<>(daLoc);
+        daXep.comparatorProperty().bind(bangPhieu.comparatorProperty());
+        bangPhieu.setItems(daXep);
+        Label trong = new Label("Chưa có phiếu thu nào.");
+        bangPhieu.setPlaceholder(trong);
+        oTim.textProperty().addListener((obs, cu, moi) -> {
+            daLoc.setPredicate(phieu -> khop(phieu, moi));
+            trong.setText(cacPhieu.isEmpty() ? "Chưa có phiếu thu nào."
+                    : "Không có phiếu nào khớp từ khóa.");
+        });
         taiLai();
     }
 
@@ -92,10 +127,113 @@ public class BienLaiController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         try {
-            bangPhieu.getItems().setAll(bienLai.danhSachMoiNhat());
+            cacPhieu.setAll(bienLai.danhSachMoiNhat());
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
             hienLoi(e.getMessage());
         }
+    }
+
+    /** Số biên lai hoặc mã căn hộ chứa từ khóa; rỗng thì hiện tất cả. */
+    static boolean khop(BienLai phieu, String tuKhoa) {
+        return TimKiem.khop(phieu.soBienLai(), tuKhoa)
+                || TimKiem.khop(phieu.maCanHo(), tuKhoa);
+    }
+
+    /**
+     * Bật nút theo phiếu đang chọn; dưới bảng ghi ai đã hủy, hoặc vì sao
+     * không hủy được.
+     */
+    private void chonPhieu(BienLai phieu) {
+        nutIn.setDisable(phieu == null || phieu.tongTien().signum() <= 0);
+        String ghiChu = "";
+        boolean huyDuoc = false;
+        if (phieu != null && phieu.daHuy()) {
+            ghiChu = "Phiếu " + phieu.soBienLai() + " đã hủy. "
+                    + moTaHuy(phieu);
+        } else if (phieu != null) {
+            Optional<String> lyDo = bienLai.lyDoKhongHuy(phieu);
+            huyDuoc = lyDo.isEmpty();
+            ghiChu = lyDo.map(s -> "Không hủy được: " + s).orElse("");
+        }
+        nutHuy.setDisable(!huyDuoc);
+        ghiChuPhieu.setText(ghiChu);
+        ghiChuPhieu.setVisible(!ghiChu.isEmpty());
+        ghiChuPhieu.setManaged(!ghiChu.isEmpty());
+    }
+
+    private static String moTaHuy(BienLai phieu) {
+        return "Người hủy: " + phieu.nguoiHuy() + ", lúc "
+                + NGAY_GIO.format(phieu.thoiDiemHuy()) + ". Lý do: "
+                + phieu.lyDoHuy();
+    }
+
+    /** Hỏi lý do, hỏi xác nhận rồi hủy phiếu đang chọn (US-014). */
+    @FXML
+    private void huyPhieu() {
+        BienLai chon = bangPhieu.getSelectionModel().getSelectedItem();
+        if (chon == null || chon.daHuy()) {
+            return;
+        }
+        thongBaoLoi.setVisible(false);
+        thongBaoThanhCong.setVisible(false);
+        Optional<String> lyDo = hoiLyDo(chon);
+        if (lyDo.isEmpty() || !HopThoai.xacNhan(
+                "Hủy phiếu " + chon.soBienLai() + "?",
+                "Phiếu của hộ " + chon.maCanHo() + ", số tiền "
+                + tien(chon.tongTien()) + ". Các khoản phí trong phiếu trở "
+                + "lại chưa đóng, tiền đóng góp trong phiếu không còn được "
+                + "tính. Phiếu vẫn được lưu và không khôi phục lại được.",
+                "Hủy phiếu", "Không hủy")) {
+            return;
+        }
+        try {
+            String so = phieuThu.huyPhieu(chon.id(), lyDo.get());
+            taiLai();
+            thongBaoThanhCong.setText("Đã hủy phiếu " + so + ".");
+            thongBaoThanhCong.setVisible(true);
+        } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
+            // Phiếu có thể vừa đổi ở máy khác: nạp lại rồi mới báo.
+            taiLai();
+            hienLoi(e.getMessage());
+        }
+    }
+
+    private Optional<String> hoiLyDo(BienLai phieu) {
+        ButtonType tiepTuc = new ButtonType("Tiếp tục",
+                ButtonBar.ButtonData.OK_DONE);
+        ButtonType dong = new ButtonType("Đóng",
+                ButtonBar.ButtonData.CANCEL_CLOSE);
+        Dialog<String> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Hủy phiếu " + phieu.soBienLai());
+        hopThoai.getDialogPane().getButtonTypes().setAll(tiepTuc, dong);
+        TextArea oLyDo = new TextArea();
+        oLyDo.setId("oLyDo");
+        oLyDo.setWrapText(true);
+        oLyDo.setPrefRowCount(3);
+        Label loi = new Label();
+        loi.getStyleClass().add("thong-bao-loi");
+        loi.setWrapText(true);
+        VBox noiDung = new VBox(8, new Label("Lý do hủy *"), oLyDo, loi);
+        noiDung.setPrefWidth(440);
+        HopThoai.ganKieu(hopThoai);
+        hopThoai.getDialogPane().setContent(noiDung);
+        Button nutTiepTuc = (Button) hopThoai.getDialogPane()
+                .lookupButton(tiepTuc);
+        nutTiepTuc.getStyleClass().add("nut-chinh");
+        nutTiepTuc.addEventFilter(ActionEvent.ACTION, suKien -> {
+            try {
+                PhieuThuService.kiemTraLyDo(oLyDo.getText());
+            } catch (LoiNghiepVu e) {
+                loi.setText(e.getMessage());
+                hopThoai.getDialogPane().getScene().getWindow().sizeToScene();
+                oLyDo.requestFocus();
+                suKien.consume();
+            }
+        });
+        hopThoai.setOnShown(suKien -> oLyDo.requestFocus());
+        hopThoai.setResultConverter(nut -> nut == tiepTuc
+                ? oLyDo.getText() : null);
+        return hopThoai.showAndWait();
     }
 
     @FXML
@@ -175,9 +313,7 @@ public class BienLaiController {
     /** Cả biên lai trên một trang dài, dùng cho màn xem trước. */
     static VBox taoNoiDung(BienLai phieu, boolean inLai, double rong) {
         VBox trang = new VBox(KHOANG_DONG, taoPhanDau(phieu, inLai));
-        for (DongBienLai dong : phieu.cacKhoan()) {
-            trang.getChildren().add(hangKhoan(dong));
-        }
+        trang.getChildren().addAll(phanThan(phieu));
         trang.getChildren().add(taoPhanCuoi(phieu));
         trang.setPadding(new Insets(24));
         trang.setPrefWidth(rong);
@@ -197,19 +333,23 @@ public class BienLaiController {
      */
     static List<VBox> taoCacTrangIn(BienLai phieu, boolean inLai,
             double rong, double cao) {
-        List<HBox> cacDong = phieu.cacKhoan().stream()
-                .map(BienLaiController::hangKhoan).toList();
+        List<Region> cacDong = phanThan(phieu);
         VBox phanDau = taoPhanDau(phieu, inLai);
         VBox phanCuoi = taoPhanCuoi(phieu);
         Label chan = chanTrang(1, 1);
         VBox doThu = new VBox(KHOANG_DONG, phanDau, chan, phanCuoi);
         doThu.getChildren().addAll(cacDong);
-        danTrang(doThu, rong, doThu.prefHeight(rong));
+        // Đo sau khi áp CSS: đo trước thì tính theo cỡ chữ mặc định, dòng
+        // dài bị thiếu chỗ và in thành "...".
+        new Scene(doThu);
+        doThu.applyCss();
+        doThu.resize(rong, doThu.prefHeight(rong));
+        doThu.layout();
 
         double caoKhuDong = cao - DU_PHONG - phanDau.getHeight()
                 - chan.getHeight() - 2 * KHOANG_DONG;
         double caoCuoi = phanCuoi.getHeight() + KHOANG_DONG;
-        List<ChiaTrang.Trang<HBox>> cacTrang = ChiaTrang.chiaCoTong(cacDong,
+        List<ChiaTrang.Trang<Region>> cacTrang = ChiaTrang.chiaCoTong(cacDong,
                 d -> d.getHeight() + KHOANG_DONG, caoKhuDong,
                 Math.min(caoCuoi, caoKhuDong));
         doThu.getChildren().clear();
@@ -250,7 +390,6 @@ public class BienLaiController {
     private static VBox taoPhanDau(BienLai phieu, boolean inLai) {
         VBox dau = new VBox(KHOANG_DONG,
                 giua("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 14, true),
-                giua("Độc lập - Tự do - Hạnh phúc", 14, false),
                 giua("BIÊN LAI THU TIỀN", 18, true));
         if (inLai) {
             dau.getChildren().add(giua("BẢN IN LẠI", 14, true));
@@ -266,7 +405,29 @@ public class BienLaiController {
                 nhan("Hình thức: " + giaTriHinhThuc(phieu.hinhThuc()), 14,
                         false),
                 nhan("CÁC KHOẢN THU", 14, true));
+        if (phieu.daHuy()) {
+            // Ngay dưới tiêu đề, trang nào cũng có.
+            Label daHuy = giua("ĐÃ HỦY", 18, true);
+            daHuy.getStyleClass().add("thong-bao-loi");
+            daHuy.setStyle(daHuy.getStyle() + " -fx-text-fill: #B91C1C;");
+            dau.getChildren().add(2, daHuy);
+        }
         return dau;
+    }
+
+    /**
+     * Các khoản thu; phiếu đã hủy thêm người hủy và lý do ở cuối. Đặt ở
+     * phần thân để lý do dài được sang trang chứ không đẩy mất chỗ ký.
+     */
+    private static List<Region> phanThan(BienLai phieu) {
+        List<Region> than = new ArrayList<>();
+        for (DongBienLai dong : phieu.cacKhoan()) {
+            than.add(hangKhoan(dong));
+        }
+        if (phieu.daHuy()) {
+            than.add(nhan(moTaHuy(phieu), 14, false));
+        }
+        return than;
     }
 
     private static HBox hangKhoan(DongBienLai dong) {
@@ -284,12 +445,16 @@ public class BienLaiController {
         HBox kyTen = new HBox(nhan("Người nộp", 14, true), giuaHaiChuKy,
                 nhan("Người thu", 14, true));
         kyTen.setPadding(new Insets(0, 24, 0, 24));
-        return new VBox(KHOANG_DONG,
+        VBox cuoi = new VBox(KHOANG_DONG,
                 nhan("TỔNG CỘNG: " + tien(phieu.tongTien()), 14, true),
                 nhan("Bằng chữ: " + SoTienBangChu.doc(phieu.tongTien()), 14,
                         false),
-                nhan("Cảm ơn quý cư dân!", 14, false),
                 kyTen);
+        if (!phieu.daHuy()) {
+            cuoi.getChildren().add(2,
+                    nhan("Cảm ơn quý cư dân!", 14, false));
+        }
+        return cuoi;
     }
 
     private static Label giua(String chu, int coChu, boolean dam) {

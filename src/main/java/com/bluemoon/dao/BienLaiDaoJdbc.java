@@ -23,23 +23,34 @@ public class BienLaiDaoJdbc implements BienLaiDao {
     private static final String CHU_HO = "LEFT JOIN nhan_khau ch "
             + "ON ch.ho_id = h.id AND ch.quan_he = 'CHU_HO' ";
 
+    private static final String NGUOI_HUY =
+            "LEFT JOIN tai_khoan th ON th.id = p.nguoi_huy ";
+
     private static final String SQL_DANH_SACH = "SELECT p.id, p.nam, p.so, "
             + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
             + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
-            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy "
+            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
+            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
+            + "p.nguoi_thu AS nguoi_thu_id, "
+            + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
             + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
             + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
             + CHU_HO
+            + NGUOI_HUY
             + ""
             + "ORDER BY p.thoi_diem DESC, p.id DESC LIMIT 500";
 
     private static final String SQL_PHIEU = "SELECT p.id, p.nam, p.so, "
             + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
             + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
-            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy "
+            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
+            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
+            + "p.nguoi_thu AS nguoi_thu_id, "
+            + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
             + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
             + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
             + CHU_HO
+            + NGUOI_HUY
             + "WHERE p.id = ?";
 
     private static final String SQL_CAC_KHOAN = "SELECT k.ten, d.thang, "
@@ -52,7 +63,7 @@ public class BienLaiDaoJdbc implements BienLaiDao {
 
     private static final String SQL_GHI_NHAN_IN = "UPDATE phieu_thu "
             + "SET so_lan_in = so_lan_in + 1 WHERE id = ? "
-            + "AND tong_tien > 0 AND da_huy = FALSE";
+            + "AND tong_tien > 0";
 
     private final NguonKetNoi nguonKetNoi;
 
@@ -134,7 +145,7 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             ps.setInt(1, phieuId);
             if (ps.executeUpdate() != 1) {
                 throw new IllegalArgumentException(
-                        "Phiếu không tồn tại, đã hủy hoặc không thu tiền.");
+                        "Phiếu không tồn tại hoặc không thu tiền.");
             }
             try (PreparedStatement doc = kn.prepareStatement(
                     "SELECT so_lan_in FROM phieu_thu WHERE id = ?")) {
@@ -170,12 +181,17 @@ public class BienLaiDaoJdbc implements BienLaiDao {
         int nam = rs.getInt("nam");
         int so = rs.getInt("so");
         Timestamp timestamp = rs.getTimestamp("thoi_diem");
+        Timestamp huy = rs.getTimestamp("thoi_diem_huy");
         return new BienLai(rs.getInt("id"),
                 com.bluemoon.model.PhieuThu.soBienLai(nam, so),
                 rs.getString("ma_can_ho"), rs.getString("ten_chu_ho"),
                 rs.getString("hinh_thuc"),
                 rs.getString("nguoi_nop"), rs.getString("nguoi_thu"),
+                rs.getInt("nguoi_thu_id"), rs.getBoolean("trong_ngay"),
                 timestamp.toLocalDateTime(), rs.getBigDecimal("tong_tien"),
-                rs.getInt("so_lan_in"), rs.getBoolean("da_huy"), cacKhoan);
+                rs.getInt("so_lan_in"), rs.getBoolean("da_huy"),
+                rs.getString("nguoi_huy"),
+                huy == null ? null : huy.toLocalDateTime(),
+                rs.getString("ly_do_huy"), cacKhoan);
     }
 }

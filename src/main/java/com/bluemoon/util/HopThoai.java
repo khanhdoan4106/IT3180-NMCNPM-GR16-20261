@@ -72,9 +72,24 @@ public final class HopThoai {
      */
     public static boolean xacNhan(String tieuDe, String noiDung,
             String chuNut) {
+        return xacNhan(tieuDe, noiDung, chuNut, "Hủy");
+    }
+
+    /**
+     * Như {@link #xacNhan(String, String, String)} nhưng đặt được chữ trên
+     * nút còn lại, cho việc mà chữ "Hủy" dễ hiểu nhầm (vd hủy phiếu).
+     *
+     * @param tieuDe câu hỏi ngắn
+     * @param noiDung hệ quả của việc đó
+     * @param chuNut chữ trên nút đồng ý
+     * @param chuNutKhong chữ trên nút không làm
+     * @return {@code true} khi người dùng bấm nút đồng ý
+     */
+    public static boolean xacNhan(String tieuDe, String noiDung,
+            String chuNut, String chuNutKhong) {
         ButtonType dongY = new ButtonType(chuNut,
                 ButtonBar.ButtonData.OK_DONE);
-        ButtonType huy = new ButtonType("Hủy",
+        ButtonType huy = new ButtonType(chuNutKhong,
                 ButtonBar.ButtonData.CANCEL_CLOSE);
         Alert hopThoai = new Alert(Alert.AlertType.CONFIRMATION, "",
                 dongY, huy);
