@@ -298,6 +298,12 @@ Vai: Quản trị viên, Thủ quỹ.
 | D09 | Dán số tiền bằng chuột thì "Tổng lần này" không đổi | Nên sửa | AC-024 | [#183](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/183) | [#186](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/186) |
 | G04 | Ô tháng của Báo cáo thu hiện kiểu tháng/ngày/năm | Nên sửa | AC-050 | [#184](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/184) | [#187](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/187) |
 
+### Chạy lại trên bản có sửa
+
+Gộp thử ba nhánh sửa ở máy (chưa vào `main`) rồi chạy lại trên CSDL dựng mới:
+96 bước do chương trình điều khiển (A–H) đều đạt, gồm F09, D09 và G04. H16, H17
+không chạy lại vì ba sửa không đụng CSDL.
+
 ### Ghi nhận khác (không tính là lỗi mới)
 
 - Tệp Excel báo cáo thu ghi số tiền dạng chữ (`1.080.000 đ`), không cộng được
