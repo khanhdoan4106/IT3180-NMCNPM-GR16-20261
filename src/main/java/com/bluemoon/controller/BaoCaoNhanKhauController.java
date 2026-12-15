@@ -350,6 +350,10 @@ public class BaoCaoNhanKhauController {
         for (VBox trang : cacTrang) {
             new Scene(trang);
             trang.applyCss();
+            // Gốc của Scene chưa hiện nên rộng 0; không đặt kích thước thì
+            // tiêu đề, ngày và "Trang i/n" rộng 0 và in ra thành "...".
+            trang.resize(khoGiay.getPrintableWidth(),
+                    trang.prefHeight(khoGiay.getPrintableWidth()));
             trang.layout();
             if (!congViec.printPage(khoGiay, trang)) {
                 congViec.cancelJob();

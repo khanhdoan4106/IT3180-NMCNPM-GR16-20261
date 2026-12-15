@@ -13,6 +13,11 @@ vẹn, phủ AC-001 đến AC-100 (34 story của v1.0). Biên bản ở cuối 
   với CSDL. Đây không phải người bấm chuột: cảm nhận khi dùng, máy in, hộp
   thoại lưu tệp của Windows và máy thật nằm ở mục "Bước Khánh chạy tay".
 - Ảnh chụp 1366×768 trong `anh/uat-lan-2/`, chụp từ nội dung cửa sổ ứng dụng.
+- Bước K1–K8 chạy ngày 15/12/2026 trên `main` `af7438a` (đã gồm #185–#188), do
+  Khanh Doan bấm trên giao diện thật qua điều khiển máy, in ra Microsoft Print
+  to PDF, lưu Excel qua hộp thoại thật. Ảnh K1–K8 chụp cửa sổ ứng dụng
+  (cao khoảng 1220 px khi phóng to, không đúng 768 px vì ứng dụng tự đặt chiều
+  cao). Mẫu PDF, Excel giữ ở `mau-uat-lan-2/`.
 
 ## Chuẩn bị (để chạy lại)
 
@@ -203,14 +208,14 @@ Vai: Quản trị viên, Thủ quỹ.
 
 | Mã | Việc | AC | Cách làm | Kết quả |
 |---|---|---|---|---|
-| K1 | In biên lai thật, rồi in lại | AC-039, AC-040 | Phiếu thu → chọn phiếu → Xem trước / In biên lai → Chọn máy in và in (có thể chọn Microsoft Print to PDF). In lần hai phải có chữ BẢN IN LẠI. | |
-| K2 | In thông báo phí thật, một hộ và tất cả | AC-044 | Thông báo phí → chọn tháng → Xem trước → In; sau đó In cho tất cả. Đếm số trang bằng số hộ còn khoản cần đóng. | |
-| K3 | Lưu Excel qua hộp thoại và mở bằng Excel | AC-014, AC-050, AC-100 | Báo cáo thu và Báo cáo nhân khẩu (tạm vắng, tạm trú) → Xuất Excel → lưu ra Desktop → mở, kiểm chữ tiếng Việt và cột. | |
-| K4 | In báo cáo nhân khẩu nhiều trang | AC-100 | Báo cáo nhân khẩu → Lập báo cáo → In báo cáo → lật trang trong hộp xem trước → In. | |
-| K5 | Sao lưu định kỳ trên máy thật | AC-066 | Theo `docs/backup-restore.md`: chạy `scripts/backup-mysql.ps1`, đăng nhập lại Windows, kiểm tệp trong `C:\BlueMoonBackups` và dòng THANH CONG trong `backup.log`. | |
-| K6 | Khôi phục bản sao lưu trên máy thật | AC-067 | Theo `docs/backup-restore.md` mục 5: nạp tệp vào CSDL **riêng**, so số hộ, nhân khẩu, phiếu thu. | |
-| K7 | Hai máy dùng chung CSDL | AC-071 | Máy 1 thêm một hộ; máy 2 bấm Tải lại, phải thấy hộ đó. | |
-| K8 | Người lớn tuổi thử thu một hộ | AC-072 | Đưa màn Thu phí, không hướng dẫn thêm; đếm bước và hỏi chữ có đọc rõ không. | |
+| K1 | In biên lai thật, rồi in lại | AC-039, AC-040 | Phiếu thu → chọn phiếu → Xem trước / In biên lai → Chọn máy in và in (có thể chọn Microsoft Print to PDF). In lần hai phải có chữ BẢN IN LẠI. | **Đạt.** Phiếu PT-2026-00033 (8 dòng, 3.392.000 đ) in ra 2 trang A5, "Trang 1/2", "Trang 2/2", tổng tiền chỉ ở trang 2. Lần in 1 không có chữ BẢN IN LẠI; lần in 2 có "BẢN IN LẠI" ở cả hai trang, "Số lần in" đổi 1 thành 2. Phiếu ngắn PT-2026-00032 (2 dòng) 1 trang. Phiếu đã hủy PT-2026-00034 có chữ "ĐÃ HỦY" ở xem trước và PDF. In ra Microsoft Print to PDF, chưa thử máy in giấy. [lần 1](mau-uat-lan-2/K1-bien-lai-lan-1.pdf), [lần 2](mau-uat-lan-2/K1-bien-lai-lan-2-ban-in-lai.pdf), [đã hủy](mau-uat-lan-2/K1-bien-lai-da-huy.pdf), [ảnh](anh/uat-lan-2/K1-xem-truoc-ban-in-lai.png). Ghi nhận: cột Tổng tiền của bảng Phiếu thu bị cắt "1.200.00…" ([#191](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/191), sửa ở [#193](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/193)) |
+| K2 | In thông báo phí thật, một hộ và tất cả | AC-044 | Thông báo phí → chọn tháng → Xem trước → In; sau đó In cho tất cả. Đếm số trang bằng số hộ còn khoản cần đóng. | **Đạt.** Tháng 11/2026 còn 4 hộ nợ: một hộ (B0201) ra 1 trang A4, 2.340.000 đ; "In cho tất cả" ra 4 trang, mỗi hộ "Trang 1/1". Hộ B0202 cho thêm 24 tháng nợ cũ (dữ liệu thử) ra 3 trang "Trang 1/3" đến "3/3", dòng tiêu đề bảng lặp lại, tổng 28.080.000 đ chỉ ở trang cuối. PDF thông báo phí là ảnh (không chọn được chữ), biên lai A5 thì là chữ. [PDF một hộ](mau-uat-lan-2/K2-thong-bao-phi-mot-ho.pdf), [ảnh](anh/uat-lan-2/K2-xem-truoc-mot-ho.png) |
+| K3 | Lưu Excel qua hộp thoại và mở bằng Excel | AC-014, AC-050, AC-100 | Báo cáo thu và Báo cáo nhân khẩu (tạm vắng, tạm trú) → Xuất Excel → lưu ra Desktop → mở, kiểm chữ tiếng Việt và cột. | **Đạt** (đọc lại bằng Apache POI, chưa mở bằng Excel). Cả 4 tệp lưu qua hộp thoại lưu thật của Windows. Báo cáo thu 12/2026: 10 cột (STT, Mã căn hộ, Chủ hộ, Phí dịch vụ, Phí quản lý, Quỹ biển đảo, Quỹ vì người nghèo 2026, Tổng, Ngày thu, Số biên lai), 1 dòng và dòng Tổng cộng; 11/2026: 9 phiếu, 9.618.000 đ. Tạm vắng 9 cột, tạm trú 10 cột. Chữ tiếng Việt đúng. Mọi ô ghi dạng chữ, kể cả tiền (đã ghi ở mục Ghi nhận khác). [báo cáo thu](mau-uat-lan-2/K3-bao-cao-thu-2026-12.xlsx), [tạm vắng](mau-uat-lan-2/K3-tam-vang.xlsx), [tạm trú](mau-uat-lan-2/K3-tam-tru.xlsx) |
+| K4 | In báo cáo nhân khẩu nhiều trang | AC-100 | Báo cáo nhân khẩu → Lập báo cáo → In báo cáo → lật trang trong hộp xem trước → In. | **Không đạt trên bản `af7438a`; đã sửa ở [#192](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/192) (chờ gộp).** Xem trước 7 trang, "Trang trước", "Trang sau" chạy đúng. Bản in ra PDF thì tiêu đề, dòng "Ngày báo cáo" và "Trang i/7" thành "...", cột Lý do bị cắt ([#190](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/190)). Bản sửa in lại 7 trang: đủ tiêu đề, ngày, "Trang 1/7" đến "7/7", Lý do xuống dòng đủ. Còn lại: PDF là A4 dọc nhưng nội dung xoay 90° (trang in đặt khổ ngang), chưa rõ do trình điều khiển PDF hay do mã; cần thử máy in giấy. [trước sửa](mau-uat-lan-2/K4-bao-cao-tam-vang-truoc-sua.pdf), [sau sửa](mau-uat-lan-2/K4-bao-cao-tam-vang-sau-sua.pdf), [ảnh](anh/uat-lan-2/K4-in-pdf-sau-sua-trang-1.png) |
+| K5 | Sao lưu định kỳ trên máy thật | AC-066 | Theo `docs/backup-restore.md`: chạy `scripts/backup-mysql.ps1`, đăng nhập lại Windows, kiểm tệp trong `C:\BlueMoonBackups` và dòng THANH CONG trong `backup.log`. | **Đạt một phần.** Chạy `scripts/backup-mysql.ps1 -Database bluemoon_uat` thật, thoát mã 0, tạo `bluemoon_uat-20261215-154319.sql` (55.575 B, UTF-8, có chữ tiếng Việt, 12 bảng, 2 trigger). `backup.log` có "BAT DAU" và "THANH CONG"; chạy lần hai trong ngày ghi "BO QUA". Chạy thêm qua `wscript` theo mẫu `start-backup.vbs.example` cũng ra "BO QUA". **Chưa chạy thật:** đăng nhập lại Windows (máy này chưa có lối tắt Startup hay Task Scheduler của BlueMoon) và giữ 7 bản. Dùng tài khoản thử `bluemoon_backup_uat` thay `bluemoon_backup`. Tệp mẫu `.vbs` ghi cứng đường dẫn `C:\Users\Thinkpad\...`, phải sửa theo máy (tài liệu đã nhắc) |
+| K6 | Khôi phục bản sao lưu trên máy thật | AC-067 | Theo `docs/backup-restore.md` mục 5: nạp tệp vào CSDL **riêng**, so số hộ, nhân khẩu, phiếu thu. | **Đạt.** Nạp tệp sao lưu vào CSDL riêng `bluemoon_uat_restore`. Số dòng 12 bảng khớp nguồn (tài khoản 3, hộ 15, nhân khẩu 25, tạm trú tạm vắng 78, biến động 28, khoản phí 5, đợt thu 27, phải nộp 138, phiếu thu 34, chi tiết phiếu 74, nhật ký 3...), `CHECKSUM TABLE` khớp cả 12 bảng, đủ 2 trigger. Nạp phải dùng `root`: tài khoản ứng dụng báo lỗi 1419 (cần SUPER khi bật binlog) lúc tạo trigger, đúng như mục 5 của `docs/backup-restore.md` |
+| K7 | Hai máy dùng chung CSDL | AC-071 | Máy 1 thêm một hộ; máy 2 bấm Tải lại, phải thấy hộ đó. | **Đạt (mô phỏng trên một máy).** Hai tiến trình ứng dụng cùng đăng nhập quản trị, dùng chung `bluemoon_uat`. Tiến trình 1 thêm hộ B0901; tiến trình 2 bấm "Tải lại" rồi tìm B0901 thì thấy hộ (tầng 9, 68,50 m², Dang Minh Khoi, 1 thành viên, Đang ở). Chưa thử hai máy qua mạng. [tiến trình 1](anh/uat-lan-2/K7-tien-trinh-1-them-ho.png), [tiến trình 2](anh/uat-lan-2/K7-tien-trinh-2-tai-lai.png) |
+| K8 | Người lớn tuổi thử thu một hộ | AC-072 | Đưa màn Thu phí, không hướng dẫn thêm; đếm bước và hỏi chữ có đọc rõ không. | **Chờ người dùng thật.** Chưa có người lớn tuổi thử nên không ghi Đạt. Chỉ đo được: thu một hộ từ màn Thu phí tốn 7 cú bấm khi tôi làm (tab Thu khoản bắt buộc, mở ô hộ, chọn hộ, Thu tất cả, mở Hình thức, chọn Tiền mặt, Xác nhận thu) và một lần cuộn, nhiều hơn 5 bước của AC-072/H15, vì H15 gộp mở ô và chọn. Cỡ chữ theo `giao-dien.css`: không có cỡ nào dưới 14 px, chữ nội dung và nút 16 px, nhãn cột 15 px, đúng ui.md. Cần người thật đọc màn Thu phí và nói có đọc rõ không |
 
 ## Truy vết AC → bước UAT
 
@@ -276,7 +281,7 @@ Vai: Quản trị viên, Thủ quỹ.
 | Ngày | 15/12/2026 |
 | Người chạy | Khanh Doan (TV1) |
 | Phiên bản | `main` `00223dc` |
-| Người chạy tay K1–K8 | Khanh Doan (chưa chạy) |
+| Người chạy tay K1–K8 | Khanh Doan, 15/12/2026, trên `main` `af7438a`, giao diện thật, CSDL `bluemoon_uat` (xem kết quả ở bảng K1–K8) |
 
 | Kịch bản | Số bước | Đạt | Không đạt |
 |---|---|---|---|
@@ -297,6 +302,8 @@ Vai: Quản trị viên, Thủ quỹ.
 | F09 | Sửa đợt tạm trú, tạm vắng: bấm Lưu thay đổi không có gì xảy ra khi đợt thiếu số giấy, lý do hoặc nơi đến | Chặn | AC-094 | [#182](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/182) | [#185](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/185) |
 | D09 | Dán số tiền bằng chuột thì "Tổng lần này" không đổi | Nên sửa | AC-024 | [#183](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/183) | [#186](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/186) |
 | G04 | Ô tháng của Báo cáo thu hiện kiểu tháng/ngày/năm | Nên sửa | AC-050 | [#184](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/184) | [#187](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/187) |
+| K4 | In báo cáo nhân khẩu ra PDF: tiêu đề, ngày, "Trang i/n" thành "..." | Nên sửa | AC-100 | [#190](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/190) | [#192](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/192) |
+| K1 | Bảng Phiếu thu cắt số tiền từ 1.000.000 đ ("1.200.00…") | Nên sửa | AC-034, ui.md | [#191](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/issues/191) | [#193](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/193) |
 
 ### Chạy lại trên bản có sửa
 
@@ -310,13 +317,23 @@ không chạy lại vì ba sửa không đụng CSDL.
   trong Excel. Việc này đã giao TV5 và TV3, không sửa trong lượt này.
 - Thủ quỹ mở Thu phí thì đứng ở tab Tra cứu phí; thu một hộ vẫn trong 5 bước
   của AC-072. Có thể cân nhắc sau v1.0.0.
+- K4: ngoài lỗi chữ "...", PDF của Microsoft Print to PDF là A4 dọc nhưng nội
+  dung xoay 90° do trang in đặt khổ ngang. Chưa tách được do trình điều khiển
+  hay do mã; cần thử máy in giấy trước khi phát hành.
+- K5: chưa chạy thật việc "đăng nhập lại Windows" và giữ 7 bản sao lưu.
+- K7 chạy bằng hai tiến trình trên cùng một máy, không phải hai máy qua mạng.
+- K8 chờ người dùng thật. Thu một hộ cần 7 cú bấm khi đếm từng cú, H15 ghi 5 bước.
+- Mẫu thông báo phí in ra là ảnh trong PDF (không chọn được chữ); biên lai thì là chữ.
+- Hộp lịch của ô tháng ở Báo cáo thu vẫn chữ tiếng Anh ("December", Sun Mon); Báo cáo thu chỉ nạp bảng khi bấm Xuất Excel.
 - AC-050 nêu "cột giống mẫu thủ công cũ": nhóm không có mẫu cũ để đối chiếu,
   mới kiểm theo cột ứng dụng đang xuất.
 
 ### Kết luận
 
-**Chưa phát hành v1.0.0 từ `00223dc`.** Phát hành được sau khi:
+**Chưa phát hành v1.0.0 từ `af7438a`.** Ba lỗi của lượt chạy trước (#185, #186,
+#187) đã vào `main`. Phát hành được sau khi:
 
-1. Gộp PR sửa lỗi mức Chặn ([#185](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/185)) và hai lỗi Nên sửa ([#186](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/186), [#187](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/187)), rồi chạy
-   lại bước F09, D09, G04.
-2. Chạy tay K1–K8 và không phát sinh lỗi mức Chặn.
+1. Gộp hai PR sửa lỗi Nên sửa tìm thấy ở K1, K4 ([#192](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/192), [#193](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/pull/193)) và
+   chạy lại K4 trên bản đã gộp.
+2. Người dùng thật chạy K8 (người lớn tuổi thu một hộ).
+3. Chạy K5 phần đăng nhập lại Windows trên máy thật và in thử K4 ra máy in giấy.
