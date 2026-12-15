@@ -47,6 +47,7 @@ public class BaoCaoThuController {
 
     @FXML
     private void initialize() {
+        com.bluemoon.util.Ngay.ganDinhDang(oThang);
         oThang.setValue(java.time.LocalDate.now().withDayOfMonth(1));
         cotStt.setCellValueFactory(d -> new javafx.beans.property
                 .SimpleStringProperty(String.valueOf(d.getValue().stt())));
