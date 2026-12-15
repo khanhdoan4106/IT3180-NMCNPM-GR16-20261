@@ -1,6 +1,8 @@
 package com.bluemoon.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.BaoCaoThuDao;
 import com.bluemoon.model.BaoCaoThu;
@@ -71,6 +73,17 @@ class BaoCaoThuServiceTest {
 
         assertEquals(0, service.taoBaoCao(YearMonth.of(2026, 12))
                 .cacPhieu().size());
+    }
+
+    // Cả hai vai trò đều được xem (giả định 51), nên người bị chặn là
+    // người chưa đăng nhập.
+    @Test
+    void chuaDangNhapBiChanVaKhongDocDuLieu() {
+        DaoGia dao = new DaoGia(List.of());
+
+        assertThrows(LoiKhongCoQuyen.class, () -> new BaoCaoThuService(dao)
+                .taoBaoCao(YearMonth.of(2026, 12)));
+        assertNull(dao.thang);
     }
 
     private static final class DaoGia implements BaoCaoThuDao {
