@@ -31,7 +31,7 @@
 | RAW-027 | EPIC-05 | F-17 | US-022 | AC-060–062 | Phân quyền, quyền riêng tư |
 | RAW-028 | EPIC-03 | F-08 | US-010 | AC-030–032 | Yêu cầu hiệu năng |
 | RAW-029 | EPIC-06 | F-19 | US-024 | AC-101–109 | Lộ trình v2.0; giả định 62–67 |
-| RAW-030 | EPIC-07 | F-20 | US-025 | AC-110–116 | Lộ trình v2.0; giả định 68–72 |
+| RAW-030 | EPIC-07 | F-20 | US-025 | AC-110–119 | Lộ trình v2.0; giả định 68–73 |
 | RAW-031 | EPIC-02 | F-06 | US-007 | AC-022–024 | Phân tích ảnh sổ thu |
 | RAW-032 | EPIC-03 | F-10 | US-013 | AC-039–040 | Điểm đau từ sổ thu |
 | RAW-033 | EPIC-05 | F-21 | TS-002 | AC-068–069 | Nhu cầu ẩn: nhật ký thay đổi |

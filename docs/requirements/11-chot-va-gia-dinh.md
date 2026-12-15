@@ -89,8 +89,7 @@ chức năng bổ sung ở tuần chốt (US-028 – US-032).
 60. **Sửa là đính chính cả lịch sử biến động (US-028, US-031):** sửa ngày chuyển đến của hộ thì ngày của các dòng "chuyển đến" cùng hộ trong Lịch sử biến động đổi theo trong cùng giao dịch; chỉ đổi dòng có ngày trùng ngày cũ của hộ, người vào hộ ngày khác giữ ngày của họ. Sửa đợt tạm trú, tạm vắng cũng cập nhật dòng lịch sử của đợt đó. Không thêm dòng mới; người ghi và thời điểm ghi giữ nguyên; giá trị cũ nằm ở Nhật ký.
 61. **Mức tối đa của đơn giá và số tiền cố định (US-005, US-006, US-030):** 100.000.000 đồng (đ/m² với khoản theo diện tích), không quá 2 chữ số thập phân; lớn hơn hoặc lẻ hơn thì báo dưới ô, không lưu. Mức này để diện tích lớn nhất (9.999,99 m²) nhân đơn giá vẫn lưu được.
 
-Giả định 62–72 đề xuất ngày 15/12/2026 cho bản v2.0 (US-024, US-025), **chờ
-nhóm chốt**. Thiết kế đi kèm: [thiet-ke-v2.md](../design/thiet-ke-v2.md).
+Giả định 62–73 cho bản v2.0 (US-024, US-025), **đã chốt (15/12)**. Thiết kế đi kèm: [thiet-ke-v2.md](../design/thiet-ke-v2.md).
 
 62. **Xe tính phí trong tháng (US-024):** xe được tính đủ tháng nếu ngày bắt đầu gửi không sau ngày cuối tháng và ngày ngừng (nếu có) không trước ngày đầu tháng. Đăng ký hay ngừng giữa tháng đều tính cả tháng, không chia theo ngày, giống hộ chuyển đến giữa tháng (giả định 15).
 63. **Đổi xe cùng loại thì sửa biển số**, không ngừng rồi đăng ký mới, để tháng đó không tính hai xe.
@@ -98,8 +97,9 @@ nhóm chốt**. Thiết kế đi kèm: [thiet-ke-v2.md](../design/thiet-ke-v2.md
 65. **Đơn giá gửi xe** đổi ở Danh mục khoản thu như đơn giá khác, tối đa theo giả định 61; khoảng giá ở giả định 14 chỉ áp dụng cho phí dịch vụ, phí quản lý.
 66. **Biển số** lưu ở dạng chữ hoa, bỏ dấu cách, chấm, gạch; chỉ duy nhất trong các xe đang gửi. Xe đạp, xe đạp điện không quản lý.
 67. **Hộ chuyển đi** thì mọi xe đang gửi của hộ được ngừng trong cùng giao dịch, ngày ngừng là ngày chuyển đi.
-68. **Kỳ trong tệp thu hộ** là tháng thu, dạng `MM/yyyy`, và phải là tháng đã chốt công nợ: tiền điện tháng trước nhận trong tháng 12 thì ghi `12/2027`.
+68. **Kỳ trong tệp thu hộ** là tháng phải nộp ở chung cư (tháng thu), không phải tháng tiêu thụ; dạng `MM/yyyy` và phải là tháng đã chốt công nợ: tiền điện tháng 11 thu trong tháng 12 thì ghi `12/2027`.
 69. **Tệp CSV:** UTF-8, dòng đầu `ma_can_ho,loai_dich_vu,ky,so_tien`, phân cách bằng dấu phẩy hoặc chấm phẩy (Excel tiếng Việt), loại dịch vụ `DIEN`, `NUOC`, `INTERNET`, số tiền viết liền không dấu chấm, từ 1 đến 100.000.000 đồng.
-70. **Một dòng sai thì không nhập cả tệp**, để không phải dò xem dòng nào đã vào; sửa tệp rồi nhập lại.
+70. **Một dòng sai thì không nhập cả tệp**; hệ thống báo hết các dòng sai trong một lần để sửa tệp rồi nhập lại.
 71. **Trùng kỳ:** mỗi hộ, mỗi dịch vụ, mỗi tháng một khoản. Tệp sau không ghi đè; muốn đổi số thì sửa bằng US-008.
-72. **Tiền thu hộ tính như khoản bắt buộc** ở tổng thu tháng, biểu đồ, hộ nợ đọng, thống kê và báo cáo thu (mỗi dịch vụ một cột), không tách quỹ riêng.
+72. **Tiền thu hộ không phải thu của chung cư:** không tính vào tổng thu tháng, tỷ lệ thu, biểu đồ công nợ, thống kê theo khoản thu và báo cáo thu; báo cáo thu có mục "Thu hộ" riêng. Loại theo từng dòng của phiếu: phiếu gồm cả phí chung cư và thu hộ thì biên lai vẫn ghi đủ tổng tiền cư dân đã nộp. Vì vậy tổng thu của chung cư cộng tổng thu hộ mới khớp sổ quỹ (bổ sung cho giả định 24).
+73. **Nợ đọng gồm cả khoản thu hộ chưa đóng** khi đếm số tháng nợ và cộng tiền nợ; phần thu hộ hiển thị tách rõ là khoản thu hộ.

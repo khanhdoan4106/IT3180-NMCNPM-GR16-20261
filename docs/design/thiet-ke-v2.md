@@ -1,7 +1,7 @@
 # Thiết kế v2.0: phí gửi xe, thu hộ điện nước internet
 
-Bản thiết kế cho US-024 (AC-101 – AC-109) và US-025 (AC-110 – AC-116), dựa
-trên giả định 62–72 trong
+Bản thiết kế cho US-024 (AC-101 – AC-109) và US-025 (AC-110 – AC-119), dựa
+trên giả định 62–73 (đã chốt 15/12) trong
 [11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md). **Chưa có
 mã nguồn; `schema.sql` chưa đổi.** Làm sau v1.0.0.
 
@@ -9,8 +9,8 @@ mã nguồn; `schema.sql` chưa đổi.** Làm sau v1.0.0.
 
 Cả hai loại phí đều sinh ra dòng `phai_nop` của một tháng đã chốt. Nhờ vậy
 tra cứu phí, thu tiền, biên lai, hủy phiếu, thông báo phí, sửa khoản phải
-nộp, nợ đọng, thống kê và báo cáo dùng lại đường đi hiện có; chỉ khác ở chỗ
-**tạo** khoản phải nộp.
+nộp và nợ đọng dùng lại đường đi hiện có; khác ở chỗ **tạo** khoản phải nộp,
+và ở các **số liệu thu**, nơi tiền thu hộ phải tách ra (mục 4).
 
 ## 2. Thay đổi CSDL
 
@@ -55,8 +55,16 @@ Màn hình đang có cần đổi:
 | Biên lai, thông báo phí | Ghi số xe cạnh tên khoản khi là khoản gửi xe |
 | Enum `CachTinh` | Thêm ba giá trị; chỗ nào coi khoản bắt buộc là "theo diện tích" phải rà lại |
 
-Thu phí, Phiếu thu, Hộ nợ đọng, Thống kê, Báo cáo thu không đổi (giả định
-72); Báo cáo thu tự thêm cột theo tên khoản.
+Thu phí, Phiếu thu không đổi. Các số liệu thu phải loại tiền thu hộ theo từng
+dòng phiếu (`khoan_phi.cach_tinh <> 'THU_HO'`), theo giả định 72, 73:
+
+| Chỗ | Truy vấn đang làm | Thay đổi |
+|---|---|---|
+| Trang chính, tổng thu tháng (`ThongKeDaoJdbc`) | cộng `phieu_thu.tong_tien` | cộng từ `phieu_thu_chi_tiet`, bỏ dòng thu hộ |
+| Trang chính, tỷ lệ thu và biểu đồ 6 tháng (`ThongKeDaoJdbc`) | theo `phai_nop` của tháng | bỏ khoản thu hộ ở cả phải nộp lẫn đã thu |
+| Thống kê theo khoản thu (`ThongKeKhoanThuDaoJdbc`) | theo từng khoản | không liệt kê khoản thu hộ |
+| Báo cáo thu (`BaoCaoThuDaoJdbc`, tệp Excel) | mọi dòng phiếu trong tháng | phần chung cư bỏ dòng thu hộ; thêm mục "Thu hộ"; tháng chỉ có thu hộ vẫn xuất được |
+| Hộ nợ đọng (`NoDongDaoJdbc`) | khoản bắt buộc chưa đóng | giữ khoản thu hộ, thêm cột "Trong đó thu hộ" |
 
 ## 5. Tệp CSV thu hộ
 
