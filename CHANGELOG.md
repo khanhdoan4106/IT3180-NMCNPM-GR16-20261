@@ -21,6 +21,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- Trang chính: số trên trục Y của biểu đồ công nợ viết theo vi-VN (phẩy
+  cho phần thập phân).
 - Biên lai in nhiều trang: đo chiều cao sau khi áp cỡ chữ, dòng dài không
   còn bị cắt thành "...".
 
