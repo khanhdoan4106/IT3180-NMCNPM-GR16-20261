@@ -560,11 +560,21 @@ Là Ban quản trị, tôi muốn quản lý biển số và tự tính phí g�
 
 - **Epic / Feature:** EPIC-06 / F-19
 - **Nguồn:** RAW-029
-- **Ưu tiên:** Won't
-- **Ước lượng:** 0 SP
-- **Phụ thuộc:** US-001
+- **Ưu tiên:** Should (v2.0)
+- **Ước lượng:** 8 SP
+- **Phụ thuộc:** US-001, US-005, US-009, US-011
 
-_Chưa viết Acceptance Criteria (thuộc v2.0)._
+**Acceptance Criteria**
+
+- **AC-101:** **Giả sử** BQT chọn một hộ đang ở, **khi** nhập loại xe (xe máy hoặc ô tô), biển số, ngày bắt đầu gửi rồi lưu, **thì** phương tiện hiện trong danh sách của hộ với trạng thái "Đang gửi".
+- **AC-102:** **Giả sử** biển số đang được một xe "Đang gửi" khác dùng, **khi** đăng ký hoặc sửa thành biển số đó (không phân biệt hoa thường, dấu cách, dấu chấm, dấu gạch), **thì** hệ thống báo trùng kèm căn hộ đang giữ và không lưu.
+- **AC-103:** **Giả sử** đang đăng ký hoặc sửa, **khi** bỏ trống loại xe, biển số hoặc ngày bắt đầu, hay nhập biển số sai dạng, **thì** hệ thống báo đúng trường sai và không lưu.
+- **AC-104:** **Giả sử** một xe đang gửi, **khi** BQT sửa biển số, loại xe hoặc ngày bắt đầu rồi lưu, **thì** hệ thống cập nhật; các tháng đã chốt giữ nguyên số tiền.
+- **AC-105:** **Giả sử** một xe đang gửi, **khi** BQT ngừng gửi, nhập ngày ngừng và xác nhận, **thì** xe chuyển sang "Đã ngừng", không bị xóa, không tính phí từ tháng sau và biển số đăng ký lại được.
+- **AC-106:** **Giả sử** hộ có N xe máy và M ô tô được tính trong tháng (giả định 62), **khi** chốt công nợ, **thì** hộ có khoản "Phí gửi xe máy" bằng N × đơn giá và "Phí gửi ô tô" bằng M × đơn giá; hộ không có xe loại nào thì không có khoản loại đó.
+- **AC-107:** **Giả sử** đơn giá gửi xe mặc định là 70.000 đ/xe máy, 1.200.000 đ/ô tô mỗi tháng, **khi** Quản trị viên đổi đơn giá ở Danh mục khoản thu, **thì** đơn giá mới chỉ áp dụng cho các lần chốt sau.
+- **AC-108:** **Giả sử** hộ có khoản phí gửi xe chưa đóng, **khi** tra cứu, thu tiền, in biên lai, in thông báo phí hoặc hủy phiếu, **thì** khoản được xử lý như khoản bắt buộc khác, biên lai và thông báo ghi số xe.
+- **AC-109:** **Giả sử** đăng ký, sửa hoặc ngừng phương tiện thành công, **khi** kết thúc, **thì** hệ thống ghi nhật ký trong cùng giao dịch; người không phải Quản trị viên không mở được màn Phương tiện.
 
 ## EPIC-07: Thu hộ điện, nước, internet (v2.0, chưa làm ở v1.0)
 
@@ -574,8 +584,16 @@ Là Ban quản trị, tôi muốn nhập file thông báo từ điện lực, nh
 
 - **Epic / Feature:** EPIC-07 / F-20
 - **Nguồn:** RAW-030
-- **Ưu tiên:** Won't
-- **Ước lượng:** 0 SP
-- **Phụ thuộc:** US-009
+- **Ưu tiên:** Could (v2.0)
+- **Ước lượng:** 5 SP
+- **Phụ thuộc:** US-009, US-011
 
-_Chưa viết Acceptance Criteria (thuộc v2.0)._
+**Acceptance Criteria**
+
+- **AC-110:** **Giả sử** Quản trị viên có tệp CSV gồm mã căn hộ, loại dịch vụ (điện, nước, internet), kỳ, số tiền, **khi** chọn tệp, **thì** hệ thống hiện từng dòng kèm kết quả kiểm tra, chưa ghi gì vào CSDL.
+- **AC-111:** **Giả sử** tệp có dòng sai (căn hộ không có hộ đang ở, loại dịch vụ lạ, kỳ sai dạng hoặc chưa chốt công nợ, số tiền không phải số nguyên dương), **khi** kiểm tra, **thì** hệ thống nêu số dòng và lý do của từng dòng sai và không cho nhập tệp.
+- **AC-112:** **Giả sử** hai dòng trong tệp trùng căn hộ, dịch vụ, kỳ, hoặc khoản đó đã được nhập trước, **khi** kiểm tra, **thì** hệ thống báo trùng ở đúng dòng và không ghi đè số đã nhập.
+- **AC-113:** **Giả sử** mọi dòng hợp lệ, **khi** Quản trị viên xác nhận nhập, **thì** hệ thống tạo khoản phải nộp thu hộ cho kỳ đó, báo số khoản và tổng tiền, và ghi nhật ký; tất cả trong một giao dịch, lỗi giữa chừng thì không còn gì.
+- **AC-114:** **Giả sử** hộ có khoản thu hộ chưa đóng, **khi** tra cứu, thu tiền, in biên lai hoặc hủy phiếu, **thì** khoản được xử lý như khoản bắt buộc khác.
+- **AC-115:** **Giả sử** khoản thu hộ nhập sai số tiền và chưa thu, **khi** sửa ở màn Chốt công nợ kèm lý do, **thì** hệ thống lưu số mới như khoản phải nộp khác (US-008); khoản đã thu thì phải hủy phiếu trước.
+- **AC-116:** **Giả sử** người dùng là Thủ quỹ, **khi** dùng phần mềm, **thì** thu được khoản thu hộ nhưng không mở được màn Nhập thu hộ.

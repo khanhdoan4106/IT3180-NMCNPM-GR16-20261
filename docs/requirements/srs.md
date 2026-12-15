@@ -505,8 +505,8 @@ use case, AC và trạng thái. Ma trận gốc có thêm cột Epic, Feature �
 | TS-002 | RAW-033, RAW-017 | – | AC-068 – AC-069 | Hệ thống | Đã có |
 | TS-003 | RAW-024 | – | AC-070 – AC-071 | Hệ thống | Đã có |
 | TS-004 | RAW-037 | – | AC-072 | Hệ thống | Sprint 4 |
-| US-024 | RAW-029 | – | Chưa viết | Phí gửi xe | v2.0 |
-| US-025 | RAW-030 | – | Chưa viết | Thu hộ | v2.0 |
+| US-024 | RAW-029 | – | AC-101 – AC-109 | Phí gửi xe | v2.0 |
+| US-025 | RAW-030 | – | AC-110 – AC-116 | Thu hộ | v2.0 |
 
 Nhận xét: 18 trên 29 mục của v1.0 (27 user story và câu chuyện kỹ thuật,
 trừ hai mục v2.0) đã có trên `main`, thêm US-008 và US-016 có một phần,

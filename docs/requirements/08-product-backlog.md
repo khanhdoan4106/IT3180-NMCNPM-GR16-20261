@@ -7,9 +7,9 @@
 | Ưu tiên | Số mục |
 |---|---|
 | Must | 15 |
-| Should | 17 |
-| Could | 2 |
-| Won't | 2 |
+| Should | 18 |
+| Could | 3 |
+| Won't | 0 |
 
 Cột **Sprint** và **Phụ trách** để trống, nhóm điền ở buổi Sprint Planning.
 Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (giả định 3,
@@ -97,16 +97,16 @@ chưa có story riêng.
 
 ## EPIC-06: Phí gửi xe (v2.0, chưa làm ở v1.0)
 
-Ưu tiên epic: **Won't**
+Ưu tiên epic: **Should** (v2.0)
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-024 | Quản lý biển số và tự tính phí gửi xe (70.000 đ/xe máy, 1.200.000 đ/ô tô) | Won't | | | Chưa bắt đầu | 0 |
+| US-024 | Quản lý biển số và tự tính phí gửi xe (70.000 đ/xe máy, 1.200.000 đ/ô tô) | Should | v2.0 | | Đã viết AC, thiết kế; chưa code | 8 |
 
 ## EPIC-07: Thu hộ điện, nước, internet (v2.0, chưa làm ở v1.0)
 
-Ưu tiên epic: **Won't**
+Ưu tiên epic: **Could** (v2.0)
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-025 | Import file thông báo từ điện lực, nhà mạng | Won't | | | Chưa bắt đầu | 0 |
+| US-025 | Import file thông báo từ điện lực, nhà mạng | Could | v2.0 | | Đã viết AC, thiết kế; chưa code | 5 |
