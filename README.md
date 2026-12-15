@@ -73,6 +73,8 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
   thống kê theo quỹ, xuất Excel.
 - **Vận hành:** sao lưu dữ liệu định kỳ, nhật ký thao tác.
 
+**Trạng thái:** bản [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) (15/12/2026) làm xong 34 trên 36 story. UAT lần 2: 98 bước, đã sửa mọi lỗi tìm thấy; còn hai việc chờ ngoài nhóm: người lớn tuổi thử thu một hộ (K8) và thử in trên máy in giấy. Chi tiết ở [ghi chú phát hành](docs/releases/v1.0.0.md).
+
 Ngoài phạm vi (v2.0): phí gửi xe, thu hộ điện, nước, internet. Chi tiết yêu
 cầu: [docs/requirements](docs/requirements).
 

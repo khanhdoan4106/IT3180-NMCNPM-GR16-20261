@@ -1,7 +1,9 @@
 # Đặc tả yêu cầu phần mềm (SRS) – BlueMoon v1.0
 
-**Bản thảo**, cập nhật ngày 11/12/2026, trong Sprint 4 (sau v0.3.0).
-Trạng thái các chức năng tính theo nhánh `main` của repo tại ngày này.
+**Bản v1.0.0**, cập nhật ngày 15/12/2026, theo bản phát hành
+[v1.0.0](../releases/v1.0.0.md). Trạng thái các chức năng tính theo nhánh
+`main` tại commit phát hành; kết quả UAT lần 2 ở
+[uat-lan-2.md](../testing/uat-lan-2.md).
 
 Tài liệu đặc tả yêu cầu phần mềm (Software Requirements Specification,
 viết tắt SRS) mô tả phần mềm phải làm gì, cho ai và trong điều kiện nào,
@@ -174,7 +176,7 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
    quỹ đang mở (UC018, US-007), mỗi lần lưu là một phiếu thu có số biên
    lai `PT-2026-00001`. *Đã có.*
 7. **In biên lai, hủy phiếu thu nhầm trong ngày** (UC019, UC020; US-013,
-   US-014). *Đã có: in biên lai. Hủy phiếu thu làm trong tuần chốt, chờ review (#178).*
+   US-014). *Đã có* (hủy phiếu ở #178).
 8. **Xem kết quả thu** (UC021 – UC024; US-016 – US-019): tổng thu tháng
    trên Trang chính, hộ nợ từ 3 tháng, tổng thu từng quỹ, xuất báo cáo
    Excel theo mẫu sổ thu cũ. *Đã có: tổng thu tháng, tỷ lệ thu tháng,
@@ -183,8 +185,8 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
 Mọi bước ghi dữ liệu ở trên đều tự ghi một dòng nhật ký thao tác (TS-002),
 Quản trị viên xem lại được ở màn Nhật ký thao tác.
 
-Nhận xét: các bước 1 – 6, phần in biên lai của bước 7 và bước 8 đã chạy được
-trên `main`; hủy phiếu (bước 7) đang chờ review ở #178.
+Nhận xét: cả tám bước đã chạy được trên `main`; UAT lần 2 đã chạy từ bước
+thêm hộ đến hủy phiếu thu.
 
 ### 2.5. Ràng buộc
 
@@ -197,7 +199,7 @@ trên `main`; hủy phiếu (bước 7) đang chờ review ở #178.
 | Không xóa dữ liệu | Hộ, nhân khẩu chỉ đổi trạng thái "đã chuyển đi"; phiếu hủy vẫn giữ; nhật ký không sửa, xóa được | Giả định 7, 28, 44 |
 | Pháp lý | CCCD bắt buộc từ đủ 14 tuổi (Luật Căn cước 2023); dân tộc, tôn giáo là dữ liệu nhạy cảm (Nghị định 13/2023/NĐ-CP) | Giả định 5, 48 |
 | Màn hình | Màn chính 1440×1024, các màn chức năng 1120×645 theo Bộ bài tập | [ui.md](../design/ui.md) |
-| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 19/12/2026 | Issue #74 |
+| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026 | Issue #74 |
 
 ### 2.6. Giả định và phụ thuộc
 
@@ -226,10 +228,8 @@ nào, kết quả gì), sau đó là bảng chức năng. Cách đọc bảng:
 
 - Cột **AC** tóm tắt các tiêu chí chấp nhận; nội dung đầy đủ ở
   [07-user-stories.md](07-user-stories.md).
-- Cột **Trạng thái**: "Đã có trên `main`" là đã merge và có test; "Một
-  phần" là đã có một số AC, phần còn lại ghi Sprint dự kiến; "Sprint 4" là
-  đã lên kế hoạch, **chưa có trên `main`**; "v2.0" là ngoài phạm vi bản
-  này.
+- Cột **Trạng thái**: "Đã có trên `main`" là đã merge và có test; "v2.0" là
+  ngoài phạm vi bản này.
 
 ### 3.1. Cư trú
 
@@ -243,14 +243,13 @@ an phường khi được yêu cầu. Thủ quỹ không xem được nhóm này
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
 | US-001, US-028 | UC005 | Thêm, sửa hộ gia đình; đánh dấu hộ chuyển đi | AC-001 – AC-004: thêm hộ đủ thông tin thì hiện trong danh sách, lưu đúng diện tích, báo ô còn thiếu, chặn trùng mã căn hộ. AC-080 – AC-083: sửa thông tin hộ (trừ mã căn hộ), nhắc khi đổi diện tích của hộ đã chốt công nợ, ghi nhật ký | Đã có trên `main` |
-| US-002 | UC006 | Khai báo nhân khẩu; đánh dấu nhân khẩu chuyển đi | AC-005 – AC-008: lưu nhân khẩu và cập nhật số thành viên, lưu quan hệ với chủ hộ (thêm Bố/Mẹ, giả định 52), từ chối chủ hộ thứ hai, chặn trùng CCCD | Đã có trên `main`. Sửa nhân khẩu **chưa có trên `main`** |
+| US-002 | UC006 | Khai báo nhân khẩu; đánh dấu nhân khẩu chuyển đi | AC-005 – AC-008: lưu nhân khẩu và cập nhật số thành viên, lưu quan hệ với chủ hộ (thêm Bố/Mẹ, giả định 52), từ chối chủ hộ thứ hai, chặn trùng CCCD | Đã có trên `main` (gồm sửa nhân khẩu, US-029) |
 | US-003 | UC007 | Ghi tạm trú, tạm vắng | AC-009 – AC-011: lưu đợt có ngày bắt đầu, kết thúc; thiếu ngày thì báo; ngày kết thúc trước ngày bắt đầu thì từ chối | Đã có trên `main` |
-| US-004 | UC008 | Xuất danh sách tạm vắng cho công an | AC-012 – AC-014: danh sách gồm họ tên, căn hộ, thời gian tạm vắng; không có ai thì báo không có dữ liệu; xuất tệp Excel đủ trường | Đã có trên `main`. Màn xem trước khi in (giả định 27) ở Sprint 4 |
+| US-004 | UC008 | Xuất danh sách tạm vắng cho công an | AC-012 – AC-014: danh sách gồm họ tên, căn hộ, thời gian tạm vắng; không có ai thì báo không có dữ liệu; xuất tệp Excel đủ trường | Đã có trên `main`, có hộp xem trước khi in (giả định 27; UAT G09 đạt) |
 | US-026 | UC009 | Đổi chủ hộ | AC-073 – AC-075: thành viên được chọn thành chủ hộ, chủ hộ cũ đổi quan hệ hoặc rời hộ; hộ không còn ai khác thì từ chối; người đã chuyển đi không được chọn | Đã có trên `main` |
 | US-027 | UC010 | Lịch sử biến động nhân khẩu | AC-076 – AC-079: mỗi lần chuyển đến, chuyển đi, tạm trú, tạm vắng ghi một dòng; thao tác lỗi thì không ghi; xem theo hộ, mới nhất trước, không sửa, xóa được (ngày chỉ đổi theo khi đính chính, giả định 60) | Đã có trên `main` |
 
-Nhận xét: nhóm Cư trú đã có 5 trên 6 story; còn US-004 và phần sửa thông
-tin nhân khẩu. Đặc tả chi tiết UC009 ở
+Nhận xét: nhóm Cư trú đã có đủ story. Đặc tả chi tiết UC009 ở
 [dac-ta-uc009-doi-chu-ho.md](../design/so-do/dac-ta-uc009-doi-chu-ho.md).
 
 ### 3.2. Khoản thu
@@ -288,8 +287,8 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172) |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã có trên `main` (#173); dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
-| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); test MySQL đạt, chưa in thử trên máy in thật |
-| US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Làm trong tuần chốt ở #178, chờ review |
+| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); in ra Microsoft Print to PDF đạt (K1); chưa thử máy in giấy |
+| US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Đã có trên `main` (#178) |
 
 Nhận xét: đây là nhóm còn nhiều việc nhất. Phần lập phiếu thu (số biên
 lai liên tục, người thu, giờ máy chủ, ghi nhật ký) đã có cùng US-007 và
@@ -310,7 +309,7 @@ Thủ quỹ xuất báo cáo thu tiền ra Excel theo mẫu sổ thu cũ để l
 | US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu) |
 
 Nhận xét: cả bốn story thống kê đã có trên `main`. Tiền thu khoản bắt buộc
-chỉ có trong số liệu khi US-011 có trên `main`. Đặc tả chi tiết UC024 ở
+đã vào số liệu từ khi US-011 có trên `main`. Đặc tả chi tiết UC024 ở
 [dac-ta-uc024-thong-ke-khoan-thu.md](../design/so-do/dac-ta-uc024-thong-ke-khoan-thu.md).
 
 ### 3.5. Hệ thống
@@ -328,11 +327,11 @@ cho nhiều máy.
 | US-022 | UC003 | Phân quyền | AC-060 – AC-062: Thủ quỹ chỉ dùng thu phí và tra cứu; Quản trị viên dùng mọi chức năng; người không có quyền không thấy nhân khẩu, công nợ của hộ | Đã có trên `main` |
 | US-023 | UC004 | Cập nhật tài khoản cá nhân | AC-063 – AC-065: đổi mật khẩu khi mật khẩu cũ đúng; mật khẩu cũ sai thì từ chối; sửa thông tin cá nhân | Đã có trên `main` |
 | TS-001 | – | Sao lưu dữ liệu | AC-066 – AC-067: sao lưu theo lịch, ghi thời điểm; khôi phục thử đủ dữ liệu | Đã có trên `main` (script, hướng dẫn ở [backup-restore.md](../backup-restore.md)) |
-| TS-002 | – | Nhật ký thao tác | AC-068 – AC-069: ghi người sửa, nội dung, thời điểm; xem theo thời gian, không sửa, xóa được | Đã có trên `main` cho các thao tác hiện có; thao tác của story chưa làm ghi khi story đó merge |
+| TS-002 | – | Nhật ký thao tác | AC-068 – AC-069: ghi người sửa, nội dung, thời điểm; xem theo thời gian, không sửa, xóa được | Đã có trên `main` cho các thao tác hiện có; mọi thao tác ghi dữ liệu của v1.0.0 đều ghi nhật ký |
 | TS-003 | – | Nền tảng Java + MySQL | AC-070 – AC-071: ứng dụng kết nối CSDL tập trung; máy khác thấy dữ liệu vừa ghi | Đã có trên `main` |
-| TS-004 | – | Giao diện thân thiện | AC-072: người lớn tuổi thu một hộ trong tối đa 5 bước, chữ đọc rõ | Sprint 4, **chưa làm** (rà soát sau khi mọi màn đã xong) |
+| TS-004 | – | Giao diện thân thiện | AC-072: người lớn tuổi thu một hộ trong tối đa 5 bước, chữ đọc rõ | Đã rà soát: thu một hộ 5 bước (H15 đạt). K8, người lớn tuổi thử thật, chờ người dùng thật, không chặn phát hành |
 
-Nhận xét: nhóm Hệ thống đã có 7 trên 8 mục. Câu chuyện kỹ thuật (TS) không
+Nhận xét: nhóm Hệ thống đã có đủ 8 mục; TS-004 còn bước K8 chờ người dùng thật. Câu chuyện kỹ thuật (TS) không
 có UC riêng vì không phải chức năng người dùng gọi trực tiếp
 ([so-do/README.md](../design/so-do/README.md), giả định khác 2).
 
@@ -352,7 +351,7 @@ diện đã chốt.
 | NFR-005 | Tra cứu nhanh | Tra cứu theo mã phòng trả kết quả dưới 3 giây với dữ liệu bình thường (AC-032) | Đạt ở tầng nghiệp vụ: `HieuNangTraCuuIT`, 500 hộ, 12 tháng đã chốt, danh sách tra cứu mất khoảng 1,3 giây ở lần chạy đầu, khoản nợ một hộ dưới 0,1 giây |
 | NFR-006 | Tuân thủ quy định | CCCD bắt buộc từ đủ 14 tuổi (giả định 5); danh sách tạm vắng có họ tên, ngày sinh, CCCD, căn hộ, thời gian, lý do (giả định 36); dân tộc, tôn giáo chỉ Quản trị viên xem (giả định 48) | Đạt trên `main` |
 | NFR-007 | Java máy tính để bàn, MySQL tập trung | Java 21, JavaFX, MySQL 8; hai máy cùng dùng thì máy này thấy dữ liệu máy kia vừa ghi (AC-071); hai máy cùng lập phiếu không trùng số biên lai (giả định 31) | Đạt trên `main` |
-| NFR-008 | Dễ dùng cho người lớn tuổi | Không chữ nào dưới 14 px; nút cao từ 44 px; mọi cặp chữ/nền tương phản từ 4,5:1; dùng đủ ở cửa sổ 1120×645 không mất nút, không cắt chữ ([ui.md](../design/ui.md)); thu phí một hộ tối đa 5 bước (AC-072) | Quy tắc chữ, nút, tương phản áp dụng cho các màn hiện có; số bước thu phí kiểm ở TS-004, Sprint 4 |
+| NFR-008 | Dễ dùng cho người lớn tuổi | Không chữ nào dưới 14 px; nút cao từ 44 px; mọi cặp chữ/nền tương phản từ 4,5:1; dùng đủ ở cửa sổ 1120×645 không mất nút, không cắt chữ ([ui.md](../design/ui.md)); thu phí một hộ tối đa 5 bước (AC-072) | Quy tắc chữ, nút, tương phản áp dụng cho các màn hiện có; số bước thu phí đo ở UAT lần 2 (H15: 5 bước) |
 | NFR-009 | Bảo vệ thông tin cư dân | Thủ quỹ không mở được màn Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, lịch sử biến động (AC-062); bị từ chối ở cả menu và tầng nghiệp vụ | Đạt trên `main` |
 
 Nhận xét: tám trên chín yêu cầu đã đạt và có cách kiểm; phần số bước của
@@ -441,30 +440,29 @@ dẫn trong [figma-link.md](../design/figma-link.md).
 | Đối tượng | Dùng để | Trạng thái |
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
-| Máy in (có màn xem trước) | In biên lai, thông báo phí, danh sách tạm vắng (giả định 27) | Danh sách tạm vắng in được, đủ mọi trang, chưa có màn xem trước; thông báo phí in được, có màn xem trước; biên lai in được, có màn xem trước |
+| Máy in (có màn xem trước) | In biên lai, thông báo phí, báo cáo nhân khẩu (giả định 27) | Cả ba in được, đủ mọi trang, có màn xem trước; đã thử với Microsoft Print to PDF (K1, K2, K4), chưa thử máy in giấy; khổ ngang ra PDF bị xoay 90° |
 | Tệp Excel `.xlsx` | Xuất danh sách tạm vắng và báo cáo thu (giả định 42) | Đã có cho danh sách tạm vắng và báo cáo thu |
 
 ## 7. Hạn chế và việc còn lại
 
 Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main`" hoặc
-"chưa làm", kèm Sprint dự kiến.
+"chưa làm", kèm thời điểm dự kiến.
 
-| Phần chưa có | Story | Sprint dự kiến |
+| Phần chưa có | Story | Dự kiến |
 |---|---|---|
-| Màn xem trước khi in danh sách tạm vắng | US-004 (giả định 27) | Sprint 4 |
-| Thu tất cả, hình thức thanh toán và người thu cho khoản bắt buộc | US-011, US-012 | Sprint 4 (chuyển từ Sprint 3), vẫn do TV4 Đạt làm |
-| In biên lai, hủy phiếu thu | US-013, US-014 | Sprint 4 (07/12 – 13/12/2026) |
-| Rà soát giao diện cho người lớn tuổi | TS-004 | Sprint 4 (12 – 13/12/2026) |
 | Phí gửi xe, thu hộ điện nước internet | US-024, US-025 | v2.0, ngoài phạm vi |
+| Người lớn tuổi thử thu một hộ (K8) | TS-004 (AC-072) | Chờ người dùng thật, không chặn phát hành |
+| In thử máy in giấy; khổ ngang ra Microsoft Print to PDF bị xoay 90° | US-004, US-013, US-015 | Thử trên máy in thật |
 
-Hạn chế khác của bản thảo:
+Hạn chế khác của bản này:
 
 - Hiệu năng tra cứu (NFR-005, AC-032) mới đo ở tầng nghiệp vụ trên máy
   phát triển (`HieuNangTraCuuIT`), chưa đo trên máy dùng thật.
-- UAT lần 1 chưa chạy, dời sang đầu Sprint 4, chạy trên v0.3.0 với các
-  chức năng đã có trên `main` (Scrum Master chốt 07/12/2026).
-- Bản thảo cần cập nhật lại khi phát hành v0.4.0 (13/12/2026) và v1.0.0
-  (19/12/2026).
+- Excel báo cáo thu ghi số tiền dạng chữ, không cộng được trong Excel.
+- Sao lưu định kỳ (TS-001) chạy khi người dùng đăng nhập Windows; chưa thử
+  đăng nhập lại và giữ 7 bản (K5 đạt một phần).
+- Danh sách đầy đủ ở mục "Giới hạn đã biết" của
+  [ghi chú phát hành v1.0.0](../releases/v1.0.0.md).
 
 ## 8. Phụ lục A. Truy vết US – UC – AC
 
@@ -488,11 +486,11 @@ use case, AC và trạng thái. Ma trận gốc có thêm cột Epic, Feature �
 | US-009 | RAW-011 | UC014 | AC-027 – AC-029 | Khoản thu | Đã có |
 | US-015 | RAW-038 | UC015 | AC-044 – AC-045 | Khoản thu | Đã có |
 | US-010 | RAW-013, RAW-028 | UC016 | AC-030 – AC-032 | Thu phí | Đã có |
-| US-011 | RAW-014, RAW-018 | UC017 | AC-033 – AC-035 | Thu phí | Sprint 4 |
-| US-012 | RAW-015, RAW-017 | UC017 | AC-036 – AC-038 | Thu phí | Sprint 4 |
+| US-011 | RAW-014, RAW-018 | UC017 | AC-033 – AC-035 | Thu phí | Đã có |
+| US-012 | RAW-015, RAW-017 | UC017 | AC-036 – AC-038 | Thu phí | Đã có |
 | US-007 | RAW-010, RAW-031 | UC018 | AC-022 – AC-024 | Thu phí | Đã có |
-| US-013 | RAW-016, RAW-032 | UC019 | AC-039 – AC-040 | Thu phí | Sprint 4 |
-| US-014 | RAW-019 | UC020 | AC-041 – AC-043 | Thu phí | Sprint 4 |
+| US-013 | RAW-016, RAW-032 | UC019 | AC-039 – AC-040 | Thu phí | Đã có |
+| US-014 | RAW-019 | UC020 | AC-041 – AC-043 | Thu phí | Đã có |
 | US-016 | RAW-020 | UC021 | AC-046 – AC-047 | Thống kê | Đã có |
 | US-017 | RAW-021 | UC022 | AC-048 – AC-049 | Thống kê | Đã có |
 | US-018 | RAW-022 | UC023 | AC-050 – AC-051 | Thống kê | Đã có |
@@ -504,11 +502,10 @@ use case, AC và trạng thái. Ma trận gốc có thêm cột Epic, Feature �
 | TS-001 | RAW-034 | – | AC-066 – AC-067 | Hệ thống | Đã có |
 | TS-002 | RAW-033, RAW-017 | – | AC-068 – AC-069 | Hệ thống | Đã có |
 | TS-003 | RAW-024 | – | AC-070 – AC-071 | Hệ thống | Đã có |
-| TS-004 | RAW-037 | – | AC-072 | Hệ thống | Sprint 4 |
+| TS-004 | RAW-037 | – | AC-072 | Hệ thống | Đã có (K8 chờ) |
 | US-024 | RAW-029 | – | AC-101 – AC-109 | Phí gửi xe | v2.0 |
 | US-025 | RAW-030 | – | AC-110 – AC-119 | Thu hộ | v2.0 |
 
-Nhận xét: 18 trên 29 mục của v1.0 (27 user story và câu chuyện kỹ thuật,
-trừ hai mục v2.0) đã có trên `main`, thêm US-008 và US-016 có một phần,
-ứng với 58 trên 79 AC. Mỗi user story
+Nhận xét: 34 trên 36 mục đã có trên `main`; hai mục còn lại (US-024,
+US-025) thuộc v2.0. Mỗi user story
 v1.0 ứng đúng một UC, riêng UC017 gồm US-011 và US-012.
