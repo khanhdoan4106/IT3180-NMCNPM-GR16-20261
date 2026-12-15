@@ -168,6 +168,24 @@ class ChotCongNoServiceTest {
     }
 
     @Test
+    void khoanGuiXeVaThuHoKhongTinhTheoDienTich() {
+        khoanDao.ds.add(new KhoanPhi(20, "Phí gửi xe máy",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_XE_MAY,
+                BigDecimal.valueOf(70000), LocalDate.of(2026, 1, 1), null,
+                TrangThaiKhoanPhi.DANG_THU, null));
+        khoanDao.ds.add(new KhoanPhi(21, "Thu hộ tiền điện",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THU_HO, null,
+                LocalDate.of(2026, 1, 1), null, TrangThaiKhoanPhi.DANG_THU,
+                null));
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+
+        service.chot(THANG_11);
+
+        assertTrue(phaiNopDao.luu.stream()
+                .noneMatch(p -> p.khoanPhiId() >= 20));
+    }
+
+    @Test
     void khongCoKhoanBatBuocThiBaoLoiVaKhongGhi() {
         khoanDao.ds.removeIf(k -> k.loai() == LoaiKhoanPhi.BAT_BUOC);
         hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));

@@ -137,3 +137,28 @@ FROM tam_tru_tam_vang t JOIN nhan_khau n ON n.id = t.nhan_khau_id
 WHERE NOT EXISTS (SELECT 1 FROM bien_dong_nhan_khau b
                   WHERE b.nhan_khau_id = n.id AND b.loai = t.loai
                     AND b.ngay = t.tu_ngay);
+
+-- v2.0 (US-024, US-025): khoan gui xe va khoan thu ho. Chi them ten chua co,
+-- nen CSDL da chay migration_v2.sql khong bi trung.
+INSERT INTO khoan_phi (ten, loai, cach_tinh, don_gia, tu_ngay)
+SELECT d.ten, 'BAT_BUOC', d.cach_tinh, d.don_gia, '2026-01-01'
+FROM (SELECT 'Phí gửi xe máy' AS ten, 'THEO_XE_MAY' AS cach_tinh,
+             70000 AS don_gia
+      UNION ALL SELECT 'Phí gửi ô tô', 'THEO_O_TO', 1200000
+      UNION ALL SELECT 'Thu hộ tiền điện', 'THU_HO', NULL
+      UNION ALL SELECT 'Thu hộ tiền nước', 'THU_HO', NULL
+      UNION ALL SELECT 'Thu hộ tiền internet', 'THU_HO', NULL) AS d
+WHERE NOT EXISTS (SELECT 1 FROM khoan_phi k WHERE k.ten = d.ten);
+
+-- Phuong tien mau (US-024). Chay lai khong sinh trung (theo bien so).
+INSERT INTO phuong_tien (ho_id, loai, bien_so, ngay_bat_dau, ngay_ngung)
+SELECT h.id, d.loai, d.bien_so, d.bat_dau, d.ngung
+FROM (SELECT 'A0601' AS ma, 'XE_MAY' AS loai, '29X112345' AS bien_so,
+             '2026-01-01' AS bat_dau, NULL AS ngung
+      UNION ALL SELECT 'A0601', 'XE_MAY', '29X167890', '2026-12-10', NULL
+      UNION ALL SELECT 'A0601', 'O_TO', '30A12345', '2026-03-01', NULL
+      UNION ALL SELECT 'A1205', 'XE_MAY', '29H155555', '2026-02-01',
+             '2026-11-15'
+      UNION ALL SELECT 'PH01', 'O_TO', '30E99999', '2026-01-01', NULL) AS d
+JOIN ho_gia_dinh h ON h.ma_dang_o = d.ma
+WHERE NOT EXISTS (SELECT 1 FROM phuong_tien p WHERE p.bien_so = d.bien_so);

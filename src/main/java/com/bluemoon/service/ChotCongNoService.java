@@ -5,6 +5,7 @@ import com.bluemoon.dao.HoGiaDinhDao;
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDao;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KetQuaChotCongNo;
@@ -349,7 +350,10 @@ public class ChotCongNoService {
             LocalDate cuoiThang) {
         List<KhoanPhi> ketQua = new ArrayList<>();
         for (KhoanPhi kp : khoanPhiDao.layDanhSach()) {
-            if (kp.loai() != LoaiKhoanPhi.BAT_BUOC || kp.donGia() == null) {
+            // Phí gửi xe (US-024, AC-106) và thu hộ (US-025) không tính
+            // theo diện tích: phí xe cần cách tính riêng theo số xe.
+            if (kp.loai() != LoaiKhoanPhi.BAT_BUOC
+                    || kp.cachTinh() != CachTinhPhi.THEO_DIEN_TICH) {
                 continue;
             }
             boolean batDauKipThang = !kp.tuNgay().isAfter(cuoiThang);

@@ -2,8 +2,8 @@
 
 Bản thiết kế cho US-024 (AC-101 – AC-109) và US-025 (AC-110 – AC-119), dựa
 trên giả định 62–73 (đã chốt 15/12) trong
-[11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md). **Chưa có
-mã nguồn; `schema.sql` chưa đổi.** Làm sau v1.0.0.
+[11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md). Làm trên nhánh `v2`, sau v1.0.0;
+phân công và cách làm: [v2-huong-dan.md](../v2-huong-dan.md).
 
 ## 1. Ý chính
 
@@ -14,7 +14,8 @@ và ở các **số liệu thu**, nơi tiền thu hộ phải tách ra (mục 4)
 
 ## 2. Thay đổi CSDL
 
-Bản nháp: [migration_v2.sql](migration_v2.sql), chưa chạy.
+Nâng cấp CSDL v1.0: [migration_v2.sql](../../database/migration_v2.sql);
+cài mới đã có trong `schema.sql`.
 
 | Bảng | Thay đổi | Lý do |
 |---|---|---|

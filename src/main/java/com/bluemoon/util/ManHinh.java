@@ -39,6 +39,9 @@ public enum ManHinh {
     // US-003
     TAM_TRU_TAM_VANG("Tạm trú, tạm vắng", NhomMenu.HO_GIA_DINH,
             "tam-tru-tam-vang.fxml", VaiTro.QUAN_TRI),
+    // US-024 (v2.0)
+    PHUONG_TIEN("Phương tiện", NhomMenu.HO_GIA_DINH,
+            "phuong-tien.fxml", VaiTro.QUAN_TRI),
     // US-004
     BAO_CAO_NHAN_KHAU("Báo cáo nhân khẩu", NhomMenu.HO_GIA_DINH,
             "bao-cao-nhan-khau.fxml",
@@ -51,6 +54,9 @@ public enum ManHinh {
     // đóng. Thủ quỹ được dùng (giả định 51).
     CHOT_CONG_NO("Chốt công nợ", NhomMenu.KHOAN_THU, "chot-cong-no.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
+    // US-025 (v2.0). Thủ quỹ thu được khoản thu hộ nhưng không nhập (AC-116)
+    NHAP_THU_HO("Nhập thu hộ", NhomMenu.KHOAN_THU, "nhap-thu-ho.fxml",
+            VaiTro.QUAN_TRI),
     // US-015
     THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, "thong-bao-phi.fxml",
             VaiTro.QUAN_TRI),

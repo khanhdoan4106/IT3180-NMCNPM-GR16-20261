@@ -29,7 +29,11 @@ public enum ThaoTac {
     MO_KHOA_TAI_KHOAN("Mở khóa tài khoản"),
     DAT_LAI_MAT_KHAU("Đặt lại mật khẩu"),
     SUA_THONG_TIN_TAI_KHOAN("Sửa thông tin tài khoản"),
-    DOI_MAT_KHAU("Đổi mật khẩu");
+    DOI_MAT_KHAU("Đổi mật khẩu"),
+    THEM_PHUONG_TIEN("Đăng ký phương tiện"),
+    SUA_PHUONG_TIEN("Sửa phương tiện"),
+    NGUNG_PHUONG_TIEN("Ngừng gửi phương tiện"),
+    NHAP_THU_HO("Nhập thu hộ");
 
     private final String nhan;
 
