@@ -11,14 +11,16 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bản JDBC của {@link NoDongDao}. */
+/** Bản JDBC của {@link NoDongDao} (US-017, AC-119). */
 public class NoDongDaoJdbc implements NoDongDao {
 
     private static final String SQL_DANH_SACH =
             "SELECT h.id AS ho_id, h.ma_can_ho, h.trang_thai, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
             + "COUNT(DISTINCT dt.thang) AS so_thang_no, "
-            + "SUM(pn.so_tien) AS tong_tien_no "
+            + "SUM(pn.so_tien) AS tong_tien_no, "
+            + "SUM(CASE WHEN kp.cach_tinh = 'THU_HO' "
+            + "THEN pn.so_tien ELSE 0 END) AS tien_thu_ho "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN ho_gia_dinh h ON h.id = pn.ho_id "
@@ -63,12 +65,14 @@ public class NoDongDaoJdbc implements NoDongDao {
             try (ResultSet rs = lenh.executeQuery()) {
                 while (rs.next()) {
                     BigDecimal tong = rs.getBigDecimal("tong_tien_no");
+                    BigDecimal thuHo = rs.getBigDecimal("tien_thu_ho");
                     ketQua.add(new HoNoDong(
                             rs.getInt("ho_id"),
                             rs.getString("ma_can_ho"),
                             rs.getString("ten_chu_ho"),
                             rs.getInt("so_thang_no"),
                             tong == null ? BigDecimal.ZERO : tong,
+                            thuHo == null ? BigDecimal.ZERO : thuHo,
                             "DANG_O".equals(rs.getString("trang_thai"))));
                 }
             }

@@ -17,7 +17,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
-/** Điều khiển màn hình danh sách hộ nợ đọng (US-017). */
+/** Điều khiển màn hình danh sách hộ nợ đọng (US-017, AC-119). */
 public class NoDongController {
 
     private final NoDongService service;
@@ -31,6 +31,7 @@ public class NoDongController {
     @FXML private TableColumn<HoNoDong, String> cotChuHo;
     @FXML private TableColumn<HoNoDong, String> cotSoThangNo;
     @FXML private TableColumn<HoNoDong, String> cotTongTienNo;
+    @FXML private TableColumn<HoNoDong, String> cotTienThuHo;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoRong;
 
@@ -61,6 +62,8 @@ public class NoDongController {
                 d.getValue().soThangNo() + " tháng"));
         cotTongTienNo.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangSo.format(d.getValue().tongTienNo()) + " đ"));
+        cotTienThuHo.setCellValueFactory(d -> new SimpleStringProperty(
+                dinhDangSo.format(d.getValue().tienThuHo()) + " đ"));
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         taiLai();
     }
