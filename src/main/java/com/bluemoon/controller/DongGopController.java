@@ -20,6 +20,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -174,7 +175,7 @@ public class DongGopController {
             o.setPrefColumnCount(8);
             o.setMaxWidth(Region.USE_PREF_SIZE);
             o.setOnAction(e -> luu());
-            o.setOnKeyReleased(e -> capNhatTong());
+            theoDoi(o.textProperty(), this::capNhatTong);
             oTheoQuy.put(quy.id(), o);
             Label loi = new Label();
             loi.getStyleClass().add("thong-bao-loi");
@@ -282,6 +283,13 @@ public class DongGopController {
         return quy.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
                 && quy.donGia() != null
                 ? SoTien.dinhDangDong(quy.donGia()) + "/hộ" : "Tùy tâm";
+    }
+
+    /**
+     * Gọi lại mỗi khi chữ trong ô đổi: gõ, dán bằng chuột hay gán từ mã.
+     */
+    static void theoDoi(StringProperty chu, Runnable capNhat) {
+        chu.addListener((o, cu, moi) -> capNhat.run());
     }
 
     private void capNhatTong() {

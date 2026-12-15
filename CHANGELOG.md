@@ -5,28 +5,47 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v1.0.0] – 15/12/2026 – Tuần chốt
+
+Bản cuối, bàn giao. Gồm 34 trong 36 story; US-024, US-025 để v2.0. UAT lần 2
+trên 98 bước đạt 95, ba lỗi đã sửa và chạy lại đạt. CSDL dựng mới từ
+`database/schema.sql` đã đủ; CSDL từ v0.4.0 không cần chạy gì thêm.
+
 ### Thêm
 
-- US-014: hủy phiếu thu lập nhầm trong ngày ở màn Phiếu thu, bắt buộc lý
-  do và hỏi xác nhận. Các khoản phải nộp trở lại chưa đóng, đóng góp trong
+- US-011 (#172): thu tất cả các khoản bắt buộc còn nợ của hộ bằng một nút,
+  hệ thống tự cộng tổng.
+- US-012 (#173): chọn tiền mặt hoặc chuyển khoản; phiếu lưu hình thức, người
+  thu, thời điểm.
+- US-013 (#174): xem trước và in biên lai sau khi thu, in lại ghi "BẢN IN
+  LẠI".
+- US-014 (#178): hủy phiếu thu lập nhầm trong ngày ở màn Phiếu thu, bắt buộc
+  lý do và hỏi xác nhận. Các khoản phải nộp trở lại chưa đóng, đóng góp trong
   phiếu không còn được tính. Quản trị viên hủy được mọi phiếu, Thủ quỹ chỉ
   hủy phiếu mình lập. Phiếu hủy được giữ lại kèm người hủy, thời điểm, lý
   do; biên lai của phiếu đó vẫn xem, in được và ghi "ĐÃ HỦY".
 - Màn Phiếu thu: ô tìm theo số biên lai hoặc căn hộ, cột "Người thu"; phiếu
   không hủy được thì nút "Hủy phiếu" mờ và có dòng nói lý do.
+- UAT lần 2 (#188): kịch bản 98 bước phủ AC-001 – AC-100, dữ liệu mẫu
+  `database/uat-du-lieu.sql`, ảnh chụp và biên bản
+  (`docs/testing/uat-lan-2.md`).
 
 ### Thay đổi
 
 - Biên lai bỏ dòng "Độc lập - Tự do - Hạnh phúc".
+- Nâng phiên bản lên `1.0.0`.
 
 ### Sửa
 
+- Sửa đợt tạm trú, tạm vắng: bấm Lưu thay đổi không còn im lặng khi đợt thiếu
+  số giấy, lý do hoặc nơi đến (#182, #185).
+- Đóng góp tự nguyện: "Tổng lần này" tính lại khi dán số tiền bằng chuột
+  (#183, #186).
+- Báo cáo thu: ô tháng hiện dd/MM/yyyy (#184, #187).
+- Trang chính: số trên trục Y của biểu đồ công nợ viết theo vi-VN (#181).
 - Biên lai in nhiều trang: đo chiều cao sau khi áp cỡ chữ, dòng dài không
   còn bị cắt thành "...".
-
-### Thay đổi
-
-- Bắt đầu tuần chốt: nâng phiên bản lên `1.0.0-SNAPSHOT`.
+- Test tích hợp mở kết nối theo giờ +07:00 như ứng dụng (#180).
 
 ## [v0.4.0] – 14/12/2026 – Sprint 4
 
@@ -470,7 +489,8 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.4.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v1.0.0...main
+[v1.0.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.4.0...v1.0.0
 [v0.4.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.3.0...v0.4.0
 [v0.3.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...v0.3.0
 [v0.2.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.1.0...v0.2.0

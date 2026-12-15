@@ -10,6 +10,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import com.bluemoon.util.DinhDangSoTruc?>
 <?import com.bluemoon.util.HinhBieuTuong?>
 
 <!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
@@ -103,7 +104,11 @@
                         <CategoryAxis label="Tháng"/>
                     </xAxis>
                     <yAxis>
-                        <NumberAxis forceZeroInRange="true"/>
+                        <NumberAxis forceZeroInRange="true">
+                            <tickLabelFormatter>
+                                <DinhDangSoTruc/>
+                            </tickLabelFormatter>
+                        </NumberAxis>
                     </yAxis>
                 </StackedBarChart>
             </VBox>

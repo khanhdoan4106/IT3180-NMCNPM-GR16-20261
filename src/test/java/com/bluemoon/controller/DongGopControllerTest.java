@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.math.BigDecimal;
+import java.util.concurrent.atomic.AtomicInteger;
+import javafx.beans.property.SimpleStringProperty;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -19,6 +21,16 @@ class DongGopControllerTest {
                 DongGopController.docSoTien("50.000"));
         assertEquals(new BigDecimal("50000"),
                 DongGopController.docSoTien(" 50.000 "));
+    }
+
+    @Test
+    void ac024_tongTinhLaiKhiChuDoiKeCaKhongGoPhim() {
+        // Dán bằng chuột chỉ đổi chữ, không phát sự kiện phím.
+        SimpleStringProperty chu = new SimpleStringProperty("");
+        AtomicInteger soLan = new AtomicInteger();
+        DongGopController.theoDoi(chu, soLan::incrementAndGet);
+        chu.set("80000");
+        assertEquals(1, soLan.get());
     }
 
     @Test
