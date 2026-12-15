@@ -5,6 +5,7 @@ hạn chế còn lại, cách nâng cấp CSDL. Nội dung lấy từ `CHANGELOG
 
 | Phiên bản | Ngày | Sprint | Ghi chú |
 |---|---|---|---|
+| v1.0.0 | 15/12/2026 | Tuần chốt | [v1.0.0.md](v1.0.0.md) |
 | v0.4.0 | 14/12/2026 | Sprint 4 | [v0.4.0.md](v0.4.0.md) |
 | v0.3.0 | 07/12/2026 | Sprint 3 | [v0.3.0.md](v0.3.0.md) |
 | v0.2.0 | 30/11/2026 | Sprint 2 | [v0.2.0.md](v0.2.0.md) |
