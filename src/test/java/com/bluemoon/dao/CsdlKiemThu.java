@@ -1,5 +1,6 @@
 package com.bluemoon.dao;
 
+import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
@@ -15,6 +16,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 import java.util.stream.Collectors;
 
 /**
@@ -38,8 +40,14 @@ final class CsdlKiemThu {
      * @return nguồn kết nối tới CSDL kiểm thử
      */
     static NguonKetNoi nguonUngDung() {
-        return () -> DriverManager.getConnection(url(),
-                bien("BLUEMOON_DB_USER"), bienTuyChon("BLUEMOON_DB_PASSWORD"));
+        // Mở như ứng dụng (phiên +07:00), để NOW() và CURDATE() không theo
+        // múi giờ máy chủ MySQL của nơi chạy test.
+        Properties cauHinh = new Properties();
+        cauHinh.setProperty("url", url());
+        cauHinh.setProperty("user", bien("BLUEMOON_DB_USER"));
+        cauHinh.setProperty("password",
+                bienTuyChon("BLUEMOON_DB_PASSWORD"));
+        return () -> KetNoiCsdl.moKetNoi(cauHinh);
     }
 
     /**
