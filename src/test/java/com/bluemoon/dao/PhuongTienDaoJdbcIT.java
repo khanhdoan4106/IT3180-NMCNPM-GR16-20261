@@ -251,6 +251,7 @@ class PhuongTienDaoJdbcIT {
                 return rs.getString(1);
             }
         }
+    }
 
     private String doiTuongNhatKy(String thaoTac) throws SQLException {
         String sql = "SELECT doi_tuong FROM nhat_ky WHERE thao_tac = ? "
