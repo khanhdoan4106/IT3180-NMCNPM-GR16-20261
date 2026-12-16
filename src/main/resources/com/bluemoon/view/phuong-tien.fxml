@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.PhuongTienController"
+      styleClass="trang">
+
+    <HBox styleClass="dau-trang">
+        <VBox HBox.hgrow="ALWAYS">
+            <Label text="Phương tiện" styleClass="tieu-de-trang"/>
+            <Label text="Xe máy, ô tô của các hộ, gồm xe đang gửi và đã ngừng."
+                   styleClass="mo-ta-trang" wrapText="true"
+                   minHeight="-Infinity"/>
+        </VBox>
+        <Button fx:id="nutLuu" text="Lưu phương tiện" onAction="#luu"
+                styleClass="nut-chinh" minWidth="-Infinity"/>
+    </HBox>
+
+    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
+           wrapText="true" visible="false"/>
+    <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
+           wrapText="true" visible="false"/>
+
+    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
+                fitToWidth="true" fitToHeight="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox styleClass="noi-dung">
+            <VBox styleClass="khung">
+                <VBox styleClass="dau-khung">
+                    <Label fx:id="tieuDeForm"
+                           text="ĐĂNG KÝ PHƯƠNG TIỆN MỚI"
+                           styleClass="tieu-de-khung"/>
+                    <Label fx:id="moTaForm"
+                           text="Các ô có dấu * là bắt buộc; biển số tự chuẩn hóa chữ hoa, bỏ dấu cách, chấm, gạch."
+                           styleClass="mo-ta-khung" wrapText="true"
+                           minHeight="-Infinity"/>
+                </VBox>
+                <GridPane styleClass="luoi-form">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50"/>
+                        <ColumnConstraints percentWidth="50"/>
+                    </columnConstraints>
+                    <VBox styleClass="o-form"
+                          GridPane.rowIndex="0" GridPane.columnIndex="0">
+                        <Label styleClass="nhan-truong"
+                               text="Hộ gia đình đang ở *"/>
+                        <ComboBox fx:id="oHoGiaDinh" maxWidth="Infinity"
+                                  promptText="Chọn mã căn hộ - tên chủ hộ..."/>
+                    </VBox>
+                    <VBox styleClass="o-form"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1">
+                        <Label styleClass="nhan-truong" text="Loại xe *"/>
+                        <ComboBox fx:id="oLoaiXe" maxWidth="Infinity"/>
+                    </VBox>
+                    <VBox styleClass="o-form"
+                          GridPane.rowIndex="1" GridPane.columnIndex="0">
+                        <Label styleClass="nhan-truong" text="Biển số *"/>
+                        <TextField fx:id="oBienSo" onAction="#luu"
+                                   promptText="VD: 29B1-123.45"/>
+                    </VBox>
+                    <VBox styleClass="o-form"
+                          GridPane.rowIndex="1" GridPane.columnIndex="1">
+                        <Label styleClass="nhan-truong"
+                               text="Ngày bắt đầu gửi *"/>
+                        <DatePicker fx:id="oNgayBatDau" maxWidth="Infinity"/>
+                    </VBox>
+                </GridPane>
+                <HBox styleClass="hang-nut">
+                    <Button fx:id="nutNhapLai" text="Nhập lại"
+                            onAction="#nhapLai"/>
+                </HBox>
+            </VBox>
+
+            <VBox styleClass="khung" VBox.vgrow="ALWAYS">
+                <VBox styleClass="dau-khung">
+                    <Label text="DANH SÁCH PHƯƠNG TIỆN"
+                           styleClass="tieu-de-khung"/>
+                    <Label text="Tìm theo biển số hoặc mã căn hộ; hiển thị cả xe đang gửi và xe đã ngừng."
+                           styleClass="mo-ta-khung" wrapText="true"
+                           minHeight="-Infinity"/>
+                </VBox>
+                <FlowPane styleClass="hang-thao-tac" alignment="CENTER_LEFT">
+                    <TextField fx:id="oTimKiem" prefWidth="260"
+                               promptText="Tìm biển số hoặc mã căn hộ..."
+                               onAction="#timKiem"/>
+                    <Button text="Tìm" onAction="#timKiem"
+                            minWidth="-Infinity"/>
+                    <Button text="Tải lại" onAction="#taiLai"
+                            minWidth="-Infinity"/>
+                    <Button fx:id="nutSua" text="Sửa"
+                            onAction="#suaPhuongTien" minWidth="-Infinity"/>
+                    <Button fx:id="nutNgungGui" text="Ngừng gửi"
+                            onAction="#ngungGuiPhuongTien"
+                            styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
+                </FlowPane>
+                <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
+                    <placeholder>
+                        <Label text="Chưa có phương tiện nào phù hợp."/>
+                    </placeholder>
+                    <columns>
+                        <TableColumn fx:id="cotMaCanHo" text="Căn hộ"
+                                     prefWidth="110" minWidth="90"
+                                     styleClass="cot-nhan-dien"/>
+                        <TableColumn fx:id="cotLoaiXe" text="Loại xe"
+                                     prefWidth="110" minWidth="90"/>
+                        <TableColumn fx:id="cotBienSo" text="Biển số"
+                                     prefWidth="180" minWidth="130"
+                                     styleClass="cot-gian"/>
+                        <TableColumn fx:id="cotNgayBatDau" text="Ngày bắt đầu"
+                                     prefWidth="130" minWidth="110"/>
+                        <TableColumn fx:id="cotNgayNgung" text="Ngày ngừng"
+                                     prefWidth="130" minWidth="110"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                     prefWidth="130" minWidth="110"/>
+                    </columns>
+                </TableView>
+            </VBox>
+        </VBox>
+    </ScrollPane>
+</VBox>

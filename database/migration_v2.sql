@@ -1,8 +1,8 @@
--- BẢN NHÁP cho v2.0 (US-024, US-025). CHƯA CHẠY, CHƯA KIỂM.
--- Không chạy trước khi có mã nguồn v2.0: ứng dụng v1.0 không đọc được các
--- giá trị cach_tinh mới. Khi làm v2.0: chuyển sang database/, gộp vào
--- schema.sql, chạy thử trên CSDL tạm, sao lưu CSDL thật trước khi nâng cấp.
--- Chạy đúng một lần bằng root.
+-- v2.0 (US-024, US-025): nâng cấp CSDL v1.0 đang dùng. Chạy đúng một lần
+-- bằng root, trên CSDL đã chọn; sao lưu trước khi chạy. CSDL mới dựng từ
+-- schema.sql không cần chạy. CSDL đã nâng cấp thì ứng dụng v1.0 không đọc
+-- được các giá trị cach_tinh mới. Lệnh chạy: docs/v2-huong-dan.md.
+SET NAMES utf8mb4;
 
 -- Khoản thu: thêm cách tính theo xe và thu hộ.
 ALTER TABLE khoan_phi

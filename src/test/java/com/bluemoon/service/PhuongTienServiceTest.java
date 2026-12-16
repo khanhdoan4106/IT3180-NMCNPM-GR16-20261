@@ -1,0 +1,183 @@
+package com.bluemoon.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.bluemoon.dao.PhuongTienDao;
+import com.bluemoon.model.LoaiPhuongTien;
+import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhuongTien;
+import com.bluemoon.model.VaiTro;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Kiểm thử nghiệp vụ và phân quyền quản lý phương tiện (US-024). */
+class PhuongTienServiceTest {
+
+    private static final NguoiDung QUAN_TRI = new NguoiDung(
+            1, "admin", "Quản trị viên", VaiTro.QUAN_TRI);
+    private static final NguoiDung THU_QUY = new NguoiDung(
+            2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY);
+    private static final LocalDate NGAY = LocalDate.of(2026, 12, 1);
+
+    private DaoGia daoGia;
+    private PhuongTienService service;
+
+    @BeforeEach
+    void khoiTao() {
+        daoGia = new DaoGia();
+        service = new PhuongTienService(daoGia);
+    }
+
+    @AfterEach
+    void dangXuat() {
+        PhienDangNhap.ketThuc();
+    }
+
+    @Test
+    void chuaDangNhapHoacThuQuy_BiTuChoi() {
+        assertThrows(LoiKhongCoQuyen.class, () -> service.timKiem(""));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.dangKy(1, LoaiPhuongTien.XE_MAY,
+                        "29B1-123.45", NGAY));
+
+        PhienDangNhap.batDau(THU_QUY);
+        assertThrows(LoiKhongCoQuyen.class, () -> service.timKiem(""));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.capNhat(1, 1, LoaiPhuongTien.O_TO,
+                        "30A-123.45", NGAY));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.ngungGui(1, NGAY));
+    }
+
+    @Test
+    void chuanHoaBienSo_BoKhoangTrangChamGachVaInHoa() {
+        assertEquals("29B112345",
+                PhuongTienService.chuanHoaBienSo(" 29b1 - 123.45 "));
+        assertEquals("", PhuongTienService.chuanHoaBienSo(null));
+    }
+
+    @Test
+    void dangKyHopLe_ChuanHoaVaLuuDao() {
+        PhienDangNhap.batDau(QUAN_TRI);
+
+        int id = service.dangKy(10, LoaiPhuongTien.XE_MAY,
+                "29b1 - 123.45", NGAY);
+
+        assertEquals(1, id);
+        assertEquals("29B112345", daoGia.ds.get(0).bienSo());
+    }
+
+    @Test
+    void dangKyThieuHoacSaiBienSo_BaoLoi() {
+        PhienDangNhap.batDau(QUAN_TRI);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(0, LoaiPhuongTien.XE_MAY,
+                        "29B112345", NGAY));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(1, null, "29B112345", NGAY));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(1, LoaiPhuongTien.XE_MAY,
+                        "29B112345", null));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(1, LoaiPhuongTien.XE_MAY, "   ", NGAY));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(1, LoaiPhuongTien.XE_MAY, "29A1", NGAY));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(1, LoaiPhuongTien.XE_MAY,
+                        "29A1@123", NGAY));
+    }
+
+    @Test
+    void dangKyTrungBienSoDangGui_BaoLoiKemCanHo() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        daoGia.ds.add(new PhuongTien(5, 10, "A0601",
+                LoaiPhuongTien.XE_MAY, "29B112345", NGAY, null));
+
+        var loi = assertThrows(IllegalArgumentException.class,
+                () -> service.dangKy(11, LoaiPhuongTien.XE_MAY,
+                        "29b1.123-45", NGAY));
+
+        assertTrue(loi.getMessage().contains("A0601"));
+    }
+
+    @Test
+    void capNhatGiuBienSoCuaMinhDuoc_TrungXeKhacBiChan() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        daoGia.ds.add(new PhuongTien(5, 10, "A0601",
+                LoaiPhuongTien.XE_MAY, "29B112345", NGAY, null));
+        daoGia.ds.add(new PhuongTien(6, 11, "A0602",
+                LoaiPhuongTien.O_TO, "30A99999", NGAY, null));
+
+        service.capNhat(5, 10, LoaiPhuongTien.O_TO, "29b1-123.45", NGAY);
+        assertEquals(LoaiPhuongTien.O_TO, daoGia.xeCapNhat.loai());
+
+        var loi = assertThrows(IllegalArgumentException.class,
+                () -> service.capNhat(5, 10, LoaiPhuongTien.O_TO,
+                        "30a-999.99", NGAY));
+        assertTrue(loi.getMessage().contains("A0602"));
+    }
+
+    @Test
+    void ngungGuiThieuNgayHoacId_BaoLoi() {
+        PhienDangNhap.batDau(QUAN_TRI);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> service.ngungGui(0, NGAY));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.ngungGui(1, null));
+
+        service.ngungGui(5, NGAY.plusDays(10));
+        assertEquals(5, daoGia.idNgung);
+    }
+
+    private static class DaoGia implements PhuongTienDao {
+        final List<PhuongTien> ds = new ArrayList<>();
+        PhuongTien xeCapNhat;
+        int idNgung;
+
+        @Override
+        public List<PhuongTien> timKiem(String tuKhoa) {
+            return List.copyOf(ds);
+        }
+
+        @Override
+        public Optional<PhuongTien> timDangGuiTheoBienSo(String bienSo) {
+            return ds.stream()
+                    .filter(x -> x.dangGui() && x.bienSo().equals(bienSo))
+                    .findFirst();
+        }
+
+        @Override
+        public int them(PhuongTien xe, NguoiDung nguoiDung) {
+            int id = ds.size() + 1;
+            ds.add(new PhuongTien(id, xe.hoId(), "A0601", xe.loai(),
+                    xe.bienSo(), xe.ngayBatDau(), null));
+            return id;
+        }
+
+        @Override
+        public void capNhat(PhuongTien xe, NguoiDung nguoiDung) {
+            this.xeCapNhat = xe;
+        }
+
+        @Override
+        public void ngungGui(int id, LocalDate ngayNgung,
+                NguoiDung nguoiDung) {
+            this.idNgung = id;
+        }
+
+        @Override
+        public List<PhuongTien> danhSachTinhPhi(YearMonth thang) {
+            return List.of();
+        }
+    }
+}

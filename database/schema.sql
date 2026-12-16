@@ -140,8 +140,10 @@ CREATE TABLE IF NOT EXISTS khoan_phi (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     ten        VARCHAR(100)  NOT NULL,
     loai       ENUM('BAT_BUOC', 'TU_NGUYEN') NOT NULL,
-    cach_tinh  ENUM('THEO_DIEN_TICH', 'CO_DINH_THEO_HO', 'KHONG_CO_DINH')
-                             NOT NULL,
+    -- US-024, US-025 (v2.0): THEO_XE_MAY, THEO_O_TO là phí gửi xe (đ/xe);
+    -- THU_HO là tiền điện, nước, internet thu hộ, không có đơn giá.
+    cach_tinh  ENUM('THEO_DIEN_TICH', 'CO_DINH_THEO_HO', 'KHONG_CO_DINH',
+                    'THEO_XE_MAY', 'THEO_O_TO', 'THU_HO') NOT NULL,
     don_gia    DECIMAL(12, 2) NULL,
     tu_ngay    DATE          NOT NULL,
     den_ngay   DATE          NULL,
@@ -150,11 +152,12 @@ CREATE TABLE IF NOT EXISTS khoan_phi (
     ngay_tao   DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_kp_ten_dot UNIQUE (ten, tu_ngay),
     CONSTRAINT chk_kp_don_gia CHECK (
-        (cach_tinh = 'KHONG_CO_DINH' AND don_gia IS NULL)
-        OR (cach_tinh <> 'KHONG_CO_DINH' AND don_gia IS NOT NULL
-            AND don_gia > 0)),
+        (cach_tinh IN ('KHONG_CO_DINH', 'THU_HO') AND don_gia IS NULL)
+        OR (cach_tinh NOT IN ('KHONG_CO_DINH', 'THU_HO')
+            AND don_gia IS NOT NULL AND don_gia > 0)),
     CONSTRAINT chk_kp_bat_buoc CHECK (
-        loai = 'TU_NGUYEN' OR cach_tinh = 'THEO_DIEN_TICH'),
+        loai = 'TU_NGUYEN' OR cach_tinh IN
+            ('THEO_DIEN_TICH', 'THEO_XE_MAY', 'THEO_O_TO', 'THU_HO')),
     CONSTRAINT chk_kp_ngay CHECK (
         (loai = 'BAT_BUOC' OR den_ngay IS NOT NULL)
         AND (den_ngay IS NULL OR den_ngay >= tu_ngay))
@@ -182,6 +185,8 @@ CREATE TABLE IF NOT EXISTS phai_nop (
     dot_thu_id   INT           NOT NULL,
     ho_id        INT           NOT NULL,
     khoan_phi_id INT           NOT NULL,
+    -- US-024: số xe lúc chốt của khoản gửi xe; khoản khác luôn là 1
+    so_luong     SMALLINT      NOT NULL DEFAULT 1,
     dien_tich    DECIMAL(6, 2)  NOT NULL,
     don_gia      DECIMAL(12, 2) NOT NULL,
     so_tien_goc  DECIMAL(14, 2) NOT NULL,
@@ -197,7 +202,27 @@ CREATE TABLE IF NOT EXISTS phai_nop (
         REFERENCES tai_khoan (id),
     CONSTRAINT uq_pn_dot_ho_khoan UNIQUE (dot_thu_id, ho_id, khoan_phi_id),
     CONSTRAINT chk_pn_so_tien CHECK (so_tien >= 0 AND so_tien_goc >= 0),
+    CONSTRAINT chk_pn_so_luong CHECK (so_luong >= 1),
     INDEX idx_pn_ho (ho_id, dot_thu_id)
+);
+
+-- US-024 (v2.0): phương tiện của hộ. Không xóa; ngừng gửi ghi ngay_ngung.
+-- Biển số chỉ duy nhất trong các xe đang gửi (cột sinh bien_so_dang_gui).
+CREATE TABLE IF NOT EXISTS phuong_tien (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    ho_id        INT         NOT NULL,
+    loai         ENUM('XE_MAY', 'O_TO') NOT NULL,
+    bien_so      VARCHAR(15) NOT NULL,
+    ngay_bat_dau DATE        NOT NULL,
+    ngay_ngung   DATE        NULL,
+    ngay_tao     DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    bien_so_dang_gui VARCHAR(15) AS
+        (IF(ngay_ngung IS NULL, bien_so, NULL)) STORED,
+    CONSTRAINT fk_pt_xe_ho FOREIGN KEY (ho_id) REFERENCES ho_gia_dinh (id),
+    CONSTRAINT uq_xe_bien_so_dang_gui UNIQUE (bien_so_dang_gui),
+    CONSTRAINT chk_xe_ngay CHECK (
+        ngay_ngung IS NULL OR ngay_ngung >= ngay_bat_dau),
+    INDEX idx_xe_ho (ho_id)
 );
 
 -- AC-039: bộ đếm số biên lai theo năm. Khóa dòng của năm trong cùng
@@ -293,7 +318,9 @@ CREATE TABLE IF NOT EXISTS nhat_ky (
         'DOI_CHU_HO', 'GHI_TAM_TRU_TAM_VANG', 'SUA_TAM_TRU_TAM_VANG',
         'TAO_TAI_KHOAN', 'DOI_VAI_TRO', 'KHOA_TAI_KHOAN',
         'MO_KHOA_TAI_KHOAN', 'DAT_LAI_MAT_KHAU',
-        'SUA_THONG_TIN_TAI_KHOAN', 'DOI_MAT_KHAU')),
+        'SUA_THONG_TIN_TAI_KHOAN', 'DOI_MAT_KHAU',
+        'THEM_PHUONG_TIEN', 'SUA_PHUONG_TIEN', 'NGUNG_PHUONG_TIEN',
+        'NHAP_THU_HO')),
     INDEX idx_nky_thoi_diem (thoi_diem)
 );
 

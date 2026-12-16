@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<!-- US-025: thêm fx:controller và nội dung màn hình. -->
+<VBox xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="trang">
+    <VBox>
+        <Label text="Nhập thu hộ" styleClass="tieu-de-trang"/>
+        <Label text="Nhập tiền điện, nước, internet thu hộ từ tệp CSV."
+               styleClass="mo-ta-trang" wrapText="true"
+               minHeight="-Infinity"/>
+    </VBox>
+</VBox>
