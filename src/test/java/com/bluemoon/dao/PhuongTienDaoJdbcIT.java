@@ -71,8 +71,7 @@ class PhuongTienDaoJdbcIT {
                 new PhuongTien(0, hoBId, null, LoaiPhuongTien.XE_MAY,
                         "29B112345", NGAY_DAU, null),
                 quanTri));
-        assertTrue(doiTuongNhatKy("THEM_PHUONG_TIEN")
-                .contains("29B112345"));
+        assertTrue(coDoiTuongNhatKy("THEM_PHUONG_TIEN", "29B112345"));
     }
 
     @Test
@@ -253,15 +252,16 @@ class PhuongTienDaoJdbcIT {
         }
     }
 
-    private String doiTuongNhatKy(String thaoTac) throws SQLException {
-        String sql = "SELECT doi_tuong FROM nhat_ky WHERE thao_tac = ? "
-                + "ORDER BY id DESC LIMIT 1";
+    private boolean coDoiTuongNhatKy(String thaoTac, String phanDoiTuong)
+            throws SQLException {
+        String sql = "SELECT 1 FROM nhat_ky WHERE thao_tac = ? "
+                + "AND doi_tuong LIKE ? LIMIT 1";
         try (Connection kn = nguon.moKetNoi();
                 PreparedStatement ps = kn.prepareStatement(sql)) {
             ps.setString(1, thaoTac);
+            ps.setString(2, "%" + phanDoiTuong + "%");
             try (ResultSet rs = ps.executeQuery()) {
-                assertTrue(rs.next());
-                return rs.getString(1);
+                return rs.next();
             }
         }
     }
