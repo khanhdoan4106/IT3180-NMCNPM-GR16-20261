@@ -92,7 +92,7 @@
                                      prefWidth="170" minWidth="168"/>
                         <TableColumn fx:id="cotKhoan" styleClass="cot-nhan-dien" text="Khoản thu"
                                      prefWidth="105" minWidth="102"/>
-                        <TableColumn fx:id="cotDienTich" text="Diện tích"
+                        <TableColumn fx:id="cotDienTich" text="Diện tích / xe"
                                      prefWidth="102" minWidth="102" maxWidth="102"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"

@@ -12,8 +12,10 @@ import java.time.YearMonth;
  * @param thangDot tháng chốt công nợ của khoản
  * @param tenKhoanPhi tên khoản phí
  * @param dienTich diện tích căn hộ lúc chốt (m²)
- * @param donGia đơn giá lúc chốt (đ/m²)
+ * @param donGia đơn giá lúc chốt
  * @param soTien số tiền cần đóng (đã trừ/điều chỉnh theo US-008, &gt; 0)
+ * @param soLuong số lượng phương tiện lúc chốt
+ * @param cachTinh cách tính của khoản phí
  */
 public record DongThongBaoPhi(
         int phaiNopId,
@@ -21,7 +23,17 @@ public record DongThongBaoPhi(
         String tenKhoanPhi,
         BigDecimal dienTich,
         BigDecimal donGia,
-        BigDecimal soTien) {
+        BigDecimal soTien,
+        int soLuong,
+        CachTinhPhi cachTinh) {
+
+    /** Tương thích với các khoản phí không tính theo số xe. */
+    public DongThongBaoPhi(int phaiNopId, YearMonth thangDot,
+            String tenKhoanPhi, BigDecimal dienTich, BigDecimal donGia,
+            BigDecimal soTien) {
+        this(phaiNopId, thangDot, tenKhoanPhi, dienTich, donGia, soTien, 1,
+                CachTinhPhi.THEO_DIEN_TICH);
+    }
 
     /**
      * Hạn nộp của khoản bắt buộc là ngày cuối tháng chốt công nợ (giả định

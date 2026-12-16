@@ -112,8 +112,8 @@ public class KhoanPhiService {
     }
 
     /**
-     * Các khoản phí bắt buộc (phí dịch vụ, phí quản lý), không lọc theo từ
-     * khóa tìm kiếm, dùng cho ô chọn đổi đơn giá và phần tính thử (US-005).
+     * Các khoản phí bắt buộc có đơn giá, không lọc theo từ khóa tìm kiếm,
+     * dùng cho ô chọn đổi đơn giá và phần tính thử (US-005, US-024).
      *
      * @return danh sách khoản bắt buộc
      * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
@@ -121,7 +121,9 @@ public class KhoanPhiService {
     public List<KhoanPhi> layKhoanBatBuoc() {
         List<KhoanPhi> ketQua = new ArrayList<>();
         for (KhoanPhi kp : layDanhSach()) {
-            if (kp.loai() == LoaiKhoanPhi.BAT_BUOC) {
+            if (kp.loai() == LoaiKhoanPhi.BAT_BUOC
+                    && kp.cachTinh() != CachTinhPhi.THU_HO
+                    && kp.donGia() != null) {
                 ketQua.add(kp);
             }
         }
@@ -348,7 +350,7 @@ public class KhoanPhiService {
         }
         if (donGiaMoi.compareTo(BigDecimal.ZERO) <= 0) {
             throw new LoiNhapLieu(Collections.singletonMap(
-                    O.DON_GIA, "Đơn giá phải lớn hơn 0 đ/m²."));
+                    O.DON_GIA, "Đơn giá phải lớn hơn 0."));
         }
         Optional<String> loiMuc = kiemTraMucTien("Đơn giá", donGiaMoi);
         if (loiMuc.isPresent()) {
@@ -363,18 +365,24 @@ public class KhoanPhiService {
             throw new LoiNghiepVu(
                     "Chỉ được sửa đơn giá cho khoản phí bắt buộc.");
         }
+        if (kp.cachTinh() == CachTinhPhi.THU_HO
+                || kp.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
+                || kp.cachTinh() == CachTinhPhi.KHONG_CO_DINH) {
+            throw new LoiNghiepVu(
+                    "Khoản phí này không áp dụng cập nhật đơn giá.");
+        }
 
-        // Lược đồ không có cột phân loại phí, ứng dụng cũng không tạo hay đổi
-        // tên khoản bắt buộc, nên nhận phí dịch vụ, phí quản lý theo tên.
-        String tenLower = kp.ten().toLowerCase(Locale.ROOT);
-        if (tenLower.contains("dịch vụ")) {
+        String donVi = donVi(kp.cachTinh());
+        if (kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH
+                && kp.ten().toLowerCase(Locale.ROOT).contains("dịch vụ")) {
             if (donGiaMoi.compareTo(PHI_DICH_VU_TOI_THIEU) < 0
                     || donGiaMoi.compareTo(PHI_DICH_VU_TOI_DA) > 0) {
                 throw new LoiNhapLieu(Collections.singletonMap(
                         O.DON_GIA,
                         "Đơn giá phí dịch vụ phải từ 2.500 đến 16.500 đ/m²."));
             }
-        } else if (tenLower.contains("quản lý")) {
+        } else if (kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH
+                && kp.ten().toLowerCase(Locale.ROOT).contains("quản lý")) {
             if (donGiaMoi.compareTo(PHI_QUAN_LY_TOI_THIEU) < 0) {
                 throw new LoiNhapLieu(Collections.singletonMap(
                         O.DON_GIA,
@@ -386,9 +394,17 @@ public class KhoanPhiService {
         BigDecimal donGiaCu = kp.donGia() == null
                 ? BigDecimal.ZERO : kp.donGia();
         String noiDung = String.format(viVn,
-                "Đổi đơn giá từ %,.0f đ/m² thành %,.0f đ/m²",
-                donGiaCu, donGiaMoi);
+                "Đổi đơn giá từ %,.0f %s thành %,.0f %s",
+                donGiaCu, donVi, donGiaMoi, donVi);
 
         khoanPhiDao.capNhatDonGia(khoanPhiId, donGiaMoi, nguoiDung, noiDung);
+    }
+
+    private static String donVi(CachTinhPhi cachTinh) {
+       return switch (cachTinh) {
+           case THEO_DIEN_TICH -> "đ/m²";
+           case THEO_XE_MAY, THEO_O_TO -> "đ/xe/tháng";
+           default -> "đ";
+       };
     }
 }

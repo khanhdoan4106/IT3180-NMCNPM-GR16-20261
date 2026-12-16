@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongBienLai;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
@@ -123,6 +124,10 @@ class BienLaiServiceTest {
                 .moTa());
         assertEquals("Quỹ khuyến học", new DongBienLai("Quỹ khuyến học",
                 null, BigDecimal.ONE).moTa());
+        assertEquals("Phí xe máy – tháng 11/2026 (2 xe)",
+                new DongBienLai("Phí xe máy", YearMonth.of(2026, 11),
+                        BigDecimal.valueOf(140000), 2,
+                        CachTinhPhi.THEO_XE_MAY).moTa());
     }
 
     @Test

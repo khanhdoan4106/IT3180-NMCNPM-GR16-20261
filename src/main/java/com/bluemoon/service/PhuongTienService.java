@@ -13,7 +13,8 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 /**
- * Nghiệp vụ quản lý phương tiện theo hộ gia đình (US-024: AC-101 – AC-105).
+ * Nghiệp vụ quản lý phương tiện theo hộ gia đình (US-024: AC-101 – AC-105,
+ * AC-109).
  */
 public class PhuongTienService {
 

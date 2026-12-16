@@ -3,6 +3,7 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongBienLai;
 import com.bluemoon.model.NguoiDung;
 import java.sql.Connection;
@@ -53,11 +54,12 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             + NGUOI_HUY
             + "WHERE p.id = ?";
 
-    private static final String SQL_CAC_KHOAN = "SELECT k.ten, d.thang, "
-            + "ct.so_tien FROM phieu_thu_chi_tiet ct "
-            + "JOIN khoan_phi k ON k.id = ct.khoan_phi_id "
+    private static final String SQL_CAC_KHOAN = "SELECT kp.ten, d.thang, "
+            + "ct.so_tien, COALESCE(pn.so_luong, 1) AS so_luong, "
+            + "kp.cach_tinh FROM phieu_thu_chi_tiet ct "
             + "LEFT JOIN phai_nop pn ON pn.id = ct.phai_nop_id "
             + "LEFT JOIN dot_thu d ON d.id = pn.dot_thu_id "
+            + "JOIN khoan_phi kp ON kp.id = ct.khoan_phi_id "
             + "WHERE ct.phieu_thu_id = ? "
             + "ORDER BY ct.id";
 
@@ -169,7 +171,9 @@ public class BienLaiDaoJdbc implements BienLaiDao {
                     ketQua.add(new DongBienLai(rs.getString("ten"),
                             thang == null ? null
                                     : YearMonth.from(thang.toLocalDate()),
-                            rs.getBigDecimal("so_tien")));
+                            rs.getBigDecimal("so_tien"),
+                            rs.getInt("so_luong"),
+                            CachTinhPhi.valueOf(rs.getString("cach_tinh"))));
                 }
             }
         }

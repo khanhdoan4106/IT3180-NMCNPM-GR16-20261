@@ -4,6 +4,7 @@ import com.bluemoon.dao.DotThuDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.ThongBaoPhiDaoJdbc;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongThongBaoPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.HoThongBaoPhi;
@@ -508,8 +509,13 @@ public class ThongBaoPhiController {
             String ten = kemThang
                     ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
                     : d.tenKhoanPhi();
-            String chiTiet = DienTich.dinhDang(d.dienTich())
-                    + " × " + SoTien.dinhDangDong(d.donGia());
+            String chiTiet = d.cachTinh() == CachTinhPhi.THEO_XE_MAY
+                    || d.cachTinh() == CachTinhPhi.THEO_O_TO
+                    ? d.soLuong() + " xe × "
+                            + SoTien.dinhDangDong(d.donGia())
+                            + " đ/xe/tháng"
+                    : DienTich.dinhDang(d.dienTich())
+                            + " × " + SoTien.dinhDangDong(d.donGia());
             String[] o = {ten, chiTiet, Ngay.dinhDang(d.hanNop()),
                 SoTien.dinhDangDong(d.soTien())};
             ds.add(new DongIn(hangKhoan(o, false, rong), true));

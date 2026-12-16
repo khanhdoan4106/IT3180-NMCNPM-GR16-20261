@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongThongBaoPhi;
 import java.sql.Connection;
 import java.sql.Date;
@@ -20,8 +21,8 @@ public class ThongBaoPhiDaoJdbc implements ThongBaoPhiDao {
             "SELECT thang FROM dot_thu ORDER BY thang DESC";
 
     private static final String SQL_CHON_KHOAN = "SELECT pn.id, pn.ho_id, "
-            + "dt.thang, kp.ten AS ten_khoan, pn.dien_tich, pn.don_gia, "
-            + "pn.so_tien "
+    + "dt.thang, kp.ten AS ten_khoan, pn.dien_tich, pn.don_gia, "
+    + "pn.so_tien, pn.so_luong, kp.cach_tinh "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
@@ -116,6 +117,8 @@ public class ThongBaoPhiDaoJdbc implements ThongBaoPhiDao {
                 kq.getString("ten_khoan"),
                 kq.getBigDecimal("dien_tich"),
                 kq.getBigDecimal("don_gia"),
-                kq.getBigDecimal("so_tien"));
+                kq.getBigDecimal("so_tien"),
+                kq.getInt("so_luong"),
+                CachTinhPhi.valueOf(kq.getString("cach_tinh")));
     }
 }

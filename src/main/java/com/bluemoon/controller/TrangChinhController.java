@@ -6,6 +6,7 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDaoJdbc;
+import com.bluemoon.dao.PhuongTienDaoJdbc;
 import com.bluemoon.dao.ThongKeDaoJdbc;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.SoLieuCuDan;
@@ -62,7 +63,8 @@ public class TrangChinhController {
             new ThongKeService(new ThongKeDaoJdbc());
     private final ChotCongNoService chotCongNoService =
             new ChotCongNoService(new HoGiaDinhDaoJdbc(),
-                    new KhoanPhiDaoJdbc(), new DotThuDaoJdbc(),
+                    new KhoanPhiDaoJdbc(), new PhuongTienDaoJdbc(),
+                    new DotThuDaoJdbc(),
                     new PhaiNopDaoJdbc());
     private final NumberFormat dinhDangSo =
             NumberFormat.getIntegerInstance(Locale.forLanguageTag("vi-VN"));

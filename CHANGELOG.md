@@ -5,6 +5,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- US-024 (#200): tính phí gửi xe máy/ô tô theo số xe đủ điều kiện trong tháng,
+  cho phép cập nhật đơn giá, hiển thị số xe trên khoản phải nộp/tra cứu,
+  biên lai và thông báo phí; ghi nhật ký đăng ký, sửa và ngừng gửi xe.
+
 ## [v1.0.0] – 15/12/2026 – Tuần chốt
 
 Bản cuối, bàn giao. Gồm 34 trong 36 story; US-024, US-025 để v2.0. UAT lần 2

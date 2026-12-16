@@ -89,6 +89,8 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label loiDonGia;
     @FXML
+    private Label lblNhanDonGiaMoi;
+    @FXML
     private TextField oGhiChu;
     @FXML
     private DatePicker oTuNgay;
@@ -193,9 +195,13 @@ public class DanhMucKhoanThuController {
         cboKhoanPhiBatBuoc.valueProperty().addListener((obs, cu, moi) -> {
             if (moi != null && moi.donGia() != null) {
                 lblDonGiaHienTai.setText(
-                        SoTien.dinhDangDong(moi.donGia()) + "/m²");
+                        SoTien.dinhDangDong(moi.donGia())
+                                + donViDonGia(moi.cachTinh()));
+                lblNhanDonGiaMoi.setText("Đơn giá mới ("
+                        + donViDonGia(moi.cachTinh()) + ") *");
             } else {
                 lblDonGiaHienTai.setText("-");
+                lblNhanDonGiaMoi.setText("Đơn giá mới *");
             }
         });
 
@@ -264,7 +270,19 @@ public class DanhMucKhoanThuController {
                 && kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH) {
             return SoTien.dinhDangDong(dg) + "/m²";
         }
+        if (kp.cachTinh() == CachTinhPhi.THEO_XE_MAY
+                || kp.cachTinh() == CachTinhPhi.THEO_O_TO) {
+            return SoTien.dinhDangDong(dg) + "/xe/tháng";
+        }
         return SoTien.dinhDangDong(dg) + "/hộ";
+    }
+
+    private static String donViDonGia(CachTinhPhi cachTinh) {
+        return switch (cachTinh) {
+            case THEO_DIEN_TICH -> "đ/m²";
+            case THEO_XE_MAY, THEO_O_TO -> "đ/xe/tháng";
+            default -> "đ/hộ";
+        };
     }
 
     /** Số tiền theo ui.md: dấu chấm ngăn cách hàng nghìn, kèm "đ". */
@@ -355,7 +373,8 @@ public class DanhMucKhoanThuController {
             napKhoanBatBuoc();
             napBang();
             hienThanhCong("Đã cập nhật đơn giá " + chon.ten() + " thành "
-                    + SoTien.dinhDangDong(donGiaMoi) + "/m².");
+                    + SoTien.dinhDangDong(donGiaMoi)
+                    + donViDonGia(chon.cachTinh()) + ".");
         } catch (LoiNhapLieu e) {
             String cau = e.loiCua(KhoanPhiService.O.DON_GIA);
             hienLoiO(oDonGiaMoi, loiDonGiaMoi,
@@ -412,6 +431,9 @@ public class DanhMucKhoanThuController {
         BigDecimal dgDichVu = null;
         BigDecimal dgQuanLy = null;
         for (KhoanPhi kp : khoanBatBuoc) {
+            if (kp.cachTinh() != CachTinhPhi.THEO_DIEN_TICH) {
+                continue;
+            }
             String ten = kp.ten().toLowerCase(VI_VN);
             if (ten.contains("dịch vụ") && kp.donGia() != null) {
                 dgDichVu = kp.donGia();

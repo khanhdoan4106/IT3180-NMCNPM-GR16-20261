@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.TraCuuPhiDao;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.NguoiDung;
@@ -86,5 +87,14 @@ class TraCuuPhiServiceTest {
         PhienDangNhap.batDau(THU_QUY);
         assertThrows(IllegalArgumentException.class,
                 () -> service.layCongNoCuaHo(0));
+    }
+
+    @Test
+    void ac108_hienSoXeTrenKhoanThuCanDong() {
+        KhoanNo khoan = new KhoanNo(10, 1, 2026, 11, 24,
+                "Phí gửi xe máy", 2, CachTinhPhi.THEO_XE_MAY,
+                BigDecimal.valueOf(140000));
+
+        assertEquals("Phí gửi xe máy (2 xe)", khoan.nhanKhoanPhi());
     }
 }
