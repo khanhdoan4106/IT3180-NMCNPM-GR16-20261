@@ -1,13 +1,20 @@
 package com.bluemoon.util;
 
+import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
+import com.bluemoon.model.DongBaoCaoThu;
+import com.bluemoon.model.KhoanBaoCaoThu;
+import com.bluemoon.model.MucThuHoBaoCao;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -18,6 +25,10 @@ public final class XuatExcel {
 
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final DateTimeFormatter THANG =
+            DateTimeFormatter.ofPattern("MM/yyyy");
+    private static final DateTimeFormatter NGAY_GIO =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     private XuatExcel() {
     }
@@ -85,6 +96,58 @@ public final class XuatExcel {
     }
 
     /**
+     * Xuất báo cáo thu theo tháng gồm phần thu của chung cư và mục "Thu hộ"
+     * tách riêng (US-018, AC-118).
+     *
+     * @param duongDan vị trí tệp đích
+     * @param baoCao dữ liệu báo cáo thu đã tổng hợp
+     * @throws IOException khi không ghi được tệp
+     */
+    public static void xuatBaoCaoThu(Path duongDan, BaoCaoThu baoCao)
+            throws IOException {
+        if (duongDan == null || baoCao == null || !baoCao.coDuLieu()) {
+            throw new IllegalArgumentException(
+                    "Dữ liệu báo cáo thu không hợp lệ.");
+        }
+        try (Workbook wb = new XSSFWorkbook()) {
+            Sheet sheet = wb.createSheet("Bao cao thu");
+            int chiSoDong = 0;
+            sheet.createRow(chiSoDong++).createCell(0).setCellValue(
+                    "Báo cáo thu tháng "
+                            + THANG.format(baoCao.thang().atDay(1)));
+
+            int soCotToiDa = 1;
+            if (baoCao.cacPhieu().isEmpty()) {
+                sheet.createRow(chiSoDong++).createCell(0).setCellValue(
+                        "Không có khoản thu của chung cư trong tháng.");
+            } else {
+                List<String> tieuDeCc = tieuDeBaoCaoThu(baoCao.cacKhoan());
+                soCotToiDa = Math.max(soCotToiDa, tieuDeCc.size());
+                chiSoDong = ghiBangBaoCaoThu(sheet, chiSoDong, tieuDeCc,
+                        duLieuBaoCaoThu(baoCao.cacKhoan(), baoCao.cacPhieu(),
+                                baoCao.tongTheoKhoan(), baoCao.tongTien()));
+            }
+
+            MucThuHoBaoCao thuHo = baoCao.thuHo();
+            if (!thuHo.laRong()) {
+                chiSoDong++;
+                sheet.createRow(chiSoDong++).createCell(0)
+                        .setCellValue("Thu hộ");
+                List<String> tieuDeTh = tieuDeBaoCaoThu(thuHo.cacDichVu());
+                soCotToiDa = Math.max(soCotToiDa, tieuDeTh.size());
+                ghiBangBaoCaoThu(sheet, chiSoDong, tieuDeTh,
+                        duLieuBaoCaoThu(thuHo.cacDichVu(), thuHo.cacPhieu(),
+                                thuHo.tongTheoDichVu(), thuHo.tongTien()));
+            }
+
+            for (int i = 0; i < soCotToiDa; i++) {
+                sheet.autoSizeColumn(i);
+            }
+            luuWorkbook(wb, duongDan);
+        }
+    }
+
+    /**
      * Xuất bảng Excel dùng chung cho các báo cáo khác trong ứng dụng.
      *
      * @param duongDan vị trí tệp đích
@@ -116,27 +179,83 @@ public final class XuatExcel {
                 sheet.createRow(chiSoDong++).createCell(0)
                         .setCellValue(giaTri(thongTinDong));
             }
-            Row hangTieuDe = sheet.createRow(chiSoDong++);
-            for (int i = 0; i < tieuDe.size(); i++) {
-                hangTieuDe.createCell(i).setCellValue(tieuDe.get(i));
-            }
-            for (List<String> dong : duLieu) {
-                Row hang = sheet.createRow(chiSoDong++);
-                for (int i = 0; i < dong.size(); i++) {
-                    hang.createCell(i).setCellValue(giaTri(dong.get(i)));
-                }
-            }
+            ghiBangBaoCaoThu(sheet, chiSoDong, tieuDe, duLieu);
             for (int i = 0; i < tieuDe.size(); i++) {
                 sheet.autoSizeColumn(i);
             }
-            Path thuMuc = duongDan.toAbsolutePath().getParent();
-            if (thuMuc != null) {
-                Files.createDirectories(thuMuc);
-            }
-            try (var out = Files.newOutputStream(duongDan)) {
-                wb.write(out);
+            luuWorkbook(wb, duongDan);
+        }
+    }
+
+    private static int ghiBangBaoCaoThu(Sheet sheet, int chiSoBatDau,
+            List<String> tieuDe, List<List<String>> duLieu) {
+        int chiSoDong = chiSoBatDau;
+        Row hangTieuDe = sheet.createRow(chiSoDong++);
+        for (int i = 0; i < tieuDe.size(); i++) {
+            hangTieuDe.createCell(i).setCellValue(tieuDe.get(i));
+        }
+        for (List<String> dong : duLieu) {
+            Row hang = sheet.createRow(chiSoDong++);
+            for (int i = 0; i < dong.size(); i++) {
+                hang.createCell(i).setCellValue(giaTri(dong.get(i)));
             }
         }
+        return chiSoDong;
+    }
+
+    private static List<String> tieuDeBaoCaoThu(
+            List<KhoanBaoCaoThu> cacKhoan) {
+        List<String> ketQua = new ArrayList<>(List.of(
+                "STT", "Mã căn hộ", "Chủ hộ"));
+        for (KhoanBaoCaoThu khoan : cacKhoan) {
+            ketQua.add(khoan.ten());
+        }
+        ketQua.addAll(List.of("Tổng", "Ngày thu", "Số biên lai"));
+        return ketQua;
+    }
+
+    private static List<List<String>> duLieuBaoCaoThu(
+            List<KhoanBaoCaoThu> cacKhoan, List<DongBaoCaoThu> cacPhieu,
+            Map<Integer, BigDecimal> tongTheoKhoan, BigDecimal tongTatCa) {
+        List<List<String>> ketQua = new ArrayList<>();
+        for (DongBaoCaoThu phieu : cacPhieu) {
+            List<String> dong = new ArrayList<>(List.of(
+                    String.valueOf(phieu.stt()), phieu.maCanHo(),
+                    phieu.tenChuHo()));
+            for (KhoanBaoCaoThu khoan : cacKhoan) {
+                dong.add(soTien(phieu.tienTheoKhoan().getOrDefault(
+                        khoan.id(), BigDecimal.ZERO)));
+            }
+            dong.add(soTien(phieu.tongTien()));
+            dong.add(NGAY_GIO.format(phieu.thoiDiem()));
+            dong.add(phieu.soBienLai());
+            ketQua.add(dong);
+        }
+        List<String> tong = new ArrayList<>(List.of("", "", "Tổng cộng"));
+        for (KhoanBaoCaoThu khoan : cacKhoan) {
+            tong.add(soTien(tongTheoKhoan.getOrDefault(
+                    khoan.id(), BigDecimal.ZERO)));
+        }
+        tong.add(soTien(tongTatCa));
+        tong.add("");
+        tong.add("");
+        ketQua.add(tong);
+        return ketQua;
+    }
+
+    private static void luuWorkbook(Workbook wb, Path duongDan)
+            throws IOException {
+        Path thuMuc = duongDan.toAbsolutePath().getParent();
+        if (thuMuc != null) {
+            Files.createDirectories(thuMuc);
+        }
+        try (var out = Files.newOutputStream(duongDan)) {
+            wb.write(out);
+        }
+    }
+
+    private static String soTien(BigDecimal tien) {
+        return String.format(Locale.forLanguageTag("vi-VN"), "%,.0f đ", tien);
     }
 
     private static String giaTri(String giaTri) {

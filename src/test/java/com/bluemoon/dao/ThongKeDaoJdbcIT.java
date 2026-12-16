@@ -29,6 +29,7 @@ class ThongKeDaoJdbcIT {
     private final ThongKeDaoJdbc dao = new ThongKeDaoJdbc(nguon);
     private NguoiDung quanTri;
     private int hoId;
+    private int khoanThuChungCuId;
 
     @BeforeEach
     void datLai() throws SQLException, IOException {
@@ -40,6 +41,7 @@ class ThongKeDaoJdbcIT {
                         LocalDate.now().minusDays(30), "Nguyễn Văn A",
                         LocalDate.now().minusYears(40), "NAM",
                         "001090000001"), quanTri);
+        khoanThuChungCuId = themKhoanPhiChungCu("Phí quản lý");
     }
 
     @Test
@@ -115,9 +117,7 @@ class ThongKeDaoJdbcIT {
         }
     }
 
-    private int themKhoanPhaiNop(int dotThuId, String ten, String soTien)
-            throws SQLException {
-        int khoanPhiId;
+    private int themKhoanPhiChungCu(String ten) throws SQLException {
         String sqlKhoan = "INSERT INTO khoan_phi (ten, loai, cach_tinh, "
                 + "don_gia, tu_ngay, trang_thai) VALUES (?, 'BAT_BUOC', "
                 + "'THEO_DIEN_TICH', 1, ?, 'DANG_THU')";
@@ -130,9 +130,14 @@ class ThongKeDaoJdbcIT {
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 khoa.next();
-                khoanPhiId = khoa.getInt(1);
+                return khoa.getInt(1);
             }
         }
+    }
+
+    private int themKhoanPhaiNop(int dotThuId, String ten, String soTien)
+            throws SQLException {
+        int khoanPhiId = themKhoanPhiChungCu(ten);
 
         String sqlPhaiNop = "INSERT INTO phai_nop (dot_thu_id, ho_id, "
                 + "khoan_phi_id, dien_tich, don_gia, so_tien_goc, so_tien) "
@@ -169,8 +174,6 @@ class ThongKeDaoJdbcIT {
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, soTien);
             ps.setInt(5, quanTri.id());
-            // DATETIME khong mang mui gio: bind LocalDateTime truc tiep
-            // de driver khong dich moc cuoi thang theo timezone cua JVM.
             ps.setObject(6, thoiDiem);
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
@@ -213,6 +216,7 @@ class ThongKeDaoJdbcIT {
     private void themPhieu(LocalDateTime thoiDiem, String soTien,
             boolean daHuy) throws SQLException {
         int id;
+        BigDecimal tien = new BigDecimal(soTien);
         String sql = "INSERT INTO phieu_thu (nam, so, ho_id, tong_tien, "
                 + "hinh_thuc, nguoi_thu, thoi_diem) "
                 + "VALUES (YEAR(?), ?, ?, ?, 'TIEN_MAT', ?, ?)";
@@ -222,7 +226,7 @@ class ThongKeDaoJdbcIT {
             ps.setTimestamp(1, Timestamp.valueOf(thoiDiem));
             ps.setInt(2, demSo(thoiDiem.getYear()) + 1);
             ps.setInt(3, hoId);
-            ps.setBigDecimal(4, new BigDecimal(soTien));
+            ps.setBigDecimal(4, tien);
             ps.setInt(5, quanTri.id());
             ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
             ps.executeUpdate();
@@ -230,6 +234,17 @@ class ThongKeDaoJdbcIT {
                 khoa.next();
                 id = khoa.getInt(1);
             }
+        }
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(
+                        "INSERT INTO phieu_thu_chi_tiet "
+                        + "(phieu_thu_id, khoan_phi_id, so_tien, "
+                        + "con_hieu_luc) VALUES (?, ?, ?, ?)")) {
+            ps.setInt(1, id);
+            ps.setInt(2, khoanThuChungCuId);
+            ps.setBigDecimal(3, tien);
+            ps.setBoolean(4, !daHuy);
+            ps.executeUpdate();
         }
         if (daHuy) {
             try (Connection kn = nguon.moKetNoi();

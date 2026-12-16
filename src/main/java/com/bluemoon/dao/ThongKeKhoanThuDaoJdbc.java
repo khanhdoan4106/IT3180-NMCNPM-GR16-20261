@@ -13,13 +13,15 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bản JDBC thống kê tổng thu theo khoản (US-019). */
+/** Bản JDBC thống kê tổng thu theo khoản (US-019, AC-117). */
 public class ThongKeKhoanThuDaoJdbc implements ThongKeKhoanThuDao {
 
     private static final String SQL_THANG =
             "SELECT DISTINCT dt.thang FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
-            + "WHERE pn.khoan_phi_id = ? ORDER BY dt.thang";
+            + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
+            + "WHERE pn.khoan_phi_id = ? "
+            + "AND kp.cach_tinh <> 'THU_HO' ORDER BY dt.thang";
 
     private static final String SQL_TONG_THU =
             "SELECT COALESCE(SUM(CASE WHEN pt.id IS NOT NULL "
@@ -30,8 +32,9 @@ public class ThongKeKhoanThuDaoJdbc implements ThongKeKhoanThuDao {
             + "AND pt.da_huy = FALSE "
             + "LEFT JOIN phai_nop pn ON pn.id = ct.phai_nop_id "
             + "LEFT JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
-            + "WHERE kp.id = ? AND ((kp.loai = 'BAT_BUOC' "
-            + "AND dt.thang = ?) OR (kp.loai = 'TU_NGUYEN' "
+            + "WHERE kp.id = ? AND kp.cach_tinh <> 'THU_HO' "
+            + "AND ((kp.loai = 'BAT_BUOC' AND dt.thang = ?) "
+            + "OR (kp.loai = 'TU_NGUYEN' "
             + "AND ct.phai_nop_id IS NULL "
             + "AND pt.thoi_diem >= kp.tu_ngay "
             + "AND pt.thoi_diem < DATE_ADD(kp.den_ngay, INTERVAL 1 DAY)))";
