@@ -12,14 +12,15 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Bản JDBC truy vấn dữ liệu báo cáo thu theo tháng (US-018). */
+/** Bản JDBC truy vấn dữ liệu báo cáo thu theo tháng (US-018, AC-118). */
 public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
 
     private static final String SQL_BAO_CAO =
             "SELECT pt.id AS phieu_id, pt.nam, pt.so, pt.thoi_diem, "
             + "pt.tong_tien, h.ma_can_ho, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
-            + "kp.id AS khoan_id, kp.ten AS ten_khoan, ct.so_tien "
+            + "kp.id AS khoan_id, kp.ten AS ten_khoan, "
+            + "kp.cach_tinh, ct.so_tien "
             + "FROM phieu_thu pt "
             + "JOIN ho_gia_dinh h ON h.id = pt.ho_id "
             + "LEFT JOIN nhan_khau ch ON ch.ho_id = h.id "
@@ -71,7 +72,8 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                             rs.getBigDecimal("tong_tien"),
                             rs.getInt("khoan_id"),
                             rs.getString("ten_khoan"),
-                            rs.getBigDecimal("so_tien")));
+                            rs.getBigDecimal("so_tien"),
+                            "THU_HO".equals(rs.getString("cach_tinh"))));
                 }
             }
             return List.copyOf(ketQua);

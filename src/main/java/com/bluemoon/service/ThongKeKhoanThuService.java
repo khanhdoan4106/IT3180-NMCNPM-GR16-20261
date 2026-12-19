@@ -2,6 +2,7 @@ package com.bluemoon.service;
 
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.ThongKeKhoanThuDao;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.KetQuaThongKeKhoanThu;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
@@ -11,7 +12,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-/** Nghiệp vụ thống kê tổng thu theo khoản (US-019). */
+/** Nghiệp vụ thống kê tổng thu theo khoản (US-019, AC-117). */
 public class ThongKeKhoanThuService {
 
     private static final DateTimeFormatter DINH_DANG_THANG =
@@ -35,13 +36,15 @@ public class ThongKeKhoanThuService {
     }
 
     /**
-     * Danh sách khoản thu để chọn thống kê.
+     * Danh sách khoản thu của chung cư để chọn thống kê, bỏ khoản thu hộ.
      *
      * @return danh sách khoản thu
      */
     public List<KhoanPhi> danhSachKhoan() {
         PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
-        return khoanPhiDao.layDanhSach();
+        return khoanPhiDao.layDanhSach().stream()
+                .filter(kp -> kp.cachTinh() != CachTinhPhi.THU_HO)
+                .toList();
     }
 
     /**
@@ -88,8 +91,14 @@ public class ThongKeKhoanThuService {
     }
 
     private KhoanPhi timKhoan(int id) {
-        return khoanPhiDao.timTheoId(id).orElseThrow(
+        KhoanPhi khoan = khoanPhiDao.timTheoId(id).orElseThrow(
                 () -> new IllegalArgumentException(
                         "Không tìm thấy khoản thu đã chọn."));
+        if (khoan.cachTinh() == CachTinhPhi.THU_HO) {
+            throw new IllegalArgumentException(
+                    "Khoản thu hộ không tính trong thống kê "
+                    + "theo khoản thu.");
+        }
+        return khoan;
     }
 }

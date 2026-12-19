@@ -8,7 +8,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Danh sách hộ còn nợ phí bắt buộc từ ba tháng đã chốt. -->
+<!-- Danh sách hộ còn nợ phí bắt buộc (gồm thu hộ) từ ba tháng đã chốt. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.NoDongController"
@@ -16,7 +16,7 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Hộ nợ đọng" styleClass="tieu-de-trang"/>
-            <Label text="Các hộ còn khoản phí bắt buộc chưa đóng trong ít nhất 3 tháng đã chốt."
+            <Label text="Các hộ còn khoản phí bắt buộc (gồm thu hộ) chưa đóng trong ít nhất 3 tháng đã chốt."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -28,7 +28,7 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="DANH SÁCH NỢ TỪ 3 THÁNG" styleClass="tieu-de-khung"/>
-            <Label text="Tính theo các tháng đã chốt còn khoản bắt buộc chưa thu. Bao gồm cả hộ đã chuyển đi."
+            <Label text="Tính theo các tháng đã chốt còn khoản bắt buộc (gồm thu hộ) chưa thu. Bao gồm cả hộ đã chuyển đi."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -41,14 +41,16 @@
             </placeholder>
             <columns>
                 <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                             prefWidth="150"/>
-                <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="300" minWidth="166"/>
+                             prefWidth="110"/>
+                <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                             styleClass="cot-nhan-dien"
+                             prefWidth="240" minWidth="166"/>
                 <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
-                             prefWidth="180"
-                             styleClass="cot-so"/>
+                             prefWidth="120" styleClass="cot-so"/>
                 <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
-                             prefWidth="220"
-                             styleClass="cot-so"/>
+                             prefWidth="180" styleClass="cot-so"/>
+                <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"
+                             prefWidth="180" styleClass="cot-so"/>
             </columns>
         </TableView>
         <Label fx:id="thongBaoRong" styleClass="chu-phu"

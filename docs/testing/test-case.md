@@ -80,11 +80,10 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 | Thống kê | US-016 (tổng thu tháng trên Trang chính) |
 | Hệ thống | US-020, US-021, US-022, US-023, TS-001, TS-002, TS-003 |
 
-US-011 (#172), US-012 (#173) và US-013 (#174) vào `main` sau ngày đó; US-014
-làm ở #178. US-008 AC-026 được bổ sung trên nhánh tính năng;
-US-015, US-017 – US-019,
-TS-004 vẫn chưa có trên `main`. US-024, US-025 thuộc
-bản v2.0, không kiểm ở v1.0.
+Từ ngày đó đến bản v1.0.0, US-011 – US-015, US-017 – US-019, TS-004 và
+AC-026 của US-008 đã vào `main`; mục 3 và mục 5 ghi test của từng story.
+US-024, US-025 thuộc bản v2.0, không kiểm ở v1.0. Kiểm thử tay trên giao
+diện thật ở [uat-lan-2.md](uat-lan-2.md).
 
 ### 2.2. Các mức kiểm thử
 
@@ -886,8 +885,9 @@ và cần một máy chủ MySQL thứ hai; hai AC này đã có bước kiểm 
 | Hệ thống | 18 | 16 | 2 (AC-066, AC-067) | 0 |
 | **Tổng** | **58** | **56** | **2** | |
 
-Bảng chưa tính AC-080 – AC-100 (US-028 – US-032); số tổng cập nhật khi phát
-hành v0.4.0.
+Bảng trên là số liệu ở v0.3.0, chưa tính AC-033 – AC-045, AC-048 – AC-053,
+AC-072 và AC-080 – AC-100. Bản v1.0.0 có 388 test đơn vị và 145 test tích
+hợp (mục 6); đối chiếu AC theo story ở mục 5.1 – 5.4 và uat-lan-2.md.
 
 ## 6. Kết quả chạy test
 
@@ -899,6 +899,12 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 |---|---|---|---|---|---|
 | Kiểm thử đơn vị, máy người viết, nhánh phát hành v0.4.0 | 14/12/2026 | `mvn clean verify` | 365 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, CI job `build-mysql` trên `main` 9520fcc | 14/12/2026 | `mvn -B verify -Pmysql` | 365 đơn vị + 125 tích hợp = 490 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, máy người viết, CSDL tạm riêng, `main` af7438a (bản phát hành v1.0.0) | 15/12/2026 | `mvn clean verify -Pmysql` | 388 đơn vị (50 lớp) + 145 tích hợp (26 lớp) = 533 | 0 | 0 |
+
+Hai dòng đầu là bản v0.4.0; dòng cuối là bản v1.0.0, chạy trên af7438a; sau
+đó #192, #193 thêm test, CI `main` ở bc9c2dc và 646d5b9 xanh. Số test theo nhóm lớp dưới đây là của bản
+v0.4.0; bản v1.0.0 chưa tách theo nhóm. UAT lần 2: 98 bước, 95 đạt ngay, 3
+lỗi đã sửa và chạy lại đạt; K1 – K8 ở [uat-lan-2.md](uat-lan-2.md).
 
 Số test theo nhóm lớp ở bản v0.4.0:
 
@@ -918,14 +924,9 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 
 | Việc còn lại | Lý do | Khi nào |
 |---|---|---|
-| Test case thu khoản bắt buộc (US-011, AC-033 – AC-035) | TT-01 – TT-05 đã thêm; test tích hợp đạt ở CI job `build-mysql` | Đã xong (#172) |
-| Test case US-012 (AC-036 – AC-038) | TT-06, TT-07 đã thêm; test đạt trên CI | Đã xong (#173) |
-| Test tự động và kết quả của AC-080 – AC-100 (US-028 – US-032) | Story mới, code ở các Pull Request sau | Điền ở Pull Request của từng story |
-| Test case US-008 AC-026 (từ chối sửa khoản đã có thanh toán) | Chưa có trên `main`; AC-025 đã có (mục 3.4) | Sprint 4 |
-| US-013 (AC-039–040) | TT-08 – TT-10 đã thêm, test MySQL đạt (#174); chưa in ra máy in thật | UAT 17/12/2026 |
-| Test case US-015, US-017 – US-019 (AC-044, AC-045, AC-048 – AC-053), TS-004 (AC-072) | Thuộc Sprint 4 | Sprint 4, 07/12 – 13/12/2026 |
-| AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo bằng tay ở UAT lần 2 |
-| AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Giữ kiểm thử tay; chạy lại trước khi phát hành v1.0.0 |
-| Chạy tay HP-01 – HP-08, in biên lai đã hủy ra máy in | US-014 làm trong tuần chốt | UAT 17/12/2026 |
-| Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay và ảnh chụp trong Pull Request | UAT lần 2, khoảng 17/12/2026 |
-| Mục 6 cần chạy lại | Số test thay đổi sau mỗi story | Cập nhật khi phát hành v0.4.0 và v1.0.0 |
+| AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo trên máy dùng thật |
+| AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Kiểm tay: UAT lần 2 H16, H17, K5 (đạt một phần), K6 |
+| In ra máy in giấy | Mới in ra Microsoft Print to PDF (K1, K2, K4); khổ ngang bị xoay 90° | Thử trên máy in thật |
+| AC-072: người lớn tuổi thử thu một hộ (K8) | Cần người dùng thật; đo 5 bước ở H15 | Chờ người dùng thật, không chặn phát hành |
+| AC-050: chưa có mẫu sổ thu cũ để đối chiếu | Nhóm không có mẫu; cột kiểm theo bản ứng dụng xuất | Khi có mẫu |
+| Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay (UAT lần 2: 98 bước, ảnh chụp) | Giữ kiểm tay |

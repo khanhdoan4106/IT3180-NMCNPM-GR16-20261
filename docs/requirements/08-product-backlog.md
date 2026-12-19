@@ -35,7 +35,7 @@ chưa có story riêng.
 | US-001 | Thêm thông tin hộ gia đình và diện tích căn hộ khi cư dân mới chuyển đến | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 3 |
 | US-002 | Lưu thông tin nhân khẩu và quan hệ với chủ hộ | Must | Sprint 1, Sprint 2 | TV2 Dũng | Hoàn thành (#98, #106) | 5 |
 | US-003 | Ghi nhận tạm trú, tạm vắng kèm ngày bắt đầu và kết thúc | Must | Sprint 1 | TV2 Dũng | Hoàn thành | 5 |
-| US-004 | Xuất danh sách nhân khẩu tạm vắng | Should | Sprint 3 | TV5 Huy | Hoàn thành (#133, #138); màn xem trước khi in ở Sprint 4 | 3 |
+| US-004 | Xuất danh sách nhân khẩu tạm vắng | Should | Sprint 3 | TV5 Huy | Hoàn thành (#133, #138); có hộp xem trước khi in | 3 |
 | US-026 | Đổi chủ hộ (chủ hộ mất, chuyển đi, tách hộ) | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#123) | 3 |
 | US-027 | Lịch sử biến động nhân khẩu trong hộ | Should | Sprint 2, Sprint 3 | TV2 Dũng | Hoàn thành (#122, #127, #128) | 5 |
 | US-028 | Sửa thông tin hộ gia đình đã nhập | Must | Tuần chốt | TV1 Khánh | Hoàn thành (#159) | 3 |
@@ -65,8 +65,8 @@ chưa có story riêng.
 | US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#135, #137), TV2 Dũng làm | 3 |
 | US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Hoàn thành (#172) | 5 |
 | US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Hoàn thành (#173); kiểm thử AC-036 – AC-038 | 3 |
-| US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Hoàn thành (#174); chưa in thử trên máy in thật | 3 |
-| US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | TV1 Khánh làm ở #178, chờ review | 3 |
+| US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Hoàn thành (#174); in ra Microsoft Print to PDF đạt (UAT K1), chưa thử máy in giấy | 3 |
+| US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | Hoàn thành (#178) | 3 |
 | US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 4 | TV3 Hùng | Hoàn thành (#141; #149 in nhiều trang, TV1 Khánh làm) | 3 |
 
 ## EPIC-04: Thống kê và báo cáo
@@ -93,7 +93,7 @@ chưa có story riêng.
 | TS-001 | Sao lưu dữ liệu MySQL định kỳ (hàng ngày/tuần) để tránh mất dữ liệu | Should | Sprint 1 | TV5 Huy | Hoàn thành | 5 |
 | TS-002 | Ghi nhật ký mọi thao tác thay đổi dữ liệu quan trọng | Should | Sprint 2 | TV5 Huy | Hoàn thành (#103) | 5 |
 | TS-003 | Thiết lập ứng dụng Java máy tính để bàn kết nối CSDL MySQL tập trung | Must | Sprint 1 | TV1 Khánh | Hoàn thành | 5 |
-| TS-004 | Rà soát giao diện dễ dùng cho người lớn tuổi (chữ rõ, ít bước thao tác) | Could | Sprint 4 | TV2 Dũng | Chưa bắt đầu | 2 |
+| TS-004 | Rà soát giao diện dễ dùng cho người lớn tuổi (chữ rõ, ít bước thao tác) | Could | Sprint 4 | TV2 Dũng | Hoàn thành rà soát (UAT lần 2 H15: 5 bước); K8 chờ người dùng thật, không chặn phát hành | 2 |
 
 ## EPIC-06: Phí gửi xe (v2.0, chưa làm ở v1.0)
 

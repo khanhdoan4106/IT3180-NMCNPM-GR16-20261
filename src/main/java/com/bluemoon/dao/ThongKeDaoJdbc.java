@@ -19,9 +19,13 @@ import java.util.List;
 public class ThongKeDaoJdbc implements ThongKeDao {
 
     private static final String SQL_TONG_THU =
-            "SELECT COALESCE(SUM(tong_tien), 0) "
-            + "FROM phieu_thu WHERE da_huy = FALSE "
-            + "AND thoi_diem >= ? AND thoi_diem < ?";
+            "SELECT COALESCE(SUM(ct.so_tien), 0) "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
+            + "JOIN khoan_phi kp ON kp.id = ct.khoan_phi_id "
+            + "WHERE p.da_huy = FALSE "
+            + "AND kp.cach_tinh <> 'THU_HO' "
+            + "AND p.thoi_diem >= ? AND p.thoi_diem < ?";
 
     private static final String SQL_CONG_NO_THEO_THANG =
             "SELECT dt.thang, COALESCE(SUM(pn.so_tien), 0) "
@@ -31,8 +35,11 @@ public class ThongKeDaoJdbc implements ThongKeDao {
             + "COALESCE(SUM(COALESCE(thu.thu_tre_han, 0)), 0) "
             + "AS thu_tre_han "
             + "FROM dot_thu dt "
-            + "LEFT JOIN phai_nop pn ON pn.dot_thu_id = dt.id "
-            + "AND pn.so_tien > 0 "
+            + "LEFT JOIN (SELECT pn0.id, pn0.dot_thu_id, pn0.so_tien "
+            + "FROM phai_nop pn0 "
+            + "JOIN khoan_phi kp0 ON kp0.id = pn0.khoan_phi_id "
+            + "WHERE pn0.so_tien > 0 AND kp0.cach_tinh <> 'THU_HO') pn "
+            + "ON pn.dot_thu_id = dt.id "
             + "LEFT JOIN (SELECT ct.phai_nop_id, "
             + "SUM(CASE WHEN p.thoi_diem < "
             + "DATE_ADD(dt2.thang, INTERVAL 1 MONTH) "
@@ -44,6 +51,8 @@ public class ThongKeDaoJdbc implements ThongKeDao {
             + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
             + "AND p.da_huy = FALSE "
             + "JOIN phai_nop pn2 ON pn2.id = ct.phai_nop_id "
+            + "JOIN khoan_phi kp2 ON kp2.id = pn2.khoan_phi_id "
+            + "AND kp2.cach_tinh <> 'THU_HO' "
             + "JOIN dot_thu dt2 ON dt2.id = pn2.dot_thu_id "
             + "WHERE dt2.thang >= ? AND dt2.thang < ? "
             + "GROUP BY ct.phai_nop_id) thu "
