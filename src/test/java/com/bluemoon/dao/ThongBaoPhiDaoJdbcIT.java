@@ -10,8 +10,10 @@ import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiKhoanPhi;
+import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.PhuongTien;
 import com.bluemoon.model.ThongBaoPhiHo;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauLapPhieu;
@@ -91,7 +93,8 @@ class ThongBaoPhiDaoJdbcIT {
     @Test
     void thongBaoLoaiKhoanDaThuKhoan0dVaHoDaChuyenDiKhiInTatCa() {
         ChotCongNoService chotService = new ChotCongNoService(hoDao, khoanDao,
-                new DotThuDaoJdbc(nguon), new PhaiNopDaoJdbc(nguon),
+                new PhuongTienDaoJdbc(nguon), new DotThuDaoJdbc(nguon),
+                new PhaiNopDaoJdbc(nguon),
                 GIUA_THANG_11);
         chotService.chot(THANG_10);
         chotService.chot(THANG_11);
@@ -153,6 +156,34 @@ class ThongBaoPhiDaoJdbcIT {
         assertEquals(false, tbC.dangO());
         assertEquals(4, tbC.cacKhoanThangNay().size()
                 + tbC.cacKhoanNoTruoc().size());
+    }
+
+    @Test
+    void ac108_thongBaoHienSoXeDaLuuKhiChotCongNo() {
+        khoanDao.them(new KhoanPhi(0, "Phí gửi xe máy",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_XE_MAY,
+                BigDecimal.valueOf(70000), LocalDate.of(2026, 1, 1), null,
+                TrangThaiKhoanPhi.DANG_THU, null), quanTri);
+        PhuongTienDaoJdbc phuongTienDao = new PhuongTienDaoJdbc(nguon);
+        phuongTienDao.them(new PhuongTien(0, hoA, null,
+                LoaiPhuongTien.XE_MAY, "29B111111",
+                LocalDate.of(2026, 10, 1), null), quanTri);
+        phuongTienDao.them(new PhuongTien(0, hoA, null,
+                LoaiPhuongTien.XE_MAY, "29B222222",
+                LocalDate.of(2026, 11, 1), null), quanTri);
+        ChotCongNoService chotService = new ChotCongNoService(hoDao, khoanDao,
+                phuongTienDao, new DotThuDaoJdbc(nguon),
+                new PhaiNopDaoJdbc(nguon), GIUA_THANG_11);
+
+        chotService.chot(THANG_11);
+
+        var mucPhiXe = new ThongBaoPhiDaoJdbc(nguon)
+                .layKhoanChuaDongCuaHoDenThang(hoA, THANG_11.atDay(1))
+                .stream()
+                .filter(m -> m.cachTinh() == CachTinhPhi.THEO_XE_MAY)
+                .findFirst().orElseThrow();
+        assertEquals("Phí gửi xe máy", mucPhiXe.tenKhoanPhi());
+        assertEquals(2, mucPhiXe.soLuong());
     }
 
     private int themHo(String ma, String dienTich, String cccd) {

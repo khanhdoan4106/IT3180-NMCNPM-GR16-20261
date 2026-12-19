@@ -5,6 +5,7 @@ import com.bluemoon.dao.HoGiaDinhDao;
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDao;
+import com.bluemoon.dao.PhuongTienDao;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.HoGiaDinh;
@@ -13,6 +14,8 @@ import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.LoaiPhuongTien;
+import com.bluemoon.model.PhuongTien;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -21,6 +24,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -28,10 +32,10 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Chốt công nợ theo tháng (US-009, UC014): tạo khoản phải nộp của mỗi khoản
- * bắt buộc cho mọi hộ đang ở. Quản trị viên và Thủ quỹ được làm (giả định
- * 51); mọi hàm kiểm quyền bằng {@code ManHinh.CHOT_CONG_NO} trước khi gọi
- * DAO.
+ * Chốt công nợ theo tháng (US-009, UC014, US-024): tính các khoản bắt buộc
+ * theo diện tích hoặc số phương tiện đủ điều kiện trong tháng. Quản trị
+ * viên và Thủ quỹ được làm (giả định 51); mọi hàm kiểm quyền bằng
+ * {@code ManHinh.CHOT_CONG_NO} trước khi gọi DAO.
  */
 public class ChotCongNoService {
 
@@ -59,6 +63,7 @@ public class ChotCongNoService {
 
     private final HoGiaDinhDao hoGiaDinhDao;
     private final KhoanPhiDao khoanPhiDao;
+    private final PhuongTienDao phuongTienDao;
     private final DotThuDao dotThuDao;
     private final PhaiNopDao phaiNopDao;
     private final Clock dongHo;
@@ -68,13 +73,15 @@ public class ChotCongNoService {
      *
      * @param hoGiaDinhDao đọc hộ đang ở
      * @param khoanPhiDao đọc khoản bắt buộc
+     * @param phuongTienDao đọc phương tiện được tính phí trong tháng
      * @param dotThuDao đọc đợt thu
      * @param phaiNopDao ghi và đọc khoản phải nộp
      */
     public ChotCongNoService(HoGiaDinhDao hoGiaDinhDao,
-            KhoanPhiDao khoanPhiDao, DotThuDao dotThuDao,
+            KhoanPhiDao khoanPhiDao, PhuongTienDao phuongTienDao,
+            DotThuDao dotThuDao,
             PhaiNopDao phaiNopDao) {
-        this(hoGiaDinhDao, khoanPhiDao, dotThuDao, phaiNopDao,
+        this(hoGiaDinhDao, khoanPhiDao, phuongTienDao, dotThuDao, phaiNopDao,
                 Clock.systemDefaultZone());
     }
 
@@ -83,15 +90,18 @@ public class ChotCongNoService {
      *
      * @param hoGiaDinhDao đọc hộ đang ở
      * @param khoanPhiDao đọc khoản bắt buộc
+     * @param phuongTienDao đọc phương tiện được tính phí trong tháng
      * @param dotThuDao đọc đợt thu
      * @param phaiNopDao ghi và đọc khoản phải nộp
      * @param dongHo đồng hồ để biết tháng hiện tại
      */
     public ChotCongNoService(HoGiaDinhDao hoGiaDinhDao,
-            KhoanPhiDao khoanPhiDao, DotThuDao dotThuDao,
+            KhoanPhiDao khoanPhiDao, PhuongTienDao phuongTienDao,
+            DotThuDao dotThuDao,
             PhaiNopDao phaiNopDao, Clock dongHo) {
         this.hoGiaDinhDao = hoGiaDinhDao;
         this.khoanPhiDao = khoanPhiDao;
+        this.phuongTienDao = phuongTienDao;
         this.dotThuDao = dotThuDao;
         this.phaiNopDao = phaiNopDao;
         this.dongHo = dongHo;
@@ -163,7 +173,7 @@ public class ChotCongNoService {
     }
 
     /**
-     * Chốt công nợ một tháng (AC-027–029, giả định 15, 32).
+     * Chốt công nợ một tháng (AC-027–029, AC-106, giả định 15, 32, 62).
      *
      * @param thang tháng cần chốt: tháng hiện tại hoặc tháng đã qua
      * @return kết quả chốt
@@ -195,6 +205,18 @@ public class ChotCongNoService {
 
         List<String> canhBao = new ArrayList<>();
         List<PhaiNop> canTao = new ArrayList<>();
+        Map<Integer, Map<LoaiPhuongTien, Integer>> soXeTheoHo =
+                new HashMap<>();
+        boolean coPhiXe = khoanBatBuoc.stream().anyMatch(kp ->
+                kp.cachTinh() == CachTinhPhi.THEO_XE_MAY
+                        || kp.cachTinh() == CachTinhPhi.THEO_O_TO);
+        if (coPhiXe) {
+            for (PhuongTien xe : phuongTienDao.danhSachTinhPhi(thang)) {
+                soXeTheoHo.computeIfAbsent(xe.hoId(),
+                        boQua -> new HashMap<>())
+                        .merge(xe.loai(), 1, Integer::sum);
+            }
+        }
         int soHo = 0;
         for (HoGiaDinh ho : hoGiaDinhDao.layDanhSachDangO()) {
             // Giả định 32: hộ chuyển đến sau tháng chốt chưa tính.
@@ -210,10 +232,27 @@ public class ChotCongNoService {
             }
             soHo++;
             for (KhoanPhi kp : khoanBatBuoc) {
-                BigDecimal soTien = tinhTien(dienTich, kp.donGia());
+                int soLuong = switch (kp.cachTinh()) {
+                    case THEO_DIEN_TICH -> 1;
+                    case THEO_XE_MAY -> soXeTheoHo
+                            .getOrDefault(ho.id(), Map.of())
+                            .getOrDefault(LoaiPhuongTien.XE_MAY, 0);
+                    case THEO_O_TO -> soXeTheoHo
+                            .getOrDefault(ho.id(), Map.of())
+                            .getOrDefault(LoaiPhuongTien.O_TO, 0);
+                    default -> 0;
+                };
+                if (soLuong == 0) {
+                    continue;
+                }
+                BigDecimal soTien = kp.cachTinh()
+                        == CachTinhPhi.THEO_DIEN_TICH
+                        ? tinhTien(dienTich, kp.donGia())
+                        : tinhTien(BigDecimal.valueOf(soLuong), kp.donGia());
                 canTao.add(new PhaiNop(0, 0, ho.id(), ho.maCanHo(),
-                        ho.tenChuHo(), kp.id(), kp.ten(), dienTich,
-                        kp.donGia(), soTien, soTien, null, null, null));
+                        ho.tenChuHo(), kp.id(), kp.ten(), kp.cachTinh(),
+                        dienTich, kp.donGia(), soLuong, soTien, soTien, null,
+                        null, null));
             }
         }
         if (canTao.isEmpty()) {
@@ -350,10 +389,10 @@ public class ChotCongNoService {
             LocalDate cuoiThang) {
         List<KhoanPhi> ketQua = new ArrayList<>();
         for (KhoanPhi kp : khoanPhiDao.layDanhSach()) {
-            // Phí gửi xe (US-024, AC-106) và thu hộ (US-025) không tính
-            // theo diện tích: phí xe cần cách tính riêng theo số xe.
+            // Thu hộ không phải khoản phí có đơn giá cần chốt công nợ.
             if (kp.loai() != LoaiKhoanPhi.BAT_BUOC
-                    || kp.cachTinh() != CachTinhPhi.THEO_DIEN_TICH) {
+                    || kp.donGia() == null
+                    || kp.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO) {
                 continue;
             }
             boolean batDauKipThang = !kp.tuNgay().isAfter(cuoiThang);

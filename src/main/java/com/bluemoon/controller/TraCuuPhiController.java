@@ -124,7 +124,7 @@ public class TraCuuPhiController {
         cotDotThu.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().nhanDotThu()));
         cotTenKhoanPhi.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().tenKhoanPhi()));
+                d -> new SimpleStringProperty(d.getValue().nhanKhoanPhi()));
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().hanNop().format(DINH_DANG_NGAY)));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(

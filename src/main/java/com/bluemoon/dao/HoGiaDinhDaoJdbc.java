@@ -99,6 +99,17 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
 
     private static final String SQL_HO_CHUYEN_DI =
             "UPDATE ho_gia_dinh SET trang_thai = 'DA_CHUYEN_DI' WHERE id = ?";
+    
+    private static final String SQL_KHOA_XE_DANG_GUI =
+            "SELECT bien_so FROM phuong_tien "
+            + "WHERE ho_id = ? AND ngay_ngung IS NULL "
+            + "ORDER BY bien_so FOR UPDATE";
+
+    private static final String SQL_NGUNG_XE_THEO_HO =
+            "UPDATE phuong_tien "
+            + "SET ngay_ngung = GREATEST(ngay_bat_dau, ?) "
+            + "WHERE ho_id = ? AND ngay_ngung IS NULL";
+
 
     /** Nội dung nhật ký tối đa (cột nhat_ky.noi_dung là VARCHAR(1000)). */
     private static final int NOI_DUNG_TOI_DA = 1000;
@@ -254,14 +265,32 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                     ps.setInt(1, hoId);
                     ps.executeUpdate();
                 }
+                List<String> cacBienSo = new ArrayList<>();
+                try (PreparedStatement ps = ketNoi.prepareStatement(
+                        SQL_KHOA_XE_DANG_GUI)) {
+                    ps.setInt(1, hoId);
+                    try (ResultSet kq = ps.executeQuery()) {
+                        while (kq.next()) {
+                            cacBienSo.add(kq.getString("bien_so"));
+                        }
+                    }
+                }
                 LocalDate homNay = LocalDate.now();
+                if (!cacBienSo.isEmpty()) {
+                    try (PreparedStatement ps = ketNoi.prepareStatement(
+                            SQL_NGUNG_XE_THEO_HO)) {
+                        ps.setDate(1, Date.valueOf(homNay));
+                        ps.setInt(2, hoId);
+                        ps.executeUpdate();
+                    }
+                }
                 for (int id : cacId) {
                     bienDongDao.ghi(ketNoi, hoId, id, LoaiBienDong.CHUYEN_DI,
                             homNay, "Cả hộ chuyển đi", nguoiDung.id());
                 }
                 nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.HO_CHUYEN_DI,
                         "Hộ " + maCanHo, noiDungChuyenDi(cacTen,
-                                tongNo(ketNoi, hoId)));
+                                tongNo(ketNoi, hoId), cacBienSo));
                 ketNoi.commit();
                 return cacId.size();
             } catch (SQLException | RuntimeException loi) {
@@ -276,7 +305,7 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
             throw LoiCsdl.tu(e);
         }
     }
-
+    
     @Override
     public boolean suaHo(YeuCauSuaHo yeuCau, NguoiDung nguoiDung) {
         try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
@@ -404,8 +433,20 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
      * 1.250.000 đ, khoản nợ giữ nguyên".
      */
     static String noiDungChuyenDi(List<String> cacTen, BigDecimal no) {
+        return noiDungChuyenDi(cacTen, no, List.of());
+    }
+
+    /**
+     * Nội dung nhật ký chuyển đi, gồm cả biển số xe bị ngừng gửi (nếu có).
+     */
+    static String noiDungChuyenDi(List<String> cacTen, BigDecimal no,
+            List<String> cacBienSo) {
         String nd = "Hộ chuyển đi cùng " + cacTen.size() + " nhân khẩu"
                 + (cacTen.isEmpty() ? "" : ": " + String.join(", ", cacTen));
+        if (cacBienSo != null && !cacBienSo.isEmpty()) {
+            nd += "; ngừng gửi " + cacBienSo.size() + " phương tiện: "
+                    + String.join(", ", cacBienSo);
+        }
         if (no != null && no.signum() > 0) {
             nd += String.format(Locale.forLanguageTag("vi-VN"),
                     "; còn nợ %,.0f đ, khoản nợ giữ nguyên", no);

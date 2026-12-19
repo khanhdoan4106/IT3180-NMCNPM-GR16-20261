@@ -275,6 +275,20 @@ class KhoanPhiServiceTest {
     }
 
     @Test
+    void ac107_quanTriVienCapNhatDonGiaPhiGuiXe() {
+        int id = daoGia.them(new KhoanPhi(0, "Phí gửi ô tô",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_O_TO,
+                BigDecimal.valueOf(1200000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+
+        service.capNhatDonGia(id, BigDecimal.valueOf(1300000));
+
+        assertEquals(0, BigDecimal.valueOf(1300000).compareTo(
+                service.timTheoId(id).orElseThrow().donGia()));
+        assertTrue(daoGia.layNhatKy().get(0).contains("đ/xe/tháng"));
+    }
+
+    @Test
     void quanTriVienCapNhatDonGiaPhiDichVu() {
         int id = daoGia.them(new KhoanPhi(0, "Phí dịch vụ chung cư",
                 LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_DIEN_TICH,
@@ -497,6 +511,24 @@ class KhoanPhiServiceTest {
         assertEquals(2, batBuoc.size());
         assertTrue(batBuoc.stream()
                 .allMatch(k -> k.loai() == LoaiKhoanPhi.BAT_BUOC));
+    }
+
+    @Test
+    void ac107_khoanThuHoKhongCoTrongDanhSachChinhDonGia() {
+        daoGia.them(new KhoanPhi(0, "Phí gửi xe máy",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_XE_MAY,
+                BigDecimal.valueOf(70000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+        daoGia.them(new KhoanPhi(0, "Tiền điện thu hộ",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THU_HO, null,
+                LocalDate.of(2026, 1, 1), null,
+                TrangThaiKhoanPhi.DANG_THU, null));
+
+        List<KhoanPhi> coDonGia = service.layKhoanBatBuoc();
+
+        assertEquals(1, coDonGia.size());
+        assertEquals(CachTinhPhi.THEO_XE_MAY,
+                coDonGia.get(0).cachTinh());
     }
 
     @Test

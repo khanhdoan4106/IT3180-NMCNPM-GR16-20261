@@ -5,6 +5,8 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDaoJdbc;
+import com.bluemoon.dao.PhuongTienDaoJdbc;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.PhaiNop;
@@ -103,7 +105,8 @@ public class ChotCongNoController {
     /** Dùng các DAO JDBC mặc định. */
     public ChotCongNoController() {
         this(new ChotCongNoService(new HoGiaDinhDaoJdbc(),
-                new KhoanPhiDaoJdbc(), new DotThuDaoJdbc(),
+                new KhoanPhiDaoJdbc(), new PhuongTienDaoJdbc(),
+                new DotThuDaoJdbc(),
                 new PhaiNopDaoJdbc()));
     }
 
@@ -153,9 +156,13 @@ public class ChotCongNoController {
         cotKhoan.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().tenKhoanPhi()));
         cotDienTich.setCellValueFactory(d -> new SimpleStringProperty(
-                DienTich.dinhDang(d.getValue().dienTich())));
+                laPhiXe(d.getValue().cachTinh())
+                        ? d.getValue().soLuong() + " xe"
+                        : DienTich.dinhDang(d.getValue().dienTich())));
         cotDonGia.setCellValueFactory(d -> new SimpleStringProperty(
-                SoTien.dinhDangDong(d.getValue().donGia()) + "/m²"));
+                SoTien.dinhDangDong(d.getValue().donGia())
+                        + (laPhiXe(d.getValue().cachTinh())
+                                ? "/xe/tháng" : "/m²")));
         cotSoTienGoc.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().soTienGoc())));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
@@ -182,6 +189,11 @@ public class ChotCongNoController {
         });
 
         taiThang();
+    }
+
+    private static boolean laPhiXe(CachTinhPhi cachTinh) {
+        return cachTinh == CachTinhPhi.THEO_XE_MAY
+                || cachTinh == CachTinhPhi.THEO_O_TO;
     }
 
     /** Đọc lại trạng thái và danh sách khoản của tháng đang chọn. */

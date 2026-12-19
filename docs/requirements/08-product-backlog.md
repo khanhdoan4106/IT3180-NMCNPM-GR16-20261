@@ -101,7 +101,7 @@ chưa có story riêng.
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-024 | Quản lý biển số và tự tính phí gửi xe (70.000 đ/xe máy, 1.200.000 đ/ô tô) | Should | v2.0 | | Đã viết AC, thiết kế; chưa code | 8 |
+| US-024 | Quản lý biển số và tự tính phí gửi xe (70.000 đ/xe máy, 1.200.000 đ/ô tô) | Should | v2.0 | TV3 Hùng | Đã code trên `feature/US-024-tinh-phi-gui-xe`; chờ PR | 8 |
 
 ## EPIC-07: Thu hộ điện, nước, internet (v2.0, chưa làm ở v1.0)
 

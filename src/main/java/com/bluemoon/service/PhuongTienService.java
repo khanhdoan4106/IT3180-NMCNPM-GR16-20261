@@ -1,0 +1,171 @@
+package com.bluemoon.service;
+
+import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.PhuongTienDao;
+import com.bluemoon.model.LoaiPhuongTien;
+import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhuongTien;
+import com.bluemoon.util.ManHinh;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Locale;
+import java.util.Optional;
+import java.util.regex.Pattern;
+
+/**
+ * Nghiệp vụ quản lý phương tiện theo hộ gia đình (US-024: AC-101 – AC-105,
+ * AC-109).
+ */
+public class PhuongTienService {
+
+    /** Biển số sau chuẩn hóa: chữ hoa và chữ số, dài 5 đến 15 ký tự. */
+    private static final Pattern MAU_BIEN_SO =
+            Pattern.compile("^[A-Z0-9]{5,15}$");
+
+    private final PhuongTienDao dao;
+
+    /**
+     * Khởi tạo dịch vụ quản lý phương tiện.
+     *
+     * @param dao lớp truy cập dữ liệu phương tiện
+     */
+    public PhuongTienService(PhuongTienDao dao) {
+        this.dao = dao;
+    }
+
+    /**
+     * Tìm kiếm phương tiện theo biển số hoặc mã căn hộ (AC-101, AC-105).
+     *
+     * @param tuKhoa từ khóa tìm kiếm; rỗng để lấy toàn bộ
+     * @return danh sách phương tiện
+     */
+    public List<PhuongTien> timKiem(String tuKhoa) {
+        PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
+        return dao.timKiem(tuKhoa);
+    }
+
+    /**
+     * Đăng ký phương tiện mới cho hộ đang ở (AC-101, AC-102, AC-103).
+     *
+     * @param hoId mã hộ gia đình đang ở
+     * @param loai loại phương tiện
+     * @param bienSo biển số xe thô người dùng nhập
+     * @param ngayBatDau ngày bắt đầu gửi
+     * @return mã phương tiện vừa tạo
+     */
+    public int dangKy(int hoId, LoaiPhuongTien loai, String bienSo,
+            LocalDate ngayBatDau) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
+        if (hoId <= 0) {
+            throw new IllegalArgumentException("Vui lòng chọn hộ gia đình.");
+        }
+        kiemTraBatBuoc(loai, ngayBatDau);
+        String bienChuan = chuanHoaVaKiemTraBienSo(bienSo);
+        kiemTraTrungBienSo(bienChuan, 0);
+
+        PhuongTien moi = new PhuongTien(
+                0, hoId, null, loai, bienChuan, ngayBatDau, null);
+        try {
+            return dao.them(moi, nguoiDung);
+        } catch (LoiCsdl loi) {
+            kiemTraTrungBienSo(bienChuan, 0);
+            throw loi;
+        }
+    }
+
+    /**
+     * Sửa biển số, loại xe hoặc ngày bắt đầu của xe đang gửi (AC-104).
+     *
+     * @param id mã phương tiện đang gửi
+     * @param hoId mã hộ của phương tiện
+     * @param loai loại xe mới
+     * @param bienSo biển số mới
+     * @param ngayBatDau ngày bắt đầu mới
+     */
+    public void capNhat(int id, int hoId, LoaiPhuongTien loai,
+            String bienSo, LocalDate ngayBatDau) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn phương tiện cần sửa.");
+        }
+        kiemTraBatBuoc(loai, ngayBatDau);
+        String bienChuan = chuanHoaVaKiemTraBienSo(bienSo);
+        kiemTraTrungBienSo(bienChuan, id);
+
+        PhuongTien sua = new PhuongTien(
+                id, hoId, null, loai, bienChuan, ngayBatDau, null);
+        try {
+            dao.capNhat(sua, nguoiDung);
+        } catch (LoiCsdl loi) {
+            kiemTraTrungBienSo(bienChuan, id);
+            throw loi;
+        }
+    }
+
+    /**
+     * Ngừng gửi một phương tiện đang gửi (AC-105).
+     *
+     * @param id mã phương tiện
+     * @param ngayNgung ngày ngừng gửi
+     */
+    public void ngungGui(int id, LocalDate ngayNgung) {
+        NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn phương tiện cần ngừng gửi.");
+        }
+        if (ngayNgung == null) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn ngày ngừng gửi.");
+        }
+        dao.ngungGui(id, ngayNgung, nguoiDung);
+    }
+
+    /**
+     * Chuẩn hóa biển số theo giả định 66: chữ hoa, bỏ dấu cách, chấm, gạch.
+     *
+     * @param bienSo biển số thô
+     * @return biển số đã chuẩn hóa
+     */
+    public static String chuanHoaBienSo(String bienSo) {
+        if (bienSo == null) {
+            return "";
+        }
+        return bienSo.trim()
+                .replaceAll("[\\s.\\-]+", "")
+                .toUpperCase(Locale.ROOT);
+    }
+
+    private static void kiemTraBatBuoc(LoaiPhuongTien loai,
+            LocalDate ngayBatDau) {
+        if (loai == null) {
+            throw new IllegalArgumentException("Vui lòng chọn loại xe.");
+        }
+        if (ngayBatDau == null) {
+            throw new IllegalArgumentException(
+                    "Vui lòng chọn ngày bắt đầu gửi.");
+        }
+    }
+
+    private static String chuanHoaVaKiemTraBienSo(String bienSo) {
+        if (bienSo == null || bienSo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Vui lòng nhập biển số xe.");
+        }
+        String chuan = chuanHoaBienSo(bienSo);
+        if (!MAU_BIEN_SO.matcher(chuan).matches()) {
+            throw new IllegalArgumentException(
+                    "Biển số không hợp lệ (chỉ gồm chữ, số, 5–15 ký tự).");
+        }
+        return chuan;
+    }
+
+    private void kiemTraTrungBienSo(String bienChuan, int boQuaId) {
+        Optional<PhuongTien> trung = dao.timDangGuiTheoBienSo(bienChuan);
+        if (trung.isPresent() && trung.get().id() != boQuaId) {
+            throw new IllegalArgumentException("Biển số " + bienChuan
+                    + " đang được căn hộ " + trung.get().maCanHo()
+                    + " gửi.");
+        }
+    }
+}

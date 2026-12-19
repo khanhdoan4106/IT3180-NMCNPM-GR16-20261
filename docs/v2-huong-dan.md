@@ -11,10 +11,11 @@ Hạn: **17/12**. Yêu cầu: AC-101 – AC-119 trong
   vài xe mẫu trong `seed.sql`.
 - Model: `PhuongTien`, `LoaiPhuongTien`, `LoaiDichVuThuHo`, `DongTepThuHo`,
   `KhoanThuHo`, `KetQuaNhapThuHo`; thêm giá trị cho `CachTinhPhi`, `ThaoTac`.
-- `PhuongTienDao`, `ThuHoDao`: Javadoc ghi từng hàm phục vụ AC nào. Lớp
-  `*DaoJdbc` mới ném `UnsupportedOperationException`.
-- Menu "Phương tiện", "Nhập thu hộ" (chỉ Quản trị viên), màn FXML mới có
-  tiêu đề, chưa có controller.
+- `PhuongTienDao`, `PhuongTienService`, `PhuongTienController` và CRUD
+  phương tiện AC-101–105 từ commit TV2; AC-106–109 đã triển khai trên nhánh
+  feature TV3. `ThuHoDaoJdbc` còn phần chưa triển khai.
+- Menu "Phương tiện", "Nhập thu hộ" chỉ dành cho Quản trị viên; màn Nhập thu
+  hộ vẫn đang chờ controller.
 - Tệp mẫu: [thu-ho-mau.csv](../src/test/resources/thu-ho/thu-ho-mau.csv) và
   [thu-ho-dong-sai.csv](../src/test/resources/thu-ho/thu-ho-dong-sai.csv).
   Kỳ 12/2026 phải chốt công nợ trước khi nhập. Tệp sai: dòng 2 đúng; dòng 3
@@ -46,9 +47,8 @@ Chỗ cần phối hợp:
 - Tệp chung (`schema.sql`, `migration_v2.sql`, `ManHinh`, `CachTinhPhi`,
   `ThaoTac`): cần sửa thì mở PR nhỏ riêng và báo nhóm.
 
-Tạm thời, trước khi Hùng làm xong: chốt công nợ **chưa** tạo phí gửi xe;
-Danh mục khoản thu ghi phí gửi xe là "/hộ", và đổi đơn giá khoản thu hộ sẽ
-báo lỗi CSDL.
+US-024 của TV3 hiện nằm trên nhánh feature; chưa có trong `v2` cho đến khi
+PR được merge. Không dùng trạng thái nhánh này để kết luận về nhánh nền.
 
 ## 3. Nhánh và PR
 
