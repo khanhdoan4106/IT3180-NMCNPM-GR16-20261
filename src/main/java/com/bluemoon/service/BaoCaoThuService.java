@@ -5,6 +5,7 @@ import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.ChiTietBaoCaoThu;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.model.KhoanBaoCaoThu;
+import com.bluemoon.model.MucThuHoBaoCao;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -15,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/** Nghiệp vụ lập báo cáo thu theo tháng (US-018). */
+/** Nghiệp vụ lập báo cáo thu theo tháng, tách mục thu hộ (US-018, AC-118). */
 public class BaoCaoThuService {
 
     private final BaoCaoThuDao baoCaoThuDao;
@@ -30,10 +31,12 @@ public class BaoCaoThuService {
     }
 
     /**
-     * Tổng hợp các phiếu thu chưa hủy thành bảng một phiếu một dòng.
+     * Tổng hợp các phiếu thu chưa hủy thành hai phần: thu của chung cư và
+     * mục thu hộ tách riêng.
      *
      * @param thang tháng báo cáo
-     * @return báo cáo thu; danh sách phiếu rỗng khi tháng không có dữ liệu
+     * @return báo cáo thu; {@link BaoCaoThu#coDuLieu()} là {@code false}
+     *         khi tháng không có dữ liệu nào
      * @throws LoiKhongCoQuyen khi người dùng không được xem báo cáo thu
      */
     public BaoCaoThu taoBaoCao(YearMonth thang) {
@@ -43,6 +46,25 @@ public class BaoCaoThuService {
         }
         List<ChiTietBaoCaoThu> chiTiet =
                 baoCaoThuDao.layDuLieuTheoThang(thang);
+        List<ChiTietBaoCaoThu> dongChungCu = new ArrayList<>();
+        List<ChiTietBaoCaoThu> dongThuHo = new ArrayList<>();
+        for (ChiTietBaoCaoThu dong : chiTiet) {
+            if (dong.laThuHo()) {
+                dongThuHo.add(dong);
+            } else {
+                dongChungCu.add(dong);
+            }
+        }
+        KetQuaNhom chungCu = tongHopNhom(dongChungCu);
+        KetQuaNhom thuHo = tongHopNhom(dongThuHo);
+        MucThuHoBaoCao mucThuHo = new MucThuHoBaoCao(
+                thuHo.cacKhoan(), thuHo.cacPhieu(),
+                thuHo.tongTheoKhoan(), thuHo.tongTien());
+        return new BaoCaoThu(thang, chungCu.cacKhoan(), chungCu.cacPhieu(),
+                chungCu.tongTheoKhoan(), chungCu.tongTien(), mucThuHo);
+    }
+
+    private static KetQuaNhom tongHopNhom(List<ChiTietBaoCaoThu> chiTiet) {
         Map<Integer, KhoanBaoCaoThu> cacKhoan = new TreeMap<>();
         Map<Integer, Map<Integer, BigDecimal>> tienTheoPhieu =
                 new LinkedHashMap<>();
@@ -67,17 +89,26 @@ public class BaoCaoThuService {
         for (Map.Entry<Integer, ChiTietBaoCaoThu> entry
                 : thongTinPhieu.entrySet()) {
             ChiTietBaoCaoThu thongTin = entry.getValue();
-            BigDecimal tongPhieu = thongTin.tongPhieu();
+            Map<Integer, BigDecimal> tienKhoan =
+                    tienTheoPhieu.get(entry.getKey());
+            BigDecimal tongPhieu = tienKhoan.values().stream()
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
             tongTatCa = tongTatCa.add(tongPhieu);
             cacPhieu.add(new DongBaoCaoThu(stt++, thongTin.soBienLai(),
                     thongTin.maCanHo(), thongTin.tenChuHo(),
-                    Map.copyOf(tienTheoPhieu.get(entry.getKey())),
-                    tongPhieu, thongTin.thoiDiem()));
+                    Map.copyOf(tienKhoan), tongPhieu, thongTin.thoiDiem()));
         }
         List<KhoanBaoCaoThu> danhSachKhoan = cacKhoan.values().stream()
                 .sorted(Comparator.comparing(KhoanBaoCaoThu::ten,
                         String.CASE_INSENSITIVE_ORDER)).toList();
-        return new BaoCaoThu(thang, danhSachKhoan, List.copyOf(cacPhieu),
+        return new KetQuaNhom(danhSachKhoan, List.copyOf(cacPhieu),
                 Map.copyOf(tongTheoKhoan), tongTatCa);
+    }
+
+    private record KetQuaNhom(
+            List<KhoanBaoCaoThu> cacKhoan,
+            List<DongBaoCaoThu> cacPhieu,
+            Map<Integer, BigDecimal> tongTheoKhoan,
+            BigDecimal tongTien) {
     }
 }
