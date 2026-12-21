@@ -9,8 +9,8 @@
 | EPIC-03 | Thu phí và thanh toán | Tra cứu phí, ghi nhận thanh toán, biên lai, hủy phiếu, thông báo thu phí | 4 |
 | EPIC-04 | Thống kê và báo cáo | Tổng thu, lọc nợ đọng, thống kê theo khoản, xuất Excel | 4 |
 | EPIC-05 | Tài khoản, bảo mật và nền tảng hệ thống | Đăng ký, đăng nhập, phân quyền, đổi mật khẩu; kiến trúc, sao lưu, nhật ký thay đổi, giao diện | 4 |
-| EPIC-06 | Phí gửi xe (v2.0, chưa làm ở v1.0) | Đăng ký, sửa, ngừng phương tiện theo hộ; phí gửi xe vào chốt công nợ tháng | 1 |
-| EPIC-07 | Thu hộ điện, nước, internet (v2.0, chưa làm ở v1.0) | Nhập tệp CSV thông báo của nhà cung cấp, thu hộ như khoản bắt buộc | 1 |
+| EPIC-06 | Phí gửi xe (v2.0) | Đăng ký, sửa, ngừng phương tiện theo hộ; phí gửi xe vào chốt công nợ tháng | 1 |
+| EPIC-07 | Thu hộ điện, nước, internet (v2.0) | Nhập tệp CSV thông báo của nhà cung cấp, thu hộ như khoản bắt buộc | 1 |
 
 ## Feature
 

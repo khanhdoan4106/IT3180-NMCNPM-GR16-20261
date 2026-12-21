@@ -2,7 +2,7 @@
 
 Bản thiết kế cho US-024 (AC-101 – AC-109) và US-025 (AC-110 – AC-119), dựa
 trên giả định 62–73 (đã chốt 15/12) trong
-[11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md). Làm trên nhánh `v2`, sau v1.0.0;
+[11-chot-va-gia-dinh.md](../requirements/11-chot-va-gia-dinh.md). Làm trên nhánh `v2`, sau v1.0.0; phát hành ở v2.0.0;
 phân công và cách làm: [v2-huong-dan.md](../v2-huong-dan.md).
 
 ## 1. Ý chính

@@ -192,3 +192,19 @@ Tệp thay ràng buộc `chk_nky_thao_tac` của bảng `nhat_ky` để thêm ha
 
 `schema.sql` không đổi so với v0.4.0. CSDL đang dùng từ v0.4.0 không cần
 chạy gì; từ bản cũ hơn thì chạy các mục ở trên theo thứ tự.
+
+### v2.0.0: phương tiện, phí gửi xe, thu hộ (US-024, US-025)
+
+CSDL đang dùng từ v1.0.0 phải chạy `database/migration_v2.sql` đúng **một
+lần**, bằng root. Sao lưu trước ([backup-restore.md](backup-restore.md)), và
+đóng ứng dụng trên mọi máy: sau khi nâng cấp, bản v1.0 không đọc được các
+khoản thu mới. Trong PowerShell, đứng ở thư mục dự án (đổi `bluemoon` thành
+tên CSDL cần nâng cấp):
+
+```powershell
+cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 bluemoon < database\migration_v2.sql'
+```
+
+Tệp thêm bảng `phuong_tien`, cột `phai_nop.so_luong`, năm khoản thu (gửi xe
+máy, gửi ô tô, thu hộ điện, nước, internet) và bốn mã nhật ký; dữ liệu đang
+có giữ nguyên. CSDL dựng mới từ `schema.sql` của bản này không cần chạy.

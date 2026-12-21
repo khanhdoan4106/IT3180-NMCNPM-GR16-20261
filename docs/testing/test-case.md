@@ -82,8 +82,9 @@ Phạm vi là các user story **đã có trên nhánh `main`** tại ngày 04/12
 
 Từ ngày đó đến bản v1.0.0, US-011 – US-015, US-017 – US-019, TS-004 và
 AC-026 của US-008 đã vào `main`; mục 3 và mục 5 ghi test của từng story.
-US-024, US-025 thuộc bản v2.0, không kiểm ở v1.0. Kiểm thử tay trên giao
-diện thật ở [uat-lan-2.md](uat-lan-2.md).
+US-024, US-025 thuộc bản v2.0: test tự động và kết quả chạy trên giao diện
+ở [uat-v2.md](uat-v2.md). Kiểm thử v1.0 trên giao diện thật ở
+[uat-lan-2.md](uat-lan-2.md).
 
 ### 2.2. Các mức kiểm thử
 

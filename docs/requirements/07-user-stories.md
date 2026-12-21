@@ -552,7 +552,7 @@ Câu chuyện kỹ thuật: rà soát giao diện dễ dùng cho người lớn 
 
 - **AC-072:** **Giả sử** giao diện thu phí, **khi** người lớn tuổi thao tác thử thu một hộ, **thì** hoàn thành trong tối đa 5 bước, chữ đọc rõ.
 
-## EPIC-06: Phí gửi xe (v2.0, chưa làm ở v1.0)
+## EPIC-06: Phí gửi xe (v2.0)
 
 ### US-024: Phí gửi xe (v2.0)
 
@@ -576,7 +576,7 @@ Là Ban quản trị, tôi muốn quản lý biển số và tự tính phí g�
 - **AC-108:** **Giả sử** hộ có khoản phí gửi xe chưa đóng, **khi** tra cứu, thu tiền, in biên lai, in thông báo phí hoặc hủy phiếu, **thì** khoản được xử lý như khoản bắt buộc khác, biên lai và thông báo ghi số xe.
 - **AC-109:** **Giả sử** đăng ký, sửa hoặc ngừng phương tiện thành công, **khi** kết thúc, **thì** hệ thống ghi nhật ký trong cùng giao dịch; người không phải Quản trị viên không mở được màn Phương tiện.
 
-## EPIC-07: Thu hộ điện, nước, internet (v2.0, chưa làm ở v1.0)
+## EPIC-07: Thu hộ điện, nước, internet (v2.0)
 
 ### US-025: Thu hộ điện nước internet (v2.0)
 
@@ -585,7 +585,7 @@ Là Ban quản trị, tôi muốn nhập file thông báo từ điện lực, nh
 - **Epic / Feature:** EPIC-07 / F-20
 - **Nguồn:** RAW-030
 - **Ưu tiên:** Could (v2.0)
-- **Ước lượng:** 5 SP
+- **Ước lượng:** 8 SP
 - **Phụ thuộc:** US-009, US-011, US-016 – US-019
 
 **Acceptance Criteria**

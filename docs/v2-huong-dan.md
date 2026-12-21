@@ -1,5 +1,8 @@
 # Làm v2.0 trên nhánh `v2`
 
+**Đã xong, phát hành v2.0.0 ngày 21/12/2026.** Tệp này giữ lại cách chia
+việc lúc phát triển; nâng cấp CSDL xem [setup.md mục 7](setup.md#7-nâng-cấp-csdl).
+
 Hạn: **17/12**. Yêu cầu: AC-101 – AC-119 trong
 [07-user-stories.md](requirements/07-user-stories.md), giả định 62–73 trong
 [11-chot-va-gia-dinh.md](requirements/11-chot-va-gia-dinh.md), thiết kế ở
