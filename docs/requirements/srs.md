@@ -459,7 +459,6 @@ Hạn chế khác của bản này:
 
 - Hiệu năng tra cứu (NFR-005, AC-032) mới đo ở tầng nghiệp vụ trên máy
   phát triển (`HieuNangTraCuuIT`), chưa đo trên máy dùng thật.
-- Excel báo cáo thu ghi số tiền dạng chữ, không cộng được trong Excel.
 - Sao lưu định kỳ (TS-001) chạy khi người dùng đăng nhập Windows; chưa thử
   đăng nhập lại và giữ 7 bản (K5 đạt một phần).
 - Danh sách đầy đủ ở mục "Giới hạn đã biết" của
