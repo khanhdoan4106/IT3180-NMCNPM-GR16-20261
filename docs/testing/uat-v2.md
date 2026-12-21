@@ -40,7 +40,7 @@ Kiểm AC-101 – AC-119 trên giao diện trước khi phát hành v2.0.0, ngà
 | AC-116 | Thủ quỹ | Đạt, thu được khoản thu hộ, không thấy Nhập thu hộ |
 | AC-117 | Phiếu 3.583.000 đ có 431.000 đ thu hộ | Đạt, "Đã thu tháng này" là 3.152.000 đ [ảnh](anh/uat-v2/trang-chinh.png) |
 | AC-118 | Báo cáo thu có mục "Thu hộ" | Màn mở được; nội dung tệp Excel kiểm bằng test tự động (`ThuHoThongKeVaBaoCaoTest`) |
-| AC-119 | Hộ nợ đọng của B0201 | Đạt, 3.340.000 đ, trong đó thu hộ 220.000 đ [ảnh](anh/uat-v2/no-dong.png) |
+| AC-119 | Hộ nợ đọng của B0201 | Đạt, 3.410.000 đ, trong đó thu hộ 220.000 đ [ảnh](anh/uat-v2/no-dong.png) |
 
 ## Lỗi tìm thấy, đã sửa trước khi phát hành
 
