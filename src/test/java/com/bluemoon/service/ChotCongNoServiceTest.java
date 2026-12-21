@@ -10,6 +10,7 @@ import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.LoaiLoiCsdl;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDao;
+import com.bluemoon.dao.PhuongTienDao;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.HoGiaDinh;
@@ -19,6 +20,8 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.PhuongTien;
+import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauThemHo;
@@ -52,6 +55,7 @@ class ChotCongNoServiceTest {
 
     private HoGia hoDao;
     private KhoanGia khoanDao;
+    private PhuongTienGia phuongTienDao;
     private PhaiNopGia phaiNopDao;
     private ChotCongNoService service;
 
@@ -59,9 +63,10 @@ class ChotCongNoServiceTest {
     void datLai() {
         hoDao = new HoGia();
         khoanDao = new KhoanGia();
+        phuongTienDao = new PhuongTienGia();
         phaiNopDao = new PhaiNopGia();
-        service = new ChotCongNoService(hoDao, khoanDao, phaiNopDao,
-                phaiNopDao, GIUA_THANG_11);
+        service = new ChotCongNoService(hoDao, khoanDao, phuongTienDao,
+                phaiNopDao, phaiNopDao, GIUA_THANG_11);
         PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
                 VaiTro.QUAN_TRI));
         khoanDao.batBuoc(10, "Phí dịch vụ", 5000);
@@ -129,6 +134,57 @@ class ChotCongNoServiceTest {
         assertEquals(4, phaiNopDao.luu.size());
         assertTrue(phaiNopDao.nhatKy.get(1).endsWith(
                 "chốt bổ sung, giữ nguyên 2 khoản đã có"));
+    }
+
+    @Test
+    void ac106_tinhTheoSoXeVaLuuSoLuongDaChot() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        hoDao.them(2, "A-102", "80.00", LocalDate.of(2025, 1, 1));
+        khoanDao.theoXe(20, "Phí xe máy", CachTinhPhi.THEO_XE_MAY, 70000);
+        khoanDao.theoXe(21, "Phí ô tô", CachTinhPhi.THEO_O_TO, 1200000);
+        phuongTienDao.ds.add(new PhuongTien(1, 1, "A-101",
+                LoaiPhuongTien.XE_MAY, "29A11111",
+                LocalDate.of(2026, 11, 1), null));
+        phuongTienDao.ds.add(new PhuongTien(2, 1, "A-101",
+                LoaiPhuongTien.XE_MAY, "29A22222",
+                LocalDate.of(2026, 11, 30), null));
+        phuongTienDao.ds.add(new PhuongTien(3, 1, "A-101",
+                LoaiPhuongTien.O_TO, "30A33333",
+                LocalDate.of(2026, 10, 1), LocalDate.of(2026, 11, 1)));
+
+        service.chot(THANG_11);
+
+        PhaiNop xeMay = phaiNopDao.luu.stream()
+                .filter(p -> p.khoanPhiId() == 20).findFirst().orElseThrow();
+        PhaiNop oTo = phaiNopDao.luu.stream()
+                .filter(p -> p.khoanPhiId() == 21).findFirst().orElseThrow();
+        assertEquals(2, xeMay.soLuong());
+        assertEquals(0, new BigDecimal("140000")
+                .compareTo(xeMay.soTienGoc()));
+        assertEquals(1, oTo.soLuong());
+        assertEquals(0, new BigDecimal("1200000")
+                .compareTo(oTo.soTienGoc()));
+        assertTrue(phaiNopDao.luu.stream()
+                .noneMatch(p -> p.hoId() == 2 && p.khoanPhiId() >= 20));
+    }
+
+    @Test
+    void ac106_chotLaiGiuNguyenSoLuongDaLuu() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        khoanDao.theoXe(20, "Phí xe máy", CachTinhPhi.THEO_XE_MAY, 70000);
+        phuongTienDao.ds.add(new PhuongTien(1, 1, "A-101",
+                LoaiPhuongTien.XE_MAY, "29A11111",
+                LocalDate.of(2026, 11, 1), null));
+        service.chot(THANG_11);
+        phuongTienDao.ds.clear();
+
+        KetQuaChotCongNo lan2 = service.chot(THANG_11);
+
+        assertEquals(2, lan2.soKhoanBoQua());
+        PhaiNop phiXe = phaiNopDao.luu.stream()
+                .filter(p -> p.khoanPhiId() == 20).findFirst().orElseThrow();
+        assertEquals(3, phaiNopDao.luu.size());
+        assertEquals(1, phiXe.soLuong());
     }
 
     @Test
@@ -497,6 +553,12 @@ class ChotCongNoServiceTest {
                     TrangThaiKhoanPhi.DANG_THU, null));
         }
 
+        void theoXe(int id, String ten, CachTinhPhi cachTinh, long donGia) {
+            ds.add(new KhoanPhi(id, ten, LoaiKhoanPhi.BAT_BUOC, cachTinh,
+                    BigDecimal.valueOf(donGia), LocalDate.of(2026, 1, 1),
+                    null, TrangThaiKhoanPhi.DANG_THU, null));
+        }
+
         @Override
         public int them(KhoanPhi khoanPhi) {
             throw new UnsupportedOperationException();
@@ -547,6 +609,42 @@ class ChotCongNoServiceTest {
         @Override
         public void capNhatDonGia(int id, BigDecimal donGiaMoi,
                 NguoiDung nguoiDung, String noiDungNhatKy) {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    /** Danh sách xe được tính phí giả theo tháng. */
+    private static final class PhuongTienGia implements PhuongTienDao {
+        private final List<PhuongTien> ds = new ArrayList<>();
+
+        @Override
+        public List<PhuongTien> danhSachTinhPhi(YearMonth thang) {
+            return new ArrayList<>(ds);
+        }
+
+        @Override
+        public List<PhuongTien> timKiem(String tuKhoa) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<PhuongTien> timDangGuiTheoBienSo(String bienSo) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public int them(PhuongTien xe, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void capNhat(PhuongTien xe, NguoiDung nguoiDung) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public void ngungGui(int id, LocalDate ngayNgung,
+                NguoiDung nguoiDung) {
             throw new UnsupportedOperationException();
         }
     }
@@ -602,8 +700,9 @@ class ChotCongNoServiceTest {
                 }
                 luu.add(new PhaiNop(maTiepTheo++, dot.id(), p.hoId(),
                         p.maCanHo(), p.tenChuHo(), p.khoanPhiId(),
-                        p.tenKhoanPhi(), p.dienTich(), p.donGia(),
-                        p.soTienGoc(), p.soTien(), null, null, null));
+                        p.tenKhoanPhi(), p.cachTinh(), p.dienTich(), p.donGia(),
+                        p.soLuong(), p.soTienGoc(), p.soTien(), null, null,
+                        null));
                 moi++;
                 ho.add(p.hoId());
                 tienMoi = tienMoi.add(p.soTien());
@@ -654,9 +753,9 @@ class ChotCongNoServiceTest {
                     PhaiNop sau = new PhaiNop(truoc.id(), truoc.dotThuId(),
                             truoc.hoId(), truoc.maCanHo(), truoc.tenChuHo(),
                             truoc.khoanPhiId(), truoc.tenKhoanPhi(),
-                            truoc.dienTich(), truoc.donGia(),
-                            truoc.soTienGoc(), soTienMoi, nguoiSua.id(),
-                            LocalDateTime.now(), ghiChu);
+                            truoc.cachTinh(), truoc.dienTich(), truoc.donGia(),
+                            truoc.soLuong(), truoc.soTienGoc(), soTienMoi,
+                            nguoiSua.id(), LocalDateTime.now(), ghiChu);
                     luu.set(i, sau);
                     NhatKySua nk = taoNhatKy.lap(truoc,
                             dot != null ? dot.thang() : null);

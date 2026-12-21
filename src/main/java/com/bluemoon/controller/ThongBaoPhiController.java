@@ -508,12 +508,28 @@ public class ThongBaoPhiController {
             String ten = kemThang
                     ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
                     : d.tenKhoanPhi();
-            String chiTiet = DienTich.dinhDang(d.dienTich())
-                    + " × " + SoTien.dinhDangDong(d.donGia());
-            String[] o = {ten, chiTiet, Ngay.dinhDang(d.hanNop()),
+            String[] o = {ten, chiTietTinh(d), Ngay.dinhDang(d.hanNop()),
                 SoTien.dinhDangDong(d.soTien())};
             ds.add(new DongIn(hangKhoan(o, false, rong), true));
         }
+    }
+
+    /**
+     * Chữ ở cột "Chi tiết tính" của thông báo: số xe hoặc diện tích nhân
+     * đơn giá. Tiền thu hộ lấy theo thông báo của nhà cung cấp, không có
+     * đơn giá.
+     *
+     * @param d khoản trong thông báo
+     * @return chữ in ở cột chi tiết
+     */
+    static String chiTietTinh(DongThongBaoPhi d) {
+        return switch (d.cachTinh()) {
+            case THU_HO -> "Theo thông báo";
+            case THEO_XE_MAY, THEO_O_TO -> d.soLuong() + " xe × "
+                    + SoTien.dinhDangDong(d.donGia());
+            default -> DienTich.dinhDang(d.dienTich()) + " × "
+                    + SoTien.dinhDangDong(d.donGia());
+        };
     }
 
     private static VBox taoPhanTong(ThongBaoPhiHo tb) {

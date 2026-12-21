@@ -26,6 +26,9 @@ khác người được giao.
 12 SP, TV1 Khánh làm. Các chức năng này thuộc F-01 – F-04, F-06 nhưng trước đây
 chưa có story riêng.
 
+**v2.0** (15/12 – 21/12/2026): US-024, US-025, 16 SP. US-025 ước lượng ban đầu
+5 SP, chốt lại 8 SP khi tách thành hai phần (nhập tệp 5 SP, tách số thu 3 SP).
+
 ## EPIC-01: Quản lý hộ gia đình và nhân khẩu
 
 Ưu tiên epic: **Must**
@@ -95,18 +98,18 @@ chưa có story riêng.
 | TS-003 | Thiết lập ứng dụng Java máy tính để bàn kết nối CSDL MySQL tập trung | Must | Sprint 1 | TV1 Khánh | Hoàn thành | 5 |
 | TS-004 | Rà soát giao diện dễ dùng cho người lớn tuổi (chữ rõ, ít bước thao tác) | Could | Sprint 4 | TV2 Dũng | Hoàn thành rà soát (UAT lần 2 H15: 5 bước); K8 chờ người dùng thật, không chặn phát hành | 2 |
 
-## EPIC-06: Phí gửi xe (v2.0, chưa làm ở v1.0)
+## EPIC-06: Phí gửi xe (v2.0)
 
 Ưu tiên epic: **Should** (v2.0)
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-024 | Quản lý biển số và tự tính phí gửi xe (70.000 đ/xe máy, 1.200.000 đ/ô tô) | Should | v2.0 | | Đã viết AC, thiết kế; chưa code | 8 |
+| US-024 | Quản lý biển số và tự tính phí gửi xe (70.000 đ/xe máy, 1.200.000 đ/ô tô) | Should | v2.0 | TV2 Dũng, TV3 Hùng | Hoàn thành (#205, #207) | 8 |
 
-## EPIC-07: Thu hộ điện, nước, internet (v2.0, chưa làm ở v1.0)
+## EPIC-07: Thu hộ điện, nước, internet (v2.0)
 
 Ưu tiên epic: **Could** (v2.0)
 
 | ID | Mô tả ngắn | Ưu tiên | Sprint | Phụ trách | Trạng thái | SP |
 |---|---|---|---|---|---|---|
-| US-025 | Import file thông báo từ điện lực, nhà mạng | Could | v2.0 | | Đã viết AC, thiết kế; chưa code | 5 |
+| US-025 | Import file thông báo từ điện lực, nhà mạng; tách thu hộ khỏi số thu của chung cư | Could | v2.0 | TV4 Đạt, TV2 Dũng | Hoàn thành (#209, #206) | 8 |

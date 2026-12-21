@@ -5,6 +5,41 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v2.0.0] – 21/12/2026 – Phí gửi xe, thu hộ
+
+Làm nốt hai story còn lại, US-024 và US-025 (16 SP), đủ 36 trong 36 story.
+CSDL đang dùng từ v1.0.0 phải chạy `database/migration_v2.sql` một lần bằng
+root ([setup.md mục 7](docs/setup.md#7-nâng-cấp-csdl)).
+
+### Thêm
+
+- US-024 (#205): màn Phương tiện để đăng ký, sửa, ngừng gửi xe máy, ô tô
+  theo hộ. Biển số đang gửi không được trùng; xe ngừng gửi không bị xóa. Hộ
+  chuyển đi thì xe của hộ tự ngừng.
+- US-024 (#207): chốt công nợ tự tính phí gửi xe theo số xe trong tháng,
+  mặc định 70.000 đ/xe máy và 1.200.000 đ/ô tô, đổi được đơn giá. Tra cứu,
+  thu tiền, biên lai và thông báo phí ghi số xe; nhật ký ghi đăng ký, sửa,
+  ngừng gửi.
+- US-025 (#209): màn Nhập thu hộ, nhập tệp CSV tiền điện, nước, internet vào
+  tháng đã chốt. Xem trước từng dòng; còn dòng sai hoặc trùng thì không nhập
+  dòng nào và nêu đủ lý do; nhập trong một giao dịch, có nhật ký.
+- US-025 (#206): tiền thu hộ tách khỏi tổng thu tháng, tỷ lệ thu, biểu đồ và
+  thống kê theo khoản thu. Báo cáo thu có mục "Thu hộ" riêng; Hộ nợ đọng có
+  cột "Trong đó thu hộ".
+
+### Thay đổi
+
+- Nâng phiên bản lên `2.0.0`.
+
+### Sửa
+
+- Thông báo phí in cho cư dân: tiền thu hộ không còn ghi "diện tích × số
+  tiền", phí gửi xe không còn thừa chữ "đ".
+- Chốt công nợ: khoản thu hộ không còn hiện đơn giá theo m²; đơn giá gửi ô
+  tô không bị cắt "…".
+- Danh mục khoản thu: đơn giá không còn ghi "đđ/m²", "đđ/xe/tháng".
+- `database/uat-du-lieu.sql` nạp được trên CSDL v2.0.
+
 ## [v1.0.0] – 15/12/2026 – Tuần chốt
 
 Bản cuối, bàn giao. Gồm 34 trong 36 story; US-024, US-025 để v2.0. UAT lần 2
@@ -489,7 +524,8 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v1.0.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v2.0.0...main
+[v2.0.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v1.0.0...v2.0.0
 [v1.0.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.4.0...v1.0.0
 [v0.4.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.3.0...v0.4.0
 [v0.3.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.2.0...v0.3.0

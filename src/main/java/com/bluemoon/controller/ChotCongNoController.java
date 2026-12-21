@@ -5,6 +5,8 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDaoJdbc;
+import com.bluemoon.dao.PhuongTienDaoJdbc;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.PhaiNop;
@@ -52,6 +54,7 @@ public class ChotCongNoController {
     static final int SO_THANG_CHON = 24;
     private static final DateTimeFormatter GIO_CHOT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+    private static final String KHONG_CO = "–";
     private static final String KIEU_O_SAI = "o-sai";
 
     private final ChotCongNoService service;
@@ -103,7 +106,8 @@ public class ChotCongNoController {
     /** Dùng các DAO JDBC mặc định. */
     public ChotCongNoController() {
         this(new ChotCongNoService(new HoGiaDinhDaoJdbc(),
-                new KhoanPhiDaoJdbc(), new DotThuDaoJdbc(),
+                new KhoanPhiDaoJdbc(), new PhuongTienDaoJdbc(),
+                new DotThuDaoJdbc(),
                 new PhaiNopDaoJdbc()));
     }
 
@@ -153,9 +157,9 @@ public class ChotCongNoController {
         cotKhoan.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().tenKhoanPhi()));
         cotDienTich.setCellValueFactory(d -> new SimpleStringProperty(
-                DienTich.dinhDang(d.getValue().dienTich())));
+                chuDienTich(d.getValue())));
         cotDonGia.setCellValueFactory(d -> new SimpleStringProperty(
-                SoTien.dinhDangDong(d.getValue().donGia()) + "/m²"));
+                chuDonGia(d.getValue())));
         cotSoTienGoc.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().soTienGoc())));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
@@ -182,6 +186,41 @@ public class ChotCongNoController {
         });
 
         taiThang();
+    }
+
+    /**
+     * Chữ ở cột "Diện tích / xe": số xe với phí gửi xe, diện tích với phí
+     * theo m²; khoản thu hộ không tính theo hai số này nên hiện "–".
+     *
+     * @param pn khoản phải nộp
+     * @return chữ hiện trong ô
+     */
+    static String chuDienTich(PhaiNop pn) {
+        if (pn.cachTinh() == CachTinhPhi.THU_HO) {
+            return KHONG_CO;
+        }
+        return laPhiXe(pn.cachTinh()) ? pn.soLuong() + " xe"
+                : DienTich.dinhDang(pn.dienTich());
+    }
+
+    /**
+     * Chữ ở cột "Đơn giá": phí gửi xe chỉ ghi số tiền vì cột bên cạnh đã
+     * ghi số xe; khoản thu hộ không có đơn giá nên hiện "–".
+     *
+     * @param pn khoản phải nộp
+     * @return chữ hiện trong ô
+     */
+    static String chuDonGia(PhaiNop pn) {
+        if (pn.cachTinh() == CachTinhPhi.THU_HO) {
+            return KHONG_CO;
+        }
+        return SoTien.dinhDangDong(pn.donGia())
+                + (laPhiXe(pn.cachTinh()) ? "" : "/m²");
+    }
+
+    private static boolean laPhiXe(CachTinhPhi cachTinh) {
+        return cachTinh == CachTinhPhi.THEO_XE_MAY
+                || cachTinh == CachTinhPhi.THEO_O_TO;
     }
 
     /** Đọc lại trạng thái và danh sách khoản của tháng đang chọn. */

@@ -7,14 +7,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
+import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhatKy;
+import com.bluemoon.model.PhaiNop;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.TrangThaiDongGop;
+import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauLapPhieu;
 import com.bluemoon.model.YeuCauThemHo;
 import java.io.IOException;
@@ -161,6 +166,31 @@ class PhieuThuDaoJdbcIT {
         assertEquals(1, daIn.soLanIn());
         assertEquals(2, bienLaiDao.ghiNhanDaIn(phieu.id(), thuNgan));
         assertEquals(2, bienLaiDao.tim(phieu.id()).orElseThrow().soLanIn());
+    }
+
+    @Test
+    void ac108_bienLaiHienSoXeDaChot() {
+        LocalDate thang = LocalDate.of(2026, 11, 1);
+        int khoanXeId = new KhoanPhiDaoJdbc(nguon).them(new KhoanPhi(0,
+                "Phí gửi xe máy", LoaiKhoanPhi.BAT_BUOC,
+                CachTinhPhi.THEO_XE_MAY, BigDecimal.valueOf(70000),
+                thang, null, TrangThaiKhoanPhi.DANG_THU, null), thuNgan);
+        PhaiNopDaoJdbc phaiNopDao = new PhaiNopDaoJdbc(nguon);
+        phaiNopDao.ghiChot(thang, List.of(new PhaiNop(0, 0, hoId, "A-101",
+                "Nguyễn Văn A", khoanXeId, "Phí gửi xe máy",
+                CachTinhPhi.THEO_XE_MAY, new BigDecimal("70.00"),
+                BigDecimal.valueOf(70000), 2, BigDecimal.valueOf(140000),
+                BigDecimal.valueOf(140000), null, null, null)), thuNgan,
+                "Công nợ tháng 11/2026", kq -> "Tạo phí gửi xe");
+        PhaiNop phiXe = phaiNopDao.danhSachTheoThang(thang).get(0);
+        PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(khoanXeId, phiXe.id(),
+                        phiXe.soTien())), HinhThucThanhToan.TIEN_MAT,
+                "Nguyễn Văn A", null), thuNgan);
+
+        assertEquals("Phí gửi xe máy – tháng 11/2026 (2 xe)",
+                bienLaiDao.tim(phieu.id()).orElseThrow()
+                        .cacKhoan().get(0).moTa());
     }
 
     @Test

@@ -267,7 +267,8 @@ class ChotCongNoIT {
     }
 
     private ChotCongNoService service(PhaiNopDao phaiNopDao) {
-        return new ChotCongNoService(hoDao, khoanDao, new DotThuDaoJdbc(nguon),
+        return new ChotCongNoService(hoDao, khoanDao,
+                new PhuongTienDaoJdbc(nguon), new DotThuDaoJdbc(nguon),
                 phaiNopDao, GIUA_THANG_11);
     }
 

@@ -3,7 +3,10 @@ package com.bluemoon.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.PhaiNop;
 import com.bluemoon.util.SoTien;
+import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -65,5 +68,34 @@ class ChotCongNoControllerTest {
                 ChotCongNoController.loiSoTienMoi("   "));
         assertEquals("Vui lòng nhập số tiền mới.",
                 ChotCongNoController.loiSoTienMoi(null));
+    }
+
+    @Test
+    void phiTheoDienTichHienMetVuong() {
+        PhaiNop pn = khoan(CachTinhPhi.THEO_DIEN_TICH, "5000", 1);
+        assertEquals("75,50 m²", ChotCongNoController.chuDienTich(pn));
+        assertEquals("5.000 đ/m²", ChotCongNoController.chuDonGia(pn));
+    }
+
+    @Test
+    void phiGuiXeHienSoXeVaDonGiaMoiXe() {
+        PhaiNop pn = khoan(CachTinhPhi.THEO_O_TO, "1200000", 2);
+        assertEquals("2 xe", ChotCongNoController.chuDienTich(pn));
+        assertEquals("1.200.000 đ", ChotCongNoController.chuDonGia(pn));
+    }
+
+    @Test
+    void khoanThuHoKhongHienDonGiaTheoMetVuong() {
+        PhaiNop pn = khoan(CachTinhPhi.THU_HO, "512000", 1);
+        assertEquals("–", ChotCongNoController.chuDienTich(pn));
+        assertEquals("–", ChotCongNoController.chuDonGia(pn));
+    }
+
+    private static PhaiNop khoan(CachTinhPhi cachTinh, String donGia,
+            int soLuong) {
+        BigDecimal so = new BigDecimal(donGia);
+        return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1, "Khoản",
+                cachTinh, new BigDecimal("75.50"), so, soLuong, so, so,
+                null, null, null);
     }
 }

@@ -38,7 +38,8 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
 
     private static final String SQL_KHOAN_NO_THEO_HO =
             "SELECT pn.id, pn.ho_id, dt.thang, pn.khoan_phi_id, "
-            + "kp.ten AS ten_khoan_phi, pn.so_tien "
+            + "kp.ten AS ten_khoan_phi, pn.so_luong, kp.cach_tinh, "
+            + "pn.so_tien "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
@@ -105,6 +106,9 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
                             thangDot.getMonthValue(),
                             kq.getInt("khoan_phi_id"),
                             kq.getString("ten_khoan_phi"),
+                            kq.getInt("so_luong"),
+                            com.bluemoon.model.CachTinhPhi.valueOf(
+                                    kq.getString("cach_tinh")),
                             kq.getBigDecimal("so_tien")));
                 }
                 return ds;

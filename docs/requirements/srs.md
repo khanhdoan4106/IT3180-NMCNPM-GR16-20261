@@ -1,7 +1,7 @@
 # Đặc tả yêu cầu phần mềm (SRS) – BlueMoon v1.0
 
-**Bản v1.0.0**, cập nhật ngày 15/12/2026, theo bản phát hành
-[v1.0.0](../releases/v1.0.0.md). Trạng thái các chức năng tính theo nhánh
+**Bản v2.0.0**, cập nhật ngày 21/12/2026, theo bản phát hành
+[v2.0.0](../releases/v2.0.0.md). Trạng thái các chức năng tính theo nhánh
 `main` tại commit phát hành; kết quả UAT lần 2 ở
 [uat-lan-2.md](../testing/uat-lan-2.md).
 
@@ -38,7 +38,7 @@ thu.
 BlueMoon là ứng dụng máy tính để bàn viết bằng Java, dữ liệu lưu tập trung
 trên một máy chủ MySQL để nhiều máy cùng dùng. Bản v1.0 thay cho sổ hộ
 khẩu, sổ thu và các tệp Excel đang dùng (xem
-[02-as-is-scenario.md](02-as-is-scenario.md)), gồm năm nhóm chức năng:
+[02-as-is-scenario.md](02-as-is-scenario.md)), gồm bảy nhóm chức năng:
 
 | Nhóm | Phần mềm làm gì |
 |---|---|
@@ -47,9 +47,11 @@ khẩu, sổ thu và các tệp Excel đang dùng (xem
 | Thu phí | Tra cứu theo mã phòng, thu tiền, ghi đóng góp tự nguyện, in biên lai, hủy phiếu thu |
 | Thống kê | Tổng thu tháng, hộ nợ quá 3 tháng, thống kê theo khoản thu, xuất báo cáo Excel |
 | Hệ thống | Tài khoản, đăng nhập, phân quyền, nhật ký thao tác, sao lưu |
+| Phí gửi xe (v2.0) | Đăng ký, sửa, ngừng phương tiện theo hộ; tự tính phí gửi xe khi chốt công nợ |
+| Thu hộ (v2.0) | Nhập tệp CSV tiền điện, nước, internet; thu cùng phí chung cư, tách riêng trong thống kê, báo cáo |
 
-**Ngoài phạm vi v1.0** (để bản v2.0): phí gửi xe (US-024) và thu hộ điện,
-nước, internet (US-025). Cư dân không có tài khoản và không dùng phần mềm
+Phí gửi xe (US-024) và thu hộ điện, nước, internet (US-025) có từ bản
+v2.0.0. Cư dân không có tài khoản và không dùng phần mềm
 (giả định 2).
 
 ### 1.3. Thuật ngữ và chữ viết tắt
@@ -199,11 +201,11 @@ thêm hộ đến hủy phiếu thu.
 | Không xóa dữ liệu | Hộ, nhân khẩu chỉ đổi trạng thái "đã chuyển đi"; phiếu hủy vẫn giữ; nhật ký không sửa, xóa được | Giả định 7, 28, 44 |
 | Pháp lý | CCCD bắt buộc từ đủ 14 tuổi (Luật Căn cước 2023); dân tộc, tôn giáo là dữ liệu nhạy cảm (Nghị định 13/2023/NĐ-CP) | Giả định 5, 48 |
 | Màn hình | Màn chính 1440×1024, các màn chức năng 1120×645 theo Bộ bài tập | [ui.md](../design/ui.md) |
-| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026 | Issue #74 |
+| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026, v2.0.0 ngày 21/12/2026 | Issue #74 |
 
 ### 2.6. Giả định và phụ thuộc
 
-Nhóm đã chốt 52 giả định cho những chỗ đề bài chưa nói rõ; toàn văn và
+Nhóm đã chốt 73 giả định cho những chỗ đề bài chưa nói rõ; toàn văn và
 ngày chốt ở [11-chot-va-gia-dinh.md](11-chot-va-gia-dinh.md). Các giả định
 ảnh hưởng nhiều tới yêu cầu:
 
@@ -450,7 +452,6 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 
 | Phần chưa có | Story | Dự kiến |
 |---|---|---|
-| Phí gửi xe, thu hộ điện nước internet | US-024, US-025 | v2.0, ngoài phạm vi |
 | Người lớn tuổi thử thu một hộ (K8) | TS-004 (AC-072) | Chờ người dùng thật, không chặn phát hành |
 | In thử máy in giấy; khổ ngang ra Microsoft Print to PDF bị xoay 90° | US-004, US-013, US-015 | Thử trên máy in thật |
 
@@ -462,7 +463,7 @@ Hạn chế khác của bản này:
 - Sao lưu định kỳ (TS-001) chạy khi người dùng đăng nhập Windows; chưa thử
   đăng nhập lại và giữ 7 bản (K5 đạt một phần).
 - Danh sách đầy đủ ở mục "Giới hạn đã biết" của
-  [ghi chú phát hành v1.0.0](../releases/v1.0.0.md).
+  [ghi chú phát hành v2.0.0](../releases/v2.0.0.md).
 
 ## 8. Phụ lục A. Truy vết US – UC – AC
 
@@ -503,9 +504,9 @@ use case, AC và trạng thái. Ma trận gốc có thêm cột Epic, Feature �
 | TS-002 | RAW-033, RAW-017 | – | AC-068 – AC-069 | Hệ thống | Đã có |
 | TS-003 | RAW-024 | – | AC-070 – AC-071 | Hệ thống | Đã có |
 | TS-004 | RAW-037 | – | AC-072 | Hệ thống | Đã có (K8 chờ) |
-| US-024 | RAW-029 | – | AC-101 – AC-109 | Phí gửi xe | v2.0 |
-| US-025 | RAW-030 | – | AC-110 – AC-119 | Thu hộ | v2.0 |
+| US-024 | RAW-029 | – | AC-101 – AC-109 | Phí gửi xe | Đã có |
+| US-025 | RAW-030 | – | AC-110 – AC-119 | Thu hộ | Đã có |
 
-Nhận xét: 34 trên 36 mục đã có trên `main`; hai mục còn lại (US-024,
-US-025) thuộc v2.0. Mỗi user story
+Nhận xét: cả 36 mục đã có trên `main`; US-024, US-025 có từ v2.0.0 và
+chưa vẽ use case riêng. Mỗi user story
 v1.0 ứng đúng một UC, riêng UC017 gồm US-011 và US-012.

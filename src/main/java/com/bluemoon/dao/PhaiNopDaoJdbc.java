@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.model.PhieuThu;
@@ -37,8 +38,8 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
             + "FROM phai_nop WHERE dot_thu_id = ?";
 
     private static final String SQL_THEM_KHOAN = "INSERT INTO phai_nop "
-            + "(dot_thu_id, ho_id, khoan_phi_id, dien_tich, don_gia, "
-            + "so_tien_goc, so_tien) VALUES (?, ?, ?, ?, ?, ?, ?)";
+            + "(dot_thu_id, ho_id, khoan_phi_id, dien_tich, don_gia, so_luong, "
+            + "so_tien_goc, so_tien) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
     private static final String SQL_TONG_DOT = "SELECT COALESCE(SUM(so_tien), "
             + "0) FROM phai_nop WHERE dot_thu_id = ?";
@@ -46,7 +47,8 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
     private static final String SQL_CHON_PHAI_NOP = "SELECT pn.id, "
             + "pn.dot_thu_id, pn.ho_id, h.ma_can_ho, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, pn.khoan_phi_id, "
-            + "kp.ten AS ten_khoan, pn.dien_tich, pn.don_gia, "
+            + "kp.ten AS ten_khoan, kp.cach_tinh, pn.dien_tich, pn.don_gia, "
+            + "pn.so_luong, "
             + "pn.so_tien_goc, pn.so_tien, pn.nguoi_sua, pn.ngay_sua, "
             + "pn.ghi_chu, dt.thang "
             + "FROM phai_nop pn "
@@ -131,8 +133,9 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                         lenh.setInt(3, pn.khoanPhiId());
                         lenh.setBigDecimal(4, pn.dienTich());
                         lenh.setBigDecimal(5, pn.donGia());
-                        lenh.setBigDecimal(6, pn.soTienGoc());
-                        lenh.setBigDecimal(7, pn.soTien());
+                        lenh.setInt(6, pn.soLuong());
+                        lenh.setBigDecimal(7, pn.soTienGoc());
+                        lenh.setBigDecimal(8, pn.soTien());
                         lenh.addBatch();
                         soMoi++;
                         hoCoKhoanMoi.add(pn.hoId());
@@ -371,9 +374,12 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
         return new PhaiNop(kq.getInt("id"), kq.getInt("dot_thu_id"),
                 kq.getInt("ho_id"), kq.getString("ma_can_ho"),
                 kq.getString("ten_chu_ho"), kq.getInt("khoan_phi_id"),
-                kq.getString("ten_khoan"), kq.getBigDecimal("dien_tich"),
-                kq.getBigDecimal("don_gia"), kq.getBigDecimal("so_tien_goc"),
-                kq.getBigDecimal("so_tien"), nguoiSuaHoacNull,
+                kq.getString("ten_khoan"),
+                CachTinhPhi.valueOf(kq.getString("cach_tinh")),
+                kq.getBigDecimal("dien_tich"),
+                kq.getBigDecimal("don_gia"), kq.getInt("so_luong"),
+                kq.getBigDecimal("so_tien_goc"), kq.getBigDecimal("so_tien"),
+                nguoiSuaHoacNull,
                 ngaySua == null ? null : ngaySua.toLocalDateTime(),
                 kq.getString("ghi_chu"));
     }

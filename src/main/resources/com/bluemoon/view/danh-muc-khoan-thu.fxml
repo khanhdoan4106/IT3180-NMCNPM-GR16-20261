@@ -92,7 +92,7 @@
                       maxHeight="Infinity">
                     <VBox styleClass="dau-khung">
                         <Label text="CẬP NHẬT ĐƠN GIÁ PHÍ BẮT BUỘC" styleClass="tieu-de-khung"/>
-                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên."
+                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên; phí xe theo đơn giá/xe/tháng."
                                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                     </VBox>
@@ -107,7 +107,8 @@
                                styleClass="chu-phu"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label styleClass="nhan-truong" text="Đơn giá mới (đ/m²) *"/>
+                        <Label fx:id="lblNhanDonGiaMoi" styleClass="nhan-truong"
+                               text="Đơn giá mới *"/>
                         <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" promptText="VD: 8.000"/>
                         <Label fx:id="loiDonGiaMoi" styleClass="thong-bao-loi"
                                wrapText="true" visible="false"/>

@@ -102,7 +102,7 @@ public class ThuTienController {
         cotThang.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().no.nhanDotThu()));
         cotKhoan.setCellValueFactory(c -> new SimpleStringProperty(
-                c.getValue().no.tenKhoanPhi()));
+                c.getValue().no.nhanKhoanPhi()));
         cotTien.setCellValueFactory(c -> new SimpleStringProperty(tien(
                 c.getValue().no.soTien())));
         oHo.valueProperty().addListener((obs, cu, moi) -> {

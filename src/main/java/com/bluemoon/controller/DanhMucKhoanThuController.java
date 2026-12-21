@@ -89,6 +89,8 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label loiDonGia;
     @FXML
+    private Label lblNhanDonGiaMoi;
+    @FXML
     private TextField oGhiChu;
     @FXML
     private DatePicker oTuNgay;
@@ -193,9 +195,12 @@ public class DanhMucKhoanThuController {
         cboKhoanPhiBatBuoc.valueProperty().addListener((obs, cu, moi) -> {
             if (moi != null && moi.donGia() != null) {
                 lblDonGiaHienTai.setText(
-                        SoTien.dinhDangDong(moi.donGia()) + "/m²");
+                        chuDonGia(moi.donGia(), moi.cachTinh()));
+                lblNhanDonGiaMoi.setText("Đơn giá mới ("
+                        + donViDonGia(moi.cachTinh()) + ") *");
             } else {
                 lblDonGiaHienTai.setText("-");
+                lblNhanDonGiaMoi.setText("Đơn giá mới *");
             }
         });
 
@@ -255,16 +260,30 @@ public class DanhMucKhoanThuController {
         });
     }
 
-    private String dinhDangDonGia(KhoanPhi kp) {
-        BigDecimal dg = kp.donGia();
-        if (dg == null) {
-            return "-";
-        }
-        if (kp.loai() == LoaiKhoanPhi.BAT_BUOC
-                && kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH) {
-            return SoTien.dinhDangDong(dg) + "/m²";
-        }
-        return SoTien.dinhDangDong(dg) + "/hộ";
+    private static String dinhDangDonGia(KhoanPhi kp) {
+        return kp.donGia() == null
+                ? "-" : chuDonGia(kp.donGia(), kp.cachTinh());
+    }
+
+    /**
+     * Đơn giá kèm đơn vị, chỉ một chữ "đ": "7.000 đ/m²", "70.000
+     * đ/xe/tháng".
+     *
+     * @param donGia số tiền
+     * @param cachTinh cách tính của khoản thu
+     * @return chữ hiện cho người dùng
+     */
+    static String chuDonGia(BigDecimal donGia, CachTinhPhi cachTinh) {
+        return SoTien.dinhDangDong(donGia)
+                + donViDonGia(cachTinh).substring(1);
+    }
+
+    private static String donViDonGia(CachTinhPhi cachTinh) {
+        return switch (cachTinh) {
+            case THEO_DIEN_TICH -> "đ/m²";
+            case THEO_XE_MAY, THEO_O_TO -> "đ/xe/tháng";
+            default -> "đ/hộ";
+        };
     }
 
     /** Số tiền theo ui.md: dấu chấm ngăn cách hàng nghìn, kèm "đ". */
@@ -355,7 +374,7 @@ public class DanhMucKhoanThuController {
             napKhoanBatBuoc();
             napBang();
             hienThanhCong("Đã cập nhật đơn giá " + chon.ten() + " thành "
-                    + SoTien.dinhDangDong(donGiaMoi) + "/m².");
+                    + chuDonGia(donGiaMoi, chon.cachTinh()) + ".");
         } catch (LoiNhapLieu e) {
             String cau = e.loiCua(KhoanPhiService.O.DON_GIA);
             hienLoiO(oDonGiaMoi, loiDonGiaMoi,
@@ -412,6 +431,9 @@ public class DanhMucKhoanThuController {
         BigDecimal dgDichVu = null;
         BigDecimal dgQuanLy = null;
         for (KhoanPhi kp : khoanBatBuoc) {
+            if (kp.cachTinh() != CachTinhPhi.THEO_DIEN_TICH) {
+                continue;
+            }
             String ten = kp.ten().toLowerCase(VI_VN);
             if (ten.contains("dịch vụ") && kp.donGia() != null) {
                 dgDichVu = kp.donGia();
