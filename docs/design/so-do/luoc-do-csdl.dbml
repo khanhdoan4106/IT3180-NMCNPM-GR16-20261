@@ -1,4 +1,4 @@
-// Lược đồ CSDL BlueMoon (MySQL 8), sinh từ database/schema.sql: 12 bảng.
+// Lược đồ CSDL BlueMoon (MySQL 8), sinh từ database/schema.sql: 13 bảng.
 // Mở trên https://dbdiagram.io (dán toàn bộ tệp). Ảnh: luoc-do-csdl.png
 // (xuất từ luoc-do-csdl.puml). Sửa schema.sql thì sửa tệp này cùng commit.
 // Cột sinh (AS ... STORED) và CHECK ghi ở note vì DBML không có cú
@@ -65,6 +65,14 @@ Enum cach_tinh {
   THEO_DIEN_TICH
   CO_DINH_THEO_HO
   KHONG_CO_DINH
+  THEO_XE_MAY [note: 'US-024: phí gửi xe máy, đ/xe']
+  THEO_O_TO [note: 'US-024: phí gửi ô tô, đ/xe']
+  THU_HO [note: 'US-025: tiền điện, nước, internet thu hộ, không có đơn giá']
+}
+
+Enum loai_phuong_tien {
+  XE_MAY
+  O_TO
 }
 
 Enum trang_thai_khoan_phi {
@@ -193,9 +201,9 @@ Table khoan_phi {
   indexes {
     (ten, tu_ngay) [unique, name: 'uq_kp_ten_dot']
   }
-  Note: '''US-005, US-006.
-CHECK chk_kp_don_gia: (cach_tinh = KHONG_CO_DINH AND don_gia IS NULL) OR (cach_tinh <> KHONG_CO_DINH AND don_gia IS NOT NULL AND don_gia > 0).
-CHECK chk_kp_bat_buoc: loai = TU_NGUYEN OR cach_tinh = THEO_DIEN_TICH.
+  Note: '''US-005, US-006, US-024, US-025.
+CHECK chk_kp_don_gia: (cach_tinh IN (KHONG_CO_DINH, THU_HO) AND don_gia IS NULL) OR (cach_tinh NOT IN (KHONG_CO_DINH, THU_HO) AND don_gia IS NOT NULL AND don_gia > 0).
+CHECK chk_kp_bat_buoc: loai = TU_NGUYEN OR cach_tinh IN (THEO_DIEN_TICH, THEO_XE_MAY, THEO_O_TO, THU_HO).
 CHECK chk_kp_ngay: (loai = BAT_BUOC OR den_ngay IS NOT NULL) AND (den_ngay IS NULL OR den_ngay >= tu_ngay).'''
 }
 
@@ -212,6 +220,7 @@ Table phai_nop {
   dot_thu_id int [not null, ref: > dot_thu.id]
   ho_id int [not null, ref: > ho_gia_dinh.id]
   khoan_phi_id int [not null, ref: > khoan_phi.id]
+  so_luong smallint [not null, default: 1, note: 'US-024: số xe lúc chốt của khoản gửi xe; khoản khác luôn là 1. CHECK chk_pn_so_luong: so_luong >= 1']
   dien_tich decimal(6,2) [not null]
   don_gia decimal(12,2) [not null]
   so_tien_goc decimal(14,2) [not null]
@@ -225,7 +234,25 @@ Table phai_nop {
     (ho_id, dot_thu_id) [name: 'idx_pn_ho']
   }
   Note: '''US-009, US-008. FK fk_pn_dot_thu, fk_pn_ho, fk_pn_khoan_phi, fk_pn_nguoi_sua.
-CHECK chk_pn_so_tien: so_tien >= 0 AND so_tien_goc >= 0.'''
+CHECK chk_pn_so_tien: so_tien >= 0 AND so_tien_goc >= 0.
+CHECK chk_pn_so_luong: so_luong >= 1.'''
+}
+
+Table phuong_tien {
+  id int [pk, increment]
+  ho_id int [not null, ref: > ho_gia_dinh.id]
+  loai loai_phuong_tien [not null]
+  bien_so varchar(15) [not null]
+  ngay_bat_dau date [not null]
+  ngay_ngung date [null]
+  ngay_tao datetime [not null, default: `CURRENT_TIMESTAMP`]
+  bien_so_dang_gui varchar(15) [null, unique, note: 'Cột sinh STORED: IF(ngay_ngung IS NULL, bien_so, NULL). UNIQUE uq_xe_bien_so_dang_gui: biển số chỉ duy nhất trong các xe đang gửi']
+
+  indexes {
+    ho_id [name: 'idx_xe_ho']
+  }
+  Note: '''US-024 (v2.0): phương tiện của hộ. Không xóa; ngừng gửi ghi ngay_ngung. FK fk_pt_xe_ho.
+CHECK chk_xe_ngay: ngay_ngung IS NULL OR ngay_ngung >= ngay_bat_dau.'''
 }
 
 Table bo_dem_bien_lai {
@@ -292,6 +319,6 @@ Table nhat_ky {
     thoi_diem [name: 'idx_nky_thoi_diem']
   }
   Note: '''TS-002. FK fk_nky_tai_khoan.
-CHECK chk_nky_thao_tac: thao_tac IN (LAP_PHIEU_THU, HUY_PHIEU_THU, SUA_SO_TIEN_PHAI_NOP, TAO_KHOAN_TU_NGUYEN, SUA_DON_GIA, SUA_KHOAN_TU_NGUYEN, CHOT_CONG_NO, THEM_HO, SUA_HO, HO_CHUYEN_DI, THEM_NHAN_KHAU, SUA_NHAN_KHAU, NHAN_KHAU_CHUYEN_DI, DOI_CHU_HO, GHI_TAM_TRU_TAM_VANG, SUA_TAM_TRU_TAM_VANG, TAO_TAI_KHOAN, DOI_VAI_TRO, KHOA_TAI_KHOAN, MO_KHOA_TAI_KHOAN, DAT_LAI_MAT_KHAU, SUA_THONG_TIN_TAI_KHOAN, DOI_MAT_KHAU).
+CHECK chk_nky_thao_tac: thao_tac IN (LAP_PHIEU_THU, HUY_PHIEU_THU, SUA_SO_TIEN_PHAI_NOP, TAO_KHOAN_TU_NGUYEN, SUA_DON_GIA, SUA_KHOAN_TU_NGUYEN, CHOT_CONG_NO, THEM_HO, SUA_HO, HO_CHUYEN_DI, THEM_NHAN_KHAU, SUA_NHAN_KHAU, NHAN_KHAU_CHUYEN_DI, DOI_CHU_HO, GHI_TAM_TRU_TAM_VANG, SUA_TAM_TRU_TAM_VANG, TAO_TAI_KHOAN, DOI_VAI_TRO, KHOA_TAI_KHOAN, MO_KHOA_TAI_KHOAN, DAT_LAI_MAT_KHAU, SUA_THONG_TIN_TAI_KHOAN, DOI_MAT_KHAU, THEM_PHUONG_TIEN, SUA_PHUONG_TIEN, NGUNG_PHUONG_TIEN, NHAP_THU_HO).
 TRIGGER trg_nky_chan_sua (BEFORE UPDATE) và trg_nky_chan_xoa (BEFORE DELETE): SIGNAL SQLSTATE 45000 "Nhật ký không được sửa hoặc xóa". Bảng chỉ thêm.'''
 }

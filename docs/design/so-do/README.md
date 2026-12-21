@@ -17,7 +17,7 @@ trước.
 |---|---|---|---|
 | Use case tổng quan | [use-case-tong-quan.puml](use-case-tong-quan.puml) | [use-case-tong-quan.png](use-case-tong-quan.png) | TV1 Khánh |
 | ERD khái niệm (Chen) | [erd-khai-niem.puml](erd-khai-niem.puml) | [erd-khai-niem.png](erd-khai-niem.png) | TV1 Khánh |
-| Lược đồ CSDL (12 bảng) | [luoc-do-csdl.dbml](luoc-do-csdl.dbml), [luoc-do-csdl.puml](luoc-do-csdl.puml) | [luoc-do-csdl.png](luoc-do-csdl.png) | TV1 Khánh |
+| Lược đồ CSDL (13 bảng) | [luoc-do-csdl.dbml](luoc-do-csdl.dbml), [luoc-do-csdl.puml](luoc-do-csdl.puml) | [luoc-do-csdl.png](luoc-do-csdl.png) | TV1 Khánh |
 | DFD mức ngữ cảnh | [dfd-ngu-canh.puml](dfd-ngu-canh.puml) | [dfd-ngu-canh.png](dfd-ngu-canh.png) | TV1 Khánh |
 | DFD mức 1 | [dfd-muc-1.puml](dfd-muc-1.puml) | [dfd-muc-1.png](dfd-muc-1.png) | TV1 Khánh |
 | Biểu đồ lớp tầng model | [bieu-do-lop-model.puml](bieu-do-lop-model.puml) | [bieu-do-lop-model.png](bieu-do-lop-model.png) | TV1 Khánh |
@@ -34,6 +34,7 @@ trước.
 | Hoạt động UC024 – Thống kê theo khoản thu | [hoat-dong-uc024-thong-ke-khoan-thu.puml](hoat-dong-uc024-thong-ke-khoan-thu.puml) | [hoat-dong-uc024-thong-ke-khoan-thu.png](hoat-dong-uc024-thong-ke-khoan-thu.png) | TV5 Huy |
 | Tuần tự UC017 – Thu phí | [tuan-tu-uc017-thu-phi.puml](tuan-tu-uc017-thu-phi.puml) | [tuan-tu-uc017-thu-phi.png](tuan-tu-uc017-thu-phi.png) | TV1 Khánh |
 | Tuần tự UC023 – Xuất báo cáo thu | [tuan-tu-uc023-xuat-bao-cao.puml](tuan-tu-uc023-xuat-bao-cao.puml) | [tuan-tu-uc023-xuat-bao-cao.png](tuan-tu-uc023-xuat-bao-cao.png) | TV5 Huy |
+| Sơ đồ triển khai | [so-do-trien-khai.puml](so-do-trien-khai.puml) | [so-do-trien-khai.png](so-do-trien-khai.png) | TV1 Khánh |
 
 **Xuất ảnh.** Tải `plantuml.jar` từ
 [trang phát hành PlantUML](https://github.com/plantuml/plantuml/releases) về
@@ -110,7 +111,8 @@ công nợ, số tháng nợ, "đang tạm trú/tạm vắng" tính theo ngày).
 | BIẾN ĐỘNG NHÂN KHẨU | **Mã biến động**, Loại, Ngày, Ghi chú, Thời điểm ghi | `bien_dong_nhan_khau` |
 | KHOẢN THU | **Mã khoản**, Tên, Loại, Cách tính, Đơn giá, Từ ngày, Đến ngày, Trạng thái, Ghi chú | `khoan_phi` |
 | ĐỢT THU | **Tháng** | `dot_thu` |
-| KHOẢN PHẢI NỘP | **Mã khoản phải nộp**, Diện tích lúc chốt, Đơn giá lúc chốt, Số tiền gốc, Số tiền | `phai_nop` |
+| KHOẢN PHẢI NỘP | **Mã khoản phải nộp**, Số lượng lúc chốt (số xe, v2.0), Diện tích lúc chốt, Đơn giá lúc chốt, Số tiền gốc, Số tiền | `phai_nop` |
+| PHƯƠNG TIỆN (v2.0) | **Mã phương tiện**, Loại (xe máy, ô tô), Biển số, Ngày bắt đầu, Ngày ngừng | `phuong_tien` |
 | PHIẾU THU | **Số biên lai** (Năm, Số), Hình thức, Thời điểm, Số lần in, Ghi chú | `phieu_thu` |
 | NHẬT KÝ THAO TÁC | **Mã nhật ký**, Thời điểm, Thao tác, Đối tượng, Nội dung | `nhat_ky` |
 
@@ -133,11 +135,17 @@ công nợ, số tháng nợ, "đang tạm trú/tạm vắng" tính theo ngày).
 | Thu | PHIẾU THU – KHOẢN PHẢI NỘP | M : N | Số tiền thu | `phieu_thu_chi_tiet` (có `phai_nop_id`) |
 | Đóng góp | PHIẾU THU – KHOẢN THU | M : N | Số tiền đóng | `phieu_thu_chi_tiet` (`phai_nop_id` trống) |
 | Thực hiện | TÀI KHOẢN – NHẬT KÝ THAO TÁC | 1 : N | – | `nhat_ky.tai_khoan_id` |
+| Gửi xe (v2.0) | HỘ GIA ĐÌNH – PHƯƠNG TIỆN | 1 : N | – | `phuong_tien.ho_id` |
+
+Cách tính của KHOẢN THU (`khoan_phi.cach_tinh`): `THEO_DIEN_TICH`,
+`CO_DINH_THEO_HO`, `KHONG_CO_DINH`; v2.0 thêm `THEO_XE_MAY`, `THEO_O_TO`
+(phí gửi xe, US-024) và `THU_HO` (tiền điện, nước, internet, US-025).
 
 Chỉ có ở mức cài đặt, không có trong ERD khái niệm: bảng `bo_dem_bien_lai`
 (bộ đếm số biên lai), cột `phieu_thu.tong_tien` (giá trị tính được), cột
 `phieu_thu_chi_tiet.con_hieu_luc` và các cột sinh `ma_dang_o`, `chu_ho_cua`,
-`cccd_dang_o`, `phai_nop_da_thu` (phục vụ ràng buộc duy nhất).
+`cccd_dang_o`, `phai_nop_da_thu`, `bien_so_dang_gui` (phục vụ ràng buộc
+duy nhất).
 
 ## 4. DFD
 
@@ -177,12 +185,40 @@ hai mũi tên một chiều (vd 5.0 → D9 "Phiếu thu mới, phiếu hủy", D
 
 ![Biểu đồ lớp tầng model](bieu-do-lop-model.png)
 
-Biểu đồ lớp: lớp đã có trên `main` không gắn nhãn (`SoLieuCuDan`, `TaiKhoan`,
-`NguoiDung`, `TaiKhoanMoi`, `VaiTro`), thuộc tính theo mã nguồn; lớp chưa
-có gắn «dự kiến». Tên lớp, thuộc tính theo bảng trong `schema.sql` và quy ước
-đặt tên ở [kien-truc.md](../kien-truc.md) mục 3.
+Lược đồ CSDL, ERD và biểu đồ lớp gồm phần v2.0: bảng `phuong_tien`, cột
+`phai_nop.so_luong`, các cách tính `THEO_XE_MAY`, `THEO_O_TO`, `THU_HO`;
+lớp `PhuongTien`, `LoaiPhuongTien`.
 
-## 6. Sơ đồ thành viên bổ sung
+Biểu đồ lớp vẽ theo mã nguồn trong `src/main/java/com/bluemoon/model`: mọi
+lớp trên hình đều có trong mã, thuộc tính và kiểu là thành phần của record;
+quan hệ theo khóa ngoại trong `schema.sql`. Chỉ vẽ các lớp nghiệp vụ chính,
+không vẽ lớp yêu cầu (`YeuCau...`), kết quả, thống kê, in và báo cáo. Dòng
+của phiếu thu là `DongPhieuThu` (bảng `phieu_thu_chi_tiet`); cách tính là
+`CachTinhPhi`, hình thức là `HinhThucThanhToan`.
+
+## 6. Sơ đồ triển khai
+
+![Sơ đồ triển khai](so-do-trien-khai.png)
+
+Vẽ hai cách đặt máy, chỉ gồm phần có thật theo [setup.md](../../setup.md),
+[backup-restore.md](../../backup-restore.md) và `config/db.properties.example`:
+
+| Cách | Mô tả |
+|---|---|
+| 1. MySQL cùng máy | Ứng dụng JavaFX chạy trên JDK 21, đọc `config/db.properties` (`localhost:3306`), kết nối MySQL Server 8.0 trên cùng máy qua MySQL Connector/J (JDBC, TCP 3306) |
+| 2. Nhiều máy, một máy chủ | Mỗi máy trạm chạy ứng dụng, `url` trỏ tới máy chủ MySQL trong mạng nội bộ cổng 3306 (TS-003, AC-071) |
+
+- **Sao lưu (TS-001)** chạy trên máy có MySQL: thư mục Startup gọi
+  `start-backup.vbs` → `scripts/backup-mysql.ps1` → `mysqldump.exe`, ghi vào
+  `C:\BlueMoonBackups`, giữ 7 bản. Chỉ chạy khi người dùng Windows đăng
+  nhập; Windows Task Scheduler **chưa cấu hình** (backup-restore.md mục 3),
+  nên sơ đồ không vẽ.
+- **Máy in** nối với máy chạy ứng dụng, in qua hộp thoại in của Windows;
+  mới thử với Microsoft Print to PDF (srs.md mục 6.4).
+- Cách 2 cần cấp user MySQL của ứng dụng cho các máy trạm; setup.md hiện
+  chỉ hướng dẫn `'bluemoon'@'localhost'`.
+
+## 7. Sơ đồ thành viên bổ sung
 
 | Thành viên | Sơ đồ |
 |---|---|
@@ -241,11 +277,11 @@ mục 4, và giả định 51.
    hộ dùng lại khi hộ cũ chuyển đi, số CCCD có thể trống).
 9. **Email tài khoản** có trong `schema.sql` nhưng không story hay giả định
    nào nhắc tới; vẫn ghi trong bảng thuộc tính.
-10. **Lớp model** đã có trên `main`: `SoLieuCuDan`, `TaiKhoan`, `NguoiDung`,
-    `TaiKhoanMoi`, `VaiTro` (US-020, US-021). `TaiKhoan` chưa có
-    `soDienThoai`, `email`, `ngayTao` dù `schema.sql` đã có cột; thêm khi làm
-    US-023.
-    Các lớp khác đặt tên theo bảng và quy ước đặt tên, có thể đổi khi cài.
+10. **Lớp model** lấy theo mã nguồn (gói `com.bluemoon.model`). Giới tính,
+    quan hệ với chủ hộ (`NhanKhau`) và loại tạm trú, tạm vắng
+    (`TamTruTamVang`) giữ dạng chuỗi như cột trong `schema.sql`; `QuanHe` là
+    kiểu liệt kê dùng khi đọc và kiểm giá trị quan hệ. `TaiKhoan` có
+    `soDienThoai`; cột `email`, `ngay_tao` chỉ có trong `schema.sql`.
 11. **Chuyển đi thuộc UC nào.** Bảng mã UC không có UC riêng cho việc đánh
     dấu chuyển đi. Máy trạng thái Nhân khẩu ghi: một nhân khẩu chuyển đi là
     một phần của UC006 (US-002, giả định 7); cả hộ chuyển đi là một phần của
