@@ -2,7 +2,6 @@
 
 <?import javafx.scene.chart.CategoryAxis?>
 <?import javafx.scene.chart.NumberAxis?>
-<?import javafx.scene.chart.StackedBarChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
@@ -10,6 +9,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import com.bluemoon.util.BieuDoCotCoNhan?>
 <?import com.bluemoon.util.DinhDangSoTruc?>
 <?import com.bluemoon.util.HinhBieuTuong?>
 
@@ -95,9 +95,10 @@
                 <Label text="THU PHÍ 6 THÁNG GẦN NHẤT" styleClass="tieu-de-khung"/>
                 <!-- ui.md "Quy tắc biểu đồ": đơn vị trục Y nằm ngang ở đầu
                      trục, không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi
-                     xoay). Biểu đồ giãn hết phần còn lại của trang. -->
+                     xoay). Biểu đồ giãn hết phần còn lại của trang.
+                     Tháng đã chốt ghi tỷ lệ thu (%) trên đầu cột. -->
                 <Label text="Triệu đồng" styleClass="don-vi-truc"/>
-                <StackedBarChart fx:id="bieuDoCongNo" animated="false"
+                <BieuDoCotCoNhan fx:id="bieuDoCongNo" animated="false"
                                  legendVisible="true" prefHeight="300.0"
                                  minHeight="240.0" VBox.vgrow="ALWAYS">
                     <xAxis>
@@ -110,7 +111,7 @@
                             </tickLabelFormatter>
                         </NumberAxis>
                     </yAxis>
-                </StackedBarChart>
+                </BieuDoCotCoNhan>
             </VBox>
         </VBox>
     </ScrollPane>

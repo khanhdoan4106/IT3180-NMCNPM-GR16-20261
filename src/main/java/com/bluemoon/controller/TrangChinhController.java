@@ -18,17 +18,19 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.ThongKeService;
 import com.bluemoon.util.BeRongCot;
+import com.bluemoon.util.BieuDoCotCoNhan;
 import com.bluemoon.util.BieuTuong;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.ManHinh;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.chart.StackedBarChart;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -84,7 +86,7 @@ public class TrangChinhController {
     @FXML
     private Label cauNhacChot;
     @FXML
-    private StackedBarChart<String, Number> bieuDoCongNo;
+    private BieuDoCotCoNhan bieuDoCongNo;
     @FXML
     private VBox khungTacVuNhanh;
     @FXML
@@ -177,6 +179,7 @@ public class TrangChinhController {
             tongThuThang.setText(CHUA_CO_SO);
             tyLeThuThang.setText(CHUA_CO_SO);
             bieuDoCongNo.setData(FXCollections.observableArrayList());
+            bieuDoCongNo.datChuDauCot(Map.of());
             return loi.getMessage();
         }
     }
@@ -190,11 +193,7 @@ public class TrangChinhController {
         conNo.setName("Còn nợ");
 
         for (ThongKeCongNoThang thang : cacThang) {
-            String nhan = String.format(Locale.ROOT, "%02d/%d",
-                    thang.thang().getMonthValue(), thang.thang().getYear());
-            if (!thang.daChot()) {
-                nhan += "\nChưa chốt";
-            }
+            String nhan = nhanMoc(thang);
             themDuLieu(dungHan, nhan, thang.thuDungHan(),
                     "Thu đúng hạn");
             themDuLieu(treHan, nhan, thang.thuTreHan(),
@@ -203,6 +202,7 @@ public class TrangChinhController {
         }
         bieuDoCongNo.setData(FXCollections.observableArrayList(
                 dungHan, treHan, conNo));
+        bieuDoCongNo.datChuDauCot(tyLeTrenDauCot(cacThang));
         chinhBeRongCot();
 
         if (cacThang.isEmpty()) {
@@ -213,6 +213,38 @@ public class TrangChinhController {
         tyLeThuThang.setText(hienTai.daChot()
                 ? "Tỷ lệ thu công nợ: " + hienTai.tyLeThu() + "%"
                 : "Tỷ lệ thu công nợ: Chưa chốt");
+    }
+
+    /**
+     * Nhãn mốc trên trục X: "MM/yyyy", tháng chưa chốt thêm dòng
+     * "Chưa chốt".
+     *
+     * @param thang số liệu của tháng
+     * @return nhãn mốc
+     */
+    static String nhanMoc(ThongKeCongNoThang thang) {
+        String nhan = String.format(Locale.ROOT, "%02d/%d",
+                thang.thang().getMonthValue(), thang.thang().getYear());
+        return thang.daChot() ? nhan : nhan + "\nChưa chốt";
+    }
+
+    /**
+     * Chữ trên đầu cột: tỷ lệ thu của mỗi tháng đã chốt, lấy từ
+     * {@link ThongKeCongNoThang#tyLeThu()} (giả định 46). Tháng chưa chốt
+     * không ghi.
+     *
+     * @param cacThang số liệu sáu tháng, theo thứ tự trên trục X
+     * @return chữ theo nhãn mốc
+     */
+    static Map<String, String> tyLeTrenDauCot(
+            List<ThongKeCongNoThang> cacThang) {
+        Map<String, String> ketQua = new LinkedHashMap<>();
+        for (ThongKeCongNoThang thang : cacThang) {
+            if (thang.daChot()) {
+                ketQua.put(nhanMoc(thang), thang.tyLeThu() + "%");
+            }
+        }
+        return ketQua;
     }
 
     /**

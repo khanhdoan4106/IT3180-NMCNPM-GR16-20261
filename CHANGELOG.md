@@ -5,6 +5,19 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Trang chính: biểu đồ "Thu phí 6 tháng gần nhất" ghi tỷ lệ thu (%) trên đầu
+  cột của mỗi tháng đã chốt, lấy đúng tỷ lệ đã tính (giả định 46); tháng
+  chưa chốt không ghi. Trục Y chừa chỗ trên cột cao nhất để chữ không bị cắt.
+
+### Sửa
+
+- Excel báo cáo thu: STT, các cột tiền và dòng tổng, kể cả mục "Thu hộ",
+  ghi ô kiểu số, hiển thị `#,##0 đ`, cộng và lọc được trong Excel. Mã căn
+  hộ, số biên lai, ngày thu vẫn là chữ; bố cục, tiêu đề, thứ tự cột giữ
+  nguyên.
+
 ## [v2.0.0] – 21/12/2026 – Phí gửi xe, thu hộ
 
 Làm nốt hai story còn lại, US-024 và US-025 (16 SP), đủ 36 trong 36 story.

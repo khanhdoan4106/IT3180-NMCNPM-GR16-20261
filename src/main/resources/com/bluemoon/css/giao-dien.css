@@ -961,6 +961,12 @@
 .chart-vertical-grid-lines { -fx-stroke: transparent; }
 .chart-alternative-row-fill { -fx-fill: transparent; }
 .axis { -fx-tick-label-font-size: 14px; }
+/* Tỷ lệ thu (%) trên đầu cột tháng đã chốt (util/BieuDoCotCoNhan). */
+.chu-dau-cot {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mau-chu;
+}
 /* Đơn vị trục Y đặt ngang trên đầu trục, thẳng mép trái số trên trục. */
 .don-vi-truc {
     -fx-font-size: 14px;
