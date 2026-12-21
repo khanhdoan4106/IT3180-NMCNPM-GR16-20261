@@ -26,6 +26,8 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -150,13 +152,17 @@ class ThuHoThongKeVaBaoCaoTest {
         assertTrue(tatCaO.contains("220.000 đ"));
     }
 
+    /** Chữ hiển thị của mọi ô; ô tiền là số nên đọc theo dạng hiển thị. */
     private static List<String> docTatCaText(Path tep) throws IOException {
         List<String> ketQua = new ArrayList<>();
+        DataFormatter dinhDang = new DataFormatter(
+                Locale.forLanguageTag("vi-VN"));
         try (var in = Files.newInputStream(tep);
                 Workbook wb = new XSSFWorkbook(in)) {
             Sheet sheet = wb.getSheetAt(0);
             for (Row row : sheet) {
-                row.forEach(cell -> ketQua.add(cell.getStringCellValue()));
+                row.forEach(cell -> ketQua.add(
+                        dinhDang.formatCellValue(cell)));
             }
         }
         return ketQua;

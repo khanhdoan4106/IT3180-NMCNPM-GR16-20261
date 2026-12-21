@@ -4,10 +4,22 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
+import com.bluemoon.model.DongBaoCaoThu;
+import com.bluemoon.model.KhoanBaoCaoThu;
+import com.bluemoon.model.MucThuHoBaoCao;
+import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -71,5 +83,110 @@ class XuatExcelTest {
                         thuMucTam.resolve("sai.xlsx"), "Bao cao",
                         List.of("A", "B"), List.of(),
                         List.of(List.of("chi mot cot"))));
+    }
+
+    @Test
+    void baoCaoThu_CotTienVaDongTongLaSo_CongDuocTrongExcel()
+            throws Exception {
+        Path tep = thuMucTam.resolve("bao-cao-thu.xlsx");
+        LocalDateTime ngay = LocalDateTime.of(2026, 12, 10, 9, 30);
+        // PT-2026-00001 gồm cả phí chung cư lẫn thu hộ (tách hai mục).
+        BaoCaoThu baoCao = new BaoCaoThu(YearMonth.of(2026, 12),
+                List.of(new KhoanBaoCaoThu(1, "Phí quản lý"),
+                        new KhoanBaoCaoThu(2, "Quỹ khuyến học")),
+                List.of(new DongBaoCaoThu(1, "PT-2026-00001", "A0601",
+                                "Nguyễn Văn An",
+                                Map.of(1, tien("100000"), 2, tien("50000")),
+                                tien("150000"), ngay),
+                        new DongBaoCaoThu(2, "PT-2026-00002", "A0602",
+                                "Trần Thị Bình", Map.of(1, tien("1234567")),
+                                tien("1234567"), ngay.plusDays(1))),
+                Map.of(1, tien("1334567"), 2, tien("50000")),
+                tien("1384567"),
+                new MucThuHoBaoCao(
+                        List.of(new KhoanBaoCaoThu(10, "Tiền điện"),
+                                new KhoanBaoCaoThu(11, "Tiền nước")),
+                        List.of(new DongBaoCaoThu(1, "PT-2026-00001",
+                                "A0601", "Nguyễn Văn An",
+                                Map.of(10, tien("400000"),
+                                        11, tien("120000")),
+                                tien("520000"), ngay)),
+                        Map.of(10, tien("400000"), 11, tien("120000")),
+                        tien("520000")));
+
+        XuatExcel.xuatBaoCaoThu(tep, baoCao);
+
+        try (var workbook = WorkbookFactory.create(tep.toFile())) {
+            Sheet sheet = workbook.getSheet("Bao cao thu");
+            assertEquals("Báo cáo thu tháng 12/2026", chu(sheet, 0, 0));
+            assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
+                    "Phí quản lý", "Quỹ khuyến học", "Tổng", "Ngày thu",
+                    "Số biên lai"), hang(sheet, 1));
+
+            // Dòng phiếu: STT và tiền là số, mã căn hộ và biên lai là chữ.
+            assertEquals(1, so(sheet, 2, 0));
+            assertEquals("A0601", chu(sheet, 2, 1));
+            assertEquals(100000, tienO(sheet, 2, 3));
+            assertEquals(50000, tienO(sheet, 2, 4));
+            assertEquals(150000, tienO(sheet, 2, 5));
+            assertEquals("10/12/2026 09:30", chu(sheet, 2, 6));
+            assertEquals("PT-2026-00001", chu(sheet, 2, 7));
+            assertEquals(2, so(sheet, 3, 0));
+            assertEquals(1234567, tienO(sheet, 3, 3));
+            assertEquals(0, tienO(sheet, 3, 4));
+
+            // Dòng tổng là số và bằng tổng các dòng phiếu.
+            assertEquals("Tổng cộng", chu(sheet, 4, 2));
+            for (int cot = 3; cot <= 5; cot++) {
+                assertEquals(tienO(sheet, 2, cot) + tienO(sheet, 3, cot),
+                        tienO(sheet, 4, cot));
+            }
+            assertEquals(1384567, tienO(sheet, 4, 5));
+
+            // Mục "Thu hộ" cũng ghi số.
+            assertEquals("Thu hộ", chu(sheet, 6, 0));
+            assertEquals("Tiền điện", chu(sheet, 7, 3));
+            assertEquals(1, so(sheet, 8, 0));
+            assertEquals("A0601", chu(sheet, 8, 1));
+            assertEquals(400000, tienO(sheet, 8, 3));
+            assertEquals(120000, tienO(sheet, 8, 4));
+            assertEquals(520000, tienO(sheet, 8, 5));
+            assertEquals("PT-2026-00001", chu(sheet, 8, 7));
+            assertEquals("Tổng cộng", chu(sheet, 9, 2));
+            assertEquals(400000, tienO(sheet, 9, 3));
+            assertEquals(120000, tienO(sheet, 9, 4));
+            assertEquals(520000, tienO(sheet, 9, 5));
+        }
+    }
+
+    private static BigDecimal tien(String giaTri) {
+        return new BigDecimal(giaTri);
+    }
+
+    private static String chu(Sheet sheet, int dong, int cot) {
+        Cell o = sheet.getRow(dong).getCell(cot);
+        assertEquals(CellType.STRING, o.getCellType());
+        return o.getStringCellValue();
+    }
+
+    private static long so(Sheet sheet, int dong, int cot) {
+        Cell o = sheet.getRow(dong).getCell(cot);
+        assertEquals(CellType.NUMERIC, o.getCellType());
+        return (long) o.getNumericCellValue();
+    }
+
+    /** Ô tiền: kiểu số, dạng hiển thị kèm " đ". */
+    private static long tienO(Sheet sheet, int dong, int cot) {
+        long giaTri = so(sheet, dong, cot);
+        assertEquals(XuatExcel.DANG_TIEN, sheet.getRow(dong).getCell(cot)
+                .getCellStyle().getDataFormatString());
+        return giaTri;
+    }
+
+    private static List<String> hang(Sheet sheet, int dong) {
+        Row row = sheet.getRow(dong);
+        return java.util.stream.IntStream.range(0, row.getLastCellNum())
+                .mapToObj(i -> row.getCell(i).getStringCellValue())
+                .toList();
     }
 }
