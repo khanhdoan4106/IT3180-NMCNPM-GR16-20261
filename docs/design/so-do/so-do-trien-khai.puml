@@ -1,0 +1,68 @@
+@startuml
+' Sơ đồ triển khai (Deployment Diagram) BlueMoon v2.0. Chỉ vẽ phần có thật
+' theo docs/setup.md, docs/backup-restore.md, config/db.properties.example
+' và srs.md mục 6.4: ứng dụng JavaFX chạy trên JDK 21, kết nối MySQL 8 qua
+' JDBC cổng 3306; sao lưu bằng script PowerShell gọi từ thư mục Startup
+' (Task Scheduler chưa cấu hình); máy in qua hộp thoại in của Windows.
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+skinparam nodeBackgroundColor #F8FAFC
+skinparam nodeBorderColor #475569
+skinparam artifactBackgroundColor #FFFFFF
+skinparam databaseBackgroundColor #E2E8F0
+skinparam rectangleBorderColor #94A3B8
+
+title Sơ đồ triển khai BlueMoon v2.0
+
+rectangle "Cách 1: MySQL cùng máy với ứng dụng" as C1 {
+  node "Máy tính Windows 10/11" as M1 <<device>> {
+    node "JDK 21 (Temurin)" as J1 <<execution environment>> {
+      artifact "Ứng dụng BlueMoon\n(JavaFX, Maven)" as APP1
+      artifact "MySQL Connector/J" as CJ1
+      artifact "config/db.properties\nurl = localhost:3306" as CFG1
+    }
+    database "MySQL Server 8.0\nCSDL bluemoon\n(13 bảng, utf8mb4)" as DB1
+    node "Sao lưu (TS-001)" as SL1 <<execution environment>> {
+      artifact "Startup: start-backup.vbs\n→ backup-mysql.ps1\n→ mysqldump.exe\n(user bluemoon_backup)" as BK1
+      artifact "C:\\BlueMoonBackups\n(giữ 7 bản)" as BF1
+    }
+  }
+  node "Máy in\n(hoặc Microsoft Print to PDF)" as IN1 <<device>>
+}
+
+rectangle "Cách 2: nhiều máy dùng chung một máy chủ" as C2 {
+  node "Máy trạm Windows (Quản trị viên)" as T1 <<device>> {
+    artifact "BlueMoon trên JDK 21\nconfig/db.properties\nurl = <máy chủ>:3306" as APP2
+  }
+  node "Máy trạm Windows (Thủ quỹ)" as T2 <<device>> {
+    artifact "BlueMoon trên JDK 21\nconfig/db.properties\nurl = <máy chủ>:3306" as APP3
+  }
+  node "Máy chủ dữ liệu Windows\n(mạng nội bộ Ban quản trị)" as MC <<device>> {
+    database "MySQL Server 8.0\nCSDL bluemoon" as DB2
+    artifact "Sao lưu: start-backup.vbs\n→ backup-mysql.ps1\n(backup.cnf: host = localhost)" as BK2
+  }
+  node "Máy in của\nmáy trạm" as IN2 <<device>>
+}
+
+APP1 ..> CJ1 : dùng
+APP1 ..> CFG1 : đọc khi mở
+CJ1 --> DB1 : JDBC, TCP 3306
+BK1 --> DB1 : mysqldump
+BK1 --> BF1 : ghi tệp .sql
+APP1 --> IN1 : in biên lai,\nthông báo phí, báo cáo
+
+APP2 --> DB2 : JDBC, TCP 3306
+APP3 --> DB2 : JDBC, TCP 3306
+BK2 --> DB2 : mysqldump
+APP3 --> IN2 : in biên lai
+
+legend right
+  <b>Chú giải</b>
+  Tệp Excel (.xlsx) ghi ra đĩa của máy đang chạy ứng dụng.
+  Sao lưu chạy khi người dùng Windows đăng nhập (thư mục Startup);
+  Task Scheduler chưa cấu hình (backup-restore.md mục 3).
+  Cách 2: user MySQL của ứng dụng phải được cấp cho máy trạm;
+  setup.md mới hướng dẫn 'bluemoon'@'localhost' (Cách 1).
+endlegend
+@enduml

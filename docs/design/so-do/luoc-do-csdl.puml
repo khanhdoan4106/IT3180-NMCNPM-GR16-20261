@@ -15,7 +15,7 @@ skinparam class {
   HeaderBackgroundColor #E2E8F0
 }
 
-title Lược đồ CSDL BlueMoon (12 bảng, MySQL 8)
+title Lược đồ CSDL BlueMoon (13 bảng, MySQL 8)
 
 entity tai_khoan {
   id : int  PK
@@ -124,6 +124,7 @@ entity phai_nop {
   * dot_thu_id : int  FK
   * ho_id : int  FK
   * khoan_phi_id : int  FK
+  * so_luong : smallint
   * dien_tich : decimal(6,2)
   * don_gia : decimal(12,2)
   * so_tien_goc : decimal(14,2)
@@ -131,6 +132,18 @@ entity phai_nop {
   nguoi_sua : int  FK
   ngay_sua : datetime
   ghi_chu : varchar(200)
+}
+
+entity phuong_tien {
+  id : int  PK
+  --
+  * ho_id : int  FK
+  * loai : loai_phuong_tien
+  * bien_so : varchar(15)
+  * ngay_bat_dau : date
+  ngay_ngung : date
+  * ngay_tao : datetime
+  bien_so_dang_gui : varchar(15)  UQ «sinh»
 }
 
 entity bo_dem_bien_lai {
@@ -189,6 +202,7 @@ dot_thu ||--o{ phai_nop : dot_thu_id
 ho_gia_dinh ||--o{ phai_nop : ho_id
 khoan_phi ||--o{ phai_nop : khoan_phi_id
 tai_khoan |o--o{ phai_nop : nguoi_sua
+ho_gia_dinh ||--o{ phuong_tien : ho_id
 ho_gia_dinh ||--o{ phieu_thu : ho_id
 tai_khoan ||--o{ phieu_thu : nguoi_thu
 tai_khoan |o--o{ phieu_thu : nguoi_huy
@@ -200,6 +214,8 @@ legend right
   <b>Chú giải</b>
   ● cột NOT NULL; PK khóa chính; FK khóa ngoại
   UQ duy nhất; «sinh» cột sinh (AS ... STORED)
+  cach_tinh: THEO_DIEN_TICH, CO_DINH_THEO_HO, KHONG_CO_DINH,
+  THEO_XE_MAY, THEO_O_TO, THU_HO
   Chân quạ: một – nhiều; vòng tròn: có thể không có
   Khóa duy nhất nhiều cột, CHECK, trigger: xem
   luoc-do-csdl.dbml

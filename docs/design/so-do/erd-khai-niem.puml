@@ -1,5 +1,5 @@
 @startchen
-' ERD khái niệm (ký hiệu Chen) BlueMoon v1.0. Thực thể: hình chữ nhật;
+' ERD khái niệm (ký hiệu Chen) BlueMoon v2.0. Thực thể: hình chữ nhật;
 ' quan hệ: hình thoi; thuộc tính khóa gạch chân. Sơ đồ chỉ vẽ thuộc tính
 ' khóa, thuộc tính chính và mọi thuộc tính của quan hệ; đủ thuộc tính ở
 ' README.md, mục ERD khái niệm. Không vẽ giá trị tính được (tổng tiền phiếu, công nợ).
@@ -57,10 +57,19 @@ entity "ĐỢT THU" as DT {
 
 entity "KHOẢN PHẢI NỘP" as KPN {
   Mã khoản phải nộp <<key>>
+  Số lượng lúc chốt
   Diện tích lúc chốt
   Đơn giá lúc chốt
   Số tiền gốc
   Số tiền
+}
+
+entity "PHƯƠNG TIỆN" as XE {
+  Mã phương tiện <<key>>
+  Loại
+  Biển số
+  Ngày bắt đầu
+  Ngày ngừng
 }
 
 entity "PHIẾU THU" as PT {
@@ -123,6 +132,8 @@ relationship "Đóng góp" as DONGGOP {
 }
 relationship "Thực hiện" as THUCHIEN {
 }
+relationship "Gửi xe" as GUIXE {
+}
 
 ' Cư trú
 NK -N- THUOC
@@ -161,6 +172,10 @@ PT -M- THU
 THU -N- KPN
 PT -M- DONGGOP
 DONGGOP -N- KT
+
+' Phương tiện (US-024, v2.0)
+HO -1- GUIXE
+GUIXE -N- XE
 
 ' Nhật ký
 TK -1- THUCHIEN

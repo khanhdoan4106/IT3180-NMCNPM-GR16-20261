@@ -137,6 +137,21 @@ package "Cư trú" {
     TAM_VANG
     DOI_CHU_HO
   }
+  class PhuongTien {
+    id : int
+    hoId : int
+    maCanHo : String
+    loai : LoaiPhuongTien
+    bienSo : String
+    ngayBatDau : LocalDate
+    ngayNgung : LocalDate
+    dangGui() : boolean
+  }
+  enum LoaiPhuongTien {
+    XE_MAY
+    O_TO
+    ten : String
+  }
 }
 
 package "Khoản thu, thu phí" {
@@ -158,6 +173,7 @@ package "Khoản thu, thu phí" {
   }
   class PhaiNop <<dự kiến>> {
     id : int
+    soLuong : int
     dienTich : BigDecimal
     donGia : BigDecimal
     soTienGoc : BigDecimal
@@ -192,6 +208,7 @@ package "Khoản thu, thu phí" {
     THEO_DIEN_TICH
     CO_DINH_THEO_HO
     KHONG_CO_DINH
+    THEO_XE_MAY, THEO_O_TO, THU_HO
   }
   enum TrangThaiKhoanPhi <<dự kiến>> {
     DANG_THU
@@ -221,17 +238,22 @@ PhieuThu "1" *-- "1..*" PhieuThuChiTiet
 KhoanPhi "1" -- "0..*" PhieuThuChiTiet
 PhaiNop "0..1" -- "0..*" PhieuThuChiTiet : thu >
 TaiKhoan "1" -- "0..*" NhatKy : thực hiện >
+HoGiaDinh "1" -- "0..*" PhuongTien : gửi >
 
 ' Dùng kiểu liệt kê
 TaiKhoan ..> VaiTro
 NguoiDung ..> TaiKhoan : tạo từ
 TaiKhoanMoi ..> VaiTro
+PhuongTien ..> LoaiPhuongTien
 
 legend right
   <b>Chú giải</b>
   Không gắn nhãn: lớp đã có trên main, thuộc tính theo mã nguồn:
   SoLieuCuDan (TS-003); TaiKhoanMoi, VaiTro (US-020);
-  TaiKhoan, NguoiDung (US-021); QuanHe, LoaiCuTru (US-002).
+  TaiKhoan, NguoiDung (US-021); QuanHe, LoaiCuTru (US-002);
+  PhuongTien, LoaiPhuongTien (US-024, v2.0).
+  PhaiNop.soLuong, CachTinh THEO_XE_MAY, THEO_O_TO (US-024),
+  THU_HO (US-025): thêm ở v2.0.
   «dự kiến»: lớp chưa có trên main.
   TaiKhoan chưa có soDienThoai, email, ngayTao (đã có cột
   trong schema.sql); thêm khi làm US-023.
