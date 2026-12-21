@@ -189,10 +189,12 @@ Lược đồ CSDL, ERD và biểu đồ lớp gồm phần v2.0: bảng `phuong
 `phai_nop.so_luong`, các cách tính `THEO_XE_MAY`, `THEO_O_TO`, `THU_HO`;
 lớp `PhuongTien`, `LoaiPhuongTien`.
 
-Biểu đồ lớp: lớp đã có trên `main` không gắn nhãn (`SoLieuCuDan`, `TaiKhoan`,
-`NguoiDung`, `TaiKhoanMoi`, `VaiTro`), thuộc tính theo mã nguồn; lớp chưa
-có gắn «dự kiến». Tên lớp, thuộc tính theo bảng trong `schema.sql` và quy ước
-đặt tên ở [kien-truc.md](../kien-truc.md) mục 3.
+Biểu đồ lớp vẽ theo mã nguồn trong `src/main/java/com/bluemoon/model`: mọi
+lớp trên hình đều có trong mã, thuộc tính và kiểu là thành phần của record;
+quan hệ theo khóa ngoại trong `schema.sql`. Chỉ vẽ các lớp nghiệp vụ chính,
+không vẽ lớp yêu cầu (`YeuCau...`), kết quả, thống kê, in và báo cáo. Dòng
+của phiếu thu là `DongPhieuThu` (bảng `phieu_thu_chi_tiet`); cách tính là
+`CachTinhPhi`, hình thức là `HinhThucThanhToan`.
 
 ## 6. Sơ đồ triển khai
 
@@ -275,11 +277,11 @@ mục 4, và giả định 51.
    hộ dùng lại khi hộ cũ chuyển đi, số CCCD có thể trống).
 9. **Email tài khoản** có trong `schema.sql` nhưng không story hay giả định
    nào nhắc tới; vẫn ghi trong bảng thuộc tính.
-10. **Lớp model** đã có trên `main`: `SoLieuCuDan`, `TaiKhoan`, `NguoiDung`,
-    `TaiKhoanMoi`, `VaiTro` (US-020, US-021). `TaiKhoan` chưa có
-    `soDienThoai`, `email`, `ngayTao` dù `schema.sql` đã có cột; thêm khi làm
-    US-023.
-    Các lớp khác đặt tên theo bảng và quy ước đặt tên, có thể đổi khi cài.
+10. **Lớp model** lấy theo mã nguồn (gói `com.bluemoon.model`). Giới tính,
+    quan hệ với chủ hộ (`NhanKhau`) và loại tạm trú, tạm vắng
+    (`TamTruTamVang`) giữ dạng chuỗi như cột trong `schema.sql`; `QuanHe` là
+    kiểu liệt kê dùng khi đọc và kiểm giá trị quan hệ. `TaiKhoan` có
+    `soDienThoai`; cột `email`, `ngay_tao` chỉ có trong `schema.sql`.
 11. **Chuyển đi thuộc UC nào.** Bảng mã UC không có UC riêng cho việc đánh
     dấu chuyển đi. Máy trạng thái Nhân khẩu ghi: một nhân khẩu chuyển đi là
     một phần của UC006 (US-002, giả định 7); cả hộ chuyển đi là một phần của

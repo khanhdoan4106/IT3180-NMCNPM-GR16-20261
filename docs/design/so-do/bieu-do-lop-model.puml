@@ -1,10 +1,10 @@
 @startuml
-' Biểu đồ lớp tầng model (gói com.bluemoon.model) theo database/schema.sql
-' và mã nguồn trong src/main/java. Lớp chưa có trên main gắn «dự kiến»;
-' lớp đã có ghi thuộc tính theo đúng mã nguồn.
-' Tên lớp, thuộc tính theo quy ước đặt tên ở docs/design/kien-truc.md mục 3
-' (tiếng Việt không dấu, camelCase). Kiểu tiền: BigDecimal; ngày: LocalDate;
-' ngày giờ: LocalDateTime. Bản số theo khóa ngoại trong schema.sql.
+' Biểu đồ lớp tầng model (gói com.bluemoon.model), vẽ theo mã nguồn trong
+' src/main/java/com/bluemoon/model. Thuộc tính và kiểu ghi đúng thành phần
+' của record; quan hệ theo khóa ngoại trong database/schema.sql.
+' Chỉ vẽ các lớp nghiệp vụ chính; bỏ các lớp yêu cầu (YeuCau...), kết quả
+' (KetQua..., ThongKe..., SoLieuCuDan) và lớp in, báo cáo (BienLai, BaoCao...).
+' Kiểu tiền: BigDecimal; ngày: LocalDate; ngày giờ: LocalDateTime.
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "Arial"
@@ -17,103 +17,97 @@ hide empty methods
 
 title Biểu đồ lớp tầng model – com.bluemoon.model
 
-' Lớp tài khoản (TaiKhoan, NguoiDung, TaiKhoanMoi, VaiTro, NhatKy) không đặt
-' trong gói riêng: khi có gói, các cạnh từ TaiKhoan sang gói Khoản thu chung
-' một điểm nối và nhãn bản số đè lên nhau.
+' Lớp tài khoản không đặt trong gói riêng: khi có gói, các cạnh từ TaiKhoan
+' sang gói Khoản thu chung một điểm nối và nhãn bản số đè lên nhau.
 
-  class TaiKhoan {
-    id : int
-    tenDangNhap : String
-    hoTen : String
-    vaiTro : VaiTro
-    matKhauBam : String
-    hoatDong : boolean
-  }
-  enum VaiTro {
-    QUAN_TRI
-    THU_QUY
-    ten : String
-  }
-  class NguoiDung {
-    id : int
-    tenDangNhap : String
-    hoTen : String
-    vaiTro : VaiTro
-  }
-  class TaiKhoanMoi {
-    tenDangNhap : String
-    hoTen : String
-    vaiTro : VaiTro
-    matKhauBam : String
-  }
-  class NhatKy <<dự kiến>> {
-    id : int
-    thoiDiem : LocalDateTime
-    thaoTac : String
-    doiTuong : String
-    noiDung : String
-  }
+class TaiKhoan {
+  id : int
+  tenDangNhap : String
+  hoTen : String
+  vaiTro : VaiTro
+  matKhauBam : String
+  hoatDong : boolean
+  soDienThoai : String
+}
+class NguoiDung {
+  id : int
+  tenDangNhap : String
+  hoTen : String
+  vaiTro : VaiTro
+}
+enum VaiTro {
+  QUAN_TRI
+  THU_QUY
+}
+class NhatKy {
+  id : int
+  thoiDiem : LocalDateTime
+  tenDangNhap : String
+  thaoTac : ThaoTac
+  doiTuong : String
+  noiDung : String
+}
 
 package "Cư trú" {
-  class HoGiaDinh <<dự kiến>> {
+  class HoGiaDinh {
     id : int
     maCanHo : String
     loaiCanHo : LoaiCanHo
     tang : int
     dienTich : BigDecimal
+    tenChuHo : String
     soDienThoai : String
+    soThanhVien : int
     ngayChuyenDen : LocalDate
-    trangThai : TrangThaiCuTru
   }
-  class NhanKhau <<dự kiến>> {
+  class NhanKhau {
     id : int
+    hoId : int
     hoTen : String
     ngaySinh : LocalDate
-    gioiTinh : GioiTinh
+    gioiTinh : String
     soCccd : String
-    ngayCapCccd : LocalDate
-    noiCapCccd : String
-    biDanh, noiSinh, queQuan : String
-    danToc, tonGiao : String
-    ngheNghiep, noiLamViec : String
-    quanHe : QuanHe
-    trangThai : TrangThaiCuTru
+    quanHe : String
     loaiCuTru : LoaiCuTru
     noiThuongTru : String
-    ghiChu : String
   }
-  class TamTruTamVang <<dự kiến>> {
+  class TamTruTamVang {
     id : int
-    loai : LoaiTamTruTamVang
+    nhanKhauId : int
+    hoTen : String
+    soCccd : String
+    loai : String
     soGiay : String
     tuNgay : LocalDate
     denNgay : LocalDate
     lyDo : String
     diaChiTamVang : String
   }
-  class BienDongNhanKhau <<dự kiến>> {
+  class BienDongNhanKhau {
     id : int
+    hoId : int
+    nhanKhauId : int
+    hoTen : String
     loai : LoaiBienDong
     ngay : LocalDate
     ghiChu : String
+    nguoiGhi : String
     thoiDiem : LocalDateTime
   }
-  class SoLieuCuDan {
-    soHo : int
-    soNhanKhau : int
+  class PhuongTien {
+    id : int
+    hoId : int
+    maCanHo : String
+    loai : LoaiPhuongTien
+    bienSo : String
+    ngayBatDau : LocalDate
+    ngayNgung : LocalDate
+    dangGui() : boolean
   }
-  enum LoaiCanHo <<dự kiến>> {
+  enum LoaiCanHo {
     CAN_HO
     KIOT
     PENTHOUSE
-  }
-  enum TrangThaiCuTru <<dự kiến>> {
-    DANG_O
-    DA_CHUYEN_DI
-  }
-  enum GioiTinh <<dự kiến>> {
-    NAM
-    NU
   }
   enum QuanHe {
     CHU_HO
@@ -126,95 +120,89 @@ package "Cư trú" {
     THUONG_TRU
     TAM_TRU
   }
-  enum LoaiTamTruTamVang <<dự kiến>> {
-    TAM_TRU
-    TAM_VANG
-  }
-  enum LoaiBienDong <<dự kiến>> {
+  enum LoaiBienDong {
     CHUYEN_DEN
     CHUYEN_DI
     TAM_TRU
     TAM_VANG
     DOI_CHU_HO
   }
-  class PhuongTien {
-    id : int
-    hoId : int
-    maCanHo : String
-    loai : LoaiPhuongTien
-    bienSo : String
-    ngayBatDau : LocalDate
-    ngayNgung : LocalDate
-    dangGui() : boolean
-  }
   enum LoaiPhuongTien {
     XE_MAY
     O_TO
-    ten : String
   }
 }
 
 package "Khoản thu, thu phí" {
-  class KhoanPhi <<dự kiến>> {
+  class KhoanPhi {
     id : int
     ten : String
     loai : LoaiKhoanPhi
-    cachTinh : CachTinh
+    cachTinh : CachTinhPhi
     donGia : BigDecimal
     tuNgay : LocalDate
     denNgay : LocalDate
     trangThai : TrangThaiKhoanPhi
     ghiChu : String
   }
-  class DotThu <<dự kiến>> {
+  class DotThu {
     id : int
     thang : LocalDate
+    nguoiChot : int
     ngayChot : LocalDateTime
   }
-  class PhaiNop <<dự kiến>> {
+  class PhaiNop {
     id : int
-    soLuong : int
+    dotThuId : int
+    hoId : int
+    maCanHo : String
+    tenChuHo : String
+    khoanPhiId : int
+    tenKhoanPhi : String
+    cachTinh : CachTinhPhi
     dienTich : BigDecimal
     donGia : BigDecimal
+    soLuong : int
     soTienGoc : BigDecimal
     soTien : BigDecimal
+    nguoiSua : Integer
     ngaySua : LocalDateTime
     ghiChu : String
   }
-  class PhieuThu <<dự kiến>> {
+  class PhieuThu {
     id : int
     nam : int
     so : int
+    hoId : int
     tongTien : BigDecimal
-    hinhThuc : HinhThuc
-    nguoiNop : String
+    hinhThuc : HinhThucThanhToan
     thoiDiem : LocalDateTime
-    soLanIn : int
-    daHuy : boolean
-    thoiDiemHuy : LocalDateTime
-    lyDoHuy : String
-    ghiChu : String
+    soBienLai() : String
   }
-  class PhieuThuChiTiet <<dự kiến>> {
-    id : int
+  class DongPhieuThu {
+    khoanPhiId : int
+    phaiNopId : Integer
     soTien : BigDecimal
-    conHieuLuc : boolean
+    {static} dongGop(khoanPhiId, soTien) : DongPhieuThu
+    {static} khoanPhaiNop(khoanPhiId, phaiNopId, soTien) : DongPhieuThu
   }
-  enum LoaiKhoanPhi <<dự kiến>> {
+  enum LoaiKhoanPhi {
     BAT_BUOC
     TU_NGUYEN
   }
-  enum CachTinh <<dự kiến>> {
+  enum CachTinhPhi {
     THEO_DIEN_TICH
     CO_DINH_THEO_HO
     KHONG_CO_DINH
-    THEO_XE_MAY, THEO_O_TO, THU_HO
+    THEO_XE_MAY
+    THEO_O_TO
+    THU_HO
   }
-  enum TrangThaiKhoanPhi <<dự kiến>> {
+  enum TrangThaiKhoanPhi {
     DANG_THU
     DA_DONG
   }
-  enum HinhThuc <<dự kiến>> {
+  enum HinhThucThanhToan {
     TIEN_MAT
     CHUYEN_KHOAN
   }
@@ -226,36 +214,35 @@ NhanKhau "1" -- "0..*" TamTruTamVang : đăng ký >
 HoGiaDinh "1" -- "0..*" BienDongNhanKhau
 NhanKhau "1" -- "0..*" BienDongNhanKhau
 TaiKhoan "1" -- "0..*" BienDongNhanKhau : ghi >
+HoGiaDinh "1" -- "0..*" PhuongTien : gửi >
 TaiKhoan "1" -- "0..*" DotThu : chốt >
 DotThu "1" -- "0..*" PhaiNop : gồm >
-HoGiaDinh "1" -- "0..*" PhaiNop : phải nộp >
+HoGiaDinh "1" -- "0..*" PhaiNop
 KhoanPhi "1" -- "0..*" PhaiNop : áp dụng >
 TaiKhoan "0..1" -- "0..*" PhaiNop : sửa >
 HoGiaDinh "1" -- "0..*" PhieuThu : nộp >
-TaiKhoan "1" -- "0..*" PhieuThu : lập >
+TaiKhoan "1" -- "0..*" PhieuThu : thu >
 TaiKhoan "0..1" -- "0..*" PhieuThu : hủy >
-PhieuThu "1" *-- "1..*" PhieuThuChiTiet
-KhoanPhi "1" -- "0..*" PhieuThuChiTiet
-PhaiNop "0..1" -- "0..*" PhieuThuChiTiet : thu >
+PhieuThu "1" *-- "1..*" DongPhieuThu
+KhoanPhi "1" -- "0..*" DongPhieuThu : thuộc >
+PhaiNop "0..1" -- "0..*" DongPhieuThu : thu >
 TaiKhoan "1" -- "0..*" NhatKy : thực hiện >
-HoGiaDinh "1" -- "0..*" PhuongTien : gửi >
 
-' Dùng kiểu liệt kê
-TaiKhoan ..> VaiTro
+' Phụ thuộc không qua khóa ngoại
 NguoiDung ..> TaiKhoan : tạo từ
-TaiKhoanMoi ..> VaiTro
-PhuongTien ..> LoaiPhuongTien
+NhanKhau ..> QuanHe : quanHe (chuỗi)
 
 legend right
   <b>Chú giải</b>
-  Không gắn nhãn: lớp đã có trên main, thuộc tính theo mã nguồn:
-  SoLieuCuDan (TS-003); TaiKhoanMoi, VaiTro (US-020);
-  TaiKhoan, NguoiDung (US-021); QuanHe, LoaiCuTru (US-002);
-  PhuongTien, LoaiPhuongTien (US-024, v2.0).
-  PhaiNop.soLuong, CachTinh THEO_XE_MAY, THEO_O_TO (US-024),
-  THU_HO (US-025): thêm ở v2.0.
-  «dự kiến»: lớp chưa có trên main.
-  TaiKhoan chưa có soDienThoai, email, ngayTao (đã có cột
-  trong schema.sql); thêm khi làm US-023.
+  Mọi lớp đều có trong mã nguồn; thuộc tính là thành phần của record.
+  Bỏ ra ngoài: lớp yêu cầu, kết quả, thống kê, in và báo cáo.
+  NhanKhau.gioiTinh, quanHe và TamTruTamVang.loai là String;
+  QuanHe dùng khi đọc, kiểm giá trị quanHe.
+  NhatKy.thaoTac kiểu ThaoTac (27 giá trị, xem ThaoTac.java).
+  PhieuThu chưa giữ người thu, người hủy; quan hệ "thu", "hủy" theo
+  cột nguoi_thu, nguoi_huy của bảng phieu_thu.
+  DongPhieuThu ứng với một dòng của bảng phieu_thu_chi_tiet.
+  PhaiNop.soLuong, CachTinhPhi THEO_XE_MAY, THEO_O_TO, THU_HO,
+  PhuongTien, LoaiPhuongTien: thêm ở v2.0.
 endlegend
 @enduml
