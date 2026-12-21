@@ -91,7 +91,7 @@ INSERT INTO phai_nop (dot_thu_id, ho_id, khoan_phi_id, dien_tich, don_gia,
 SELECT d.id, h.id, k.id, h.dien_tich, k.don_gia,
     h.dien_tich * k.don_gia, h.dien_tich * k.don_gia
 FROM dot_thu d CROSS JOIN ho_gia_dinh h CROSS JOIN khoan_phi k
-WHERE k.loai = 'BAT_BUOC';
+WHERE k.cach_tinh = 'THEO_DIEN_TICH';
 
 -- Hộ chưa đóng: B0201, A1205, C0901 cả ba tháng (nợ đọng); B0202 hai tháng
 -- gần nhất; A0601 và A0101 tháng gần nhất. Các hộ khác đã đóng đủ, lập phiếu

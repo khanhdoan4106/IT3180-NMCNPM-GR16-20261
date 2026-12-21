@@ -135,6 +135,7 @@ public class NhapThuHoController {
             KetQuaNhapThuHo kq = service.nhap(xemTruocHienTai);
             xemTruocHienTai = null;
             nutNhap.setDisable(true);
+            lblTomTat.setText("Các dòng dưới đây đã được nhập vào công nợ.");
             hienThanhCong("Đã nhập " + kq.soKhoan() + " khoản thu hộ, tổng "
                     + SoTien.dinhDangDong(kq.tongTien()) + ".");
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl loi) {

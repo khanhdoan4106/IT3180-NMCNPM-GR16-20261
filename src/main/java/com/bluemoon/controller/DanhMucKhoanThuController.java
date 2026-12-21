@@ -195,8 +195,7 @@ public class DanhMucKhoanThuController {
         cboKhoanPhiBatBuoc.valueProperty().addListener((obs, cu, moi) -> {
             if (moi != null && moi.donGia() != null) {
                 lblDonGiaHienTai.setText(
-                        SoTien.dinhDangDong(moi.donGia())
-                                + donViDonGia(moi.cachTinh()));
+                        chuDonGia(moi.donGia(), moi.cachTinh()));
                 lblNhanDonGiaMoi.setText("Đơn giá mới ("
                         + donViDonGia(moi.cachTinh()) + ") *");
             } else {
@@ -261,20 +260,22 @@ public class DanhMucKhoanThuController {
         });
     }
 
-    private String dinhDangDonGia(KhoanPhi kp) {
-        BigDecimal dg = kp.donGia();
-        if (dg == null) {
-            return "-";
-        }
-        if (kp.loai() == LoaiKhoanPhi.BAT_BUOC
-                && kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH) {
-            return SoTien.dinhDangDong(dg) + "/m²";
-        }
-        if (kp.cachTinh() == CachTinhPhi.THEO_XE_MAY
-                || kp.cachTinh() == CachTinhPhi.THEO_O_TO) {
-            return SoTien.dinhDangDong(dg) + "/xe/tháng";
-        }
-        return SoTien.dinhDangDong(dg) + "/hộ";
+    private static String dinhDangDonGia(KhoanPhi kp) {
+        return kp.donGia() == null
+                ? "-" : chuDonGia(kp.donGia(), kp.cachTinh());
+    }
+
+    /**
+     * Đơn giá kèm đơn vị, chỉ một chữ "đ": "7.000 đ/m²", "70.000
+     * đ/xe/tháng".
+     *
+     * @param donGia số tiền
+     * @param cachTinh cách tính của khoản thu
+     * @return chữ hiện cho người dùng
+     */
+    static String chuDonGia(BigDecimal donGia, CachTinhPhi cachTinh) {
+        return SoTien.dinhDangDong(donGia)
+                + donViDonGia(cachTinh).substring(1);
     }
 
     private static String donViDonGia(CachTinhPhi cachTinh) {
@@ -373,8 +374,7 @@ public class DanhMucKhoanThuController {
             napKhoanBatBuoc();
             napBang();
             hienThanhCong("Đã cập nhật đơn giá " + chon.ten() + " thành "
-                    + SoTien.dinhDangDong(donGiaMoi)
-                    + donViDonGia(chon.cachTinh()) + ".");
+                    + chuDonGia(donGiaMoi, chon.cachTinh()) + ".");
         } catch (LoiNhapLieu e) {
             String cau = e.loiCua(KhoanPhiService.O.DON_GIA);
             hienLoiO(oDonGiaMoi, loiDonGiaMoi,
