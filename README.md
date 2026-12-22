@@ -45,8 +45,8 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
 | Sprint 1 | 16/11 – 22/11/2026 | Nền tảng Java + MySQL, đăng ký và đăng nhập, hộ gia đình, nhân khẩu, tạm trú/tạm vắng, tạo khoản thu tự nguyện, sao lưu CSDL | [`v0.1.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0) | Đã phát hành |
 | Sprint 2 | 23/11 – 29/11/2026 | Phân quyền, quản lý tài khoản, tính phí tự động, nhật ký thao tác | [`v0.2.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.2.0) | Đã phát hành |
 | Sprint 3 | 30/11 – 06/12/2026 | Chốt công nợ, sửa khoản phải nộp, tra cứu phí, đóng góp tự nguyện, đổi chủ hộ, lịch sử biến động và chuyển đi, báo cáo nhân khẩu, tổng thu tháng (một phần) | [`v0.3.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.3.0) | Đã phát hành |
-| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện. UAT lần 1 chưa chạy, thay bằng UAT lần 2 ngày 15/12 | [`v0.4.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.4.0) | Đã phát hành (thu tất cả các khoản, biên lai, hủy phiếu chuyển sang tuần chốt) |
-| Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: làm nốt US-011 – US-014, UAT lần 2, sửa lỗi, tài liệu nộp | [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) | Đã phát hành |
+| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện | [`v0.4.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.4.0) | Đã phát hành (thu tất cả các khoản, biên lai, hủy phiếu chuyển sang tuần chốt) |
+| Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: làm nốt US-011 – US-014, UAT ngày 15/12, sửa lỗi, tài liệu nộp | [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) | Đã phát hành |
 | v2.0 | 15/12 – 21/12/2026 | Phí gửi xe, thu hộ điện, nước, internet | [`v2.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.0) | Đã phát hành |
 | Bản vá v2.0 | 21/12 – 22/12/2026 | Sửa lỗi, đồng bộ giao diện, hướng dẫn sử dụng, đóng gói Windows | [`v2.0.1`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.1) | Đã phát hành |
 
@@ -78,7 +78,7 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
   thống kê theo quỹ, xuất Excel.
 - **Vận hành:** sao lưu dữ liệu định kỳ, nhật ký thao tác.
 
-**Trạng thái:** bản [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) (15/12/2026) làm xong 34 trên 36 story. UAT lần 2: 98 bước, đã sửa mọi lỗi tìm thấy; còn hai việc chờ ngoài nhóm: người lớn tuổi thử thu một hộ (K8) và thử in trên máy in giấy. Chi tiết ở [ghi chú phát hành](docs/releases/v1.0.0.md).
+**Trạng thái:** bản [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) (15/12/2026) làm xong 34 trên 36 story. UAT: 98 bước, đã sửa mọi lỗi tìm thấy; còn hai việc chờ ngoài nhóm: người lớn tuổi thử thu một hộ (K8) và thử in trên máy in giấy. Chi tiết ở [ghi chú phát hành](docs/releases/v1.0.0.md).
 
 ## Phạm vi v2.0
 
@@ -204,7 +204,7 @@ Request → thành viên khác review → merge vào `main` → cuối Sprint c�
 | Sử dụng | [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md) cho Ban quản trị và Thủ quỹ |
 | Yêu cầu | [SRS](docs/requirements/srs.md), [Wish list](docs/requirements/01-wish-list.md), [As-is](docs/requirements/02-as-is-scenario.md), [Visionary](docs/requirements/03-visionary-scenario.md), [NFR](docs/requirements/04-nfr.md), [Raw log](docs/requirements/05-raw-log.md), [Epic/Feature](docs/requirements/06-epic-feature-list.md), [User Story](docs/requirements/07-user-stories.md), [Product Backlog](docs/requirements/08-product-backlog.md), [Traceability](docs/requirements/09-traceability-matrix.md), [Definition of Done](docs/requirements/10-definition-of-done.md), [Chốt và giả định](docs/requirements/11-chot-va-gia-dinh.md), [Thuật ngữ](docs/thuat-ngu.md) |
 | Thiết kế | [Quy ước mã](docs/design/coding-convention.md), [Giao diện](docs/design/ui.md), [Kiến trúc](docs/design/kien-truc.md), [Phân quyền](docs/design/phan-quyen.md), [Sơ đồ](docs/design/so-do/README.md) |
-| Kiểm thử | [Cách kiểm thử](docs/testing.md), [Test case](docs/testing/test-case.md), [UAT lần 2](docs/testing/uat-lan-2.md), [UAT v2.0](docs/testing/uat-v2.md) |
+| Kiểm thử | [Cách kiểm thử](docs/testing.md), [Test case](docs/testing/test-case.md), [UAT](docs/testing/uat-lan-2.md), [Chạy thử v2.0](docs/testing/uat-v2.md) |
 | Vận hành | [Cài đặt](docs/setup.md), [Sao lưu và khôi phục](docs/backup-restore.md), [Quy trình làm việc](docs/workflow.md), [Nhật ký thay đổi](CHANGELOG.md), [Ghi chú phát hành](docs/releases/README.md), [Báo cáo rà soát](docs/review/README.md) |
 | Họp nhóm | [Biên bản họp](docs/meeting-notes/README.md) |
 | Quản lý dự án | [Bảng giao việc (Google Sheet)](https://docs.google.com/spreadsheets/d/13APZsjZj4Dh5jlbh4GALKAoKI_hEWVHzbrsvdXAR60U/edit): việc theo Sprint, hạn, người review, trạng thái |

@@ -2,7 +2,7 @@
 
 **Bản v2.0.1**, cập nhật ngày 22/12/2026, theo bản phát hành
 [v2.0.1](../releases/v2.0.1.md). Trạng thái các chức năng tính theo nhánh
-`main` tại commit phát hành; kết quả UAT lần 2 ở
+`main` tại commit phát hành; kết quả UAT ở
 [uat-lan-2.md](../testing/uat-lan-2.md).
 
 Tài liệu đặc tả yêu cầu phần mềm (Software Requirements Specification,
@@ -187,7 +187,7 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
 Mọi bước ghi dữ liệu ở trên đều tự ghi một dòng nhật ký thao tác (TS-002),
 Quản trị viên xem lại được ở màn Nhật ký thao tác.
 
-Nhận xét: cả tám bước đã chạy được trên `main`; UAT lần 2 đã chạy từ bước
+Nhận xét: cả tám bước đã chạy được trên `main`; UAT đã chạy từ bước
 thêm hộ đến hủy phiếu thu.
 
 ### 2.5. Ràng buộc
@@ -353,7 +353,7 @@ diện đã chốt.
 | NFR-005 | Tra cứu nhanh | Tra cứu theo mã phòng trả kết quả dưới 3 giây với dữ liệu bình thường (AC-032) | Đạt ở tầng nghiệp vụ: `HieuNangTraCuuIT`, 500 hộ, 12 tháng đã chốt, danh sách tra cứu mất khoảng 1,3 giây ở lần chạy đầu, khoản nợ một hộ dưới 0,1 giây |
 | NFR-006 | Tuân thủ quy định | CCCD bắt buộc từ đủ 14 tuổi (giả định 5); danh sách tạm vắng có họ tên, ngày sinh, CCCD, căn hộ, thời gian, lý do (giả định 36); dân tộc, tôn giáo chỉ Quản trị viên xem (giả định 48) | Đạt trên `main` |
 | NFR-007 | Java máy tính để bàn, MySQL tập trung | Java 21, JavaFX, MySQL 8; hai máy cùng dùng thì máy này thấy dữ liệu máy kia vừa ghi (AC-071); hai máy cùng lập phiếu không trùng số biên lai (giả định 31) | Đạt trên `main` |
-| NFR-008 | Dễ dùng cho người lớn tuổi | Không chữ nào dưới 14 px; nút cao từ 44 px; mọi cặp chữ/nền tương phản từ 4,5:1; dùng đủ ở cửa sổ 1120×645 không mất nút, không cắt chữ ([ui.md](../design/ui.md)); thu phí một hộ tối đa 5 bước (AC-072) | Quy tắc chữ, nút, tương phản áp dụng cho các màn hiện có; số bước thu phí đo ở UAT lần 2 (H15: 5 bước) |
+| NFR-008 | Dễ dùng cho người lớn tuổi | Không chữ nào dưới 14 px; nút cao từ 44 px; mọi cặp chữ/nền tương phản từ 4,5:1; dùng đủ ở cửa sổ 1120×645 không mất nút, không cắt chữ ([ui.md](../design/ui.md)); thu phí một hộ tối đa 5 bước (AC-072) | Quy tắc chữ, nút, tương phản áp dụng cho các màn hiện có; số bước thu phí đo ở UAT (H15: 5 bước) |
 | NFR-009 | Bảo vệ thông tin cư dân | Thủ quỹ không mở được màn Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, lịch sử biến động (AC-062); bị từ chối ở cả menu và tầng nghiệp vụ | Đạt trên `main` |
 
 Nhận xét: tám trên chín yêu cầu đã đạt và có cách kiểm; phần số bước của
