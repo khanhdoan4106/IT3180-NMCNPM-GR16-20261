@@ -1,6 +1,7 @@
 package com.bluemoon.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
@@ -8,7 +9,12 @@ import com.bluemoon.model.ChiTietBaoCaoThu;
 import com.bluemoon.model.HoNoDong;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.service.BaoCaoThuService;
+import com.bluemoon.service.PhienDangNhap;
+import com.bluemoon.service.PhienKiemThu;
+import com.bluemoon.util.XuatExcel;
 import java.math.BigDecimal;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -19,12 +25,22 @@ import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.ArrayList;
 import java.util.List;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellType;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /** Kiểm thử tích hợp MySQL tách tiền thu hộ khỏi số thu (US-025 phần 2). */
 class ThuHoTachSoThuIT {
+
+    @TempDir
+    Path thuMucTam;
 
     private NguonKetNoi nguon;
     private NguoiDung quanTri;
@@ -113,6 +129,90 @@ class ThuHoTachSoThuIT {
         assertEquals(0, new BigDecimal("700000").compareTo(tongThuHo));
     }
 
+    /**
+     * US-018 (AC-050), AC-118: đi hết đường từ MySQL qua DAO, Service tới
+     * tệp .xlsx rồi đọc lại tệp.
+     */
+    @Test
+    void ac050_ac118_baoCaoThuTuMySqlRaTepExcelDungTongVaTachThuHo()
+            throws Exception {
+        int dot12 = chenDotThu(LocalDate.of(2026, 12, 1));
+        int pnQlA = chenPhaiNop(dot12, hoAId, phiQlId,
+                new BigDecimal("525000"));
+        int pnDienA = chenPhaiNop(dot12, hoAId, tienDienId,
+                new BigDecimal("400000"));
+        int pnQlB = chenPhaiNop(dot12, hoBId, phiQlId,
+                new BigDecimal("300000"));
+        int pnNuocB = chenPhaiNop(dot12, hoBId, tienNuocId,
+                new BigDecimal("90000"));
+
+        // Phiếu 1 gộp phí chung cư với tiền điện; phiếu 2 chỉ phí chung cư.
+        LocalDateTime t1 = LocalDateTime.of(2026, 12, 10, 9, 0);
+        int phieu1 = chenPhieuThu(2026, 1, hoAId,
+                new BigDecimal("925000"), t1, false);
+        chenChiTietPhieu(phieu1, phiQlId, pnQlA,
+                new BigDecimal("525000"), true);
+        chenChiTietPhieu(phieu1, tienDienId, pnDienA,
+                new BigDecimal("400000"), true);
+        int phieu2 = chenPhieuThu(2026, 2, hoBId,
+                new BigDecimal("300000"), t1.plusHours(1), false);
+        chenChiTietPhieu(phieu2, phiQlId, pnQlB,
+                new BigDecimal("300000"), true);
+        // Phiếu 3 đã hủy, có cả hai loại khoản: không được tính ở đâu cả.
+        int phieuHuy = chenPhieuThu(2026, 3, hoBId,
+                new BigDecimal("390000"), t1.plusHours(2), true);
+        chenChiTietPhieu(phieuHuy, phiQlId, pnQlB,
+                new BigDecimal("300000"), false);
+        chenChiTietPhieu(phieuHuy, tienNuocId, pnNuocB,
+                new BigDecimal("90000"), false);
+
+        Path tep = thuMucTam.resolve("bao-cao-thu-2026-12.xlsx");
+        PhienKiemThu.batDau(quanTri);
+        try {
+            XuatExcel.xuatBaoCaoThu(tep,
+                    new BaoCaoThuService(new BaoCaoThuDaoJdbc(nguon))
+                            .taoBaoCao(YearMonth.of(2026, 12)));
+        } finally {
+            PhienDangNhap.ketThuc();
+        }
+
+        try (var workbook = WorkbookFactory.create(tep.toFile())) {
+            Sheet trang = workbook.getSheetAt(0);
+            // Mục chung cư: hai phiếu còn hiệu lực rồi tới dòng tổng.
+            assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
+                    "Phí quản lý", "Tổng", "Ngày thu", "Số biên lai"),
+                    chuCuaDong(trang, 1));
+            assertEquals("PT-2026-00001", chu(trang, 2, 6));
+            assertEquals(525000, tien(trang, 2, 3));
+            assertEquals(525000, tien(trang, 2, 4));
+            assertEquals("PT-2026-00002", chu(trang, 3, 6));
+            assertEquals(300000, tien(trang, 3, 3));
+            assertEquals(300000, tien(trang, 3, 4));
+            assertEquals("Tổng cộng", chu(trang, 4, 2));
+            assertEquals(825000, tien(trang, 4, 3));
+            assertEquals(825000, tien(trang, 4, 4));
+
+            // Mục "Thu hộ" riêng: chỉ có tiền điện của phiếu 1.
+            assertEquals("Thu hộ", chu(trang, 6, 0));
+            assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
+                    "Tiền điện", "Tổng", "Ngày thu", "Số biên lai"),
+                    chuCuaDong(trang, 7));
+            assertEquals("PT-2026-00001", chu(trang, 8, 6));
+            assertEquals(400000, tien(trang, 8, 3));
+            assertEquals("Tổng cộng", chu(trang, 9, 2));
+            assertEquals(400000, tien(trang, 9, 3));
+            assertEquals(400000, tien(trang, 9, 4));
+            assertEquals(9, trang.getLastRowNum());
+
+            // Phiếu đã hủy không xuất hiện ở bất kỳ ô nào.
+            for (Row dong : trang) {
+                for (Cell o : dong) {
+                    assertNotEquals("PT-2026-00003", o.toString());
+                }
+            }
+        }
+    }
+
     @Test
     void noDong_TinhCaThuHoKhoiPhucKhiHuyPhieuVaTachRoCotThuHo()
             throws SQLException {
@@ -147,6 +247,24 @@ class ThuHoTachSoThuIT {
                 .compareTo(ds.get(0).tongTienNo()));
         assertEquals(0, new BigDecimal("450000")
                 .compareTo(ds.get(0).tienThuHo()));
+    }
+
+    private static String chu(Sheet trang, int dong, int cot) {
+        return trang.getRow(dong).getCell(cot).getStringCellValue();
+    }
+
+    private static List<String> chuCuaDong(Sheet trang, int dong) {
+        List<String> ketQua = new ArrayList<>();
+        trang.getRow(dong).forEach(
+                o -> ketQua.add(o.getStringCellValue()));
+        return ketQua;
+    }
+
+    /** Ô tiền phải là kiểu số, không phải chữ. */
+    private static long tien(Sheet trang, int dong, int cot) {
+        Cell o = trang.getRow(dong).getCell(cot);
+        assertEquals(CellType.NUMERIC, o.getCellType());
+        return (long) o.getNumericCellValue();
     }
 
     private int chenHo(String maCanHo) throws SQLException {

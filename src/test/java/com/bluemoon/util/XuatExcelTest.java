@@ -1,6 +1,7 @@
 package com.bluemoon.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -83,6 +84,19 @@ class XuatExcelTest {
                         thuMucTam.resolve("sai.xlsx"), "Bao cao",
                         List.of("A", "B"), List.of(),
                         List.of(List.of("chi mot cot"))));
+    }
+
+    @Test
+    void ac051_baoCaoThuRongBiTuChoiVaKhongTaoTep() {
+        Path tep = thuMucTam.resolve("rong.xlsx");
+        BaoCaoThu rong = new BaoCaoThu(YearMonth.of(2026, 12), List.of(),
+                List.of(), Map.of(), BigDecimal.ZERO,
+                new MucThuHoBaoCao(List.of(), List.of(), Map.of(),
+                        BigDecimal.ZERO));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> XuatExcel.xuatBaoCaoThu(tep, rong));
+        assertFalse(java.nio.file.Files.exists(tep));
     }
 
     @Test
