@@ -75,8 +75,7 @@ public class BaoCaoThuController {
             BaoCaoThu baoCao = service.taoBaoCao(thang);
             if (!baoCao.coDuLieu()) {
                 bang.setItems(FXCollections.observableArrayList());
-                thongBao.setText("Tháng " + DINH_DANG_THANG.format(
-                        thang.atDay(1)) + " không có dữ liệu thu.");
+                thongBao.setText(cauKhongCoDuLieu(thang));
                 return;
             }
             bang.setItems(FXCollections.observableArrayList(
@@ -86,6 +85,17 @@ public class BaoCaoThuController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             HopThoai.baoLoi("Không thể lập báo cáo", loi.getMessage());
         }
+    }
+
+    /**
+     * Câu báo khi tháng không có phiếu thu nào còn hiệu lực (AC-051).
+     *
+     * @param thang tháng báo cáo
+     * @return câu hiện trên màn, vd "Tháng 12/2026 không có dữ liệu thu."
+     */
+    static String cauKhongCoDuLieu(YearMonth thang) {
+        return "Tháng " + DINH_DANG_THANG.format(thang.atDay(1))
+                + " không có dữ liệu thu.";
     }
 
     private static String moTaKetQua(BaoCaoThu baoCao) {
