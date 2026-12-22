@@ -208,3 +208,37 @@ cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --def
 Tệp thêm bảng `phuong_tien`, cột `phai_nop.so_luong`, năm khoản thu (gửi xe
 máy, gửi ô tô, thu hộ điện, nước, internet) và bốn mã nhật ký; dữ liệu đang
 có giữ nguyên. CSDL dựng mới từ `schema.sql` của bản này không cần chạy.
+
+## 8. Đóng gói bản chạy trên Windows
+
+Tạo thư mục có `BlueMoon.exe` để chạy trên máy không cài Java. Cần JDK 21 và
+Maven 3.9+, không cần cài WiX. Trong PowerShell, đứng ở thư mục dự án:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\dong-goi.ps1
+```
+
+Maven không có trong PATH thì thêm `-Maven "<đường dẫn tới mvn.cmd>"`; chưa
+đặt `JAVA_HOME` thì thêm `-Jdk "<thư mục JDK 21>"`. Script không chạy test,
+nên chạy `mvn clean verify` trước.
+
+Kết quả ở `target/dong-goi/BlueMoon/` (khoảng 180 MB):
+
+| Mục | Nội dung |
+|---|---|
+| `BlueMoon.exe` | Nhấp đúp để mở ứng dụng |
+| `config/db.properties.example` | Mẫu cấu hình kết nối |
+| `app/`, `runtime/` | Ứng dụng, thư viện và Java đi kèm; phải để cạnh tệp exe |
+
+Đưa sang máy khác:
+
+1. Chép **cả thư mục** `BlueMoon`, không chỉ tệp exe.
+2. Trong `config`, chép `db.properties.example` thành `db.properties` rồi
+   điền địa chỉ MySQL, user, mật khẩu như mục 3. Thiếu tệp này, ứng dụng báo
+   "Không kết nối được cơ sở dữ liệu".
+3. Nhấp đúp `BlueMoon.exe`. Tệp chưa ký số nên Windows có thể hỏi lại ở lần
+   mở đầu tiên.
+
+Script không bao giờ chép `db.properties` vì tệp này chứa mật khẩu; đã điền
+mật khẩu rồi thì không gửi thư mục cho người khác. `target/` nằm trong
+`.gitignore`, không commit bản đóng gói.
