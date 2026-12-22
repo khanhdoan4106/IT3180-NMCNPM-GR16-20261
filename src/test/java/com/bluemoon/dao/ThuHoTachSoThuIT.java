@@ -21,7 +21,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -374,11 +373,11 @@ class ThuHoTachSoThuIT {
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, tong);
             ps.setInt(5, quanTri.id());
-            ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
+            ps.setObject(6, thoiDiem);
             ps.setBoolean(7, daHuy);
             if (daHuy) {
                 ps.setInt(8, quanTri.id());
-                ps.setTimestamp(9, Timestamp.valueOf(thoiDiem.plusMinutes(5)));
+                ps.setObject(9, thoiDiem.plusMinutes(5));
                 ps.setString(10, "Thu nhầm");
             } else {
                 ps.setNull(8, java.sql.Types.INTEGER);
