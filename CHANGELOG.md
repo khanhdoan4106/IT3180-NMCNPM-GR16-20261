@@ -10,6 +10,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Trang chính: biểu đồ "Thu phí 6 tháng gần nhất" ghi tỷ lệ thu (%) trên đầu
   cột của mỗi tháng đã chốt, lấy đúng tỷ lệ đã tính (giả định 46); tháng
   chưa chốt không ghi. Trục Y chừa chỗ trên cột cao nhất để chữ không bị cắt.
+- `scripts/dong-goi.ps1`: đóng gói bản chạy Windows bằng jpackage, có
+  `BlueMoon.exe` và Java đi kèm; chỉ kèm `db.properties.example`, không kèm
+  tệp cấu hình thật ([setup.md mục 8](docs/setup.md#8-đóng-gói-bản-chạy-trên-windows)).
+- Kiểm thử: câu báo tháng không có dữ liệu thu và việc từ chối xuất báo cáo
+  rỗng (AC-051); test tích hợp Báo cáo thu từ MySQL ra tệp Excel (US-018).
+  Chạy nốt chín ca kiểm thử tay còn lại, ảnh ở `docs/testing/anh/bo-sung`.
 
 ### Sửa
 
