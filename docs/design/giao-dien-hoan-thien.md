@@ -149,4 +149,6 @@ xuống bảng.
 - Khi chạy, JavaFX vẫn ghi một cảnh báo CSS có từ trước ("String cannot be
   cast to Paint" ở quy tắc `.table-row-cell`); `main` cũng có, màu hiển thị
   không bị ảnh hưởng.
-- Màn Phiếu thu vẫn là trang "đang xây dựng".
+
+Màn Phiếu thu lúc viết tài liệu này còn là trang tạm, nay đã có (US-013, US-014):
+xem, in biên lai, hủy phiếu, xem [ảnh](../anh/huong-dan-su-dung/phieu-thu.png).

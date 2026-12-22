@@ -97,7 +97,7 @@ tài liệu này.
 | [so-do/README.md](../design/so-do/README.md) | Use case, ERD, DFD, lược đồ CSDL, máy trạng thái, đặc tả UC009, UC014, UC017, UC024 |
 | [kien-truc.md](../design/kien-truc.md) | Kiến trúc mã nguồn |
 | [database/schema.sql](../../database/schema.sql) | Lược đồ CSDL cài đặt |
-| [testing/test-case.md](../testing/test-case.md) | Tài liệu kiểm thử, bảng truy vết AC → test (đang review ở PR riêng) |
+| [testing/test-case.md](../testing/test-case.md) | Tài liệu kiểm thử, bảng truy vết AC → test |
 | Bộ bài tập IT3180 | Đề bài, kích thước màn hình, chương 7 (lịch sử nhân khẩu), chương 9 (kiểm thử) |
 
 ### 1.5. Cách đọc tài liệu
@@ -396,7 +396,8 @@ Mọi màn hình theo cùng một bố cục và bảng màu đã chốt trên F
 
 - Bố cục trái – đầu – thân: menu trái nền đậm có logo, các mục chia nhóm
   Hộ gia đình, Khoản thu, Thu phí, Thống kê, Hệ thống; thanh đầu có đường
-  dẫn "BlueMoon / Nhóm / Màn hình" và người đăng nhập.
+  dẫn "BlueMoon / Nhóm / Màn hình" và ngày hôm nay; người đăng nhập và nút
+  Đăng xuất ở cuối menu.
 - Menu chỉ hiện mục vai trò được dùng (US-022).
 - Mỗi màn có hàng tiêu đề, một dòng mô tả và **tối đa một nút chính** ở góc
   phải; nội dung chia thành các khung bo góc, tiêu đề khung in hoa.
@@ -413,8 +414,9 @@ NFR-008).
 
 ### 6.3. Ảnh chụp màn hình
 
-Bảng dưới dẫn tới ảnh chụp cửa sổ ứng dụng thật trên `main`, lưu trong
-`docs/design/anh/`.
+Bảng dưới dẫn tới ảnh chụp cửa sổ ứng dụng thật, lưu trong `docs/anh/`,
+`docs/design/anh/` và `docs/testing/anh/`. Ảnh của các bản trước v2.0.0 chưa có
+mục Phương tiện, Nhập thu hộ trên menu.
 
 | Màn hình | Ảnh |
 |---|---|
@@ -428,14 +430,28 @@ Bảng dưới dẫn tới ảnh chụp cửa sổ ứng dụng thật trên `ma
 | Thu phí, tab Đóng góp tự nguyện | [sau-thu-phi-1120x645.png](../design/anh/giao-dien-figma/sau-thu-phi-1120x645.png) |
 | Menu Thủ quỹ | [menu-thu-quy.png](../design/anh/us-022/menu-thu-quy.png) |
 | Tài khoản cá nhân | [man-tai-khoan.png](../design/anh/us-023/man-tai-khoan.png) |
+| Trang chính (Thủ quỹ) | [thu-quy.png](../anh/huong-dan-su-dung/thu-quy.png) |
+| Nhân khẩu | [nhan-khau.png](../anh/huong-dan-su-dung/nhan-khau.png) |
+| Tạm trú, tạm vắng | [tam-tru.png](../anh/huong-dan-su-dung/tam-tru.png) |
+| Phương tiện | [phuong-tien.png](../testing/anh/uat-v2/phuong-tien.png) |
+| Báo cáo nhân khẩu, tạm vắng và tạm trú | [G07-tam-vang.png](../testing/anh/uat-lan-2/G07-tam-vang.png), [G10-tam-tru.png](../testing/anh/uat-lan-2/G10-tam-tru.png) |
+| Danh mục khoản thu | [danh-muc-khoan-thu.png](../anh/huong-dan-su-dung/danh-muc-khoan-thu.png) |
+| Nhập thu hộ | [nhap-thu-ho-tep-sai.png](../testing/anh/uat-v2/nhap-thu-ho-tep-sai.png) |
+| Thông báo phí, xem trước | [thong-bao-phi.png](../testing/anh/uat-v2/thong-bao-phi.png) |
+| Thu phí, tab Tra cứu phí | [D02-tra-cuu.png](../testing/anh/uat-lan-2/D02-tra-cuu.png) |
+| Thu phí, tab Thu khoản bắt buộc | [thu-khoan.png](../anh/huong-dan-su-dung/thu-khoan.png) |
+| Phiếu thu, biên lai | [phieu-thu.png](../anh/huong-dan-su-dung/phieu-thu.png), [bien-lai.png](../testing/anh/uat-v2/bien-lai.png) |
+| Hộ nợ đọng | [no-dong.png](../testing/anh/uat-v2/no-dong.png) |
+| Thống kê theo khoản thu | [G05-thong-ke-phi.png](../testing/anh/uat-lan-2/G05-thong-ke-phi.png) |
+| Báo cáo thu | [bao-cao-thu.png](../anh/huong-dan-su-dung/bao-cao-thu.png) |
+| Nhật ký thao tác | [H14-nhat-ky.png](../testing/anh/uat-lan-2/H14-nhat-ky.png) |
 | Báo lỗi không kết nối MySQL | [loi-may-chu.png](../design/anh/ts-003/loi-may-chu.png) |
 
 ![Trang chính](../design/anh/giao-dien-figma/sau-trang-chinh-1440x1024.png)
 
-Các màn mới của Sprint 3 (Tra cứu phí, Chốt công nợ có sửa số tiền, Báo
-cáo nhân khẩu) và các màn Thu khoản bắt buộc, Phiếu thu, Thông báo phí,
-Thống kê chưa có ảnh chụp trong tài liệu này; thiết kế ở tệp Figma
-dẫn trong [figma-link.md](../design/figma-link.md).
+Mọi màn trên menu đều có ảnh ở bảng trên; cách dùng từng màn ở
+[huong-dan-su-dung.md](../huong-dan-su-dung.md). Thiết kế gốc ở tệp Figma dẫn
+trong [figma-link.md](../design/figma-link.md).
 
 ### 6.4. Giao diện với phần cứng và phần mềm khác
 
@@ -443,7 +459,7 @@ dẫn trong [figma-link.md](../design/figma-link.md).
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
 | Máy in (có màn xem trước) | In biên lai, thông báo phí, báo cáo nhân khẩu (giả định 27) | Cả ba in được, đủ mọi trang, có màn xem trước; đã thử với Microsoft Print to PDF (K1, K2, K4), chưa thử máy in giấy; khổ ngang ra PDF bị xoay 90° |
-| Tệp Excel `.xlsx` | Xuất danh sách tạm vắng và báo cáo thu (giả định 42) | Đã có cho danh sách tạm vắng và báo cáo thu |
+| Tệp Excel `.xlsx` | Xuất danh sách tạm vắng, danh sách tạm trú và báo cáo thu (giả định 42) | Đã có cho cả ba. Từ sau v2.0.0 (#211), các ô tiền và dòng tổng của báo cáo thu là ô kiểu số, cộng và lọc được trong Excel |
 
 ## 7. Hạn chế và việc còn lại
 

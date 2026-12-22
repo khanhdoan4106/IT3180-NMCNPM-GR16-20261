@@ -27,6 +27,9 @@ Các khoản thu chính:
 |---|---|
 | Phí dịch vụ | Diện tích × đơn giá 2.500–16.500 đ/m², bắt buộc hằng tháng |
 | Phí quản lý | Diện tích × 7.000 đ/m² (mặc định), bắt buộc hằng tháng |
+| Phí gửi xe máy | Số xe × 70.000 đ/xe/tháng (mặc định), bắt buộc với hộ có gửi xe |
+| Phí gửi ô tô | Số xe × 1.200.000 đ/xe/tháng (mặc định), bắt buộc với hộ có gửi xe |
+| Thu hộ điện, nước, internet | Theo số tiền trong tệp CSV từng tháng, không có đơn giá; tách riêng khỏi tiền thu của chung cư |
 | Đóng góp tự nguyện (quỹ vì người nghèo, quỹ biển đảo…) | Theo đợt, không bắt buộc, đóng bao nhiêu ghi bấy nhiêu, kể cả 0 đ |
 
 Người dùng: **Quản trị viên** (BQT) và **Thủ quỹ**. Cư dân không dùng trực
@@ -42,7 +45,7 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
 | Sprint 1 | 16/11 – 22/11/2026 | Nền tảng Java + MySQL, đăng ký và đăng nhập, hộ gia đình, nhân khẩu, tạm trú/tạm vắng, tạo khoản thu tự nguyện, sao lưu CSDL | [`v0.1.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.1.0) | Đã phát hành |
 | Sprint 2 | 23/11 – 29/11/2026 | Phân quyền, quản lý tài khoản, tính phí tự động, nhật ký thao tác | [`v0.2.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.2.0) | Đã phát hành |
 | Sprint 3 | 30/11 – 06/12/2026 | Chốt công nợ, sửa khoản phải nộp, tra cứu phí, đóng góp tự nguyện, đổi chủ hộ, lịch sử biến động và chuyển đi, báo cáo nhân khẩu, tổng thu tháng (một phần) | [`v0.3.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.3.0) | Đã phát hành |
-| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện; UAT lần 1 | [`v0.4.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.4.0) | Đã phát hành (thu tất cả các khoản, biên lai, hủy phiếu chuyển sang tuần chốt) |
+| Sprint 4 | 07/12 – 13/12/2026 | Thu tất cả các khoản, hình thức thanh toán và người thu (chuyển từ Sprint 3), in biên lai, hủy phiếu thu, thông báo phí, tổng thu tháng, lọc nợ đọng, thống kê theo khoản thu, xuất Excel, rà soát giao diện. UAT lần 1 chưa chạy, thay bằng UAT lần 2 ngày 15/12 | [`v0.4.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v0.4.0) | Đã phát hành (thu tất cả các khoản, biên lai, hủy phiếu chuyển sang tuần chốt) |
 | Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: làm nốt US-011 – US-014, UAT lần 2, sửa lỗi, tài liệu nộp | [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) | Đã phát hành |
 | v2.0 | 15/12 – 21/12/2026 | Phí gửi xe, thu hộ điện, nước, internet | [`v2.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.0) | Đã phát hành |
 
@@ -110,9 +113,16 @@ Mỗi tầng chỉ gọi tầng ngay dưới. Quy tắc nghiệp vụ nằm ở 
    điền user và mật khẩu. Tệp này không commit.
 4. Tài khoản mẫu trong `seed.sql`: `admin` / `Admin@123` (Quản trị viên).
    Đổi mật khẩu này nếu triển khai thật.
-5. Lớp khởi động ứng dụng sẽ có sau TS-003.
+5. Chạy ứng dụng: mở lớp `com.bluemoon.Launcher` trong IntelliJ rồi bấm Run,
+   hoặc chạy `mvn javafx:run` ở thư mục gốc repo (cần Maven 3.9+).
 
-Hướng dẫn từng bước và lỗi thường gặp: [docs/setup.md](docs/setup.md).
+Đang dùng bản v1.0.0 thì sao lưu CSDL rồi chạy `database/migration_v2.sql`
+đúng một lần trước khi mở bản mới
+([setup.md mục 7](docs/setup.md#7-nâng-cấp-csdl)). Cài mới từ `schema.sql` thì
+không cần.
+
+Cài đặt từng bước và lỗi thường gặp: [docs/setup.md](docs/setup.md). Cách dùng
+phần mềm: [docs/huong-dan-su-dung.md](docs/huong-dan-su-dung.md).
 
 Chạy test: `mvn verify` (gồm Checkstyle), không cần MySQL. Kiểm thử tích
 hợp trên MySQL thật (lớp `*IT`): đặt `BLUEMOON_DB_URL`, `BLUEMOON_DB_USER`,
@@ -131,27 +141,44 @@ hợp trên MySQL thật (lớp `*IT`): đặt `BLUEMOON_DB_URL`, `BLUEMOON_DB_U
 .
 ├── src/main/java/com/bluemoon/
 │   ├── config/          đọc config/db.properties, mở kết nối MySQL
-│   ├── controller/      (dự kiến) xử lý sự kiện của từng màn hình
-│   ├── service/         (dự kiến) quy tắc nghiệp vụ, kiểm tra dữ liệu
-│   ├── dao/             (dự kiến) truy cập MySQL
-│   └── util/            (dự kiến) tiện ích dùng chung
+│   ├── controller/      xử lý sự kiện của từng màn hình
+│   ├── service/         quy tắc nghiệp vụ, kiểm tra dữ liệu, phân quyền
+│   ├── dao/             truy cập MySQL
+│   ├── model/           hộ, nhân khẩu, khoản thu, phiếu thu, xe…
+│   ├── util/            tiện ích dùng chung: ngày, số tiền, in, Excel, CSV
+│   ├── App.java         ứng dụng JavaFX
+│   └── Launcher.java    lớp khởi động
 ├── src/main/resources/com/bluemoon/
-│   ├── view/            (dự kiến) màn hình FXML
-│   ├── css/             (dự kiến) màu và kiểu chữ dùng chung
+│   ├── view/            màn hình FXML
+│   ├── css/             màu và kiểu chữ dùng chung
 │   └── fonts/           phông Be Vietnam Pro (giấy phép OFL)
-├── src/test/java/com/bluemoon/   test JUnit 5
+├── src/test/java/com/bluemoon/   test JUnit 5; lớp *IT chạy với MySQL
+├── src/test/resources/           tệp CSV thu hộ mẫu
 ├── database/
 │   ├── schema.sql       tạo bảng
-│   └── seed.sql         dữ liệu mẫu, tài khoản admin
+│   ├── seed.sql         dữ liệu mẫu, tài khoản admin
+│   ├── migration_ts002_tai_khoan.sql       nâng cấp từ v0.1.0
+│   ├── migration_us030_us031_nhat_ky.sql   nâng cấp lên v0.4.0
+│   ├── migration_v2.sql                    nâng cấp từ v1.0.0
+│   ├── don-du-lieu-truoc-uat.sql           dọn dữ liệu trước UAT
+│   └── uat-du-lieu.sql                     dữ liệu cho CSDL thử
+├── scripts/
+│   ├── backup-mysql.ps1           sao lưu CSDL
+│   ├── dong-goi.ps1               đóng gói BlueMoon.exe cho Windows
+│   └── start-backup.vbs.example   mẫu tự chạy sao lưu khi đăng nhập Windows
 ├── config/
 │   ├── db.properties.example   mẫu cấu hình kết nối
 │   └── checkstyle.xml   luật quy ước mã: dòng tối đa 80 cột, không tab
 ├── docs/
 │   ├── requirements/    01–11: wish list → user story → backlog
-│   ├── design/          quy ước mã, giao diện; figma/ (dự kiến)
+│   ├── design/          kiến trúc, quy ước mã, giao diện, phân quyền; so-do/
 │   ├── meeting-notes/   biên bản họp
 │   ├── releases/        ghi chú phát hành
 │   ├── review/          báo cáo rà soát
+│   ├── testing/         test case, UAT, ảnh và tệp mẫu
+│   ├── anh/             ảnh của hướng dẫn sử dụng
+│   ├── huong-dan-su-dung.md   cho Ban quản trị và Thủ quỹ
+│   ├── backup-restore.md      sao lưu, khôi phục
 │   ├── setup.md         cài đặt và chạy
 │   ├── thuat-ngu.md     thuật ngữ dùng thống nhất
 │   └── workflow.md      quy trình làm việc của nhóm
@@ -170,9 +197,11 @@ Request → thành viên khác review → merge vào `main` → cuối Sprint c�
 
 | Nhóm | Tài liệu |
 |---|---|
-| Yêu cầu | [Wish list](docs/requirements/01-wish-list.md), [As-is](docs/requirements/02-as-is-scenario.md), [Visionary](docs/requirements/03-visionary-scenario.md), [NFR](docs/requirements/04-nfr.md), [Raw log](docs/requirements/05-raw-log.md), [Epic/Feature](docs/requirements/06-epic-feature-list.md), [User Story](docs/requirements/07-user-stories.md), [Product Backlog](docs/requirements/08-product-backlog.md), [Traceability](docs/requirements/09-traceability-matrix.md), [Definition of Done](docs/requirements/10-definition-of-done.md), [Chốt và giả định](docs/requirements/11-chot-va-gia-dinh.md), [Thuật ngữ](docs/thuat-ngu.md) |
-| Thiết kế | [Quy ước mã](docs/design/coding-convention.md), [Giao diện](docs/design/ui.md), [Kiến trúc](docs/design/kien-truc.md) |
-| Vận hành | [Cài đặt](docs/setup.md), [Kiểm thử](docs/testing.md), [Quy trình làm việc](docs/workflow.md), [Nhật ký thay đổi](CHANGELOG.md), [Ghi chú phát hành](docs/releases/README.md), [Báo cáo rà soát](docs/review/README.md) |
+| Sử dụng | [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md) cho Ban quản trị và Thủ quỹ |
+| Yêu cầu | [SRS](docs/requirements/srs.md), [Wish list](docs/requirements/01-wish-list.md), [As-is](docs/requirements/02-as-is-scenario.md), [Visionary](docs/requirements/03-visionary-scenario.md), [NFR](docs/requirements/04-nfr.md), [Raw log](docs/requirements/05-raw-log.md), [Epic/Feature](docs/requirements/06-epic-feature-list.md), [User Story](docs/requirements/07-user-stories.md), [Product Backlog](docs/requirements/08-product-backlog.md), [Traceability](docs/requirements/09-traceability-matrix.md), [Definition of Done](docs/requirements/10-definition-of-done.md), [Chốt và giả định](docs/requirements/11-chot-va-gia-dinh.md), [Thuật ngữ](docs/thuat-ngu.md) |
+| Thiết kế | [Quy ước mã](docs/design/coding-convention.md), [Giao diện](docs/design/ui.md), [Kiến trúc](docs/design/kien-truc.md), [Phân quyền](docs/design/phan-quyen.md), [Sơ đồ](docs/design/so-do/README.md) |
+| Kiểm thử | [Cách kiểm thử](docs/testing.md), [Test case](docs/testing/test-case.md), [UAT lần 2](docs/testing/uat-lan-2.md), [UAT v2.0](docs/testing/uat-v2.md) |
+| Vận hành | [Cài đặt](docs/setup.md), [Sao lưu và khôi phục](docs/backup-restore.md), [Quy trình làm việc](docs/workflow.md), [Nhật ký thay đổi](CHANGELOG.md), [Ghi chú phát hành](docs/releases/README.md), [Báo cáo rà soát](docs/review/README.md) |
 | Họp nhóm | [Biên bản họp](docs/meeting-notes/README.md) |
 | Quản lý dự án | [Bảng giao việc (Google Sheet)](https://docs.google.com/spreadsheets/d/13APZsjZj4Dh5jlbh4GALKAoKI_hEWVHzbrsvdXAR60U/edit): việc theo Sprint, hạn, người review, trạng thái |
 
