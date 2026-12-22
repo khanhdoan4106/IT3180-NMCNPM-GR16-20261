@@ -150,7 +150,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH THÀNH VIÊN TRONG HỘ" styleClass="tieu-de-khung"/>
-                    <Label text="Theo hộ đang chọn ở trên; mặc định chỉ hiện người đang ở."
+                    <Label fx:id="moTaBang" text="Theo hộ đang chọn ở trên; mặc định chỉ hiện người đang ở."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -160,23 +160,25 @@
                               onAction="#taiLaiThanhVien" minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
                             minWidth="-Infinity"/>
-                    <Button text="Đánh dấu chuyển đi"
+                    <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi"
                             onAction="#chuyenDiNhanKhau"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </HBox>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="166" minWidth="166" styleClass="cot-nhan-dien"/>
-                        <TableColumn fx:id="cotNgaySinh" text="Ngày sinh" prefWidth="114"/>
+                        <TableColumn fx:id="cotNgaySinh" text="Ngày sinh" prefWidth="118"/>
                         <TableColumn fx:id="cotGioiTinh" text="Giới tính" prefWidth="81"/>
                         <TableColumn fx:id="cotQuanHe" text="Quan hệ" prefWidth="97"/>
-                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="142"/>
-                        <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú" prefWidth="101"/>
+                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="140"/>
+                        <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú" prefWidth="100"/>
                         <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường&#10;trú" prefWidth="180" minWidth="70" styleClass="cot-gian"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="139"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="136"/>
                     </columns>
                 </TableView>
             </VBox>

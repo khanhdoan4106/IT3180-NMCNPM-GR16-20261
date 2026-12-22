@@ -57,15 +57,15 @@
                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
                              prefWidth="118" minWidth="118" maxWidth="118"/>
                 <TableColumn fx:id="cotCccd" text="Số CCCD"
-                             prefWidth="143" minWidth="143" maxWidth="143"/>
+                             prefWidth="140" minWidth="140" maxWidth="140"/>
                 <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
                              prefWidth="96" minWidth="96" maxWidth="96"/>
                 <TableColumn fx:id="cotThuongTru" text="Nơi thường trú"
                              prefWidth="185" minWidth="130" visible="false"/>
                 <TableColumn fx:id="cotTuNgay" text="Từ ngày"
-                             prefWidth="114" minWidth="114" maxWidth="114"/>
+                             prefWidth="112" minWidth="112" maxWidth="112"/>
                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
-                             prefWidth="114" minWidth="114" maxWidth="114"/>
+                             prefWidth="112" minWidth="112" maxWidth="112"/>
                 <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="185" minWidth="90"/>
                 <TableColumn fx:id="cotNoiDen" text="Nơi đến" prefWidth="120" minWidth="76"/>
                 <TableColumn fx:id="cotSoGiay" text="Số giấy"

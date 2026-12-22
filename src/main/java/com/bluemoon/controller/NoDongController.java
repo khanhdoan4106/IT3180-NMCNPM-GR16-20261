@@ -5,12 +5,13 @@ import com.bluemoon.dao.NoDongDaoJdbc;
 import com.bluemoon.model.HoNoDong;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NoDongService;
+import com.bluemoon.util.CotBang;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.TimKiem;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -33,7 +34,9 @@ public class NoDongController {
     @FXML private TableColumn<HoNoDong, String> cotTongTienNo;
     @FXML private TableColumn<HoNoDong, String> cotTienThuHo;
     @FXML private Label thongBaoLoi;
-    @FXML private Label thongBaoRong;
+    @FXML
+    private Label bangTrong;
+    @FXML private Label moTaBang;
 
     /** Dùng DAO JDBC mặc định. */
     public NoDongController() {
@@ -52,7 +55,6 @@ public class NoDongController {
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
-        thongBaoRong.managedProperty().bind(thongBaoRong.visibleProperty());
         cotMaCanHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(d -> new SimpleStringProperty(
@@ -64,6 +66,7 @@ public class NoDongController {
                 dinhDangSo.format(d.getValue().tongTienNo()) + " đ"));
         cotTienThuHo.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangSo.format(d.getValue().tienThuHo()) + " đ"));
+        GiaoDienChung.ganSoDong(moTaBang, bang, "hộ");
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         taiLai();
     }
@@ -72,13 +75,12 @@ public class NoDongController {
     @FXML
     private void taiLai() {
         thongBaoLoi.setVisible(false);
-        thongBaoRong.setVisible(false);
         try {
             danhSach = service.danhSachNoDong();
             apDungLoc();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             danhSach = List.of();
-            bang.setItems(FXCollections.observableArrayList());
+            bang.getItems().clear();
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
         }
@@ -90,10 +92,9 @@ public class NoDongController {
                 .filter(ho -> TimKiem.khop(ho.maCanHo(), tuKhoa)
                         || TimKiem.khop(ho.tenChuHo(), tuKhoa))
                 .toList();
-        bang.setItems(FXCollections.observableArrayList(ketQua));
-        thongBaoRong.setVisible(ketQua.isEmpty());
-        thongBaoRong.setText(danhSach.isEmpty()
-                ? "Không có hộ nào nợ từ 3 tháng trở lên."
-                : "Không tìm thấy hộ phù hợp.");
+        bangTrong.setText(GiaoDienChung.cauBangTrong(
+                danhSach.isEmpty() ? "" : tuKhoa,
+                "Không có hộ nào nợ từ 3 tháng trở lên.", "hộ"));
+        CotBang.napGiuCho(bang, ketQua, HoNoDong::maCanHo);
     }
 }

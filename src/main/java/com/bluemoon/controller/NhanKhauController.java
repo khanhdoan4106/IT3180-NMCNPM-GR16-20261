@@ -18,6 +18,7 @@ import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NhanKhauService;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -47,7 +48,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -103,10 +103,16 @@ public class NhanKhauController {
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
+    @FXML
+    private Button nutChuyenDi;
 
     /** Người đang sửa trên form; {@code null} khi form dùng để thêm. */
     private NhanKhau nkDangSua;
 
+    @FXML
+    private Label goiYChon;
+    @FXML
+    private Label moTaBang;
     @FXML private TableView<NhanKhau> bang;
     @FXML private TableColumn<NhanKhau, String> cotHoTen;
     @FXML private TableColumn<NhanKhau, String> cotNgaySinh;
@@ -157,10 +163,19 @@ public class NhanKhauController {
 
         cauHinhBang();
         cauHinhChonHo();
-        nutSua.disableProperty().bind(Bindings.createBooleanBinding(
+        BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
-                bang.getSelectionModel().selectedItemProperty()));
+                bang.getSelectionModel().selectedItemProperty());
+        nutSua.disableProperty().bind(khongThaoTacDuoc);
+        nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
+        GiaoDienChung.goiYChon(goiYChon, bang, nk -> nk == null
+                ? "Chọn một người trong danh sách để sửa hoặc đánh dấu "
+                        + "chuyển đi."
+                : suaDuoc(nk) ? "Đang chọn " + nk.hoTen()
+                        + GiaoDienChung.CACH_SUA
+                : nk.hoTen() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaNhanKhau);
+        GiaoDienChung.ganSoDong(moTaBang, bang, "người");
         taiLai();
     }
 
@@ -246,14 +261,8 @@ public class NhanKhauController {
     private void taiLai() {
         anThongBao();
         try {
-            List<HoGiaDinh> dsHo = hoService.layDanhSachDangO();
-            oHoGiaDinh.getItems().setAll(dsHo);
             HoGiaDinh dangChon = oHoGiaDinh.getValue();
-            if (dangChon != null && !dsHo.contains(dangChon)) {
-                oHoGiaDinh.setValue(null);
-            } else {
-                napBangNhanKhau(oHoGiaDinh.getValue());
-            }
+            napLaiHo(dangChon == null ? 0 : dangChon.id());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -275,7 +284,7 @@ public class NhanKhauController {
                     ds.add(nk);
                 }
             }
-            bang.getItems().setAll(ds);
+            CotBang.napGiuCho(bang, ds, NhanKhau::id);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
             hienLoi(loi.getMessage());
@@ -388,9 +397,7 @@ public class NhanKhauController {
             String ten = oHoTen.getText().strip();
             xoaTrangForm();
             napLaiHo(nk.hoId());
-            bang.getItems().stream().filter(n -> n.id() == nk.id())
-                    .findFirst()
-                    .ifPresent(bang.getSelectionModel()::select);
+            CotBang.chonDong(bang, n -> n.id() == nk.id());
             hienThanhCong("Đã lưu thay đổi của " + ten + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -399,9 +406,10 @@ public class NhanKhauController {
 
     /** Đọc lại danh sách hộ (tên chủ hộ có thể vừa đổi) và giữ hộ đó. */
     private void napLaiHo(int hoId) {
-        oHoGiaDinh.getItems().setAll(hoService.layDanhSachDangO());
-        oHoGiaDinh.getItems().stream().filter(h -> h.id() == hoId)
-                .findFirst().ifPresent(oHoGiaDinh::setValue);
+        List<HoGiaDinh> dsHo = hoService.layDanhSachDangO();
+        oHoGiaDinh.getItems().setAll(dsHo);
+        oHoGiaDinh.setValue(dsHo.stream().filter(h -> h.id() == hoId)
+                .findFirst().orElse(null));
         napBangNhanKhau(oHoGiaDinh.getValue());
     }
 
@@ -412,10 +420,12 @@ public class NhanKhauController {
             return;
         }
         try {
-            nkService.themNhanKhau(docForm(ho.id()));
+            var yc = docForm(ho.id());
+            nkService.themNhanKhau(yc);
             xoaTrangForm();
             napBangNhanKhau(ho);
-            hienThanhCong("Đã thêm nhân khẩu thành công.");
+            hienThanhCong("Đã thêm " + yc.hoTen().strip() + " vào hộ "
+                    + ho.maCanHo() + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -457,7 +467,11 @@ public class NhanKhauController {
         try {
             nkService.doiChuHo(ketQua.get());
             taiLai();
-            hienThanhCong("Đã đổi chủ hộ thành công.");
+            String chuHoMoi = ungVien.stream()
+                    .filter(nk -> nk.id() == ketQua.get().chuHoMoiId())
+                    .map(NhanKhau::hoTen).findFirst().orElse("");
+            hienThanhCong("Đã đổi chủ hộ " + ho.maCanHo() + " thành "
+                    + chuHoMoi + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }

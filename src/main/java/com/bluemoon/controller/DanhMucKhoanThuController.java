@@ -11,6 +11,7 @@ import com.bluemoon.service.KhoanPhiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -118,6 +119,12 @@ public class DanhMucKhoanThuController {
     @FXML
     private TextField oTimKiem;
     @FXML
+    private Label goiYChon;
+    @FXML
+    private Label moTaBang;
+    @FXML
+    private Label bangTrong;
+    @FXML
     private TableView<KhoanPhi> bangKhoanThu;
     @FXML
     private TableColumn<KhoanPhi, String> cotTen;
@@ -199,7 +206,7 @@ public class DanhMucKhoanThuController {
                 lblNhanDonGiaMoi.setText("Đơn giá mới ("
                         + donViDonGia(moi.cachTinh()) + ") *");
             } else {
-                lblDonGiaHienTai.setText("-");
+                lblDonGiaHienTai.setText("–");
                 lblNhanDonGiaMoi.setText("Đơn giá mới *");
             }
         });
@@ -222,7 +229,25 @@ public class DanhMucKhoanThuController {
                 .addListener((obs, cu, moi) -> capNhatNut(moi));
         capNhatNut(null);
         GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
+        GiaoDienChung.goiYChon(goiYChon, bangKhoanThu,
+                DanhMucKhoanThuController::goiYThaoTac);
+        GiaoDienChung.ganSoDong(moTaBang, bangKhoanThu, "khoản");
         taiLai();
+    }
+
+    /** Vì sao nút Sửa, Đóng khoản bật hay tắt với khoản đang chọn. */
+    static String goiYThaoTac(KhoanPhi kp) {
+        if (kp == null) {
+            return "Chọn một khoản tự nguyện trong danh sách để sửa hoặc "
+                    + "đóng.";
+        }
+        if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
+            return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở khung "
+                    + "“Cập nhật đơn giá phí bắt buộc”.";
+        }
+        return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
+                ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
+                : "Đang chọn " + kp.ten() + GiaoDienChung.CACH_SUA;
     }
 
     /** Sửa được khoản tự nguyện đang thu; đóng, mở lại khoản tự nguyện. */
@@ -244,12 +269,14 @@ public class DanhMucKhoanThuController {
                 new SimpleStringProperty(d.getValue().cachTinh().getTen()));
         cotDonGia.setCellValueFactory(d ->
                 new SimpleStringProperty(dinhDangDonGia(d.getValue())));
+        CotBang.hienDuNoiDung(cotCachTinh);
+        CotBang.hienDuNoiDung(cotDonGia);
         cotTuNgay.setCellValueFactory(d ->
                 new SimpleStringProperty(Ngay.dinhDang(d.getValue().tuNgay())));
         cotDenNgay.setCellValueFactory(d -> {
             LocalDate den = d.getValue().denNgay();
             return new SimpleStringProperty(den == null
-                    ? "-" : Ngay.dinhDang(den));
+                    ? "–" : Ngay.dinhDang(den));
         });
         cotTrangThai.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().trangThai().getTen()));
@@ -262,7 +289,7 @@ public class DanhMucKhoanThuController {
 
     private static String dinhDangDonGia(KhoanPhi kp) {
         return kp.donGia() == null
-                ? "-" : chuDonGia(kp.donGia(), kp.cachTinh());
+                ? "–" : chuDonGia(kp.donGia(), kp.cachTinh());
     }
 
     /**
@@ -309,7 +336,10 @@ public class DanhMucKhoanThuController {
     private void napBang() {
         try {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
-            bangKhoanThu.getItems().setAll(khoanPhiService.timKiem(tuKhoa));
+            bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
+                    "Chưa có khoản thu nào.", "khoản thu"));
+            CotBang.napGiuCho(bangKhoanThu,
+                    khoanPhiService.timKiem(tuKhoa), KhoanPhi::id);
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangKhoanThu.getItems().clear();
             hienLoi(e.getMessage());
@@ -402,14 +432,14 @@ public class DanhMucKhoanThuController {
         if (dienTich == null) {
             datRongKetQuaTinhThu();
             hienLoiO(oDienTichTinhThu, loiDienTich,
-                    "Diện tích phải là số lớn hơn 0, vd 72,50.");
+                    "Diện tích phải là số lớn hơn 0, ví dụ 72,50.");
             return;
         }
         hienKetQuaTinhThu(dienTich);
     }
 
     /**
-     * Tính lại trong lúc gõ; chưa hợp lệ thì hiện "-", không báo lỗi giữa
+     * Tính lại trong lúc gõ; chưa hợp lệ thì hiện "–", không báo lỗi giữa
      * chừng.
      */
     @FXML
@@ -424,7 +454,7 @@ public class DanhMucKhoanThuController {
     }
 
     /**
-     * Hiện phí theo đơn giá hiện hành; khoản nào chưa có thì hiện "-",
+     * Hiện phí theo đơn giá hiện hành; khoản nào chưa có thì hiện "–",
      * không dùng đơn giá mặc định.
      */
     private void hienKetQuaTinhThu(BigDecimal dienTich) {
@@ -448,22 +478,22 @@ public class DanhMucKhoanThuController {
             lblKetQuaPhiDichVu.setText(SoTien.dinhDangDong(phi));
             tong = phi;
         } else {
-            lblKetQuaPhiDichVu.setText("-");
+            lblKetQuaPhiDichVu.setText("–");
         }
         if (dgQuanLy != null) {
             BigDecimal phi = khoanPhiService.tinhPhi(dienTich, dgQuanLy);
             lblKetQuaPhiQuanLy.setText(SoTien.dinhDangDong(phi));
             tong = tong == null ? phi : tong.add(phi);
         } else {
-            lblKetQuaPhiQuanLy.setText("-");
+            lblKetQuaPhiQuanLy.setText("–");
         }
-        lblTongCongPhi.setText(tong == null ? "-" : SoTien.dinhDangDong(tong));
+        lblTongCongPhi.setText(tong == null ? "–" : SoTien.dinhDangDong(tong));
     }
 
     private void datRongKetQuaTinhThu() {
-        lblKetQuaPhiDichVu.setText("-");
-        lblKetQuaPhiQuanLy.setText("-");
-        lblTongCongPhi.setText("-");
+        lblKetQuaPhiDichVu.setText("–");
+        lblKetQuaPhiQuanLy.setText("–");
+        lblTongCongPhi.setText("–");
     }
 
     /**
@@ -551,9 +581,7 @@ public class DanhMucKhoanThuController {
     }
 
     private void chonTrongBang(int id) {
-        bangKhoanThu.getItems().stream().filter(k -> k.id() == id)
-                .findFirst()
-                .ifPresent(bangKhoanThu.getSelectionModel()::select);
+        CotBang.chonDong(bangKhoanThu, k -> k.id() == id);
     }
 
     /**
@@ -620,7 +648,7 @@ public class DanhMucKhoanThuController {
             xoaForm();
             napKhoanBatBuoc();
             napBang();
-            hienThanhCong("Đã tạo khoản thu tự nguyện thành công.");
+            hienThanhCong("Đã tạo khoản thu " + yc.ten().strip() + ".");
         } catch (LoiNhapLieu | LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
             hienLoi(e.getMessage());

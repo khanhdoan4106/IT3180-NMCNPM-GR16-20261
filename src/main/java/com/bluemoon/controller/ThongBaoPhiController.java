@@ -13,7 +13,9 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.ThongBaoPhiService;
 import com.bluemoon.util.ChiaTrang;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -100,6 +102,8 @@ public class ThongBaoPhiController {
     @FXML
     private Button nutInTatCa;
     @FXML
+    private Label goiYChon;
+    @FXML
     private TableView<HoThongBaoPhi> bangHo;
     @FXML
     private TableColumn<HoThongBaoPhi, String> cotMaCanHo;
@@ -159,12 +163,11 @@ public class ThongBaoPhiController {
                 bangHo.getSelectionModel().selectedItemProperty().isNull());
         nutInHo.disableProperty().bind(
                 bangHo.getSelectionModel().selectedItemProperty().isNull());
-        bangHo.setOnMouseClicked(suKien -> {
-            if (suKien.getClickCount() == 2
-                    && bangHo.getSelectionModel().getSelectedItem() != null) {
-                xemTruocHo();
-            }
-        });
+        GiaoDienChung.khiNhapDupDong(bangHo, this::xemTruocHo);
+        GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
+                ? "Chọn một hộ trong danh sách để xem trước hoặc in."
+                : "Đang chọn hộ " + ho.maCanHo()
+                        + ". Nhấp đúp hoặc nhấn Enter để xem trước.");
 
         taiLai();
     }
@@ -199,7 +202,8 @@ public class ThongBaoPhiController {
                 lblTrangThaiThang.setText("Chưa có tháng nào được chốt.");
                 lblTieuDeBang.setText("DANH SÁCH HỘ");
                 lblTongBang.setText("");
-                lblBangTrong.setText("Chưa có tháng nào được chốt công nợ.");
+                lblBangTrong.setText("Chưa có tháng nào được chốt. Vào "
+                        + "màn Chốt công nợ để chốt trước.");
                 bangHo.getItems().clear();
                 return;
             }
@@ -282,7 +286,7 @@ public class ThongBaoPhiController {
                     + d.ngayChot().format(GIO_CHOT) + ".").orElse(""));
             List<HoThongBaoPhi> ds = service.danhSachHo(thang,
                     oTimKiem.getText(), oHienDaChuyenDi.isSelected());
-            bangHo.getItems().setAll(ds);
+            CotBang.napGiuCho(bangHo, ds, HoThongBaoPhi::hoId);
             long soHoConNo = ds.stream()
                     .filter(h -> h.tongCanDong().signum() > 0).count();
             BigDecimal tong = BigDecimal.ZERO;
@@ -292,7 +296,8 @@ public class ThongBaoPhiController {
             lblTongBang.setText(ds.size() + " hộ (" + soHoConNo
                     + " hộ còn khoản cần đóng), tổng "
                     + SoTien.dinhDangDong(tong) + ".");
-            lblBangTrong.setText("Không có hộ nào khớp điều kiện.");
+            lblBangTrong.setText(GiaoDienChung.cauBangTrong(
+                    oTimKiem.getText(), "Tháng này không có hộ nào.", "hộ"));
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
             lblTongBang.setText("");

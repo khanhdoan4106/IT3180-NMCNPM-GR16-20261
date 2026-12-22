@@ -195,7 +195,7 @@ public class TaiKhoanService {
         if (!soGon.isEmpty()
                 && !MAU_SO_DIEN_THOAI.matcher(soGon).matches()) {
             loi.put(O.SO_DIEN_THOAI, "Số điện thoại gồm 10 chữ số, bắt đầu "
-                    + "bằng số 0, vd 0912345678. Không có thì để trống.");
+                    + "bằng số 0, ví dụ 0912345678. Không có thì để trống.");
         }
         if (!loi.isEmpty()) {
             throw new LoiNhapLieu(loi);

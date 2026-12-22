@@ -40,7 +40,7 @@
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
                     <Label text="THÁNG CẦN CHỐT" styleClass="tieu-de-khung"/>
-                    <Label text="Phí dịch vụ, quản lý tính theo diện tích, phí gửi xe theo số xe, nhân đơn giá hiện hành. Chốt lại tháng đã chốt chỉ thêm khoản còn thiếu, khoản đã có giữ nguyên."
+                    <Label text="Số tiền tính theo đơn giá đang áp dụng. Chốt lại một tháng chỉ thêm khoản còn thiếu, khoản đã có giữ nguyên."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
@@ -68,10 +68,10 @@
                                wrapText="true" minHeight="-Infinity"/>
                     </VBox>
                     <HBox styleClass="hang-nut" alignment="CENTER_RIGHT">
+                        <Button text="Tải lại" onAction="#taiLai"
+                                minWidth="-Infinity"/>
                         <Button fx:id="nutSuaSoTien" text="Sửa số tiền"
                                 onAction="#suaSoTien" disable="true"
-                                minWidth="-Infinity"/>
-                        <Button text="Tải lại" onAction="#taiLai"
                                 minWidth="-Infinity"/>
                     </HBox>
                 </HBox>
@@ -79,6 +79,8 @@
                 <TextField fx:id="oTimKiem"
                            promptText="Tìm theo mã căn hộ, chủ hộ hoặc khoản thu..."/>
 
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangPhaiNop" VBox.vgrow="ALWAYS"
                            prefHeight="280" minHeight="220">
                     <placeholder>
@@ -92,17 +94,17 @@
                                      prefWidth="170" minWidth="168"/>
                         <TableColumn fx:id="cotKhoan" styleClass="cot-nhan-dien" text="Khoản thu"
                                      prefWidth="105" minWidth="102"/>
-                        <TableColumn fx:id="cotDienTich" text="Diện tích / xe"
-                                     prefWidth="102" minWidth="102" maxWidth="102"
+                        <TableColumn fx:id="cotDienTich" text="Diện tích&#10;/ số xe"
+                                     prefWidth="98" minWidth="98" maxWidth="98"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
                                      prefWidth="134" minWidth="134" maxWidth="134"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
-                                     prefWidth="120" minWidth="120" maxWidth="120"
+                                     prefWidth="130" minWidth="130" maxWidth="130"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="120" minWidth="120" maxWidth="120"
+                                     prefWidth="130" minWidth="130" maxWidth="130"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú"
                                      prefWidth="80" minWidth="75"/>

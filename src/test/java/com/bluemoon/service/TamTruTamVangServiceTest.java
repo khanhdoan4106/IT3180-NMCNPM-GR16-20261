@@ -110,7 +110,7 @@ class TamTruTamVangServiceTest {
                 "Vui lòng nhập đủ ngày tháng.",
                 loiKhiSua(dot("TAM_TRU", null, null, ngay, null)));
         org.junit.jupiter.api.Assertions.assertEquals(
-                "Ngày bắt đầu không được lớn hơn ngày kết thúc.",
+                "Ngày kết thúc không được trước ngày bắt đầu.",
                 loiKhiSua(dot("TAM_TRU", null, ngay, ngay.minusDays(1),
                         null)));
         org.junit.jupiter.api.Assertions.assertEquals(
@@ -136,7 +136,7 @@ class TamTruTamVangServiceTest {
                 IllegalArgumentException.class,
                 () -> service.themKhaiBao(yc));
         assertEquals(
-                "Ngày bắt đầu không được lớn hơn ngày kết thúc.",
+                "Ngày kết thúc không được trước ngày bắt đầu.",
                 loi.getMessage());
     }
 

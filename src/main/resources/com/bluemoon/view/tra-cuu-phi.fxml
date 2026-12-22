@@ -22,7 +22,7 @@
         <VBox styleClass="khung">
             <VBox styleClass="dau-khung">
                 <Label text="TÌM HỘ" styleClass="tieu-de-khung"/>
-                <Label text="Gõ mã căn hộ (vd 1205) hoặc tên chủ hộ, không cần dấu. Hộ đã chuyển đi chỉ hiện khi còn nợ."
+                <Label text="Nhập mã căn hộ (ví dụ A1205) hoặc tên chủ hộ, không cần dấu. Hộ đã chuyển đi chỉ hiện khi còn nợ."
                        styleClass="mo-ta-khung" wrapText="true"
                        minHeight="-Infinity"/>
             </VBox>
@@ -39,17 +39,17 @@
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>
             </HBox>
-            <TableView fx:id="bangHo" prefHeight="200">
+            <TableView fx:id="bangHo" prefHeight="244">
                 <columns>
                     <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                 prefWidth="120"/>
+                                 prefWidth="96"/>
                     <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="240" minWidth="166"/>
-                    <TableColumn fx:id="cotTrangThaiHo" text="Trạng thái"
-                                 prefWidth="150"/>
                     <TableColumn fx:id="cotSoKhoanNo" text="Số khoản nợ"
                                  prefWidth="130" styleClass="cot-so"/>
                     <TableColumn fx:id="cotTongNoHo" text="Tổng nợ"
-                                 prefWidth="170" styleClass="cot-so"/>
+                                 prefWidth="145" styleClass="cot-so"/>
+                    <TableColumn fx:id="cotTrangThaiHo" text="Trạng thái"
+                                 prefWidth="136"/>
                 </columns>
             </TableView>
         </VBox>
@@ -70,10 +70,10 @@
                     <TableColumn fx:id="cotDotThu" text="Tháng"
                                  prefWidth="120"/>
                     <TableColumn fx:id="cotTenKhoanPhi" text="Khoản phí" prefWidth="280" minWidth="130" styleClass="cot-nhan-dien"/>
-                    <TableColumn fx:id="cotHanNop" text="Hạn nộp"
-                                 prefWidth="140"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                 prefWidth="180" styleClass="cot-so"/>
+                                 prefWidth="130" styleClass="cot-so"/>
+                    <TableColumn fx:id="cotHanNop" text="Hạn nộp"
+                                 prefWidth="118"/>
                 </columns>
             </TableView>
             <HBox spacing="12" alignment="CENTER_RIGHT">

@@ -66,7 +66,7 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Ghi chú"/>
-                        <TextField onAction="#taoKhoan" fx:id="oGhiChu" promptText="Ghi chú thêm (tùy chọn)"/>
+                        <TextField onAction="#taoKhoan" fx:id="oGhiChu" promptText="Tùy chọn"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Ngày bắt đầu *"/>
@@ -92,7 +92,7 @@
                       maxHeight="Infinity">
                     <VBox styleClass="dau-khung">
                         <Label text="CẬP NHẬT ĐƠN GIÁ PHÍ BẮT BUỘC" styleClass="tieu-de-khung"/>
-                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên; phí xe theo đơn giá/xe/tháng."
+                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên. Phí gửi xe tính theo xe, mỗi tháng."
                                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                     </VBox>
@@ -143,7 +143,7 @@
                                GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                         <Label fx:id="lblKetQuaPhiQuanLy" text="-"
                                GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Label text="Tổng phí hàng tháng:"
+                        <Label text="Tổng phí hằng tháng:"
                                minWidth="-Infinity"
                                styleClass="gia-tri-chi-xem"
                                GridPane.rowIndex="2" GridPane.columnIndex="0"/>
@@ -161,7 +161,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH CÁC KHOẢN THU" styleClass="tieu-de-khung"/>
-                    <Label text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
+                    <Label fx:id="moTaBang" text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -169,26 +169,28 @@
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo tên khoản thu..."
                                onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                    <Button text="Tải lại" onAction="#taiLai"
+                            minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutDongMo" text="Đóng khoản"
                             onAction="#dongMoKhoan" minWidth="-Infinity"/>
-                    <Button text="Tải lại" onAction="#taiLai"
-                            minWidth="-Infinity"/>
                 </HBox>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangKhoanThu" VBox.vgrow="ALWAYS" prefHeight="320"
                            minHeight="240">
                     <placeholder>
-                        <Label text="Chưa có khoản thu nào."/>
+                        <Label fx:id="bangTrong" text="Chưa có khoản thu nào."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-nhan-dien" prefWidth="200" minWidth="130"/>
+                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-nhan-dien" prefWidth="210" minWidth="130"/>
                         <TableColumn fx:id="cotLoai" text="Loại" prefWidth="95"/>
-                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="162"/>
-                        <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" prefWidth="138"/>
+                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="156"/>
+                        <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" styleClass="cot-so" prefWidth="138"/>
                         <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
                         <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="112"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="114"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="60"/>
                     </columns>
                 </TableView>

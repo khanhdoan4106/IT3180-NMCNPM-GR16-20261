@@ -89,7 +89,7 @@
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH PHƯƠNG TIỆN"
                            styleClass="tieu-de-khung"/>
-                    <Label text="Gồm cả xe đang gửi và xe đã ngừng gửi."
+                    <Label fx:id="moTaBang" text="Gồm cả xe đang gửi và xe đã ngừng gửi."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
@@ -106,6 +106,8 @@
                             onAction="#ngungGuiPhuongTien"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </FlowPane>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label fx:id="bangTrong"
@@ -113,7 +115,7 @@
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                     prefWidth="110" minWidth="90"
+                                     prefWidth="96" minWidth="96"
                                      styleClass="cot-gian"/>
                         <TableColumn fx:id="cotLoaiXe" text="Loại xe"
                                      prefWidth="110" minWidth="80"
@@ -122,11 +124,11 @@
                                      prefWidth="150" minWidth="112"
                                      styleClass="cot-gian"/>
                         <TableColumn fx:id="cotNgayBatDau" text="Ngày bắt đầu"
-                                     prefWidth="120" minWidth="118"/>
+                                     prefWidth="122" minWidth="119"/>
                         <TableColumn fx:id="cotNgayNgung" text="Ngày ngừng"
                                      prefWidth="118" minWidth="118"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="130" minWidth="110"/>
+                                     prefWidth="120" minWidth="110"/>
                     </columns>
                 </TableView>
             </VBox>

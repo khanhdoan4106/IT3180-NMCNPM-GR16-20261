@@ -10,10 +10,12 @@ import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TamTruTamVangService;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -66,6 +68,10 @@ public class TamTruTamVangController {
     /** Đợt đang sửa trên form; {@code null} khi form dùng để thêm. */
     private TamTruTamVang dotDangSua;
 
+    @FXML
+    private Label goiYChon;
+    @FXML
+    private Label moTaBang;
     @FXML private TableView<TamTruTamVang> bang;
     @FXML private Label bangTrong;
     @FXML private TableColumn<TamTruTamVang, String> cotHoTen;
@@ -117,6 +123,12 @@ public class TamTruTamVangController {
                 bang.getSelectionModel().selectedItemProperty(),
                 oNhanKhau.getItems()));
         GiaoDienChung.khiNhapDupDong(bang, this::suaKhaiBao);
+        GiaoDienChung.goiYChon(goiYChon, bang, dot -> dot == null
+                ? "Chọn một đợt trong danh sách để sửa."
+                : suaDuoc(dot) ? "Đang chọn đợt của " + dot.hoTen()
+                        + GiaoDienChung.CACH_SUA
+                : dot.hoTen() + " đã chuyển đi, chỉ xem được.");
+        GiaoDienChung.ganSoDong(moTaBang, bang, "đợt");
         taiLai();
     }
 
@@ -210,10 +222,15 @@ public class TamTruTamVangController {
     private void taiLai() {
         anThongBao();
         try {
+            HoGiaDinh dangChon = oHoGiaDinh.getValue();
             List<HoGiaDinh> dsHo = hoService.layDanhSachDangO();
             oHoGiaDinh.getItems().setAll(dsHo);
-            oHoGiaDinh.setValue(null);
-            oNhanKhau.getItems().clear();
+            HoGiaDinh giu = dangChon == null ? null : dsHo.stream()
+                    .filter(h -> h.id() == dangChon.id())
+                    .findFirst().orElse(null);
+            oHoGiaDinh.setValue(giu);
+            napBangKhaiBao(giu);
+            taiDanhSachNhanKhau(giu);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -240,7 +257,7 @@ public class TamTruTamVangController {
         }
         try {
             List<TamTruTamVang> ds = ttvService.layDanhSachTheoHo(ho.id());
-            bang.getItems().setAll(ds);
+            CotBang.napGiuCho(bang, ds, TamTruTamVang::id);
             bangTrong.setText(
                     "Hộ này chưa có đợt tạm trú, tạm vắng nào.");
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
@@ -280,7 +297,8 @@ public class TamTruTamVangController {
     private void cheDoSua(TamTruTamVang dot) {
         dotDangSua = dot;
         boolean sua = dot != null;
-        tieuDeForm.setText(sua ? "Sửa đợt khai báo của " + dot.hoTen()
+        tieuDeForm.setText(sua ? "SỬA ĐỢT KHAI BÁO CỦA "
+                + dot.hoTen().toUpperCase(Locale.ROOT)
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
@@ -292,8 +310,7 @@ public class TamTruTamVangController {
     private void themKhaiBao() {
         NguoiTrongHo nk = oNhanKhau.getValue();
         if (nk == null) {
-            hienLoi("Chưa chọn nhân khẩu. "
-                    + "Hãy chọn người cần khai báo ở ô Nhân khẩu.");
+            hienLoi("Vui lòng chọn người cần khai báo ở ô Nhân khẩu.");
             return;
         }
         try {
@@ -327,7 +344,9 @@ public class TamTruTamVangController {
             ttvService.themKhaiBao(yc);
             xoaTrangForm();
             napBangKhaiBao(oHoGiaDinh.getValue());
-            hienThanhCong("Đã thêm khai báo thành công.");
+            hienThanhCong("Đã thêm khai báo của " + nk.hoTen() + ", từ "
+                    + Ngay.dinhDang(yc.tuNgay()) + " đến "
+                    + Ngay.dinhDang(yc.denNgay()) + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }

@@ -38,16 +38,18 @@
     </TableView>
     <Label fx:id="dangChon" styleClass="chu-phu" wrapText="true"/>
     <FlowPane styleClass="hang-thao-tac">
-        <HBox styleClass="hang-nut">
-            <ComboBox fx:id="vaiTroMoi" promptText="Vai trò mới"
+        <HBox styleClass="hang-nut" alignment="CENTER_LEFT">
+            <Label text="Vai trò mới" styleClass="nhan-truong"
+                   minWidth="-Infinity"/>
+            <ComboBox fx:id="vaiTroMoi" promptText="Chọn vai trò"
                       prefWidth="200"/>
             <Button fx:id="nutDoiVaiTro" text="Đổi vai trò"
                     onAction="#doiVaiTro"/>
         </HBox>
-        <Button fx:id="nutKhoa" text="Khóa tài khoản"
-                styleClass="nut-nguy-hiem" onAction="#khoaHoacMoKhoa"/>
         <Button fx:id="nutDatLaiMatKhau" text="Đặt lại mật khẩu"
                 onAction="#datLaiMatKhau"/>
+        <Button fx:id="nutKhoa" text="Khóa tài khoản"
+                styleClass="nut-nguy-hiem" onAction="#khoaHoacMoKhoa"/>
     </FlowPane>
     <Label fx:id="thongBao" wrapText="true" visible="false"/>
 </VBox>

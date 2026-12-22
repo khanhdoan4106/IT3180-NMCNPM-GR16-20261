@@ -30,6 +30,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Hộp thoại, thanh cuộn, nút lịch, ô nhiều dòng dùng kiểu phẳng chung thay
   kiểu mặc định của JavaFX. Tiêu đề cột "Mã căn hộ", ô chọn hộ và chữ gợi ý
   thống nhất giữa các màn. Bản in và tệp Excel không đổi.
+- Bảng: thứ tự và bề rộng cột thống nhất, họ tên và tên khoản thu hiện đủ;
+  có số dòng, câu báo riêng khi chưa có dữ liệu và khi không tìm thấy; giữ
+  dòng đang chọn sau khi lưu, tải lại; nhấp đúp hoặc Enter để sửa ở mọi bảng
+  sửa được.
+- Nút bấm: mỗi màn hoặc tab một nút chính, nút nguy hiểm tách xa; nút tắt
+  đọc được chữ và có dòng gợi ý; hộp hỏi việc không hoàn tác chọn sẵn nút an
+  toàn; bấm hai lần liên tiếp chỉ tính một lần.
+- Chữ: câu báo nêu rõ việc, đối tượng, số tiền; lỗi nói cách sửa; bỏ viết
+  tắt "vd" và từ kỹ thuật; ô bắt buộc đều có dấu "*".
 
 ### Sửa
 

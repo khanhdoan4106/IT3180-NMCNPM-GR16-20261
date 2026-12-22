@@ -210,7 +210,8 @@ public class NhanKhauService {
         }
         if (!thieu.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Vui lòng nhập đầy đủ: " + String.join(", ", thieu));
+                    "Vui lòng nhập đầy đủ: " + String.join(", ", thieu)
+                            + ".");
         }
     }
 

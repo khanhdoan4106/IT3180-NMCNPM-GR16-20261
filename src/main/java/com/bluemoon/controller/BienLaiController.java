@@ -10,6 +10,8 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.ChiaTrang;
+import com.bluemoon.util.CotBang;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.TimKiem;
@@ -72,7 +74,14 @@ public class BienLaiController {
     private final ObservableList<BienLai> cacPhieu =
             FXCollections.observableArrayList();
 
+    private static final String LOI_IN =
+            "Không in được biên lai. Hãy kiểm tra máy in đang bật, còn giấy "
+                    + "rồi bấm in lại.";
+    private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
+            + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
+
     @FXML private TextField oTim;
+    @FXML private Label moTaBang;
     @FXML private TableColumn<BienLai, String> cotNguoiThu;
     @FXML private TableView<BienLai> bangPhieu;
     @FXML private TableColumn<BienLai, String> cotSo;
@@ -113,12 +122,14 @@ public class BienLaiController {
         SortedList<BienLai> daXep = new SortedList<>(daLoc);
         daXep.comparatorProperty().bind(bangPhieu.comparatorProperty());
         bangPhieu.setItems(daXep);
-        Label trong = new Label("Chưa có phiếu thu nào.");
+        chonPhieu(null);
+        Label trong = new Label(CHUA_CO_PHIEU);
         bangPhieu.setPlaceholder(trong);
+        GiaoDienChung.ganSoDong(moTaBang, bangPhieu, "phiếu");
         oTim.textProperty().addListener((obs, cu, moi) -> {
             daLoc.setPredicate(phieu -> khop(phieu, moi));
-            trong.setText(cacPhieu.isEmpty() ? "Chưa có phiếu thu nào."
-                    : "Không có phiếu nào khớp từ khóa.");
+            trong.setText(GiaoDienChung.cauBangTrong(moi,
+                    CHUA_CO_PHIEU, "phiếu"));
         });
         taiLai();
     }
@@ -128,7 +139,12 @@ public class BienLaiController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         try {
+            BienLai chon = bangPhieu.getSelectionModel().getSelectedItem();
             cacPhieu.setAll(bienLai.danhSachMoiNhat());
+            bangPhieu.getSelectionModel().clearSelection();
+            if (chon != null) {
+                CotBang.chonDong(bangPhieu, p -> p.id() == chon.id());
+            }
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
             hienLoi(e.getMessage());
         }
@@ -146,7 +162,8 @@ public class BienLaiController {
      */
     private void chonPhieu(BienLai phieu) {
         nutIn.setDisable(phieu == null || phieu.tongTien().signum() <= 0);
-        String ghiChu = "";
+        String ghiChu = "Chọn một phiếu trong danh sách để xem, in biên lai "
+                + "hoặc hủy.";
         boolean huyDuoc = false;
         if (phieu != null && phieu.daHuy()) {
             ghiChu = "Phiếu " + phieu.soBienLai() + " đã hủy. "
@@ -154,12 +171,14 @@ public class BienLaiController {
         } else if (phieu != null) {
             Optional<String> lyDo = bienLai.lyDoKhongHuy(phieu);
             huyDuoc = lyDo.isEmpty();
-            ghiChu = lyDo.map(s -> "Không hủy được: " + s).orElse("");
+            ghiChu = "Đang chọn phiếu " + phieu.soBienLai() + ". "
+                    + (nutIn.isDisabled()
+                            ? "Phiếu không thu tiền nên không có biên lai. "
+                            : "")
+                    + lyDo.map(s -> "Không hủy được: " + s).orElse("");
         }
         nutHuy.setDisable(!huyDuoc);
         ghiChuPhieu.setText(ghiChu);
-        ghiChuPhieu.setVisible(!ghiChu.isEmpty());
-        ghiChuPhieu.setManaged(!ghiChu.isEmpty());
     }
 
     private static String moTaHuy(BienLai phieu) {
@@ -190,7 +209,9 @@ public class BienLaiController {
         try {
             String so = phieuThu.huyPhieu(chon.id(), lyDo.get());
             taiLai();
-            thongBaoThanhCong.setText("Đã hủy phiếu " + so + ".");
+            thongBaoThanhCong.setText("Đã hủy phiếu " + so + " của hộ "
+                    + chon.maCanHo() + ", số tiền " + tien(chon.tongTien())
+                    + ".");
             thongBaoThanhCong.setVisible(true);
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             // Phiếu có thể vừa đổi ở máy khác: nạp lại rồi mới báo.
@@ -211,6 +232,7 @@ public class BienLaiController {
         oLyDo.setId("oLyDo");
         oLyDo.setWrapText(true);
         oLyDo.setPrefRowCount(3);
+        GiaoDienChung.tabRaKhoiO(oLyDo);
         Label loi = new Label();
         loi.getStyleClass().add("thong-bao-loi");
         loi.setWrapText(true);
@@ -281,7 +303,8 @@ public class BienLaiController {
     private void in(BienLai phieu, boolean inLai) {
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            hienLoi("Không tìm thấy máy in khả dụng.");
+            hienLoi("Không tìm thấy máy in. Hãy bật máy in hoặc cài máy in "
+                    + "PDF trong Windows rồi bấm in lại.");
             return;
         }
         Printer mayIn = congViec.getPrinter();
@@ -300,13 +323,13 @@ public class BienLaiController {
                 trangIn.getPrintableWidth(), trangIn.getPrintableHeight())) {
             if (!congViec.printPage(trangIn, trang)) {
                 congViec.cancelJob();
-                hienLoi("Không thể gửi biên lai tới máy in.");
+                hienLoi(LOI_IN);
                 return;
             }
         }
         if (!congViec.endJob()) {
             congViec.cancelJob();
-            hienLoi("Không thể gửi biên lai tới máy in.");
+            hienLoi(LOI_IN);
             return;
         }
         try {

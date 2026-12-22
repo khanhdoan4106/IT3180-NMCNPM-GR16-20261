@@ -173,5 +173,25 @@ màu, phông giữ nguyên. Chụp trên dữ liệu thử, ảnh ở
 | Xem trước biên lai (nội dung in không đổi) | ![](anh/dong-bo-v2/12-hop-bien-lai-1366-truoc.png) | ![](anh/dong-bo-v2/12-hop-bien-lai-1366-sau.png) |
 | Sửa số tiền phải nộp | ![](anh/dong-bo-v2/13-hop-sua-so-tien-1366-truoc.png) | ![](anh/dong-bo-v2/13-hop-sua-so-tien-1366-sau.png) |
 
+## Bảng, nút bấm, chữ hiển thị
+
+Sửa ở CSS và tiện ích dùng chung (`CotBang`, `GiaoDienChung`, `HopThoai`) để
+màn v1 và v2 đổi cùng lúc. Bố cục, màu, phông giữ nguyên. Quy tắc ghi ở
+[ui.md](ui.md).
+
+| Chỗ | Trước | Sau |
+|---|---|---|
+| Hộ gia đình: danh sách cao hơn, ngày không bị cắt, có số hộ và dòng gợi ý | ![](anh/dong-bo-v2/14-ho-gia-dinh-danh-sach-1366-truoc.png) | ![](anh/dong-bo-v2/14-ho-gia-dinh-danh-sach-1366-sau.png) |
+| Phương tiện: nút Ngừng gửi tách xa, có dòng gợi ý | ![](anh/dong-bo-v2/15-phuong-tien-danh-sach-1366-truoc.png) | ![](anh/dong-bo-v2/15-phuong-tien-danh-sach-1366-sau.png) |
+| Danh mục khoản thu: đơn giá căn phải, đủ chữ | ![](anh/dong-bo-v2/16-danh-muc-danh-sach-1366-truoc.png) | ![](anh/dong-bo-v2/16-danh-muc-danh-sach-1366-sau.png) |
+| Chốt công nợ: mô tả ngắn, thứ tự nút | ![](anh/dong-bo-v2/17-chot-cong-no-1366-truoc.png) | ![](anh/dong-bo-v2/17-chot-cong-no-1366-sau.png) |
+| Phiếu thu: nút tắt đọc được, trạng thái ở cột cuối | ![](anh/dong-bo-v2/18-phieu-thu-1366-truoc.png) | ![](anh/dong-bo-v2/18-phieu-thu-1366-sau.png) |
+| Thu khoản bắt buộc: còn một nút chính | ![](anh/dong-bo-v2/19-thu-khoan-1366-truoc.png) | ![](anh/dong-bo-v2/19-thu-khoan-1366-sau.png) |
+| Hộ nợ đọng: câu mô tả ngắn, cột vừa nội dung | ![](anh/dong-bo-v2/20-no-dong-1366-truoc.png) | ![](anh/dong-bo-v2/20-no-dong-1366-sau.png) |
+| Thống kê: tên nút, dấu bắt buộc | ![](anh/dong-bo-v2/21-thong-ke-1366-truoc.png) | ![](anh/dong-bo-v2/21-thong-ke-1366-sau.png) |
+| Trang chính 1120×645: thẻ không vỡ dòng | ![](anh/dong-bo-v2/22-trang-chinh-1120-truoc.png) | ![](anh/dong-bo-v2/22-trang-chinh-1120-sau.png) |
+| Ngừng gửi: nút an toàn được chọn sẵn | ![](anh/dong-bo-v2/23-hop-ngung-gui-1366-truoc.png) | ![](anh/dong-bo-v2/23-hop-ngung-gui-1366-sau.png) |
+| Tạo tài khoản: dấu bắt buộc | ![](anh/dong-bo-v2/24-tao-tai-khoan-1366-truoc.png) | ![](anh/dong-bo-v2/24-tao-tai-khoan-1366-sau.png) |
+
 Màn Phiếu thu lúc viết tài liệu này còn là trang tạm, nay đã có (US-013, US-014):
 xem, in biên lai, hủy phiếu, xem [ảnh](../anh/huong-dan-su-dung/phieu-thu.png).

@@ -22,28 +22,28 @@
         <VBox styleClass="dau-khung">
             <Label text="CHỌN KHOẢN VÀ ĐỢT THU"
                    styleClass="tieu-de-khung"/>
-            <Label text="Khoản bắt buộc thống kê theo tháng đã chốt; khoản tự nguyện theo thời gian thu."
+            <Label text="Khoản bắt buộc cần chọn tháng đã chốt; khoản tự nguyện tính cả đợt."
                    styleClass="mo-ta-khung" wrapText="true"/>
         </VBox>
         <HBox spacing="12">
             <VBox spacing="6">
-                <Label text="Khoản thu" styleClass="nhan-truong"/>
+                <Label text="Khoản thu *" styleClass="nhan-truong"/>
                 <ComboBox fx:id="chonKhoan" prefWidth="320" minWidth="-Infinity"
                           promptText="Chọn khoản thu"/>
             </VBox>
             <VBox spacing="6">
-                <Label text="Tháng đã chốt" styleClass="nhan-truong"/>
+                <Label text="Tháng đã chốt *" styleClass="nhan-truong"/>
                 <ComboBox fx:id="chonThang" prefWidth="180"
                           promptText="Chọn tháng" disable="true"/>
             </VBox>
             <VBox alignment="BOTTOM_LEFT">
-                <Button text="Thống kê" onAction="#thongKe"
+                <Button text="Xem thống kê" onAction="#thongKe"
                         styleClass="nut-chinh"/>
             </VBox>
         </HBox>
         <Label fx:id="nhanDot" styleClass="mo-ta-khung"/>
         <Label text="TỔNG ĐÃ THU" styleClass="tieu-de-khung"/>
         <Label fx:id="nhanTong" text="–" styleClass="so-lon"/>
-        <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true"/>
+        <Label fx:id="thongBao" styleClass="thong-bao-loi" wrapText="true"/>
     </VBox>
 </VBox>

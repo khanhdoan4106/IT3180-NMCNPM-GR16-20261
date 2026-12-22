@@ -16,6 +16,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.TimKiem;
@@ -85,6 +86,8 @@ public class ChotCongNoController {
     private TextField oTimKiem;
     @FXML
     private Label lblBangTrong;
+    @FXML
+    private Label goiYChon;
     @FXML
     private TableView<PhaiNop> bangPhaiNop;
     @FXML
@@ -178,13 +181,11 @@ public class ChotCongNoController {
                 bangPhaiNop.getSelectionModel().selectedItemProperty()
                         .isNull());
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
-        bangPhaiNop.setOnMouseClicked(suKien -> {
-            if (suKien.getClickCount() == 2
-                    && bangPhaiNop.getSelectionModel()
-                            .getSelectedItem() != null) {
-                suaSoTien();
-            }
-        });
+        GiaoDienChung.khiNhapDupDong(bangPhaiNop, this::suaSoTien);
+        GiaoDienChung.goiYChon(goiYChon, bangPhaiNop, pn -> pn == null
+                ? "Chọn một khoản trong danh sách để sửa số tiền."
+                : "Đang chọn " + pn.tenKhoanPhi() + " của hộ "
+                        + pn.maCanHo() + GiaoDienChung.CACH_SUA);
 
         taiThang();
     }
@@ -331,12 +332,12 @@ public class ChotCongNoController {
                 }
                 lblTongBang.setText(danhSachThang.size() + " khoản, tổng "
                         + SoTien.dinhDangDong(tong) + ".");
-                lblBangTrong.setText("Không có khoản nào khớp từ khóa.");
             } else {
                 hienNhanThang(false);
                 lblTrangThaiThang.setText("");
                 lblTongBang.setText("Tháng " + ten + " chưa chốt.");
-                lblBangTrong.setText("Tháng này chưa chốt công nợ.");
+                lblBangTrong.setText("Tháng này chưa chốt công nợ. Bấm "
+                        + "“Chốt công nợ” để tạo khoản phải nộp.");
             }
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             danhSachThang = List.of();
@@ -349,9 +350,11 @@ public class ChotCongNoController {
     private void apDungLoc() {
         String tuKhoa = oTimKiem.getText();
         if (tuKhoa == null || tuKhoa.isBlank()) {
-            bangPhaiNop.getItems().setAll(danhSachThang);
+            CotBang.napGiuCho(bangPhaiNop, danhSachThang, PhaiNop::id);
             return;
         }
+        lblBangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa, "",
+                "khoản"));
         List<PhaiNop> ketQua = new ArrayList<>();
         for (PhaiNop pn : danhSachThang) {
             if (TimKiem.khop(pn.maCanHo(), tuKhoa)
@@ -360,16 +363,11 @@ public class ChotCongNoController {
                 ketQua.add(pn);
             }
         }
-        bangPhaiNop.getItems().setAll(ketQua);
+        CotBang.napGiuCho(bangPhaiNop, ketQua, PhaiNop::id);
     }
 
     private void chonDongTheoId(int id) {
-        for (PhaiNop pn : bangPhaiNop.getItems()) {
-            if (pn.id() == id) {
-                bangPhaiNop.getSelectionModel().select(pn);
-                return;
-            }
-        }
+        CotBang.chonDong(bangPhaiNop, pn -> pn.id() == id);
     }
 
     private Optional<PhaiNop> moHopThoaiSuaSoTien(PhaiNop pn) {
@@ -407,7 +405,7 @@ public class ChotCongNoController {
 
         TextField oGhiChu = new TextField(
                 pn.ghiChu() == null ? "" : pn.ghiChu());
-        oGhiChu.setPromptText("Ví dụ: Miễn giảm hộ khó khăn (tùy chọn)");
+        oGhiChu.setPromptText("VD: Miễn giảm hộ khó khăn");
         Label loiGhiChu = nhanLoi();
         Label loiChung = nhanLoi();
 

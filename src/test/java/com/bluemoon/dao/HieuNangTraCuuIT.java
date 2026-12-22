@@ -111,6 +111,10 @@ class HieuNangTraCuuIT {
                     + "JOIN khoan_phi k ON k.loai = 'TU_NGUYEN' "
                     + "WHERE t.so > 50000");
             kn.commit();
+            // Vừa chèn hàng loạt thì MySQL chưa có thống kê bảng và chọn kế
+            // hoạch chậm; CSDL dùng hằng ngày luôn đã có thống kê.
+            lenh.execute("ANALYZE TABLE ho_gia_dinh, nhan_khau, khoan_phi, "
+                    + "dot_thu, phai_nop, phieu_thu, phieu_thu_chi_tiet");
         }
         assertEquals(500, dem("ho_gia_dinh"));
         assertEquals(2000, dem("nhan_khau"));

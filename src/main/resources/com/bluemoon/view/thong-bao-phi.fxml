@@ -79,6 +79,8 @@
                     </HBox>
                 </HBox>
 
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangHo" VBox.vgrow="ALWAYS"
                            prefHeight="280" minHeight="220">
                     <placeholder>
@@ -87,10 +89,8 @@
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                     prefWidth="100"/>
+                                     prefWidth="96"/>
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="180" minWidth="166"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="148"/>
                         <TableColumn fx:id="cotThangNay" text="Khoản tháng"
                                      prefWidth="130"
                                      styleClass="cot-so"/>
@@ -101,6 +101,8 @@
                                      text="Tổng cần đóng"
                                      prefWidth="145"
                                      styleClass="cot-so"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                     prefWidth="136"/>
                     </columns>
                 </TableView>
             </VBox>

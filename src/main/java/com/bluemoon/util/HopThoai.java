@@ -120,14 +120,24 @@ public final class HopThoai {
                 ButtonBar.ButtonData.CANCEL_CLOSE);
         Alert hopThoai = tao(tieuDe, doanVan(noiDung), BieuTuong.CANH_BAO,
                 "canh-bao", dongY, huy);
-        hopThoai.getDialogPane().lookupButton(dongY).getStyleClass()
-                .add("nut-nguy-hiem");
-        // Mặc định là Hủy: lỡ nhấn Enter không chạy việc không hoàn tác.
-        ((Button) hopThoai.getDialogPane().lookupButton(dongY))
-                .setDefaultButton(false);
-        ((Button) hopThoai.getDialogPane().lookupButton(huy))
-                .setDefaultButton(true);
+        chonSanNutAnToan(hopThoai, dongY, huy);
         return hopThoai.showAndWait().orElse(huy) == dongY;
+    }
+
+    /**
+     * Tô nút làm việc không hoàn tác bằng kiểu nguy hiểm và chọn sẵn nút
+     * còn lại: lỡ nhấn Enter thì không chạy việc đó.
+     *
+     * @param hopThoai hộp thoại đã có đủ nút
+     * @param nguyHiem nút làm việc không hoàn tác
+     * @param anToan nút thôi, không làm
+     */
+    public static void chonSanNutAnToan(Dialog<?> hopThoai,
+            ButtonType nguyHiem, ButtonType anToan) {
+        DialogPane khung = hopThoai.getDialogPane();
+        khung.lookupButton(nguyHiem).getStyleClass().add("nut-nguy-hiem");
+        ((Button) khung.lookupButton(nguyHiem)).setDefaultButton(false);
+        ((Button) khung.lookupButton(anToan)).setDefaultButton(true);
     }
 
     /**

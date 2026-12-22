@@ -215,7 +215,7 @@ class NhanKhauServiceTest {
 
     @Test
     void ac085_thieuSaiHoacTrungThiBaoVaKhongLuu() {
-        assertEquals("Vui lòng nhập đầy đủ: họ tên",
+        assertEquals("Vui lòng nhập đầy đủ: họ tên.",
                 loiKhiSua(sua(" ", "012345678902", LyLichBoSung.TRONG)));
         assertEquals("Số CCCD phải gồm đúng 12 chữ số.",
                 loiKhiSua(sua("A", "123", LyLichBoSung.TRONG)));
@@ -294,7 +294,7 @@ class NhanKhauServiceTest {
         baoLoi(new YeuCauThemNhanKhau(1, "Nguyễn G",
                 LocalDate.now().minusYears(5), "NAM", "CON", "", null, null,
                 null, null, null, null, null),
-                "Vui lòng nhập đầy đủ: loại cư trú");
+                "Vui lòng nhập đầy đủ: loại cư trú.");
     }
 
     @Test

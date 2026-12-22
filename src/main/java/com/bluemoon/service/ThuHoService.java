@@ -14,6 +14,7 @@ import com.bluemoon.util.DocCsvThuHo;
 import com.bluemoon.util.DocCsvThuHo.DongTho;
 import com.bluemoon.util.ManHinh;
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.io.Reader;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -132,9 +133,13 @@ public class ThuHoService {
             String tenTep = tep.getFileName() == null
                     ? tep.toString() : tep.getFileName().toString();
             return kiemTraCacDong(tenTep, dongTho);
+        } catch (CharacterCodingException e) {
+            throw new LoiNghiepVu("Không đọc được chữ trong tệp CSV. "
+                    + "Mở tệp bằng Excel, chọn Lưu thành (Save As), kiểu "
+                    + "“CSV UTF-8” rồi chọn lại tệp vừa lưu.");
         } catch (IOException e) {
-            throw new LoiNghiepVu("Không đọc được tệp CSV. Kiểm tra quyền đọc "
-                    + "và mã hóa UTF-8.");
+            throw new LoiNghiepVu("Không mở được tệp CSV. Nếu tệp đang mở "
+                    + "trong Excel, hãy đóng Excel rồi bấm “Kiểm tra lại”.");
         } catch (IllegalArgumentException e) {
             throw new LoiNghiepVu(e.getMessage());
         }
