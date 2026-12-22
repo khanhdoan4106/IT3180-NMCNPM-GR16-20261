@@ -28,8 +28,6 @@ public class HoGiaDinhService {
     private static final BigDecimal DIEN_TICH_TOI_DA =
             new BigDecimal("9999.99");
     private static final int SO_LE_DIEN_TICH = 2;
-    /** Cột ho_gia_dinh.so_dien_thoai là VARCHAR(15). */
-    private static final int DAI_SO_DIEN_THOAI = 15;
     /** Độ dài cột ho_gia_dinh.ma_can_ho. */
     private static final int DAI_MA_CAN_HO = 20;
     /** Độ dài cột nhan_khau.ho_ten. */
@@ -180,7 +178,7 @@ public class HoGiaDinhService {
                 yc.loaiCanHo(),
                 yc.tang(),
                 yc.dienTich(),
-                chuanHoaTuyChon(yc.soDienThoai()),
+                dienThoaiDeLuu(yc.soDienThoai()),
                 yc.ngayChuyenDen(),
                 yc.tenChuHo().trim(),
                 yc.ngaySinhChuHo(),
@@ -207,7 +205,7 @@ public class HoGiaDinhService {
         kiemTraSua(yc);
         return hoGiaDinhDao.suaHo(new YeuCauSuaHo(yc.hoId(),
                 yc.loaiCanHo(), yc.tang(), yc.dienTich(),
-                chuanHoaTuyChon(yc.soDienThoai()), yc.ngayChuyenDen()),
+                dienThoaiDeLuu(yc.soDienThoai()), yc.ngayChuyenDen()),
                 nguoiDung);
     }
 
@@ -280,10 +278,10 @@ public class HoGiaDinhService {
             throw new IllegalArgumentException(
                     "Diện tích căn hộ chỉ nhận tối đa hai chữ số lẻ.");
         }
-        String dienThoai = chuanHoaTuyChon(soDienThoai);
-        if (dienThoai != null && dienThoai.length() > DAI_SO_DIEN_THOAI) {
+        if (!TaiKhoanService.soDienThoaiHopLe(
+                TaiKhoanService.gonSoDienThoai(soDienThoai))) {
             throw new IllegalArgumentException(
-                    "Số điện thoại tối đa 15 ký tự.");
+                    TaiKhoanService.LOI_SO_DIEN_THOAI);
         }
     }
 
@@ -365,6 +363,10 @@ public class HoGiaDinhService {
 
     private static boolean trong(String chuoi) {
         return chuoi == null || chuoi.isBlank();
+    }
+
+    private static String dienThoaiDeLuu(String soDienThoai) {
+        return chuanHoaTuyChon(TaiKhoanService.gonSoDienThoai(soDienThoai));
     }
 
     private static String chuanHoaTuyChon(String chuoi) {

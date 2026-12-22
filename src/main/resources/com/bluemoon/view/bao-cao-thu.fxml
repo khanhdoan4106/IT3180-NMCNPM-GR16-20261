@@ -25,7 +25,7 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="PHIẾU THU TRONG THÁNG" styleClass="tieu-de-khung"/>
-            <Label text="Trong tệp Excel, mỗi phiếu thu chưa hủy là một dòng, mỗi khoản thu là một cột."
+            <Label text="Danh sách chỉ ghi tiền chung cư. Tiền thu hộ nằm ở mục “Thu hộ” trong tệp Excel."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -46,7 +46,7 @@
                 <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
                              prefWidth="96"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="220" minWidth="120"/>
-                <TableColumn fx:id="cotTong" text="Tổng tiền"
+                <TableColumn fx:id="cotTong" text="Tiền chung cư"
                              prefWidth="145" styleClass="cot-so"/>
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"
                              prefWidth="172"/>

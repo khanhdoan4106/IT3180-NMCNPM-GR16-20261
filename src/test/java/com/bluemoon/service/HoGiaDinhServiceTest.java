@@ -374,6 +374,32 @@ class HoGiaDinhServiceTest {
                 .startsWith("Số điện thoại"));
     }
 
+    /** Cùng quy tắc số điện thoại với màn Tài khoản, khi thêm và khi sửa. */
+    @Test
+    void soDienThoaiCuaHoKiemNhuTaiKhoan() {
+        String cau = "Số điện thoại gồm 10 chữ số, bắt đầu bằng số 0, "
+                + "ví dụ 0912345678. Không có thì để trống.";
+        for (String sai : new String[] {"abc", "091234567", "1912345678",
+            "09123456789"}) {
+            assertEquals(cau, loiKhiSua(sua(5, "80", sai)), sai);
+            baoLoi(hoCoDienThoai(sai), cau);
+        }
+
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+        assertTrue(service.suaHoGiaDinh(sua(5, "80", "0912.345 678")));
+        assertEquals("0912345678", dao.daSua.soDienThoai());
+        service.themHoGiaDinh(hoCoDienThoai("0912-345-678"));
+        assertEquals("0912345678", dao.danhSach.get(0).soDienThoai());
+    }
+
+    private static YeuCauThemHo hoCoDienThoai(String dienThoai) {
+        return new YeuCauThemHo("T-501", LoaiCanHo.CAN_HO, 5,
+                new BigDecimal("60.00"), dienThoai,
+                LocalDate.of(2026, 11, 1), "Trần Thị Thuê",
+                LocalDate.of(1995, 3, 3), "NU", "001195012345");
+    }
+
     @Test
     void ac082_chiNhacKhiDoiDienTichCuaHoDaChot() {
         HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();

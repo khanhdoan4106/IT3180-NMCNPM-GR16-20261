@@ -48,6 +48,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   hộ, nơi thường trú quá dài thì báo đúng ô thay vì báo lỗi MySQL. Ghi chú
   khoản thu cũng vậy.
 - Ô diện tích không nhận kiểu số mũ: "1e2" từng được lưu thành 100 m².
+- Báo cáo thu: cột trên màn đổi tên từ "Tổng tiền" thành "Tiền chung cư" vì
+  không gồm thu hộ, dòng mô tả chỉ chỗ xem tiền thu hộ. Tệp Excel không đổi.
+- Thu khoản bắt buộc: chưa chọn hộ mà bấm "Thu tất cả" thì báo chọn hộ, không
+  báo nhầm là hộ đã đóng hết.
+- Số điện thoại của hộ kiểm như màn Tài khoản: 10 chữ số, bắt đầu bằng 0, để
+  trống được. Chỉ kiểm khi thêm hoặc sửa hộ, dữ liệu cũ giữ nguyên.
 - Phiếu thu, Danh mục khoản thu, Nhân khẩu không còn cuộn ngang ở 1366×768.
 - Chốt công nợ: đơn giá gửi xe ghi "đ/xe" như đơn giá theo m².
 - Excel báo cáo thu: STT, các cột tiền và dòng tổng, kể cả mục "Thu hộ",

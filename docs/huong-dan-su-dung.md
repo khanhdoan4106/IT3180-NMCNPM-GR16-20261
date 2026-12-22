@@ -88,7 +88,8 @@ Nên chốt công nợ ngay trong tháng. Hộ đã chuyển đi trước lúc c
 
 1. Mở **Hộ gia đình**.
 2. Điền thông tin căn hộ và chủ hộ. Chủ hộ là người tạm trú thì chọn **Loại
-   cư trú chủ hộ** là Tạm trú, điền thêm nơi thường trú và thời hạn.
+   cư trú chủ hộ** là Tạm trú, điền thêm nơi thường trú và thời hạn. Số điện
+   thoại gồm 10 chữ số, bắt đầu bằng số 0; không có thì để trống.
 3. Bấm **Lưu hộ gia đình**.
 
 ![Màn Hộ gia đình](anh/huong-dan-su-dung/ho-gia-dinh.png)
@@ -314,7 +315,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   thì không cần chọn tháng), bấm **Xem thống kê** để xem tổng đã thu.
 - **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
   Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp. Ô chọn tháng gồm
-  tháng này và mọi tháng đã có phiếu thu.
+  tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
+  tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai.
 
 ![Báo cáo thu](anh/huong-dan-su-dung/bao-cao-thu.png)
 
