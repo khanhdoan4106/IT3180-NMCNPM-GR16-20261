@@ -59,6 +59,7 @@
 
 ## Ghi chú thiết kế
 
+- Biểu đồ hoạt động: [hoat-dong-uc009-doi-chu-ho.png](hoat-dong-uc009-doi-chu-ho.png); biểu đồ tuần tự: [tuan-tu-uc009-doi-chu-ho.png](tuan-tu-uc009-doi-chu-ho.png) ([nguồn](tuan-tu-uc009-doi-chu-ho.puml)).
 - Đi đúng kiến trúc View → Controller → Service → DAO: `nhan-khau.fxml`, `NhanKhauController`, `NhanKhauService`, `NhanKhauDao`/`NhanKhauDaoJdbc`; Service kiểm quyền bằng `PhanQuyen.yeuCau(ManHinh.NHAN_KHAU)`.
 - Cột sinh `chu_ho_cua` có ràng buộc UNIQUE, nên DAO đổi quan hệ chủ hộ cũ trước rồi mới đặt chủ hộ mới, trong cùng giao dịch.
 - Nhật ký và lịch sử biến động ghi bằng chính Connection của giao dịch (`NhatKyDao.ghi(...)`), không mở kết nối riêng.

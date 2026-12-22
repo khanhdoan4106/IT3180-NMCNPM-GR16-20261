@@ -1,0 +1,81 @@
+@startuml
+' Biểu đồ tuần tự UC009 – Đổi chủ hộ (US-026)
+' Theo kiến trúc View -> Controller -> Service -> DAO (docs/design/kien-truc.md).
+' Tên lớp, tên hàm, giao dịch và nhánh lỗi lấy từ mã nguồn: NhanKhauController,
+' NhanKhauService, NhanKhauDaoJdbc.doiChuHo. Bước trong ngoặc vuông khớp
+' dac-ta-uc009-doi-chu-ho.md; 5b, 5c kiểm trong giao dịch của DAO, sau khi khóa.
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName "Arial"
+title Biểu đồ tuần tự UC009 – Đổi chủ hộ
+
+actor "Quản trị viên" as User
+boundary "nhan-khau.fxml" as View
+control "NhanKhauController" as Controller
+control "NhanKhauService" as Service
+entity "NhanKhauDaoJdbc" as DAO
+entity "BienDongNhanKhauDaoJdbc" as BienDong
+entity "NhatKyDaoJdbc" as NhatKy
+database "MySQL" as DB
+
+User -> View : [1] Chọn hộ, nhấn "Đổi chủ hộ"
+View -> Controller : moHopThoaiDoiChuHo()
+Controller -> Controller : Lọc thành viên đang ở,\nkhông phải chủ hộ
+alt Chưa chọn hộ, hoặc không còn thành viên khác đang ở [2a]
+  Controller --> View : hienLoi(...)
+  View --> User : Nhắc chọn hộ, hoặc hướng dẫn\nđánh dấu cả hộ chuyển đi
+else Có thành viên khác đang ở
+  Controller --> User : [2] hienHopThoaiDoiChuHo(ho, chuHoCu, ungVien)
+  User -> Controller : [3] Chọn chủ hộ mới; chọn quan hệ mới của chủ hộ cũ\nhoặc "Chủ hộ cũ rời hộ"; nhấn "Lưu chủ hộ mới"
+  Controller -> Service : [4] doiChuHo(yc)
+  Service -> Service : [5] PhanQuyen.yeuCau(ManHinh.NHAN_KHAU),\nkiểm tra yc
+  alt Không đủ quyền [5a], hoặc yc thiếu hay sai quan hệ [4a]
+    Service --> Controller : LoiKhongCoQuyen,\nIllegalArgumentException
+    Controller --> View : hienLoi(...)
+    View --> User : Hiển thị câu báo
+  else Hợp lệ
+    Service -> DAO : doiChuHo(yc, nguoiDung)
+    DAO -> DB : [6] Bắt đầu giao dịch; khóa dòng hộ, rồi khóa\ncác nhân khẩu của hộ (SELECT ... FOR UPDATE)
+    DB --> DAO : Trạng thái hộ; quan hệ, trạng thái từng người
+    alt Hộ đã chuyển đi, không còn thành viên khác [5b],\nkhông có chủ hộ, hoặc người được chọn không đang ở trong hộ [5c]
+      DAO -> DB : Hủy giao dịch
+      DAO --> Service : IllegalArgumentException
+      Service --> Controller : IllegalArgumentException
+      Controller --> View : hienLoi(...)
+      View --> User : Hiển thị lý do, chủ hộ giữ nguyên
+    else Đổi được
+      alt Chủ hộ cũ ở lại
+        DAO -> DB : capNhatChuHoCu: quan_he = quan hệ mới đã chọn
+      else Chủ hộ cũ rời hộ
+        DAO -> DB : capNhatChuHoCu: quan_he = KHAC
+      end
+      DAO -> DB : Đặt người được chọn: quan_he = CHU_HO
+      DAO -> BienDong : ghi(kn, ..., DOI_CHU_HO, ...)
+      BienDong -> DB : Thêm dòng lịch sử của chủ hộ mới
+      opt Chủ hộ cũ rời hộ
+        DAO -> DB : danhDauChuyenDi: đánh dấu\nchủ hộ cũ đã chuyển đi
+        DAO -> BienDong : ghi(kn, ..., CHUYEN_DI, ...)
+        BienDong -> DB : Thêm dòng lịch sử của chủ hộ cũ
+        DAO -> NhatKy : ghi(kn, nguoiDung, NHAN_KHAU_CHUYEN_DI, ...)
+        NhatKy -> DB : Thêm dòng nhật ký
+      end
+      DAO -> NhatKy : ghi(kn, nguoiDung, DOI_CHU_HO, ...)
+      NhatKy -> DB : Thêm dòng nhật ký\n(cùng kết nối)
+      alt Lỗi CSDL ở bất kỳ bước nào [6a]
+        DAO -> DB : Hủy giao dịch
+        DAO --> Service : LoiCsdl
+        Service --> Controller : LoiCsdl
+        Controller --> View : hienLoi(...)
+        View --> User : Hiển thị câu báo lỗi
+      else Ghi thành công
+        DAO -> DB : Xác nhận giao dịch
+        DAO --> Service : Xong
+        Service --> Controller : [7] Xong
+        Controller -> Controller : [8] taiLai()
+        Controller --> View : hienThanhCong(...)
+        View --> User : [9] "Đã đổi chủ hộ ...",\ndanh sách có chủ hộ mới
+      end
+    end
+  end
+end
+@enduml
