@@ -13,7 +13,7 @@ class DanhMucKhoanThuControllerTest {
     void donGiaChiCoMotChuDong() {
         assertEquals("7.000 đ/m²", DanhMucKhoanThuController.chuDonGia(
                 new BigDecimal("7000"), CachTinhPhi.THEO_DIEN_TICH));
-        assertEquals("80.000 đ/xe/tháng", DanhMucKhoanThuController.chuDonGia(
+        assertEquals("80.000 đ/xe", DanhMucKhoanThuController.chuDonGia(
                 new BigDecimal("80000"), CachTinhPhi.THEO_XE_MAY));
         assertEquals("50.000 đ/hộ", DanhMucKhoanThuController.chuDonGia(
                 new BigDecimal("50000"), CachTinhPhi.CO_DINH_THEO_HO));

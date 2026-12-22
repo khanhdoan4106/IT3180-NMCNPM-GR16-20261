@@ -797,6 +797,36 @@
     -fx-background-insets: 0, 2;
 }
 
+/* Ô nhiều dòng (lý do hủy phiếu): cùng viền với ô một dòng. */
+.text-area {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 2;
+    -fx-text-fill: -mau-chu;
+    -fx-prompt-text-fill: -mau-chu-phu;
+    -fx-font-size: 16px;
+}
+
+.text-area > .scroll-pane,
+.text-area > .scroll-pane > .viewport,
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+.text-area .content {
+    -fx-padding: 8 10 8 10;
+}
+
+.text-area:hover {
+    -fx-background-color: -mau-chu-phu, -mau-be-mat;
+}
+
+.text-area:focused {
+    -fx-background-color: -mau-chinh, -mau-be-mat;
+    -fx-background-insets: 0, 2;
+}
+
 /* Ô đang sai: viền màu lỗi, giữ nguyên kích thước. */
 /* Ô chỉ để xem (không sửa được): nền nhạt để phân biệt với ô nhập. */
 .text-field:readonly {

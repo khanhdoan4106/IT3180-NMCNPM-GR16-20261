@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -234,7 +235,9 @@ public class BienLaiController {
                 suKien.consume();
             }
         });
-        hopThoai.setOnShown(suKien -> oLyDo.requestFocus());
+        // JavaFX đặt tiêu điểm vào nút mặc định sau khi hiện: chờ một nhịp.
+        hopThoai.setOnShown(suKien -> Platform.runLater(
+                oLyDo::requestFocus));
         hopThoai.setResultConverter(nut -> nut == tiepTuc
                 ? oLyDo.getText() : null);
         return hopThoai.showAndWait();

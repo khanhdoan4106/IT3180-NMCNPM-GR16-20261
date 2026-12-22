@@ -182,10 +182,10 @@
                         <Label text="Chưa có khoản thu nào."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-nhan-dien" prefWidth="210" minWidth="130"/>
-                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="100"/>
-                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="160"/>
-                        <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" prefWidth="118"/>
+                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-nhan-dien" prefWidth="200" minWidth="130"/>
+                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="95"/>
+                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="162"/>
+                        <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" prefWidth="138"/>
                         <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
                         <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="112"/>

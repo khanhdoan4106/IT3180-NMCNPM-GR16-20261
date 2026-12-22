@@ -47,9 +47,9 @@
                              prefWidth="96"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="220" minWidth="120"/>
                 <TableColumn fx:id="cotTong" text="Tổng tiền"
-                             prefWidth="136" styleClass="cot-so"/>
+                             prefWidth="126" styleClass="cot-so"/>
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"
-                             prefWidth="164"/>
+                             prefWidth="160"/>
             </columns>
         </TableView>
     </VBox>
