@@ -13,6 +13,8 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import javafx.beans.property.StringProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
@@ -57,9 +59,27 @@ public class ThongKeKhoanThuController {
                 return null;
             }
         });
+        xoaKetQuaKhiDoi(chonThang.valueProperty(), nhanDot.textProperty(),
+                nhanTong.textProperty());
         taiDanhSachKhoan();
         chonKhoan.valueProperty().addListener((o, cu, moi) ->
                 doiKhoan(moi));
+    }
+
+    /**
+     * Đổi tháng thì xóa kết quả của tháng cũ, để số trên màn luôn đúng
+     * tháng đang chọn; bấm "Xem thống kê" mới tính lại.
+     *
+     * @param thang tháng đang chọn
+     * @param dot chữ ghi đợt thu
+     * @param tong chữ ghi tổng đã thu
+     */
+    static void xoaKetQuaKhiDoi(ObservableValue<YearMonth> thang,
+            StringProperty dot, StringProperty tong) {
+        thang.addListener((o, cu, moi) -> {
+            dot.set("");
+            tong.set("–");
+        });
     }
 
     private void taiDanhSachKhoan() {

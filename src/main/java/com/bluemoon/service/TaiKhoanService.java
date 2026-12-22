@@ -62,6 +62,10 @@ public class TaiKhoanService {
     private static final Pattern MAU_SO_DIEN_THOAI =
             Pattern.compile("0\\d{9}");
 
+    /** Câu báo số điện thoại sai, dùng chung với thông tin hộ. */
+    static final String LOI_SO_DIEN_THOAI = "Số điện thoại gồm 10 chữ số, "
+            + "bắt đầu bằng số 0, ví dụ 0912345678. Không có thì để trống.";
+
     /** Dấu cách, chấm, gạch người dùng hay gõ giữa các nhóm số. */
     private static final Pattern NGAN_CACH_SO = Pattern.compile("[\\s.-]");
 
@@ -188,14 +192,11 @@ public class TaiKhoanService {
     public NguoiDung capNhatThongTin(String hoTen, String soDienThoai) {
         NguoiDung nguoiDung = nguoiDangNhap();
         String hoTenGon = gon(hoTen);
-        String soGon = NGAN_CACH_SO.matcher(gon(soDienThoai))
-                .replaceAll("");
+        String soGon = gonSoDienThoai(soDienThoai);
         Map<O, String> loi = new LinkedHashMap<>();
         kiemHoTen(hoTenGon, loi);
-        if (!soGon.isEmpty()
-                && !MAU_SO_DIEN_THOAI.matcher(soGon).matches()) {
-            loi.put(O.SO_DIEN_THOAI, "Số điện thoại gồm 10 chữ số, bắt đầu "
-                    + "bằng số 0, ví dụ 0912345678. Không có thì để trống.");
+        if (!soDienThoaiHopLe(soGon)) {
+            loi.put(O.SO_DIEN_THOAI, LOI_SO_DIEN_THOAI);
         }
         if (!loi.isEmpty()) {
             throw new LoiNhapLieu(loi);
@@ -414,6 +415,16 @@ public class TaiKhoanService {
             loi.put(O.MAT_KHAU, "Mật khẩu dài tối đa " + MAT_KHAU_TOI_DA
                     + " ký tự.");
         }
+    }
+
+    /** Bỏ dấu cách, chấm, gạch; để trống thì là chuỗi rỗng. */
+    static String gonSoDienThoai(String soDienThoai) {
+        return NGAN_CACH_SO.matcher(gon(soDienThoai)).replaceAll("");
+    }
+
+    /** Số đã gọn: để trống được, có thì phải đúng 10 chữ số từ số 0. */
+    static boolean soDienThoaiHopLe(String soGon) {
+        return soGon.isEmpty() || MAU_SO_DIEN_THOAI.matcher(soGon).matches();
     }
 
     private static String gon(String chuoi) {

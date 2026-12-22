@@ -176,11 +176,28 @@ public class ThuTienController {
     }
 
     @FXML public void thuTatCa() {
-        if (bangNo.getItems().isEmpty()) {
-            hienLoi("Hộ không còn khoản phí bắt buộc nào chưa đóng.");
+        String loi = loiThuTatCa(oHo.getValue() != null,
+                !bangNo.getItems().isEmpty());
+        if (!loi.isEmpty()) {
+            hienLoi(loi);
             return;
         }
         bangNo.getItems().forEach(d -> d.chon.set(true));
+    }
+
+    /**
+     * Vì sao chưa "Thu tất cả" được.
+     *
+     * @param daChonHo đã chọn hộ hay chưa
+     * @param conNo hộ còn khoản bắt buộc chưa đóng hay không
+     * @return câu báo, rỗng khi thu được
+     */
+    static String loiThuTatCa(boolean daChonHo, boolean conNo) {
+        if (!daChonHo) {
+            return "Vui lòng chọn hộ gia đình trước.";
+        }
+        return conNo ? ""
+                : "Hộ không còn khoản phí bắt buộc nào chưa đóng.";
     }
 
     @FXML public void boChon() {

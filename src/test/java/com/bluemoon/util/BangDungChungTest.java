@@ -1,9 +1,12 @@
 package com.bluemoon.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
@@ -27,7 +30,8 @@ class BangDungChungTest {
 
     /** Cột tiền: căn phải cả ô lẫn tiêu đề. */
     private static final Set<String> COT_TIEN = Set.of("Số tiền",
-            "Tổng tiền", "Tổng nợ", "Tổng tiền nợ", "Tiền gốc", "Đơn giá",
+            "Tổng tiền", "Tiền chung cư",
+            "Tổng nợ", "Tổng tiền nợ", "Tiền gốc", "Đơn giá",
             "Mức thu /\nĐơn giá", "Tổng cần đóng", "Nợ tháng trước",
             "Khoản tháng", "Trong đó thu hộ");
 
@@ -78,6 +82,21 @@ class BangDungChungTest {
                             .contains("cot-so"), man + ": " + ten);
                 }
             }
+        }
+    }
+
+    /** Cột tiền không gồm thu hộ nên không được ghi "Tổng tiền". */
+    @Test
+    void baoCaoThuGhiRoTienChungCuVaNoiCoTienThuHo() throws Exception {
+        assertTrue(Arrays.stream(cacCot("bao-cao-thu")).anyMatch(c ->
+                "Tiền chung cư".equals(c.getAttribute("text"))));
+        try (InputStream tep = BangDungChungTest.class.getResourceAsStream(
+                "/com/bluemoon/view/bao-cao-thu.fxml")) {
+            String man = new String(tep.readAllBytes(),
+                    StandardCharsets.UTF_8);
+            assertFalse(man.contains("text=\"Tổng tiền\""));
+            assertTrue(man.contains("Tiền thu hộ nằm ở mục “Thu hộ” "
+                    + "trong tệp Excel."));
         }
     }
 

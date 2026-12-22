@@ -29,6 +29,9 @@ public class KhoanPhiService {
     /** Độ dài tên tối đa cho phép. */
     public static final int TEN_TOI_DA = 100;
 
+    /** Ghi chú tối đa (cột khoan_phi.ghi_chu). */
+    private static final int GHI_CHU_TOI_DA = 255;
+
     /** Đơn giá phí dịch vụ tối thiểu: 2.500 đ/m² (AC-015, AC-017). */
     public static final BigDecimal PHI_DICH_VU_TOI_THIEU =
             BigDecimal.valueOf(2500);
@@ -209,6 +212,11 @@ public class KhoanPhiService {
         String tenChuanHoa = kiemTraTen(yc.ten(), loi);
         kiemTraCachTinhVaDonGia(yc.cachTinh(), yc.donGia(), loi);
         kiemTraThoiGian(yc.tuNgay(), yc.denNgay(), loi);
+        if (yc.ghiChu() != null
+                && yc.ghiChu().trim().length() > GHI_CHU_TOI_DA) {
+            loi.put(O.GHI_CHU, "Ghi chú tối đa " + GHI_CHU_TOI_DA
+                    + " ký tự.");
+        }
         if (!loi.isEmpty()) {
             throw new LoiNhapLieu(loi);
         }

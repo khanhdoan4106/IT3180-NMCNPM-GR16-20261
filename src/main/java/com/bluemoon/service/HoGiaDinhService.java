@@ -28,8 +28,12 @@ public class HoGiaDinhService {
     private static final BigDecimal DIEN_TICH_TOI_DA =
             new BigDecimal("9999.99");
     private static final int SO_LE_DIEN_TICH = 2;
-    /** Cột ho_gia_dinh.so_dien_thoai là VARCHAR(15). */
-    private static final int DAI_SO_DIEN_THOAI = 15;
+    /** Độ dài cột ho_gia_dinh.ma_can_ho. */
+    private static final int DAI_MA_CAN_HO = 20;
+    /** Độ dài cột nhan_khau.ho_ten. */
+    private static final int DAI_HO_TEN = 100;
+    /** Độ dài cột nhan_khau.noi_thuong_tru. */
+    private static final int DAI_NOI_THUONG_TRU = 200;
 
     private final HoGiaDinhDao hoGiaDinhDao;
 
@@ -174,7 +178,7 @@ public class HoGiaDinhService {
                 yc.loaiCanHo(),
                 yc.tang(),
                 yc.dienTich(),
-                chuanHoaTuyChon(yc.soDienThoai()),
+                dienThoaiDeLuu(yc.soDienThoai()),
                 yc.ngayChuyenDen(),
                 yc.tenChuHo().trim(),
                 yc.ngaySinhChuHo(),
@@ -201,7 +205,7 @@ public class HoGiaDinhService {
         kiemTraSua(yc);
         return hoGiaDinhDao.suaHo(new YeuCauSuaHo(yc.hoId(),
                 yc.loaiCanHo(), yc.tang(), yc.dienTich(),
-                chuanHoaTuyChon(yc.soDienThoai()), yc.ngayChuyenDen()),
+                dienThoaiDeLuu(yc.soDienThoai()), yc.ngayChuyenDen()),
                 nguoiDung);
     }
 
@@ -274,10 +278,10 @@ public class HoGiaDinhService {
             throw new IllegalArgumentException(
                     "Diện tích căn hộ chỉ nhận tối đa hai chữ số lẻ.");
         }
-        String dienThoai = chuanHoaTuyChon(soDienThoai);
-        if (dienThoai != null && dienThoai.length() > DAI_SO_DIEN_THOAI) {
+        if (!TaiKhoanService.soDienThoaiHopLe(
+                TaiKhoanService.gonSoDienThoai(soDienThoai))) {
             throw new IllegalArgumentException(
-                    "Số điện thoại tối đa 15 ký tự.");
+                    TaiKhoanService.LOI_SO_DIEN_THOAI);
         }
     }
 
@@ -306,8 +310,23 @@ public class HoGiaDinhService {
         baoThieu(thieu);
     }
 
+    /** Chữ dài quá cột CSDL thì báo đúng ô, không để MySQL từ chối. */
+    private static void kiemTraDoDai(String truong, String chuoi,
+            int toiDa) {
+        if (chuoi != null && chuoi.trim().length() > toiDa) {
+            throw new IllegalArgumentException(
+                    truong + " tối đa " + toiDa + " ký tự.");
+        }
+    }
+
     private void kiemTraMienGiaTri(YeuCauThemHo yc) {
+        kiemTraDoDai("Mã căn hộ", yc.maCanHo(), DAI_MA_CAN_HO);
         kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
+        kiemTraDoDai("Tên chủ hộ", yc.tenChuHo(), DAI_HO_TEN);
+        if (yc.ngaySinhChuHo().isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "Ngày sinh chủ hộ không được sau ngày hôm nay.");
+        }
         int tuoi = Period.between(
                 yc.ngaySinhChuHo(), LocalDate.now()).getYears();
         String cccd = chuanHoaTuyChon(yc.cccdChuHo());
@@ -330,6 +349,8 @@ public class HoGiaDinhService {
             throw new IllegalArgumentException(
                     "Chủ hộ tạm trú bắt buộc nhập nơi thường trú.");
         }
+        kiemTraDoDai("Nơi thường trú", yc.noiThuongTruChuHo(),
+                DAI_NOI_THUONG_TRU);
         if (yc.tamTruTu() == null || yc.tamTruDen() == null) {
             throw new IllegalArgumentException(
                     "Chủ hộ tạm trú bắt buộc nhập thời hạn tạm trú.");
@@ -342,6 +363,10 @@ public class HoGiaDinhService {
 
     private static boolean trong(String chuoi) {
         return chuoi == null || chuoi.isBlank();
+    }
+
+    private static String dienThoaiDeLuu(String soDienThoai) {
+        return chuanHoaTuyChon(TaiKhoanService.gonSoDienThoai(soDienThoai));
     }
 
     private static String chuanHoaTuyChon(String chuoi) {

@@ -96,6 +96,18 @@ class KhoanPhiServiceTest {
         assertEquals("Ủng hộ bà con nghèo", kp.ghiChu());
     }
 
+    /** Dài quá cột CSDL thì nói đúng ô sai, không báo lỗi MySQL. */
+    @Test
+    void ghiChuDaiQua255KyTuBiChan() {
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
+                        "Quỹ biển đảo", CachTinhPhi.KHONG_CO_DINH, null,
+                        LocalDate.of(2026, 11, 1),
+                        LocalDate.of(2026, 12, 31), "g".repeat(256))));
+        assertEquals("Ghi chú tối đa 255 ký tự.", loi.getMessage());
+        assertTrue(service.layDanhSach().isEmpty());
+    }
+
     @Test
     void ac020_trungTenTrongCungDotBiChan() {
         YeuCauTaoKhoanTuNguyen yc1 = new YeuCauTaoKhoanTuNguyen(
