@@ -42,6 +42,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa
 
+- Thống kê theo khoản thu: đổi tháng thì xóa số của tháng cũ, trước đây tổng
+  của tháng cũ vẫn hiện cạnh tháng mới chọn.
+- Thêm hộ: không nhận ngày sinh chủ hộ sau ngày hôm nay; mã căn hộ, tên chủ
+  hộ, nơi thường trú quá dài thì báo đúng ô thay vì báo lỗi MySQL. Ghi chú
+  khoản thu cũng vậy.
+- Ô diện tích không nhận kiểu số mũ: "1e2" từng được lưu thành 100 m².
 - Phiếu thu, Danh mục khoản thu, Nhân khẩu không còn cuộn ngang ở 1366×768.
 - Chốt công nợ: đơn giá gửi xe ghi "đ/xe" như đơn giá theo m².
 - Excel báo cáo thu: STT, các cột tiền và dòng tổng, kể cả mục "Thu hộ",

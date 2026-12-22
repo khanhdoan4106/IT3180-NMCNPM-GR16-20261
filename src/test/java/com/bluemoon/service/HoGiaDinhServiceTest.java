@@ -160,6 +160,34 @@ class HoGiaDinhServiceTest {
         assertTrue(dao.danhSach.isEmpty());
     }
 
+    private static YeuCauThemHo hoCoChuHo(String maCanHo, String ten,
+            LocalDate ngaySinh) {
+        return new YeuCauThemHo(maCanHo, LoaiCanHo.CAN_HO, 5,
+                new BigDecimal("60.00"), null, LocalDate.of(2026, 11, 1),
+                ten, ngaySinh, "NU", "001195012345");
+    }
+
+    /** Màn Nhân khẩu đã chặn, form thêm hộ phải chặn như vậy. */
+    @Test
+    void chuHoSinhSauHomNay_BaoLoi() {
+        baoLoi(hoCoChuHo("T-501", "Trần Thị Thuê",
+                LocalDate.now().plusDays(1)),
+                "Ngày sinh chủ hộ không được sau ngày hôm nay.");
+    }
+
+    /** Dài quá cột CSDL thì nói đúng ô sai, không báo lỗi MySQL. */
+    @Test
+    void chuDaiQuaCotCsdl_BaoDungOSai() {
+        LocalDate sinh = LocalDate.of(1995, 3, 3);
+        baoLoi(hoCoChuHo("T".repeat(21), "Trần Thị Thuê", sinh),
+                "Mã căn hộ tối đa 20 ký tự.");
+        baoLoi(hoCoChuHo("T-501", "T".repeat(101), sinh),
+                "Tên chủ hộ tối đa 100 ký tự.");
+        baoLoi(chuHoTamTru("N".repeat(201), LocalDate.of(2026, 11, 1),
+                LocalDate.of(2027, 4, 30)),
+                "Nơi thường trú tối đa 200 ký tự.");
+    }
+
     @Test
     void chuHoTamTruThieuNoiThuongTru_BaoLoi() {
         baoLoi(chuHoTamTru(" ", LocalDate.of(2026, 11, 1),

@@ -31,6 +31,21 @@ public final class DienTich {
                 + " " + DON_VI;
     }
 
+    /**
+     * Đọc diện tích gõ tay: dấu thập phân là phẩy hoặc chấm.
+     *
+     * @param chuoi chuỗi người dùng gõ
+     * @return số đã đọc
+     * @throws NumberFormatException khi không phải số thường, vd "1e2"
+     */
+    public static BigDecimal doc(String chuoi) {
+        String so = chuoi.trim();
+        if (!so.matches("-?\\d+([.,]\\d+)?")) {
+            throw new NumberFormatException(so);
+        }
+        return new BigDecimal(so.replace(',', '.'));
+    }
+
     /** DecimalFormat không an toàn đa luồng nên tạo mới mỗi lần dùng. */
     private static DecimalFormat mauSo() {
         DecimalFormatSymbols kyHieu = new DecimalFormatSymbols();

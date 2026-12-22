@@ -12,6 +12,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -506,7 +507,7 @@ public class DanhMucKhoanThuController {
             return null;
         }
         try {
-            BigDecimal dt = new BigDecimal(chuoi.trim().replace(",", "."));
+            BigDecimal dt = DienTich.doc(chuoi);
             return dt.compareTo(BigDecimal.ZERO) > 0 ? dt : null;
         } catch (NumberFormatException e) {
             return null;

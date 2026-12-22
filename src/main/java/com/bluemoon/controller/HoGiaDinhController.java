@@ -478,7 +478,7 @@ public class HoGiaDinhController {
             return null;
         }
         try {
-            return new BigDecimal(chuoi.trim().replace(',', '.'));
+            return DienTich.doc(chuoi);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
                     tenTruong + " phải là số, ví dụ 72,50.");
