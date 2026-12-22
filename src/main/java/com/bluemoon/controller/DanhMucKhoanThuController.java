@@ -11,6 +11,7 @@ import com.bluemoon.service.KhoanPhiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -118,6 +119,10 @@ public class DanhMucKhoanThuController {
     @FXML
     private TextField oTimKiem;
     @FXML
+    private Label moTaBang;
+    @FXML
+    private Label bangTrong;
+    @FXML
     private TableView<KhoanPhi> bangKhoanThu;
     @FXML
     private TableColumn<KhoanPhi, String> cotTen;
@@ -222,6 +227,7 @@ public class DanhMucKhoanThuController {
                 .addListener((obs, cu, moi) -> capNhatNut(moi));
         capNhatNut(null);
         GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
+        GiaoDienChung.ganSoDong(moTaBang, bangKhoanThu, "khoản");
         taiLai();
     }
 
@@ -309,7 +315,10 @@ public class DanhMucKhoanThuController {
     private void napBang() {
         try {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
-            bangKhoanThu.getItems().setAll(khoanPhiService.timKiem(tuKhoa));
+            bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
+                    "Chưa có khoản thu nào.", "khoản thu"));
+            CotBang.napGiuCho(bangKhoanThu,
+                    khoanPhiService.timKiem(tuKhoa), KhoanPhi::id);
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangKhoanThu.getItems().clear();
             hienLoi(e.getMessage());
@@ -551,9 +560,7 @@ public class DanhMucKhoanThuController {
     }
 
     private void chonTrongBang(int id) {
-        bangKhoanThu.getItems().stream().filter(k -> k.id() == id)
-                .findFirst()
-                .ifPresent(bangKhoanThu.getSelectionModel()::select);
+        CotBang.chonDong(bangKhoanThu, k -> k.id() == id);
     }
 
     /**

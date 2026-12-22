@@ -28,7 +28,7 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="DANH SÁCH NỢ TỪ 3 THÁNG" styleClass="tieu-de-khung"/>
-            <Label text="Tính theo các tháng đã chốt còn khoản bắt buộc (gồm thu hộ) chưa thu. Bao gồm cả hộ đã chuyển đi."
+            <Label fx:id="moTaBang" text="Tính theo các tháng đã chốt còn khoản bắt buộc (gồm thu hộ) chưa thu. Bao gồm cả hộ đã chuyển đi."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -37,23 +37,21 @@
         <TableView fx:id="bang" VBox.vgrow="ALWAYS"
                    prefHeight="420" minHeight="240">
             <placeholder>
-                <Label text="Không có hộ nợ đọng."/>
+                <Label fx:id="bangTrong"/>
             </placeholder>
             <columns>
                 <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                             prefWidth="110"/>
+                             prefWidth="96"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                              styleClass="cot-nhan-dien"
                              prefWidth="240" minWidth="166"/>
                 <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
                              prefWidth="120" styleClass="cot-so"/>
                 <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
-                             prefWidth="180" styleClass="cot-so"/>
+                             prefWidth="145" styleClass="cot-so"/>
                 <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"
-                             prefWidth="180" styleClass="cot-so"/>
+                             prefWidth="145" styleClass="cot-so"/>
             </columns>
         </TableView>
-        <Label fx:id="thongBaoRong" styleClass="chu-phu"
-               wrapText="true" visible="false"/>
     </VBox>
 </VBox>

@@ -1,14 +1,27 @@
 package com.bluemoon.util;
 
+import java.util.function.Function;
+import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
+import javafx.event.ActionEvent;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseButton;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 
 /**
  * Quy tắc giao diện dùng chung (ui.md) áp cho cả một màn hình vừa nạp,
@@ -20,12 +33,19 @@ public final class GiaoDienChung {
     /** Lớp CSS của lưới form. */
     private static final String LOP_LUOI_FORM = "luoi-form";
 
+    /** Khoảng thời gian coi hai lần bấm là một, tính bằng mili giây. */
+    static final long CHO_GIUA_HAI_LAN = 400;
+
+    /** Khoảng cách thêm trước nút nguy hiểm, tính bằng điểm ảnh. */
+    private static final double TACH_NUT_NGUY_HIEM = 16;
+
     private GiaoDienChung() {
     }
 
     /**
-     * Chạy {@code viec} khi nhấp đúp vào một dòng có dữ liệu của bảng; nhấp
-     * đúp tiêu đề cột hay phần trống thì không.
+     * Chạy {@code viec} khi nhấp đúp vào một dòng có dữ liệu của bảng, hoặc
+     * nhấn Enter khi bảng có tiêu điểm và đang chọn một dòng; nhấp đúp tiêu
+     * đề cột hay phần trống thì không.
      *
      * @param bang bảng
      * @param viec việc cần làm với dòng đang chọn
@@ -44,6 +64,108 @@ public final class GiaoDienChung {
                 viec.run();
             }
         });
+        bang.addEventHandler(KeyEvent.KEY_PRESSED, suKien -> {
+            if (suKien.getCode() == KeyCode.ENTER
+                    && bang.getSelectionModel().getSelectedItem() != null) {
+                suKien.consume();
+                viec.run();
+            }
+        });
+    }
+
+    /**
+     * Ghi số dòng của bảng trước dòng mô tả sẵn có, vd "14 hộ. Mặc định chỉ
+     * hiện hộ đang ở."; bảng trống thì chỉ còn dòng mô tả.
+     *
+     * @param nhan nhãn đang ghi dòng mô tả
+     * @param bang bảng cần đếm
+     * @param donVi đơn vị đếm, vd "hộ"
+     */
+    public static void ganSoDong(Label nhan, TableView<?> bang,
+            String donVi) {
+        String moTa = nhan.getText();
+        nhan.textProperty().bind(Bindings.createStringBinding(
+                () -> bang.getItems().isEmpty() ? moTa
+                        : bang.getItems().size() + " " + donVi + ". " + moTa,
+                bang.getItems()));
+    }
+
+    /**
+     * Câu báo khi bảng trống: chưa có dữ liệu, hoặc có dữ liệu mà không
+     * dòng nào khớp chữ đang tìm.
+     *
+     * @param tuKhoa chữ trong ô tìm kiếm
+     * @param chuaCo câu báo khi không tìm gì mà bảng vẫn trống
+     * @param donVi tên một dòng của bảng, vd "hộ"
+     * @return câu báo
+     */
+    public static String cauBangTrong(String tuKhoa, String chuaCo,
+            String donVi) {
+        return tuKhoa == null || tuKhoa.isBlank() ? chuaCo
+                : "Không tìm thấy " + donVi + " nào khớp với “"
+                + tuKhoa.strip() + "”. Xóa chữ trong ô tìm kiếm để xem lại "
+                + "tất cả.";
+    }
+
+    /**
+     * Dòng gợi ý cạnh các nút làm việc với dòng đang chọn: nói vì sao nút
+     * tắt và bấm gì để dùng được (nút đã tắt không hiện chú thích).
+     *
+     * @param nhan nhãn gợi ý
+     * @param bang bảng
+     * @param cau câu gợi ý theo dòng đang chọn, {@code null} khi chưa chọn
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void goiYChon(Label nhan, TableView<S> bang,
+            Function<S, String> cau) {
+        nhan.textProperty().bind(Bindings.createStringBinding(
+                () -> cau.apply(bang.getSelectionModel().getSelectedItem()),
+                bang.getSelectionModel().selectedItemProperty(),
+                bang.getItems()));
+    }
+
+    /**
+     * Bỏ qua lần chạy thứ hai khi bấm nút, nhấn Enter hai lần liên tiếp:
+     * lần sau tới trong {@link #CHO_GIUA_HAI_LAN} ms sau khi việc trước
+     * xong. Không có quy tắc này, lần hai chạy trên form vừa xóa trắng và
+     * câu báo lỗi thay mất câu báo đã lưu.
+     */
+    private static void chongLapLai(Node nut) {
+        long[] xongLuc = {0};
+        nut.addEventFilter(ActionEvent.ACTION, suKien -> {
+            if (laLanLap(xongLuc[0], System.currentTimeMillis())) {
+                suKien.consume();
+                return;
+            }
+            xongLuc[0] = System.currentTimeMillis();
+            Platform.runLater(
+                    () -> xongLuc[0] = System.currentTimeMillis());
+        });
+    }
+
+    /**
+     * Lần bấm này có phải lần thứ hai của một lần bấm đúp không.
+     *
+     * @param xongLuc lúc việc của lần bấm trước xong, 0 khi chưa bấm
+     * @param luc lúc bấm, tính bằng mili giây
+     * @return {@code true} khi cần bỏ qua
+     */
+    static boolean laLanLap(long xongLuc, long luc) {
+        return luc - xongLuc < CHO_GIUA_HAI_LAN;
+    }
+
+    /** Nút không rút gọn chữ; nút nguy hiểm đứng tách khỏi nút bên cạnh. */
+    private static void chuanHoaNut(Button nut) {
+        nut.setMinWidth(Region.USE_PREF_SIZE);
+        if (nut.getStyleClass().contains("nut-nguy-hiem")
+                && nut.getParent() != null
+                && nut.getParent().getChildrenUnmodifiable().indexOf(nut)
+                        > 0) {
+            Insets le = new Insets(0, 0, 0, TACH_NUT_NGUY_HIEM);
+            HBox.setMargin(nut, le);
+            FlowPane.setMargin(nut, le);
+        }
+        chongLapLai(nut);
     }
 
     /**
@@ -58,6 +180,10 @@ public final class GiaoDienChung {
         }
         if (goc instanceof TableView<?> bang) {
             CotBang.chuanHoa(bang);
+        } else if (goc instanceof Button nut) {
+            chuanHoaNut(nut);
+        } else if (goc instanceof TextField) {
+            chongLapLai(goc);
         } else if (goc instanceof GridPane luoi
                 && luoi.getStyleClass().contains(LOP_LUOI_FORM)
                 && luoi.getColumnConstraints().size() == LuoiForm.SO_COT_RONG) {

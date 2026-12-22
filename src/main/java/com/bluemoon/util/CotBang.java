@@ -2,6 +2,8 @@ package com.bluemoon.util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.collections.ListChangeListener;
@@ -9,8 +11,10 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
+import javafx.scene.control.IndexedCell;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollBar;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableColumnBase;
@@ -18,6 +22,9 @@ import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.control.skin.TableColumnHeader;
+import javafx.scene.control.skin.VirtualFlow;
+import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -58,6 +65,15 @@ public final class CotBang {
      */
     public static final String LOP_COT_NHAN_DIEN = "cot-nhan-dien";
 
+    /** Khóa giữ chiều cao tối thiểu khai báo trong FXML. */
+    private static final String MIN_KHAI_BAO = "CotBang.minKhaiBao";
+
+    /** Khóa giữ chiều cao khai báo ({@code prefHeight}) trong FXML. */
+    private static final String PREF_KHAI_BAO = "CotBang.prefKhaiBao";
+
+    /** Số lần đo lại chiều cao sau khi bảng vừa đổi cỡ. */
+    private static final int SO_LAN_DO_LAI = 3;
+
     /** Khóa đánh dấu bảng đã được chia cột giãn. */
     private static final String DA_GIAN = "CotBang.daGian";
 
@@ -91,7 +107,7 @@ public final class CotBang {
             // 1 px, phải tính theo số đã làm tròn mới không cuộn ngang.
             double codinh = 0;
             for (TableColumn<?, ?> cot : bang.getColumns()) {
-                if (!gian.contains(cot)) {
+                if (cot.isVisible() && !gian.contains(cot)) {
                     codinh += bang.snapSizeX(cot.getWidth());
                 }
             }
@@ -103,9 +119,20 @@ public final class CotBang {
             for (int i = 0; i < gian.size(); i++) {
                 min[i] = gian.get(i).getMinWidth();
             }
-            double[] rong = chiaCot(conLai, pref, min, nhanDien);
+            // Cột đang ẩn không chiếm chỗ (vd Nơi thường trú khi báo cáo
+            // tạm vắng).
+            double[] prefHien = pref.clone();
             for (int i = 0; i < gian.size(); i++) {
-                gian.get(i).setPrefWidth(rong[i]);
+                if (!gian.get(i).isVisible()) {
+                    prefHien[i] = 0;
+                    min[i] = 0;
+                }
+            }
+            double[] rong = chiaCot(conLai, prefHien, min, nhanDien);
+            for (int i = 0; i < gian.size(); i++) {
+                if (gian.get(i).isVisible()) {
+                    gian.get(i).setPrefWidth(rong[i]);
+                }
             }
         };
         bang.widthProperty().addListener(chia[0]);
@@ -114,6 +141,7 @@ public final class CotBang {
             // chia lại thì tổng rộng hơn bảng và hiện thanh cuộn ngang.
             (gian.contains(cot) ? cot.minWidthProperty()
                     : cot.widthProperty()).addListener(chia[0]);
+            cot.visibleProperty().addListener(chia[0]);
         }
     }
 
@@ -376,17 +404,42 @@ public final class CotBang {
      * không giãn thêm; bảng nhiều dòng thì giãn như cũ và cuộn dọc.
      */
     private static void vuaSoDong(TableView<?> bang) {
+        bang.getProperties().put(MIN_KHAI_BAO, bang.getMinHeight());
+        bang.getProperties().put(PREF_KHAI_BAO, bang.getPrefHeight());
         boolean[] dangCho = {false};
-        Runnable tinhLai = () -> {
-            if (dangCho[0]) {
-                return;
+        int[] conLai = {0};
+        Runnable[] do1 = new Runnable[1];
+        do1[0] = () -> {
+            dangCho[0] = false;
+            double truoc = bang.getPrefHeight();
+            datChieuCao(bang);
+            // Bảng cao lên thì hiện thêm dòng: đo lại theo dòng thật.
+            if (Math.abs(truoc - bang.getPrefHeight()) > 1
+                    && conLai[0]-- > 0) {
+                dangCho[0] = true;
+                Platform.runLater(do1[0]);
             }
-            dangCho[0] = true;
-            Platform.runLater(() -> {
-                dangCho[0] = false;
-                datChieuCao(bang);
-            });
         };
+        Runnable tinhLai = () -> {
+            conLai[0] = SO_LAN_DO_LAI;
+            if (!dangCho[0]) {
+                dangCho[0] = true;
+                Platform.runLater(do1[0]);
+            }
+        };
+        bang.sceneProperty().addListener((o, cu, moi) -> {
+            ScrollPane trang = moi == null ? null : trangChua(bang);
+            if (trang != null && !trang.getProperties().containsKey(bang)) {
+                trang.getProperties().put(bang, Boolean.TRUE);
+                trang.viewportBoundsProperty().addListener((o2, c, m) -> {
+                    if (Math.abs(c.getHeight() - m.getHeight()) > 1) {
+                        tinhLai.run();
+                    }
+                });
+                bang.addEventFilter(ScrollEvent.SCROLL,
+                        suKien -> cuonTrangTruoc(trang, bang, suKien));
+            }
+        });
         ListChangeListener<Object> khiDoiDong = c -> tinhLai.run();
         dangNghe(bang.getItems(), khiDoiDong);
         bang.itemsProperty().addListener((o, cu, moi) -> {
@@ -425,13 +478,19 @@ public final class CotBang {
         }
         Node nhanKhung = bang.getParent();
         boolean hienHet = dongDangHien == soDong;
-        if (!hienHet) {
+        ScrollPane trang = trangChua(bang);
+        if (!hienHet && trang == null) {
             bang.setPrefHeight(Region.USE_COMPUTED_SIZE);
             bang.setMaxHeight(Double.MAX_VALUE);
             if (nhanKhung instanceof VBox khung) {
                 khung.setMaxHeight(Double.MAX_VALUE);
             }
             return;
+        }
+        if (!hienHet) {
+            // Chưa thấy hết dòng: ước theo các dòng đang hiện.
+            tongDong = dongDangHien == 0 ? soDong * CAO_DONG
+                    : tongDong / dongDangHien * soDong;
         }
         tongDong += Math.max(0, SO_DONG_TOI_THIEU - soDong) * CAO_DONG;
         Node dauBang = bang.lookup(".column-header-background");
@@ -447,12 +506,153 @@ public final class CotBang {
         Insets vien = bang.getInsets();
         double cao = Math.ceil(caoDau + tongDong + caoCuonNgang
                 + vien.getTop() + vien.getBottom()) + CHUA_LE;
-        cao = Math.max(cao, bang.getMinHeight() > 0 ? bang.getMinHeight() : 0);
+        double min = (double) bang.getProperties().get(MIN_KHAI_BAO);
+        if (trang != null) {
+            cao = Math.min(cao, Math.max(min, caoToiDa(bang, trang)));
+        }
+        cao = Math.max(cao, min);
+        if (trang != null) {
+            bang.setMinHeight(cao);
+        }
         bang.setPrefHeight(cao);
         bang.setMaxHeight(cao);
         if (nhanKhung instanceof VBox khung
                 && khung.getStyleClass().contains("khung")) {
             khung.setMaxHeight(Region.USE_PREF_SIZE);
         }
+    }
+
+    /** Vùng cuộn của trang chứa bảng; {@code null} khi trang không cuộn. */
+    private static ScrollPane trangChua(TableView<?> bang) {
+        Node n = bang.getParent();
+        while (n != null) {
+            if (n instanceof ScrollPane trang) {
+                return trang;
+            }
+            n = n.getParent();
+        }
+        return null;
+    }
+
+    /** Bảng ở khung cuối của trang, dưới nó không còn gì để xem. */
+    private static boolean oCuoiTrang(TableView<?> bang, ScrollPane trang) {
+        return trang.getContent() instanceof Pane noiDung
+                && !noiDung.getChildren().isEmpty()
+                && noiDung.getChildren().get(noiDung.getChildren().size() - 1)
+                        == bang.getParent();
+    }
+
+    /**
+     * Chiều cao lớn nhất của bảng nằm trong trang cuộn được. Bảng ở cuối
+     * trang: cuộn trang tới cuối thì cả khung chứa bảng vừa vùng nhìn, nên
+     * tiêu đề cột và các nút luôn nhìn thấy khi cuộn trong bảng. Bảng ở
+     * giữa trang: giữ {@code prefHeight} trong FXML.
+     */
+    private static double caoToiDa(TableView<?> bang, ScrollPane trang) {
+        if (!oCuoiTrang(bang, trang)) {
+            double pref = (double) bang.getProperties().get(PREF_KHAI_BAO);
+            return pref > 0 ? pref : Double.MAX_VALUE;
+        }
+        Region khung = (Region) bang.getParent();
+        double phanKhac = khung.prefHeight(khung.getWidth())
+                - Math.max(bang.getMinHeight(), bang.prefHeight(-1));
+        Insets le = ((Region) trang.getContent()).getInsets();
+        return Math.floor(trang.getViewportBounds().getHeight() - phanKhac
+                - le.getTop() - le.getBottom());
+    }
+
+    /**
+     * Lăn chuột xuống trên bảng ở cuối trang: cuộn trang cho hết trước rồi
+     * mới cuộn trong bảng, để không kẹt giữa hai thanh cuộn. Lăn lên thì
+     * JavaFX đã cuộn trong bảng trước rồi tới trang.
+     */
+    private static void cuonTrangTruoc(ScrollPane trang, TableView<?> bang,
+            ScrollEvent suKien) {
+        double an = trang.getContent().getLayoutBounds().getHeight()
+                - trang.getViewportBounds().getHeight();
+        if (suKien.getDeltaY() >= 0 || an <= 1
+                || trang.getVvalue() >= trang.getVmax()
+                || !oCuoiTrang(bang, trang)) {
+            return;
+        }
+        trang.setVvalue(Math.min(trang.getVmax(),
+                trang.getVvalue() - suKien.getDeltaY() / an));
+        suKien.consume();
+    }
+
+    /**
+     * Thay các dòng của bảng mà giữ dòng đang chọn (so theo khóa) và chỗ
+     * đang cuộn, dùng khi lưu hoặc tải lại. Dòng đang chọn không còn trong
+     * danh sách mới thì bỏ chọn.
+     *
+     * @param bang bảng
+     * @param danhSach các dòng mới
+     * @param khoa khóa của một dòng, vd mã hộ
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void napGiuCho(TableView<S> bang,
+            List<? extends S> danhSach, Function<S, ?> khoa) {
+        S dangChon = bang.getSelectionModel().getSelectedItem();
+        Object khoaCu = dangChon == null ? null : khoa.apply(dangChon);
+        int soCu = bang.getItems().size();
+        IndexedCell<?> dau = dongDau(bang);
+        int dongDau = dau == null ? 0 : dau.getIndex();
+        bang.getItems().setAll(danhSach);
+        bang.getSelectionModel().clearSelection();
+        bang.scrollTo(dongDauSauNap(soCu, danhSach.size(), dongDau));
+        if (khoaCu != null) {
+            chonDong(bang, s -> khoaCu.equals(khoa.apply(s)));
+        }
+    }
+
+    /**
+     * Dòng ở trên cùng sau khi nạp lại: giữ chỗ đang cuộn khi danh sách
+     * chỉ hơn kém một dòng (vừa lưu, vừa tải lại); danh sách khác hẳn (vừa
+     * gõ chữ tìm kiếm) thì xem từ đầu.
+     *
+     * @param soCu số dòng trước khi nạp
+     * @param soMoi số dòng sau khi nạp
+     * @param dongDau dòng đang ở trên cùng
+     * @return vị trí dòng cần đưa lên trên cùng
+     */
+    static int dongDauSauNap(int soCu, int soMoi, int dongDau) {
+        return Math.abs(soCu - soMoi) <= 1
+                ? Math.max(0, Math.min(dongDau, soMoi - 1)) : 0;
+    }
+
+    /**
+     * Chọn dòng đầu tiên khớp điều kiện và cuộn tới nếu dòng đang khuất.
+     *
+     * @param bang bảng
+     * @param dieuKien điều kiện của dòng cần chọn
+     * @param <S> kiểu dòng của bảng
+     * @return {@code false} khi không có dòng nào khớp
+     */
+    public static <S> boolean chonDong(TableView<S> bang,
+            Predicate<S> dieuKien) {
+        for (int i = 0; i < bang.getItems().size(); i++) {
+            if (dieuKien.test(bang.getItems().get(i))) {
+                bang.getSelectionModel().clearAndSelect(i);
+                IndexedCell<?> dau = dongDau(bang);
+                IndexedCell<?> cuoi = khungDong(bang) == null ? null
+                        : khungDong(bang).getLastVisibleCell();
+                if (dau == null || cuoi == null || i < dau.getIndex()
+                        || i > cuoi.getIndex()) {
+                    bang.scrollTo(i);
+                }
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static IndexedCell<?> dongDau(TableView<?> bang) {
+        VirtualFlow<?> khung = khungDong(bang);
+        return khung == null ? null : khung.getFirstVisibleCell();
+    }
+
+    private static VirtualFlow<?> khungDong(TableView<?> bang) {
+        return bang.lookup(".virtual-flow") instanceof VirtualFlow<?> khung
+                ? khung : null;
     }
 }

@@ -84,7 +84,7 @@
                                      prefWidth="64" minWidth="64" maxWidth="64"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
-                                     prefWidth="98" minWidth="96"
+                                     prefWidth="96" minWidth="96"
                                      maxWidth="104"/>
                         <TableColumn fx:id="cotDichVu" text="Dịch vụ"
                                      prefWidth="110" minWidth="96"
@@ -93,7 +93,7 @@
                                      prefWidth="92" minWidth="88"
                                      maxWidth="104"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="130" minWidth="115"
+                                     prefWidth="130" minWidth="130"
                                      maxWidth="150" styleClass="cot-so"/>
                         <TableColumn fx:id="cotKetQua" text="Kết quả"
                                      prefWidth="112" minWidth="108"

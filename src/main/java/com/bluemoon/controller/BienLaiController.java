@@ -10,6 +10,8 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.ChiaTrang;
+import com.bluemoon.util.CotBang;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.TimKiem;
@@ -72,7 +74,11 @@ public class BienLaiController {
     private final ObservableList<BienLai> cacPhieu =
             FXCollections.observableArrayList();
 
+    private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
+            + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
+
     @FXML private TextField oTim;
+    @FXML private Label moTaBang;
     @FXML private TableColumn<BienLai, String> cotNguoiThu;
     @FXML private TableView<BienLai> bangPhieu;
     @FXML private TableColumn<BienLai, String> cotSo;
@@ -113,12 +119,13 @@ public class BienLaiController {
         SortedList<BienLai> daXep = new SortedList<>(daLoc);
         daXep.comparatorProperty().bind(bangPhieu.comparatorProperty());
         bangPhieu.setItems(daXep);
-        Label trong = new Label("Chưa có phiếu thu nào.");
+        Label trong = new Label(CHUA_CO_PHIEU);
         bangPhieu.setPlaceholder(trong);
+        GiaoDienChung.ganSoDong(moTaBang, bangPhieu, "phiếu");
         oTim.textProperty().addListener((obs, cu, moi) -> {
             daLoc.setPredicate(phieu -> khop(phieu, moi));
-            trong.setText(cacPhieu.isEmpty() ? "Chưa có phiếu thu nào."
-                    : "Không có phiếu nào khớp từ khóa.");
+            trong.setText(GiaoDienChung.cauBangTrong(moi,
+                    CHUA_CO_PHIEU, "phiếu"));
         });
         taiLai();
     }
@@ -128,7 +135,12 @@ public class BienLaiController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         try {
+            BienLai chon = bangPhieu.getSelectionModel().getSelectedItem();
             cacPhieu.setAll(bienLai.danhSachMoiNhat());
+            bangPhieu.getSelectionModel().clearSelection();
+            if (chon != null) {
+                CotBang.chonDong(bangPhieu, p -> p.id() == chon.id());
+            }
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
             hienLoi(e.getMessage());
         }

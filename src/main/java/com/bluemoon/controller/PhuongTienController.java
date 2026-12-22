@@ -9,6 +9,7 @@ import com.bluemoon.model.PhuongTien;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.PhuongTienService;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -69,6 +70,8 @@ public class PhuongTienController {
     @FXML private DatePicker oNgayBatDau;
     @FXML private TextField oTimKiem;
 
+    @FXML
+    private Label moTaBang;
     @FXML private TableView<PhuongTien> bang;
     @FXML private Label bangTrong;
     @FXML private TableColumn<PhuongTien, String> cotMaCanHo;
@@ -109,6 +112,7 @@ public class PhuongTienController {
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutNgungGui.disableProperty().bind(khongThaoTacDuoc);
         GiaoDienChung.khiNhapDupDong(bang, this::suaPhuongTien);
+        GiaoDienChung.ganSoDong(moTaBang, bang, "xe");
 
         taiLai();
     }
@@ -180,11 +184,11 @@ public class PhuongTienController {
 
     private void napBang(String tuKhoa) {
         try {
-            bangTrong.setText(tuKhoa == null || tuKhoa.isBlank()
-                    ? "Chưa có phương tiện nào."
-                    : "Không có phương tiện nào khớp với “" + tuKhoa.trim()
-                    + "”.");
-            bang.getItems().setAll(ptService.timKiem(tuKhoa));
+            bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
+                    "Chưa có phương tiện nào. Nhập thông tin ở trên rồi bấm "
+                    + "“Lưu phương tiện”.", "phương tiện"));
+            CotBang.napGiuCho(bang, ptService.timKiem(tuKhoa),
+                    PhuongTien::id);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
             hienLoi(loi.getMessage());
@@ -370,22 +374,12 @@ public class PhuongTienController {
      */
     private void napVaChon(int id) {
         napBang(oTimKiem.getText());
-        if (!chonDongTheoId(id) && !oTimKiem.getText().isBlank()) {
+        if (!CotBang.chonDong(bang, xe -> xe.id() == id)
+                && !oTimKiem.getText().isBlank()) {
             oTimKiem.clear();
             napBang("");
-            chonDongTheoId(id);
+            CotBang.chonDong(bang, xe -> xe.id() == id);
         }
-    }
-
-    private boolean chonDongTheoId(int id) {
-        for (PhuongTien xe : bang.getItems()) {
-            if (xe.id() == id) {
-                bang.getSelectionModel().select(xe);
-                bang.scrollTo(xe);
-                return true;
-            }
-        }
-        return false;
     }
 
     private static VBox dauKhung(String tieuDe, String moTa) {

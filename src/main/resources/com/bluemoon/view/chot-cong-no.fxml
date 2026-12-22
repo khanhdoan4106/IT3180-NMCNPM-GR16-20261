@@ -92,17 +92,17 @@
                                      prefWidth="170" minWidth="168"/>
                         <TableColumn fx:id="cotKhoan" styleClass="cot-nhan-dien" text="Khoản thu"
                                      prefWidth="105" minWidth="102"/>
-                        <TableColumn fx:id="cotDienTich" text="Diện tích / xe"
-                                     prefWidth="102" minWidth="102" maxWidth="102"
+                        <TableColumn fx:id="cotDienTich" text="Diện tích&#10;/ số xe"
+                                     prefWidth="98" minWidth="98" maxWidth="98"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
                                      prefWidth="134" minWidth="134" maxWidth="134"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
-                                     prefWidth="120" minWidth="120" maxWidth="120"
+                                     prefWidth="130" minWidth="130" maxWidth="130"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="120" minWidth="120" maxWidth="120"
+                                     prefWidth="130" minWidth="130" maxWidth="130"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú"
                                      prefWidth="80" minWidth="75"/>

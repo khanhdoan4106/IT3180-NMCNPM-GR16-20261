@@ -1059,8 +1059,9 @@
     -fx-background-color: -mau-dong-re;
 }
 
-/* Dòng chọn: vạch màu chính bên trái. */
-.table-row-cell:selected {
+/* Dòng chọn: vạch màu chính bên trái, rê chuột vào vẫn là dòng chọn. */
+.table-row-cell:selected,
+.table-row-cell:filled:selected:hover {
     -fx-background-color: -mau-chinh, -mau-dong-chon;
     -fx-background-insets: 0, 0 0 0 4;
 }

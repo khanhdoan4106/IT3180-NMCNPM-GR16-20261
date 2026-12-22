@@ -10,6 +10,7 @@ import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TamTruTamVangService;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
@@ -66,6 +67,8 @@ public class TamTruTamVangController {
     /** Đợt đang sửa trên form; {@code null} khi form dùng để thêm. */
     private TamTruTamVang dotDangSua;
 
+    @FXML
+    private Label moTaBang;
     @FXML private TableView<TamTruTamVang> bang;
     @FXML private Label bangTrong;
     @FXML private TableColumn<TamTruTamVang, String> cotHoTen;
@@ -117,6 +120,7 @@ public class TamTruTamVangController {
                 bang.getSelectionModel().selectedItemProperty(),
                 oNhanKhau.getItems()));
         GiaoDienChung.khiNhapDupDong(bang, this::suaKhaiBao);
+        GiaoDienChung.ganSoDong(moTaBang, bang, "đợt");
         taiLai();
     }
 
@@ -210,10 +214,15 @@ public class TamTruTamVangController {
     private void taiLai() {
         anThongBao();
         try {
+            HoGiaDinh dangChon = oHoGiaDinh.getValue();
             List<HoGiaDinh> dsHo = hoService.layDanhSachDangO();
             oHoGiaDinh.getItems().setAll(dsHo);
-            oHoGiaDinh.setValue(null);
-            oNhanKhau.getItems().clear();
+            HoGiaDinh giu = dangChon == null ? null : dsHo.stream()
+                    .filter(h -> h.id() == dangChon.id())
+                    .findFirst().orElse(null);
+            oHoGiaDinh.setValue(giu);
+            napBangKhaiBao(giu);
+            taiDanhSachNhanKhau(giu);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -240,7 +249,7 @@ public class TamTruTamVangController {
         }
         try {
             List<TamTruTamVang> ds = ttvService.layDanhSachTheoHo(ho.id());
-            bang.getItems().setAll(ds);
+            CotBang.napGiuCho(bang, ds, TamTruTamVang::id);
             bangTrong.setText(
                     "Hộ này chưa có đợt tạm trú, tạm vắng nào.");
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {

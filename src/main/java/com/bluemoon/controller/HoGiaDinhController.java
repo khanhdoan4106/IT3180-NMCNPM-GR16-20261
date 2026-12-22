@@ -14,6 +14,7 @@ import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
@@ -24,6 +25,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleObjectProperty;
@@ -98,6 +100,8 @@ public class HoGiaDinhController {
     @FXML
     private DatePicker oTamTruDen;
 
+    @FXML
+    private Label moTaBang;
     @FXML
     private TableView<HoGiaDinh> bangHo;
     @FXML
@@ -175,6 +179,7 @@ public class HoGiaDinhController {
                 () -> !suaDuoc(bangHo.getSelectionModel().getSelectedItem()),
                 bangHo.getSelectionModel().selectedItemProperty()));
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
+        GiaoDienChung.ganSoDong(moTaBang, bangHo, "hộ");
         taiLai();
     }
 
@@ -233,13 +238,27 @@ public class HoGiaDinhController {
                     ? hoGiaDinhService.maHoDaChuyenDi() : new HashSet<>();
             List<HoGiaDinh> danhSach =
                     hoGiaDinhService.timKiem(tuKhoa, caDaChuyenDi);
-            bangHoTrong.setText(tuKhoa == null || tuKhoa.isBlank()
-                    ? "Chưa có hộ nào đang ở."
-                    : "Không có hộ nào khớp với “" + tuKhoa.trim() + "”.");
-            bangHo.getItems().setAll(danhSach);
+            bangHoTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
+                    "Chưa có hộ nào đang ở. Nhập thông tin ở trên rồi bấm "
+                    + "“Lưu hộ gia đình”.", "hộ"));
+            CotBang.napGiuCho(bangHo, danhSach, HoGiaDinh::id);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
             hienLoi(loi.getMessage());
+        }
+    }
+
+    /**
+     * Nạp lại bảng rồi chọn hộ vừa lưu; hộ không khớp từ khóa đang lọc thì
+     * xóa từ khóa để vẫn thấy hộ đó.
+     */
+    private void napVaChon(Predicate<HoGiaDinh> hoVuaLuu) {
+        napBang();
+        if (!CotBang.chonDong(bangHo, hoVuaLuu)
+                && !oTimKiem.getText().isBlank()) {
+            oTimKiem.clear();
+            napBang();
+            CotBang.chonDong(bangHo, hoVuaLuu);
         }
     }
 
@@ -320,10 +339,7 @@ public class HoGiaDinhController {
                 return;
             }
             xoaTrangForm();
-            napBang();
-            bangHo.getItems().stream().filter(h -> h.id() == ho.id())
-                    .findFirst()
-                    .ifPresent(bangHo.getSelectionModel()::select);
+            napVaChon(h -> h.id() == ho.id());
             hienThanhCong("Đã lưu thay đổi của hộ " + ho.maCanHo() + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -364,7 +380,8 @@ public class HoGiaDinhController {
 
             hoGiaDinhService.themHoGiaDinh(yc);
             xoaTrangForm();
-            napBang();
+            napVaChon(h -> h.maCanHo().equalsIgnoreCase(
+                    yc.maCanHo().strip()));
             hienThanhCong("Đã thêm hộ gia đình thành công.");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
