@@ -7,24 +7,22 @@ import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.HopThoai;
-import com.bluemoon.util.Ngay;
 import com.bluemoon.util.XuatExcel;
 import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.DatePicker;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
+import javafx.util.StringConverter;
 
 /** Điều khiển màn hình xuất báo cáo thu Excel (US-018, AC-118). */
 public class BaoCaoThuController {
@@ -36,7 +34,7 @@ public class BaoCaoThuController {
     private final BaoCaoThuService service =
             new BaoCaoThuService(new BaoCaoThuDaoJdbc());
 
-    @FXML private DatePicker oThang;
+    @FXML private ComboBox<YearMonth> oThang;
     @FXML private Label thongBao;
     @FXML private TableView<DongBaoCaoThu> bang;
     @FXML private TableColumn<DongBaoCaoThu, String> cotStt;
@@ -48,8 +46,7 @@ public class BaoCaoThuController {
 
     @FXML
     private void initialize() {
-        Ngay.ganDinhDang(oThang);
-        oThang.setValue(LocalDate.now().withDayOfMonth(1));
+        thongBao.managedProperty().bind(thongBao.visibleProperty());
         cotStt.setCellValueFactory(d -> new SimpleStringProperty(
                 String.valueOf(d.getValue().stt())));
         cotBienLai.setCellValueFactory(d -> new SimpleStringProperty(
@@ -62,29 +59,60 @@ public class BaoCaoThuController {
                 soTien(d.getValue().tongTien())));
         cotNgayThu.setCellValueFactory(d -> new SimpleStringProperty(
                 DINH_DANG_NGAY.format(d.getValue().thoiDiem())));
+
+        YearMonth hienTai = YearMonth.now();
+        oThang.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(YearMonth thang) {
+                return thang == null ? ""
+                        : "Tháng " + DINH_DANG_THANG.format(thang);
+            }
+
+            @Override
+            public YearMonth fromString(String chuoi) {
+                return null;
+            }
+        });
+        try {
+            oThang.getItems().setAll(service.cacThangChonDuoc(hienTai));
+            oThang.setValue(hienTai);
+            xemThang();
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            oThang.getItems().setAll(hienTai);
+            oThang.setValue(hienTai);
+            hienThongBao(loi.getMessage());
+        }
+        oThang.valueProperty().addListener((o, cu, moi) -> xemThang());
+    }
+
+    /** Hiện các phiếu thu của tháng đang chọn. */
+    private BaoCaoThu xemThang() {
+        try {
+            YearMonth thang = oThang.getValue();
+            BaoCaoThu baoCao = service.taoBaoCao(thang);
+            bang.getItems().setAll(baoCao.cacPhieu());
+            hienThongBao(baoCao.coDuLieu() ? moTaKetQua(baoCao)
+                    : cauKhongCoDuLieu(thang));
+            return baoCao;
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bang.getItems().clear();
+            hienThongBao("");
+            HopThoai.baoLoi("Không thể lập báo cáo", loi.getMessage());
+            return null;
+        }
     }
 
     @FXML
     private void xuatBaoCao() {
-        if (oThang.getValue() == null) {
-            thongBao.setText("Vui lòng chọn tháng báo cáo.");
-            return;
-        }
-        try {
-            YearMonth thang = YearMonth.from(oThang.getValue());
-            BaoCaoThu baoCao = service.taoBaoCao(thang);
-            if (!baoCao.coDuLieu()) {
-                bang.setItems(FXCollections.observableArrayList());
-                thongBao.setText(cauKhongCoDuLieu(thang));
-                return;
-            }
-            bang.setItems(FXCollections.observableArrayList(
-                    baoCao.cacPhieu()));
-            thongBao.setText(moTaKetQua(baoCao));
+        BaoCaoThu baoCao = xemThang();
+        if (baoCao != null && baoCao.coDuLieu()) {
             chonNoiLuu(baoCao);
-        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-            HopThoai.baoLoi("Không thể lập báo cáo", loi.getMessage());
         }
+    }
+
+    private void hienThongBao(String cau) {
+        thongBao.setText(cau);
+        thongBao.setVisible(!cau.isEmpty());
     }
 
     /**

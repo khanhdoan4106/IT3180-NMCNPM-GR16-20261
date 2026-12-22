@@ -56,6 +56,16 @@ public final class BieuTuong {
             + "A4,4 0 0,1 9,4M9,5.9A2.1,2.1 0 0,0 6.9,8A2.1,2.1 0 0,0 9"
             + ",10.1A2.1,2.1 0 0,0 11.1,8A2.1,2.1 0 0,0 9,5.9Z";
 
+    /** Biểu tượng mdiCarOutline. */
+    public static final String PHUONG_TIEN =
+            "M18.9 6C18.7 5.4 18.1 5 17.5 5H6.5C5.8 5 5.3 5.4 5.1 6L3"
+            + " 12V20C3 20.5 3.5 21 4 21H5C5.6 21 6 20.5 6 20V19H18V20C"
+            + "18 20.5 18.5 21 19 21H20C20.5 21 21 20.5 21 20V12L18.9 6"
+            + "M6.8 7H17.1L18.2 10H5.8L6.8 7M19 17H5V12H19V17M7.5 13C8."
+            + "3 13 9 13.7 9 14.5S8.3 16 7.5 16 6 15.3 6 14.5 6.7 13 7."
+            + "5 13M16.5 13C17.3 13 18 13.7 18 14.5S17.3 16 16.5 16C15."
+            + "7 16 15 15.3 15 14.5S15.7 13 16.5 13Z";
+
     /** Biểu tượng mdiFileAccountOutline. */
     public static final String BAO_CAO_NHAN_KHAU =
             "M14 2H6C4.89 2 4 2.9 4 4V20C4 21.11 4.89 22 6 22H18C19.1"
@@ -80,6 +90,13 @@ public final class BieuTuong {
             + "3M19 19H5V9H19V19M5 7V5H19V7H5M10.56 17.46L16.5 11.53L15"
             + ".43 10.47L10.56 15.34L8.45 13.23L7.39 14.29L10.56 17.46Z";
 
+    /** Biểu tượng mdiFileImportOutline. */
+    public static final String NHAP_THU_HO =
+            "M14 2H6C4.89 2 4 2.9 4 4V20C4 21.11 4.89 22 6 22H18C19.1"
+            + "1 22 20 21.11 20 20V8L14 2M18 20H6V4H13V9H18V20M15 11.93"
+            + "V19H7.93L10.05 16.88L7.22 14.05L10.05 11.22L12.88 14.05L"
+            + "15 11.93Z";
+
     /** Biểu tượng mdiBullhornOutline. */
     public static final String THONG_BAO =
             "M12,8H4A2,2 0 0,0 2,10V14A2,2 0 0,0 4,16H5V20A1,1 0 0,0 "
@@ -102,7 +119,7 @@ public final class BieuTuong {
             + "L21 22V2L19.5 3.5M19 19H5V5H19V19M6 15H18V17H6M6 11H18V1"
             + "3H6M6 7H18V9H6V7Z";
 
-    /** Biểu tượng mdiAlertCircleOutline. */
+    /** Biểu tượng mdiAlertCircleOutline (cả hộp thoại báo lỗi). */
     public static final String NO_DONG =
             "M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,1"
             + "2A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M1"
@@ -198,10 +215,17 @@ public final class BieuTuong {
             + "7V13H15M11 13V11H13V13H11M7 15H9V17H7V15M15 17V15H17V17H"
             + "15M11 17V15H13V17H11Z";
 
-    /** Biểu tượng mdiAlertOutline (băng nhắc chốt công nợ). */
+    /** Biểu tượng mdiAlertOutline (băng nhắc chốt công nợ, hỏi xác nhận). */
     public static final String CANH_BAO =
             "M12 2L1 21H23M12 6L19.53 19H4.47M11 10V14H13V10M11 16V18H"
             + "13V16";
+
+    /** Biểu tượng mdiCheckCircleOutline. */
+    public static final String HOAN_THANH =
+            "M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22 22 17.5 22 12 17.5 2"
+            + " 12 2M12 20C7.59 20 4 16.41 4 12S7.59 4 12 4 20 7.59 20 "
+            + "12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10"
+            + " 17L18 9L16.59 7.58Z";
 
     /** Biểu tượng mdiLogout. */
     public static final String DANG_XUAT =
@@ -217,9 +241,11 @@ public final class BieuTuong {
         THEO_MAN_HINH.put(ManHinh.HO_GIA_DINH, HO_GIA_DINH);
         THEO_MAN_HINH.put(ManHinh.NHAN_KHAU, NHAN_KHAU);
         THEO_MAN_HINH.put(ManHinh.TAM_TRU_TAM_VANG, TAM_TRU);
+        THEO_MAN_HINH.put(ManHinh.PHUONG_TIEN, PHUONG_TIEN);
         THEO_MAN_HINH.put(ManHinh.BAO_CAO_NHAN_KHAU, BAO_CAO_NHAN_KHAU);
         THEO_MAN_HINH.put(ManHinh.DANH_MUC_KHOAN_THU, KHOAN_THU);
         THEO_MAN_HINH.put(ManHinh.CHOT_CONG_NO, CHOT_CONG_NO);
+        THEO_MAN_HINH.put(ManHinh.NHAP_THU_HO, NHAP_THU_HO);
         THEO_MAN_HINH.put(ManHinh.THONG_BAO_PHI, THONG_BAO);
         THEO_MAN_HINH.put(ManHinh.THU_PHI, THU_PHI);
         THEO_MAN_HINH.put(ManHinh.PHIEU_THU, PHIEU_THU);

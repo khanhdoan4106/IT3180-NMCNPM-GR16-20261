@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.bluemoon.dao.BaoCaoThuDao;
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.ThongKeKhoanThuDao;
 import com.bluemoon.model.BaoCaoThu;
@@ -100,7 +101,7 @@ class ThuHoThongKeVaBaoCaoTest {
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
                         11, "Tiền nước", new BigDecimal("120000"), true));
 
-        BaoCaoThu baoCao = new BaoCaoThuService(t -> chiTiet)
+        BaoCaoThu baoCao = new BaoCaoThuService(daoGia(chiTiet))
                 .taoBaoCao(thang);
 
         assertTrue(baoCao.coDuLieu());
@@ -137,7 +138,7 @@ class ThuHoThongKeVaBaoCaoTest {
                         "Trần Thị Bình", ngay, new BigDecimal("220000"),
                         12, "Tiền internet", new BigDecimal("220000"), true));
 
-        BaoCaoThu baoCao = new BaoCaoThuService(t -> chiTiet)
+        BaoCaoThu baoCao = new BaoCaoThuService(daoGia(chiTiet))
                 .taoBaoCao(thang);
 
         assertTrue(baoCao.coDuLieu());
@@ -166,6 +167,21 @@ class ThuHoThongKeVaBaoCaoTest {
             }
         }
         return ketQua;
+    }
+
+    private static BaoCaoThuDao daoGia(List<ChiTietBaoCaoThu> chiTiet) {
+        return new BaoCaoThuDao() {
+            @Override
+            public List<ChiTietBaoCaoThu> layDuLieuTheoThang(
+                    YearMonth thang) {
+                return chiTiet;
+            }
+
+            @Override
+            public List<YearMonth> cacThangCoPhieuThu() {
+                return List.of();
+            }
+        };
     }
 
     private static KhoanPhiDao taoKhoanPhiDaoGia(List<KhoanPhi> ds) {

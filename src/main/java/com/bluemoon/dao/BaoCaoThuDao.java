@@ -14,4 +14,11 @@ public interface BaoCaoThuDao {
      * @return các dòng chi tiết, rỗng nếu tháng không có phiếu
      */
     List<ChiTietBaoCaoThu> layDuLieuTheoThang(YearMonth thang);
+
+    /**
+     * Các tháng đã có phiếu thu, kể cả tháng chỉ còn phiếu đã hủy.
+     *
+     * @return các tháng, mới nhất trước; rỗng khi chưa có phiếu nào
+     */
+    List<YearMonth> cacThangCoPhieuThu();
 }

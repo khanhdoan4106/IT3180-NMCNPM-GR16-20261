@@ -9,21 +9,19 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
 import java.util.Optional;
 import java.util.function.Function;
+import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -36,9 +34,6 @@ public class QuanLyTaiKhoanController {
 
     private static final String KIEU_LOI = "thong-bao-loi";
     private static final String KIEU_THANH_CONG = "thong-bao-thanh-cong";
-    private static final String TIEU_DE = "BlueMoon – Quản lý chung cư";
-    /** Bề rộng hộp thoại, tính bằng điểm ảnh. */
-    private static final double RONG_HOP_THOAI = 520;
 
     private final TaiKhoanService taiKhoanService =
             new TaiKhoanService(new TaiKhoanDaoJdbc());
@@ -111,7 +106,7 @@ public class QuanLyTaiKhoanController {
         if (tk == null || moi == null || moi == tk.vaiTro()) {
             return;
         }
-        if (!xacNhan("Đổi vai trò của “" + tk.tenDangNhap() + "”?",
+        if (!HopThoai.xacNhan("Đổi vai trò của “" + tk.tenDangNhap() + "”?",
                 tk.hoTen() + " sẽ từ " + tk.vaiTro().getTen() + " thành "
                         + moi.getTen() + ". Menu của người này đổi theo ở "
                         + "lần mở màn hình kế tiếp.", "Đổi vai trò")) {
@@ -131,7 +126,8 @@ public class QuanLyTaiKhoanController {
             return;
         }
         boolean khoa = tk.hoatDong();
-        if (khoa && !xacNhan("Khóa tài khoản “" + tk.tenDangNhap() + "”?",
+        if (khoa && !HopThoai.xacNhan(
+                "Khóa tài khoản “" + tk.tenDangNhap() + "”?",
                 tk.hoTen() + " sẽ không đăng nhập được cho tới khi được mở "
                         + "khóa. Nếu người này đang dùng, họ bị đăng xuất ở "
                         + "lần mở màn hình kế tiếp.", "Khóa tài khoản")) {
@@ -150,9 +146,10 @@ public class QuanLyTaiKhoanController {
         if (tk == null) {
             return;
         }
-        if (!xacNhan("Đặt lại mật khẩu của “" + tk.tenDangNhap() + "”?",
+        if (!HopThoai.xacNhan(
+                "Đặt lại mật khẩu của “" + tk.tenDangNhap() + "”?",
                 "Mật khẩu hiện tại của " + tk.hoTen() + " sẽ không dùng "
-                        + "được nữa. Hệ thống tạo một mật khẩu tạm và chỉ "
+                        + "được nữa. Phần mềm tạo một mật khẩu tạm và chỉ "
                         + "hiện một lần.", "Đặt lại mật khẩu")) {
             return;
         }
@@ -216,56 +213,25 @@ public class QuanLyTaiKhoanController {
         }
     }
 
-    private boolean xacNhan(String tieuDe, String noiDung, String nutLam) {
-        ButtonType lam = new ButtonType(nutLam, ButtonBar.ButtonData.OK_DONE);
-        ButtonType huy = new ButtonType("Hủy",
-                ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert hopThoai = new Alert(Alert.AlertType.CONFIRMATION, "", lam,
-                huy);
-        dungKieu(hopThoai, tieuDe, new Label(noiDung));
-        return hopThoai.showAndWait().filter(lam::equals).isPresent();
-    }
-
     /**
      * Hiện mật khẩu tạm một lần (giả định 18). Ô chỉ đọc để chọn, chép
      * được; đóng hộp thoại là không xem lại được nữa.
      */
-    private void hienMatKhauTam(TaiKhoan tk, String matKhauTam) {
-        Alert hopThoai = new Alert(Alert.AlertType.INFORMATION, "",
-                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+    private static void hienMatKhauTam(TaiKhoan tk, String matKhauTam) {
         TextField o = new TextField(matKhauTam);
         o.setEditable(false);
         o.setId("matKhauTam");
         Label huongDan = new Label("Báo mật khẩu này cho " + tk.hoTen()
-                + " và nhắc họ đổi mật khẩu ngay sau khi đăng nhập (tab "
-                + "“Tài khoản của tôi”). Mật khẩu chỉ hiện một lần, đóng "
-                + "hộp thoại là không xem lại được.");
-        VBox noiDung = new VBox(12, o, huongDan);
-        dungKieu(hopThoai, "Mật khẩu tạm của “" + tk.tenDangNhap() + "”",
-                noiDung);
-        hopThoai.setOnShown(e -> o.selectAll());
-        hopThoai.showAndWait();
-    }
-
-    /** Hộp thoại cùng giao diện với cửa sổ chính, câu dài tự xuống dòng. */
-    private void dungKieu(Alert hopThoai, String tieuDe,
-            javafx.scene.Node noiDung) {
-        hopThoai.setTitle(TIEU_DE);
-        hopThoai.setHeaderText(tieuDe);
-        if (noiDung instanceof Label nhan) {
-            nhan.setWrapText(true);
-        } else if (noiDung instanceof VBox hop) {
-            hop.getChildren().stream().filter(Label.class::isInstance)
-                    .forEach(n -> ((Label) n).setWrapText(true));
-        }
-        hopThoai.getDialogPane().setContent(noiDung);
-        hopThoai.getDialogPane().setPrefWidth(RONG_HOP_THOAI);
-        hopThoai.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
-        if (bangTaiKhoan.getScene() != null) {
-            hopThoai.initOwner(bangTaiKhoan.getScene().getWindow());
-            hopThoai.getDialogPane().getStylesheets()
-                    .addAll(bangTaiKhoan.getScene().getStylesheets());
-        }
+                + " và nhắc đổi mật khẩu ngay sau khi đăng nhập (tab “Tài "
+                + "khoản của tôi”). Mật khẩu chỉ hiện một lần, đóng hộp "
+                + "thoại là không xem lại được.");
+        huongDan.setWrapText(true);
+        Platform.runLater(() -> {
+            o.requestFocus();
+            o.selectAll();
+        });
+        HopThoai.baoThanhCong("Mật khẩu tạm của “" + tk.tenDangNhap() + "”",
+                new VBox(12, o, huongDan));
     }
 
     private TaiKhoan chon() {

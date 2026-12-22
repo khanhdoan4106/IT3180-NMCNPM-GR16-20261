@@ -37,6 +37,9 @@
     -mau-nen-trung-tinh: #EEF1F6;
     -mau-nen-thong-tin: #EAF0FF;
 
+    /* Tay kéo của thanh cuộn: 3,99:1 trên bề mặt, 3,72:1 trên nền. */
+    -mau-thanh-cuon: #71809B;
+
     /* Màu bóng đổ rất nhẹ cho khung và thẻ, tạo chiều sâu. */
     -mau-bong: rgba(15, 23, 42, 0.07);
     /* Dòng bảng khi rê chuột. */
@@ -279,10 +282,61 @@
     -fx-padding: 8;
 }
 
-/* Thanh cuộn của menu: mảnh, hợp nền tối. */
+/* ---- Thanh cuộn: phẳng, tay kéo bo tròn, không có nút mũi tên ---- */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 14;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 14;
+}
+
+.scroll-bar .track,
+.scroll-bar .track-background {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: -mau-thanh-cuon;
+    -fx-background-insets: 3;
+    -fx-background-radius: 7;
+}
+
+.scroll-bar .thumb:hover,
+.scroll-bar .thumb:pressed {
+    -fx-background-color: -mau-chu-phu;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+    -fx-pref-width: 0;
+    -fx-pref-height: 0;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+.scroll-pane > .corner,
+.table-view > .corner {
+    -fx-background-color: transparent;
+}
+
+/* Thanh cuộn của menu: hợp nền tối. */
 .menu-trai .scroll-bar:vertical {
     -fx-background-color: -mau-menu;
-    -fx-pref-width: 10;
+    -fx-pref-width: 12;
 }
 
 .menu-trai .scroll-bar:vertical .track {
@@ -567,6 +621,60 @@
     -fx-fill: -mau-chinh-dam;
 }
 
+/* Màu biểu tượng ở đầu hộp thoại báo, hỏi xác nhận (util/HopThoai). */
+.o-bieu-tuong.tot {
+    -fx-background-color: -mau-nen-thanh-cong;
+}
+
+.o-bieu-tuong.tot .bieu-tuong {
+    -fx-fill: -mau-thanh-cong;
+}
+
+.o-bieu-tuong.canh-bao {
+    -fx-background-color: -mau-nen-canh-bao;
+}
+
+.o-bieu-tuong.canh-bao .bieu-tuong {
+    -fx-fill: -mau-canh-bao;
+}
+
+.o-bieu-tuong.xau {
+    -fx-background-color: -mau-nen-loi;
+}
+
+.o-bieu-tuong.xau .bieu-tuong {
+    -fx-fill: -mau-loi;
+}
+
+/* ---- Hộp thoại ---- */
+
+.dialog-pane {
+    -fx-background-color: -mau-be-mat;
+}
+
+.dau-hop-thoai {
+    -fx-spacing: 16;
+    -fx-padding: 24 24 0 24;
+}
+
+.tieu-de-hop-thoai {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+}
+
+.dialog-pane.hop-bao > .content {
+    -fx-padding: 16 24 8 24;
+}
+
+/* Hộp thoại có form: chừa lề quanh nội dung như khung trên trang. */
+.dialog-pane > .noi-dung {
+    -fx-padding: 24 24 8 24;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 16 24 24 24;
+}
+
 /* Băng nhắc chốt công nợ (theo phương án Gemini): nền cảnh báo nhạt,
    vạch màu cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải
    thích và nút chính bên phải. */
@@ -699,6 +807,23 @@
 .combo-box.o-sai {
     -fx-background-color: -mau-loi, -mau-be-mat;
     -fx-background-insets: 0, 2;
+}
+
+/* Nút lịch của ô ngày: phẳng, biểu tượng cùng màu chữ phụ. */
+.date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0 12 0 10;
+    -fx-cursor: hand;
+}
+
+.date-picker > .arrow-button > .arrow {
+    -fx-background-color: -mau-chu-phu;
+}
+
+.date-picker:hover > .arrow-button > .arrow,
+.date-picker:focused > .arrow-button > .arrow {
+    -fx-background-color: -mau-chinh-dam;
 }
 
 /* ---- Khung và form ---- */

@@ -48,7 +48,7 @@
                 <VBox styleClass="o-form" GridPane.columnIndex="0"
                       GridPane.rowIndex="0">
                     <Label styleClass="nhan-truong" text="Tên đăng nhập"/>
-                    <TextField fx:id="tenDangNhap" promptText="vd: thuquy01"/>
+                    <TextField fx:id="tenDangNhap" promptText="VD: thuquy01"/>
                     <Label text="Chữ không dấu, chữ số, dấu chấm hoặc gạch dưới."
                            styleClass="chu-goi-y" wrapText="true"/>
                     <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"

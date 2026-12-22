@@ -30,7 +30,8 @@
                 </HBox>
             </top>
             <center>
-                <ScrollPane fitToWidth="true" hbarPolicy="NEVER"
+                <ScrollPane fx:id="cuonMenu" fitToWidth="true"
+                            hbarPolicy="NEVER"
                             styleClass="menu-trai">
                     <VBox fx:id="menuTrai" styleClass="danh-sach-menu"/>
                 </ScrollPane>

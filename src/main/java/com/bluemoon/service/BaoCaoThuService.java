@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /** Nghiệp vụ lập báo cáo thu theo tháng, tách mục thu hộ (US-018, AC-118). */
 public class BaoCaoThuService {
@@ -62,6 +63,23 @@ public class BaoCaoThuService {
                 thuHo.tongTheoKhoan(), thuHo.tongTien());
         return new BaoCaoThu(thang, chungCu.cacKhoan(), chungCu.cacPhieu(),
                 chungCu.tongTheoKhoan(), chungCu.tongTien(), mucThuHo);
+    }
+
+    /**
+     * Các tháng chọn được trên màn Báo cáo thu: mọi tháng đã có phiếu thu
+     * và luôn có tháng hiện tại, kể cả khi chưa có phiếu nào.
+     *
+     * @param hienTai tháng hiện tại
+     * @return các tháng, mới nhất trước
+     * @throws LoiKhongCoQuyen khi người dùng không được xem báo cáo thu
+     */
+    public List<YearMonth> cacThangChonDuoc(YearMonth hienTai) {
+        PhanQuyen.yeuCau(ManHinh.BAO_CAO_THU);
+        TreeSet<YearMonth> cacThang =
+                new TreeSet<>(Comparator.reverseOrder());
+        cacThang.add(hienTai);
+        cacThang.addAll(baoCaoThuDao.cacThangCoPhieuThu());
+        return List.copyOf(cacThang);
     }
 
     private static KetQuaNhom tongHopNhom(List<ChiTietBaoCaoThu> chiTiet) {

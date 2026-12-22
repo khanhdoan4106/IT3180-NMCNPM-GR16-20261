@@ -4,15 +4,11 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.LoiTaiKhoanHetQuyen;
 import com.bluemoon.util.CuaSoUngDung;
+import com.bluemoon.util.HopThoai;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javafx.application.Application;
 import javafx.application.Platform;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonBar;
-import javafx.scene.control.ButtonType;
-import javafx.scene.control.Label;
-import javafx.scene.layout.Region;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
@@ -28,9 +24,6 @@ public class App extends Application {
 
     /** Số giây chờ khi kiểm tra kết nối còn dùng được. */
     private static final int GIAY_CHO_KIEM_TRA = 5;
-
-    /** Bề rộng hộp thoại báo lỗi, tính bằng điểm ảnh. */
-    private static final double RONG_HOP_THOAI = 520;
 
     private static final double CO_CHU_GOC = 16;
 
@@ -104,18 +97,8 @@ public class App extends Application {
         // Lỗi gốc chỉ ghi ở mức DEBUG để gỡ lỗi, không hiện cho người dùng.
         NHAT_KY.log(System.Logger.Level.DEBUG, "Không kết nối được CSDL",
                 loi.getCause());
-        Alert hopThoai = new Alert(Alert.AlertType.ERROR, "",
-                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
-        hopThoai.setTitle(TEN_UNG_DUNG);
-        hopThoai.setHeaderText("Không kết nối được cơ sở dữ liệu");
-        // Câu báo dài: tự xuống dòng thay vì bị cắt "...".
-        Label noiDung = new Label(loi.getMessage());
-        noiDung.setWrapText(true);
-        hopThoai.getDialogPane().setContent(noiDung);
-        hopThoai.getDialogPane().setPrefWidth(RONG_HOP_THOAI);
-        hopThoai.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
-        hopThoai.getDialogPane().getStylesheets().add(KIEU_DUNG_CHUNG);
-        hopThoai.showAndWait();
+        HopThoai.baoLoi("Không kết nối được cơ sở dữ liệu",
+                loi.getMessage());
         Platform.exit();
     }
 }

@@ -40,7 +40,7 @@
             </VBox>
             <VBox styleClass="o-form">
                 <Label styleClass="nhan-truong" text="Số điện thoại"/>
-                <TextField fx:id="soDienThoai" promptText="vd: 0912345678"
+                <TextField fx:id="soDienThoai" promptText="VD: 0912345678"
                            onAction="#luuThongTin"/>
                 <Label text="Không bắt buộc." styleClass="chu-goi-y"/>
                 <Label fx:id="loiSoDienThoai" styleClass="thong-bao-loi"

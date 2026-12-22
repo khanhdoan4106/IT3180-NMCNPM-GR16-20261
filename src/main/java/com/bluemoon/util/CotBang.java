@@ -108,9 +108,10 @@ public final class CotBang {
         };
         bang.widthProperty().addListener(chia[0]);
         for (TableColumn<?, ?> cot : bang.getColumns()) {
-            if (!gian.contains(cot)) {
-                cot.widthProperty().addListener(chia[0]);
-            }
+            // Cột giãn: giuDuTieuDe nâng minWidth sau khi đã chia, không
+            // chia lại thì tổng rộng hơn bảng và hiện thanh cuộn ngang.
+            (gian.contains(cot) ? cot.minWidthProperty()
+                    : cot.widthProperty()).addListener(chia[0]);
         }
     }
 

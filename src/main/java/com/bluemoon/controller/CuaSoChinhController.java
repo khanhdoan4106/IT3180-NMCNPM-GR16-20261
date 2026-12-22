@@ -19,9 +19,11 @@ import java.util.Locale;
 import java.util.Map;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -37,10 +39,15 @@ public class CuaSoChinhController {
     /** Cạnh biểu tượng trước tên mục menu (điểm ảnh). */
     private static final double CANH_BIEU_TUONG_MENU = 20;
 
+    /** Chừa trên, dưới mục đang mở khi cuộn menu tới mục đó. */
+    private static final double LE_CUON_MENU = 8;
+
     /** Ngày hôm nay ở thanh đầu, vd "Thứ Sáu, 11/12/2026". */
     private static final DateTimeFormatter NGAY_HIEN_THI = DateTimeFormatter
             .ofPattern("EEEE, dd/MM/yyyy", Locale.forLanguageTag("vi"));
 
+    @FXML
+    private ScrollPane cuonMenu;
     @FXML
     private VBox menuTrai;
     @FXML
@@ -168,6 +175,46 @@ public class CuaSoChinhController {
         Button nut = nutMenu.get(daMo);
         if (nut != null) {
             nut.getStyleClass().add("dang-mo");
+            // Chờ dàn xong mới biết vị trí của mục trong menu.
+            Platform.runLater(() -> cuonToiMuc(nut));
         }
+    }
+
+    /** Cuộn menu để thấy mục đang mở, kể cả khi mở từ Tác vụ nhanh. */
+    private void cuonToiMuc(Button nut) {
+        cuonMenu.applyCss();
+        cuonMenu.layout();
+        Bounds viTri = nut.getBoundsInParent();
+        cuonMenu.setVvalue(viTriCuon(cuonMenu.getVvalue(),
+                menuTrai.getHeight(),
+                cuonMenu.getViewportBounds().getHeight(),
+                viTri.getMinY() - LE_CUON_MENU,
+                viTri.getMaxY() + LE_CUON_MENU));
+    }
+
+    /**
+     * Vị trí thanh cuộn (0 – 1) để thấy trọn đoạn từ {@code dinh} đến
+     * {@code day}, cuộn ít nhất có thể.
+     *
+     * @param hienTai vị trí thanh cuộn hiện tại
+     * @param caoNoiDung chiều cao nội dung
+     * @param caoKhung chiều cao vùng nhìn thấy
+     * @param dinh mép trên của đoạn cần thấy
+     * @param day mép dưới của đoạn cần thấy
+     * @return vị trí thanh cuộn mới
+     */
+    static double viTriCuon(double hienTai, double caoNoiDung,
+            double caoKhung, double dinh, double day) {
+        double cuonDuoc = caoNoiDung - caoKhung;
+        if (cuonDuoc <= 0) {
+            return 0;
+        }
+        double tren = hienTai * cuonDuoc;
+        if (dinh < tren) {
+            tren = dinh;
+        } else if (day > tren + caoKhung) {
+            tren = day - caoKhung;
+        }
+        return Math.max(0, Math.min(1, tren / cuonDuoc));
     }
 }

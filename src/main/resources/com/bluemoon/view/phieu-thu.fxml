@@ -36,15 +36,15 @@
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <TextField fx:id="oTim" promptText="Tìm theo số biên lai hoặc căn hộ..."/>
+        <TextField fx:id="oTim" promptText="Tìm theo mã căn hộ hoặc số biên lai..."/>
         <TableView fx:id="bangPhieu" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="cotSo" text="Số biên lai" prefWidth="165"/>
-                <TableColumn fx:id="cotHo" text="Căn hộ" prefWidth="75"/>
+                <TableColumn fx:id="cotHo" text="Mã căn hộ" prefWidth="96"/>
                 <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="135"/>
                 <TableColumn fx:id="cotNgay" text="Ngày thu" prefWidth="163"/>
                 <TableColumn fx:id="cotTong" text="Tổng tiền" styleClass="cot-so" prefWidth="150"/>
-                <TableColumn fx:id="cotNguoiThu" text="Người thu" prefWidth="200"/>
+                <TableColumn fx:id="cotNguoiThu" text="Người thu" styleClass="cot-gian" prefWidth="200" minWidth="120"/>
                 <TableColumn fx:id="cotSoLanIn" text="Số lần in" styleClass="cot-so" prefWidth="85"/>
             </columns>
         </TableView>

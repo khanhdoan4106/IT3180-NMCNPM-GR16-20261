@@ -283,7 +283,7 @@ public class HoGiaDinhController {
     private void cheDoSua(HoGiaDinh ho) {
         hoDangSua = ho;
         boolean sua = ho != null;
-        tieuDeForm.setText(sua ? "Sửa thông tin hộ " + ho.maCanHo()
+        tieuDeForm.setText(sua ? "SỬA THÔNG TIN HỘ " + ho.maCanHo()
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");

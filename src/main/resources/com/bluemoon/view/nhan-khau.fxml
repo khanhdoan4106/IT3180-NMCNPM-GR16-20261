@@ -40,9 +40,9 @@
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
             <FlowPane styleClass="khung, hang-thao-tac" alignment="CENTER_LEFT">
-                <Label text="Chọn hộ gia đình" styleClass="nhan-truong" minWidth="-Infinity"/>
+                <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
                 <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
-                          promptText="Chọn mã hộ - tên chủ hộ..."/>
+                          promptText="Chọn mã căn hộ – tên chủ hộ..."/>
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>
                 <Button text="Đổi chủ hộ" onAction="#moHopThoaiDoiChuHo"
@@ -66,7 +66,7 @@
                     </columnConstraints>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Họ và tên *"/>
-                        <TextField onAction="#luu" fx:id="oHoTen" promptText="Nguyễn Văn B"/>
+                        <TextField onAction="#luu" fx:id="oHoTen" promptText="VD: Nguyễn Văn An"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Ngày sinh *"/>

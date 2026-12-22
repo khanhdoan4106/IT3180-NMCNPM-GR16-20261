@@ -129,6 +129,26 @@ class ThuHoTachSoThuIT {
         assertEquals(0, new BigDecimal("700000").compareTo(tongThuHo));
     }
 
+    @Test
+    void baoCaoThu_CacThangCoPhieuKeCaPhieuDaHuyMoiNhatTruoc()
+            throws SQLException {
+        BaoCaoThuDaoJdbc dao = new BaoCaoThuDaoJdbc(nguon);
+        assertTrue(dao.cacThangCoPhieuThu().isEmpty());
+
+        BigDecimal tien = new BigDecimal("500000");
+        chenPhieuThu(2026, 1, hoAId, tien,
+                LocalDateTime.of(2026, 1, 1, 0, 0), false);
+        chenPhieuThu(2026, 2, hoAId, tien,
+                LocalDateTime.of(2026, 12, 31, 23, 59), false);
+        chenPhieuThu(2026, 3, hoBId, tien,
+                LocalDateTime.of(2026, 12, 5, 9, 0), false);
+        chenPhieuThu(2025, 1, hoBId, tien,
+                LocalDateTime.of(2025, 12, 31, 23, 59), true);
+
+        assertEquals(List.of(YearMonth.of(2026, 12), YearMonth.of(2026, 1),
+                YearMonth.of(2025, 12)), dao.cacThangCoPhieuThu());
+    }
+
     /**
      * US-018 (AC-050), AC-118: đi hết đường từ MySQL qua DAO, Service tới
      * tệp .xlsx rồi đọc lại tệp.

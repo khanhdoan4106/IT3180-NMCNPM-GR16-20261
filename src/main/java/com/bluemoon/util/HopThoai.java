@@ -1,17 +1,25 @@
 package com.bluemoon.util;
 
 import java.net.URL;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
+import javafx.stage.Window;
 
 /**
  * Hộp thoại cùng giao diện với cửa sổ chính (docs/design/ui.md): gắn CSS
- * dùng chung, nút "Đóng" tiếng Việt, câu báo dài tự xuống dòng.
+ * dùng chung, biểu tượng phẳng, nút "Đóng" tiếng Việt, câu báo dài tự
+ * xuống dòng.
  */
 public final class HopThoai {
 
@@ -23,6 +31,9 @@ public final class HopThoai {
 
     /** Bề rộng hộp thoại báo, tính bằng điểm ảnh. */
     private static final double RONG = 520;
+
+    /** Cạnh biểu tượng trước tiêu đề, tính bằng điểm ảnh. */
+    private static final double CANH_BIEU_TUONG = 28;
 
     private HopThoai() {
     }
@@ -39,6 +50,11 @@ public final class HopThoai {
         if (!khung.getStylesheets().contains(css)) {
             khung.getStylesheets().add(css);
         }
+        // Hộp thoại đứng giữa cửa sổ đang dùng, không giữa màn hình.
+        if (hopThoai.getOwner() == null) {
+            Window.getWindows().stream().filter(Window::isFocused)
+                    .findFirst().ifPresent(hopThoai::initOwner);
+        }
     }
 
     /**
@@ -48,7 +64,7 @@ public final class HopThoai {
      * @param noiDung câu báo nói rõ sai ở đâu và cách sửa (ui.md)
      */
     public static void baoLoi(String tieuDe, String noiDung) {
-        hien(Alert.AlertType.ERROR, tieuDe, noiDung);
+        hien(tieuDe, noiDung, BieuTuong.NO_DONG, "xau");
     }
 
     /**
@@ -58,7 +74,18 @@ public final class HopThoai {
      * @param noiDung chi tiết, có thể rỗng
      */
     public static void baoThanhCong(String tieuDe, String noiDung) {
-        hien(Alert.AlertType.INFORMATION, tieuDe, noiDung);
+        hien(tieuDe, noiDung, BieuTuong.HOAN_THANH, "tot");
+    }
+
+    /**
+     * Như {@link #baoThanhCong(String, String)} nhưng nội dung là một khối
+     * riêng, vd ô chép mật khẩu tạm.
+     *
+     * @param tieuDe câu ngắn nói việc đã xong
+     * @param noiDung khối nội dung
+     */
+    public static void baoThanhCong(String tieuDe, Node noiDung) {
+        hienKhoi(tieuDe, noiDung, BieuTuong.HOAN_THANH, "tot");
     }
 
     /**
@@ -91,23 +118,15 @@ public final class HopThoai {
                 ButtonBar.ButtonData.OK_DONE);
         ButtonType huy = new ButtonType(chuNutKhong,
                 ButtonBar.ButtonData.CANCEL_CLOSE);
-        Alert hopThoai = new Alert(Alert.AlertType.CONFIRMATION, "",
-                dongY, huy);
-        hopThoai.setTitle(TEN_UNG_DUNG);
-        hopThoai.setHeaderText(tieuDe);
-        Label chu = new Label(noiDung);
-        chu.setWrapText(true);
-        hopThoai.getDialogPane().setContent(chu);
-        hopThoai.getDialogPane().setPrefWidth(RONG);
-        hopThoai.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        Alert hopThoai = tao(tieuDe, doanVan(noiDung), BieuTuong.CANH_BAO,
+                "canh-bao", dongY, huy);
         hopThoai.getDialogPane().lookupButton(dongY).getStyleClass()
                 .add("nut-nguy-hiem");
         // Mặc định là Hủy: lỡ nhấn Enter không chạy việc không hoàn tác.
-        ((javafx.scene.control.Button) hopThoai.getDialogPane()
-                .lookupButton(dongY)).setDefaultButton(false);
-        ((javafx.scene.control.Button) hopThoai.getDialogPane()
-                .lookupButton(huy)).setDefaultButton(true);
-        ganKieu(hopThoai);
+        ((Button) hopThoai.getDialogPane().lookupButton(dongY))
+                .setDefaultButton(false);
+        ((Button) hopThoai.getDialogPane().lookupButton(huy))
+                .setDefaultButton(true);
         return hopThoai.showAndWait().orElse(huy) == dongY;
     }
 
@@ -125,18 +144,50 @@ public final class HopThoai {
         return viTri.toExternalForm();
     }
 
-    private static void hien(Alert.AlertType loai, String tieuDe,
-            String noiDung) {
-        Alert hopThoai = new Alert(loai, "",
-                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+    private static void hien(String tieuDe, String noiDung,
+            String bieuTuong, String kieu) {
+        hienKhoi(tieuDe, doanVan(noiDung == null ? "" : noiDung), bieuTuong,
+                kieu);
+    }
+
+    private static void hienKhoi(String tieuDe, Node noiDung,
+            String bieuTuong, String kieu) {
+        tao(tieuDe, noiDung, bieuTuong, kieu,
+                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE))
+                .showAndWait();
+    }
+
+    /**
+     * Dựng hộp thoại: biểu tượng phẳng và tiêu đề ở trên, nội dung ở dưới.
+     * Dùng {@code AlertType.NONE} để không có biểu tượng và nền mặc định
+     * của JavaFX.
+     */
+    private static Alert tao(String tieuDe, Node noiDung, String bieuTuong,
+            String kieu, ButtonType... cacNut) {
+        Alert hopThoai = new Alert(Alert.AlertType.NONE, "", cacNut);
         hopThoai.setTitle(TEN_UNG_DUNG);
-        hopThoai.setHeaderText(tieuDe);
-        Label chu = new Label(noiDung == null ? "" : noiDung);
-        chu.setWrapText(true);
-        hopThoai.getDialogPane().setContent(chu);
-        hopThoai.getDialogPane().setPrefWidth(RONG);
-        hopThoai.getDialogPane().setMinHeight(Region.USE_PREF_SIZE);
+        StackPane oHinh = new StackPane(
+                BieuTuong.tao(bieuTuong, CANH_BIEU_TUONG));
+        oHinh.getStyleClass().addAll("o-bieu-tuong", kieu);
+        Label chuTieuDe = doanVan(tieuDe);
+        chuTieuDe.getStyleClass().add("tieu-de-hop-thoai");
+        HBox.setHgrow(chuTieuDe, Priority.ALWAYS);
+        HBox dau = new HBox(oHinh, chuTieuDe);
+        dau.setAlignment(Pos.CENTER_LEFT);
+        dau.getStyleClass().add("dau-hop-thoai");
+        DialogPane khung = hopThoai.getDialogPane();
+        khung.getStyleClass().add("hop-bao");
+        khung.setHeader(dau);
+        khung.setContent(noiDung);
+        khung.setPrefWidth(RONG);
+        khung.setMinHeight(Region.USE_PREF_SIZE);
         ganKieu(hopThoai);
-        hopThoai.showAndWait();
+        return hopThoai;
+    }
+
+    private static Label doanVan(String chu) {
+        Label nhan = new Label(chu);
+        nhan.setWrapText(true);
+        return nhan;
     }
 }

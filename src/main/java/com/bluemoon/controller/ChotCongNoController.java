@@ -41,6 +41,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -204,8 +205,8 @@ public class ChotCongNoController {
     }
 
     /**
-     * Chữ ở cột "Đơn giá": phí gửi xe chỉ ghi số tiền vì cột bên cạnh đã
-     * ghi số xe; khoản thu hộ không có đơn giá nên hiện "–".
+     * Chữ ở cột "Đơn giá", kèm đơn vị như ở Danh mục khoản thu; khoản thu
+     * hộ không có đơn giá nên hiện "–".
      *
      * @param pn khoản phải nộp
      * @return chữ hiện trong ô
@@ -215,7 +216,7 @@ public class ChotCongNoController {
             return KHONG_CO;
         }
         return SoTien.dinhDangDong(pn.donGia())
-                + (laPhiXe(pn.cachTinh()) ? "" : "/m²");
+                + (laPhiXe(pn.cachTinh()) ? "/xe" : "/m²");
     }
 
     private static boolean laPhiXe(CachTinhPhi cachTinh) {
@@ -388,6 +389,7 @@ public class ChotCongNoController {
                 + pn.tenKhoanPhi() + tenThang);
         moTa.getStyleClass().add("mo-ta-khung");
         moTa.setWrapText(true);
+        moTa.setMinHeight(Region.USE_PREF_SIZE);
         VBox dau = new VBox(tieuDe, moTa);
         dau.getStyleClass().add("dau-khung");
 
@@ -417,7 +419,7 @@ public class ChotCongNoController {
                 oForm("Ghi chú / lý do", oGhiChu, loiGhiChu),
                 loiChung);
         noiDung.getStyleClass().add("noi-dung");
-        noiDung.setPrefWidth(460);
+        noiDung.setPrefWidth(500);
 
         HopThoai.ganKieu(hopThoai);
         hopThoai.getDialogPane().setContent(noiDung);
@@ -521,7 +523,9 @@ public class ChotCongNoController {
     private static VBox oForm(String nhan, Node... thanhPhan) {
         VBox box = new VBox();
         box.getStyleClass().add("o-form");
-        box.getChildren().add(new Label(nhan));
+        Label tenO = new Label(nhan);
+        tenO.getStyleClass().add("nhan-truong");
+        box.getChildren().add(tenO);
         box.getChildren().addAll(thanhPhan);
         return box;
     }

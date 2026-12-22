@@ -31,6 +31,11 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
             + "AND pt.thoi_diem < ? "
             + "ORDER BY pt.thoi_diem, pt.id, kp.id";
 
+    private static final String SQL_CAC_THANG =
+            "SELECT DISTINCT YEAR(thoi_diem) AS nam, "
+            + "MONTH(thoi_diem) AS thang FROM phieu_thu "
+            + "ORDER BY nam DESC, thang DESC";
+
     private final NguonKetNoi nguon;
 
     /** Dùng cấu hình CSDL mặc định của ứng dụng. */
@@ -77,6 +82,23 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                 }
             }
             return List.copyOf(ketQua);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public List<YearMonth> cacThangCoPhieuThu() {
+        try (Connection ketNoi = nguon.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_CAC_THANG);
+                ResultSet rs = lenh.executeQuery()) {
+            List<YearMonth> cacThang = new ArrayList<>();
+            while (rs.next()) {
+                cacThang.add(YearMonth.of(rs.getInt("nam"),
+                        rs.getInt("thang")));
+            }
+            return List.copyOf(cacThang);
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
