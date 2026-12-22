@@ -43,6 +43,17 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   cuộn được như các màn khác.
 - **Mỗi màn tối đa một nút chính**; các nút khác là nút phụ. Màn Tài khoản
   tính theo từng tab, nút chính nằm trong khung của tab.
+- Thứ tự nút phụ: "Tải lại", "Sửa", rồi nút nguy hiểm đứng cuối và cách xa
+  hơn các nút khác. Tên nút là động từ kèm đối tượng ("Lưu phương tiện",
+  "Hủy phiếu"); cùng một việc thì cùng một tên ở mọi màn.
+- Nút phụ thuộc dòng đang chọn thì tắt khi chưa chọn, và có dòng gợi ý
+  (`chu-goi-y`) ngay trên bảng nói cần chọn gì hoặc vì sao không bấm được.
+  Không dùng tooltip cho việc này vì JavaFX không hiện tooltip trên nút tắt.
+- Việc không hoàn tác được (chuyển đi, ngừng gửi, hủy phiếu, khóa tài khoản):
+  hộp hỏi nêu đối tượng, số tiền nếu có, hậu quả; nút an toàn được chọn sẵn
+  (`HopThoai.chonSanNutAnToan`), nên nhấn Enter là không làm gì.
+- Bấm một nút hai lần liên tiếp trong 400 ms chỉ tính một lần
+  (`GiaoDienChung.chongLapLai`).
 - Màn đăng nhập và tab Tạo tài khoản chia đôi: trái nền màu menu có logo
   và câu giới thiệu, phải là form.
 - Kích thước theo Bộ bài tập: màn hình chính 1440×1024; đăng nhập và các
@@ -173,13 +184,19 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Nút chính | Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm. Nút mặc định của hộp thoại cùng kiểu |
 | Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ |
 | Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
+| Nút tắt | Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ; rê chuột viền màu chữ phụ |
 | Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
-| Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên |
+| Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên; danh sách dài thì tay kéo vẫn đủ dài để bấm giữ |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
 | Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu, khoản phí) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
+| Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai, Nhân khẩu bằng họ tên |
+| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 112, ngày giờ thu 172, số biên lai 160, tiền 130 (145 nếu là tổng), trạng thái 136. Ô trống ghi "–" |
+| Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |
+| Bảng trong trang cuộn | Bảng không cao hơn vùng nhìn thấy, tiêu đề cột luôn hiện. Lăn chuột: trang cuộn trước cho tới khi thấy hết bảng, rồi bảng mới cuộn (`CotBang`) |
+| Sửa, tải lại | Nhấp đúp hoặc Enter để sửa ở mọi bảng sửa được. Sau khi lưu hoặc tải lại vẫn giữ dòng đang chọn và chỗ đang cuộn (`CotBang.napGiuCho`) |
 | Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng (ít nhất 3 dòng), khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px; tab thường chữ phụ |
 
@@ -218,5 +235,16 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 - Diện tích luôn hai chữ số lẻ, dấu phẩy thập phân, kèm đơn vị: "75,50 m²";
   ô nhập nhận cả dấu phẩy lẫn dấu chấm.
 - Ngày dạng `dd/MM/yyyy`; ô ngày trống có gợi ý "ngày/tháng/năm".
-- Bảng trống ghi câu báo cụ thể (vd "Chưa có phiếu thu hôm nay"), không để
-  trống trơn.
+- Bảng trống nói vì sao trống và làm gì tiếp: chưa có dữ liệu ("Chưa có hộ
+  nào đang ở. Nhập thông tin ở trên rồi bấm “Lưu hộ gia đình”.") khác với
+  không tìm thấy ("Không tìm thấy hộ nào khớp với “zzz”. Xóa chữ trong ô tìm
+  kiếm để xem lại tất cả."). Dùng `GiaoDienChung.cauBangTrong`.
+- Danh sách ghi số dòng ở đầu dòng mô tả: "14 hộ. Mặc định chỉ hiện hộ đang
+  ở." (`GiaoDienChung.ganSoDong`).
+- Báo thành công nói đã làm gì, cho ai, bao nhiêu tiền: "Đã hủy phiếu
+  PT-2026-00033 của hộ A0601, số tiền 3.942.000 đ."
+- Gợi ý trong ô là ví dụ thật ("VD: 29B1-123.45", mã căn hộ "A0601") hoặc
+  "Tùy chọn", không thay cho nhãn. Trong câu thì viết "ví dụ", không viết
+  "vd".
+- Ô bắt buộc có dấu "*" ở cuối nhãn.
+- Tên nút nhắc trong câu đặt trong ngoặc “…”.

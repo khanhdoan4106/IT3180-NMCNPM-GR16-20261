@@ -56,8 +56,14 @@ Menu bên trái chỉ hiện những việc bạn được làm:
 Cách dùng chung cho mọi màn:
 
 - Ô có dấu `*` là bắt buộc. Nhập sai thì phần mềm nêu lỗi và không lưu.
-- Muốn sửa một dòng trong bảng: chọn dòng đó rồi bấm **Sửa**. Sửa xong bấm
-  **Lưu thay đổi**, không muốn sửa nữa thì bấm **Hủy sửa**.
+- Muốn sửa một dòng trong bảng: nhấp đúp vào dòng đó, hoặc chọn dòng rồi
+  nhấn Enter hay bấm **Sửa**. Sửa xong bấm **Lưu thay đổi**, không muốn sửa
+  nữa thì bấm **Hủy sửa**.
+- Nút màu xám là chưa bấm được. Dòng chữ nhỏ gần nút cho biết cần làm gì
+  trước, ví dụ "Chọn một xe trong danh sách để sửa hoặc ngừng gửi."
+- Dòng chữ nhỏ dưới tên danh sách cho biết danh sách có bao nhiêu dòng.
+- Danh sách trống vì từ khóa không khớp thì xóa chữ trong ô tìm kiếm để xem
+  lại tất cả.
 - Nhiều người cùng dùng: bấm **Tải lại** để thấy dữ liệu người khác vừa ghi.
 - Ngày ghi dạng `22/12/2026`.
 
