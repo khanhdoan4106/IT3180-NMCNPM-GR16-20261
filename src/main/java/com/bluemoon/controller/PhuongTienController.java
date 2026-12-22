@@ -19,6 +19,7 @@ import java.util.Optional;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -32,6 +33,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -42,11 +44,11 @@ public class PhuongTienController {
 
     private static final String TIEU_DE_THEM = "ĐĂNG KÝ PHƯƠNG TIỆN MỚI";
     private static final String MO_TA_THEM =
-            "Các ô có dấu * là bắt buộc; biển số tự chuẩn hóa chữ hoa, "
-            + "bỏ dấu cách, chấm, gạch.";
+            "Các ô có dấu * là bắt buộc. Biển số viết có dấu chấm, dấu gạch "
+            + "hay không đều được.";
     private static final String MO_TA_SUA =
-            "Các ô có dấu * là bắt buộc. Sửa thông tin phương tiện không "
-            + "đổi số tiền các tháng đã chốt.";
+            "Các ô có dấu * là bắt buộc. Các tháng đã chốt giữ nguyên số "
+            + "tiền.";
 
     private final HoGiaDinhService hoService;
     private final PhuongTienService ptService;
@@ -68,6 +70,7 @@ public class PhuongTienController {
     @FXML private TextField oTimKiem;
 
     @FXML private TableView<PhuongTien> bang;
+    @FXML private Label bangTrong;
     @FXML private TableColumn<PhuongTien, String> cotMaCanHo;
     @FXML private TableColumn<PhuongTien, String> cotLoaiXe;
     @FXML private TableColumn<PhuongTien, String> cotBienSo;
@@ -121,7 +124,7 @@ public class PhuongTienController {
                 if (ho == null) {
                     return "";
                 }
-                return ho.maCanHo() + " - " + ho.tenChuHo();
+                return ho.maCanHo() + " – " + ho.tenChuHo();
             }
 
             @Override
@@ -172,12 +175,15 @@ public class PhuongTienController {
 
     @FXML
     private void timKiem() {
-        anThongBao();
         napBang(oTimKiem.getText());
     }
 
     private void napBang(String tuKhoa) {
         try {
+            bangTrong.setText(tuKhoa == null || tuKhoa.isBlank()
+                    ? "Chưa có phương tiện nào."
+                    : "Không có phương tiện nào khớp với “" + tuKhoa.trim()
+                    + "”.");
             bang.getItems().setAll(ptService.timKiem(tuKhoa));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
@@ -210,8 +216,7 @@ public class PhuongTienController {
             String bienChuan = PhuongTienService.chuanHoaBienSo(
                     oBienSo.getText());
             xoaTrangForm();
-            napBang(oTimKiem.getText());
-            chonDongTheoId(idMoi);
+            napVaChon(idMoi);
             hienThanhCong("Đã đăng ký phương tiện " + bienChuan
                     + " cho hộ " + ho.maCanHo() + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
@@ -232,9 +237,9 @@ public class PhuongTienController {
             String bienChuan = PhuongTienService.chuanHoaBienSo(
                     oBienSo.getText());
             xoaTrangForm();
-            napBang(oTimKiem.getText());
-            chonDongTheoId(xe.id());
-            hienThanhCong("Đã cập nhật phương tiện " + bienChuan + ".");
+            napVaChon(xe.id());
+            hienThanhCong("Đã lưu thay đổi của phương tiện " + bienChuan
+                    + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -267,21 +272,16 @@ public class PhuongTienController {
             hienLoi("Vui lòng chọn một phương tiện đang gửi để ngừng gửi.");
             return;
         }
-        Optional<LocalDate> ngayChon = hienHopThoaiNgungGui(xe);
-        if (ngayChon.isEmpty()) {
+        Optional<LocalDate> ngayNgung = hienHopThoaiNgungGui(xe);
+        if (ngayNgung.isEmpty()) {
             return;
         }
-        try {
-            ptService.ngungGui(xe.id(), ngayChon.get());
-            if (xeDangSua != null && xeDangSua.id() == xe.id()) {
-                xoaTrangForm();
-            }
-            napBang(oTimKiem.getText());
-            chonDongTheoId(xe.id());
-            hienThanhCong("Đã ngừng gửi phương tiện " + xe.bienSo() + ".");
-        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
+        if (xeDangSua != null && xeDangSua.id() == xe.id()) {
+            xoaTrangForm();
         }
+        napVaChon(xe.id());
+        hienThanhCong("Đã ngừng gửi phương tiện " + xe.bienSo() + " từ ngày "
+                + Ngay.dinhDang(ngayNgung.get()) + ".");
     }
 
     @FXML
@@ -290,38 +290,56 @@ public class PhuongTienController {
         anThongBao();
     }
 
+    /** Hỏi ngày rồi ngừng gửi; lỗi hiện ngay trong hộp thoại. */
     private Optional<LocalDate> hienHopThoaiNgungGui(PhuongTien xe) {
         Dialog<LocalDate> hopThoai = new Dialog<>();
-        hopThoai.setTitle("Ngừng gửi phương tiện - " + xe.bienSo());
+        hopThoai.setTitle("Ngừng gửi phương tiện – " + xe.bienSo());
         ButtonType nutXacNhan = new ButtonType(
-                "Xác nhận ngừng gửi", ButtonBar.ButtonData.OK_DONE);
+                "Ngừng gửi", ButtonBar.ButtonData.OK_DONE);
         hopThoai.getDialogPane().getButtonTypes().addAll(
                 nutXacNhan,
                 new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE));
 
-        Label thongTin = new Label(xe.maCanHo() + " — "
-                + xe.loai().getTen() + " " + xe.bienSo()
-                + " (từ " + Ngay.dinhDang(xe.ngayBatDau()) + ")");
+        Label thongTin = new Label(xe.loai().getTen() + " " + xe.bienSo()
+                + ", gửi từ " + Ngay.dinhDang(xe.ngayBatDau()));
         thongTin.getStyleClass().add("gia-tri-chi-xem");
 
         DatePicker oNgayNgung = new DatePicker(LocalDate.now());
         oNgayNgung.setMaxWidth(Double.MAX_VALUE);
         Ngay.ganDinhDang(oNgayNgung);
 
+        Label loiNgay = new Label();
+        loiNgay.getStyleClass().add("thong-bao-loi");
+        loiNgay.setWrapText(true);
+        loiNgay.setVisible(false);
+        loiNgay.managedProperty().bind(loiNgay.visibleProperty());
+
         VBox noiDung = new VBox(
                 dauKhung("NGỪNG GỬI PHƯƠNG TIỆN",
-                        "Phương tiện chuyển sang Đã ngừng (không xóa), "
-                        + "không tính phí từ tháng sau và biển số đăng ký "
-                        + "lại được."),
+                        "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
+                        + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
+                        + "ký lại được."),
                 oForm("Phương tiện", thongTin),
-                oForm("Ngày ngừng gửi *", oNgayNgung));
+                oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");
-        noiDung.setPrefWidth(440);
+        noiDung.setPrefWidth(500);
 
         HopThoai.ganKieu(hopThoai);
         hopThoai.getDialogPane().setContent(noiDung);
-        hopThoai.getDialogPane().lookupButton(nutXacNhan)
-                .getStyleClass().add("nut-nguy-hiem");
+        Node nutNgung = hopThoai.getDialogPane().lookupButton(nutXacNhan);
+        nutNgung.getStyleClass().add("nut-nguy-hiem");
+        nutNgung.addEventFilter(ActionEvent.ACTION, suKien -> {
+            try {
+                ptService.ngungGui(xe.id(), oNgayNgung.getValue());
+            } catch (IllegalArgumentException | LoiKhongCoQuyen
+                    | LoiCsdl loi) {
+                loiNgay.setText(loi.getMessage());
+                loiNgay.setVisible(true);
+                hopThoai.getDialogPane().getScene().getWindow()
+                        .sizeToScene();
+                suKien.consume();
+            }
+        });
         hopThoai.setResultConverter(
                 nut -> nut == nutXacNhan ? oNgayNgung.getValue() : null);
         return hopThoai.showAndWait();
@@ -331,7 +349,7 @@ public class PhuongTienController {
         xeDangSua = xe;
         boolean sua = xe != null;
         tieuDeForm.setText(sua
-                ? "SỬA PHƯƠNG TIỆN — HỘ " + xe.maCanHo()
+                ? "SỬA PHƯƠNG TIỆN HỘ " + xe.maCanHo()
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu phương tiện");
@@ -346,11 +364,28 @@ public class PhuongTienController {
         oNgayBatDau.setValue(LocalDate.now());
     }
 
-    private void chonDongTheoId(int id) {
-        bang.getItems().stream()
-                .filter(pt -> pt.id() == id)
-                .findFirst()
-                .ifPresent(bang.getSelectionModel()::select);
+    /**
+     * Nạp lại bảng và chọn xe vừa lưu; xe không khớp từ khóa đang lọc thì
+     * xóa từ khóa để vẫn thấy xe đó.
+     */
+    private void napVaChon(int id) {
+        napBang(oTimKiem.getText());
+        if (!chonDongTheoId(id) && !oTimKiem.getText().isBlank()) {
+            oTimKiem.clear();
+            napBang("");
+            chonDongTheoId(id);
+        }
+    }
+
+    private boolean chonDongTheoId(int id) {
+        for (PhuongTien xe : bang.getItems()) {
+            if (xe.id() == id) {
+                bang.getSelectionModel().select(xe);
+                bang.scrollTo(xe);
+                return true;
+            }
+        }
+        return false;
     }
 
     private static VBox dauKhung(String tieuDe, String moTa) {
@@ -359,13 +394,17 @@ public class PhuongTienController {
         Label mt = new Label(moTa);
         mt.getStyleClass().add("mo-ta-khung");
         mt.setWrapText(true);
+        mt.setMinHeight(Region.USE_PREF_SIZE);
         VBox dau = new VBox(td, mt);
         dau.getStyleClass().add("dau-khung");
         return dau;
     }
 
-    private static VBox oForm(String nhan, Node o) {
-        VBox khoi = new VBox(new Label(nhan), o);
+    private static VBox oForm(String nhan, Node... o) {
+        Label tenO = new Label(nhan);
+        tenO.getStyleClass().add("nhan-truong");
+        VBox khoi = new VBox(tenO);
+        khoi.getChildren().addAll(o);
         khoi.getStyleClass().add("o-form");
         return khoi;
     }

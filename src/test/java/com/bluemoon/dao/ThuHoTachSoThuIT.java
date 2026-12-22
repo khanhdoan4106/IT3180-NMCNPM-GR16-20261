@@ -21,7 +21,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -127,6 +126,26 @@ class ThuHoTachSoThuIT {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         assertEquals(0, new BigDecimal("500000").compareTo(tongChungCu));
         assertEquals(0, new BigDecimal("700000").compareTo(tongThuHo));
+    }
+
+    @Test
+    void baoCaoThu_CacThangCoPhieuKeCaPhieuDaHuyMoiNhatTruoc()
+            throws SQLException {
+        BaoCaoThuDaoJdbc dao = new BaoCaoThuDaoJdbc(nguon);
+        assertTrue(dao.cacThangCoPhieuThu().isEmpty());
+
+        BigDecimal tien = new BigDecimal("500000");
+        chenPhieuThu(2026, 1, hoAId, tien,
+                LocalDateTime.of(2026, 1, 1, 0, 0), false);
+        chenPhieuThu(2026, 2, hoAId, tien,
+                LocalDateTime.of(2026, 12, 31, 23, 59), false);
+        chenPhieuThu(2026, 3, hoBId, tien,
+                LocalDateTime.of(2026, 12, 5, 9, 0), false);
+        chenPhieuThu(2025, 1, hoBId, tien,
+                LocalDateTime.of(2025, 12, 31, 23, 59), true);
+
+        assertEquals(List.of(YearMonth.of(2026, 12), YearMonth.of(2026, 1),
+                YearMonth.of(2025, 12)), dao.cacThangCoPhieuThu());
     }
 
     /**
@@ -354,11 +373,11 @@ class ThuHoTachSoThuIT {
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, tong);
             ps.setInt(5, quanTri.id());
-            ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
+            ps.setObject(6, thoiDiem);
             ps.setBoolean(7, daHuy);
             if (daHuy) {
                 ps.setInt(8, quanTri.id());
-                ps.setTimestamp(9, Timestamp.valueOf(thoiDiem.plusMinutes(5)));
+                ps.setObject(9, thoiDiem.plusMinutes(5));
                 ps.setString(10, "Thu nhầm");
             } else {
                 ps.setNull(8, java.sql.Types.INTEGER);

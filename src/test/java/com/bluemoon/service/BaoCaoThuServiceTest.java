@@ -86,10 +86,38 @@ class BaoCaoThuServiceTest {
         assertNull(dao.thang);
     }
 
+    @Test
+    void chonDuocMoiThangCoPhieuVaLuonCoThangHienTai() {
+        PhienDangNhap.batDau(new NguoiDung(1, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        YearMonth thang12 = YearMonth.of(2026, 12);
+        DaoGia dao = new DaoGia(List.of());
+        BaoCaoThuService service = new BaoCaoThuService(dao);
+
+        assertEquals(List.of(thang12), service.cacThangChonDuoc(thang12));
+
+        dao.cacThang = List.of(YearMonth.of(2026, 10),
+                YearMonth.of(2025, 1));
+        assertEquals(List.of(thang12, YearMonth.of(2026, 10),
+                YearMonth.of(2025, 1)), service.cacThangChonDuoc(thang12));
+
+        dao.cacThang = List.of(thang12, YearMonth.of(2026, 11));
+        assertEquals(List.of(thang12, YearMonth.of(2026, 11)),
+                service.cacThangChonDuoc(thang12));
+    }
+
+    @Test
+    void chuaDangNhapKhongXemDuocCacThang() {
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> new BaoCaoThuService(new DaoGia(List.of()))
+                        .cacThangChonDuoc(YearMonth.of(2026, 12)));
+    }
+
     private static final class DaoGia implements BaoCaoThuDao {
 
         private final List<ChiTietBaoCaoThu> ketQua;
         private YearMonth thang;
+        private List<YearMonth> cacThang = List.of();
 
         DaoGia(List<ChiTietBaoCaoThu> ketQua) {
             this.ketQua = ketQua;
@@ -99,6 +127,11 @@ class BaoCaoThuServiceTest {
         public List<ChiTietBaoCaoThu> layDuLieuTheoThang(YearMonth thang) {
             this.thang = thang;
             return ketQua;
+        }
+
+        @Override
+        public List<YearMonth> cacThangCoPhieuThu() {
+            return cacThang;
         }
     }
 }

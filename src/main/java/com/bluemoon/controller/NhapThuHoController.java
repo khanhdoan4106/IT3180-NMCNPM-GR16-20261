@@ -10,6 +10,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.ThuHoService;
 import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
+import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
 import java.io.File;
 import java.math.BigDecimal;
@@ -19,12 +20,9 @@ import java.util.stream.Collectors;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.shape.Circle;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
@@ -34,10 +32,9 @@ import javafx.stage.Window;
  */
 public class NhapThuHoController {
 
-    private static final double BAN_KINH_CHAM = 4;
     private static final String MO_TA_MAC_DINH =
-            "Hệ thống kiểm tra tất cả dòng trước khi ghi; có bất kỳ dòng sai "
-            + "nào sẽ không nhập cả tệp.";
+            "Phần mềm kiểm tra mọi dòng trước khi nhập. Có một dòng sai thì "
+            + "chưa nhập dòng nào.";
 
     private final ThuHoService service;
 
@@ -91,7 +88,7 @@ public class NhapThuHoController {
     @FXML
     private void chonTep() {
         FileChooser hopChon = new FileChooser();
-        hopChon.setTitle("Chọn tệp CSV thông báo thu hộ");
+        hopChon.setTitle("Chọn tệp CSV thu hộ");
         hopChon.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Tệp CSV (*.csv)", "*.csv"));
         Window cuaSo = nutChonTep.getScene() == null
@@ -185,36 +182,10 @@ public class NhapThuHoController {
         cotKetQua.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().hopLe() ? "Hợp lệ" : "Lỗi"));
-        ganNhanKetQua(cotKetQua);
+        NhanTrangThai.gan(cotKetQua);
         cotChiTietLoi.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         String.join("; ", d.getValue().loi())));
-    }
-
-    private static void ganNhanKetQua(TableColumn<DongTepThuHo, String> cot) {
-        cot.setCellFactory(c -> new TableCell<>() {
-            private final Label nhan = new Label();
-
-            {
-                setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-                Circle cham = new Circle(BAN_KINH_CHAM);
-                cham.getStyleClass().add("cham");
-                nhan.setGraphic(cham);
-            }
-
-            @Override
-            protected void updateItem(String chu, boolean trong) {
-                super.updateItem(chu, trong);
-                if (trong || chu == null) {
-                    setGraphic(null);
-                    return;
-                }
-                nhan.setText(chu);
-                String lop = "Hợp lệ".equals(chu) ? "tot" : "xau";
-                nhan.getStyleClass().setAll("label", "nhan-trang-thai", lop);
-                setGraphic(nhan);
-            }
-        });
     }
 
     /**

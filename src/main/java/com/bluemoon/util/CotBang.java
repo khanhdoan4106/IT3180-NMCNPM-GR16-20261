@@ -87,16 +87,18 @@ public final class CotBang {
         List<ScrollBar> daNghe = new ArrayList<>();
         InvalidationListener[] chia = new InvalidationListener[1];
         chia[0] = o -> {
+            // Màn hình phóng 125%, 150%: mỗi ô được làm tròn lên tới gần
+            // 1 px, phải tính theo số đã làm tròn mới không cuộn ngang.
             double codinh = 0;
             for (TableColumn<?, ?> cot : bang.getColumns()) {
                 if (!gian.contains(cot)) {
-                    codinh += cot.getWidth();
+                    codinh += bang.snapSizeX(cot.getWidth());
                 }
             }
             Insets vien = bang.getInsets();
             double conLai = bang.getWidth() - vien.getLeft()
                     - vien.getRight() - beRongCuonDoc(bang, daNghe, chia[0])
-                    - codinh - CHUA_LE;
+                    - codinh - gian.size() - CHUA_LE;
             double[] min = new double[gian.size()];
             for (int i = 0; i < gian.size(); i++) {
                 min[i] = gian.get(i).getMinWidth();
@@ -108,9 +110,10 @@ public final class CotBang {
         };
         bang.widthProperty().addListener(chia[0]);
         for (TableColumn<?, ?> cot : bang.getColumns()) {
-            if (!gian.contains(cot)) {
-                cot.widthProperty().addListener(chia[0]);
-            }
+            // Cột giãn: giuDuTieuDe nâng minWidth sau khi đã chia, không
+            // chia lại thì tổng rộng hơn bảng và hiện thanh cuộn ngang.
+            (gian.contains(cot) ? cot.minWidthProperty()
+                    : cot.widthProperty()).addListener(chia[0]);
         }
     }
 

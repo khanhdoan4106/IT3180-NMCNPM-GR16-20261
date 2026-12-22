@@ -73,7 +73,7 @@ public class ThongKeKhoanThuController {
 
     private void doiKhoan(KhoanPhi khoan) {
         chonThang.getItems().clear();
-        nhanTong.setText("—");
+        nhanTong.setText("–");
         nhanDot.setText("");
         thongBao.setText("");
         if (khoan == null) {

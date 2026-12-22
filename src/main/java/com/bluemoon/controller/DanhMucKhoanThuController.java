@@ -267,7 +267,7 @@ public class DanhMucKhoanThuController {
 
     /**
      * Đơn giá kèm đơn vị, chỉ một chữ "đ": "7.000 đ/m²", "70.000
-     * đ/xe/tháng".
+     * đ/xe", như màn Chốt công nợ.
      *
      * @param donGia số tiền
      * @param cachTinh cách tính của khoản thu
@@ -281,7 +281,7 @@ public class DanhMucKhoanThuController {
     private static String donViDonGia(CachTinhPhi cachTinh) {
         return switch (cachTinh) {
             case THEO_DIEN_TICH -> "đ/m²";
-            case THEO_XE_MAY, THEO_O_TO -> "đ/xe/tháng";
+            case THEO_XE_MAY, THEO_O_TO -> "đ/xe";
             default -> "đ/hộ";
         };
     }

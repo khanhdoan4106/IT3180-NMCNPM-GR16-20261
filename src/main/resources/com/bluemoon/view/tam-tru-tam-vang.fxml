@@ -38,9 +38,9 @@
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
             <HBox styleClass="khung" alignment="CENTER_LEFT">
-                <Label text="Chọn hộ gia đình" styleClass="nhan-truong" minWidth="-Infinity"/>
+                <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
                 <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
-                          promptText="Chọn mã hộ - tên chủ hộ..."/>
+                          promptText="Chọn mã căn hộ – tên chủ hộ..."/>
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>
             </HBox>

@@ -22,7 +22,7 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Phương tiện" styleClass="tieu-de-trang"/>
-            <Label text="Xe máy, ô tô của các hộ, gồm xe đang gửi và đã ngừng."
+            <Label text="Đăng ký, sửa và ngừng gửi xe máy, ô tô của các hộ."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -45,7 +45,7 @@
                            text="ĐĂNG KÝ PHƯƠNG TIỆN MỚI"
                            styleClass="tieu-de-khung"/>
                     <Label fx:id="moTaForm"
-                           text="Các ô có dấu * là bắt buộc; biển số tự chuẩn hóa chữ hoa, bỏ dấu cách, chấm, gạch."
+                           text="Các ô có dấu * là bắt buộc. Biển số viết có dấu chấm, dấu gạch hay không đều được."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
@@ -57,9 +57,9 @@
                     <VBox styleClass="o-form"
                           GridPane.rowIndex="0" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong"
-                               text="Hộ gia đình đang ở *"/>
+                               text="Hộ gia đình *"/>
                         <ComboBox fx:id="oHoGiaDinh" maxWidth="Infinity"
-                                  promptText="Chọn mã căn hộ - tên chủ hộ..."/>
+                                  promptText="Chọn mã căn hộ – tên chủ hộ..."/>
                     </VBox>
                     <VBox styleClass="o-form"
                           GridPane.rowIndex="0" GridPane.columnIndex="1">
@@ -89,16 +89,15 @@
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH PHƯƠNG TIỆN"
                            styleClass="tieu-de-khung"/>
-                    <Label text="Tìm theo biển số hoặc mã căn hộ; hiển thị cả xe đang gửi và xe đã ngừng."
+                    <Label text="Gồm cả xe đang gửi và xe đã ngừng gửi."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
-                <FlowPane styleClass="hang-thao-tac" alignment="CENTER_LEFT">
-                    <TextField fx:id="oTimKiem" prefWidth="260"
-                               promptText="Tìm biển số hoặc mã căn hộ..."
-                               onAction="#timKiem"/>
-                    <Button text="Tìm" onAction="#timKiem"
-                            minWidth="-Infinity"/>
+                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
+                    <TextField fx:id="oTimKiem"
+                               promptText="Tìm theo mã căn hộ hoặc biển số..."
+                               prefWidth="300" minWidth="204"
+                               onKeyReleased="#timKiem"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa"
@@ -109,21 +108,23 @@
                 </FlowPane>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
-                        <Label text="Chưa có phương tiện nào phù hợp."/>
+                        <Label fx:id="bangTrong"
+                               text="Chưa có phương tiện nào."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotMaCanHo" text="Căn hộ"
+                        <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
                                      prefWidth="110" minWidth="90"
-                                     styleClass="cot-nhan-dien"/>
+                                     styleClass="cot-gian"/>
                         <TableColumn fx:id="cotLoaiXe" text="Loại xe"
-                                     prefWidth="110" minWidth="90"/>
+                                     prefWidth="110" minWidth="80"
+                                     styleClass="cot-gian"/>
                         <TableColumn fx:id="cotBienSo" text="Biển số"
-                                     prefWidth="180" minWidth="130"
+                                     prefWidth="150" minWidth="112"
                                      styleClass="cot-gian"/>
                         <TableColumn fx:id="cotNgayBatDau" text="Ngày bắt đầu"
-                                     prefWidth="130" minWidth="110"/>
+                                     prefWidth="120" minWidth="118"/>
                         <TableColumn fx:id="cotNgayNgung" text="Ngày ngừng"
-                                     prefWidth="130" minWidth="110"/>
+                                     prefWidth="118" minWidth="118"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
                                      prefWidth="130" minWidth="110"/>
                     </columns>

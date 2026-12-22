@@ -24,6 +24,18 @@ class NhanTrangThaiTest {
     }
 
     @Test
+    void trangThaiPhuongTien() {
+        assertEquals(Kieu.TOT, NhanTrangThai.kieuCua("Đang gửi"));
+        assertEquals(Kieu.TRUNG_TINH, NhanTrangThai.kieuCua("Đã ngừng"));
+    }
+
+    @Test
+    void ketQuaKiemTraTepThuHo() {
+        assertEquals(Kieu.TOT, NhanTrangThai.kieuCua("Hợp lệ"));
+        assertEquals(Kieu.XAU, NhanTrangThai.kieuCua("Lỗi"));
+    }
+
+    @Test
     void trangThaiHoVaChuChuaBiet() {
         assertEquals(Kieu.TOT, NhanTrangThai.kieuCua("Đang ở"));
         assertEquals(Kieu.TRUNG_TINH, NhanTrangThai.kieuCua("Đã chuyển đi"));

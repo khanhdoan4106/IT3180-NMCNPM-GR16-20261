@@ -18,7 +18,7 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Nhập thu hộ" styleClass="tieu-de-trang"/>
-            <Label text="Nhập tiền điện, nước, internet thu hộ từ tệp CSV vào công nợ tháng đã chốt."
+            <Label text="Nhập tiền điện, nước, internet từ tệp CSV vào công nợ."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
@@ -39,9 +39,15 @@
         <VBox styleClass="noi-dung">
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
-                    <Label text="CHỌN TỆP CSV THÔNG BÁO THU HỘ"
+                    <Label text="CHỌN TỆP CSV THU HỘ"
                            styleClass="tieu-de-khung"/>
-                    <Label text="Tệp UTF-8 gồm 4 cột: ma_can_ho, loai_dich_vu (DIEN, NUOC, INTERNET), ky (MM/yyyy đã chốt), so_tien (nguyên dương viết liền, tối đa 100.000.000 đ)."
+                    <Label text="Dòng đầu của tệp ghi bốn tên cột: ma_can_ho, loai_dich_vu, ky, so_tien. Mỗi dòng sau là tiền một dịch vụ của một hộ."
+                           styleClass="mo-ta-khung" wrapText="true"
+                           minHeight="-Infinity"/>
+                    <Label text="Ví dụ dòng A0601,DIEN,12/2026,452000 là căn hộ A0601 phải nộp 452.000 đ tiền điện trong tháng 12/2026."
+                           styleClass="mo-ta-khung" wrapText="true"
+                           minHeight="-Infinity"/>
+                    <Label text="loai_dich_vu ghi DIEN, NUOC hoặc INTERNET. ky là tháng đã chốt công nợ. so_tien viết liền, không dấu chấm, tối đa 100.000.000 đ."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
@@ -64,21 +70,21 @@
                     <Label text="XEM TRƯỚC VÀ KẾT QUẢ KIỂM TRA"
                            styleClass="tieu-de-khung"/>
                     <Label fx:id="lblTomTat"
-                           text="Hệ thống kiểm tra tất cả dòng trước khi ghi; có bất kỳ dòng sai nào sẽ không nhập cả tệp."
+                           text="Phần mềm kiểm tra mọi dòng trước khi nhập. Có một dòng sai thì chưa nhập dòng nào."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
                 <TableView fx:id="bangXemTruoc" VBox.vgrow="ALWAYS"
                            minHeight="220" prefHeight="320">
                     <placeholder>
-                        <Label text="Chọn tệp CSV để xem trước và kiểm tra dữ liệu."/>
+                        <Label text="Chưa có dòng nào. Bấm “Chọn tệp CSV...” để xem trước."/>
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotDong" text="Dòng"
                                      prefWidth="64" minWidth="64" maxWidth="64"
                                      styleClass="cot-so"/>
-                        <TableColumn fx:id="cotCanHo" text="Căn hộ"
-                                     prefWidth="90" minWidth="84"
+                        <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
+                                     prefWidth="98" minWidth="96"
                                      maxWidth="104"/>
                         <TableColumn fx:id="cotDichVu" text="Dịch vụ"
                                      prefWidth="110" minWidth="96"

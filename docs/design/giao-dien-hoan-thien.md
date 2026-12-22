@@ -150,5 +150,28 @@ xuống bảng.
   cast to Paint" ở quy tắc `.table-row-cell`); `main` cũng có, màu hiển thị
   không bị ảnh hưởng.
 
+## Đồng bộ màn v2 với v1
+
+Hai màn Phương tiện, Nhập thu hộ làm ở v2.0.0 được chỉnh cho cùng kiểu với
+các màn v1, cùng lúc sửa vài chỗ còn mang kiểu mặc định của JavaFX. Bố cục,
+màu, phông giữ nguyên. Chụp trên dữ liệu thử, ảnh ở
+[anh/dong-bo-v2](anh/dong-bo-v2).
+
+| Chỗ | Trước | Sau |
+|---|---|---|
+| Phương tiện 1366×768: menu có biểu tượng, lọc khi gõ, nhãn "Đang gửi" màu xanh | ![](anh/dong-bo-v2/01-phuong-tien-1366-truoc.png) | ![](anh/dong-bo-v2/01-phuong-tien-1366-sau.png) |
+| Phương tiện 1120×645: bảng không còn cuộn ngang | ![](anh/dong-bo-v2/02-phuong-tien-danh-sach-1120-truoc.png) | ![](anh/dong-bo-v2/02-phuong-tien-danh-sach-1120-sau.png) |
+| Hộp thoại Ngừng gửi | ![](anh/dong-bo-v2/03-hop-ngung-gui-1366-truoc.png) | ![](anh/dong-bo-v2/03-hop-ngung-gui-1366-sau.png) |
+| Nhập thu hộ 1120×645: mô tả tệp có ví dụ | ![](anh/dong-bo-v2/04-nhap-thu-ho-1120-truoc.png) | ![](anh/dong-bo-v2/04-nhap-thu-ho-1120-sau.png) |
+| Phiếu thu 1366×768: hết cuộn ngang | ![](anh/dong-bo-v2/05-phieu-thu-1366-truoc.png) | ![](anh/dong-bo-v2/05-phieu-thu-1366-sau.png) |
+| Báo cáo thu 1366×768: chọn tháng, "Xuất Excel" ở hàng tiêu đề | ![](anh/dong-bo-v2/06-bao-cao-thu-1366-truoc.png) | ![](anh/dong-bo-v2/06-bao-cao-thu-1366-sau.png) |
+| Báo cáo thu 1120×645, Thủ quỹ | ![](anh/dong-bo-v2/07-bao-cao-thu-thu-quy-1120-truoc.png) | ![](anh/dong-bo-v2/07-bao-cao-thu-thu-quy-1120-sau.png) |
+| Danh mục khoản thu 1366×768: hết cuộn ngang | ![](anh/dong-bo-v2/08-danh-muc-khoan-thu-1366-truoc.png) | ![](anh/dong-bo-v2/08-danh-muc-khoan-thu-1366-sau.png) |
+| Nhân khẩu 1366×768: hết cuộn ngang | ![](anh/dong-bo-v2/09-nhan-khau-1366-truoc.png) | ![](anh/dong-bo-v2/09-nhan-khau-1366-sau.png) |
+| Hộ nợ đọng: "Tải lại" là nút phụ | ![](anh/dong-bo-v2/10-no-dong-1366-truoc.png) | ![](anh/dong-bo-v2/10-no-dong-1366-sau.png) |
+| Hộp hỏi xác nhận | ![](anh/dong-bo-v2/11-hop-xac-nhan-1366-truoc.png) | ![](anh/dong-bo-v2/11-hop-xac-nhan-1366-sau.png) |
+| Xem trước biên lai (nội dung in không đổi) | ![](anh/dong-bo-v2/12-hop-bien-lai-1366-truoc.png) | ![](anh/dong-bo-v2/12-hop-bien-lai-1366-sau.png) |
+| Sửa số tiền phải nộp | ![](anh/dong-bo-v2/13-hop-sua-so-tien-1366-truoc.png) | ![](anh/dong-bo-v2/13-hop-sua-so-tien-1366-sau.png) |
+
 Màn Phiếu thu lúc viết tài liệu này còn là trang tạm, nay đã có (US-013, US-014):
 xem, in biên lai, hủy phiếu, xem [ảnh](../anh/huong-dan-su-dung/phieu-thu.png).

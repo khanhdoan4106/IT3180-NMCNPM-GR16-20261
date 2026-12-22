@@ -14,9 +14,11 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   sách mục theo `ManHinh` và phân quyền, không theo menu minh họa trong
   Figma.
 - Mỗi mục menu có biểu tượng 20 px (`BieuTuong`, vẽ bằng `SVGPath`, bộ
-  Material Design Icons, giấy phép Apache 2.0); màn chưa có biểu tượng thì
-  dùng ô viết tắt hai chữ (`VietTat`, không trùng nhau). Mục đang mở nền
-  sáng hơn, chữ đậm, có vạch màu chính bên trái. Trong FXML dùng
+  Material Design Icons, giấy phép Apache 2.0). Mọi màn đều có biểu tượng
+  riêng (`BieuTuongTest`); thêm màn mới thì thêm biểu tượng, ô viết tắt hai
+  chữ (`VietTat`) chỉ là dự phòng. Mục đang mở nền sáng hơn, chữ đậm, có
+  vạch màu chính bên trái và tự cuộn vào vùng nhìn thấy, kể cả khi mở từ Tác
+  vụ nhanh. Trong FXML dùng
   `<HinhBieuTuong ten="…"/>` với tên hằng trong `BieuTuong`.
 - Thanh đầu nền trắng, viền dưới mờ: bên trái là đường dẫn "BlueMoon /
   Nhóm / Màn hình" (bỏ nhóm khi trùng tên màn), bên phải là ngày hôm nay
@@ -48,8 +50,19 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   nút hay bị cắt chữ.
 - Menu chỉ hiện mục mà vai trò được dùng (US-022).
 - Bấm logo để về Trang chính.
+- Chọn hộ: nhãn "Hộ gia đình *", gợi ý "Chọn mã căn hộ – tên chủ hộ...", mỗi
+  mục ghi "A0601 – Nguyễn Thị Lan". Cột mã căn hộ luôn có tiêu đề "Mã căn hộ".
+- Chọn tháng (Chốt công nợ, Thông báo phí, Báo cáo thu) dùng danh sách "Tháng
+  MM/yyyy", không dùng ô ngày.
+- Ô tìm trên bảng lọc ngay khi gõ, gợi ý bắt đầu bằng "Tìm theo"; không có nút
+  "Tìm". Lưu xong mà dòng vừa lưu không khớp từ khóa thì xóa từ khóa để vẫn
+  thấy dòng đó.
 - Hộp thoại mở đè lên màn hình hiện tại, nền phía sau làm tối, cùng kiểu
-  với màn hình.
+  với màn hình. Mọi hộp thoại đi qua `HopThoai`: hộp báo, hỏi có biểu tượng
+  phẳng trong ô màu (thành công, cảnh báo, lỗi) và tiêu đề 18 đậm; hộp có
+  form gọi `HopThoai.ganKieu`, đệm 24, nhãn `nhan-truong`, lỗi hiện dưới ô.
+  Không dùng `Alert` trực tiếp vì sẽ hiện biểu tượng và nền mặc định của
+  JavaFX.
 - Phím Enter trong ô chữ chỉ chạy nút của khung chứa ô đó (nút lưu ở hàng
   tiêu đề nếu khung là form chính), không chạy nút của khung khác trên cùng
   màn. Ô ngày và danh sách chọn dùng Enter để nhận giá trị.
@@ -79,6 +92,7 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 | thành công | `#166534` trên `#E6F4EC` | Thông báo, nhãn Đang ở, Đang hoạt động, Đang thu |
 | cảnh báo | `#8A4B08` trên `#FFF3DC` | Thông báo, nhãn cần chú ý |
 | trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã đóng, Đã chuyển đi |
+| thanh cuộn | `#71809B` | Tay kéo của thanh cuộn trang, bảng (menu dùng màu chữ menu) |
 | dòng rê chuột | `#EEF3FF` | Dòng bảng khi rê chuột, dòng có tiêu điểm |
 | nền cảnh báo | `#FFF3DC` | Nền nhãn cảnh báo, băng nhắc chốt công nợ |
 | bóng khung | `rgba(15, 23, 42, 0.07)` | Bóng đổ của khung, thẻ số liệu |
@@ -119,6 +133,9 @@ Màu riêng cho biểu đồ công nợ:
 | Cảnh báo / bề mặt; nền; nền cảnh báo | 6,79; 6,34; 6,18 |
 | Chữ / nền cảnh báo (băng nhắc) | 16,24 |
 | Chữ phụ / dòng rê chuột | 5,73 |
+| Tay kéo thanh cuộn / bề mặt; nền (cần ≥ 3) | 3,99; 3,72 |
+| Tay kéo thanh cuộn của menu / màu menu (cần ≥ 3) | 9,61 |
+| Biểu tượng hộp thoại: thành công; cảnh báo; lỗi trên nền cùng loại (cần ≥ 3) | 6,29; 6,18; 5,66 |
 
 - Trạng thái trong bảng là nhãn dạng viên thuốc (`NhanTrangThai`, bo tròn
   hẳn, đệm 4 12 4 10, chữ đậm 14) có chấm tròn cùng màu chữ đứng trước,
@@ -158,6 +175,8 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ; rê chuột viền màu chữ phụ |
+| Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
+| Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
 | Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu, khoản phí) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |

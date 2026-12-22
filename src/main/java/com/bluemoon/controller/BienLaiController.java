@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -213,8 +214,12 @@ public class BienLaiController {
         Label loi = new Label();
         loi.getStyleClass().add("thong-bao-loi");
         loi.setWrapText(true);
-        VBox noiDung = new VBox(8, new Label("Lý do hủy *"), oLyDo, loi);
-        noiDung.setPrefWidth(440);
+        loi.managedProperty().bind(loi.textProperty().isNotEmpty());
+        Label nhanLyDo = new Label("Lý do hủy *");
+        nhanLyDo.getStyleClass().add("nhan-truong");
+        VBox noiDung = new VBox(8, nhanLyDo, oLyDo, loi);
+        noiDung.getStyleClass().add("noi-dung");
+        noiDung.setPrefWidth(500);
         HopThoai.ganKieu(hopThoai);
         hopThoai.getDialogPane().setContent(noiDung);
         Button nutTiepTuc = (Button) hopThoai.getDialogPane()
@@ -230,7 +235,9 @@ public class BienLaiController {
                 suKien.consume();
             }
         });
-        hopThoai.setOnShown(suKien -> oLyDo.requestFocus());
+        // JavaFX đặt tiêu điểm vào nút mặc định sau khi hiện: chờ một nhịp.
+        hopThoai.setOnShown(suKien -> Platform.runLater(
+                oLyDo::requestFocus));
         hopThoai.setResultConverter(nut -> nut == tiepTuc
                 ? oLyDo.getText() : null);
         return hopThoai.showAndWait();
@@ -259,7 +266,11 @@ public class BienLaiController {
             xemTruoc.setFitToWidth(true);
             xemTruoc.setPrefViewportWidth(560);
             xemTruoc.setPrefViewportHeight(480);
+            xemTruoc.getStyleClass().add("cuon-form");
+            HopThoai.ganKieu(hopThoai);
             hopThoai.getDialogPane().setContent(xemTruoc);
+            hopThoai.getDialogPane().lookupButton(nutChonMayIn)
+                    .getStyleClass().add("nut-chinh");
             hopThoai.showAndWait().filter(nutChonMayIn::equals)
                     .ifPresent(boQua -> in(dayDu, inLai));
         } catch (LoiCsdl | LoiKhongCoQuyen | IllegalArgumentException e) {

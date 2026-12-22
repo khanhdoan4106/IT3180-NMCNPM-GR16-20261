@@ -106,7 +106,7 @@ public class DongGopController {
         oHo.setConverter(new StringConverter<>() {
             @Override
             public String toString(HoGiaDinh ho) {
-                return ho == null ? "" : ho.maCanHo() + " - " + ho.tenChuHo();
+                return ho == null ? "" : ho.maCanHo() + " – " + ho.tenChuHo();
             }
 
             @Override

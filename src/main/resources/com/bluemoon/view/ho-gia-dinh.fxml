@@ -55,7 +55,7 @@
                     </columnConstraints>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
                         <Label styleClass="nhan-truong" text="Mã căn hộ *"/>
-                        <TextField onAction="#luu" fx:id="oMaCanHo" promptText="VD: A-101"/>
+                        <TextField onAction="#luu" fx:id="oMaCanHo" promptText="VD: A0601"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Loại căn hộ *"/>
@@ -71,7 +71,7 @@
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Tên chủ hộ *"/>
-                        <TextField onAction="#luu" fx:id="oTenChuHo" promptText="Họ và tên chủ hộ"/>
+                        <TextField onAction="#luu" fx:id="oTenChuHo" promptText="VD: Nguyễn Văn An"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="2">
                         <Label styleClass="nhan-truong" text="Ngày sinh chủ hộ *"/>
@@ -124,7 +124,7 @@
                 </VBox>
                 <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem"
-                               promptText="Tìm mã căn hộ, chủ hộ"
+                               promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
                                prefWidth="300" minWidth="204"
                                onKeyReleased="#timKiem"/>
                     <CheckBox fx:id="oHienDaChuyenDi"

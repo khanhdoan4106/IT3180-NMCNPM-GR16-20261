@@ -17,8 +17,24 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   rỗng (AC-051); test tích hợp Báo cáo thu từ MySQL ra tệp Excel (US-018).
   Chạy nốt chín ca kiểm thử tay còn lại, ảnh ở `docs/testing/anh/bo-sung`.
 
+### Thay đổi
+
+- Báo cáo thu: chọn tháng bằng danh sách "Tháng MM/yyyy" như màn Chốt công
+  nợ, có tháng này và mọi tháng đã có phiếu thu; chọn xong danh sách phiếu
+  hiện ngay. "Xuất Excel" lên hàng tiêu đề.
+- Phương tiện: lọc ngay khi gõ, bỏ nút "Tìm"; xe vừa lưu luôn hiện trong
+  danh sách; lỗi ngày ngừng hiện trong hộp thoại Ngừng gửi.
+- Nhập thu hộ: mô tả tệp viết lại, có dòng ví dụ.
+- Menu có biểu tượng riêng cho Phương tiện, Nhập thu hộ; mục đang mở tự cuộn
+  vào vùng nhìn thấy.
+- Hộp thoại, thanh cuộn, nút lịch, ô nhiều dòng dùng kiểu phẳng chung thay
+  kiểu mặc định của JavaFX. Tiêu đề cột "Mã căn hộ", ô chọn hộ và chữ gợi ý
+  thống nhất giữa các màn. Bản in và tệp Excel không đổi.
+
 ### Sửa
 
+- Phiếu thu, Danh mục khoản thu, Nhân khẩu không còn cuộn ngang ở 1366×768.
+- Chốt công nợ: đơn giá gửi xe ghi "đ/xe" như đơn giá theo m².
 - Excel báo cáo thu: STT, các cột tiền và dòng tổng, kể cả mục "Thu hộ",
   ghi ô kiểu số, hiển thị `#,##0 đ`, cộng và lọc được trong Excel. Mã căn
   hộ, số biên lai, ngày thu vẫn là chữ; bố cục, tiêu đề, thứ tự cột giữ

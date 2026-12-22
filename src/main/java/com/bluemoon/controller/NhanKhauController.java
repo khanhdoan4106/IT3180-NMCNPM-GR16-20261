@@ -26,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import javafx.beans.binding.Bindings;
@@ -47,6 +48,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -220,7 +222,7 @@ public class NhanKhauController {
                 if (ho == null) {
                     return "";
                 }
-                return ho.maCanHo() + " - " + ho.tenChuHo();
+                return ho.maCanHo() + " – " + ho.tenChuHo();
             }
 
             @Override
@@ -339,7 +341,8 @@ public class NhanKhauController {
     private void cheDoSua(NhanKhau nk) {
         nkDangSua = nk;
         boolean sua = nk != null;
-        tieuDeForm.setText(sua ? "Sửa thông tin nhân khẩu " + nk.hoTen()
+        tieuDeForm.setText(sua ? "SỬA THÔNG TIN "
+                        + nk.hoTen().toUpperCase(Locale.ROOT)
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu thành viên");
@@ -463,7 +466,7 @@ public class NhanKhauController {
     private Optional<YeuCauDoiChuHo> hienHopThoaiDoiChuHo(
             HoGiaDinh ho, NhanKhau chuHoCu, List<NhanKhau> ungVien) {
         Dialog<YeuCauDoiChuHo> hopThoai = new Dialog<>();
-        hopThoai.setTitle("Đổi chủ hộ - Hộ " + ho.maCanHo());
+        hopThoai.setTitle("Đổi chủ hộ – Hộ " + ho.maCanHo());
         ButtonType nutLuu = new ButtonType(
                 "Lưu chủ hộ mới", ButtonBar.ButtonData.OK_DONE);
         hopThoai.getDialogPane().getButtonTypes().addAll(nutLuu,
@@ -508,7 +511,7 @@ public class NhanKhauController {
                 oRoiHo,
                 oForm("Quan hệ mới của chủ hộ cũ", chonQuanHeCu));
         noiDung.getStyleClass().add("noi-dung");
-        noiDung.setPrefWidth(440);
+        noiDung.setPrefWidth(500);
 
         HopThoai.ganKieu(hopThoai);
         hopThoai.getDialogPane().setContent(noiDung);
@@ -585,7 +588,7 @@ public class NhanKhauController {
     private void hienHopThoaiLichSu(HoGiaDinh ho,
             List<BienDongNhanKhau> ds) {
         Dialog<Void> hopThoai = new Dialog<>();
-        hopThoai.setTitle("Lịch sử biến động - Hộ " + ho.maCanHo());
+        hopThoai.setTitle("Lịch sử biến động – Hộ " + ho.maCanHo());
         hopThoai.getDialogPane().getButtonTypes().add(
                 new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
         HopThoai.ganKieu(hopThoai);
@@ -644,6 +647,7 @@ public class NhanKhauController {
         Label mt = new Label(moTa);
         mt.getStyleClass().add("mo-ta-khung");
         mt.setWrapText(true);
+        mt.setMinHeight(Region.USE_PREF_SIZE);
         VBox dau = new VBox(td, mt);
         dau.getStyleClass().add("dau-khung");
         return dau;
@@ -651,7 +655,9 @@ public class NhanKhauController {
 
     /** Nhãn đứng trên ô nhập (o-form trong ui.md). */
     private static VBox oForm(String nhan, Node o) {
-        VBox khoi = new VBox(new Label(nhan), o);
+        Label tenO = new Label(nhan);
+        tenO.getStyleClass().add("nhan-truong");
+        VBox khoi = new VBox(tenO, o);
         khoi.getStyleClass().add("o-form");
         return khoi;
     }

@@ -21,7 +21,7 @@
                    minHeight="-Infinity"/>
         </VBox>
         <Button text="Tải lại" onAction="#taiLai"
-                styleClass="nut-chinh" minWidth="-Infinity"/>
+                minWidth="-Infinity"/>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" minHeight="-Infinity" visible="false"/>

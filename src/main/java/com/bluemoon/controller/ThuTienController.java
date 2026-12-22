@@ -81,7 +81,7 @@ public class ThuTienController {
         thanhCong.managedProperty().bind(thanhCong.visibleProperty());
         oHo.setConverter(new StringConverter<>() {
             @Override public String toString(HoTraCuuPhi h) {
-                return h == null ? "" : h.maCanHo() + " - " + h.tenChuHo();
+                return h == null ? "" : h.maCanHo() + " – " + h.tenChuHo();
             }
             @Override public HoTraCuuPhi fromString(String s) { return null; }
         });

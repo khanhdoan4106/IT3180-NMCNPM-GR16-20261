@@ -81,7 +81,7 @@ class ChotCongNoControllerTest {
     void phiGuiXeHienSoXeVaDonGiaMoiXe() {
         PhaiNop pn = khoan(CachTinhPhi.THEO_O_TO, "1200000", 2);
         assertEquals("2 xe", ChotCongNoController.chuDienTich(pn));
-        assertEquals("1.200.000 đ", ChotCongNoController.chuDonGia(pn));
+        assertEquals("1.200.000 đ/xe", ChotCongNoController.chuDonGia(pn));
     }
 
     @Test

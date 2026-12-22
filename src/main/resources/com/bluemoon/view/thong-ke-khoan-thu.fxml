@@ -43,7 +43,7 @@
         </HBox>
         <Label fx:id="nhanDot" styleClass="mo-ta-khung"/>
         <Label text="TỔNG ĐÃ THU" styleClass="tieu-de-khung"/>
-        <Label fx:id="nhanTong" text="—" styleClass="so-lon"/>
+        <Label fx:id="nhanTong" text="–" styleClass="so-lon"/>
         <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true"/>
     </VBox>
 </VBox>
