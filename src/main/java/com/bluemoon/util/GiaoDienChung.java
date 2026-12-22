@@ -14,6 +14,7 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -144,6 +145,24 @@ public final class GiaoDienChung {
             xongLuc[0] = System.currentTimeMillis();
             Platform.runLater(
                     () -> xongLuc[0] = System.currentTimeMillis());
+        });
+    }
+
+    /**
+     * Phím Tab trong ô nhiều dòng chuyển sang ô, nút kế tiếp như ô một
+     * dòng, không chèn dấu tab vào chữ.
+     *
+     * @param o ô nhiều dòng
+     */
+    public static void tabRaKhoiO(TextArea o) {
+        o.addEventFilter(KeyEvent.KEY_PRESSED, phim -> {
+            if (phim.getCode() == KeyCode.TAB && !phim.isShiftDown()
+                    && !phim.isControlDown()) {
+                phim.consume();
+                // Ctrl+Tab là phím JavaFX dành để rời ô nhiều dòng.
+                o.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "",
+                        KeyCode.TAB, false, true, false, false));
+            }
         });
     }
 

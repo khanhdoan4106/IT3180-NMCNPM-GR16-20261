@@ -27,6 +27,7 @@ import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
 import java.io.StringReader;
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -43,6 +44,7 @@ import java.util.function.Function;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Kiểm thử nghiệp vụ và phân quyền nhập thu hộ CSV (US-025 phần 1:
@@ -380,5 +382,18 @@ class ThuHoServiceTest {
                     LocalDateTime.now(), ghiChu);
             return banGhi;
         }
+    }
+
+    @Test
+    void tepSaiMaHoaBaoCachLuuLai(@TempDir Path thuMuc) throws Exception {
+        PhienDangNhap.batDau(QUAN_TRI);
+        Path tep = thuMuc.resolve("ansi.csv");
+        Files.write(tep, ("ma_can_ho,loai_dich_vu,ky,so_tien\n"
+                + "A0601,ĐIỆN,08/2026,5000\n").getBytes("windows-1258"));
+
+        String cau = assertThrows(LoiNghiepVu.class,
+                () -> service.xemTruoc(tep)).getMessage();
+
+        assertTrue(cau.contains("“CSV UTF-8”"), cau);
     }
 }

@@ -232,6 +232,7 @@ public class BienLaiController {
         oLyDo.setId("oLyDo");
         oLyDo.setWrapText(true);
         oLyDo.setPrefRowCount(3);
+        GiaoDienChung.tabRaKhoiO(oLyDo);
         Label loi = new Label();
         loi.getStyleClass().add("thong-bao-loi");
         loi.setWrapText(true);
