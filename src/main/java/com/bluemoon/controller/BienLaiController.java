@@ -74,6 +74,9 @@ public class BienLaiController {
     private final ObservableList<BienLai> cacPhieu =
             FXCollections.observableArrayList();
 
+    private static final String LOI_IN =
+            "Không in được biên lai. Hãy kiểm tra máy in đang bật, còn giấy "
+                    + "rồi bấm in lại.";
     private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
             + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
 
@@ -206,7 +209,9 @@ public class BienLaiController {
         try {
             String so = phieuThu.huyPhieu(chon.id(), lyDo.get());
             taiLai();
-            thongBaoThanhCong.setText("Đã hủy phiếu " + so + ".");
+            thongBaoThanhCong.setText("Đã hủy phiếu " + so + " của hộ "
+                    + chon.maCanHo() + ", số tiền " + tien(chon.tongTien())
+                    + ".");
             thongBaoThanhCong.setVisible(true);
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             // Phiếu có thể vừa đổi ở máy khác: nạp lại rồi mới báo.
@@ -297,7 +302,8 @@ public class BienLaiController {
     private void in(BienLai phieu, boolean inLai) {
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            hienLoi("Không tìm thấy máy in khả dụng.");
+            hienLoi("Không tìm thấy máy in. Hãy bật máy in hoặc cài máy in "
+                    + "PDF trong Windows rồi bấm in lại.");
             return;
         }
         Printer mayIn = congViec.getPrinter();
@@ -316,13 +322,13 @@ public class BienLaiController {
                 trangIn.getPrintableWidth(), trangIn.getPrintableHeight())) {
             if (!congViec.printPage(trangIn, trang)) {
                 congViec.cancelJob();
-                hienLoi("Không thể gửi biên lai tới máy in.");
+                hienLoi(LOI_IN);
                 return;
             }
         }
         if (!congViec.endJob()) {
             congViec.cancelJob();
-            hienLoi("Không thể gửi biên lai tới máy in.");
+            hienLoi(LOI_IN);
             return;
         }
         try {

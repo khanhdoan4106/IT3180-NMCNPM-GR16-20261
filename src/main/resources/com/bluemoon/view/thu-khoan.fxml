@@ -42,18 +42,18 @@
     </VBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="ĐÓNG GÓP TỰ NGUYỆN CÙNG PHIẾU" styleClass="tieu-de-khung"/>
-        <Label text="Để trống nếu không thu quỹ; nhập 0 nếu hộ không đóng." wrapText="true"/>
+        <Label text="Để trống quỹ không ghi lần này; nhập 0 nếu hộ không đóng." styleClass="mo-ta-khung" wrapText="true"/>
         <VBox fx:id="danhSachQuy" spacing="6"/>
     </VBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="XÁC NHẬN PHIẾU THU" styleClass="tieu-de-khung"/>
         <GridPane hgap="12" vgap="8">
-            <Label text="Hình thức thanh toán *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="oHinhThuc" promptText="Chọn hình thức..." GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <Label text="Người nộp" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <TextField fx:id="oNguoiNop" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <Label text="Ghi chú" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <TextField fx:id="oGhiChu" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <Label text="Hình thức thanh toán *" styleClass="nhan-truong" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="oHinhThuc" maxWidth="Infinity" promptText="Chọn hình thức..." GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <Label text="Người nộp" styleClass="nhan-truong" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <TextField fx:id="oNguoiNop" promptText="Họ tên, nếu khác chủ hộ" prefWidth="260" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <Label text="Ghi chú" styleClass="nhan-truong" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <TextField fx:id="oGhiChu" promptText="Tùy chọn" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
         </GridPane>
         <HBox alignment="CENTER_RIGHT" spacing="10">
             <Label fx:id="nhanNgayThu" text="Ngày thu dự kiến"/>

@@ -420,10 +420,12 @@ public class NhanKhauController {
             return;
         }
         try {
-            nkService.themNhanKhau(docForm(ho.id()));
+            var yc = docForm(ho.id());
+            nkService.themNhanKhau(yc);
             xoaTrangForm();
             napBangNhanKhau(ho);
-            hienThanhCong("Đã thêm nhân khẩu thành công.");
+            hienThanhCong("Đã thêm " + yc.hoTen().strip() + " vào hộ "
+                    + ho.maCanHo() + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -465,7 +467,11 @@ public class NhanKhauController {
         try {
             nkService.doiChuHo(ketQua.get());
             taiLai();
-            hienThanhCong("Đã đổi chủ hộ thành công.");
+            String chuHoMoi = ungVien.stream()
+                    .filter(nk -> nk.id() == ketQua.get().chuHoMoiId())
+                    .map(NhanKhau::hoTen).findFirst().orElse("");
+            hienThanhCong("Đã đổi chủ hộ " + ho.maCanHo() + " thành "
+                    + chuHoMoi + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }

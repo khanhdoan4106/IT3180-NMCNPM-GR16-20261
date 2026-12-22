@@ -405,7 +405,7 @@ public class ChotCongNoController {
 
         TextField oGhiChu = new TextField(
                 pn.ghiChu() == null ? "" : pn.ghiChu());
-        oGhiChu.setPromptText("Ví dụ: Miễn giảm hộ khó khăn (tùy chọn)");
+        oGhiChu.setPromptText("VD: Miễn giảm hộ khó khăn");
         Label loiGhiChu = nhanLoi();
         Label loiChung = nhanLoi();
 

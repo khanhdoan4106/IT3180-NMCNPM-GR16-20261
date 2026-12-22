@@ -15,7 +15,7 @@ public final class SoTien {
 
     /** Câu báo dưới ô khi số tiền sai định dạng. */
     public static final String SAI_DINH_DANG =
-            "Số tiền ghi theo đồng, vd 10.500 hoặc 10500.";
+            "Số tiền ghi theo đồng, ví dụ 10.500 hoặc 10500.";
 
     /** Số chữ số tối đa, khớp cột tiền DECIMAL(14, 2) trong schema.sql. */
     public static final int CHU_SO_TOI_DA = 12;

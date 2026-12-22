@@ -305,7 +305,7 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 - **Hộ nợ đọng:** các hộ còn nợ từ 3 tháng đã chốt trở lên, kể cả hộ đã chuyển
   đi. Cột "Trong đó thu hộ" là phần tiền điện, nước, internet.
 - **Thống kê theo khoản thu:** chọn khoản, chọn tháng đã chốt (khoản tự nguyện
-  thì không cần chọn tháng), bấm **Thống kê** để xem tổng đã thu.
+  thì không cần chọn tháng), bấm **Xem thống kê** để xem tổng đã thu.
 - **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
   Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp. Ô chọn tháng gồm
   tháng này và mọi tháng đã có phiếu thu.

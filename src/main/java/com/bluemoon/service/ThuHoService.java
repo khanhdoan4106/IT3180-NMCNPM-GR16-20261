@@ -133,8 +133,9 @@ public class ThuHoService {
                     ? tep.toString() : tep.getFileName().toString();
             return kiemTraCacDong(tenTep, dongTho);
         } catch (IOException e) {
-            throw new LoiNghiepVu("Không đọc được tệp CSV. Kiểm tra quyền đọc "
-                    + "và mã hóa UTF-8.");
+            throw new LoiNghiepVu("Không đọc được tệp CSV. Mở tệp bằng Excel, "
+                    + "chọn Lưu thành (Save As), kiểu “CSV UTF-8” rồi chọn "
+                    + "lại tệp vừa lưu.");
         } catch (IllegalArgumentException e) {
             throw new LoiNghiepVu(e.getMessage());
         }

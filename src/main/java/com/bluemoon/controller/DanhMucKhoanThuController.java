@@ -206,7 +206,7 @@ public class DanhMucKhoanThuController {
                 lblNhanDonGiaMoi.setText("Đơn giá mới ("
                         + donViDonGia(moi.cachTinh()) + ") *");
             } else {
-                lblDonGiaHienTai.setText("-");
+                lblDonGiaHienTai.setText("–");
                 lblNhanDonGiaMoi.setText("Đơn giá mới *");
             }
         });
@@ -274,7 +274,7 @@ public class DanhMucKhoanThuController {
         cotDenNgay.setCellValueFactory(d -> {
             LocalDate den = d.getValue().denNgay();
             return new SimpleStringProperty(den == null
-                    ? "-" : Ngay.dinhDang(den));
+                    ? "–" : Ngay.dinhDang(den));
         });
         cotTrangThai.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().trangThai().getTen()));
@@ -287,7 +287,7 @@ public class DanhMucKhoanThuController {
 
     private static String dinhDangDonGia(KhoanPhi kp) {
         return kp.donGia() == null
-                ? "-" : chuDonGia(kp.donGia(), kp.cachTinh());
+                ? "–" : chuDonGia(kp.donGia(), kp.cachTinh());
     }
 
     /**
@@ -430,14 +430,14 @@ public class DanhMucKhoanThuController {
         if (dienTich == null) {
             datRongKetQuaTinhThu();
             hienLoiO(oDienTichTinhThu, loiDienTich,
-                    "Diện tích phải là số lớn hơn 0, vd 72,50.");
+                    "Diện tích phải là số lớn hơn 0, ví dụ 72,50.");
             return;
         }
         hienKetQuaTinhThu(dienTich);
     }
 
     /**
-     * Tính lại trong lúc gõ; chưa hợp lệ thì hiện "-", không báo lỗi giữa
+     * Tính lại trong lúc gõ; chưa hợp lệ thì hiện "–", không báo lỗi giữa
      * chừng.
      */
     @FXML
@@ -452,7 +452,7 @@ public class DanhMucKhoanThuController {
     }
 
     /**
-     * Hiện phí theo đơn giá hiện hành; khoản nào chưa có thì hiện "-",
+     * Hiện phí theo đơn giá hiện hành; khoản nào chưa có thì hiện "–",
      * không dùng đơn giá mặc định.
      */
     private void hienKetQuaTinhThu(BigDecimal dienTich) {
@@ -476,22 +476,22 @@ public class DanhMucKhoanThuController {
             lblKetQuaPhiDichVu.setText(SoTien.dinhDangDong(phi));
             tong = phi;
         } else {
-            lblKetQuaPhiDichVu.setText("-");
+            lblKetQuaPhiDichVu.setText("–");
         }
         if (dgQuanLy != null) {
             BigDecimal phi = khoanPhiService.tinhPhi(dienTich, dgQuanLy);
             lblKetQuaPhiQuanLy.setText(SoTien.dinhDangDong(phi));
             tong = tong == null ? phi : tong.add(phi);
         } else {
-            lblKetQuaPhiQuanLy.setText("-");
+            lblKetQuaPhiQuanLy.setText("–");
         }
-        lblTongCongPhi.setText(tong == null ? "-" : SoTien.dinhDangDong(tong));
+        lblTongCongPhi.setText(tong == null ? "–" : SoTien.dinhDangDong(tong));
     }
 
     private void datRongKetQuaTinhThu() {
-        lblKetQuaPhiDichVu.setText("-");
-        lblKetQuaPhiQuanLy.setText("-");
-        lblTongCongPhi.setText("-");
+        lblKetQuaPhiDichVu.setText("–");
+        lblKetQuaPhiQuanLy.setText("–");
+        lblTongCongPhi.setText("–");
     }
 
     /**
@@ -646,7 +646,7 @@ public class DanhMucKhoanThuController {
             xoaForm();
             napKhoanBatBuoc();
             napBang();
-            hienThanhCong("Đã tạo khoản thu tự nguyện thành công.");
+            hienThanhCong("Đã tạo khoản thu " + yc.ten().strip() + ".");
         } catch (LoiNhapLieu | LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
             hienLoi(e.getMessage());

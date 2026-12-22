@@ -394,7 +394,9 @@ public class HoGiaDinhController {
             xoaTrangForm();
             napVaChon(h -> h.maCanHo().equalsIgnoreCase(
                     yc.maCanHo().strip()));
-            hienThanhCong("Đã thêm hộ gia đình thành công.");
+            hienThanhCong("Đã thêm hộ " + yc.maCanHo().strip()
+                    .toUpperCase(Locale.ROOT) + ", chủ hộ "
+                    + yc.tenChuHo().strip() + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -467,7 +469,7 @@ public class HoGiaDinhController {
             return Integer.valueOf(chuoi.trim());
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
-                    tenTruong + " phải là số nguyên hợp lệ.");
+                    tenTruong + " phải là số nguyên, ví dụ 5.");
         }
     }
 
@@ -479,7 +481,7 @@ public class HoGiaDinhController {
             return new BigDecimal(chuoi.trim().replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(
-                    tenTruong + " phải là số hợp lệ.");
+                    tenTruong + " phải là số, ví dụ 72,50.");
         }
     }
 

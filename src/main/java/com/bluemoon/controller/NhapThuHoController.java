@@ -216,11 +216,11 @@ public class NhapThuHoController {
         if (kq.nhapDuoc()) {
             return "Tổng " + kq.cacDong().size() + " dòng hợp lệ, tổng tiền "
                     + SoTien.dinhDangDong(kq.tongTienHopLe())
-                    + ". Nhấn \"Nhập vào công nợ\" để lưu.";
+                    + ". Bấm “Nhập vào công nợ” để lưu.";
         }
         return "Hợp lệ: " + kq.soDongHopLe() + " dòng · Lỗi: "
                 + kq.soDongLoi()
-                + " dòng. Sửa tệp CSV rồi chọn \"Kiểm tra lại\".";
+                + " dòng. Sửa tệp CSV rồi bấm “Kiểm tra lại”.";
     }
 
     /**

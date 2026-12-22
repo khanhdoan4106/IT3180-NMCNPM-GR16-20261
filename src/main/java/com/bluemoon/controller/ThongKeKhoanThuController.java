@@ -87,14 +87,14 @@ public class ThongKeKhoanThuController {
                 chonThang.setItems(FXCollections.observableArrayList(thang));
                 if (thang.isEmpty()) {
                     thongBao.setText(
-                            "Khoản thu chưa có đợt công nợ đã chốt.");
+                            "Khoản này chưa có tháng nào được chốt công nợ.");
                 }
             } catch (LoiKhongCoQuyen | LoiCsdl loi) {
                 thongBao.setText(loi.getMessage());
             }
         } else {
             chonThang.setDisable(true);
-            nhanDot.setText("Khoảng thu: "
+            nhanDot.setText("Thời gian thu: "
                     + DateTimeFormatter.ofPattern("dd/MM/yyyy")
                     .format(khoan.tuNgay())
                     + " – " + DateTimeFormatter.ofPattern("dd/MM/yyyy")

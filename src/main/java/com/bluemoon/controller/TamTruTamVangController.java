@@ -15,6 +15,7 @@ import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -296,7 +297,8 @@ public class TamTruTamVangController {
     private void cheDoSua(TamTruTamVang dot) {
         dotDangSua = dot;
         boolean sua = dot != null;
-        tieuDeForm.setText(sua ? "Sửa đợt khai báo của " + dot.hoTen()
+        tieuDeForm.setText(sua ? "SỬA ĐỢT KHAI BÁO CỦA "
+                + dot.hoTen().toUpperCase(Locale.ROOT)
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
@@ -308,8 +310,7 @@ public class TamTruTamVangController {
     private void themKhaiBao() {
         NguoiTrongHo nk = oNhanKhau.getValue();
         if (nk == null) {
-            hienLoi("Chưa chọn nhân khẩu. "
-                    + "Hãy chọn người cần khai báo ở ô Nhân khẩu.");
+            hienLoi("Vui lòng chọn người cần khai báo ở ô Nhân khẩu.");
             return;
         }
         try {
@@ -343,7 +344,9 @@ public class TamTruTamVangController {
             ttvService.themKhaiBao(yc);
             xoaTrangForm();
             napBangKhaiBao(oHoGiaDinh.getValue());
-            hienThanhCong("Đã thêm khai báo thành công.");
+            hienThanhCong("Đã thêm khai báo của " + nk.hoTen() + ", từ "
+                    + Ngay.dinhDang(yc.tuNgay()) + " đến "
+                    + Ngay.dinhDang(yc.denNgay()) + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }

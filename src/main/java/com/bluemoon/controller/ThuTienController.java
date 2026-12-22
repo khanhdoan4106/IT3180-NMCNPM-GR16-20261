@@ -30,7 +30,7 @@ import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
-import javafx.scene.control.CheckBox;
+import javafx.geometry.Pos;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -161,12 +161,17 @@ public class ThuTienController {
         oQuy.clear();
         for (KhoanPhi q : ds) {
             TextField o = new TextField();
-            o.setPromptText("Số tiền, để trống nếu bỏ qua");
+            o.setPromptText("VD: 50.000");
             o.setPrefWidth(300);
             o.textProperty().addListener((obs, cu, moi) -> capNhatTong());
             oQuy.put(q.id(), o);
-            danhSachQuy.getChildren().add(new HBox(10,
-                    new Label(q.ten()), o));
+            Label ten = new Label(q.ten());
+            ten.getStyleClass().add("nhan-truong");
+            ten.setWrapText(true);
+            ten.setPrefWidth(300);
+            HBox dong = new HBox(12, ten, o);
+            dong.setAlignment(Pos.CENTER_LEFT);
+            danhSachQuy.getChildren().add(dong);
         }
     }
 
@@ -211,7 +216,8 @@ public class ThuTienController {
             taiCongNo(ho);
             nhanNgayThu.setText("Ngày thu: "
                     + p.thoiDiem().toLocalDate().format(NGAY));
-            thanhCong.setText("Đã lập phiếu " + p.soBienLai() + ", tổng "
+            thanhCong.setText("Đã lập phiếu " + p.soBienLai()
+                    + " cho hộ " + ho.maCanHo() + ", tổng "
                     + tien(p.tongTien()) + ".");
             thanhCong.setVisible(true);
             cuonToiThongBao();

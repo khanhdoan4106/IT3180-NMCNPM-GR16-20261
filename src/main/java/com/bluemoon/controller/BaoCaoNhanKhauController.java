@@ -212,11 +212,12 @@ public class BaoCaoNhanKhauController {
 
     private boolean baoCaoConDung() {
         if (ngayDaLap == null || bang.getItems().isEmpty()) {
-            hienLoi("Không có dữ liệu. Chọn ngày rồi bấm Lập báo cáo.");
+            hienLoi("Không có dữ liệu. Chọn ngày rồi bấm "
+                    + "“Lập báo cáo”.");
             return false;
         }
         if (!ngayDaLap.equals(oNgayBaoCao.getValue())) {
-            hienLoi("Ngày báo cáo đã đổi. Bấm Lập báo cáo trước khi "
+            hienLoi("Ngày báo cáo đã đổi. Bấm “Lập báo cáo” trước khi "
                     + "xuất hoặc in.");
             return false;
         }
@@ -252,7 +253,8 @@ public class BaoCaoNhanKhauController {
                 XuatExcel.xuatTamVang(Path.of(tep.toURI()), ngay,
                         bang.getItems());
             }
-            hienThanhCong("Đã xuất báo cáo Excel thành công.");
+            hienThanhCong("Đã lưu báo cáo nhân khẩu " + tenLoai()
+                    + " tại: " + tep.getAbsolutePath());
         } catch (IOException | IllegalArgumentException loi) {
             NHAT_KY.log(System.Logger.Level.WARNING,
                     "Không xuất được tệp Excel " + tep, loi);

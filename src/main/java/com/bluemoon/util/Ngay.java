@@ -57,14 +57,15 @@ public final class Ngay {
         String gon = chuoi == null ? "" : chuoi.strip();
         if (gon.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Nhập ngày theo dạng ngày/tháng/năm, vd 05/09/2026.");
+                    "Nhập ngày theo dạng ngày/tháng/năm, ví dụ "
+                    + "05/09/2026.");
         }
         try {
             return LocalDate.parse(gon, DOC);
         } catch (DateTimeParseException e) {
             throw new IllegalArgumentException("Ngày “" + gon
                     + "” không đúng. Nhập theo dạng ngày/tháng/năm, "
-                    + "vd 05/09/2026.", e);
+                    + "ví dụ 05/09/2026.", e);
         }
     }
 

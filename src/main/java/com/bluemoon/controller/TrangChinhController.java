@@ -56,6 +56,9 @@ public class TrangChinhController {
     /** Cạnh biểu tượng trên nút tác vụ nhanh (điểm ảnh). */
     private static final double CANH_BIEU_TUONG_TAC_VU = 20;
 
+    /** Thay cho tỷ lệ thu khi tháng này chưa chốt công nợ. */
+    private static final String CHUA_CHOT_THANG = "Chưa chốt công nợ";
+
     /** Thay chữ số khi chưa đọc được dữ liệu. */
     private static final String CHUA_CO_SO = "–";
 
@@ -206,13 +209,13 @@ public class TrangChinhController {
         chinhBeRongCot();
 
         if (cacThang.isEmpty()) {
-            tyLeThuThang.setText("Tỷ lệ thu công nợ: Chưa chốt");
+            tyLeThuThang.setText(CHUA_CHOT_THANG);
             return;
         }
         ThongKeCongNoThang hienTai = cacThang.get(cacThang.size() - 1);
         tyLeThuThang.setText(hienTai.daChot()
                 ? "Tỷ lệ thu công nợ: " + hienTai.tyLeThu() + "%"
-                : "Tỷ lệ thu công nợ: Chưa chốt");
+                : CHUA_CHOT_THANG);
     }
 
     /**

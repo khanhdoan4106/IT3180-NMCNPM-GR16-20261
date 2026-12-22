@@ -32,7 +32,7 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="PHIẾU THU MỚI NHẤT" styleClass="tieu-de-khung"/>
-            <Label fx:id="moTaBang" text="Chọn một phiếu để in biên lai hoặc hủy. Hiện tối đa 500 phiếu mới nhất."
+            <Label fx:id="moTaBang" text="Mới nhất ở trên, tối đa 500 phiếu."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>

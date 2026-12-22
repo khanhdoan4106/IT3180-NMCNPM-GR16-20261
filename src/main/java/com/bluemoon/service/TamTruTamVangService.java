@@ -83,7 +83,7 @@ public class TamTruTamVangService {
         }
         if (yc.tuNgay().isAfter(yc.denNgay())) {
             throw new IllegalArgumentException(
-                    "Ngày bắt đầu không được lớn hơn ngày kết thúc.");
+                    "Ngày kết thúc không được trước ngày bắt đầu.");
         }
         if (!"TAM_TRU".equals(yc.loai()) && !"TAM_VANG".equals(yc.loai())) {
             throw new IllegalArgumentException("Loại khai báo không hợp lệ.");

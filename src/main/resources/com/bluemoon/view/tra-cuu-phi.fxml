@@ -22,7 +22,7 @@
         <VBox styleClass="khung">
             <VBox styleClass="dau-khung">
                 <Label text="TÌM HỘ" styleClass="tieu-de-khung"/>
-                <Label text="Gõ mã căn hộ (vd 1205) hoặc tên chủ hộ, không cần dấu. Hộ đã chuyển đi chỉ hiện khi còn nợ."
+                <Label text="Nhập mã căn hộ (ví dụ A1205) hoặc tên chủ hộ, không cần dấu. Hộ đã chuyển đi chỉ hiện khi còn nợ."
                        styleClass="mo-ta-khung" wrapText="true"
                        minHeight="-Infinity"/>
             </VBox>

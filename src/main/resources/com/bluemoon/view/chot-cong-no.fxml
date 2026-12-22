@@ -40,7 +40,7 @@
             <VBox styleClass="khung">
                 <VBox styleClass="dau-khung">
                     <Label text="THÁNG CẦN CHỐT" styleClass="tieu-de-khung"/>
-                    <Label text="Phí dịch vụ, quản lý tính theo diện tích, phí gửi xe theo số xe, nhân đơn giá hiện hành. Chốt lại tháng đã chốt chỉ thêm khoản còn thiếu, khoản đã có giữ nguyên."
+                    <Label text="Số tiền tính theo đơn giá đang áp dụng. Chốt lại một tháng chỉ thêm khoản còn thiếu, khoản đã có giữ nguyên."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
