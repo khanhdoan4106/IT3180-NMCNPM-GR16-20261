@@ -32,6 +32,7 @@ trước.
 | Hoạt động UC014 – Chốt công nợ | [hoat-dong-uc014-chot-cong-no.puml](hoat-dong-uc014-chot-cong-no.puml) | [hoat-dong-uc014-chot-cong-no.png](hoat-dong-uc014-chot-cong-no.png) | TV1 Khánh |
 | Hoạt động UC017 – Thu phí | [hoat-dong-uc017-thu-phi.puml](hoat-dong-uc017-thu-phi.puml) | [hoat-dong-uc017-thu-phi.png](hoat-dong-uc017-thu-phi.png) | TV1 Khánh |
 | Hoạt động UC024 – Thống kê theo khoản thu | [hoat-dong-uc024-thong-ke-khoan-thu.puml](hoat-dong-uc024-thong-ke-khoan-thu.puml) | [hoat-dong-uc024-thong-ke-khoan-thu.png](hoat-dong-uc024-thong-ke-khoan-thu.png) | TV5 Huy |
+| Tuần tự UC009 – Đổi chủ hộ | [tuan-tu-uc009-doi-chu-ho.puml](tuan-tu-uc009-doi-chu-ho.puml) | [tuan-tu-uc009-doi-chu-ho.png](tuan-tu-uc009-doi-chu-ho.png) | TV1 Khánh |
 | Tuần tự UC017 – Thu phí | [tuan-tu-uc017-thu-phi.puml](tuan-tu-uc017-thu-phi.puml) | [tuan-tu-uc017-thu-phi.png](tuan-tu-uc017-thu-phi.png) | TV1 Khánh |
 | Tuần tự UC023 – Xuất báo cáo thu | [tuan-tu-uc023-xuat-bao-cao.puml](tuan-tu-uc023-xuat-bao-cao.puml) | [tuan-tu-uc023-xuat-bao-cao.png](tuan-tu-uc023-xuat-bao-cao.png) | TV5 Huy |
 | Sơ đồ triển khai | [so-do-trien-khai.puml](so-do-trien-khai.puml) | [so-do-trien-khai.png](so-do-trien-khai.png) | TV1 Khánh |
@@ -222,7 +223,7 @@ Vẽ hai cách đặt máy, chỉ gồm phần có thật theo [setup.md](../../
 
 | Thành viên | Sơ đồ |
 |---|---|
-| TV2 Dũng | Review ERD khái niệm và lược đồ CSDL. Biểu đồ UC nhóm Cư trú (UC005 – UC010), máy trạng thái Nhân khẩu, đặc tả và biểu đồ hoạt động "Đổi chủ hộ" (UC009): TV1 Khánh, đặc tả [dac-ta-uc009-doi-chu-ho.md](dac-ta-uc009-doi-chu-ho.md) |
+| TV2 Dũng | Review ERD khái niệm và lược đồ CSDL. Biểu đồ UC nhóm Cư trú (UC005 – UC010), máy trạng thái Nhân khẩu, đặc tả, biểu đồ hoạt động và biểu đồ tuần tự "Đổi chủ hộ" (UC009): TV1 Khánh, đặc tả [dac-ta-uc009-doi-chu-ho.md](dac-ta-uc009-doi-chu-ho.md) |
 | TV3 Hùng | Biểu đồ UC nhóm Khoản thu (UC011 – UC015), máy trạng thái Khoản phải nộp, đặc tả và biểu đồ hoạt động "Chốt công nợ đầu tháng" (UC014): TV1 Khánh, đặc tả [dac-ta-uc014-chot-cong-no.md](dac-ta-uc014-chot-cong-no.md) |
 | TV4 Đạt | Biểu đồ UC nhóm Thu phí (UC016 – UC020), máy trạng thái Phiếu thu, đặc tả, biểu đồ hoạt động và biểu đồ tuần tự "Thu phí" (UC017): TV1 Khánh, đặc tả [dac-ta-uc017-thu-phi.md](dac-ta-uc017-thu-phi.md) |
 | TV5 Huy | Biểu đồ UC nhóm Thống kê (UC021 – UC024); đặc tả và biểu đồ hoạt động "Thống kê khoản thu" (UC024); biểu đồ tuần tự Xuất báo cáo (UC023). Đặc tả UC024: [dac-ta-uc024-thong-ke-khoan-thu.md](dac-ta-uc024-thong-ke-khoan-thu.md) |
