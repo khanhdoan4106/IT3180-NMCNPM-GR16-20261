@@ -5,19 +5,32 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v2.0.1] – 22/12/2026 – Sửa lỗi, đồng bộ giao diện
+
+Bản vá của v2.0.0, gồm #211 – #217. Không đổi cấu trúc CSDL: từ v2.0.0 không
+cần chạy SQL. Ghi chú phát hành: [v2.0.1.md](docs/releases/v2.0.1.md).
+
 ### Thêm
 
+- [Hướng dẫn sử dụng](docs/huong-dan-su-dung.md) có ảnh từng màn; README,
+  SRS viết lại theo v2.0.0 (#214). Bảng truy vết AC-026, AC-044 – AC-053;
+  sơ đồ CSDL, ERD, lớp có Phương tiện; sơ đồ triển khai (#212).
 - Trang chính: biểu đồ "Thu phí 6 tháng gần nhất" ghi tỷ lệ thu (%) trên đầu
   cột của mỗi tháng đã chốt, lấy đúng tỷ lệ đã tính (giả định 46); tháng
-  chưa chốt không ghi. Trục Y chừa chỗ trên cột cao nhất để chữ không bị cắt.
+  chưa chốt không ghi. Trục Y chừa chỗ trên cột cao nhất để chữ không bị cắt
+  (#211).
 - `scripts/dong-goi.ps1`: đóng gói bản chạy Windows bằng jpackage, có
   `BlueMoon.exe` và Java đi kèm; chỉ kèm `db.properties.example`, không kèm
-  tệp cấu hình thật ([setup.md mục 8](docs/setup.md#8-đóng-gói-bản-chạy-trên-windows)).
+  tệp cấu hình thật ([setup.md mục 8](docs/setup.md#8-đóng-gói-bản-chạy-trên-windows))
+  (#213).
 - Kiểm thử: câu báo tháng không có dữ liệu thu và việc từ chối xuất báo cáo
   rỗng (AC-051); test tích hợp Báo cáo thu từ MySQL ra tệp Excel (US-018).
-  Chạy nốt chín ca kiểm thử tay còn lại, ảnh ở `docs/testing/anh/bo-sung`.
+  Chạy nốt chín ca kiểm thử tay còn lại, ảnh ở `docs/testing/anh/bo-sung`
+  (#213).
 
 ### Thay đổi
+
+Giao diện đồng bộ giữa các màn (#215); bảng, nút bấm, chữ hiển thị (#216).
 
 - Báo cáo thu: chọn tháng bằng danh sách "Tháng MM/yyyy" như màn Chốt công
   nợ, có tháng này và mọi tháng đã có phiếu thu; chọn xong danh sách phiếu
@@ -41,6 +54,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   tắt "vd" và từ kỹ thuật; ô bắt buộc đều có dấu "*".
 
 ### Sửa
+
+Lỗi tìm thấy ở lần soát cuối (#217); Excel báo cáo thu (#211).
 
 - Thống kê theo khoản thu: đổi tháng thì xóa số của tháng cũ, trước đây tổng
   của tháng cũ vẫn hiện cạnh tháng mới chọn.

@@ -929,11 +929,14 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL tạm riêng, `main` af7438a (bản phát hành v1.0.0) | 15/12/2026 | `mvn clean verify -Pmysql` | 388 đơn vị (50 lớp) + 145 tích hợp (26 lớp) = 533 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, CI job `build-mysql`, bản phát hành v2.0.0 (188e423) | 21/12/2026 | `mvn -B verify -Pmysql` | 427 đơn vị + 157 tích hợp = 584 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `test/bo-sung-kiem-thu-dong-goi` | 22/12/2026 | `mvn clean verify -Pmysql` | 432 đơn vị + 158 tích hợp = 590 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `release/v2.0.1` | 22/12/2026 | `mvn clean verify -Pmysql` | 455 đơn vị + 159 tích hợp = 614 | 0 | 0 |
 
 Hai dòng đầu là bản v0.4.0; dòng thứ ba là bản v1.0.0, chạy trên af7438a; sau
-đó #192, #193 thêm test, CI `main` ở bc9c2dc và 646d5b9 xanh. Dòng cuối là bản
+đó #192, #193 thêm test, CI `main` ở bc9c2dc và 646d5b9 xanh. Dòng thứ năm là bản
 đang phát triển sau v2.0.0: #211 thêm 3 test đơn vị, nhánh này thêm 2 test đơn
-vị và 1 test tích hợp. Số test theo nhóm lớp dưới đây là của bản
+vị và 1 test tích hợp. Dòng cuối là bản v2.0.1: #215 – #217 thêm 23 test đơn vị
+và 1 test tích hợp; chạy tay ở [v2.0.1.md](../releases/v2.0.1.md#kiểm-thử).
+Số test theo nhóm lớp dưới đây là của bản
 v0.4.0; bản v1.0.0 chưa tách theo nhóm. UAT lần 2: 98 bước, 95 đạt ngay, 3
 lỗi đã sửa và chạy lại đạt; K1 – K8 ở [uat-lan-2.md](uat-lan-2.md).
 

@@ -209,6 +209,12 @@ Tệp thêm bảng `phuong_tien`, cột `phai_nop.so_luong`, năm khoản thu (g
 máy, gửi ô tô, thu hộ điện, nước, internet) và bốn mã nhật ký; dữ liệu đang
 có giữ nguyên. CSDL dựng mới từ `schema.sql` của bản này không cần chạy.
 
+### v2.0.1: không đổi cấu trúc bảng
+
+`schema.sql`, `seed.sql` không đổi so với v2.0.0. CSDL đang dùng từ v2.0.0
+không cần chạy gì; từ v1.0.0 thì chạy `migration_v2.sql` một lần như mục
+trên.
+
 ## 8. Đóng gói bản chạy trên Windows
 
 Tạo thư mục có `BlueMoon.exe` để chạy trên máy không cài Java. Cần JDK 21 và
