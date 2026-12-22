@@ -103,10 +103,14 @@ public class NhanKhauController {
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
+    @FXML
+    private Button nutChuyenDi;
 
     /** Người đang sửa trên form; {@code null} khi form dùng để thêm. */
     private NhanKhau nkDangSua;
 
+    @FXML
+    private Label goiYChon;
     @FXML
     private Label moTaBang;
     @FXML private TableView<NhanKhau> bang;
@@ -159,9 +163,17 @@ public class NhanKhauController {
 
         cauHinhBang();
         cauHinhChonHo();
-        nutSua.disableProperty().bind(Bindings.createBooleanBinding(
+        BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
-                bang.getSelectionModel().selectedItemProperty()));
+                bang.getSelectionModel().selectedItemProperty());
+        nutSua.disableProperty().bind(khongThaoTacDuoc);
+        nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
+        GiaoDienChung.goiYChon(goiYChon, bang, nk -> nk == null
+                ? "Chọn một người trong danh sách để sửa hoặc đánh dấu "
+                        + "chuyển đi."
+                : suaDuoc(nk) ? "Đang chọn " + nk.hoTen()
+                        + GiaoDienChung.CACH_SUA
+                : nk.hoTen() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaNhanKhau);
         GiaoDienChung.ganSoDong(moTaBang, bang, "người");
         taiLai();

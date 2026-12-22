@@ -106,6 +106,8 @@
                             onAction="#ngungGuiPhuongTien"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </FlowPane>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label fx:id="bangTrong"

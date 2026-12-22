@@ -68,10 +68,10 @@
                                wrapText="true" minHeight="-Infinity"/>
                     </VBox>
                     <HBox styleClass="hang-nut" alignment="CENTER_RIGHT">
+                        <Button text="Tải lại" onAction="#taiLai"
+                                minWidth="-Infinity"/>
                         <Button fx:id="nutSuaSoTien" text="Sửa số tiền"
                                 onAction="#suaSoTien" disable="true"
-                                minWidth="-Infinity"/>
-                        <Button text="Tải lại" onAction="#taiLai"
                                 minWidth="-Infinity"/>
                     </HBox>
                 </HBox>
@@ -79,6 +79,8 @@
                 <TextField fx:id="oTimKiem"
                            promptText="Tìm theo mã căn hộ, chủ hộ hoặc khoản thu..."/>
 
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangPhaiNop" VBox.vgrow="ALWAYS"
                            prefHeight="280" minHeight="220">
                     <placeholder>

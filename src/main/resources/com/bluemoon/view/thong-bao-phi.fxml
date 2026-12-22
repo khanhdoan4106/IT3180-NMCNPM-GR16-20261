@@ -79,6 +79,8 @@
                     </HBox>
                 </HBox>
 
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangHo" VBox.vgrow="ALWAYS"
                            prefHeight="280" minHeight="220">
                     <placeholder>

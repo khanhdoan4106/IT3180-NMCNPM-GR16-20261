@@ -68,6 +68,8 @@ public class TamTruTamVangController {
     private TamTruTamVang dotDangSua;
 
     @FXML
+    private Label goiYChon;
+    @FXML
     private Label moTaBang;
     @FXML private TableView<TamTruTamVang> bang;
     @FXML private Label bangTrong;
@@ -120,6 +122,11 @@ public class TamTruTamVangController {
                 bang.getSelectionModel().selectedItemProperty(),
                 oNhanKhau.getItems()));
         GiaoDienChung.khiNhapDupDong(bang, this::suaKhaiBao);
+        GiaoDienChung.goiYChon(goiYChon, bang, dot -> dot == null
+                ? "Chọn một đợt trong danh sách để sửa."
+                : suaDuoc(dot) ? "Đang chọn đợt của " + dot.hoTen()
+                        + GiaoDienChung.CACH_SUA
+                : dot.hoTen() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.ganSoDong(moTaBang, bang, "đợt");
         taiLai();
     }

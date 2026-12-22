@@ -87,6 +87,8 @@ public class ChotCongNoController {
     @FXML
     private Label lblBangTrong;
     @FXML
+    private Label goiYChon;
+    @FXML
     private TableView<PhaiNop> bangPhaiNop;
     @FXML
     private TableColumn<PhaiNop, String> cotMaCanHo;
@@ -180,6 +182,10 @@ public class ChotCongNoController {
                         .isNull());
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         GiaoDienChung.khiNhapDupDong(bangPhaiNop, this::suaSoTien);
+        GiaoDienChung.goiYChon(goiYChon, bangPhaiNop, pn -> pn == null
+                ? "Chọn một khoản trong danh sách để sửa số tiền."
+                : "Đang chọn " + pn.tenKhoanPhi() + " của hộ "
+                        + pn.maCanHo() + GiaoDienChung.CACH_SUA);
 
         taiThang();
     }

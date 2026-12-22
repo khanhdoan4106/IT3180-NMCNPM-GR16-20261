@@ -119,6 +119,7 @@ public class BienLaiController {
         SortedList<BienLai> daXep = new SortedList<>(daLoc);
         daXep.comparatorProperty().bind(bangPhieu.comparatorProperty());
         bangPhieu.setItems(daXep);
+        chonPhieu(null);
         Label trong = new Label(CHUA_CO_PHIEU);
         bangPhieu.setPlaceholder(trong);
         GiaoDienChung.ganSoDong(moTaBang, bangPhieu, "phiếu");
@@ -158,7 +159,8 @@ public class BienLaiController {
      */
     private void chonPhieu(BienLai phieu) {
         nutIn.setDisable(phieu == null || phieu.tongTien().signum() <= 0);
-        String ghiChu = "";
+        String ghiChu = "Chọn một phiếu trong danh sách để xem, in biên lai "
+                + "hoặc hủy.";
         boolean huyDuoc = false;
         if (phieu != null && phieu.daHuy()) {
             ghiChu = "Phiếu " + phieu.soBienLai() + " đã hủy. "
@@ -166,12 +168,14 @@ public class BienLaiController {
         } else if (phieu != null) {
             Optional<String> lyDo = bienLai.lyDoKhongHuy(phieu);
             huyDuoc = lyDo.isEmpty();
-            ghiChu = lyDo.map(s -> "Không hủy được: " + s).orElse("");
+            ghiChu = "Đang chọn phiếu " + phieu.soBienLai() + ". "
+                    + (nutIn.isDisabled()
+                            ? "Phiếu không thu tiền nên không có biên lai. "
+                            : "")
+                    + lyDo.map(s -> "Không hủy được: " + s).orElse("");
         }
         nutHuy.setDisable(!huyDuoc);
         ghiChuPhieu.setText(ghiChu);
-        ghiChuPhieu.setVisible(!ghiChu.isEmpty());
-        ghiChuPhieu.setManaged(!ghiChu.isEmpty());
     }
 
     private static String moTaHuy(BienLai phieu) {

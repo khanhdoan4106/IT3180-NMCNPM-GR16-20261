@@ -36,6 +36,10 @@ public final class GiaoDienChung {
     /** Khoảng thời gian coi hai lần bấm là một, tính bằng mili giây. */
     static final long CHO_GIUA_HAI_LAN = 400;
 
+    /** Đuôi câu gợi ý khi dòng đang chọn sửa được. */
+    public static final String CACH_SUA =
+            ". Nhấp đúp hoặc nhấn Enter để sửa.";
+
     /** Khoảng cách thêm trước nút nguy hiểm, tính bằng điểm ảnh. */
     private static final double TACH_NUT_NGUY_HIEM = 16;
 

@@ -134,9 +134,11 @@
                             minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaHo"
                             minWidth="-Infinity"/>
-                    <Button text="Đánh dấu chuyển đi" onAction="#chuyenDiHo"
+                    <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi" onAction="#chuyenDiHo"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </FlowPane>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangHo" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label fx:id="bangHoTrong" text="Chưa có hộ nào đang ở."/>
@@ -149,7 +151,7 @@
                                      styleClass="cot-so" prefWidth="57"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
                                      styleClass="cot-so" prefWidth="98"/>
-                        <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="120"/>
+                        <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="126"/>
                         <TableColumn fx:id="cotSoThanhVien" text="Thành&#10;viên"
                                      styleClass="cot-so" prefWidth="65"/>
                         <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển&#10;đến" prefWidth="118"/>

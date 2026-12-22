@@ -101,6 +101,8 @@ public class HoGiaDinhController {
     private DatePicker oTamTruDen;
 
     @FXML
+    private Label goiYChon;
+    @FXML
     private Label moTaBang;
     @FXML
     private TableView<HoGiaDinh> bangHo;
@@ -139,6 +141,8 @@ public class HoGiaDinhController {
     private Button nutNhapLai;
     @FXML
     private Button nutSua;
+    @FXML
+    private Button nutChuyenDi;
 
     /** Hộ đang sửa trên form; {@code null} khi form dùng để thêm hộ. */
     private HoGiaDinh hoDangSua;
@@ -175,9 +179,17 @@ public class HoGiaDinhController {
         oTamTruDen.disableProperty().bind(khongTamTru);
 
         cauHinhBang();
-        nutSua.disableProperty().bind(Bindings.createBooleanBinding(
+        BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bangHo.getSelectionModel().getSelectedItem()),
-                bangHo.getSelectionModel().selectedItemProperty()));
+                bangHo.getSelectionModel().selectedItemProperty());
+        nutSua.disableProperty().bind(khongThaoTacDuoc);
+        nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
+        GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
+                ? "Chọn một hộ trong danh sách để sửa hoặc đánh dấu chuyển "
+                        + "đi."
+                : suaDuoc(ho) ? "Đang chọn hộ " + ho.maCanHo()
+                        + GiaoDienChung.CACH_SUA
+                : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
         GiaoDienChung.ganSoDong(moTaBang, bangHo, "hộ");
         taiLai();

@@ -169,13 +169,15 @@
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo tên khoản thu..."
                                onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                    <Button text="Tải lại" onAction="#taiLai"
+                            minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutDongMo" text="Đóng khoản"
                             onAction="#dongMoKhoan" minWidth="-Infinity"/>
-                    <Button text="Tải lại" onAction="#taiLai"
-                            minWidth="-Infinity"/>
                 </HBox>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bangKhoanThu" VBox.vgrow="ALWAYS" prefHeight="320"
                            minHeight="240">
                     <placeholder>
@@ -184,11 +186,11 @@
                     <columns>
                         <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-nhan-dien" prefWidth="210" minWidth="130"/>
                         <TableColumn fx:id="cotLoai" text="Loại" prefWidth="95"/>
-                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="160"/>
+                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="158"/>
                         <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" styleClass="cot-so" prefWidth="138"/>
                         <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="118"/>
                         <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="118"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="100"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="114"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="60"/>
                     </columns>
                 </TableView>

@@ -102,6 +102,8 @@ public class ThongBaoPhiController {
     @FXML
     private Button nutInTatCa;
     @FXML
+    private Label goiYChon;
+    @FXML
     private TableView<HoThongBaoPhi> bangHo;
     @FXML
     private TableColumn<HoThongBaoPhi, String> cotMaCanHo;
@@ -162,6 +164,10 @@ public class ThongBaoPhiController {
         nutInHo.disableProperty().bind(
                 bangHo.getSelectionModel().selectedItemProperty().isNull());
         GiaoDienChung.khiNhapDupDong(bangHo, this::xemTruocHo);
+        GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
+                ? "Chọn một hộ trong danh sách để xem trước hoặc in."
+                : "Đang chọn hộ " + ho.maCanHo()
+                        + ". Nhấp đúp hoặc nhấn Enter để xem trước.");
 
         taiLai();
     }

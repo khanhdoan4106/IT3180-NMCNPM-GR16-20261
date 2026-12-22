@@ -71,6 +71,8 @@ public class PhuongTienController {
     @FXML private TextField oTimKiem;
 
     @FXML
+    private Label goiYChon;
+    @FXML
     private Label moTaBang;
     @FXML private TableView<PhuongTien> bang;
     @FXML private Label bangTrong;
@@ -111,6 +113,11 @@ public class PhuongTienController {
                 bang.getSelectionModel().selectedItemProperty());
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutNgungGui.disableProperty().bind(khongThaoTacDuoc);
+        GiaoDienChung.goiYChon(goiYChon, bang, xe -> xe == null
+                ? "Chọn một xe trong danh sách để sửa hoặc ngừng gửi."
+                : xe.dangGui() ? "Đang chọn xe " + xe.bienSo()
+                        + GiaoDienChung.CACH_SUA
+                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaPhuongTien);
         GiaoDienChung.ganSoDong(moTaBang, bang, "xe");
 
@@ -300,9 +307,10 @@ public class PhuongTienController {
         hopThoai.setTitle("Ngừng gửi phương tiện – " + xe.bienSo());
         ButtonType nutXacNhan = new ButtonType(
                 "Ngừng gửi", ButtonBar.ButtonData.OK_DONE);
+        ButtonType nutHuy = new ButtonType(
+                "Hủy", ButtonBar.ButtonData.CANCEL_CLOSE);
         hopThoai.getDialogPane().getButtonTypes().addAll(
-                nutXacNhan,
-                new ButtonType("Hủy", ButtonBar.ButtonData.CANCEL_CLOSE));
+                nutXacNhan, nutHuy);
 
         Label thongTin = new Label(xe.loai().getTen() + " " + xe.bienSo()
                 + ", gửi từ " + Ngay.dinhDang(xe.ngayBatDau()));
@@ -330,8 +338,8 @@ public class PhuongTienController {
 
         HopThoai.ganKieu(hopThoai);
         hopThoai.getDialogPane().setContent(noiDung);
+        HopThoai.chonSanNutAnToan(hopThoai, nutXacNhan, nutHuy);
         Node nutNgung = hopThoai.getDialogPane().lookupButton(nutXacNhan);
-        nutNgung.getStyleClass().add("nut-nguy-hiem");
         nutNgung.addEventFilter(ActionEvent.ACTION, suKien -> {
             try {
                 ptService.ngungGui(xe.id(), oNgayNgung.getValue());

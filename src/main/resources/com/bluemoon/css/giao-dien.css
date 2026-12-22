@@ -770,6 +770,18 @@
     -fx-background-radius: 12, 10, 8, 7;
 }
 
+/* Nút đã tắt: nền xám phẳng không viền, chữ phụ (5,62:1) vẫn đọc được;
+   không dùng độ mờ mặc định của JavaFX vì chữ chỉ còn khoảng 2,5:1. */
+.button:disabled,
+.button.nut-chinh:disabled,
+.button.nut-nguy-hiem:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -mau-nen-trung-tinh;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-text-fill: -mau-chu-phu;
+}
+
 /* ---- Ô nhập, danh sách chọn, ô ngày ---- */
 
 .text-field,
@@ -837,6 +849,22 @@
 .combo-box.o-sai {
     -fx-background-color: -mau-loi, -mau-be-mat;
     -fx-background-insets: 0, 2;
+}
+
+/* Ô đã tắt: nền xám, chữ phụ vẫn đọc được. */
+.text-field:disabled,
+.combo-box:disabled,
+.date-picker:disabled {
+    -fx-opacity: 1;
+    -fx-background-color: -mau-vien-mo, -mau-nen-trung-tinh;
+    -fx-background-insets: 0, 1;
+    -fx-text-fill: -mau-chu-phu;
+}
+
+.combo-box:disabled .list-cell,
+.date-picker:disabled .text-field {
+    -fx-opacity: 1;
+    -fx-text-fill: -mau-chu-phu;
 }
 
 /* Nút lịch của ô ngày: phẳng, biểu tượng cùng màu chữ phụ. */
@@ -1017,7 +1045,8 @@
     -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 8, 7;
-    -fx-padding: 1;
+    /* Màn hình phóng 125%: chừa 2 để dòng cuối không đè viền dưới. */
+    -fx-padding: 1 1 2 1;
 }
 
 .table-view:focused {
@@ -1094,6 +1123,7 @@
 .table-row-cell .table-cell.cot-so,
 .table-view .column-header.cot-so .label {
     -fx-alignment: center-right;
+    -fx-text-alignment: right;
 }
 
 .table-view .placeholder .label {

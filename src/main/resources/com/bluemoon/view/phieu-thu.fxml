@@ -18,12 +18,12 @@
                    minHeight="-Infinity"/>
         </VBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
-        <Button fx:id="nutHuy" text="Hủy phiếu" onAction="#huyPhieu"
-                styleClass="nut-nguy-hiem" disable="true"
-                minWidth="-Infinity"/>
         <Button fx:id="nutIn" text="Xem trước / In biên lai"
                 onAction="#xemTruocVaIn" styleClass="nut-chinh"
                 disable="true" minWidth="-Infinity"/>
+        <Button fx:id="nutHuy" text="Hủy phiếu" onAction="#huyPhieu"
+                styleClass="nut-nguy-hiem" disable="true"
+                minWidth="-Infinity"/>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" visible="false"/>
@@ -37,6 +37,8 @@
                    minHeight="-Infinity"/>
         </VBox>
         <TextField fx:id="oTim" promptText="Tìm theo mã căn hộ hoặc số biên lai..."/>
+        <Label fx:id="ghiChuPhieu" styleClass="chu-goi-y" wrapText="true"
+               minHeight="-Infinity"/>
         <TableView fx:id="bangPhieu" VBox.vgrow="ALWAYS">
             <columns>
                 <TableColumn fx:id="cotSo" text="Số biên lai" prefWidth="160"/>
@@ -48,7 +50,5 @@
                 <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="136"/>
             </columns>
         </TableView>
-        <Label fx:id="ghiChuPhieu" styleClass="mo-ta-khung" wrapText="true"
-               minHeight="-Infinity" visible="false" managed="false"/>
     </VBox>
 </VBox>

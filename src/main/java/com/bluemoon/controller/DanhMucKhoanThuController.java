@@ -119,6 +119,8 @@ public class DanhMucKhoanThuController {
     @FXML
     private TextField oTimKiem;
     @FXML
+    private Label goiYChon;
+    @FXML
     private Label moTaBang;
     @FXML
     private Label bangTrong;
@@ -227,8 +229,25 @@ public class DanhMucKhoanThuController {
                 .addListener((obs, cu, moi) -> capNhatNut(moi));
         capNhatNut(null);
         GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
+        GiaoDienChung.goiYChon(goiYChon, bangKhoanThu,
+                DanhMucKhoanThuController::goiYThaoTac);
         GiaoDienChung.ganSoDong(moTaBang, bangKhoanThu, "khoản");
         taiLai();
+    }
+
+    /** Vì sao nút Sửa, Đóng khoản bật hay tắt với khoản đang chọn. */
+    static String goiYThaoTac(KhoanPhi kp) {
+        if (kp == null) {
+            return "Chọn một khoản tự nguyện trong danh sách để sửa hoặc "
+                    + "đóng.";
+        }
+        if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
+            return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở khung "
+                    + "“Cập nhật đơn giá phí bắt buộc”.";
+        }
+        return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
+                ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
+                : "Đang chọn " + kp.ten() + GiaoDienChung.CACH_SUA;
     }
 
     /** Sửa được khoản tự nguyện đang thu; đóng, mở lại khoản tự nguyện. */

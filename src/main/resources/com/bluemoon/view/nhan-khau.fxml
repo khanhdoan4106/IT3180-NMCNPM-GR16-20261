@@ -160,10 +160,12 @@
                               onAction="#taiLaiThanhVien" minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
                             minWidth="-Infinity"/>
-                    <Button text="Đánh dấu chuyển đi"
+                    <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi"
                             onAction="#chuyenDiNhanKhau"
                             styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
                 </HBox>
+                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity"/>
                 <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
                     <placeholder>
                         <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
