@@ -322,6 +322,26 @@
     -fx-pref-height: 0;
 }
 
+/* Danh sách dài thì tay kéo chỉ còn vài điểm ảnh: chừa 12 px hai đầu
+   đường kéo cho tay kéo vẽ dài thêm, luôn đủ để bấm giữ. */
+.scroll-bar:vertical .increment-button,
+.scroll-bar:vertical .decrement-button {
+    -fx-pref-height: 12;
+}
+
+.scroll-bar:vertical .thumb {
+    -fx-background-insets: -9 3 -9 3;
+}
+
+.scroll-bar:horizontal .increment-button,
+.scroll-bar:horizontal .decrement-button {
+    -fx-pref-width: 12;
+}
+
+.scroll-bar:horizontal .thumb {
+    -fx-background-insets: 3 -9 3 -9;
+}
+
 .scroll-bar .increment-arrow,
 .scroll-bar .decrement-arrow {
     -fx-shape: " ";

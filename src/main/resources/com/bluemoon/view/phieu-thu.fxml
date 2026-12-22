@@ -45,7 +45,7 @@
                 <TableColumn fx:id="cotHo" text="Mã căn hộ" prefWidth="96"/>
                 <TableColumn fx:id="cotTong" text="Tổng tiền" styleClass="cot-so" prefWidth="145"/>
                 <TableColumn fx:id="cotNgay" text="Ngày thu" prefWidth="172"/>
-                <TableColumn fx:id="cotNguoiThu" text="Người thu" styleClass="cot-gian" prefWidth="200" minWidth="120"/>
+                <TableColumn fx:id="cotNguoiThu" text="Người thu" styleClass="cot-nhan-dien" prefWidth="200" minWidth="120"/>
                 <TableColumn fx:id="cotSoLanIn" text="Số lần in" styleClass="cot-so" prefWidth="85"/>
                 <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="136"/>
             </columns>

@@ -269,6 +269,8 @@ public class DanhMucKhoanThuController {
                 new SimpleStringProperty(d.getValue().cachTinh().getTen()));
         cotDonGia.setCellValueFactory(d ->
                 new SimpleStringProperty(dinhDangDonGia(d.getValue())));
+        CotBang.hienDuNoiDung(cotCachTinh);
+        CotBang.hienDuNoiDung(cotDonGia);
         cotTuNgay.setCellValueFactory(d ->
                 new SimpleStringProperty(Ngay.dinhDang(d.getValue().tuNgay())));
         cotDenNgay.setCellValueFactory(d -> {
