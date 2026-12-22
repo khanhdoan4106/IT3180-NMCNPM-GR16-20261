@@ -64,6 +64,31 @@ xác nhận trên Figma ngày 14/12/2026), theo khung giao diện hiện tại:
 Không tạo lại màn Tra cứu phí hoặc màn Sửa khoản thu. Không tự thêm trường,
 trạng thái, chỉ số hay thao tác mà ứng dụng và backlog không hỗ trợ.
 
+### v2.0 – màn 25–26
+
+Các màn v2.0 đã dựng trong nhóm **"v2.0"** của file Figma (Issue #203, theo
+AC trong #179, khung giao diện thực tế và [ui.md](ui.md), kích thước
+1120×645, chỉ Quản trị viên được mở):
+
+1. **Phương tiện (`25-phuong-tien`, `25b-phuong-tien-ngung-gui`):** nhóm
+   menu *Hộ gia đình / Phương tiện* (US-024, AC-101 – AC-105). Form 2×2
+   đăng ký/sửa phương tiện (hộ gia đình đang ở, loại xe máy/ô tô, biển số
+   chuẩn hóa, ngày bắt đầu gửi), nút chính "Lưu phương tiện", thanh tìm
+   kiếm theo biển số/căn hộ và hành động "Sửa", "Ngừng gửi", bảng 6 cột
+   kèm nhãn trạng thái "Đang gửi" / "Đã ngừng". Kèm trạng thái lỗi trùng
+   biển số (AC-102) và hộp thoại xác nhận "Ngừng gửi phương tiện" có ô
+   "Ngày ngừng gửi *" (AC-105).
+2. **Nhập thu hộ (`26-nhap-thu-ho`, `26b-nhap-thu-ho-hop-le`):** nhóm menu
+   *Khoản thu / Nhập thu hộ* (US-025, AC-110 – AC-113, AC-115, AC-116).
+   Khung chọn tệp CSV UTF-8 (`ma_can_ho, loai_dich_vu, ky, so_tien`), nút
+   "Chọn tệp CSV...", "Kiểm tra lại", "Xóa danh sách", bảng xem trước 7
+   cột kèm nhãn "Hợp lệ" / "Lỗi" và cột "Chi tiết lỗi". Thể hiện đủ hai
+   trạng thái: tệp có dòng sai (khóa nút chính "Nhập vào công nợ", băng
+   cảnh báo liệt kê đủ số dòng sai và không nhập cả tệp) và tệp 0 lỗi (nút
+   chính sẵn sàng, thông báo nhập thành công kèm số khoản, tổng tiền và
+   nhật ký `NHAP_THU_HO`). Quyền Thủ quỹ ẩn màn này (AC-116); sửa số tiền
+   khoản thu hộ chưa thu dùng màn *Chốt công nợ* hiện có (AC-115).
+
 ## Tiêu chí bàn giao từng màn
 
 Mỗi màn thiết kế cần thể hiện đủ:
