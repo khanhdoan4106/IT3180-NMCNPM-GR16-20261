@@ -1,7 +1,7 @@
 # Đặc tả yêu cầu phần mềm (SRS) – BlueMoon v1.0
 
-**Bản v2.0.0**, cập nhật ngày 21/12/2026, theo bản phát hành
-[v2.0.0](../releases/v2.0.0.md). Trạng thái các chức năng tính theo nhánh
+**Bản v2.0.1**, cập nhật ngày 22/12/2026, theo bản phát hành
+[v2.0.1](../releases/v2.0.1.md). Trạng thái các chức năng tính theo nhánh
 `main` tại commit phát hành; kết quả UAT lần 2 ở
 [uat-lan-2.md](../testing/uat-lan-2.md).
 
@@ -201,7 +201,7 @@ thêm hộ đến hủy phiếu thu.
 | Không xóa dữ liệu | Hộ, nhân khẩu chỉ đổi trạng thái "đã chuyển đi"; phiếu hủy vẫn giữ; nhật ký không sửa, xóa được | Giả định 7, 28, 44 |
 | Pháp lý | CCCD bắt buộc từ đủ 14 tuổi (Luật Căn cước 2023); dân tộc, tôn giáo là dữ liệu nhạy cảm (Nghị định 13/2023/NĐ-CP) | Giả định 5, 48 |
 | Màn hình | Màn chính 1440×1024, các màn chức năng 1120×645 theo Bộ bài tập | [ui.md](../design/ui.md) |
-| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026, v2.0.0 ngày 21/12/2026 | Issue #74 |
+| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026, v2.0.0 ngày 21/12/2026, bản vá v2.0.1 ngày 22/12/2026 | Issue #74 |
 
 ### 2.6. Giả định và phụ thuộc
 
@@ -459,7 +459,7 @@ trong [figma-link.md](../design/figma-link.md).
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
 | Máy in (có màn xem trước) | In biên lai, thông báo phí, báo cáo nhân khẩu (giả định 27) | Cả ba in được, đủ mọi trang, có màn xem trước; đã thử với Microsoft Print to PDF (K1, K2, K4), chưa thử máy in giấy; khổ ngang ra PDF bị xoay 90° |
-| Tệp Excel `.xlsx` | Xuất danh sách tạm vắng, danh sách tạm trú và báo cáo thu (giả định 42) | Đã có cho cả ba. Từ sau v2.0.0 (#211), các ô tiền và dòng tổng của báo cáo thu là ô kiểu số, cộng và lọc được trong Excel |
+| Tệp Excel `.xlsx` | Xuất danh sách tạm vắng, danh sách tạm trú và báo cáo thu (giả định 42) | Đã có cho cả ba. Từ v2.0.1 (#211), các ô tiền và dòng tổng của báo cáo thu là ô kiểu số, cộng và lọc được trong Excel |
 
 ## 7. Hạn chế và việc còn lại
 
@@ -477,8 +477,8 @@ Hạn chế khác của bản này:
   phát triển (`HieuNangTraCuuIT`), chưa đo trên máy dùng thật.
 - Sao lưu định kỳ (TS-001) chạy khi người dùng đăng nhập Windows; chưa thử
   đăng nhập lại và giữ 7 bản (K5 đạt một phần).
-- Danh sách đầy đủ ở mục "Giới hạn đã biết" của
-  [ghi chú phát hành v2.0.0](../releases/v2.0.0.md).
+- Danh sách đầy đủ ở mục "Hạn chế còn lại" của
+  [ghi chú phát hành v2.0.1](../releases/v2.0.1.md).
 
 ## 8. Phụ lục A. Truy vết US – UC – AC
 
