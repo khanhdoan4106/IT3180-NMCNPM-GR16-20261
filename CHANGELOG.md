@@ -5,6 +5,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thay đổi
+
+- Tài liệu hiện hành ghi thống nhất một lần UAT, ngày 15/12/2026. Biên bản họp
+  và mục của các bản đã phát hành giữ nguyên.
+
 ## [v2.0.1] – 22/12/2026 – Sửa lỗi, đồng bộ giao diện
 
 Bản vá của v2.0.0, gồm #211 – #217. Không đổi cấu trúc CSDL: từ v2.0.0 không

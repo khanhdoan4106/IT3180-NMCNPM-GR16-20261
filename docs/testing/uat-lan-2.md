@@ -1,9 +1,13 @@
-# UAT lần 2 – BlueMoon trước khi phát hành v1.0.0
+# UAT – BlueMoon trước khi phát hành v1.0.0
+
+Tên tệp giữ từ kế hoạch ban đầu có hai lần UAT; nhóm bỏ lần 1 ở
+[họp 13/12/2026](../meeting-notes/2026-12-13-sprint-review-4.md), nên dự án chỉ
+có một lần UAT, ngày 15/12/2026.
 
 Kiểm chấp nhận theo vai người dùng, mỗi kịch bản là một luồng nghiệp vụ trọn
 vẹn, phủ AC-001 đến AC-100 (34 story của v1.0). Biên bản ở cuối tài liệu.
 
-## Cách chạy của lần này
+## Cách chạy
 
 - Mã nguồn: `main` tại `00223dc` (đã gồm `df856ed` và #180).
 - CSDL: `bluemoon_uat` trên MySQL 8.0 tạm ở cổng 3399; tài khoản ứng dụng chỉ
@@ -274,7 +278,7 @@ Vai: Quản trị viên, Thủ quỹ.
 
 ¹ AC-029: Diện tích là ô bắt buộc > 0 nên không tạo được hộ thiếu diện tích qua giao diện; kiểm bằng `ChotCongNoServiceTest.ac029_hoChuaCoDienTichBiBoQuaVaCanhBao`.
 
-## Biên bản UAT lần 2
+## Biên bản UAT
 
 | Mục | Nội dung |
 |---|---|

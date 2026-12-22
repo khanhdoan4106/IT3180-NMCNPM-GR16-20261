@@ -17,10 +17,10 @@ Story Point là ước lượng ban đầu, chốt lại bằng Planning Poker (
 
 **Kết quả Sprint 3** (v0.3.0, Scrum Master chốt 07/12/2026): đạt 27/35 SP.
 US-011, US-012 chưa có trên `main`, chuyển sang Sprint 4, vẫn do TV4 Đạt
-làm (đã gộp trong tuần chốt: #172, #173). US-016 thuộc Sprint 4, làm sớm một phần trong Sprint 3. UAT lần 1 dời
-sang đầu Sprint 4, chạy trên v0.3.0. Cột **Phụ trách** là người được giao ở
-Sprint Planning; người làm thực tế (theo git) ghi trong cột Trạng thái khi
-khác người được giao.
+làm (đã gộp trong tuần chốt: #172, #173). US-016 thuộc Sprint 4, làm sớm một phần trong Sprint 3. Dự án có
+một lần UAT, ngày 15/12/2026 ([biên bản](../testing/uat-lan-2.md)). Cột
+**Phụ trách** là người được giao ở Sprint Planning; người làm thực tế (theo
+git) ghi trong cột Trạng thái khi khác người được giao.
 
 **Tuần chốt** (bổ sung 12/12/2026, sau buổi kiểm thử nhóm): US-028 – US-032,
 12 SP, TV1 Khánh làm. Các chức năng này thuộc F-01 – F-04, F-06 nhưng trước đây
@@ -96,7 +96,7 @@ chưa có story riêng.
 | TS-001 | Sao lưu dữ liệu MySQL định kỳ (hàng ngày/tuần) để tránh mất dữ liệu | Should | Sprint 1 | TV5 Huy | Hoàn thành | 5 |
 | TS-002 | Ghi nhật ký mọi thao tác thay đổi dữ liệu quan trọng | Should | Sprint 2 | TV5 Huy | Hoàn thành (#103) | 5 |
 | TS-003 | Thiết lập ứng dụng Java máy tính để bàn kết nối CSDL MySQL tập trung | Must | Sprint 1 | TV1 Khánh | Hoàn thành | 5 |
-| TS-004 | Rà soát giao diện dễ dùng cho người lớn tuổi (chữ rõ, ít bước thao tác) | Could | Sprint 4 | TV2 Dũng | Hoàn thành rà soát (UAT lần 2 H15: 5 bước); K8 chờ người dùng thật, không chặn phát hành | 2 |
+| TS-004 | Rà soát giao diện dễ dùng cho người lớn tuổi (chữ rõ, ít bước thao tác) | Could | Sprint 4 | TV2 Dũng | Hoàn thành rà soát (UAT H15: 5 bước); K8 chờ người dùng thật, không chặn phát hành | 2 |
 
 ## EPIC-06: Phí gửi xe (v2.0)
 

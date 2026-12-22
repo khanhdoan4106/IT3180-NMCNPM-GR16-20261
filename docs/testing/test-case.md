@@ -95,7 +95,7 @@ gần với cách người dùng thật dùng ứng dụng.
 |---|---|---|---|
 | Kiểm thử đơn vị | Quy tắc nghiệp vụ, câu báo lỗi, phân quyền, cách đọc số và ngày trên màn hình. Dữ liệu giữ trong bộ nhớ (DAO giả) | `DangNhapServiceTest`, `KhoanPhiServiceTest`, `PhieuThuServiceTest` | Mỗi lần chạy `mvn verify`, trên máy người làm và trên CI |
 | Kiểm thử tích hợp MySQL | Câu lệnh SQL, ràng buộc CSDL, giao dịch (lỗi giữa chừng thì không lưu gì), hai máy cùng ghi | `PhieuThuDaoJdbcIT`, `ChotCongNoIT`, `ChuyenDiIT` | `mvn verify -Pmysql`; CI chạy cho mọi Pull Request |
-| Kiểm thử thủ công, UAT | Màn hình, luồng thao tác, chữ hiển thị theo [ui.md](../design/ui.md), các AC cần nhìn giao diện | Bấm "Chốt công nợ" lần hai, xem câu báo | Trước khi mở Pull Request (ghi trong mô tả PR, kèm ảnh); UAT lần 2 dự kiến 17/12/2026 |
+| Kiểm thử thủ công, UAT | Màn hình, luồng thao tác, chữ hiển thị theo [ui.md](../design/ui.md), các AC cần nhìn giao diện | Bấm "Chốt công nợ" lần hai, xem câu báo | Trước khi mở Pull Request (ghi trong mô tả PR, kèm ảnh); UAT ngày 15/12/2026 |
 
 Nhìn bảng: phần lớn quy tắc nghiệp vụ được kiểm tự động ở mức đơn vị;
 mức tích hợp kiểm phần mà bộ nhớ không giả lập được (ràng buộc duy nhất,
@@ -446,7 +446,7 @@ Nhận xét: mọi lớp và biên của ô "Số tiền mới" có test tự đ
 ST-07 là lỗi tìm thấy sau khi gộp Sprint 3: ô này từng bỏ mọi dấu chấm và
 không giới hạn số chữ số, nay dùng chung cách đọc với các ô tiền khác.
 ST-10, ST-11 (AC-026) có test tự động ở tầng nghiệp vụ và trên MySQL; việc
-hộp thoại không mở kiểm tay, đã chạy ở UAT lần 2, bước F19
+hộp thoại không mở kiểm tay, đã chạy ở UAT, bước F19
 ([uat-lan-2.md](uat-lan-2.md)).
 
 ### 3.5. Sửa hộ gia đình (US-028)
@@ -824,7 +824,7 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-009 | AC-028 | Chốt lại cùng tháng không tạo trùng | `ChotCongNoServiceTest.ac028_chotLaiCungThangKhongTaoTrung`, `chotLaiChiBoSungHoMoiChuyenDen`; `ChotCongNoIT.chotTrungThangKhongTaoTrung`, `csdlChanTrungThangVaTrungKhoan` | Bấm "Chốt công nợ" lần hai: báo đã chốt đủ, không có khoản mới |
 | US-009 | AC-029 | Hộ chưa có diện tích bị bỏ qua, có cảnh báo | `ChotCongNoServiceTest.ac029_hoChuaCoDienTichBiBoQuaVaCanhBao` | |
 | US-008 | AC-025 | Khoản chưa thanh toán thì lưu giá trị mới | `ChotCongNoServiceTest.ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc`, `giaDinh33_suaVe0dVaSuaLaiLonHon0d`, `giaDinh51_thuQuyDuocSuaSoTien`, `suaSoTienKhongHopLeBiTuChoi`; `ChotCongNoIT.ac025_suaSoTienGiuSoTienGocVaGhiNhatKy`; `ChotCongNoControllerTest` (mục 3.4) | |
-| US-008 | AC-026 | Khoản đã có thanh toán thì từ chối, yêu cầu hủy phiếu thu trước | `ChotCongNoServiceTest.ac026_khoanDaCoThanhToanBiTuChoiVaYeuCauHuyPhieuTruoc`, `ac026_sauKhiHuyPhieuThuDuocSuaLai`; `ChotCongNoIT.ac026_khoanDaCoPhieuThuBiChanVaHuyPhieuXongDuocSua` | ST-10, ST-11 (mục 3.4); UAT lần 2 F19 |
+| US-008 | AC-026 | Khoản đã có thanh toán thì từ chối, yêu cầu hủy phiếu thu trước | `ChotCongNoServiceTest.ac026_khoanDaCoThanhToanBiTuChoiVaYeuCauHuyPhieuTruoc`, `ac026_sauKhiHuyPhieuThuDuocSuaLai`; `ChotCongNoIT.ac026_khoanDaCoPhieuThuBiChanVaHuyPhieuXongDuocSua` | ST-10, ST-11 (mục 3.4); UAT F19 |
 | US-007 | AC-022 | Lưu đúng số tiền đóng góp | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuServiceTest.k11_ac022_dongGop1dCoHinhThucLaHopLe`; `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | Ghi một số tiền bất kỳ cho một quỹ, xem câu báo và số biên lai |
 | US-007 | AC-023 | Ghi 0 đ là "không đóng", khác "chưa thu" | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột "Đã ghi" hiện "Không đóng" |
 | US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
@@ -834,8 +834,8 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-014 | AC-041 | Hủy trong ngày kèm lý do, khôi phục công nợ | `PhieuThuHuyIT.ac041_huyThiCongNoVaSoLieuThuTroLaiNhuChuaThu`; `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy` | HP-01, HP-02 |
 | US-014 | AC-042 | Phiếu ngày trước không hủy được | `PhieuThuHuyIT.ac042_phieuNgayTruocKhongHuyDuocKeCaQuanTri` | HP-03 |
 | US-014 | AC-043 | Giữ phiếu hủy kèm người hủy | `PhieuThuHuyIT.ac043_phieuHuyConNguyenKemNguoiHuyThoiDiemLyDoVaNhatKy` | HP-04, HP-05 |
-| US-015 | AC-044 | Tháng đã chốt: thông báo cho hộ liệt kê các khoản và số tiền cần đóng | `ThongBaoPhiServiceTest.ac044_taoThongBaoChoHoGomKhoanThangVaNoThangTruoc` (khoản tháng này, nợ tháng trước, bỏ khoản 0 đ, đúng các tổng); `ThongBaoPhiDaoJdbcIT.thongBaoLoaiKhoanDaThuKhoan0dVaHoDaChuyenDiKhiInTatCa` (phần AC-044, trên MySQL); `ThongBaoPhiControllerTest` (cách ghi dòng phí theo diện tích, số xe, thu hộ) | UAT lần 2 C10 (xem trước), K2 (in ra Microsoft Print to PDF) |
-| US-015 | AC-045 | Hộ không có khoản phải đóng thì báo không có khoản cần đóng | `ThongBaoPhiServiceTest.ac045_hoKhongCoKhoanCanDongBiBaoLoi` (câu báo "Hộ A-101 không có khoản cần đóng."); `ThongBaoPhiDaoJdbcIT.thongBaoLoaiKhoanDaThuKhoan0dVaHoDaChuyenDiKhiInTatCa` (phần AC-045: hộ đã thu hết) | UAT lần 2 G13 |
+| US-015 | AC-044 | Tháng đã chốt: thông báo cho hộ liệt kê các khoản và số tiền cần đóng | `ThongBaoPhiServiceTest.ac044_taoThongBaoChoHoGomKhoanThangVaNoThangTruoc` (khoản tháng này, nợ tháng trước, bỏ khoản 0 đ, đúng các tổng); `ThongBaoPhiDaoJdbcIT.thongBaoLoaiKhoanDaThuKhoan0dVaHoDaChuyenDiKhiInTatCa` (phần AC-044, trên MySQL); `ThongBaoPhiControllerTest` (cách ghi dòng phí theo diện tích, số xe, thu hộ) | UAT C10 (xem trước), K2 (in ra Microsoft Print to PDF) |
+| US-015 | AC-045 | Hộ không có khoản phải đóng thì báo không có khoản cần đóng | `ThongBaoPhiServiceTest.ac045_hoKhongCoKhoanCanDongBiBaoLoi` (câu báo "Hộ A-101 không có khoản cần đóng."); `ThongBaoPhiDaoJdbcIT.thongBaoLoaiKhoanDaThuKhoan0dVaHoDaChuyenDiKhiInTatCa` (phần AC-045: hộ đã thu hết) | UAT G13 |
 | US-030 | AC-089 | Sửa khoản tự nguyện, danh mục và Đóng góp hiện thông tin mới | `KhoanPhiServiceTest.ac089_suaKhoanChuanHoaRoiGoiDao`; `SuaKhoanTuNguyenIT.ac089_ac093_suaDuThongTinVaGhiCuMoi` | SK-01, SK-02 |
 | US-030 | AC-090 | Trùng tên trong đợt, sai ngày thì báo | `KhoanPhiServiceTest.ac090_trungTenHoacSaiNgayThiKhongLuu`; `SuaKhoanTuNguyenIT.ac090_trungTenCungDotBiCsdlChan` | SK-03, SK-04 |
 | US-030 | AC-091 | Phiếu đã lập giữ nguyên; thời gian thu phải gồm ngày các phiếu | `SuaKhoanTuNguyenIT.ac091_thoiGianPhaiGomNgayPhieuChuaHuy`, `ac091_phieuDaHuyKhongChan` | SK-05 – SK-08 |
@@ -856,18 +856,18 @@ con số và câu báo trên màn hình.
 |---|---|---|---|---|
 | US-016 | AC-046 | Trang chính hiện tổng tiền đã thu trong tháng | `ThongKeServiceTest.ac046_tongThuChiTinhPhieuChuaHuyTrongThangHienTai`, `chuaDangNhapBiTuChoi`, `vaiTroKhongDuocPhepBiTuChoi`; `ThongKeDaoJdbcIT.ac046_chiCongPhieuChuaHuyTrongThangDuocChon` | Lập một phiếu thu rồi mở Trang chính: thẻ "Đã thu tháng này" tăng đúng số tiền |
 | US-016 | AC-047 | Tháng chưa có giao dịch thì hiện 0 | `ThongKeServiceTest.ac047_thangChuaCoGiaoDichTraVeKhong`; `ThongKeDaoJdbcIT.ac047_khongCoPhieuTraVeKhong` | |
-| US-017 | AC-048 | Lọc "nợ quá 3 tháng" chỉ hiện hộ nợ từ 3 tháng trở lên | `NoDongServiceTest.ac048_ac049_chiLayHoNoTuBaThangDaChot` (Service đọc với ngưỡng 3 tháng); `NoDongDaoJdbcIT.demThangNoKhongTinhKhoanDaThuVaKhoanDaSuaVeKhong` (đếm tháng nợ trên MySQL, không tính khoản đã thu, khoản 0 đ); `ThuHoTachSoThuIT.noDong_TinhCaThuHoKhoiPhucKhiHuyPhieuVaTachRoCotThuHo` | UAT lần 2 G02 |
-| US-017 | AC-049 | Danh sách có mã phòng, chủ hộ, số tháng nợ, tổng tiền nợ | `NoDongServiceTest.ac048_ac049_chiLayHoNoTuBaThangDaChot`; `NoDongDaoJdbcIT.demThangNoKhongTinhKhoanDaThuVaKhoanDaSuaVeKhong` (kiểm đủ bốn trường) | UAT lần 2 G02: bảng có đủ bốn cột |
-| US-018 | AC-050 | Xuất Excel có các cột giống mẫu thủ công cũ | `BaoCaoThuServiceTest.tongHopMoiPhieuMotDongVaCongTongTheoKhoan` (mỗi phiếu một dòng, mỗi khoản một cột, tổng theo khoản); `ThuHoThongKeVaBaoCaoTest.baoCaoThu_TachPhieuGopVaXuatExcelCoMucThuHo`, `baoCaoThu_ThangChiCoThuHoVanXuatDuocExcel` (tệp có cột theo khoản và mục "Thu hộ"); `ThuHoTachSoThuIT.thongKeVaBaoCaoThu_LoaiTienThuHoKeCaPhieuGop`. `ThuHoTachSoThuIT.ac050_ac118_baoCaoThuTuMySqlRaTepExcelDungTongVaTachThuHo` (từ MySQL ra tệp `.xlsx`, đọc lại: ô tiền kiểu số, tổng đúng, phiếu đã hủy không tính, mục "Thu hộ" tách riêng); `XuatExcelTest.baoCaoThu_CotTienVaDongTongLaSo_CongDuocTrongExcel` (thứ tự cột tiêu đề, ô số). **Chưa phủ:** chưa có mẫu sổ thu cũ để đối chiếu cột (mục 7) | UAT lần 2 G03, K3 (tệp lưu qua hộp thoại, đọc lại bằng Apache POI) |
-| US-018 | AC-051 | Kỳ chưa có giao dịch thì báo không có dữ liệu | `BaoCaoThuServiceTest.thangKhongCoPhieuTraBaoCaoRong` (Service trả báo cáo rỗng); `BaoCaoThuControllerTest.ac051_thangKhongCoPhieuThuBaoKhongCoDuLieu` (câu báo "Tháng MM/yyyy không có dữ liệu thu."); `XuatExcelTest.ac051_baoCaoThuRongBiTuChoiVaKhongTaoTep` | UAT lần 2 G05 |
-| US-019 | AC-052 | Chọn khoản và đợt thu thì hiện tổng thu của khoản đó | `ThongKeKhoanThuServiceTest.ac052_thongKeKhoanBatBuocTheoThangDaChot`; `ThongKeKhoanThuDaoJdbcIT.ac052_khoanBatBuocChiTinhPhieuChuaHuyTheoThang`, `ac052_quyTuNguyenChiTinhGiaoDichTrongKhoangVaChuaHuy` | UAT lần 2 G06 |
-| US-019 | AC-053 | Khoản chưa có giao dịch thì tổng thu bằng 0 | `ThongKeKhoanThuServiceTest.ac053_khongCoGiaoDichTongBangKhong`; `ThongKeKhoanThuDaoJdbcIT.ac053_khoanKhongCoGiaoDichTraVeKhong` | UAT lần 2 G07 |
+| US-017 | AC-048 | Lọc "nợ quá 3 tháng" chỉ hiện hộ nợ từ 3 tháng trở lên | `NoDongServiceTest.ac048_ac049_chiLayHoNoTuBaThangDaChot` (Service đọc với ngưỡng 3 tháng); `NoDongDaoJdbcIT.demThangNoKhongTinhKhoanDaThuVaKhoanDaSuaVeKhong` (đếm tháng nợ trên MySQL, không tính khoản đã thu, khoản 0 đ); `ThuHoTachSoThuIT.noDong_TinhCaThuHoKhoiPhucKhiHuyPhieuVaTachRoCotThuHo` | UAT G02 |
+| US-017 | AC-049 | Danh sách có mã phòng, chủ hộ, số tháng nợ, tổng tiền nợ | `NoDongServiceTest.ac048_ac049_chiLayHoNoTuBaThangDaChot`; `NoDongDaoJdbcIT.demThangNoKhongTinhKhoanDaThuVaKhoanDaSuaVeKhong` (kiểm đủ bốn trường) | UAT G02: bảng có đủ bốn cột |
+| US-018 | AC-050 | Xuất Excel có các cột giống mẫu thủ công cũ | `BaoCaoThuServiceTest.tongHopMoiPhieuMotDongVaCongTongTheoKhoan` (mỗi phiếu một dòng, mỗi khoản một cột, tổng theo khoản); `ThuHoThongKeVaBaoCaoTest.baoCaoThu_TachPhieuGopVaXuatExcelCoMucThuHo`, `baoCaoThu_ThangChiCoThuHoVanXuatDuocExcel` (tệp có cột theo khoản và mục "Thu hộ"); `ThuHoTachSoThuIT.thongKeVaBaoCaoThu_LoaiTienThuHoKeCaPhieuGop`. `ThuHoTachSoThuIT.ac050_ac118_baoCaoThuTuMySqlRaTepExcelDungTongVaTachThuHo` (từ MySQL ra tệp `.xlsx`, đọc lại: ô tiền kiểu số, tổng đúng, phiếu đã hủy không tính, mục "Thu hộ" tách riêng); `XuatExcelTest.baoCaoThu_CotTienVaDongTongLaSo_CongDuocTrongExcel` (thứ tự cột tiêu đề, ô số). **Chưa phủ:** chưa có mẫu sổ thu cũ để đối chiếu cột (mục 7) | UAT G03, K3 (tệp lưu qua hộp thoại, đọc lại bằng Apache POI) |
+| US-018 | AC-051 | Kỳ chưa có giao dịch thì báo không có dữ liệu | `BaoCaoThuServiceTest.thangKhongCoPhieuTraBaoCaoRong` (Service trả báo cáo rỗng); `BaoCaoThuControllerTest.ac051_thangKhongCoPhieuThuBaoKhongCoDuLieu` (câu báo "Tháng MM/yyyy không có dữ liệu thu."); `XuatExcelTest.ac051_baoCaoThuRongBiTuChoiVaKhongTaoTep` | UAT G05 |
+| US-019 | AC-052 | Chọn khoản và đợt thu thì hiện tổng thu của khoản đó | `ThongKeKhoanThuServiceTest.ac052_thongKeKhoanBatBuocTheoThangDaChot`; `ThongKeKhoanThuDaoJdbcIT.ac052_khoanBatBuocChiTinhPhieuChuaHuyTheoThang`, `ac052_quyTuNguyenChiTinhGiaoDichTrongKhoangVaChuaHuy` | UAT G06 |
+| US-019 | AC-053 | Khoản chưa có giao dịch thì tổng thu bằng 0 | `ThongKeKhoanThuServiceTest.ac053_khongCoGiaoDichTongBangKhong`; `ThongKeKhoanThuDaoJdbcIT.ac053_khoanKhongCoGiaoDichTraVeKhong` | UAT G07 |
 
 Nhận xét: hai AC của US-016 có test tự động ở cả lớp nghiệp vụ và truy vấn
 MySQL; phiếu đã hủy không được cộng. US-017 và US-019 cũng có test ở cả hai
 tầng. US-018 còn AC-050 chưa đủ: có test cho cách tổng hợp, thứ tự cột và
 nội dung tệp đi từ MySQL, nhưng chưa có mẫu cũ để đối chiếu cột; phần này
-mới kiểm tay ở UAT lần 2 (G03, K3) theo bản ứng dụng xuất.
+mới kiểm tay ở UAT (G03, K3) theo bản ứng dụng xuất.
 
 ### 5.4. Hệ thống
 
@@ -937,7 +937,7 @@ Hai dòng đầu là bản v0.4.0; dòng thứ ba là bản v1.0.0, chạy trên
 vị và 1 test tích hợp. Dòng cuối là bản v2.0.1: #215 – #217 thêm 23 test đơn vị
 và 1 test tích hợp; chạy tay ở [v2.0.1.md](../releases/v2.0.1.md#kiểm-thử).
 Số test theo nhóm lớp dưới đây là của bản
-v0.4.0; bản v1.0.0 chưa tách theo nhóm. UAT lần 2: 98 bước, 95 đạt ngay, 3
+v0.4.0; bản v1.0.0 chưa tách theo nhóm. UAT: 98 bước, 95 đạt ngay, 3
 lỗi đã sửa và chạy lại đạt; K1 – K8 ở [uat-lan-2.md](uat-lan-2.md).
 
 Chạy tay bổ sung ngày 22/12/2026: chín ca trước đó chưa chạy là SN-01,
@@ -968,8 +968,8 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 | Việc còn lại | Lý do | Khi nào |
 |---|---|---|
 | AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo trên máy dùng thật |
-| AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Kiểm tay: UAT lần 2 H16, H17, K5 (đạt một phần), K6 |
+| AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Kiểm tay: UAT H16, H17, K5 (đạt một phần), K6 |
 | In ra máy in giấy | Mới in ra Microsoft Print to PDF (K1, K2, K4, TT-06); khổ ngang bị xoay 90° | Thử trên máy in thật |
 | AC-072: người lớn tuổi thử thu một hộ (K8) | Cần người dùng thật; đo 5 bước ở H15 | Chờ người dùng thật, không chặn phát hành |
 | AC-050: chưa có mẫu sổ thu cũ để đối chiếu | Nhóm không có mẫu; cột kiểm theo bản ứng dụng xuất | Khi có mẫu |
-| Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay (UAT lần 2: 98 bước, ảnh chụp) | Giữ kiểm tay |
+| Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay (UAT: 98 bước, ảnh chụp) | Giữ kiểm tay |
