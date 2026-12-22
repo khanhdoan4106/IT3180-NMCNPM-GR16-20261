@@ -1,0 +1,358 @@
+# Hướng dẫn sử dụng BlueMoon
+
+Dành cho Ban quản trị (tài khoản **Quản trị viên**) và **Thủ quỹ**. Cài đặt
+phần mềm xem [setup.md](setup.md); phần này chỉ nói cách dùng.
+
+Ảnh trong tài liệu chụp trên dữ liệu thử, tên người và số tiền không có thật.
+
+**Mục lục**
+
+1. [Đăng nhập và phân quyền](#1-đăng-nhập-và-phân-quyền)
+2. [Việc cần làm mỗi tháng](#2-việc-cần-làm-mỗi-tháng)
+3. [Hộ gia đình, nhân khẩu](#3-hộ-gia-đình-nhân-khẩu)
+4. [Tạm trú, tạm vắng](#4-tạm-trú-tạm-vắng)
+5. [Phương tiện](#5-phương-tiện)
+6. [Khoản thu và đơn giá](#6-khoản-thu-và-đơn-giá)
+7. [Chốt công nợ](#7-chốt-công-nợ)
+8. [Nhập thu hộ điện, nước, internet](#8-nhập-thu-hộ-điện-nước-internet)
+9. [Thông báo phí](#9-thông-báo-phí)
+10. [Thu tiền](#10-thu-tiền)
+11. [Đóng góp tự nguyện](#11-đóng-góp-tự-nguyện)
+12. [In biên lai, hủy phiếu](#12-in-biên-lai-hủy-phiếu)
+13. [Nợ đọng, thống kê, báo cáo Excel](#13-nợ-đọng-thống-kê-báo-cáo-excel)
+14. [Tài khoản và nhật ký](#14-tài-khoản-và-nhật-ký)
+15. [Lỗi thường gặp](#15-lỗi-thường-gặp)
+
+## 1. Đăng nhập và phân quyền
+
+Nhập **Tên đăng nhập**, **Mật khẩu** rồi bấm **Đăng nhập**. Tài khoản do Quản
+trị viên cấp. Dùng xong thì bấm **Đăng xuất** ở góc dưới bên trái.
+
+![Màn đăng nhập](anh/huong-dan-su-dung/dang-nhap.png)
+
+Sau khi đăng nhập, Trang chính hiện số hộ, số người đang ở, tiền đã thu trong
+tháng và biểu đồ thu phí 6 tháng gần nhất. Con số trên đầu mỗi cột là tỷ lệ đã
+thu của tháng đó.
+
+![Trang chính của Quản trị viên](anh/huong-dan-su-dung/trang-chinh.png)
+
+Menu bên trái chỉ hiện những việc bạn được làm:
+
+| Việc | Quản trị viên | Thủ quỹ |
+|---|---|---|
+| Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, Phương tiện, Báo cáo nhân khẩu | Có | Không |
+| Danh mục khoản thu, Nhập thu hộ, Thông báo phí | Có | Không |
+| Chốt công nợ | Có | Có |
+| Thu phí (tra cứu, thu tiền, đóng góp) | Có | Có |
+| Phiếu thu: in biên lai | Có | Có |
+| Phiếu thu: hủy phiếu lập trong ngày | Mọi phiếu | Chỉ phiếu do mình lập |
+| Hộ nợ đọng, Thống kê theo khoản thu | Có | Không |
+| Báo cáo thu | Có | Có |
+| Sửa thông tin và đổi mật khẩu của mình | Có | Có |
+| Quản lý tài khoản người khác, Nhật ký thao tác | Có | Không |
+
+![Trang chính và menu của Thủ quỹ](anh/huong-dan-su-dung/thu-quy.png)
+
+Cách dùng chung cho mọi màn:
+
+- Ô có dấu `*` là bắt buộc. Nhập sai thì phần mềm nêu lỗi và không lưu.
+- Muốn sửa một dòng trong bảng: chọn dòng đó rồi bấm **Sửa**. Sửa xong bấm
+  **Lưu thay đổi**, không muốn sửa nữa thì bấm **Hủy sửa**.
+- Nhiều người cùng dùng: bấm **Tải lại** để thấy dữ liệu người khác vừa ghi.
+- Ngày ghi dạng `22/12/2026`.
+
+## 2. Việc cần làm mỗi tháng
+
+| Thứ tự | Việc | Ai làm | Xem mục |
+|---|---|---|---|
+| 1 | Cập nhật hộ mới chuyển đến, hộ chuyển đi, xe gửi | Quản trị viên | 3, 5 |
+| 2 | Kiểm tra đơn giá | Quản trị viên | 6 |
+| 3 | Chốt công nợ của tháng | Quản trị viên hoặc Thủ quỹ | 7 |
+| 4 | Nhập tiền điện, nước, internet thu hộ | Quản trị viên | 8 |
+| 5 | In thông báo phí gửi các hộ | Quản trị viên | 9 |
+| 6 | Thu tiền, in biên lai | Thủ quỹ | 10, 12 |
+| 7 | Xem hộ nợ đọng, xuất báo cáo thu | Quản trị viên; Thủ quỹ xuất được báo cáo thu | 13 |
+
+Nên chốt công nợ ngay trong tháng. Hộ đã chuyển đi trước lúc chốt sẽ không
+được tính phí tháng đó.
+
+## 3. Hộ gia đình, nhân khẩu
+
+### Thêm hộ mới
+
+1. Mở **Hộ gia đình**.
+2. Điền thông tin căn hộ và chủ hộ. Chủ hộ là người tạm trú thì chọn **Loại
+   cư trú chủ hộ** là Tạm trú, điền thêm nơi thường trú và thời hạn.
+3. Bấm **Lưu hộ gia đình**.
+
+![Màn Hộ gia đình](anh/huong-dan-su-dung/ho-gia-dinh.png)
+
+Danh sách hộ nằm ở phần dưới, tìm theo mã căn hộ hoặc tên chủ hộ. Mã căn hộ
+không sửa được: nhập sai mã thì đánh dấu hộ đó chuyển đi rồi thêm lại. Đổi diện
+tích thì các tháng đã chốt giữ nguyên số tiền, chỉ các lần chốt sau tính theo
+diện tích mới.
+
+### Thêm, sửa người trong hộ
+
+1. Mở **Nhân khẩu**, chọn hộ ở ô đầu trang.
+2. Điền thông tin rồi bấm **Lưu thành viên**. Người từ đủ 14 tuổi phải có số
+   CCCD 12 chữ số.
+3. Sửa: chọn người trong danh sách phía dưới, bấm **Sửa**.
+
+![Màn Nhân khẩu](anh/huong-dan-su-dung/nhan-khau.png)
+
+### Đổi chủ hộ
+
+1. Ở màn Nhân khẩu, chọn hộ rồi bấm **Đổi chủ hộ**.
+2. Chọn **Chủ hộ mới**.
+3. Chọn quan hệ mới của chủ hộ cũ, hoặc đánh dấu **Chủ hộ cũ rời hộ (chuyển
+   đi)**.
+4. Bấm **Lưu chủ hộ mới**.
+
+### Chuyển đi
+
+- Một người chuyển đi: màn Nhân khẩu, chọn người, bấm **Đánh dấu chuyển đi**.
+- Cả hộ chuyển đi: màn Hộ gia đình, chọn hộ, bấm **Đánh dấu chuyển đi**. Mọi
+  người trong hộ được ghi chuyển đi và xe của hộ tự ngừng gửi. Hộ còn nợ thì
+  khoản nợ được giữ lại để thu tiếp.
+
+Thao tác này **không hoàn tác được**. Người và hộ đã chuyển đi không bị xóa;
+đánh dấu ô **Hiện cả hộ đã chuyển đi** hoặc **Hiện cả người đã chuyển đi** để
+xem lại. Nút **Lịch sử biến động** ở màn Nhân khẩu cho biết ai đến, ai đi, đổi
+chủ hộ khi nào.
+
+## 4. Tạm trú, tạm vắng
+
+1. Mở **Tạm trú, tạm vắng**, chọn hộ và người cần khai báo.
+2. Chọn loại, nhập từ ngày, đến ngày, lý do. Nơi đến chỉ ghi khi tạm vắng.
+3. Bấm **Lưu khai báo**.
+
+![Màn Tạm trú, tạm vắng](anh/huong-dan-su-dung/tam-tru.png)
+
+Về sớm hoặc gia hạn thì chọn đợt trong **Lịch sử khai báo của hộ**, bấm
+**Sửa** rồi đổi ngày. Khai nhầm người thì không đổi người được: sửa đến ngày
+bằng từ ngày, ghi lý do "nhập nhầm", rồi khai đợt mới cho đúng người.
+
+Lập danh sách gửi công an phường:
+
+1. Mở **Báo cáo nhân khẩu**.
+2. Chọn loại Tạm vắng hoặc Tạm trú, chọn ngày, bấm **Lập báo cáo**.
+3. Bấm **Xuất Excel** hoặc **In báo cáo**.
+
+## 5. Phương tiện
+
+1. Mở **Phương tiện**, chọn hộ, loại xe, nhập biển số và ngày bắt đầu gửi.
+2. Bấm **Lưu phương tiện**. Biển số viết có dấu chấm, dấu gạch hay không đều
+   được.
+
+![Màn Phương tiện](testing/anh/uat-v2/phuong-tien.png)
+
+- Hộ đổi sang xe khác cùng loại: chọn xe cũ, bấm **Sửa** và đổi biển số. Không
+  ngừng xe cũ rồi đăng ký xe mới, vì tháng đó sẽ tính hai xe.
+- Không gửi nữa: chọn xe, bấm **Ngừng gửi**, chọn ngày ngừng.
+- Gửi hay ngừng giữa tháng đều tính phí cả tháng, không chia theo ngày.
+- Tháng đã chốt và hộ đã có phí gửi xe thì đăng ký thêm xe không làm đổi số
+  tiền tháng đó. Cần đổi thì sửa số tiền ở màn Chốt công nợ.
+
+## 6. Khoản thu và đơn giá
+
+Mở **Danh mục khoản thu**.
+
+![Màn Danh mục khoản thu](anh/huong-dan-su-dung/danh-muc-khoan-thu.png)
+
+**Đổi đơn giá khoản bắt buộc:** chọn khoản ở khung "Cập nhật đơn giá phí bắt
+buộc", nhập đơn giá mới, bấm **Cập nhật đơn giá**.
+
+| Khoản | Cách tính | Đơn giá |
+|---|---|---|
+| Phí dịch vụ | Theo diện tích | Từ 2.500 đến 16.500 đ/m² |
+| Phí quản lý | Theo diện tích | Từ 7.000 đ/m² trở lên |
+| Phí gửi xe máy | Theo số xe | 70.000 đ/xe/tháng, đổi được |
+| Phí gửi ô tô | Theo số xe | 1.200.000 đ/xe/tháng, đổi được |
+| Thu hộ điện, nước, internet | Theo tệp nhập hằng tháng | Không có đơn giá |
+
+Đơn giá mới chỉ dùng cho các lần chốt sau, tháng đã chốt giữ nguyên. Muốn xem
+trước phí của một căn hộ thì nhập diện tích ở khung "Tính thử phí theo diện
+tích" rồi bấm **Tính phí**.
+
+**Mở một quỹ tự nguyện:** nhập tên, ngày bắt đầu, ngày kết thúc. Hình thức chọn
+"Tùy tâm đóng góp" hoặc "Cố định theo hộ" (nhập thêm số tiền). Bấm **Lưu khoản
+thu**.
+
+**Đóng quỹ sớm:** chọn quỹ trong danh sách, bấm **Đóng khoản**. Quỹ đã đóng
+không nhận đóng góp nữa nhưng vẫn có trong thống kê. Đóng nhầm thì bấm **Mở lại
+khoản**.
+
+## 7. Chốt công nợ
+
+Chốt công nợ là tính tiền phải nộp của mọi hộ cho một tháng. Phải chốt xong mới
+nhập thu hộ, in thông báo và thu phí của tháng đó.
+
+1. Mở **Chốt công nợ**, chọn tháng.
+2. Bấm **Chốt công nợ**. Phần mềm báo số khoản, số hộ và tổng tiền.
+
+![Màn Chốt công nợ](testing/anh/uat-v2/chot-cong-no.png)
+
+- Chỉ chốt được tháng này hoặc tháng đã qua.
+- Chốt lại một tháng đã chốt thì chỉ thêm khoản còn thiếu, không đổi khoản đã
+  có.
+- Sửa tiền của một hộ, ví dụ miễn giảm: chọn khoản, bấm **Sửa số tiền**, nhập
+  số mới và lý do, bấm **Lưu số tiền**. Nhập 0 nếu miễn hẳn.
+- Khoản đã thu tiền thì phải hủy phiếu thu trước khi sửa.
+
+## 8. Nhập thu hộ điện, nước, internet
+
+Chuẩn bị một tệp CSV. Cách dễ nhất là gõ trong Excel, bốn cột như dưới đây, rồi
+chọn Save As (Lưu thành) với kiểu **CSV UTF-8 (Comma delimited)**:
+
+| ma_can_ho | loai_dich_vu | ky | so_tien |
+|---|---|---|---|
+| A0601 | DIEN | 12/2026 | 452000 |
+| A0601 | NUOC | 12/2026 | 118000 |
+| A1205 | INTERNET | 12/2026 | 220000 |
+
+- Dòng đầu phải ghi đúng bốn tên cột như bảng.
+- `loai_dich_vu` chỉ nhận `DIEN`, `NUOC`, `INTERNET`.
+- `ky` là tháng thu tiền ở chung cư, dạng `12/2026`, và tháng đó phải đã chốt
+  công nợ. Tiền điện tháng 11 mà thu trong tháng 12 thì ghi `12/2026`. Nên định
+  dạng cột này là Văn bản (Text) trong Excel để không bị tự đổi thành ngày.
+- `so_tien` viết liền, không dấu chấm, từ 1 đến 100000000.
+
+Cách nhập:
+
+1. Mở **Nhập thu hộ**, bấm **Chọn tệp CSV...**.
+2. Xem cột **Kết quả**. Có dòng lỗi thì sửa trong tệp, lưu lại rồi bấm **Kiểm
+   tra lại**.
+3. Mọi dòng đều hợp lệ thì bấm **Nhập vào công nợ**.
+
+![Tệp có dòng sai](testing/anh/uat-v2/nhap-thu-ho-tep-sai.png)
+
+Chỉ cần một dòng sai là cả tệp chưa được nhập. Mỗi hộ, mỗi dịch vụ, mỗi tháng
+chỉ nhập một lần; nhập rồi mà số tiền sai thì sửa ở màn Chốt công nợ.
+
+## 9. Thông báo phí
+
+1. Mở **Thông báo phí**, chọn tháng đã chốt.
+2. Chọn một hộ, bấm **Xem trước** hoặc **In hộ đang chọn**.
+3. Muốn in cả chung cư thì bấm **In cho tất cả**. Chỉ in các hộ đang ở và còn
+   khoản cần đóng.
+
+![Thông báo phí của một hộ](testing/anh/uat-v2/thong-bao-phi.png)
+
+Thông báo ghi khoản của tháng, các khoản tháng trước chưa đóng và tổng cần đóng.
+
+## 10. Thu tiền
+
+Mở **Thu phí**. Tab **Tra cứu phí** cho biết hộ nào còn nợ gì: gõ mã căn hộ hoặc
+tên chủ hộ (không cần dấu) rồi bấm **Tra cứu**.
+
+Thu tiền ở tab **Thu khoản bắt buộc**:
+
+1. Chọn hộ.
+2. Đánh dấu các khoản hộ nộp, hoặc bấm **Thu tất cả**.
+3. Hộ đóng thêm quỹ thì nhập số tiền ở khung "Đóng góp tự nguyện cùng phiếu".
+4. Chọn **Hình thức thanh toán**: Tiền mặt hoặc Chuyển khoản. Người nộp không
+   phải chủ hộ thì ghi tên vào ô **Người nộp**.
+5. Đối chiếu **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận thu**.
+
+![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
+
+Bấm **Xác nhận thu** là phiếu được lập ngay, không hỏi lại. Mỗi khoản thu đủ
+hoặc chưa thu, không thu một phần của một khoản. Lập nhầm thì hủy phiếu (mục
+12) rồi lập lại.
+
+## 11. Đóng góp tự nguyện
+
+Hộ chỉ đóng quỹ thì dùng tab **Đóng góp tự nguyện** trong màn Thu phí:
+
+1. Chọn hộ, nhập số tiền ở quỹ hộ muốn đóng.
+2. Chọn hình thức thanh toán, bấm **Lưu đóng góp**.
+
+![Đóng góp tự nguyện](anh/huong-dan-su-dung/dong-gop.png)
+
+- **Để trống**: chưa hỏi hộ, chưa ghi gì.
+- **Nhập 0**: đã hỏi, hộ không đóng.
+
+Một hộ đóng nhiều lần cho cùng một quỹ được; phần mềm cộng các lần lại.
+
+## 12. In biên lai, hủy phiếu
+
+Mở **Phiếu thu**, tìm theo số biên lai hoặc mã căn hộ.
+
+![Màn Phiếu thu](anh/huong-dan-su-dung/phieu-thu.png)
+
+**In biên lai:** chọn phiếu, bấm **Xem trước / In biên lai**, rồi bấm **Chọn
+máy in và in**. Từ lần in thứ hai, biên lai có chữ "BẢN IN LẠI". Phiếu 0 đồng
+không in biên lai.
+
+![Biên lai](testing/anh/uat-v2/bien-lai.png)
+
+**Hủy phiếu lập nhầm:**
+
+1. Chọn phiếu, bấm **Hủy phiếu**.
+2. Nhập lý do, bấm **Tiếp tục**.
+3. Đọc lại số tiền và mã căn hộ, bấm **Hủy phiếu** lần nữa.
+
+![Hộp xác nhận hủy phiếu](anh/huong-dan-su-dung/huy-phieu.png)
+
+Chỉ hủy được trong ngày lập phiếu; Thủ quỹ chỉ hủy phiếu của mình. Phiếu đã hủy
+vẫn được lưu và không khôi phục được. Các khoản trong phiếu trở lại chưa đóng.
+
+## 13. Nợ đọng, thống kê, báo cáo Excel
+
+- **Hộ nợ đọng:** các hộ còn nợ từ 3 tháng đã chốt trở lên, kể cả hộ đã chuyển
+  đi. Cột "Trong đó thu hộ" là phần tiền điện, nước, internet.
+- **Thống kê theo khoản thu:** chọn khoản, chọn tháng đã chốt (khoản tự nguyện
+  thì không cần chọn tháng), bấm **Thống kê** để xem tổng đã thu.
+- **Báo cáo thu:** chọn một ngày bất kỳ trong tháng cần lấy, bấm **Xuất
+  Excel**, chọn nơi lưu tệp.
+
+![Báo cáo thu](anh/huong-dan-su-dung/bao-cao-thu.png)
+
+Trong tệp Excel, mỗi phiếu thu là một dòng, mỗi khoản thu là một cột, có dòng
+tổng. Phiếu đã hủy không được tính. Tiền thu hộ nằm ở mục "Thu hộ" riêng vì
+không phải tiền của chung cư; muốn khớp quỹ thì cộng cả hai mục.
+
+## 14. Tài khoản và nhật ký
+
+**Đổi mật khẩu của mình:** mở **Tài khoản**, tab **Tài khoản của tôi**, nhập mật
+khẩu hiện tại và mật khẩu mới (ít nhất 8 ký tự), bấm **Đổi mật khẩu**. Nên đổi
+ngay lần đăng nhập đầu tiên.
+
+Quản trị viên có thêm hai tab:
+
+- **Tạo tài khoản:** nhập tên đăng nhập, họ tên, vai trò, mật khẩu. Mỗi người
+  dùng một tài khoản riêng để biết ai thu, ai hủy phiếu.
+- **Quản lý tài khoản:** chọn một người để **Đổi vai trò**, **Khóa tài khoản**
+  hoặc **Đặt lại mật khẩu**. Mật khẩu tạm chỉ hiện một lần, hãy báo cho người
+  dùng ngay.
+
+![Quản lý tài khoản](anh/huong-dan-su-dung/tai-khoan.png)
+
+Bạn không tự khóa hay tự đổi vai trò của chính mình được.
+
+**Nhật ký thao tác** cho biết ai sửa gì, lúc nào, giá trị cũ và mới. Nhật ký chỉ
+để xem, hiện 200 thao tác gần nhất.
+
+## 15. Lỗi thường gặp
+
+| Phần mềm báo | Cách xử lý |
+|---|---|
+| "Không kết nối được cơ sở dữ liệu" khi mở | Kiểm tra máy chủ dữ liệu đã bật và mạng đang có, rồi mở lại. Vẫn lỗi thì báo người phụ trách cài đặt |
+| "Tên đăng nhập hoặc mật khẩu không đúng." | Kiểm tra phím Caps Lock và bộ gõ tiếng Việt. Quên mật khẩu thì nhờ Quản trị viên đặt lại |
+| "Tài khoản này đã bị khóa." | Nhờ Quản trị viên mở khóa |
+| Không thấy một mục trên menu | Vai trò của bạn không dùng mục đó, xem bảng ở mục 1 |
+| "Số CCCD phải gồm đúng 12 chữ số." | Nhập đủ 12 số, không có dấu cách |
+| Báo biển số đang được căn hộ khác gửi | Kiểm tra lại biển số; xe đã đổi chủ thì ngừng gửi ở hộ cũ trước |
+| Công nợ tháng chưa được chốt | Chốt tháng đó ở màn Chốt công nợ |
+| "Khoản phải nộp đã có thanh toán" khi sửa số tiền | Hủy phiếu thu nêu trong câu báo rồi sửa |
+| Nút **Hủy phiếu** bị mờ | Phiếu đã hủy, không lập trong hôm nay, hoặc do người khác lập (với Thủ quỹ) |
+| "Vui lòng chọn hình thức thanh toán." | Chọn Tiền mặt hoặc Chuyển khoản |
+| Tệp thu hộ báo sai dòng tiêu đề | Dòng đầu phải là `ma_can_ho,loai_dich_vu,ky,so_tien` |
+| Tệp thu hộ báo kỳ sai dạng | Excel đã đổi `12/2026` thành ngày; định dạng cột là Văn bản rồi gõ lại |
+| "Không lưu được tệp Excel." | Đóng tệp đang mở trong Excel rồi xuất lại |
+| "Tháng MM/yyyy không có dữ liệu thu." | Tháng đó chưa có phiếu thu nào còn hiệu lực; kiểm tra lại tháng đã chọn |
+| "Không tìm thấy máy in." | Bật máy in, kiểm tra dây hoặc mạng, rồi in lại |
+
+Dữ liệu được sao lưu theo hướng dẫn ở [backup-restore.md](backup-restore.md),
+do người phụ trách máy làm.
