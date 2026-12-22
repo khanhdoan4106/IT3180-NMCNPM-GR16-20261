@@ -25,11 +25,11 @@
 | STT | Thực hiện bởi | Hành động |
 |---:|---|---|
 | 1 | Quản trị viên | Chọn hộ đang ở trên màn Nhân khẩu và nhấn "Đổi chủ hộ". |
-| 2 | View | Hiển thị chủ hộ hiện tại và danh sách các thành viên đang ở khác của hộ. |
-| 3 | Quản trị viên | Chọn thành viên làm chủ hộ mới; chọn quan hệ mới của chủ hộ cũ hoặc chọn "Rời hộ"; nhấn "Lưu". |
-| 4 | Controller | Kiểm tra đã chọn chủ hộ mới và cách xử lý chủ hộ cũ, rồi gọi Service. |
-| 5 | Service | Kiểm tra quyền; kiểm tra hộ đang ở, còn thành viên khác đang ở và người được chọn đang ở trong hộ. |
-| 6 | DAO | Trong một giao dịch: khóa dòng hộ và các nhân khẩu liên quan; đổi chủ hộ cũ sang quan hệ mới hoặc đánh dấu đã chuyển đi; đặt người được chọn làm chủ hộ; ghi lịch sử biến động; ghi nhật ký `DOI_CHU_HO`; xác nhận giao dịch. |
+| 2 | View | Hiển thị hộp thoại có chủ hộ hiện tại và danh sách các thành viên đang ở khác của hộ; chọn sẵn thành viên đầu danh sách và quan hệ "Vợ/Chồng" cho chủ hộ cũ. |
+| 3 | Quản trị viên | Chọn thành viên làm chủ hộ mới; chọn quan hệ mới của chủ hộ cũ hoặc đánh dấu "Chủ hộ cũ rời hộ (chuyển đi)"; nhấn "Lưu chủ hộ mới". |
+| 4 | Controller | Lấy lựa chọn từ hộp thoại và gọi Service. |
+| 5 | Service | Kiểm tra quyền; kiểm tra yêu cầu có hộ, chủ hộ mới và quan hệ mới hợp lệ của chủ hộ cũ (hoặc chủ hộ cũ rời hộ); gọi DAO. |
+| 6 | DAO | Trong một giao dịch: khóa dòng hộ và các nhân khẩu của hộ; kiểm tra hộ đang ở, còn thành viên khác đang ở, có chủ hộ và người được chọn đang ở trong hộ; đổi chủ hộ cũ sang quan hệ mới hoặc đánh dấu đã chuyển đi; đặt người được chọn làm chủ hộ; ghi lịch sử biến động; ghi nhật ký `DOI_CHU_HO`; xác nhận giao dịch. |
 | 7 | Service | Trả kết quả đổi chủ hộ. |
 | 8 | Controller | Nhận kết quả và yêu cầu View cập nhật. |
 | 9 | View | Hiển thị "Đã đổi chủ hộ" và danh sách thành viên với chủ hộ mới. |
@@ -37,10 +37,10 @@
 ## Luồng thay thế và ngoại lệ
 
 - **2a.** Hộ không còn thành viên nào khác đang ở: View hiển thị "Hộ không còn thành viên khác đang ở. Nếu cả hộ rời đi, hãy đánh dấu hộ chuyển đi." và không cho lưu (AC-074). Kết thúc.
-- **4a.** Chưa chọn chủ hộ mới hoặc chưa chọn cách xử lý chủ hộ cũ: Controller không gọi Service; View báo ở ô còn thiếu. Quay lại bước 3.
+- **4a.** Yêu cầu thiếu hộ, thiếu chủ hộ mới, hoặc quan hệ mới của chủ hộ cũ bị thiếu hay vẫn là "Chủ hộ": hộp thoại đã chọn sẵn giá trị nên bình thường không xảy ra, nhưng Service vẫn kiểm tra ở bước 5 và từ chối, không gọi DAO; View hiển thị câu báo. Kết thúc.
 - **5a.** Người dùng không phải Quản trị viên: Service từ chối, không đọc, ghi dữ liệu; View hiển thị câu báo không đủ quyền. Kết thúc.
-- **5b.** Lúc lưu, hộ không còn thành viên khác đang ở (vừa thay đổi ở máy khác): Service từ chối và hướng dẫn đánh dấu cả hộ chuyển đi (AC-074). Kết thúc.
-- **5c.** Người được chọn đã chuyển đi hoặc không thuộc hộ: Service từ chối, giữ nguyên chủ hộ hiện tại (AC-075). Kết thúc.
+- **5b.** Lúc lưu, hộ không còn thành viên khác đang ở (vừa thay đổi ở máy khác): DAO phát hiện trong giao dịch ở bước 6, sau khi khóa hộ và nhân khẩu; hủy giao dịch, báo lỗi; View hướng dẫn đánh dấu cả hộ chuyển đi (AC-074). Kết thúc.
+- **5c.** Người được chọn đã chuyển đi hoặc không thuộc hộ: DAO phát hiện trong cùng giao dịch, sau khi khóa; hủy giao dịch, báo lỗi; chủ hộ hiện tại giữ nguyên (AC-075). Hộ đã chuyển đi hoặc không có chủ hộ cũng bị từ chối theo cách này. Kết thúc.
 - **6a.** Lỗi CSDL, kể cả lỗi khi ghi lịch sử biến động hoặc nhật ký: DAO hủy toàn bộ giao dịch, không còn dòng lịch sử nào (AC-078); Controller hiển thị câu báo tiếng Việt. Kết thúc.
 
 ## Dữ liệu đầu vào và đầu ra

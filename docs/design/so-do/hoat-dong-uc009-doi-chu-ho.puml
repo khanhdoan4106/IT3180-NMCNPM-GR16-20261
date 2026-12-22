@@ -1,7 +1,7 @@
 @startuml
 ' Biểu đồ hoạt động UC009 – Đổi chủ hộ
 ' Làn theo cột "Thực hiện bởi" của dac-ta-uc009-doi-chu-ho.md; số bước ghi
-' trong ngoặc vuông khớp đặc tả.
+' trong ngoặc vuông khớp đặc tả. 5b, 5c kiểm trong giao dịch của DAO, sau khi khóa.
 !pragma layout smetana
 skinparam shadowing false
 skinparam defaultFontName "Arial"
@@ -13,7 +13,8 @@ start
 
 |View|
 if (Hộ còn thành viên khác đang ở?) then (Có)
-  :[2] Hiển thị chủ hộ hiện tại và các thành viên đang ở khác;
+  :[2] Hiển thị chủ hộ hiện tại và các thành viên đang ở khác,
+  chọn sẵn chủ hộ mới và quan hệ mới của chủ hộ cũ;
 else (Không)
   :[2a] Báo "Hộ không còn thành viên khác đang ở",
   hướng dẫn đánh dấu hộ chuyển đi;
@@ -21,12 +22,10 @@ else (Không)
 endif
 
 |Quản trị viên|
-repeat
-  :[3] Chọn chủ hộ mới, chọn quan hệ mới của chủ hộ cũ
-  hoặc "Rời hộ", nhấn "Lưu";
-  |Controller|
-backward :[4a] Báo ô còn thiếu;
-repeat while (Đã chọn đủ?) is (Không) not (Có)
+:[3] Chọn chủ hộ mới, chọn quan hệ mới của chủ hộ cũ
+hoặc "Chủ hộ cũ rời hộ", nhấn "Lưu chủ hộ mới";
+
+|Controller|
 :[4] Gọi Service;
 
 |Service|
@@ -36,19 +35,27 @@ if (Có quyền?) then (Không)
   stop
 else (Có)
 endif
-if (Hộ còn thành viên khác đang ở?) then (Không)
-  :[5b] Từ chối, hướng dẫn đánh dấu hộ chuyển đi;
-  stop
-else (Có)
-endif
-if (Người được chọn đang ở trong hộ?) then (Không)
-  :[5c] Từ chối, giữ nguyên chủ hộ;
+if (Đủ dữ liệu, quan hệ mới hợp lệ?) then (Không)
+  :[4a] Từ chối, báo dữ liệu
+  còn thiếu hoặc sai;
   stop
 else (Có)
 endif
 
 |DAO|
 :[6] Bắt đầu giao dịch, khóa hộ và nhân khẩu;
+if (Hộ còn thành viên khác đang ở?) then (Không)
+  :[5b] Hủy giao dịch, hướng dẫn
+  đánh dấu hộ chuyển đi;
+  stop
+else (Có)
+endif
+if (Hộ đang ở, có chủ hộ; người được chọn\nđang ở trong hộ?) then (Không)
+  :[5c] Hủy giao dịch, báo lý do,
+  giữ nguyên chủ hộ;
+  stop
+else (Có)
+endif
 :Đổi chủ hộ cũ sang quan hệ mới
 hoặc đánh dấu đã chuyển đi;
 :Đặt người được chọn làm chủ hộ;
