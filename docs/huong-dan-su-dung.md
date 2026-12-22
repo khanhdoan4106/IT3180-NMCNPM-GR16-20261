@@ -145,11 +145,13 @@ Lập danh sách gửi công an phường:
 2. Bấm **Lưu phương tiện**. Biển số viết có dấu chấm, dấu gạch hay không đều
    được.
 
-![Màn Phương tiện](testing/anh/uat-v2/phuong-tien.png)
+![Màn Phương tiện](anh/huong-dan-su-dung/phuong-tien.png)
 
 - Hộ đổi sang xe khác cùng loại: chọn xe cũ, bấm **Sửa** và đổi biển số. Không
   ngừng xe cũ rồi đăng ký xe mới, vì tháng đó sẽ tính hai xe.
-- Không gửi nữa: chọn xe, bấm **Ngừng gửi**, chọn ngày ngừng.
+- Không gửi nữa: chọn xe, bấm **Ngừng gửi**, chọn ngày ngừng rồi bấm **Ngừng
+  gửi** lần nữa.
+- Tìm xe: gõ mã căn hộ hoặc biển số vào ô tìm, danh sách lọc ngay khi gõ.
 - Gửi hay ngừng giữa tháng đều tính phí cả tháng, không chia theo ngày.
 - Tháng đã chốt và hộ đã có phí gửi xe thì đăng ký thêm xe không làm đổi số
   tiền tháng đó. Cần đổi thì sửa số tiền ở màn Chốt công nợ.
@@ -167,8 +169,8 @@ buộc", nhập đơn giá mới, bấm **Cập nhật đơn giá**.
 |---|---|---|
 | Phí dịch vụ | Theo diện tích | Từ 2.500 đến 16.500 đ/m² |
 | Phí quản lý | Theo diện tích | Từ 7.000 đ/m² trở lên |
-| Phí gửi xe máy | Theo số xe | 70.000 đ/xe/tháng, đổi được |
-| Phí gửi ô tô | Theo số xe | 1.200.000 đ/xe/tháng, đổi được |
+| Phí gửi xe máy | Theo số xe | 70.000 đ/xe, đổi được |
+| Phí gửi ô tô | Theo số xe | 1.200.000 đ/xe, đổi được |
 | Thu hộ điện, nước, internet | Theo tệp nhập hằng tháng | Không có đơn giá |
 
 Đơn giá mới chỉ dùng cho các lần chốt sau, tháng đã chốt giữ nguyên. Muốn xem
@@ -191,7 +193,7 @@ nhập thu hộ, in thông báo và thu phí của tháng đó.
 1. Mở **Chốt công nợ**, chọn tháng.
 2. Bấm **Chốt công nợ**. Phần mềm báo số khoản, số hộ và tổng tiền.
 
-![Màn Chốt công nợ](testing/anh/uat-v2/chot-cong-no.png)
+![Màn Chốt công nợ](anh/huong-dan-su-dung/chot-cong-no.png)
 
 - Chỉ chốt được tháng này hoặc tháng đã qua.
 - Chốt lại một tháng đã chốt thì chỉ thêm khoản còn thiếu, không đổi khoản đã
@@ -225,7 +227,7 @@ Cách nhập:
    tra lại**.
 3. Mọi dòng đều hợp lệ thì bấm **Nhập vào công nợ**.
 
-![Tệp có dòng sai](testing/anh/uat-v2/nhap-thu-ho-tep-sai.png)
+![Tệp có dòng sai](anh/huong-dan-su-dung/nhap-thu-ho-tep-sai.png)
 
 Chỉ cần một dòng sai là cả tệp chưa được nhập. Mỗi hộ, mỗi dịch vụ, mỗi tháng
 chỉ nhập một lần; nhập rồi mà số tiền sai thì sửa ở màn Chốt công nợ.
@@ -237,7 +239,7 @@ chỉ nhập một lần; nhập rồi mà số tiền sai thì sửa ở màn C
 3. Muốn in cả chung cư thì bấm **In cho tất cả**. Chỉ in các hộ đang ở và còn
    khoản cần đóng.
 
-![Thông báo phí của một hộ](testing/anh/uat-v2/thong-bao-phi.png)
+![Thông báo phí của một hộ](anh/huong-dan-su-dung/thong-bao-phi.png)
 
 Thông báo ghi khoản của tháng, các khoản tháng trước chưa đóng và tổng cần đóng.
 
@@ -285,7 +287,7 @@ Mở **Phiếu thu**, tìm theo số biên lai hoặc mã căn hộ.
 máy in và in**. Từ lần in thứ hai, biên lai có chữ "BẢN IN LẠI". Phiếu 0 đồng
 không in biên lai.
 
-![Biên lai](testing/anh/uat-v2/bien-lai.png)
+![Biên lai](anh/huong-dan-su-dung/bien-lai.png)
 
 **Hủy phiếu lập nhầm:**
 
@@ -304,8 +306,9 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   đi. Cột "Trong đó thu hộ" là phần tiền điện, nước, internet.
 - **Thống kê theo khoản thu:** chọn khoản, chọn tháng đã chốt (khoản tự nguyện
   thì không cần chọn tháng), bấm **Thống kê** để xem tổng đã thu.
-- **Báo cáo thu:** chọn một ngày bất kỳ trong tháng cần lấy, bấm **Xuất
-  Excel**, chọn nơi lưu tệp.
+- **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
+  Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp. Ô chọn tháng gồm
+  tháng này và mọi tháng đã có phiếu thu.
 
 ![Báo cáo thu](anh/huong-dan-su-dung/bao-cao-thu.png)
 
