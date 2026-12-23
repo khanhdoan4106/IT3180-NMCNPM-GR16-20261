@@ -507,6 +507,11 @@
 
 /* ---- Màn đăng nhập, tạo tài khoản: chia đôi ---- */
 
+/* Số dòng của bảng, đứng cạnh ô tìm. */
+.so-dong {
+    -fx-text-fill: -mau-chu-phu;
+}
+
 /* Số phiên bản ở đáy màn đăng nhập. */
 .chu-phien-ban {
     -fx-font-size: 14px;

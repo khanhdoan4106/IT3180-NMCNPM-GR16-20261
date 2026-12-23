@@ -133,7 +133,7 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label goiYChon;
     @FXML
-    private Label moTaBang;
+    private Label nhanSoDong;
     @FXML
     private Label bangTrong;
     @FXML
@@ -252,7 +252,6 @@ public class DanhMucKhoanThuController {
         GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
         GiaoDienChung.goiYChon(goiYChon, bangKhoanThu,
                 DanhMucKhoanThuController::goiYThaoTac);
-        GiaoDienChung.ganSoDong(moTaBang, bangKhoanThu, "khoản");
         nhapDo = FormNhapDo.theoDoi(oTenKhoanThu, oCachTinh, oDonGia,
                 oTuNgay, oDenNgay, oGhiChu);
         FormNhapDo.theoDoi(oDonGiaMoi);
@@ -376,10 +375,14 @@ public class DanhMucKhoanThuController {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
             bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
                     "Chưa có khoản thu nào.", "khoản thu"));
-            CotBang.napGiuCho(bangKhoanThu,
-                    khoanPhiService.timKiem(tuKhoa), KhoanPhi::id);
+            List<KhoanPhi> ds = khoanPhiService.timKiem(tuKhoa);
+            CotBang.napGiuCho(bangKhoanThu, ds, KhoanPhi::id);
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
+                    tuKhoa.isBlank() ? ds.size()
+                            : khoanPhiService.timKiem("").size(), "khoản"));
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangKhoanThu.getItems().clear();
+            nhanSoDong.setText("");
             hienLoi(e.getMessage());
         }
     }

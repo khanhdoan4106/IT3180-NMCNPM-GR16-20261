@@ -114,7 +114,7 @@ public class HoGiaDinhController {
     @FXML
     private Label goiYChon;
     @FXML
-    private Label moTaBang;
+    private Label nhanSoDong;
     @FXML
     private TableView<HoGiaDinh> bangHo;
     @FXML
@@ -216,7 +216,6 @@ public class HoGiaDinhController {
                         + GiaoDienChung.CACH_SUA
                 : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
-        GiaoDienChung.ganSoDong(moTaBang, bangHo, "hộ");
         nhapDo = FormNhapDo.theoDoi(
                 cacO.values().toArray(Control[]::new));
         taiLai();
@@ -305,8 +304,12 @@ public class HoGiaDinhController {
                     "Chưa có hộ nào đang ở. Bấm “Thêm hộ gia đình” "
                     + "để nhập.", "hộ"));
             CotBang.napGiuCho(bangHo, danhSach, HoGiaDinh::id);
+            nhanSoDong.setText(GiaoDienChung.soDong(danhSach.size(),
+                    tuKhoa.isBlank() ? danhSach.size() : hoGiaDinhService
+                            .timKiem("", caDaChuyenDi).size(), "hộ"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
+            nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
     }

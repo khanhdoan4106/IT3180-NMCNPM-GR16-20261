@@ -36,7 +36,8 @@ public class NoDongController {
     @FXML private Label thongBaoLoi;
     @FXML
     private Label bangTrong;
-    @FXML private Label moTaBang;
+    @FXML
+    private Label nhanSoDong;
 
     /** Dùng DAO JDBC mặc định. */
     public NoDongController() {
@@ -66,7 +67,6 @@ public class NoDongController {
                 dinhDangSo.format(d.getValue().tongTienNo()) + " đ"));
         cotTienThuHo.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangSo.format(d.getValue().tienThuHo()) + " đ"));
-        GiaoDienChung.ganSoDong(moTaBang, bang, "hộ");
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         taiLai();
     }
@@ -81,6 +81,7 @@ public class NoDongController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             danhSach = List.of();
             bang.getItems().clear();
+            nhanSoDong.setText("");
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
         }
@@ -96,5 +97,7 @@ public class NoDongController {
                 danhSach.isEmpty() ? "" : tuKhoa,
                 "Không có hộ nào nợ từ 3 tháng trở lên.", "hộ"));
         CotBang.napGiuCho(bang, ketQua, HoNoDong::maCanHo);
+        nhanSoDong.setText(GiaoDienChung.soDong(ketQua.size(),
+                danhSach.size(), "hộ"));
     }
 }

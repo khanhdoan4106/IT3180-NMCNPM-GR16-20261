@@ -76,8 +76,11 @@
                     </HBox>
                 </HBox>
 
-                <TextField fx:id="oTimKiem"
-                           promptText="Tìm theo mã căn hộ, chủ hộ hoặc khoản thu..."/>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <TextField fx:id="oTimKiem"
+                               HBox.hgrow="ALWAYS" promptText="Tìm theo mã căn hộ, chủ hộ hoặc khoản thu..."/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
+                </HBox>
 
                 <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
                        minHeight="-Infinity"/>

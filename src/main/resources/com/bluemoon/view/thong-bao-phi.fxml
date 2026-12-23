@@ -53,6 +53,8 @@
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
                                promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <CheckBox fx:id="oHienDaChuyenDi"
                               text="Hiện cả hộ đã chuyển đi"
                               minWidth="-Infinity"/>

@@ -88,7 +88,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH CÁC KHOẢN THU" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaBang" text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
+                    <Label text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -96,6 +96,8 @@
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo tên khoản thu..."
                                onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"

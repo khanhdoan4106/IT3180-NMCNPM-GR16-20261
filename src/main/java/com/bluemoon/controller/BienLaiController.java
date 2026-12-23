@@ -19,6 +19,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Optional;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -59,7 +60,8 @@ public class BienLaiController {
             + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
 
     @FXML private TextField oTim;
-    @FXML private Label moTaBang;
+    @FXML
+    private Label nhanSoDong;
     @FXML private TableColumn<BienLai, String> cotNguoiThu;
     @FXML private TableView<BienLai> bangPhieu;
     @FXML private TableColumn<BienLai, String> cotSo;
@@ -100,10 +102,12 @@ public class BienLaiController {
         SortedList<BienLai> daXep = new SortedList<>(daLoc);
         daXep.comparatorProperty().bind(bangPhieu.comparatorProperty());
         bangPhieu.setItems(daXep);
+        nhanSoDong.textProperty().bind(Bindings.createStringBinding(
+                () -> GiaoDienChung.soDong(daLoc.size(), cacPhieu.size(),
+                        "phiếu"), daLoc, cacPhieu));
         chonPhieu(null);
         Label trong = new Label(CHUA_CO_PHIEU);
         bangPhieu.setPlaceholder(trong);
-        GiaoDienChung.ganSoDong(moTaBang, bangPhieu, "phiếu");
         oTim.textProperty().addListener((obs, cu, moi) -> {
             daLoc.setPredicate(phieu -> khop(phieu, moi));
             trong.setText(GiaoDienChung.cauBangTrong(moi,

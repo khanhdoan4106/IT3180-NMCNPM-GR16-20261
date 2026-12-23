@@ -45,6 +45,8 @@ public class TraCuuPhiController {
 
     @FXML private Label thongBaoLoi;
     @FXML private TextField oTimKiem;
+    @FXML
+    private Label nhanSoDong;
     @FXML private Label lblKhongThay;
 
     @FXML private TableView<HoTraCuuPhi> bangHo;
@@ -169,6 +171,8 @@ public class TraCuuPhiController {
             List<HoTraCuuPhi> ds = service.timHo(tuKhoa);
             bangHo.getItems().setAll(ds);
             boolean coTuKhoa = tuKhoa != null && !tuKhoa.isBlank();
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(), coTuKhoa
+                    ? service.timHo("").size() : ds.size(), "hộ"));
             if (ds.isEmpty() && coTuKhoa) {
                 String cau = cauKhongThay(tuKhoa);
                 lblKhongThay.setText(cau);

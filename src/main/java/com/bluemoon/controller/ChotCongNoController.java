@@ -89,6 +89,8 @@ public class ChotCongNoController {
     @FXML
     private TextField oTimKiem;
     @FXML
+    private Label nhanSoDong;
+    @FXML
     private Label lblBangTrong;
     @FXML
     private Label goiYChon;
@@ -375,6 +377,7 @@ public class ChotCongNoController {
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             danhSachThang = List.of();
             bangPhaiNop.getItems().clear();
+            nhanSoDong.setText("");
             lblTongBang.setText("");
             hienLoi(e.getMessage());
         }
@@ -384,6 +387,7 @@ public class ChotCongNoController {
         String tuKhoa = oTimKiem.getText();
         if (tuKhoa == null || tuKhoa.isBlank()) {
             CotBang.napGiuCho(bangPhaiNop, danhSachThang, PhaiNop::id);
+            hienSoDong(danhSachThang.size());
             return;
         }
         lblBangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa, "",
@@ -397,6 +401,12 @@ public class ChotCongNoController {
             }
         }
         CotBang.napGiuCho(bangPhaiNop, ketQua, PhaiNop::id);
+        hienSoDong(ketQua.size());
+    }
+
+    private void hienSoDong(int soKhop) {
+        nhanSoDong.setText(GiaoDienChung.soDong(soKhop,
+                danhSachThang.size(), "khoản"));
     }
 
     private void chonDongTheoId(int id) {

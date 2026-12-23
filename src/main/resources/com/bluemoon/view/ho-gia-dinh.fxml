@@ -120,7 +120,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH HỘ GIA ĐÌNH" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaBang" text="Mặc định chỉ hiện hộ đang ở."
+                    <Label text="Mặc định chỉ hiện hộ đang ở."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -129,6 +129,8 @@
                                promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
                                prefWidth="300" minWidth="204"
                                onKeyReleased="#timKiem"/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <CheckBox fx:id="oHienDaChuyenDi"
                               text="Hiện cả hộ đã chuyển đi"
                               onAction="#timKiem" minWidth="-Infinity"/>

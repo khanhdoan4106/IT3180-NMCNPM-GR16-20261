@@ -81,7 +81,7 @@ public class PhuongTienController {
     @FXML
     private Label goiYChon;
     @FXML
-    private Label moTaBang;
+    private Label nhanSoDong;
     @FXML private TableView<PhuongTien> bang;
     @FXML private Label bangTrong;
     @FXML private TableColumn<PhuongTien, String> cotMaCanHo;
@@ -137,7 +137,6 @@ public class PhuongTienController {
                         + GiaoDienChung.CACH_SUA
                 : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaPhuongTien);
-        GiaoDienChung.ganSoDong(moTaBang, bang, "xe");
         nhapDo = FormNhapDo.theoDoi(
                 cacO.values().toArray(Control[]::new));
 
@@ -201,10 +200,14 @@ public class PhuongTienController {
             bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
                     "Chưa có phương tiện nào. Nhập thông tin ở trên rồi bấm "
                     + "“Lưu phương tiện”.", "phương tiện"));
-            CotBang.napGiuCho(bang, ptService.timKiem(tuKhoa),
-                    PhuongTien::id);
+            List<PhuongTien> ds = ptService.timKiem(tuKhoa);
+            CotBang.napGiuCho(bang, ds, PhuongTien::id);
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
+                    tuKhoa.isBlank() ? ds.size()
+                            : ptService.timKiem("").size(), "xe"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
     }

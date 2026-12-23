@@ -83,8 +83,22 @@ public final class GiaoDienChung {
     }
 
     /**
-     * Ghi số dòng của bảng trước dòng mô tả sẵn có, vd "14 hộ. Mặc định chỉ
-     * hiện hộ đang ở."; bảng trống thì chỉ còn dòng mô tả.
+     * Số dòng ghi cạnh ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ".
+     *
+     * @param soKhop số dòng đang hiện
+     * @param tong số dòng khi không gõ từ khóa
+     * @param donVi đơn vị đếm, vd "hộ"
+     * @return chữ hiện cho người dùng
+     */
+    public static String soDong(int soKhop, int tong, String donVi) {
+        return (soKhop == tong ? "" : soKhop + " trong ") + tong + " "
+                + donVi;
+    }
+
+    /**
+     * Ghi số dòng của bảng trước dòng mô tả sẵn có, vd "3 người. Theo hộ
+     * đang chọn ở trên."; dùng cho bảng không có ô tìm, bảng trống thì chỉ
+     * còn dòng mô tả.
      *
      * @param nhan nhãn đang ghi dòng mô tả
      * @param bang bảng cần đếm
