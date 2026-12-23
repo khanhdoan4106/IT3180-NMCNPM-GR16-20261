@@ -159,6 +159,27 @@ class ThongBaoPhiDaoJdbcIT {
     }
 
     @Test
+    void khoanDaSuaTienGiuSoGocDeInTrenThongBao() {
+        ChotCongNoService chot = new ChotCongNoService(hoDao, khoanDao,
+                new PhuongTienDaoJdbc(nguon), new DotThuDaoJdbc(nguon),
+                new PhaiNopDaoJdbc(nguon), GIUA_THANG_11);
+        chot.chot(THANG_10);
+        PhaiNop khoan = chot.danhSachPhaiNop(THANG_10).stream()
+                .filter(p -> p.hoId() == hoA).findFirst().orElseThrow();
+        chot.suaSoTien(khoan.id(), new BigDecimal("100000"), "Miễn giảm");
+
+        var cacDong = new ThongBaoPhiDaoJdbc(nguon)
+                .layKhoanChuaDongCuaHoDenThang(hoA, THANG_11.atDay(1));
+
+        assertEquals(1, cacDong.stream().filter(d -> d.daDieuChinh())
+                .count());
+        var daSua = cacDong.stream().filter(d -> d.daDieuChinh())
+                .findFirst().orElseThrow();
+        assertEquals(0, khoan.soTienGoc().compareTo(daSua.soTienGoc()));
+        assertEquals(0, new BigDecimal("100000").compareTo(daSua.soTien()));
+    }
+
+    @Test
     void ac108_thongBaoHienSoXeDaLuuKhiChotCongNo() {
         khoanDao.them(new KhoanPhi(0, "Phí gửi xe máy",
                 LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_XE_MAY,

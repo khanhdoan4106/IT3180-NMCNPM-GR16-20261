@@ -2,12 +2,25 @@ package com.bluemoon.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.LoiCauHinh;
 import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 
 class LoiCsdlTest {
+
+    @Test
+    void chiBaoMoLaiUngDungKhiSuaTepCauHinh() {
+        for (LoaiLoiCsdl loai : LoaiLoiCsdl.values()) {
+            String cau = loai.thongDiep();
+            if (cau.contains("mở lại ứng dụng")) {
+                assertTrue(cau.contains("config/db.properties"), cau);
+            }
+        }
+        assertTrue(LoaiLoiCsdl.KHONG_TOI_MAY_CHU.thongDiep()
+                .contains("rồi thử lại."));
+    }
 
     @Test
     void thieuTepCauHinh() {

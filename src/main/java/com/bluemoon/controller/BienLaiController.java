@@ -166,6 +166,12 @@ public class BienLaiController {
                 + phieu.lyDoHuy();
     }
 
+    /** Phiếu sắp hủy, ghi trong hộp nhập lý do để đối chiếu với giấy. */
+    static String moTaPhieuHuy(BienLai phieu) {
+        return "Phiếu " + phieu.soBienLai() + ", căn hộ " + phieu.maCanHo()
+                + ", số tiền " + tien(phieu.tongTien()) + ".";
+    }
+
     /** Hỏi lý do, hỏi xác nhận rồi hủy phiếu đang chọn (US-014). */
     @FXML
     private void huyPhieu() {
@@ -219,7 +225,10 @@ public class BienLaiController {
         loi.managedProperty().bind(loi.textProperty().isNotEmpty());
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
-        VBox noiDung = new VBox(8, nhanLyDo, oLyDo, loi);
+        Label moTaPhieu = new Label(moTaPhieuHuy(phieu));
+        moTaPhieu.setWrapText(true);
+        moTaPhieu.setMinHeight(Region.USE_PREF_SIZE);
+        VBox noiDung = new VBox(8, moTaPhieu, nhanLyDo, oLyDo, loi);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
         HopThoai.ganKieu(hopThoai);

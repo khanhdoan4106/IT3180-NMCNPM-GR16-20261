@@ -89,7 +89,7 @@ public class BaoCaoThuController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             oThang.getItems().setAll(hienTai);
             oThang.setValue(hienTai);
-            hienThongBao(loi.getMessage());
+            hienLoi(loi.getMessage());
         }
         oThang.valueProperty().addListener((o, cu, moi) -> xemThang());
     }
@@ -107,8 +107,7 @@ public class BaoCaoThuController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
             doiChieuQuy.setVisible(false);
-            hienThongBao("");
-            HopThoai.baoLoi("Không thể lập báo cáo", loi.getMessage());
+            hienLoi(loi.getMessage());
             return null;
         }
     }
@@ -131,7 +130,13 @@ public class BaoCaoThuController {
         doiChieuQuy.setVisible(true);
     }
 
+    private void hienLoi(String cau) {
+        hienThongBao(cau);
+        thongBao.getStyleClass().setAll("label", "thong-bao-loi");
+    }
+
     private void hienThongBao(String cau) {
+        thongBao.getStyleClass().setAll("label", "chu-phu");
         thongBao.setText(cau);
         thongBao.setVisible(!cau.isEmpty());
     }

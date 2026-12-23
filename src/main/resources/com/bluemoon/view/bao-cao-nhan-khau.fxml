@@ -52,7 +52,7 @@
                styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="140">
             <placeholder>
-                <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
+                <Label fx:id="bangTrong" text="Chọn ngày và lập báo cáo để xem dữ liệu."/>
             </placeholder>
             <columns>
                 <TableColumn fx:id="cotHoTen" styleClass="cot-nhan-dien" text="Họ và tên" prefWidth="170" minWidth="166"/>

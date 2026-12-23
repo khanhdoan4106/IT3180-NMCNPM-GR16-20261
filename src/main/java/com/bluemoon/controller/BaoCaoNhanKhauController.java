@@ -68,6 +68,9 @@ public class BaoCaoNhanKhauController {
     /** Phần tiêu đề và chân trang chiếm chỗ trên mỗi trang in. */
     private static final double PHAN_DAU_CHAN_IN = 90;
 
+    private static final String CHUA_LAP =
+            "Chọn ngày và lập báo cáo để xem dữ liệu.";
+
     private final BaoCaoNhanKhauService service =
             new BaoCaoNhanKhauService(new BaoCaoNhanKhauDaoJdbc());
 
@@ -80,6 +83,7 @@ public class BaoCaoNhanKhauController {
     @FXML private Label thongBaoThanhCong;
     @FXML private Label thongBaoRong;
     @FXML private Label ngayBaoCaoIn;
+    @FXML private Label bangTrong;
     @FXML private TableView<DongBaoCaoNhanKhau> bang;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotHoTen;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotNgaySinh;
@@ -181,6 +185,7 @@ public class BaoCaoNhanKhauController {
             return;
         }
         ngayDaLap = null;
+        bangTrong.setText(CHUA_LAP);
         try {
             List<DongBaoCaoNhanKhau> duLieu = tamTru()
                     ? service.lapDanhSachTamTru(ngay)
@@ -191,10 +196,10 @@ public class BaoCaoNhanKhauController {
             boolean rong = duLieu.isEmpty();
             thongBaoRong.setVisible(rong);
             if (rong) {
-                thongBaoRong.setText(
-                        "Không có dữ liệu nhân khẩu " + tenLoai()
-                        + " tại ngày "
-                        + ngay.format(NGAY) + ".");
+                String cau = "Không có dữ liệu nhân khẩu " + tenLoai()
+                        + " tại ngày " + ngay.format(NGAY) + ".";
+                thongBaoRong.setText(cau);
+                bangTrong.setText(cau);
             }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
@@ -413,6 +418,8 @@ public class BaoCaoNhanKhauController {
             trang.setPadding(Insets.EMPTY);
             trang.setPrefWidth(rong);
             trang.setMaxWidth(rong);
+            // Không đặt nền thì trang in lấy nền xám của .root.
+            trang.setStyle("-fx-background-color: white;");
             ketQua.add(trang);
         }
         return ketQua;

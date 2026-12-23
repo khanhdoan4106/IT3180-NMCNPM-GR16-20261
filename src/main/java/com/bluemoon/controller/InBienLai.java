@@ -53,6 +53,8 @@ final class InBienLai {
     private static final double KHOANG_DONG = 2;
     /** Chừa thêm dưới đáy vùng in để không dòng nào sát mép. */
     private static final double DU_PHONG = 4;
+    /** Lề giấy A5, tính bằng điểm (0,5 inch) để 9 khoản vừa một trang. */
+    private static final double LE_A5 = 36;
 
     private final BienLaiService bienLai;
     private final Consumer<String> baoLoi;
@@ -148,7 +150,7 @@ final class InBienLai {
         }
         Printer mayIn = congViec.getPrinter();
         PageLayout khoGiay = mayIn.createPageLayout(Paper.A5,
-                PageOrientation.PORTRAIT, Printer.MarginType.DEFAULT);
+                PageOrientation.PORTRAIT, LE_A5, LE_A5, LE_A5, LE_A5);
         congViec.getJobSettings().setPageLayout(khoGiay);
         if (!congViec.showPrintDialog(cuaSo)) {
             congViec.cancelJob();
@@ -257,15 +259,14 @@ final class InBienLai {
             dau.getChildren().add(giua("BẢN IN LẠI", 14, true));
         }
         dau.getChildren().addAll(
-                nhan("Số biên lai: " + phieu.soBienLai(), 14, true),
-                nhan("Căn hộ: " + phieu.maCanHo(), 14, false),
+                haiCot(nhan("Số biên lai: " + phieu.soBienLai(), 14, true),
+                        nhan("Căn hộ: " + phieu.maCanHo(), 14, false)),
                 nhan("Chủ hộ: " + giaTri(phieu.tenChuHo()), 14, false),
                 nhan("Người nộp: " + giaTri(phieu.nguoiNop()), 14, false),
-                nhan("Ngày thu: " + NGAY_GIO.format(phieu.thoiDiem()), 14,
-                        false),
                 nhan("Người thu: " + phieu.nguoiThu(), 14, false),
-                nhan("Hình thức: " + giaTriHinhThuc(phieu.hinhThuc()), 14,
-                        false),
+                haiCot(nhan("Ngày: " + NGAY_GIO.format(phieu.thoiDiem()), 14,
+                        false), nhan(giaTriHinhThuc(phieu.hinhThuc()), 14,
+                        false)),
                 nhan("CÁC KHOẢN THU", 14, true));
         if (phieu.daHuy()) {
             // Ngay dưới tiêu đề, trang nào cũng có.
@@ -278,8 +279,9 @@ final class InBienLai {
     }
 
     /**
-     * Các khoản thu; phiếu đã hủy thêm người hủy và lý do ở cuối. Đặt ở
-     * phần thân để lý do dài được sang trang chứ không đẩy mất chỗ ký.
+     * Các khoản thu; phiếu đã hủy thêm người hủy và lý do dưới khoản cuối.
+     * Đặt ở phần thân để lý do dài được sang trang chứ không đẩy mất chỗ
+     * ký, và đi liền khoản cuối để trang cuối luôn có một khoản.
      */
     private static List<Region> phanThan(BienLai phieu) {
         List<Region> than = new ArrayList<>();
@@ -287,7 +289,9 @@ final class InBienLai {
             than.add(hangKhoan(dong));
         }
         if (phieu.daHuy()) {
-            than.add(nhan(BienLaiController.moTaHuy(phieu), 14, false));
+            Label moTa = nhan(BienLaiController.moTaHuy(phieu), 14, false);
+            than.add(than.isEmpty() ? moTa
+                    : new VBox(KHOANG_DONG, than.removeLast(), moTa));
         }
         return than;
     }
@@ -317,6 +321,14 @@ final class InBienLai {
                     nhan("Cảm ơn quý cư dân!", 14, false));
         }
         return cuoi;
+    }
+
+    /** Hai thông tin ngắn trên một dòng, thông tin sau sát lề phải. */
+    private static HBox haiCot(Label trai, Label phai) {
+        trai.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(trai, Priority.ALWAYS);
+        phai.setMinWidth(Region.USE_PREF_SIZE);
+        return new HBox(12, trai, phai);
     }
 
     private static Label giua(String chu, int coChu, boolean dam) {

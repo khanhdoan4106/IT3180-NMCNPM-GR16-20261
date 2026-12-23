@@ -60,14 +60,37 @@ class ChiaTrangTest {
     }
 
     @Test
-    void trangCuoiVuaDayThiTongSangTrangMoi() {
+    void trangCuoiVuaDayThiDongCuoiDiCungTong() {
         List<Integer> ds = IntStream.rangeClosed(1, 9).boxed().toList();
 
         List<ChiaTrang.Trang<Integer>> trang = ChiaTrang.chiaCoTong(ds, 10, 2);
 
         assertEquals(2, trang.size());
-        assertEquals(ds, trang.get(0).dong());
+        assertEquals(ds.subList(0, 8), trang.get(0).dong());
         assertFalse(trang.get(0).coTong());
+        assertEquals(List.of(9), trang.get(1).dong());
+        assertTrue(trang.get(1).coTong());
+    }
+
+    @Test
+    void moiSoDongTrangCuoiDeuCoDongDiCungTong() {
+        for (int n = 1; n <= 60; n++) {
+            List<Integer> ds = IntStream.rangeClosed(1, n).boxed().toList();
+            List<ChiaTrang.Trang<Integer>> trang =
+                    ChiaTrang.chiaCoTong(ds, 10, 4);
+            assertFalse(trang.getLast().dong().isEmpty(), n + " dòng");
+            assertTrue(trang.getLast().coTong());
+            assertEquals(ds, trang.stream()
+                    .flatMap(t -> t.dong().stream()).toList());
+        }
+    }
+
+    @Test
+    void dongKhongDuChoDiCungTongThiOLaiTrangTruoc() {
+        List<ChiaTrang.Trang<Double>> trang = ChiaTrang.chiaCoTong(
+                List.of(10.0, 85.0), d -> d, 100, 20);
+
+        assertEquals(List.of(10.0, 85.0), trang.get(0).dong());
         assertTrue(trang.get(1).dong().isEmpty());
         assertTrue(trang.get(1).coTong());
     }
