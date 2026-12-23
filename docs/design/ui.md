@@ -61,8 +61,22 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   nút hay bị cắt chữ.
 - Menu chỉ hiện mục mà vai trò được dùng (US-022).
 - Bấm logo để về Trang chính.
-- Chọn hộ: nhãn "Hộ gia đình *", gợi ý "Chọn mã căn hộ – tên chủ hộ...", mỗi
-  mục ghi "A0601 – Nguyễn Thị Lan". Cột mã căn hộ luôn có tiêu đề "Mã căn hộ".
+- Chọn hộ: nhãn "Hộ gia đình *", gợi ý "Gõ mã căn hộ hoặc tên chủ hộ...",
+  mỗi mục ghi "A0601 – Nguyễn Thị Lan". Cột mã căn hộ luôn có tiêu đề "Mã căn
+  hộ". Mọi ô chọn hộ gắn `OChonHo`: gõ là lọc, không phân biệt hoa thường và
+  dấu (giả định 40); mũi tên lên xuống, Enter chọn, Esc đóng. Chữ trong ô
+  không đúng hẳn một hộ thì ô chưa có giá trị, không giữ hộ cũ; rời ô thì chữ
+  thừa bị xóa, trừ khi là đúng một mã căn hộ.
+- Rời màn hình, đăng xuất hoặc đóng cửa sổ khi form có dữ liệu chưa lưu thì hỏi
+  "Bỏ thay đổi?", chọn sẵn "Ở lại" (`FormNhapDo`). Màn có form gọi `theoDoi`
+  ở cuối `initialize`, gọi `datMoc` sau khi điền sẵn để sửa và sau khi xóa
+  form. Không theo dõi ô tìm, ô chọn hộ chỉ để xem, dòng đang chọn. Tài khoản
+  vừa bị khóa hoặc đổi vai trò thì không hỏi.
+- Xuất tệp xong dùng `HopThoai.baoDaLuuTep`: đường dẫn, nút "Mở tệp", "Mở thư
+  mục". Không mở được thì báo ngay trong hộp.
+- Cửa sổ, thanh tác vụ và `BlueMoon.exe` dùng biểu tượng trăng của
+  `logo.fxml` trên nền màu menu (`icon/`, `scripts/bluemoon.ico`). Số phiên
+  bản ở đáy màn đăng nhập lấy từ `pom.xml` lúc đóng gói (`NhanDien`).
 - Chọn tháng (Chốt công nợ, Thông báo phí, Báo cáo thu) dùng danh sách "Tháng
   MM/yyyy", không dùng ô ngày.
 - Ô tìm trên bảng lọc ngay khi gõ, gợi ý bắt đầu bằng "Tìm theo"; không có nút
@@ -97,8 +111,10 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung;
   dùng `LoiDuoiO`: viền đỏ quanh ô, tự mất khi sửa ô. Nhiều ô sai thì báo hết
   một lượt (`LoiDuoiO.hienCacO`), con trỏ và vùng cuộn về ô sai đầu tiên.
-- Ô bắt buộc có dấu * ở nhãn; ô chỉ bắt buộc trong một trường hợp thì ghi rõ,
-  ví dụ "Số CCCD (bắt buộc từ 14 tuổi)".
+- Ô bắt buộc có dấu * màu lỗi ở nhãn, chữ của nhãn giữ màu cũ; ô chỉ bắt buộc
+  trong một trường hợp thì ghi rõ, ví dụ "Số CCCD (từ 14 tuổi *)". `DauBatBuoc`
+  tự tô lúc nạp màn hình và hộp thoại, chỉ cần viết " *" ở cuối nhãn. Màn hoặc
+  hộp thoại có ô như vậy phải có câu "Các ô có dấu * là bắt buộc."
 - Ngày không có thật (30/02/1985): giữ chữ đã gõ, báo dưới ô, không lưu.
   Trước khi lưu, Controller gọi `Ngay.hopLe(...)` với mọi ô ngày của form;
   đặt ngày từ mã thì dùng `Ngay.dat(...)`.
@@ -209,6 +225,8 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Nút tắt | Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ; rê chuột viền màu chữ phụ |
+| Ô tiền | Tự thêm dấu chấm hàng nghìn khi gõ, con trỏ không nhảy (`DinhDangTien`). Dán "500 000", "500.000 đ" thì nhận; "500k", số âm, số lẻ giữ nguyên chữ để báo lỗi, không đoán. Ô trong FXML đặt lớp `o-tien`. Không dùng cho diện tích, số điện thoại, CCCD |
+| Ô mật khẩu | Có nút con mắt để xem (`XemMatKhau`, tự gắn), mặc định ẩn; đổi tab hoặc xóa trống ô thì ẩn lại. Tab không dừng ở nút |
 | Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
 | Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên; danh sách dài thì tay kéo vẫn đủ dài để bấm giữ |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
@@ -264,8 +282,9 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
   nào đang ở. Nhập thông tin ở trên rồi bấm “Lưu hộ gia đình”.") khác với
   không tìm thấy ("Không tìm thấy hộ nào khớp với “zzz”. Xóa chữ trong ô tìm
   kiếm để xem lại tất cả."). Dùng `GiaoDienChung.cauBangTrong`.
-- Danh sách ghi số dòng ở đầu dòng mô tả: "14 hộ. Mặc định chỉ hiện hộ đang
-  ở." (`GiaoDienChung.ganSoDong`).
+- Danh sách ghi số dòng ngay sau ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ"
+  (`GiaoDienChung.soDong`). Bảng không có ô tìm thì ghi ở đầu dòng mô tả: "3
+  người. Theo hộ đang chọn ở trên." (`GiaoDienChung.ganSoDong`).
 - Báo thành công nói đã làm gì, cho ai, bao nhiêu tiền: "Đã hủy phiếu
   PT-2026-00033 của hộ A0601, số tiền 3.942.000 đ."
 - Gợi ý trong ô là ví dụ thật ("VD: 29B1-123.45", mã căn hộ "A0601") hoặc
