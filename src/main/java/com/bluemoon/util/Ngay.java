@@ -164,6 +164,7 @@ public final class Ngay {
         }
         if (saiDau != null) {
             saiDau.requestFocus();
+            GiaoDienChung.cuonToi(saiDau.getParent());
         }
         return saiDau == null;
     }
@@ -189,6 +190,18 @@ public final class Ngay {
      */
     public static String hanNop(LocalDate han, LocalDate tinhToi) {
         return dinhDang(han) + (han.isBefore(tinhToi) ? "\nQuá hạn" : "");
+    }
+
+    /**
+     * Hạn nộp viết trên một dòng, cho ô của bảng. {@link SoSanhO} phải đọc
+     * được ngày trong chuỗi này để xếp cột.
+     *
+     * @param han ngày cuối cùng còn được nộp đúng hạn
+     * @param tinhToi ngày xem
+     * @return vd "30/11/2026" hoặc "30/11/2026 – Quá hạn"
+     */
+    public static String hanNopMotDong(LocalDate han, LocalDate tinhToi) {
+        return hanNop(han, tinhToi).replace("\n", " – ");
     }
 
     /**

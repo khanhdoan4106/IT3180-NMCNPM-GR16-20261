@@ -17,17 +17,23 @@ import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.NhanKhauService;
+import com.bluemoon.service.NhanKhauService.O;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import javafx.beans.binding.Bindings;
@@ -41,6 +47,7 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -100,11 +107,18 @@ public class NhanKhauController {
     @FXML private Label tieuDeForm;
     @FXML private Label moTaForm;
     @FXML private Label goiYQuanHe;
+    @FXML private VBox khungForm;
+    @FXML private Button nutMoForm;
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
     @FXML
     private Button nutChuyenDi;
+
+    private FormThuGon form;
+
+    /** Ô nhập theo tên ô ở Service, đúng thứ tự trên màn. */
+    private final Map<O, Control> cacO = new LinkedHashMap<>();
 
     /** Người đang sửa trên form; {@code null} khi form dùng để thêm. */
     private NhanKhau nkDangSua;
@@ -161,6 +175,8 @@ public class NhanKhauController {
         Ngay.ganDinhDang(oNgayCapCccd);
         goiYQuanHe.managedProperty().bind(goiYQuanHe.visibleProperty());
 
+        ghepCacO();
+        form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
         cauHinhBang();
         cauHinhChonHo();
         BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
@@ -177,6 +193,36 @@ public class NhanKhauController {
         GiaoDienChung.khiNhapDupDong(bang, this::suaNhanKhau);
         GiaoDienChung.ganSoDong(moTaBang, bang, "người");
         taiLai();
+    }
+
+    private void ghepCacO() {
+        cacO.put(O.HO, oHoGiaDinh);
+        cacO.put(O.HO_TEN, oHoTen);
+        cacO.put(O.NGAY_SINH, oNgaySinh);
+        cacO.put(O.GIOI_TINH, oGioiTinh);
+        cacO.put(O.QUAN_HE, oQuanHe);
+        cacO.put(O.BI_DANH, oBiDanh);
+        cacO.put(O.CCCD, oCccd);
+        cacO.put(O.NGAY_CAP, oNgayCapCccd);
+        cacO.put(O.NOI_CAP, oNoiCapCccd);
+        cacO.put(O.NOI_SINH, oNoiSinh);
+        cacO.put(O.QUE_QUAN, oQueQuan);
+        cacO.put(O.DAN_TOC, oDanToc);
+        cacO.put(O.TON_GIAO, oTonGiao);
+        cacO.put(O.NGHE_NGHIEP, oNgheNghiep);
+        cacO.put(O.NOI_LAM_VIEC, oNoiLamViec);
+        cacO.put(O.LOAI_CU_TRU, oLoaiCuTru);
+        cacO.put(O.NOI_THUONG_TRU, oNoiThuongTru);
+        cacO.put(O.TAM_TRU_TU, oTamTruTu);
+        cacO.put(O.TAM_TRU_DEN, oTamTruDen);
+        cacO.put(O.GHI_CHU, oGhiChu);
+    }
+
+    /** Mở form trống để thêm thành viên. */
+    @FXML
+    private void moFormThem() {
+        anThongBao();
+        form.mo(oHoGiaDinh.getValue() == null ? oHoGiaDinh : oHoTen);
     }
 
     /** Chỉ sửa được người đang ở (giả định 53). */
@@ -295,6 +341,7 @@ public class NhanKhauController {
     @FXML
     private void luu() {
         anThongBao();
+        cacO.values().forEach(LoiDuoiO::an);
         if (!Ngay.hopLe(oNgaySinh, oTamTruTu, oTamTruDen, oNgayCapCccd)) {
             return;
         }
@@ -318,8 +365,7 @@ public class NhanKhauController {
             xoaTrangForm();
             cheDoSua(nk);
             dienForm(tt);
-            cuonTrang.setVvalue(0);
-            oHoTen.requestFocus();
+            form.mo(oHoTen);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -359,7 +405,7 @@ public class NhanKhauController {
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu thành viên");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         chonQuanHe(nk);
         goiYQuanHe.setVisible(sua);
         for (Node o : List.of(oTamTruTu, oTamTruDen)) {
@@ -403,6 +449,8 @@ public class NhanKhauController {
             napLaiHo(nk.hoId());
             CotBang.chonDong(bang, n -> n.id() == nk.id());
             hienThanhCong("Đã lưu thay đổi của " + ten + ".");
+        } catch (LoiNhapLieu loi) {
+            hienLoiTheoO(loi);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -419,18 +467,23 @@ public class NhanKhauController {
 
     private void themNhanKhau() {
         HoGiaDinh ho = oHoGiaDinh.getValue();
-        if (ho == null) {
-            hienLoi("Vui lòng chọn một hộ gia đình.");
-            return;
-        }
         try {
-            var yc = docForm(ho.id());
+            var yc = docForm(ho == null ? 0 : ho.id());
             nkService.themNhanKhau(yc);
             xoaTrangForm();
             napBangNhanKhau(ho);
             hienThanhCong("Đã thêm " + yc.hoTen().strip() + " vào hộ "
                     + ho.maCanHo() + ".");
+        } catch (LoiNhapLieu loi) {
+            hienLoiTheoO(loi);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /** Hiện câu báo dưới các ô sai và đưa con trỏ về ô sai đầu tiên. */
+    private void hienLoiTheoO(LoiNhapLieu loi) {
+        if (!LoiDuoiO.hienCacO(cacO, loi::loiCua, cuonTrang)) {
             hienLoi(loi.getMessage());
         }
     }
@@ -658,6 +711,7 @@ public class NhanKhauController {
         bangLs.getColumns().addAll(
                 List.of(cotNgay, cotLoai, cotTen, cotGhiChu, cotNguoi));
         CotBang.xepTheoGiaTri(bangLs);
+        CotBang.gachOTrong(bangLs);
         bangLs.getItems().setAll(ds);
 
         VBox noiDung = new VBox(dauKhung("LỊCH SỬ BIẾN ĐỘNG",
@@ -690,8 +744,9 @@ public class NhanKhauController {
         return khoi;
     }
 
-    /** Xóa các ô và đưa form về chế độ thêm thành viên. */
+    /** Xóa các ô, đưa form về chế độ thêm thành viên và thu form lại. */
     private void xoaTrangForm() {
+        form.thu();
         cheDoSua(null);
         oBiDanh.clear();
         oNoiSinh.clear();
@@ -711,6 +766,7 @@ public class NhanKhauController {
         oNoiThuongTru.clear();
         Ngay.dat(oTamTruTu, null);
         Ngay.dat(oTamTruDen, null);
+        cacO.values().forEach(LoiDuoiO::an);
     }
 
     private void anThongBao() {

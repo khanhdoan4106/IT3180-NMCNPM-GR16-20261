@@ -7,10 +7,30 @@ import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.util.ManHinh;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 
 /** Xử lý nghiệp vụ tạm trú, tạm vắng. */
 public class TamTruTamVangService {
+
+    /** Ô của form khai báo có câu báo riêng. */
+    public enum O {
+        /** Nhân khẩu. */
+        NHAN_KHAU,
+        /** Loại khai báo. */
+        LOAI,
+        /** Số giấy. */
+        SO_GIAY,
+        /** Nơi đến. */
+        NOI_DEN,
+        /** Từ ngày. */
+        TU_NGAY,
+        /** Đến ngày. */
+        DEN_NGAY,
+        /** Lý do. */
+        LY_DO
+    }
 
     private final TamTruTamVangDao dao;
 
@@ -34,13 +54,11 @@ public class TamTruTamVangService {
     /** Kiểm tra hợp lệ và thêm khai báo mới. */
     public int themKhaiBao(YeuCauKhaiBao yc) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
-        if (yc.nhanKhauId() <= 0) {
-            throw new IllegalArgumentException("Vui lòng chọn nhân khẩu.");
-        }
         kiemTraThongTin(yc);
         kiemTraLoaiCuTru(yc);
         if (dao.coDotChongNgay(yc.nhanKhauId(), yc.tuNgay(), yc.denNgay())) {
-            throw new IllegalArgumentException(TamTruTamVangDao.LOI_CHONG_NGAY);
+            throw new LoiNhapLieu(Map.of(O.TU_NGAY,
+                    TamTruTamVangDao.LOI_CHONG_NGAY));
         }
 
         String diaChi = "TAM_TRU".equals(yc.loai())
@@ -68,8 +86,8 @@ public class TamTruTamVangService {
         }
         kiemTraThongTin(yc);
         if ("TAM_TRU".equals(yc.loai()) && !trong(yc.diaChiTamVang())) {
-            throw new IllegalArgumentException(
-                    "Đợt tạm trú không ghi nơi đến.");
+            throw new LoiNhapLieu(Map.of(O.NOI_DEN,
+                    "Đợt tạm trú không ghi nơi đến."));
         }
         return dao.suaKhaiBao(dotId, new YeuCauKhaiBao(yc.nhanKhauId(),
                 yc.loai(), gon(yc.soGiay()), yc.tuNgay(), yc.denNgay(),
@@ -78,25 +96,34 @@ public class TamTruTamVangService {
 
     /** Phần kiểm tra chung của thêm và sửa đợt. */
     private static void kiemTraThongTin(YeuCauKhaiBao yc) {
-        if (yc.tuNgay() == null || yc.denNgay() == null) {
-            throw new IllegalArgumentException("Vui lòng nhập đủ ngày tháng.");
+        Map<O, String> loi = new EnumMap<>(O.class);
+        if (yc.nhanKhauId() <= 0) {
+            loi.put(O.NHAN_KHAU, "Vui lòng chọn nhân khẩu.");
         }
-        if (yc.tuNgay().isAfter(yc.denNgay())) {
-            throw new IllegalArgumentException(
+        if (yc.tuNgay() == null) {
+            loi.put(O.TU_NGAY, "Vui lòng nhập ngày bắt đầu.");
+        }
+        if (yc.denNgay() == null) {
+            loi.put(O.DEN_NGAY, "Vui lòng nhập ngày kết thúc.");
+        }
+        if (yc.tuNgay() != null && yc.denNgay() != null
+                && yc.tuNgay().isAfter(yc.denNgay())) {
+            loi.put(O.DEN_NGAY,
                     "Ngày kết thúc không được trước ngày bắt đầu.");
         }
         if (!"TAM_TRU".equals(yc.loai()) && !"TAM_VANG".equals(yc.loai())) {
-            throw new IllegalArgumentException("Loại khai báo không hợp lệ.");
+            loi.put(O.LOAI, "Loại khai báo không hợp lệ.");
         }
-        kiemTraDoDai("Số giấy", yc.soGiay(), 30);
-        kiemTraDoDai("Lý do", yc.lyDo(), 200);
-        kiemTraDoDai("Nơi đến", yc.diaChiTamVang(), 200);
+        kiemTraDoDai(O.SO_GIAY, "Số giấy", yc.soGiay(), 30, loi);
+        kiemTraDoDai(O.NOI_DEN, "Nơi đến", yc.diaChiTamVang(), 200, loi);
+        kiemTraDoDai(O.LY_DO, "Lý do", yc.lyDo(), 200, loi);
+        LoiNhapLieu.baoNeuCo(loi);
     }
 
-    private static void kiemTraDoDai(String truong, String chu, int toiDa) {
+    private static void kiemTraDoDai(O o, String truong, String chu,
+            int toiDa, Map<O, String> loi) {
         if (chu != null && chu.strip().length() > toiDa) {
-            throw new IllegalArgumentException(
-                    truong + " tối đa " + toiDa + " ký tự.");
+            loi.put(o, truong + " tối đa " + toiDa + " ký tự.");
         }
     }
 
@@ -117,12 +144,13 @@ public class TamTruTamVangService {
         }
         if ("TAM_TRU".equals(yc.loai())
                 && loaiCuTru == LoaiCuTru.THUONG_TRU) {
-            throw new IllegalArgumentException(
-                    TamTruTamVangDao.LOI_THUONG_TRU);
+            throw new LoiNhapLieu(Map.of(O.LOAI,
+                    TamTruTamVangDao.LOI_THUONG_TRU));
         }
         if ("TAM_VANG".equals(yc.loai())
                 && loaiCuTru == LoaiCuTru.TAM_TRU) {
-            throw new IllegalArgumentException(TamTruTamVangDao.LOI_TAM_TRU);
+            throw new LoiNhapLieu(
+                    Map.of(O.LOAI, TamTruTamVangDao.LOI_TAM_TRU));
         }
     }
 }

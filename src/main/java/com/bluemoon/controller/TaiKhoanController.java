@@ -19,6 +19,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Region;
 
 /**
  * Tab "Tạo tài khoản" của màn Tài khoản ({@code tao-tai-khoan.fxml},
@@ -70,6 +71,16 @@ public class TaiKhoanController {
         vaiTro.getItems().setAll(VaiTro.values());
         goiYMatKhau.setText("Ít nhất " + TaiKhoanService.MAT_KHAU_TOI_THIEU
                 + " ký tự.");
+        // Vùng ô nhập chỉ cao bằng form để nút Tạo nằm ngay dưới; cửa sổ
+        // thấp thì vẫn co lại và cuộn được.
+        ((Region) cuonForm.getContent()).heightProperty().addListener(
+                (o, cu, moi) -> {
+                    double cao = moi.doubleValue()
+                            + cuonForm.snappedTopInset()
+                            + cuonForm.snappedBottomInset() + 2;
+                    cuonForm.setPrefHeight(cao);
+                    cuonForm.setMaxHeight(cao);
+                });
         oNhap.put(O.TEN_DANG_NHAP, tenDangNhap);
         oNhap.put(O.HO_TEN, hoTen);
         oNhap.put(O.VAI_TRO, vaiTro);

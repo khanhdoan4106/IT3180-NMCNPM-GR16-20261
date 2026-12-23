@@ -55,9 +55,15 @@ public class NhatKyController {
         cotNoiDung.setCellValueFactory(
                 cell -> new javafx.beans.property.SimpleStringProperty(
                         cell.getValue().noiDung()));
+        // Cửa sổ nhỏ: mọi cột đều co và xuống dòng, nhường chỗ cho cột nội
+        // dung thay đổi.
+        CotBang.hienDuNoiDung(cotThoiDiem);
+        CotBang.hienDuNoiDung(cotNguoiDung);
+        CotBang.hienDuNoiDung(cotThaoTac);
         CotBang.hienDuNoiDung(cotDoiTuong);
         CotBang.hienDuNoiDung(cotNoiDung);
-        CotBang.gianTheoBang(bangNhatKy, cotDoiTuong, cotNoiDung);
+        CotBang.gianTheoBang(bangNhatKy, cotThoiDiem, cotNguoiDung,
+                cotThaoTac, cotDoiTuong, cotNoiDung);
         thongBaoLoi.managedProperty().bind(
                 thongBaoLoi.visibleProperty());
         taiLai();

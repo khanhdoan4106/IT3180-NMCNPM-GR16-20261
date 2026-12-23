@@ -98,7 +98,7 @@
                                      prefWidth="98" minWidth="98" maxWidth="98"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
-                                     prefWidth="134" minWidth="134" maxWidth="134"
+                                     prefWidth="142" minWidth="142" maxWidth="142"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
                                      prefWidth="130" minWidth="130" maxWidth="130"

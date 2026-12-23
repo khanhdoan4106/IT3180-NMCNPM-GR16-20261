@@ -78,6 +78,14 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   tiêu đề nếu khung là form chính), không chạy nút của khung khác trên cùng
   màn. Ô ngày và danh sách chọn dùng Enter để nhận giá trị.
 - Nút lưu của form ở hàng tiêu đề ghi "Lưu …" (vd "Lưu hộ gia đình").
+- Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thì form thu gọn, danh
+  sách nằm ngay dưới hàng tiêu đề. Nút chính là "Thêm hộ gia đình", "Thêm
+  thành viên", "Tạo khoản thu"; bấm nút đó hoặc bấm Sửa thì form mở, nút chính
+  đổi thành nút "Lưu …". Lưu lỗi thì form vẫn mở; lưu xong hoặc bấm "Hủy thêm",
+  "Hủy sửa" thì thu lại. Dùng `FormThuGon`.
+- Bảng: ô không có giá trị hiện "–" (`CotBang.O_TRONG`), ô trống luôn xếp ở
+  cuối. Cột đang xếp chừa thêm chỗ cho mũi tên, thôi xếp thì về bề rộng cũ.
+  Cột "Số biên lai" rộng 158, "Ngày thu" rộng 160 ở mọi màn.
 - Nhãn thông báo chỉ chiếm chỗ khi có chữ. Nhãn xuống dòng luôn có
   `minHeight="-Infinity"` (mã: `USE_PREF_SIZE`) để không bị ép còn một dòng.
 - Màn cuộn cả trang: hiện câu báo thì cuộn về đầu (`GiaoDienChung.cuonToiDau`),
@@ -87,7 +95,10 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Chưa in được thì dùng một câu chung `InAn.CHUA_IN_DUOC`: JavaFX không phân
   biệt được người dùng hủy ở hộp lưu PDF với máy in hỏng.
 - Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung;
-  dùng `LoiDuoiO`: viền đỏ quanh ô, tự mất khi sửa ô.
+  dùng `LoiDuoiO`: viền đỏ quanh ô, tự mất khi sửa ô. Nhiều ô sai thì báo hết
+  một lượt (`LoiDuoiO.hienCacO`), con trỏ và vùng cuộn về ô sai đầu tiên.
+- Ô bắt buộc có dấu * ở nhãn; ô chỉ bắt buộc trong một trường hợp thì ghi rõ,
+  ví dụ "Số CCCD (bắt buộc từ 14 tuổi)".
 - Ngày không có thật (30/02/1985): giữ chữ đã gõ, báo dưới ô, không lưu.
   Trước khi lưu, Controller gọi `Ngay.hopLe(...)` với mọi ô ngày của form;
   đặt ngày từ mã thì dùng `Ngay.dat(...)`.

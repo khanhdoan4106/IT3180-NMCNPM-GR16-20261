@@ -1,11 +1,14 @@
 package com.bluemoon.util;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import javafx.beans.value.ObservableValue;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
@@ -57,6 +60,32 @@ public final class LoiDuoiO {
         if (!o.getStyleClass().contains(KIEU_O_SAI)) {
             o.getStyleClass().add(KIEU_O_SAI);
         }
+    }
+
+    /**
+     * Hiện câu báo dưới mọi ô sai, đặt con trỏ và cuộn tới ô sai đầu tiên.
+     *
+     * @param cacO ô nhập theo tên ô, đúng thứ tự trên form
+     * @param cauCua câu báo của một tên ô, {@code null} khi ô đó đúng
+     * @param cuon vùng cuộn chứa form
+     * @return {@code false} khi không ô nào có câu báo
+     */
+    public static boolean hienCacO(Map<?, ? extends Control> cacO,
+            Function<Object, String> cauCua, ScrollPane cuon) {
+        Control dauTien = null;
+        for (Map.Entry<?, ? extends Control> muc : cacO.entrySet()) {
+            String cau = cauCua.apply(muc.getKey());
+            if (cau != null) {
+                hien(muc.getValue(), cau);
+                dauTien = dauTien == null ? muc.getValue() : dauTien;
+            }
+        }
+        if (dauTien == null) {
+            return false;
+        }
+        dauTien.requestFocus();
+        GiaoDienChung.cuonToi(cuon, dauTien.getParent());
+        return true;
     }
 
     /**

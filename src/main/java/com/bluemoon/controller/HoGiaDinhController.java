@@ -13,10 +13,12 @@ import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.HoGiaDinhService;
+import com.bluemoon.service.HoGiaDinhService.O;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
@@ -25,7 +27,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Predicate;
 import javafx.beans.binding.Bindings;
@@ -37,12 +42,14 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 /**
  * Điều khiển màn hình quản lý hộ gia đình ({@code ho-gia-dinh.fxml}).
@@ -138,6 +145,10 @@ public class HoGiaDinhController {
     @FXML
     private Label moTaForm;
     @FXML
+    private VBox khungForm;
+    @FXML
+    private Button nutMoForm;
+    @FXML
     private Button nutLuu;
     @FXML
     private Button nutNhapLai;
@@ -145,6 +156,11 @@ public class HoGiaDinhController {
     private Button nutSua;
     @FXML
     private Button nutChuyenDi;
+
+    private FormThuGon form;
+
+    /** Ô nhập theo tên ô ở Service, đúng thứ tự trên form. */
+    private final Map<O, Control> cacO = new LinkedHashMap<>();
 
     /** Hộ đang sửa trên form; {@code null} khi form dùng để thêm hộ. */
     private HoGiaDinh hoDangSua;
@@ -180,6 +196,8 @@ public class HoGiaDinhController {
         oTamTruTu.disableProperty().bind(khongTamTru);
         oTamTruDen.disableProperty().bind(khongTamTru);
 
+        ghepCacO();
+        form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
         cauHinhBang();
         BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bangHo.getSelectionModel().getSelectedItem()),
@@ -195,6 +213,30 @@ public class HoGiaDinhController {
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
         GiaoDienChung.ganSoDong(moTaBang, bangHo, "hộ");
         taiLai();
+    }
+
+    private void ghepCacO() {
+        cacO.put(O.MA_CAN_HO, oMaCanHo);
+        cacO.put(O.LOAI_CAN_HO, oLoaiCanHo);
+        cacO.put(O.TANG, oTang);
+        cacO.put(O.DIEN_TICH, oDienTich);
+        cacO.put(O.TEN_CHU_HO, oTenChuHo);
+        cacO.put(O.NGAY_SINH, oNgaySinhChuHo);
+        cacO.put(O.GIOI_TINH, oGioiTinhChuHo);
+        cacO.put(O.CCCD, oCccdChuHo);
+        cacO.put(O.SO_DIEN_THOAI, oSoDienThoai);
+        cacO.put(O.NGAY_CHUYEN_DEN, oNgayChuyenDen);
+        cacO.put(O.LOAI_CU_TRU, oLoaiCuTruChuHo);
+        cacO.put(O.NOI_THUONG_TRU, oNoiThuongTruChuHo);
+        cacO.put(O.TAM_TRU_TU, oTamTruTu);
+        cacO.put(O.TAM_TRU_DEN, oTamTruDen);
+    }
+
+    /** Mở form trống để thêm hộ. */
+    @FXML
+    private void moFormThem() {
+        anThongBao();
+        form.mo(oMaCanHo);
     }
 
     /** Chỉ sửa được hộ đang ở (giả định 53). */
@@ -253,8 +295,8 @@ public class HoGiaDinhController {
             List<HoGiaDinh> danhSach =
                     hoGiaDinhService.timKiem(tuKhoa, caDaChuyenDi);
             bangHoTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
-                    "Chưa có hộ nào đang ở. Nhập thông tin ở trên rồi bấm "
-                    + "“Lưu hộ gia đình”.", "hộ"));
+                    "Chưa có hộ nào đang ở. Bấm “Thêm hộ gia đình” "
+                    + "để nhập.", "hộ"));
             CotBang.napGiuCho(bangHo, danhSach, HoGiaDinh::id);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
@@ -280,6 +322,7 @@ public class HoGiaDinhController {
     @FXML
     private void luu() {
         anThongBao();
+        cacO.values().forEach(LoiDuoiO::an);
         if (!Ngay.hopLe(oNgaySinhChuHo, oNgayChuyenDen, oTamTruTu,
                 oTamTruDen)) {
             return;
@@ -308,8 +351,7 @@ public class HoGiaDinhController {
                 .replace(" " + DienTich.DON_VI, "").replace(".", ""));
         oSoDienThoai.setText(ho.soDienThoai());
         Ngay.dat(oNgayChuyenDen, ho.ngayChuyenDen());
-        cuonTrang.setVvalue(0);
-        oLoaiCanHo.requestFocus();
+        form.mo(oLoaiCanHo);
     }
 
     /**
@@ -325,7 +367,7 @@ public class HoGiaDinhController {
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oMaCanHo.setEditable(!sua);
         oMaCanHo.setFocusTraversable(!sua);
         for (Node o : List.of(oTenChuHo, oNgaySinhChuHo, oGioiTinhChuHo,
@@ -341,10 +383,13 @@ public class HoGiaDinhController {
         anThongBao();
         HoGiaDinh ho = hoDangSua;
         try {
+            Map<O, String> loiSo = new EnumMap<>(O.class);
+            Integer tang = docTang(loiSo);
+            BigDecimal dienTich = docDienTich(loiSo);
+            LoiNhapLieu.baoNeuCo(loiSo);
             YeuCauSuaHo yc = new YeuCauSuaHo(ho.id(), oLoaiCanHo.getValue(),
-                    docSoNguyen(oTang.getText(), "Tầng"),
-                    docSoThuc(oDienTich.getText(), "Diện tích"),
-                    oSoDienThoai.getText(), oNgayChuyenDen.getValue());
+                    tang, dienTich, oSoDienThoai.getText(),
+                    oNgayChuyenDen.getValue());
             Optional<YearMonth> thangChot =
                     hoGiaDinhService.thangChotCanNhac(ho, yc);
             if (thangChot.isPresent() && !HopThoai.xacNhan(
@@ -379,9 +424,10 @@ public class HoGiaDinhController {
 
     private void themHo() {
         try {
-            Integer tang = docSoNguyen(oTang.getText(), "Tầng");
-            BigDecimal dienTich = docSoThuc(
-                    oDienTich.getText(), "Diện tích");
+            Map<O, String> loiSo = new EnumMap<>(O.class);
+            Integer tang = docTang(loiSo);
+            BigDecimal dienTich = docDienTich(loiSo);
+            LoiNhapLieu.baoNeuCo(loiSo);
 
             YeuCauThemHo yc = new YeuCauThemHo(
                     oMaCanHo.getText(),
@@ -472,32 +518,37 @@ public class HoGiaDinhController {
         return null;
     }
 
-    private Integer docSoNguyen(String chuoi, String tenTruong) {
+    /** Tầng trong ô; trống thì để Service báo thiếu. */
+    private Integer docTang(Map<O, String> loi) {
+        String chuoi = oTang.getText();
         if (chuoi == null || chuoi.isBlank()) {
             return null;
         }
         try {
             return Integer.valueOf(chuoi.trim());
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                    tenTruong + " phải là số nguyên, ví dụ 5.");
+            loi.put(O.TANG, "Tầng phải là số nguyên, ví dụ 5.");
+            return null;
         }
     }
 
-    private BigDecimal docSoThuc(String chuoi, String tenTruong) {
+    /** Diện tích trong ô; trống thì để Service báo thiếu. */
+    private BigDecimal docDienTich(Map<O, String> loi) {
+        String chuoi = oDienTich.getText();
         if (chuoi == null || chuoi.isBlank()) {
             return null;
         }
         try {
             return DienTich.doc(chuoi);
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(
-                    tenTruong + " phải là số, ví dụ 72,50.");
+            loi.put(O.DIEN_TICH, "Diện tích phải là số, ví dụ 72,50.");
+            return null;
         }
     }
 
-    /** Xóa các ô và đưa form về chế độ thêm hộ. */
+    /** Xóa các ô, đưa form về chế độ thêm hộ và thu form lại. */
     private void xoaTrangForm() {
+        form.thu();
         cheDoSua(null);
         oMaCanHo.clear();
         oLoaiCanHo.setValue(LoaiCanHo.CAN_HO);
@@ -513,6 +564,7 @@ public class HoGiaDinhController {
         oNoiThuongTruChuHo.clear();
         Ngay.dat(oTamTruTu, null);
         Ngay.dat(oTamTruDen, null);
+        cacO.values().forEach(LoiDuoiO::an);
     }
 
     private void anThongBao() {
@@ -526,16 +578,11 @@ public class HoGiaDinhController {
         thongBaoLoi.setVisible(true);
     }
 
-    /** Hiện câu báo dưới ô sai và đưa con trỏ về ô đó. */
+    /** Hiện câu báo dưới các ô sai và đưa con trỏ về ô sai đầu tiên. */
     private void hienLoiTheoO(LoiNhapLieu loi) {
-        String cau = loi.loiCua(HoGiaDinhService.O.NGAY_CHUYEN_DEN);
-        if (cau == null) {
+        if (!LoiDuoiO.hienCacO(cacO, loi::loiCua, cuonTrang)) {
             hienLoi(loi.getMessage());
-            return;
         }
-        LoiDuoiO.hien(oNgayChuyenDen, cau);
-        oNgayChuyenDen.requestFocus();
-        GiaoDienChung.cuonToi(cuonTrang, oNgayChuyenDen.getParent());
     }
 
     private void hienThanhCong(String thongDiep) {

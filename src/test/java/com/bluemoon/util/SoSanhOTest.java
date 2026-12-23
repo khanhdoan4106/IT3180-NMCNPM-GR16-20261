@@ -3,11 +3,13 @@ package com.bluemoon.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Stream;
 import javafx.scene.control.TableColumn;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +30,21 @@ class SoSanhOTest {
                 "01/10/2026 07:00");
         kiem("05/09/2026 09:00:02", "05/09/2026 09:00:10",
                 "05/09/2026 10:00:00");
+    }
+
+    /** Chuỗi lấy từ hàm mà màn Tra cứu phí dùng: đổi cách ghi thì báo. */
+    @Test
+    void hanNopLanQuaHanVanXepTheoNgay() {
+        LocalDate homNay = LocalDate.of(2026, 12, 23);
+        String[] o = Stream.of(LocalDate.of(2025, 12, 31),
+                LocalDate.of(2026, 1, 31), LocalDate.of(2026, 10, 31),
+                LocalDate.of(2026, 11, 30), LocalDate.of(2026, 12, 31),
+                LocalDate.of(2027, 1, 31))
+                .map(han -> Ngay.hanNopMotDong(han, homNay))
+                .toArray(String[]::new);
+        assertEquals("30/11/2026 – Quá hạn", o[3]);
+        assertEquals("31/12/2026", o[4]);
+        kiem(o);
     }
 
     @Test

@@ -102,7 +102,7 @@
                                      prefWidth="145"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="136"/>
+                                     prefWidth="144"/>
                     </columns>
                 </TableView>
             </VBox>

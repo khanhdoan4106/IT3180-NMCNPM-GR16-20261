@@ -7,8 +7,10 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhuongTien;
 import com.bluemoon.util.ManHinh;
 import java.time.LocalDate;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
 
@@ -17,6 +19,18 @@ import java.util.regex.Pattern;
  * AC-109).
  */
 public class PhuongTienService {
+
+    /** Ô của form phương tiện có câu báo riêng. */
+    public enum O {
+        /** Hộ gia đình. */
+        HO,
+        /** Loại xe. */
+        LOAI_XE,
+        /** Biển số. */
+        BIEN_SO,
+        /** Ngày bắt đầu gửi. */
+        NGAY_BAT_DAU
+    }
 
     /** Biển số sau chuẩn hóa: chữ hoa và chữ số, dài 5 đến 15 ký tự. */
     private static final Pattern MAU_BIEN_SO =
@@ -56,10 +70,7 @@ public class PhuongTienService {
     public int dangKy(int hoId, LoaiPhuongTien loai, String bienSo,
             LocalDate ngayBatDau) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
-        if (hoId <= 0) {
-            throw new IllegalArgumentException("Vui lòng chọn hộ gia đình.");
-        }
-        kiemTraBatBuoc(loai, ngayBatDau);
+        kiemTraBatBuoc(hoId, loai, bienSo, ngayBatDau);
         String bienChuan = chuanHoaVaKiemTraBienSo(bienSo);
         kiemTraTrungBienSo(bienChuan, 0);
 
@@ -90,7 +101,7 @@ public class PhuongTienService {
             throw new IllegalArgumentException(
                     "Vui lòng chọn phương tiện cần sửa.");
         }
-        kiemTraBatBuoc(loai, ngayBatDau);
+        kiemTraBatBuoc(hoId, loai, bienSo, ngayBatDau);
         String bienChuan = chuanHoaVaKiemTraBienSo(bienSo);
         kiemTraTrungBienSo(bienChuan, id);
 
@@ -108,15 +119,16 @@ public class PhuongTienService {
      * Kiểm tra dữ liệu trước khi hỏi xác nhận, chưa lưu gì.
      *
      * @param id mã phương tiện đang sửa, 0 khi đăng ký mới
+     * @param hoId hộ của xe, 0 khi chưa chọn
      * @param loai loại xe
      * @param bienSo biển số người dùng nhập
      * @param ngayBatDau ngày bắt đầu gửi
      * @throws IllegalArgumentException khi thiếu, sai hoặc trùng biển số
      */
-    public void kiemTra(int id, LoaiPhuongTien loai, String bienSo,
+    public void kiemTra(int id, int hoId, LoaiPhuongTien loai, String bienSo,
             LocalDate ngayBatDau) {
         PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
-        kiemTraBatBuoc(loai, ngayBatDau);
+        kiemTraBatBuoc(hoId, loai, bienSo, ngayBatDau);
         kiemTraTrungBienSo(chuanHoaVaKiemTraBienSo(bienSo), id);
     }
 
@@ -154,25 +166,29 @@ public class PhuongTienService {
                 .toUpperCase(Locale.ROOT);
     }
 
-    private static void kiemTraBatBuoc(LoaiPhuongTien loai,
-            LocalDate ngayBatDau) {
+    private static void kiemTraBatBuoc(int hoId, LoaiPhuongTien loai,
+            String bienSo, LocalDate ngayBatDau) {
+        Map<O, String> loi = new EnumMap<>(O.class);
+        if (hoId <= 0) {
+            loi.put(O.HO, "Vui lòng chọn hộ gia đình.");
+        }
         if (loai == null) {
-            throw new IllegalArgumentException("Vui lòng chọn loại xe.");
+            loi.put(O.LOAI_XE, "Vui lòng chọn loại xe.");
+        }
+        if (bienSo == null || bienSo.isBlank()) {
+            loi.put(O.BIEN_SO, "Vui lòng nhập biển số xe.");
         }
         if (ngayBatDau == null) {
-            throw new IllegalArgumentException(
-                    "Vui lòng chọn ngày bắt đầu gửi.");
+            loi.put(O.NGAY_BAT_DAU, "Vui lòng chọn ngày bắt đầu gửi.");
         }
+        LoiNhapLieu.baoNeuCo(loi);
     }
 
     private static String chuanHoaVaKiemTraBienSo(String bienSo) {
-        if (bienSo == null || bienSo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Vui lòng nhập biển số xe.");
-        }
         String chuan = chuanHoaBienSo(bienSo);
         if (!MAU_BIEN_SO.matcher(chuan).matches()) {
-            throw new IllegalArgumentException(
-                    "Biển số không hợp lệ (chỉ gồm chữ, số, 5–15 ký tự).");
+            throw new LoiNhapLieu(Map.of(O.BIEN_SO,
+                    "Biển số không hợp lệ (chỉ gồm chữ, số, 5–15 ký tự)."));
         }
         return chuan;
     }
@@ -180,9 +196,9 @@ public class PhuongTienService {
     private void kiemTraTrungBienSo(String bienChuan, int boQuaId) {
         Optional<PhuongTien> trung = dao.timDangGuiTheoBienSo(bienChuan);
         if (trung.isPresent() && trung.get().id() != boQuaId) {
-            throw new IllegalArgumentException("Biển số " + bienChuan
+            throw new LoiNhapLieu(Map.of(O.BIEN_SO, "Biển số " + bienChuan
                     + " đang được căn hộ " + trung.get().maCanHo()
-                    + " gửi.");
+                    + " gửi."));
         }
     }
 }

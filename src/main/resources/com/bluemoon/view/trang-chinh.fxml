@@ -54,7 +54,7 @@
                             <HinhBieuTuong ten="TOA_NHA" canh="24"/>
                         </StackPane>
                         <Label text="Hộ đang ở" styleClass="chu-phu"
-                               wrapText="true" minHeight="-Infinity"/>
+                               minWidth="-Infinity"/>
                     </HBox>
                     <Label fx:id="soHo" styleClass="so-lon"/>
                 </VBox>
@@ -64,7 +64,7 @@
                             <HinhBieuTuong ten="NHOM_NGUOI" canh="24"/>
                         </StackPane>
                         <Label text="Nhân khẩu đang ở" styleClass="chu-phu"
-                               wrapText="true" minHeight="-Infinity"/>
+                               minWidth="-Infinity"/>
                     </HBox>
                     <Label fx:id="soNhanKhau" styleClass="so-lon"/>
                 </VBox>

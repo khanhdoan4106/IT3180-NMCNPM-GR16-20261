@@ -8,15 +8,20 @@ import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.PhuongTien;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.PhuongTienService;
+import com.bluemoon.service.PhuongTienService.O;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
@@ -28,6 +33,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -84,6 +90,9 @@ public class PhuongTienController {
     @FXML private TableColumn<PhuongTien, String> cotNgayNgung;
     @FXML private TableColumn<PhuongTien, String> cotTrangThai;
 
+    /** Ô nhập theo tên ô ở Service, đúng thứ tự trên form. */
+    private final Map<O, Control> cacO = new LinkedHashMap<>();
+
     /** Phương tiện đang sửa trên form; {@code null} khi đang ở chế độ thêm. */
     private PhuongTien xeDangSua;
 
@@ -105,6 +114,10 @@ public class PhuongTienController {
         Ngay.ganDinhDang(oNgayBatDau);
         Ngay.dat(oNgayBatDau, LocalDate.now());
 
+        cacO.put(O.HO, oHoGiaDinh);
+        cacO.put(O.LOAI_XE, oLoaiXe);
+        cacO.put(O.BIEN_SO, oBienSo);
+        cacO.put(O.NGAY_BAT_DAU, oNgayBatDau);
         cauHinhChonHo();
         cauHinhBang();
 
@@ -206,6 +219,7 @@ public class PhuongTienController {
     @FXML
     private void luu() {
         anThongBao();
+        cacO.values().forEach(LoiDuoiO::an);
         if (!Ngay.hopLe(oNgayBatDau)) {
             return;
         }
@@ -219,16 +233,13 @@ public class PhuongTienController {
     private void dangKyMoi() {
         anThongBao();
         HoGiaDinh ho = oHoGiaDinh.getValue();
-        if (ho == null) {
-            hienLoi("Vui lòng chọn một hộ gia đình đang ở.");
-            return;
-        }
+        int hoId = ho == null ? 0 : ho.id();
         try {
-            if (!dongYNgayBatDau(0, null)) {
+            if (!dongYNgayBatDau(0, hoId, null)) {
                 return;
             }
             int idMoi = ptService.dangKy(
-                    ho.id(),
+                    hoId,
                     oLoaiXe.getValue(),
                     oBienSo.getText(),
                     oNgayBatDau.getValue());
@@ -238,6 +249,8 @@ public class PhuongTienController {
             napVaChon(idMoi);
             hienThanhCong("Đã đăng ký phương tiện " + bienChuan
                     + " cho hộ " + ho.maCanHo() + ".");
+        } catch (LoiNhapLieu loi) {
+            hienLoiTheoO(loi);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -247,7 +260,8 @@ public class PhuongTienController {
         anThongBao();
         PhuongTien xe = xeDangSua;
         try {
-            if (!dongYNgayBatDau(xe.id(), xe.ngayBatDau())) {
+            if (!dongYNgayBatDau(xe.id(), xe.hoId(),
+                    xe.ngayBatDau())) {
                 return;
             }
             if (!ptService.capNhat(
@@ -265,7 +279,16 @@ public class PhuongTienController {
             napVaChon(xe.id());
             hienThanhCong("Đã lưu thay đổi của phương tiện " + bienChuan
                     + ".");
+        } catch (LoiNhapLieu loi) {
+            hienLoiTheoO(loi);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /** Hiện câu báo dưới các ô sai và đưa con trỏ về ô sai đầu tiên. */
+    private void hienLoiTheoO(LoiNhapLieu loi) {
+        if (!LoiDuoiO.hienCacO(cacO, loi::loiCua, cuonTrang)) {
             hienLoi(loi.getMessage());
         }
     }
@@ -275,13 +298,15 @@ public class PhuongTienController {
      * sửa mà giữ nguyên ngày cũ thì không hỏi.
      *
      * @param id mã xe đang sửa, 0 khi đăng ký mới
+     * @param hoId hộ của xe, 0 khi chưa chọn
      * @param ngayCu ngày bắt đầu đang lưu, {@code null} khi đăng ký mới
      * @return {@code true} khi được lưu tiếp
      */
-    private boolean dongYNgayBatDau(int id, LocalDate ngayCu) {
+    private boolean dongYNgayBatDau(int id, int hoId, LocalDate ngayCu) {
         LocalDate ngay = oNgayBatDau.getValue();
         // Dữ liệu sai thì báo luôn, không hỏi rồi mới báo.
-        ptService.kiemTra(id, oLoaiXe.getValue(), oBienSo.getText(), ngay);
+        ptService.kiemTra(id, hoId, oLoaiXe.getValue(), oBienSo.getText(),
+                ngay);
         if (!ngay.isAfter(LocalDate.now()) || ngay.equals(ngayCu)) {
             return true;
         }
@@ -423,6 +448,7 @@ public class PhuongTienController {
         oBienSo.clear();
         oLoaiXe.setValue(LoaiPhuongTien.XE_MAY);
         Ngay.dat(oNgayBatDau, LocalDate.now());
+        cacO.values().forEach(LoiDuoiO::an);
     }
 
     /**
