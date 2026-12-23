@@ -14,7 +14,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -244,12 +243,12 @@ class ThongKeDaoJdbcIT {
         try (Connection kn = nguon.moKetNoi();
                 PreparedStatement ps = kn.prepareStatement(sql,
                         Statement.RETURN_GENERATED_KEYS)) {
-            ps.setTimestamp(1, Timestamp.valueOf(thoiDiem));
+            ps.setObject(1, thoiDiem);
             ps.setInt(2, demSo(thoiDiem.getYear()) + 1);
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, tien);
             ps.setInt(5, quanTri.id());
-            ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
+            ps.setObject(6, thoiDiem);
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 khoa.next();
@@ -274,7 +273,7 @@ class ThongKeDaoJdbcIT {
                             + "nguoi_huy = ?, thoi_diem_huy = ?, "
                             + "ly_do_huy = 'Kiểm thử' WHERE id = ?")) {
                 ps.setInt(1, quanTri.id());
-                ps.setTimestamp(2, Timestamp.valueOf(thoiDiem.plusHours(1)));
+                ps.setObject(2, thoiDiem.plusHours(1));
                 ps.setInt(3, id);
                 ps.executeUpdate();
             }
