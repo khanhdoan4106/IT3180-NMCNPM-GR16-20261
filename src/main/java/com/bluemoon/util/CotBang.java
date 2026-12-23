@@ -328,6 +328,8 @@ public final class CotBang {
      * @param bang bảng
      */
     public static void chuanHoa(TableView<?> bang) {
+        xepTheoGiaTri(bang);
+        cauTrongXuongDong(bang);
         cotGianTheoLop(bang);
         Runnable giuTieuDe = () -> giuDuTieuDe(bang);
         if (bang.getSkin() != null) {
@@ -339,6 +341,41 @@ public final class CotBang {
             }
         });
         vuaSoDong(bang);
+    }
+
+    /**
+     * Bấm tiêu đề cột thì xếp theo giá trị (tiền, đơn giá, diện tích, ngày),
+     * không theo chữ; ô trống luôn ở cuối ({@link SoSanhO}). Bảng dựng bằng
+     * mã trong hộp thoại phải tự gọi, bảng trong FXML đã có sẵn.
+     *
+     * @param bang bảng đã có đủ cột
+     */
+    public static void xepTheoGiaTri(TableView<?> bang) {
+        bang.getColumns().forEach(CotBang::xepTheoGiaTri);
+    }
+
+    /**
+     * Như {@link #xepTheoGiaTri(TableView)} cho một cột.
+     *
+     * @param cot cột cần đặt cách xếp
+     * @param <T> kiểu giá trị của cột
+     */
+    static <T> void xepTheoGiaTri(TableColumn<?, T> cot) {
+        SoSanhO soSanh = new SoSanhO(() -> cot.getSortType()
+                == TableColumn.SortType.DESCENDING);
+        cot.setComparator(soSanh::compare);
+    }
+
+    /** Câu báo khi bảng trống dài hơn bảng thì xuống dòng. */
+    private static void cauTrongXuongDong(TableView<?> bang) {
+        Runnable dat = () -> {
+            if (bang.getPlaceholder() instanceof Label cau) {
+                cau.setWrapText(true);
+                cau.setMinHeight(Region.USE_PREF_SIZE);
+            }
+        };
+        dat.run();
+        bang.placeholderProperty().addListener(o -> dat.run());
     }
 
     /**
