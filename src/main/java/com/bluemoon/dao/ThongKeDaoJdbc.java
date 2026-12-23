@@ -9,7 +9,6 @@ import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
@@ -85,8 +84,9 @@ public class ThongKeDaoJdbc implements ThongKeDao {
         try (Connection ketNoi = nguonKetNoi.moKetNoi();
                 PreparedStatement lenh = ketNoi.prepareStatement(
                         SQL_TONG_THU)) {
-            lenh.setTimestamp(1, Timestamp.valueOf(tu));
-            lenh.setTimestamp(2, Timestamp.valueOf(den));
+            // Không qua Timestamp: máy đặt múi giờ khác sẽ lệch mốc tháng.
+            lenh.setObject(1, tu);
+            lenh.setObject(2, den);
             try (ResultSet kq = lenh.executeQuery()) {
                 kq.next();
                 BigDecimal tong = kq.getBigDecimal(1);

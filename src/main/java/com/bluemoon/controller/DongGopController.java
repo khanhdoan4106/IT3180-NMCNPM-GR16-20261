@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -148,7 +149,6 @@ public class DongGopController {
                 return null;
             }
         });
-        oHinhThuc.setValue(HinhThucThanhToan.TIEN_MAT);
         tieuDeSoTien.managedProperty().bind(tieuDeSoTien.visibleProperty());
         luoiQuy.parentProperty().addListener((o, cu, moi) -> ngheKhung());
         ngheKhung();
@@ -215,7 +215,7 @@ public class DongGopController {
                 giuRong(new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
                         + Ngay.dinhDang(quy.denNgay()))),
                 giuRong(new Label(mucDong(quy))), trangThai,
-                new VBox(4, o, loi), nhanO});
+                new VBox(4, o, nhanMucDeNghi(quy, o), loi), nhanO});
         }
         xepLuoi();
         lblKhongCoQuy.setVisible(cacQuy.isEmpty());
@@ -305,6 +305,33 @@ public class DongGopController {
     }
 
     /**
+     * Dòng nhắc mức đóng của quỹ cố định theo hộ khi số đã nhập khác mức đó;
+     * chỉ nhắc, không chặn (giả định 23).
+     *
+     * @param quy quỹ
+     * @param chuoi chữ trong ô số tiền
+     * @return vd "Mức đề nghị 50.000 đ/hộ", rỗng khi không cần nhắc
+     */
+    static String mucDeNghi(KhoanPhi quy, String chuoi) {
+        BigDecimal so = docSoTien(chuoi);
+        return so == null || quy.cachTinh() != CachTinhPhi.CO_DINH_THEO_HO
+                || quy.donGia() == null || so.compareTo(quy.donGia()) == 0
+                ? "" : "Mức đề nghị " + mucDong(quy);
+    }
+
+    /** Nhãn nhắc mức đóng đặt dưới ô số tiền, dùng chung với Thu khoản. */
+    static Label nhanMucDeNghi(KhoanPhi quy, TextField o) {
+        Label nhan = new Label();
+        nhan.getStyleClass().add("chu-goi-y");
+        nhan.setMinWidth(Region.USE_PREF_SIZE);
+        nhan.textProperty().bind(Bindings.createStringBinding(
+                () -> mucDeNghi(quy, o.getText()), o.textProperty()));
+        nhan.visibleProperty().bind(nhan.textProperty().isNotEmpty());
+        nhan.managedProperty().bind(nhan.visibleProperty());
+        return nhan;
+    }
+
+    /**
      * Gọi lại mỗi khi chữ trong ô đổi: gõ, dán bằng chuột hay gán từ mã.
      */
     static void theoDoi(StringProperty chu, Runnable capNhat) {
@@ -347,7 +374,8 @@ public class DongGopController {
                 // Báo dưới mọi ô sai, đưa con trỏ về ô sai đầu tiên.
                 o.getStyleClass().add(KIEU_O_SAI);
                 Label loi = loiTheoQuy.get(muc.getKey());
-                loi.setText(SoTien.SAI_DINH_DANG);
+                loi.setText(ThuTienController.cauSaiTienQuy(
+                        quyTheoMa.get(muc.getKey()).ten()));
                 loi.setVisible(true);
                 if (oSaiDau == null) {
                     oSaiDau = o;
@@ -371,6 +399,7 @@ public class DongGopController {
             }
             oNguoiNop.clear();
             oGhiChu.clear();
+            oHinhThuc.setValue(null);
             capNhatTong();
             hienTrangThai();
             hienThanhCong("Đã lập phiếu " + phieu.soBienLai() + " cho hộ "
@@ -394,7 +423,7 @@ public class DongGopController {
         anLoiCacO();
         oNguoiNop.clear();
         oGhiChu.clear();
-        oHinhThuc.setValue(HinhThucThanhToan.TIEN_MAT);
+        oHinhThuc.setValue(null);
         capNhatTong();
     }
 

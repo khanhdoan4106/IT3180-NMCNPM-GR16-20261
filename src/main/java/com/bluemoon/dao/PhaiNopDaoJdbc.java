@@ -288,6 +288,9 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                     return truoc;
                 }
 
+                // Lập nhật ký trước: Service từ chối ở bước này thì chưa
+                // có gì được ghi.
+                NhatKySua nk = taoNhatKy.lap(truoc, truocVaThang.thang());
                 try (PreparedStatement lenh = ketNoi.prepareStatement(
                         SQL_CAP_NHAT_SO_TIEN)) {
                     lenh.setBigDecimal(1, soTienMoi);
@@ -301,7 +304,6 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                     lenh.executeUpdate();
                 }
 
-                NhatKySua nk = taoNhatKy.lap(truoc, truocVaThang.thang());
                 nhatKyDao.ghi(ketNoi, nguoiSua,
                         ThaoTac.SUA_SO_TIEN_PHAI_NOP,
                         nk.doiTuong(), nk.noiDung());

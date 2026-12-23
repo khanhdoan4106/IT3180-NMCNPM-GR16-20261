@@ -590,4 +590,15 @@ class TaiKhoanServiceTest {
                     tam);
         }
     }
+
+    @Test
+    void khongDoiGiThiKhongGhiCsdl() {
+        dangNhapThuQuy();
+        service.capNhatThongTin("Trần Thị Mai", "0912345678");
+        int soLan = dao.soLanGhi;
+
+        assertNull(service.capNhatThongTin(" Trần Thị Mai ",
+                "0912 345 678"));
+        assertEquals(soLan, dao.soLanGhi);
+    }
 }

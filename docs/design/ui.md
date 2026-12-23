@@ -86,7 +86,11 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   lại bằng `HopThoai.xacNhan`, nút mặc định là Hủy.
 - Chưa in được thì dùng một câu chung `InAn.CHUA_IN_DUOC`: JavaFX không phân
   biệt được người dùng hủy ở hộp lưu PDF với máy in hỏng.
-- Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung.
+- Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung;
+  dùng `LoiDuoiO`: viền đỏ quanh ô, tự mất khi sửa ô.
+- Ngày không có thật (30/02/1985): giữ chữ đã gõ, báo dưới ô, không lưu.
+  Trước khi lưu, Controller gọi `Ngay.hopLe(...)` với mọi ô ngày của form;
+  đặt ngày từ mã thì dùng `Ngay.dat(...)`.
 - Form dài: phần ô nhập cuộn được, thông báo và hàng nút luôn nhìn thấy ở
   cuối khung, hoặc nút chính ở hàng tiêu đề trang.
 

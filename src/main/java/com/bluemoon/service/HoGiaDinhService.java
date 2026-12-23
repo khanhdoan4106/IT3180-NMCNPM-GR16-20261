@@ -15,12 +15,19 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 /**
  * Nghiệp vụ quản lý hộ gia đình (US-001).
  */
 public class HoGiaDinhService {
+
+    /** Ô của form hộ gia đình có câu báo riêng. */
+    public enum O {
+        /** Ngày chuyển đến. */
+        NGAY_CHUYEN_DEN
+    }
 
     private static final int TANG_TOI_THIEU = 1;
     private static final int TANG_TOI_DA = 30;
@@ -232,6 +239,7 @@ public class HoGiaDinhService {
         kiemTraChonHo(yc == null ? 0 : yc.hoId());
         baoThieu(truongHoConThieu(yc.loaiCanHo(), yc.tang(), yc.dienTich(),
                 yc.ngayChuyenDen()));
+        kiemTraNgayChuyenDen(yc.ngayChuyenDen());
         kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
     }
 
@@ -252,6 +260,17 @@ public class HoGiaDinhService {
             thieu.add("ngày chuyển đến");
         }
         return thieu;
+    }
+
+    /**
+     * Hộ ở ngày mai trở đi vẫn hiện "Đang ở" nhưng không được chốt công nợ
+     * (giả định 32), nên chỉ nhận tới hôm nay.
+     */
+    private static void kiemTraNgayChuyenDen(LocalDate ngay) {
+        if (ngay.isAfter(LocalDate.now())) {
+            throw new LoiNhapLieu(Map.of(O.NGAY_CHUYEN_DEN,
+                    "Ngày chuyển đến không được sau ngày hôm nay."));
+        }
     }
 
     private static void baoThieu(List<String> thieu) {
@@ -323,6 +342,7 @@ public class HoGiaDinhService {
 
     private void kiemTraMienGiaTri(YeuCauThemHo yc) {
         kiemTraDoDai("Mã căn hộ", yc.maCanHo(), DAI_MA_CAN_HO);
+        kiemTraNgayChuyenDen(yc.ngayChuyenDen());
         kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
         kiemTraDoDai("Tên chủ hộ", yc.tenChuHo(), DAI_HO_TEN);
         if (yc.ngaySinhChuHo().isAfter(LocalDate.now())) {

@@ -81,8 +81,9 @@ public class PhuongTienService {
      * @param loai loại xe mới
      * @param bienSo biển số mới
      * @param ngayBatDau ngày bắt đầu mới
+     * @return {@code false} khi không có gì đổi; không ghi gì
      */
-    public void capNhat(int id, int hoId, LoaiPhuongTien loai,
+    public boolean capNhat(int id, int hoId, LoaiPhuongTien loai,
             String bienSo, LocalDate ngayBatDau) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
         if (id <= 0) {
@@ -96,11 +97,27 @@ public class PhuongTienService {
         PhuongTien sua = new PhuongTien(
                 id, hoId, null, loai, bienChuan, ngayBatDau, null);
         try {
-            dao.capNhat(sua, nguoiDung);
+            return dao.capNhat(sua, nguoiDung);
         } catch (LoiCsdl loi) {
             kiemTraTrungBienSo(bienChuan, id);
             throw loi;
         }
+    }
+
+    /**
+     * Kiểm tra dữ liệu trước khi hỏi xác nhận, chưa lưu gì.
+     *
+     * @param id mã phương tiện đang sửa, 0 khi đăng ký mới
+     * @param loai loại xe
+     * @param bienSo biển số người dùng nhập
+     * @param ngayBatDau ngày bắt đầu gửi
+     * @throws IllegalArgumentException khi thiếu, sai hoặc trùng biển số
+     */
+    public void kiemTra(int id, LoaiPhuongTien loai, String bienSo,
+            LocalDate ngayBatDau) {
+        PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
+        kiemTraBatBuoc(loai, ngayBatDau);
+        kiemTraTrungBienSo(chuanHoaVaKiemTraBienSo(bienSo), id);
     }
 
     /**

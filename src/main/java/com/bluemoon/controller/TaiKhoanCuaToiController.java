@@ -27,6 +27,7 @@ public class TaiKhoanCuaToiController {
     private static final String KIEU_O_SAI = "o-sai";
     private static final String KIEU_LOI = "thong-bao-loi";
     private static final String KIEU_THANH_CONG = "thong-bao-thanh-cong";
+    private static final String KIEU_CANH_BAO = "thong-bao-canh-bao";
 
     private final TaiKhoanService taiKhoanService =
             new TaiKhoanService(new TaiKhoanDaoJdbc());
@@ -111,8 +112,12 @@ public class TaiKhoanCuaToiController {
     private void luuThongTin() {
         xoaLoi(oThongTin, loiThongTin, thongBaoThongTin);
         try {
-            taiKhoanService.capNhatThongTin(hoTen.getText(),
-                    soDienThoai.getText());
+            if (taiKhoanService.capNhatThongTin(hoTen.getText(),
+                    soDienThoai.getText()) == null) {
+                hienThongBao(thongBaoThongTin, "Không có gì thay đổi.",
+                        KIEU_CANH_BAO);
+                return;
+            }
             napThongTin();
             hienThongBao(thongBaoThongTin, "Đã lưu thông tin cá nhân.",
                     KIEU_THANH_CONG);
@@ -179,7 +184,8 @@ public class TaiKhoanCuaToiController {
     }
 
     private static void hienThongBao(Label nhan, String cau, String kieu) {
-        nhan.getStyleClass().removeAll(KIEU_LOI, KIEU_THANH_CONG);
+        nhan.getStyleClass().removeAll(KIEU_LOI, KIEU_THANH_CONG,
+                KIEU_CANH_BAO);
         nhan.getStyleClass().add(kieu);
         nhan.setText(cau);
         nhan.setVisible(true);

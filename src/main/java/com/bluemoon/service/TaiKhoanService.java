@@ -13,6 +13,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.BiPredicate;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
@@ -183,7 +184,8 @@ public class TaiKhoanService {
      * @param hoTen họ tên, bắt buộc, bỏ khoảng trắng hai đầu
      * @param soDienThoai 10 chữ số bắt đầu bằng 0; để trống được. Dấu
      *        cách, chấm, gạch giữa các số được bỏ đi
-     * @return người dùng sau khi sửa
+     * @return người dùng sau khi sửa, {@code null} khi không có gì đổi và
+     *         không ghi gì
      * @throws LoiNhapLieu khi có ô sai
      * @throws LoiKhongCoQuyen khi chưa đăng nhập
      * @throws IllegalStateException khi tài khoản không còn trong CSDL
@@ -202,8 +204,14 @@ public class TaiKhoanService {
             throw new LoiNhapLieu(loi);
         }
 
+        String soMoi = soGon.isEmpty() ? null : soGon;
+        TaiKhoan dangLuu = taiKhoanCuaToi();
+        if (hoTenGon.equals(dangLuu.hoTen())
+                && Objects.equals(soMoi, dangLuu.soDienThoai())) {
+            return null;
+        }
         if (!taiKhoanDao.capNhatThongTin(nguoiDung.id(), hoTenGon,
-                soGon.isEmpty() ? null : soGon, nguoiDung)) {
+                soMoi, nguoiDung)) {
             throw new IllegalStateException(
                     "Không có tài khoản " + nguoiDung.id());
         }

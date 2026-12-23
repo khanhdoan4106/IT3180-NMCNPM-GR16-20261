@@ -294,6 +294,10 @@ public class NhanKhauController {
     /** Lưu form: thêm thành viên, hoặc lưu thay đổi của người đang sửa. */
     @FXML
     private void luu() {
+        anThongBao();
+        if (!Ngay.hopLe(oNgaySinh, oTamTruTu, oTamTruDen, oNgayCapCccd)) {
+            return;
+        }
         if (nkDangSua == null) {
             themNhanKhau();
         } else {
@@ -323,7 +327,7 @@ public class NhanKhauController {
 
     private void dienForm(YeuCauThemNhanKhau tt) {
         oHoTen.setText(tt.hoTen());
-        oNgaySinh.setValue(tt.ngaySinh());
+        Ngay.dat(oNgaySinh, tt.ngaySinh());
         oGioiTinh.setValue("NAM".equals(tt.gioiTinh()) ? NAM : NU);
         oCccd.setText(tt.soCccd());
         oDanToc.setText(tt.danToc());
@@ -336,7 +340,7 @@ public class NhanKhauController {
         oNoiSinh.setText(lyLich.noiSinh());
         oQueQuan.setText(lyLich.queQuan());
         oNoiLamViec.setText(lyLich.noiLamViec());
-        oNgayCapCccd.setValue(lyLich.ngayCapCccd());
+        Ngay.dat(oNgayCapCccd, lyLich.ngayCapCccd());
         oNoiCapCccd.setText(lyLich.noiCapCccd());
         oGhiChu.setText(lyLich.ghiChu());
     }
@@ -565,6 +569,15 @@ public class NhanKhauController {
             hienLoi(nk.hoTen() + " đã chuyển đi trước đó.");
             return;
         }
+        if ("CHU_HO".equals(nk.quanHe())) {
+            // Không làm được thì nói ngay, không hỏi xác nhận trước.
+            boolean conNguoiKhac = bang.getItems().stream()
+                    .anyMatch(n -> n.id() != nk.id()
+                            && !nkDaChuyenDi.contains(n.id()));
+            hienLoi(conNguoiKhac ? NhanKhauDao.LOI_CHU_HO_CON_THANH_VIEN
+                    : NhanKhauDao.LOI_CHU_HO_MOT_MINH);
+            return;
+        }
         if (!HopThoai.xacNhan("Đánh dấu " + nk.hoTen() + " chuyển đi?",
                 nk.hoTen() + " sẽ chuyển sang Đã chuyển đi khỏi hộ "
                 + ho.maCanHo() + ". Thao tác này không hoàn tác được.",
@@ -684,11 +697,11 @@ public class NhanKhauController {
         oNoiSinh.clear();
         oQueQuan.clear();
         oNoiLamViec.clear();
-        oNgayCapCccd.setValue(null);
+        Ngay.dat(oNgayCapCccd, null);
         oNoiCapCccd.clear();
         oGhiChu.clear();
         oHoTen.clear();
-        oNgaySinh.setValue(null);
+        Ngay.dat(oNgaySinh, null);
         oGioiTinh.setValue(NAM);
         oCccd.clear();
         oDanToc.clear();
@@ -696,8 +709,8 @@ public class NhanKhauController {
         oNgheNghiep.clear();
         oLoaiCuTru.setValue(LoaiCuTru.THUONG_TRU);
         oNoiThuongTru.clear();
-        oTamTruTu.setValue(null);
-        oTamTruDen.setValue(null);
+        Ngay.dat(oTamTruTu, null);
+        Ngay.dat(oTamTruDen, null);
     }
 
     private void anThongBao() {

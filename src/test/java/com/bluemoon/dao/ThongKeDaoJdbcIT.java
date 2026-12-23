@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +60,26 @@ class ThongKeDaoJdbcIT {
 
         assertEquals(0, new BigDecimal("300000").compareTo(
                 dao.tongThu(tu, den)));
+    }
+
+    @Test
+    void mocThangKhongLechKhiMayDatMuiGioKhac() throws SQLException {
+        YearMonth thang = YearMonth.now();
+        LocalDateTime tu = thang.atDay(1).atStartOfDay();
+        LocalDateTime den = thang.plusMonths(1).atDay(1).atStartOfDay();
+        themPhieu(tu.plusMinutes(30), "100000", false);
+        themPhieu(den.plusMinutes(30), "200000", false);
+        TimeZone cu = TimeZone.getDefault();
+        try {
+            for (String mui : new String[] {"America/New_York", "UTC",
+                    "Pacific/Auckland"}) {
+                TimeZone.setDefault(TimeZone.getTimeZone(mui));
+                assertEquals(0, new BigDecimal("100000").compareTo(
+                        dao.tongThu(tu, den)), mui);
+            }
+        } finally {
+            TimeZone.setDefault(cu);
+        }
     }
 
     @Test

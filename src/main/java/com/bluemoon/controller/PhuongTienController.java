@@ -15,6 +15,7 @@ import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 import javafx.beans.binding.Bindings;
@@ -102,7 +103,7 @@ public class PhuongTienController {
                 LoaiPhuongTien.values()));
         oLoaiXe.setValue(LoaiPhuongTien.XE_MAY);
         Ngay.ganDinhDang(oNgayBatDau);
-        oNgayBatDau.setValue(LocalDate.now());
+        Ngay.dat(oNgayBatDau, LocalDate.now());
 
         cauHinhChonHo();
         cauHinhBang();
@@ -204,6 +205,10 @@ public class PhuongTienController {
 
     @FXML
     private void luu() {
+        anThongBao();
+        if (!Ngay.hopLe(oNgayBatDau)) {
+            return;
+        }
         if (xeDangSua == null) {
             dangKyMoi();
         } else {
@@ -219,6 +224,9 @@ public class PhuongTienController {
             return;
         }
         try {
+            if (!dongYNgayBatDau(0, null)) {
+                return;
+            }
             int idMoi = ptService.dangKy(
                     ho.id(),
                     oLoaiXe.getValue(),
@@ -239,12 +247,18 @@ public class PhuongTienController {
         anThongBao();
         PhuongTien xe = xeDangSua;
         try {
-            ptService.capNhat(
+            if (!dongYNgayBatDau(xe.id(), xe.ngayBatDau())) {
+                return;
+            }
+            if (!ptService.capNhat(
                     xe.id(),
                     xe.hoId(),
                     oLoaiXe.getValue(),
                     oBienSo.getText(),
-                    oNgayBatDau.getValue());
+                    oNgayBatDau.getValue())) {
+                hienLoi("Chưa có thay đổi nào để lưu.");
+                return;
+            }
             String bienChuan = PhuongTienService.chuanHoaBienSo(
                     oBienSo.getText());
             xoaTrangForm();
@@ -254,6 +268,33 @@ public class PhuongTienController {
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
+    }
+
+    /**
+     * Ngày bắt đầu gửi sau hôm nay thì hỏi lại, phòng khi gõ nhầm năm; đang
+     * sửa mà giữ nguyên ngày cũ thì không hỏi.
+     *
+     * @param id mã xe đang sửa, 0 khi đăng ký mới
+     * @param ngayCu ngày bắt đầu đang lưu, {@code null} khi đăng ký mới
+     * @return {@code true} khi được lưu tiếp
+     */
+    private boolean dongYNgayBatDau(int id, LocalDate ngayCu) {
+        LocalDate ngay = oNgayBatDau.getValue();
+        // Dữ liệu sai thì báo luôn, không hỏi rồi mới báo.
+        ptService.kiemTra(id, oLoaiXe.getValue(), oBienSo.getText(), ngay);
+        if (!ngay.isAfter(LocalDate.now()) || ngay.equals(ngayCu)) {
+            return true;
+        }
+        return HopThoai.xacNhan("Ngày bắt đầu gửi là "
+                + Ngay.dinhDang(ngay) + "?", noiDungHoiNgay(ngay),
+                "Lưu ngày này");
+    }
+
+    /** Hệ quả của ngày bắt đầu gửi ở tương lai (giả định 62). */
+    static String noiDungHoiNgay(LocalDate ngay) {
+        return "Ngày này sau hôm nay. Xe chưa tính phí gửi trước tháng "
+                + ngay.format(DateTimeFormatter.ofPattern("MM/yyyy"))
+                + ". Kiểm tra lại năm nếu gõ nhầm.";
     }
 
     @FXML
@@ -270,7 +311,7 @@ public class PhuongTienController {
                 .ifPresent(oHoGiaDinh::setValue);
         oLoaiXe.setValue(xe.loai());
         oBienSo.setText(xe.bienSo());
-        oNgayBatDau.setValue(xe.ngayBatDau());
+        Ngay.dat(oNgayBatDau, xe.ngayBatDau());
         cuonTrang.setVvalue(0);
         oBienSo.requestFocus();
     }
@@ -342,6 +383,13 @@ public class PhuongTienController {
         HopThoai.chonSanNutAnToan(hopThoai, nutXacNhan, nutHuy);
         Node nutNgung = hopThoai.getDialogPane().lookupButton(nutXacNhan);
         nutNgung.addEventFilter(ActionEvent.ACTION, suKien -> {
+            if (!Ngay.hopLe(oNgayNgung)) {
+                loiNgay.setVisible(false);
+                hopThoai.getDialogPane().getScene().getWindow()
+                        .sizeToScene();
+                suKien.consume();
+                return;
+            }
             try {
                 ptService.ngungGui(xe.id(), oNgayNgung.getValue());
             } catch (IllegalArgumentException | LoiKhongCoQuyen
@@ -374,7 +422,7 @@ public class PhuongTienController {
         cheDoSua(null);
         oBienSo.clear();
         oLoaiXe.setValue(LoaiPhuongTien.XE_MAY);
-        oNgayBatDau.setValue(LocalDate.now());
+        Ngay.dat(oNgayBatDau, LocalDate.now());
     }
 
     /**

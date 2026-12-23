@@ -1,5 +1,6 @@
 package com.bluemoon.controller;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -109,5 +110,24 @@ class ChotCongNoControllerTest {
 
         assertTrue(cau.contains("tháng 09/2026"), cau);
         assertTrue(cau.contains("không bỏ chốt được"), cau);
+    }
+
+    @Test
+    void khongDoiKhiSoTienVaGhiChuNhuCu() {
+        PhaiNop truoc = khoan("479500", null);
+        assertTrue(ChotCongNoController.khongDoi(truoc,
+                khoan("479500.00", null)));
+        assertFalse(ChotCongNoController.khongDoi(truoc,
+                khoan("479500", "Hẹn")));
+        assertFalse(ChotCongNoController.khongDoi(truoc,
+                khoan("411000", null)));
+    }
+
+    private static PhaiNop khoan(String soTien, String ghiChu) {
+        return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1,
+                "Phí dịch vụ", CachTinhPhi.THEO_DIEN_TICH,
+                new BigDecimal("68.50"), new BigDecimal("7000"), 1,
+                new BigDecimal("479500"), new BigDecimal(soTien), null,
+                null, ghiChu);
     }
 }

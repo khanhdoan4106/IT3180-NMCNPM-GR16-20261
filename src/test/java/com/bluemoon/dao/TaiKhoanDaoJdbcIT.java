@@ -123,8 +123,7 @@ class TaiKhoanDaoJdbcIT {
         assertFalse(dao.capNhatThongTin(id + 1000, "Ai đó", null, quanTri));
         assertEquals("SUA_THONG_TIN_TAI_KHOAN", thaoTacNhatKyCuoi());
         assertEquals("Tài khoản thuquy01", docCotNhatKyCuoi("doi_tuong"));
-        assertEquals("Họ tên: Trần Thị Mai Anh → Trần Thị Mai Anh; "
-                + "số điện thoại: 0912345678 → (trống)",
+        assertEquals("Số điện thoại: 0912345678 → (trống)",
                 noiDungNhatKyCuoi());
     }
 

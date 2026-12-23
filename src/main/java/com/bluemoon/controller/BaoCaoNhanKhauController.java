@@ -171,6 +171,10 @@ public class BaoCaoNhanKhauController {
     @FXML
     private void taiBaoCao() {
         anThongBao();
+        if (!Ngay.hopLe(oNgayBaoCao)) {
+            capNhatNut();
+            return;
+        }
         LocalDate ngay = oNgayBaoCao.getValue();
         if (ngay == null) {
             hienLoi("Vui lòng chọn ngày báo cáo.");

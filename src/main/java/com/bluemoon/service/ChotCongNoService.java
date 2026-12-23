@@ -61,6 +61,10 @@ public class ChotCongNoService {
         GHI_CHU
     }
 
+    /** Câu báo khi giảm số tiền mà chưa ghi lý do (giả định 74). */
+    static final String LOI_THIEU_LY_DO =
+            "Giảm số tiền phải nộp thì phải ghi lý do.";
+
     private final HoGiaDinhDao hoGiaDinhDao;
     private final KhoanPhiDao khoanPhiDao;
     private final PhuongTienDao phuongTienDao;
@@ -218,10 +222,12 @@ public class ChotCongNoService {
             }
         }
         int soHo = 0;
+        List<String> chuaDen = new ArrayList<>();
         for (HoGiaDinh ho : hoGiaDinhDao.layDanhSachDangO()) {
             // Giả định 32: hộ chuyển đến sau tháng chốt chưa tính.
             if (ho.ngayChuyenDen() != null
                     && ho.ngayChuyenDen().isAfter(cuoiThang)) {
+                chuaDen.add(ho.maCanHo());
                 continue;
             }
             BigDecimal dienTich = ho.dienTich();
@@ -255,6 +261,12 @@ public class ChotCongNoService {
                         null, null));
             }
         }
+        int thieuDienTich = canhBao.size();
+        if (!chuaDen.isEmpty()) {
+            canhBao.add("Bỏ qua " + chuaDen.size() + " hộ có ngày chuyển "
+                    + "đến sau tháng " + tenThang + ": "
+                    + String.join(", ", chuaDen) + ".");
+        }
         if (canTao.isEmpty()) {
             canhBao.add("Không có hộ nào đang ở trong tháng " + tenThang
                     + " để chốt.");
@@ -264,7 +276,7 @@ public class ChotCongNoService {
 
         PhaiNopDao.KetQuaGhi ghi = phaiNopDao.ghiChot(dauThang, canTao,
                 nguoiChot, "Công nợ tháng " + tenThang,
-                kq -> noiDungNhatKy(kq, canhBao));
+                kq -> noiDungNhatKy(kq, thieuDienTich, chuaDen));
         return new KetQuaChotCongNo(ghi.dotThuId(), dauThang, soHo,
                 ghi.soKhoanTaoMoi(), ghi.soKhoanDaCo(), ghi.tongTienDot(),
                 canhBao);
@@ -300,7 +312,8 @@ public class ChotCongNoService {
      *
      * @param phaiNopId mã khoản phải nộp cần sửa
      * @param soTienMoi số tiền mới (&ge; 0, nguyên đồng)
-     * @param ghiChu lý do điều chỉnh, có thể để trống
+     * @param ghiChu lý do điều chỉnh, bắt buộc khi số mới nhỏ hơn số đang
+     *        lưu (giả định 74)
      * @return khoản phải nộp sau khi cập nhật
      * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đủ quyền
      * @throws LoiNhapLieu khi số tiền hoặc ghi chú không hợp lệ
@@ -325,11 +338,31 @@ public class ChotCongNoService {
                 0, RoundingMode.UNNECESSARY);
         try {
             return phaiNopDao.capNhatSoTien(phaiNopId, soTienChuan, ghiChuGon,
-                    nguoiSua, (truoc, thang) -> taoNhatKySua(
-                            truoc, thang, soTienChuan, ghiChuGon));
+                    nguoiSua, (truoc, thang) -> {
+                        if (canLyDo(truoc.soTien(), soTienChuan)
+                                && ghiChuGon == null) {
+                            throw new LoiNhapLieu(Map.of(O.GHI_CHU,
+                                    LOI_THIEU_LY_DO));
+                        }
+                        return taoNhatKySua(truoc, thang, soTienChuan,
+                                ghiChuGon);
+                    });
+        } catch (LoiNhapLieu e) {
+            throw e;
         } catch (IllegalArgumentException | IllegalStateException e) {
             throw new LoiNghiepVu(e.getMessage());
         }
+    }
+
+    /**
+     * Giảm số tiền phải nộp thì phải ghi lý do (giả định 74).
+     *
+     * @param dangLuu số tiền đang lưu
+     * @param soTienMoi số tiền người dùng nhập, có thể {@code null}
+     * @return {@code true} khi số mới nhỏ hơn số đang lưu
+     */
+    public static boolean canLyDo(BigDecimal dangLuu, BigDecimal soTienMoi) {
+        return soTienMoi != null && soTienMoi.compareTo(dangLuu) < 0;
     }
 
     private static void kiemTraSoTienSua(BigDecimal soTien,
@@ -371,7 +404,11 @@ public class ChotCongNoService {
         if (doiTuong.length() > DOI_TUONG_TOI_DA) {
             doiTuong = doiTuong.substring(0, DOI_TUONG_TOI_DA);
         }
-        StringBuilder noiDung = new StringBuilder(String.format(VI_VN,
+        boolean giuTien = truoc.soTien().compareTo(soTienMoi) == 0;
+        StringBuilder noiDung = new StringBuilder(giuTien
+                ? String.format(VI_VN, "Sửa ghi chú, giữ số tiền %,.0f đ",
+                        soTienMoi)
+                : String.format(VI_VN,
                 "Sửa số tiền từ %,.0f đ thành %,.0f đ (gốc %,.0f đ)",
                 truoc.soTien(), soTienMoi, truoc.soTienGoc()));
         if (ghiChu != null) {
@@ -414,7 +451,7 @@ public class ChotCongNoService {
     }
 
     private static String noiDungNhatKy(PhaiNopDao.KetQuaGhi kq,
-            List<String> canhBao) {
+            int thieuDienTich, List<String> chuaDen) {
         StringBuilder nd = new StringBuilder(String.format(VI_VN,
                 "Tạo %d khoản phải nộp cho %d hộ, %,.0f đ",
                 kq.soKhoanTaoMoi(), kq.soHoCoKhoanMoi(), kq.tienTaoMoi()));
@@ -423,9 +460,13 @@ public class ChotCongNoService {
                     "; chốt bổ sung, giữ nguyên %d khoản đã có",
                     kq.soKhoanDaCo()));
         }
-        if (!canhBao.isEmpty()) {
-            nd.append("; bỏ qua ").append(canhBao.size())
+        if (thieuDienTich > 0) {
+            nd.append("; bỏ qua ").append(thieuDienTich)
                     .append(" hộ chưa có diện tích");
+        }
+        if (!chuaDen.isEmpty()) {
+            nd.append("; bỏ qua ").append(chuaDen.size())
+                    .append(" hộ chuyển đến sau tháng này");
         }
         return nd.toString();
     }

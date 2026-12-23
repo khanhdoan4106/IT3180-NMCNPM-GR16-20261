@@ -14,6 +14,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /** Bản JDBC của {@link TaiKhoanDao}. */
@@ -186,9 +187,8 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                 nhatKyDao.ghi(ketNoi, nguoiThucHien,
                         ThaoTac.SUA_THONG_TIN_TAI_KHOAN,
                         DOI_TUONG + tenDangNhap,
-                        "Họ tên: " + hoTenCu + " → " + hoTen
-                                + "; số điện thoại: " + hoacTrong(soDienThoaiCu)
-                                + " → " + hoacTrong(soDienThoai));
+                        noiDungSua(hoTenCu, hoTen, soDienThoaiCu,
+                                soDienThoai));
                 ketNoi.commit();
                 return true;
             } catch (SQLException | RuntimeException loi) {
@@ -198,6 +198,20 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    /** Chỉ ghi ô đã đổi. */
+    private static String noiDungSua(String hoTenCu, String hoTen,
+            String soCu, String soMoi) {
+        List<String> doi = new ArrayList<>();
+        if (!hoTen.equals(hoTenCu)) {
+            doi.add("Họ tên: " + hoTenCu + " → " + hoTen);
+        }
+        if (!Objects.equals(soCu, soMoi)) {
+            doi.add("Số điện thoại: " + hoacTrong(soCu) + " → "
+                    + hoacTrong(soMoi));
+        }
+        return String.join("; ", doi);
     }
 
     @Override

@@ -19,6 +19,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -43,6 +44,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -56,6 +58,8 @@ public class ThuTienController {
     private final TraCuuPhiService traCuu;
     private final DongGopService dongGop;
     private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
+    /** Tên quỹ theo mã, để câu báo nêu đúng quỹ. */
+    private final Map<Integer, String> tenQuy = new LinkedHashMap<>();
     @FXML private ScrollPane cuon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
     @FXML private TableView<DongNo> bangNo;
@@ -67,6 +71,7 @@ public class ThuTienController {
     @FXML private ComboBox<HinhThucThanhToan> oHinhThuc;
     @FXML private TextField oNguoiNop;
     @FXML private TextField oGhiChu;
+    @FXML private Label nhanDaChon;
     @FXML private Label nhanTongNo;
     @FXML private Label nhanTongPhieu;
     @FXML private Label nhanNgayThu;
@@ -119,6 +124,8 @@ public class ThuTienController {
         oHo.valueProperty().addListener((obs, cu, moi) -> {
             if (cu != null && (moi == null || cu.hoId() != moi.hoId())) {
                 oQuy.values().forEach(TextField::clear);
+                // Câu báo và nút In biên lai là của hộ trước.
+                anThongBao();
             }
             taiCongNo(moi);
         });
@@ -146,6 +153,7 @@ public class ThuTienController {
 
     private void taiCongNo(HoTraCuuPhi ho) {
         bangNo.getItems().clear();
+        nhanDaChon.setText("");
         nhanTongNo.setText(tien(0));
         capNhatQuyChuyenDi(ho != null && !ho.dangO());
         if (ho == null) { capNhatTong(); return; }
@@ -156,7 +164,11 @@ public class ThuTienController {
             List<DongNo> ds = new ArrayList<>();
             for (KhoanNo n : kq.cacKhoanNo()) {
                 DongNo dong = new DongNo(n);
-                dong.chon.addListener((obs, cu, moi) -> capNhatTong());
+                dong.chon.addListener((obs, cu, moi) -> {
+                    loi.setVisible(false);
+                    nhanDaChon.setText("");
+                    capNhatTong();
+                });
                 ds.add(dong);
             }
             bangNo.getItems().setAll(ds);
@@ -170,31 +182,46 @@ public class ThuTienController {
     private void taoDanhSachQuy(List<KhoanPhi> ds) {
         danhSachQuy.getChildren().clear();
         oQuy.clear();
+        tenQuy.clear();
         for (KhoanPhi q : ds) {
             TextField o = new TextField();
             o.setPromptText("VD: 50.000");
             o.setPrefWidth(300);
             o.textProperty().addListener((obs, cu, moi) -> capNhatTong());
             oQuy.put(q.id(), o);
+            tenQuy.put(q.id(), q.ten());
             Label ten = new Label(q.ten());
             ten.getStyleClass().add("nhan-truong");
             ten.setWrapText(true);
             ten.setMinHeight(Region.USE_PREF_SIZE);
             ten.setPrefWidth(300);
-            HBox dong = new HBox(12, ten, o);
-            dong.setAlignment(Pos.CENTER_LEFT);
+            VBox khoiO = new VBox(4, o, DongGopController.nhanMucDeNghi(q, o));
+            HBox.setHgrow(khoiO, Priority.ALWAYS);
+            o.setMaxWidth(300);
+            HBox dong = new HBox(12, ten, khoiO);
+            dong.setAlignment(Pos.BASELINE_LEFT);
             danhSachQuy.getChildren().add(dong);
         }
     }
 
     @FXML public void thuTatCa() {
-        String loi = loiThuTatCa(oHo.getValue() != null,
+        String cauLoi = loiThuTatCa(oHo.getValue() != null,
                 !bangNo.getItems().isEmpty());
-        if (!loi.isEmpty()) {
-            hienLoi(loi);
+        if (!cauLoi.isEmpty()) {
+            hienLoi(cauLoi);
             return;
         }
+        loi.setVisible(false);
         bangNo.getItems().forEach(d -> d.chon.set(true));
+        BigDecimal tong = bangNo.getItems().stream().map(d -> d.no.soTien())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        nhanDaChon.setText(cauDaChon(bangNo.getItems().size(), tong));
+    }
+
+    /** Câu nhắc bước tiếp theo sau khi bấm "Thu tất cả". */
+    static String cauDaChon(int soKhoan, BigDecimal tong) {
+        return "Đã chọn " + soKhoan + " khoản, tổng " + tien(tong)
+                + ". Bấm Xác nhận thu để lập phiếu.";
     }
 
     /**
@@ -232,7 +259,13 @@ public class ThuTienController {
             String text = muc.getValue().getText();
             if (text == null || text.isBlank()) continue;
             BigDecimal so = SoTien.doc(text);
-            if (so == null) { hienLoi(SoTien.SAI_DINH_DANG); return; }
+            if (so == null) {
+                TextField o = muc.getValue();
+                LoiDuoiO.hien(o, cauSaiTienQuy(tenQuy.get(muc.getKey())));
+                o.requestFocus();
+                GiaoDienChung.cuonToi(cuon, o.getParent());
+                return;
+            }
             tienQuy.put(muc.getKey(), so);
         }
         try {
@@ -258,6 +291,11 @@ public class ThuTienController {
             }
             hienLoi(e.getMessage());
         }
+    }
+
+    /** Câu báo tiền quỹ sai định dạng, nêu tên quỹ. */
+    static String cauSaiTienQuy(String tenQuy) {
+        return tenQuy + ": " + SoTien.SAI_DINH_DANG;
     }
 
     private void capNhatTong() {

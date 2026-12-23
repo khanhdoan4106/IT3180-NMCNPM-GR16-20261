@@ -48,10 +48,11 @@ public interface PhuongTienDao {
      *
      * @param xe xe với giá trị mới
      * @param nguoiDung người thực hiện
+     * @return {@code false} khi không có gì đổi; không ghi CSDL, nhật ký
      * @throws LoiCsdl loại {@code TRUNG_KHOA} khi biển số mới đang được xe
      *         khác gửi (AC-102)
      */
-    void capNhat(PhuongTien xe, NguoiDung nguoiDung);
+    boolean capNhat(PhuongTien xe, NguoiDung nguoiDung);
 
     /**
      * Ngừng gửi một xe, không xóa (AC-105), ghi nhật ký

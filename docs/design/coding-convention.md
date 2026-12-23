@@ -37,7 +37,7 @@ dạng mới thì thêm vào lớp tiện ích kèm test.
 
 | Lớp | Dùng khi | Hàm chính |
 |---|---|---|
-| `Ngay` | Hiện ngày, đọc ngày người dùng gõ, gắn dạng cho ô ngày (`DatePicker`) | `dinhDang(LocalDate)` → "05/09/2026"; `doc(String)`; `ganDinhDang(DatePicker)` |
+| `Ngay` | Hiện ngày, đọc ngày người dùng gõ, gắn dạng cho ô ngày (`DatePicker`) | `dinhDang(LocalDate)` → "05/09/2026"; `doc(String)`; `ganDinhDang(DatePicker)`; `hopLe(DatePicker...)` trước khi lưu; `dat(DatePicker, LocalDate)` |
 | `DienTich` | Hiện diện tích căn hộ trong bảng, form, thông báo phí | `dinhDang(BigDecimal)` → "1.234,50 m²" |
 | `TimKiem` | Lọc danh sách theo ô tìm kiếm, không phân biệt hoa thường và dấu (giả định 40) | `boDau(String)`; `khop(giaTri, tuKhoa)` |
 | `HopThoai` | Mở hộp thoại, `Alert` cùng giao diện với cửa sổ chính | `ganKieu(Dialog<?>)`; `baoLoi(tieuDe, noiDung)`; `baoThanhCong(tieuDe, noiDung)` |

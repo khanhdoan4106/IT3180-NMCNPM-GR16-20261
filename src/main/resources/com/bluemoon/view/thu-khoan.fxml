@@ -27,9 +27,10 @@
     </HBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="CÁC KHOẢN BẮT BUỘC CHƯA ĐÓNG" styleClass="tieu-de-khung"/>
-        <HBox spacing="8">
+        <HBox spacing="8" alignment="CENTER_LEFT">
             <Button text="Thu tất cả" onAction="#thuTatCa"/>
             <Button text="Bỏ chọn" onAction="#boChon"/>
+            <Label fx:id="nhanDaChon" styleClass="thong-bao-canh-bao" wrapText="true" minHeight="-Infinity"/>
         </HBox>
         <TableView fx:id="bangNo" editable="true" prefHeight="220">
             <columns>

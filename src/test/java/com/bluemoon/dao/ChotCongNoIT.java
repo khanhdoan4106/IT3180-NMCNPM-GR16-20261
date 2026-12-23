@@ -23,6 +23,7 @@ import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.DangNhapService;
 import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.MatKhau;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -197,6 +198,23 @@ class ChotCongNoIT {
         assertEquals("Sửa số tiền từ 362.500 đ thành 0 đ (gốc 362.500 đ); "
                 + "ghi chú: Hộ khó khăn được miễn",
                 nhatKy.get(0).noiDung());
+    }
+
+    @Test
+    void giaDinh74_giamTienThieuLyDoThiKhongGhiGi() throws SQLException {
+        ChotCongNoService service = service(new PhaiNopDaoJdbc(nguon));
+        service.chot(THANG_11);
+        PhaiNop muc = service.danhSachPhaiNop(THANG_11).get(0);
+        int nhatKyTruoc = demNhatKy();
+
+        assertThrows(LoiNhapLieu.class, () -> service.suaSoTien(muc.id(),
+                muc.soTien().subtract(BigDecimal.ONE), " "));
+
+        PhaiNop hienTai = service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.id() == muc.id()).findFirst().orElseThrow();
+        assertEquals(0, muc.soTien().compareTo(hienTai.soTien()));
+        assertEquals(null, hienTai.nguoiSua());
+        assertEquals(nhatKyTruoc, demNhatKy());
     }
 
     @Test
