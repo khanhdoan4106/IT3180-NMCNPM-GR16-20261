@@ -7,6 +7,7 @@ import com.bluemoon.service.DangNhapService.O;
 import com.bluemoon.service.LoiDangNhap;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CuaSoUngDung;
+import com.bluemoon.util.NhanDien;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -35,6 +36,8 @@ public class DangNhapController {
     private Label loiMatKhau;
     @FXML
     private Label thongBao;
+    @FXML
+    private Label phienBan;
 
     @FXML
     private void initialize() {
@@ -43,6 +46,7 @@ public class DangNhapController {
                 thongBao}) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
+        phienBan.setText(NhanDien.phienBan());
         // Giả định 17: vừa bị đăng xuất vì tài khoản bị khóa.
         String cauBao = CuaSoUngDung.layCauBaoDangNhap();
         if (cauBao != null) {

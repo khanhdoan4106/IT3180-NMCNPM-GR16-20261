@@ -5,6 +5,7 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.LoiTaiKhoanHetQuyen;
 import com.bluemoon.util.CuaSoUngDung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.NhanDien;
 import java.sql.Connection;
 import java.sql.SQLException;
 import javafx.application.Application;
@@ -44,6 +45,7 @@ public class App extends Application {
             return;
         }
         cuaSo.setTitle(TEN_UNG_DUNG);
+        cuaSo.getIcons().setAll(NhanDien.bieuTuong());
         // US-021: mở lên là màn đăng nhập; đăng nhập đúng mới vào cửa sổ
         // chính.
         CuaSoUngDung.gan(cuaSo, KIEU_DUNG_CHUNG);

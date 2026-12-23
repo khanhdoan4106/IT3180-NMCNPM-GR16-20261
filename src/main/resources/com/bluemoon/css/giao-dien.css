@@ -507,6 +507,13 @@
 
 /* ---- Màn đăng nhập, tạo tài khoản: chia đôi ---- */
 
+/* Số phiên bản ở đáy màn đăng nhập. */
+.chu-phien-ban {
+    -fx-font-size: 14px;
+    -fx-text-fill: -mau-chu-phu;
+    -fx-padding: 0 0 16 0;
+}
+
 .nua-gioi-thieu {
     -fx-background-color: -mau-menu;
     -fx-padding: 48 40 32 48;

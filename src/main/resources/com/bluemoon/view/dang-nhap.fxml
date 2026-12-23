@@ -85,5 +85,7 @@
                     defaultButton="true" maxWidth="Infinity"
                     onAction="#dangNhap"/>
         </VBox>
+        <Label fx:id="phienBan" styleClass="chu-phien-ban"
+               StackPane.alignment="BOTTOM_CENTER"/>
     </StackPane>
 </HBox>
