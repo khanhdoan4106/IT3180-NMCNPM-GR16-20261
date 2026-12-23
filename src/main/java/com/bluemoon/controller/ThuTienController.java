@@ -1,5 +1,6 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.dao.BienLaiDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
@@ -11,6 +12,7 @@ import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.PhieuThu;
+import com.bluemoon.service.BienLaiService;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
@@ -32,6 +34,7 @@ import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -69,6 +72,11 @@ public class ThuTienController {
     @FXML private Label nhanNgayThu;
     @FXML private Label loi;
     @FXML private Label thanhCong;
+    @FXML private HBox hangThongBao;
+    @FXML private Button nutInBienLai;
+    private final InBienLai inBienLai = new InBienLai(
+            new BienLaiService(new BienLaiDaoJdbc()),
+            this::chuaInDuoc, this::hienThanhCong);
 
     public ThuTienController() {
         PhieuThuDaoJdbc dao = new PhieuThuDaoJdbc();
@@ -81,6 +89,7 @@ public class ThuTienController {
     private void initialize() {
         loi.managedProperty().bind(loi.visibleProperty());
         thanhCong.managedProperty().bind(thanhCong.visibleProperty());
+        InBienLai.ganHang(hangThongBao, nutInBienLai);
         oHo.setConverter(new StringConverter<>() {
             @Override public String toString(HoTraCuuPhi h) {
                 return h == null ? "" : h.maCanHo() + " – " + h.tenChuHo();
@@ -236,11 +245,10 @@ public class ThuTienController {
             taiCongNo(ho);
             nhanNgayThu.setText("Ngày thu: "
                     + p.thoiDiem().toLocalDate().format(NGAY));
-            thanhCong.setText("Đã lập phiếu " + p.soBienLai()
+            hienThanhCong("Đã lập phiếu " + p.soBienLai()
                     + " cho hộ " + ho.maCanHo() + ", tổng "
                     + tien(p.tongTien()) + ".");
-            thanhCong.setVisible(true);
-            cuonToiThongBao();
+            inBienLai.hienNut(nutInBienLai, p);
         } catch (LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
             // Câu báo từ DAO khi khoản phải nộp đã đổi ở máy khác.
@@ -272,7 +280,21 @@ public class ThuTienController {
         }
     }
 
+    private void hienThanhCong(String s) {
+        loi.setVisible(false);
+        thanhCong.setText(s);
+        thanhCong.setVisible(true);
+        cuonToiThongBao();
+    }
+
+    /** Chưa in được thì giữ nút để bấm in lại. */
+    private void chuaInDuoc(String s) {
+        hienLoi(s);
+        nutInBienLai.setVisible(true);
+    }
+
     private void hienLoi(String s) {
+        nutInBienLai.setVisible(false);
         thanhCong.setVisible(false); loi.setText(s); loi.setVisible(true);
         cuonToiThongBao();
     }
@@ -283,6 +305,7 @@ public class ThuTienController {
     private void anThongBao() {
         loi.setVisible(false);
         thanhCong.setVisible(false);
+        nutInBienLai.setVisible(false);
     }
     private static String tien(long n) {
         return NumberFormat.getIntegerInstance(VI).format(n) + " đ";

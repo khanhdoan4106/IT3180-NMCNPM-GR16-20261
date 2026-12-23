@@ -1,7 +1,9 @@
 package com.bluemoon.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
@@ -46,6 +48,13 @@ class BienLaiServiceTest {
         assertThrows(LoiKhongCoQuyen.class, () -> BienLaiService
                 .kiemTraDuocIn(bienLai(BigDecimal.ONE, 0, false)));
         assertEquals(0, dao.soLanIn);
+    }
+
+    /** Phiếu 0 đ không có biên lai nên không hiện nút "In biên lai". */
+    @Test
+    void chiPhieuCoThuTienMoiCoBienLai() {
+        assertFalse(BienLaiService.coBienLai(new BigDecimal("0.00")));
+        assertTrue(BienLaiService.coBienLai(BigDecimal.ONE));
     }
 
     private static final class BienLaiDaoGia implements BienLaiDao {

@@ -1,5 +1,6 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.dao.BienLaiDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
@@ -10,6 +11,7 @@ import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.TrangThaiDongGop;
+import com.bluemoon.service.BienLaiService;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
@@ -25,11 +27,13 @@ import javafx.beans.property.StringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -52,6 +56,10 @@ public class DongGopController {
 
     @FXML
     private ScrollPane cuon;
+    @FXML
+    private HBox hangThongBao;
+    @FXML
+    private Button nutInBienLai;
     @FXML
     private Label thongBaoLoi;
     @FXML
@@ -86,6 +94,10 @@ public class DongGopController {
     /** Đang xếp ô số tiền xuống hàng riêng. */
     private boolean xepDoc;
 
+    private final InBienLai inBienLai = new InBienLai(
+            new BienLaiService(new BienLaiDaoJdbc()),
+            this::chuaInDuoc, this::hienThanhCong);
+
     /** Dùng các DAO JDBC mặc định. */
     public DongGopController() {
         this(new DongGopService(new HoGiaDinhDaoJdbc(),
@@ -106,6 +118,7 @@ public class DongGopController {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
         thongBaoThanhCong.managedProperty()
                 .bind(thongBaoThanhCong.visibleProperty());
+        InBienLai.ganHang(hangThongBao, nutInBienLai);
         lblKhongCoQuy.managedProperty().bind(lblKhongCoQuy.visibleProperty());
         oHo.setConverter(new StringConverter<>() {
             @Override
@@ -364,6 +377,7 @@ public class DongGopController {
                     + ho.maCanHo() + (phieu.tongTien().signum() == 0
                     ? ", không thu tiền."
                     : ", tổng " + SoTien.dinhDangDong(phieu.tongTien()) + "."));
+            inBienLai.hienNut(nutInBienLai, phieu);
         } catch (LoiNghiepVu | IllegalArgumentException | LoiKhongCoQuyen
                 | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -405,9 +419,17 @@ public class DongGopController {
     private void anThongBao() {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
+        nutInBienLai.setVisible(false);
+    }
+
+    /** Chưa in được thì giữ nút để bấm in lại. */
+    private void chuaInDuoc(String cau) {
+        hienLoi(cau);
+        nutInBienLai.setVisible(true);
     }
 
     private void hienLoi(String cau) {
+        nutInBienLai.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         thongBaoLoi.setText(cau);
         thongBaoLoi.setVisible(true);
