@@ -7,10 +7,11 @@ import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
-import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 import javafx.beans.property.SimpleStringProperty;
@@ -28,8 +29,6 @@ import javafx.scene.control.TextField;
  */
 public class TraCuuPhiController {
 
-    private static final DateTimeFormatter DINH_DANG_NGAY =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final NumberFormat DINH_DANG_TIEN =
             NumberFormat.getNumberInstance(VI_VN);
@@ -126,7 +125,7 @@ public class TraCuuPhiController {
         cotTenKhoanPhi.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().nhanKhoanPhi()));
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().hanNop().format(DINH_DANG_NGAY)));
+                Ngay.hanNop(d.getValue().hanNop(), LocalDate.now())));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangTien(d.getValue().soTien())));
     }

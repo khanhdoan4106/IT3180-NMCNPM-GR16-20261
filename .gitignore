@@ -31,6 +31,8 @@ Thumbs.db
 Desktop.ini
 # Cấu hình cục bộ (chứa mật khẩu DB)
 config/db.properties
+# Nơi nộp, số tài khoản in trên thông báo phí, mỗi nơi một khác
+config/thong-tin-thu-phi.properties
 .env
 *.log
 # Tệp log lỗi của ứng dụng (bluemoon.log, tệp xoay vòng và tệp khóa)

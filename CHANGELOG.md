@@ -13,6 +13,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Thu khoản bắt buộc, Đóng góp tự nguyện: lập phiếu xong có nút "In biên lai"
   cạnh câu báo, mở hộp xem trước như ở màn Phiếu thu (`InBienLai`). Phiếu 0 đ
   không có nút.
+- Thông báo phí: in nơi nộp, số tài khoản, điện thoại liên hệ nếu có tệp
+  `config/thong-tin-thu-phi.properties` (mẫu kèm theo, xem
+  [setup.md](docs/setup.md)). Không có tệp thì không in.
 
 ### Sửa lỗi
 
@@ -54,6 +57,16 @@ CSDL.
   nhận trước.
 - Tổng thu tháng ở Trang chính không còn lệch mốc tháng khi máy đặt múi giờ
   khác Việt Nam.
+- Thông báo phí: khoản đã sửa tiền ghi "Đã điều chỉnh, số gốc …" ở cột Chi tiết
+  tính; câu nhắc ghi "chậm nhất ngày …"; khoản quá hạn tính tới ngày in ghi
+  "Quá hạn", cả ở Tra cứu phí.
+- Biên lai A5: 9 khoản nằm gọn một trang, kể cả bản in lại; nhiều trang thì
+  trang cuối luôn có ít nhất một khoản đi cùng tổng và chỗ ký (`ChiaTrang`).
+- Báo cáo nhân khẩu in nền trắng; không có ai thì chữ trong bảng khớp câu báo.
+- Ô chọn có chữ gợi ý hiện lại gợi ý sau khi lưu xong hoặc nhập lại.
+- Hủy phiếu: hộp nhập lý do ghi rõ số phiếu, căn hộ, số tiền.
+- Mất kết nối MySQL: Báo cáo thu báo lỗi màu đỏ ngay trên màn; câu báo khuyên
+  thử lại, chỉ bảo mở lại ứng dụng khi vừa sửa tệp cấu hình.
 
 ### Thay đổi
 

@@ -246,6 +246,8 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 - Số tiền có dấu chấm ngăn cách hàng nghìn và đơn vị: "1.250.000 đ".
 - Diện tích luôn hai chữ số lẻ, dấu phẩy thập phân, kèm đơn vị: "75,50 m²";
   ô nhập nhận cả dấu phẩy lẫn dấu chấm.
+- Hạn nộp viết "chậm nhất ngày dd/MM/yyyy"; đã qua hạn thì thêm dòng "Quá hạn"
+  (`Ngay.hanNop`), cả trên màn và giấy in.
 - Ngày dạng `dd/MM/yyyy`; ô ngày trống có gợi ý "ngày/tháng/năm".
 - Bảng trống nói vì sao trống và làm gì tiếp: chưa có dữ liệu ("Chưa có hộ
   nào đang ở. Nhập thông tin ở trên rồi bấm “Lưu hộ gia đình”.") khác với

@@ -22,7 +22,7 @@ public class ThongBaoPhiDaoJdbc implements ThongBaoPhiDao {
 
     private static final String SQL_CHON_KHOAN = "SELECT pn.id, pn.ho_id, "
     + "dt.thang, kp.ten AS ten_khoan, pn.dien_tich, pn.don_gia, "
-    + "pn.so_tien, pn.so_luong, kp.cach_tinh "
+    + "pn.so_tien, pn.so_tien_goc, pn.so_luong, kp.cach_tinh "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
@@ -118,6 +118,7 @@ public class ThongBaoPhiDaoJdbc implements ThongBaoPhiDao {
                 kq.getBigDecimal("dien_tich"),
                 kq.getBigDecimal("don_gia"),
                 kq.getBigDecimal("so_tien"),
+                kq.getBigDecimal("so_tien_goc"),
                 kq.getInt("so_luong"),
                 CachTinhPhi.valueOf(kq.getString("cach_tinh")));
     }

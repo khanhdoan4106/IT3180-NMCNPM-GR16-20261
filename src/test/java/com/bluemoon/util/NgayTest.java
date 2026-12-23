@@ -88,4 +88,12 @@ class NgayTest {
         assertNull(Ngay.loiCua(""));
         assertNull(Ngay.loiCua(null));
     }
+
+    @Test
+    void hanNopQuaNgayThiGhiQuaHan() {
+        LocalDate han = LocalDate.of(2026, 11, 30);
+        assertEquals("30/11/2026", Ngay.hanNop(han, han));
+        assertEquals("30/11/2026\nQuá hạn",
+                Ngay.hanNop(han, han.plusDays(1)));
+    }
 }

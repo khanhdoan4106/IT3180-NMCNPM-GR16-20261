@@ -172,6 +172,7 @@ hợp trên MySQL thật (lớp `*IT`): đặt `BLUEMOON_DB_URL`, `BLUEMOON_DB_U
 │   └── start-backup.vbs.example   mẫu tự chạy sao lưu khi đăng nhập Windows
 ├── config/
 │   ├── db.properties.example   mẫu cấu hình kết nối
+│   ├── thong-tin-thu-phi.properties.example   mẫu nơi nộp, số tài khoản
 │   └── checkstyle.xml   luật quy ước mã: dòng tối đa 80 cột, không tab
 ├── docs/
 │   ├── requirements/    01–11: wish list → user story → backlog

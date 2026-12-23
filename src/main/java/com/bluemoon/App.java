@@ -98,7 +98,8 @@ public class App extends Application {
         NHAT_KY.log(System.Logger.Level.DEBUG, "Không kết nối được CSDL",
                 loi.getCause());
         HopThoai.baoLoi("Không kết nối được cơ sở dữ liệu",
-                loi.getMessage());
+                loi.getMessage() + " Ứng dụng sẽ đóng, xử lý xong thì mở "
+                + "lại.");
         Platform.exit();
     }
 }

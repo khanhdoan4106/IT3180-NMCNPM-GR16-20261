@@ -9,7 +9,9 @@ import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ListCell;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -233,6 +235,30 @@ public final class GiaoDienChung {
         return Math.max(0, Math.min(1, dinh / thua));
     }
 
+    /**
+     * Ô chọn có chữ gợi ý: xóa lựa chọn thì hiện lại gợi ý. Ô mặc định của
+     * JavaFX chỉ hiện gợi ý trước lần chọn đầu tiên.
+     */
+    private static <T> void giuGoiY(ComboBox<T> oChon) {
+        if (oChon.isEditable() || oChon.getButtonCell() != null
+                || oChon.getPromptText() == null
+                || oChon.getPromptText().isEmpty()) {
+            return;
+        }
+        oChon.setButtonCell(new ListCell<>() {
+            @Override
+            protected void updateItem(T muc, boolean trong) {
+                super.updateItem(muc, trong);
+                if (trong || muc == null) {
+                    setText(oChon.getPromptText());
+                } else {
+                    setText(oChon.getConverter() == null ? muc.toString()
+                            : oChon.getConverter().toString(muc));
+                }
+            }
+        });
+    }
+
     /** Nút không rút gọn chữ; nút nguy hiểm đứng tách khỏi nút bên cạnh. */
     private static void chuanHoaNut(Button nut) {
         nut.setMinWidth(Region.USE_PREF_SIZE);
@@ -263,6 +289,8 @@ public final class GiaoDienChung {
             chuanHoaNut(nut);
         } else if (goc instanceof TextField) {
             chongLapLai(goc);
+        } else if (goc instanceof ComboBox<?> oChon) {
+            giuGoiY(oChon);
         } else if (goc instanceof GridPane luoi
                 && luoi.getStyleClass().contains(LOP_LUOI_FORM)
                 && luoi.getColumnConstraints().size() == LuoiForm.SO_COT_RONG) {

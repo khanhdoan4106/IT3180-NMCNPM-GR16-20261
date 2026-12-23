@@ -14,8 +14,8 @@ public enum LoaiLoiCsdl {
 
     /** Không tới được máy chủ MySQL (chưa chạy, sai địa chỉ, mất mạng). */
     KHONG_TOI_MAY_CHU("Không kết nối được máy chủ MySQL. Kiểm tra MySQL "
-            + "đã chạy và địa chỉ trong url của config/db.properties đúng, "
-            + "rồi mở lại ứng dụng."),
+            + "đã chạy và mạng đang có, rồi thử lại. Nếu vừa sửa "
+            + "config/db.properties thì mở lại ứng dụng."),
 
     /** MySQL từ chối tên đăng nhập hoặc mật khẩu. */
     SAI_DANG_NHAP("MySQL từ chối tên đăng nhập hoặc mật khẩu. Kiểm tra "
@@ -25,12 +25,12 @@ public enum LoaiLoiCsdl {
     /** Tài khoản MySQL chưa được cấp quyền trên CSDL. */
     KHONG_CO_QUYEN("Tài khoản MySQL chưa được cấp quyền trên CSDL "
             + "bluemoon. Chạy lệnh GRANT trong docs/setup.md, mục 3, "
-            + "rồi mở lại ứng dụng."),
+            + "rồi thử lại."),
 
     /** Chưa tạo CSDL hoặc thiếu bảng. */
     CHUA_DUNG_CSDL("Chưa có CSDL bluemoon hoặc thiếu bảng. Chạy "
             + "database/schema.sql rồi database/seed.sql bằng tài khoản "
-            + "root (docs/setup.md, mục 3), rồi mở lại ứng dụng."),
+            + "root (docs/setup.md, mục 3), rồi thử lại."),
 
     /** Lỗi khác khi đọc hoặc ghi dữ liệu. */
     KHAC("Không đọc hoặc ghi được dữ liệu. Thử lại; nếu vẫn lỗi, kiểm tra "

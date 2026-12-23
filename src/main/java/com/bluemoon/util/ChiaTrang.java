@@ -34,8 +34,9 @@ public final class ChiaTrang {
     /**
      * Chia các dòng theo chiều cao vào các trang; phần tổng cuối chỉ nằm ở
      * trang cuối và không bị cắt: nếu trang cuối không còn đủ chỗ cho phần
-     * tổng thì phần tổng sang một trang mới không có dòng nào. Dòng cao hơn
-     * cả trang vẫn được đặt riêng một trang.
+     * tổng thì phần tổng sang trang mới cùng dòng cuối cùng, để trang cuối
+     * không chỉ có tổng. Dòng quá cao để đi cùng phần tổng thì ở lại trang
+     * trước. Dòng cao hơn cả trang vẫn được đặt riêng một trang.
      *
      * @param ds các dòng cần chia, theo thứ tự
      * @param cao chiều cao của từng dòng
@@ -66,8 +67,13 @@ public final class ChiaTrang {
         if (caoTong <= conLai) {
             cacTrang.add(new Trang<>(dangXep, true));
         } else {
+            List<T> theoTong = new ArrayList<>();
+            if (dangXep.size() > 1 && cao.applyAsDouble(
+                    dangXep.getLast()) + caoTong <= caoTrang) {
+                theoTong.add(dangXep.removeLast());
+            }
             cacTrang.add(new Trang<>(dangXep, false));
-            cacTrang.add(new Trang<>(List.of(), true));
+            cacTrang.add(new Trang<>(theoTong, true));
         }
         return cacTrang;
     }

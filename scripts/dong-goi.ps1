@@ -50,7 +50,7 @@ try {
 
     $CauHinh = Join-Path $UngDung "config"
     New-Item -ItemType Directory -Force $CauHinh | Out-Null
-    Copy-Item (Join-Path $Goc "config\db.properties.example") $CauHinh
+    Copy-Item (Join-Path $Goc "config\*.example") $CauHinh
 
     # Chan cuoi: khong bao gio de lot tep cau hinh that vao ban dong goi.
     if (Get-ChildItem $UngDung -Recurse -Filter "db.properties") {

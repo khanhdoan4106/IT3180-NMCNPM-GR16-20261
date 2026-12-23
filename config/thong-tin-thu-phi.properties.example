@@ -1,0 +1,7 @@
+# Thông tin in cuối thông báo phí gửi cư dân. Không bắt buộc.
+# Sao chép tệp này thành config/thong-tin-thu-phi.properties, thay chữ trong
+# <...> bằng thông tin thật, lưu bằng mã UTF-8.
+# Để trống hoặc giữ nguyên <...> ở dòng nào thì dòng đó không in.
+noi_nop=<nơi nộp tiền và giờ làm việc>
+so_tai_khoan=<số tài khoản, ngân hàng, tên chủ tài khoản>
+dien_thoai=<số điện thoại ban quản trị>

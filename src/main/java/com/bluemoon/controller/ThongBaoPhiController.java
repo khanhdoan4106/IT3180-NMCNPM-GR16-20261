@@ -2,6 +2,7 @@ package com.bluemoon.controller;
 
 import com.bluemoon.dao.DotThuDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
+import com.bluemoon.config.ThongTinThuPhi;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.ThongBaoPhiDaoJdbc;
 import com.bluemoon.model.DongThongBaoPhi;
@@ -33,6 +34,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.print.PageLayout;
 import javafx.print.PageOrientation;
 import javafx.print.Paper;
@@ -507,7 +509,8 @@ public class ThongBaoPhiController {
             String ten = kemThang
                     ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
                     : d.tenKhoanPhi();
-            String[] o = {ten, chiTietTinh(d), Ngay.dinhDang(d.hanNop()),
+            String[] o = {ten, chiTietTinh(d),
+                Ngay.hanNop(d.hanNop(), LocalDate.now()),
                 SoTien.dinhDangDong(d.soTien())};
             ds.add(new DongIn(hangKhoan(o, false, rong), true));
         }
@@ -516,29 +519,60 @@ public class ThongBaoPhiController {
     /**
      * Chữ ở cột "Chi tiết tính" của thông báo: số xe hoặc diện tích nhân
      * đơn giá. Tiền thu hộ lấy theo thông báo của nhà cung cấp, không có
-     * đơn giá.
+     * đơn giá. Khoản đã sửa tiền ghi thêm số gốc, vì số tiền không còn bằng
+     * phép nhân; lý do sửa không in cho cư dân.
      *
      * @param d khoản trong thông báo
      * @return chữ in ở cột chi tiết
      */
     static String chiTietTinh(DongThongBaoPhi d) {
-        return switch (d.cachTinh()) {
+        String cach = switch (d.cachTinh()) {
             case THU_HO -> "Theo thông báo";
             case THEO_XE_MAY, THEO_O_TO -> d.soLuong() + " xe × "
                     + SoTien.dinhDangDong(d.donGia());
             default -> DienTich.dinhDang(d.dienTich()) + " × "
                     + SoTien.dinhDangDong(d.donGia());
         };
+        return d.daDieuChinh() ? cach + "\nĐã điều chỉnh, số gốc "
+                + SoTien.dinhDangDong(d.soTienGoc()) : cach;
+    }
+
+    /**
+     * Câu nhắc hạn nộp cuối thông báo; khoản đã quá hạn tính tới ngày in thì
+     * không nhắc một ngày đã qua.
+     *
+     * @param cacKhoan các khoản trong thông báo
+     * @param ngayIn ngày in
+     * @return câu nhắc
+     */
+    static String cauHanNop(List<DongThongBaoPhi> cacKhoan,
+            LocalDate ngayIn) {
+        LocalDate han = cacKhoan.stream().map(DongThongBaoPhi::hanNop)
+                .max(LocalDate::compareTo).orElse(ngayIn);
+        if (han.isBefore(ngayIn)) {
+            return "Các khoản trên đã quá hạn, quý cư dân vui lòng nộp "
+                    + "ngay. Xin cảm ơn!";
+        }
+        boolean coQuaHan = cacKhoan.stream()
+                .anyMatch(d -> d.hanNop().isBefore(ngayIn));
+        return "Quý cư dân vui lòng nộp đủ chậm nhất ngày "
+                + Ngay.dinhDang(han)
+                + (coQuaHan ? "; khoản ghi “Quá hạn” vui lòng nộp ngay" : "")
+                + ". Xin cảm ơn!";
     }
 
     private static VBox taoPhanTong(ThongBaoPhiHo tb) {
+        List<DongThongBaoPhi> cacKhoan =
+                new ArrayList<>(tb.cacKhoanNoTruoc());
+        cacKhoan.addAll(tb.cacKhoanThangNay());
         VBox phanTong = new VBox(10, new Separator(),
                 hangTong("TỔNG CỘNG CẦN ĐÓNG:",
                         SoTien.dinhDangDong(tb.tongCanDong()), true),
-                nhan("Quý cư dân vui lòng nộp đủ trước ngày "
-                        + Ngay.dinhDang(tb.thang().atEndOfMonth())
-                        + ". Xin cảm ơn!",
+                nhan(cauHanNop(cacKhoan, LocalDate.now()),
                         "-fx-font-size: 14px;"));
+        for (String dong : ThongTinThuPhi.cacDong(ThongTinThuPhi.TEP)) {
+            phanTong.getChildren().add(nhan(dong, "-fx-font-size: 14px;"));
+        }
         phanTong.setPadding(new Insets(6, 0, 0, 0));
         return phanTong;
     }
@@ -566,6 +600,7 @@ public class ThongBaoPhiController {
                 l.setAlignment(Pos.CENTER_RIGHT);
                 l.setPadding(new Insets(0, 4, 0, 0));
             }
+            GridPane.setValignment(l, VPos.TOP);
             hang.add(l, c, 0);
         }
         return hang;

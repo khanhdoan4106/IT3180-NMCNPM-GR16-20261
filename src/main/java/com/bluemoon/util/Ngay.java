@@ -181,6 +181,17 @@ public final class Ngay {
     }
 
     /**
+     * Hạn nộp trên màn hình và giấy in; đã qua hạn thì thêm dòng "Quá hạn".
+     *
+     * @param han ngày cuối cùng còn được nộp đúng hạn
+     * @param tinhToi ngày xem hoặc ngày in
+     * @return vd "30/11/2026" hoặc "30/11/2026\nQuá hạn"
+     */
+    public static String hanNop(LocalDate han, LocalDate tinhToi) {
+        return dinhDang(han) + (han.isBefore(tinhToi) ? "\nQuá hạn" : "");
+    }
+
+    /**
      * Câu báo cho chữ trong ô ngày; ô trống không tính là sai.
      *
      * @param chuoi chữ trong ô
