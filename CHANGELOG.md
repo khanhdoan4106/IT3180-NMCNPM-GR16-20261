@@ -38,9 +38,30 @@ CSDL.
 - Mã căn hộ lưu chữ hoa; kiểm tra trùng không phân biệt chữ hoa, chữ thường.
 - Nhật ký: dòng mới của phương tiện và khoản thu tự nguyện ghi mã căn hộ, tên
   hình thức, ngày dd/MM/yyyy, tiền có dấu chấm. Dòng cũ giữ nguyên.
+- Ô ngày: ngày không có thật (30/02/1985) báo ngay dưới ô, giữ chữ đã gõ và
+  không lưu; trước đây ô lặng lẽ trả về ngày cũ. Áp dụng cho mọi ô ngày
+  (`Ngay`, `LoiDuoiO`).
+- Hộ gia đình: ngày chuyển đến không được sau hôm nay. Phương tiện: ngày bắt
+  đầu gửi sau hôm nay thì hỏi lại. Chốt công nợ: nêu số hộ và mã căn hộ bị bỏ
+  qua vì chuyển đến sau tháng chốt.
+- Sửa số tiền phải nộp, Phương tiện, Tài khoản của tôi: lưu mà không đổi gì
+  thì không ghi CSDL và nhật ký; nhật ký chỉ ghi phần đã đổi.
+- Thu khoản bắt buộc: đổi sang hộ khác thì ẩn câu báo và nút In biên lai của
+  hộ trước; chọn khoản thì câu lỗi cũ tự mất; "Thu tất cả" cho biết số khoản,
+  tổng tiền và bước tiếp theo; tiền quỹ sai thì nêu tên quỹ.
+- Tra cứu phí: lọc ngay khi gõ, câu báo ghi "hộ" thay cho "phòng".
+- Nhân khẩu: chủ hộ không chuyển đi một mình được thì báo ngay, không hỏi xác
+  nhận trước.
+- Tổng thu tháng ở Trang chính không còn lệch mốc tháng khi máy đặt múi giờ
+  khác Việt Nam.
 
 ### Thay đổi
 
+- Sửa số tiền phải nộp: giảm tiền thì bắt buộc ghi lý do (giả định 74).
+- Quỹ cố định theo hộ: nhập khác mức quy định thì có dòng nhắc "Mức đề nghị
+  50.000 đ/hộ" dưới ô, vẫn lưu được (giả định 23).
+- Đóng góp tự nguyện: hình thức thanh toán không đặt sẵn Tiền mặt, phải chọn
+  như tab Thu khoản bắt buộc.
 - Tài liệu hiện hành ghi thống nhất một lần UAT, ngày 15/12/2026. Biên bản họp
   và mục của các bản đã phát hành giữ nguyên.
 

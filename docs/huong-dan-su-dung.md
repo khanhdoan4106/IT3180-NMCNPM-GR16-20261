@@ -209,7 +209,8 @@ nhập thu hộ, in thông báo và thu phí của tháng đó.
 - Chốt lại một tháng đã chốt thì chỉ thêm khoản còn thiếu, không đổi khoản đã
   có.
 - Sửa tiền của một hộ, ví dụ miễn giảm: chọn khoản, bấm **Sửa số tiền**, nhập
-  số mới và lý do, bấm **Lưu số tiền**. Nhập 0 nếu miễn hẳn.
+  số mới và lý do, bấm **Lưu số tiền**. Giảm tiền thì bắt buộc ghi lý do. Nhập 0
+  nếu miễn hẳn.
 - Khoản đã thu tiền thì phải hủy phiếu thu trước khi sửa.
 
 ## 8. Nhập thu hộ điện, nước, internet
@@ -256,7 +257,7 @@ Thông báo ghi khoản của tháng, các khoản tháng trước chưa đóng 
 ## 10. Thu tiền
 
 Mở **Thu phí**. Tab **Tra cứu phí** cho biết hộ nào còn nợ gì: gõ mã căn hộ hoặc
-tên chủ hộ (không cần dấu) rồi bấm **Tra cứu**.
+tên chủ hộ (không cần dấu), danh sách lọc ngay khi gõ.
 
 Thu tiền ở tab **Thu khoản bắt buộc**:
 

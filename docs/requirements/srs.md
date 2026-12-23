@@ -167,7 +167,8 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
    diện tích × đơn giá, vd căn 72,5 m² với phí dịch vụ 5.000 đ/m² phải nộp
    362.500 đ. *Đã có.*
 4. **Sửa khoản phải nộp nếu cần** (UC013, US-008), vd miễn phí cho hộ khó
-   khăn; khoản đã có phiếu thu thì không sửa được. *Đã có (AC-025,
+   khăn; giảm tiền phải ghi lý do (giả định 74); khoản đã có phiếu thu thì
+   không sửa được. *Đã có (AC-025,
    AC-026).*
 5. **In thông báo phí** cho từng hộ (UC015, US-015), có màn xem trước.
    *Đã có.*
@@ -205,7 +206,7 @@ thêm hộ đến hủy phiếu thu.
 
 ### 2.6. Giả định và phụ thuộc
 
-Nhóm đã chốt 73 giả định cho những chỗ đề bài chưa nói rõ; toàn văn và
+Nhóm đã chốt 74 giả định cho những chỗ đề bài chưa nói rõ; toàn văn và
 ngày chốt ở [11-chot-va-gia-dinh.md](11-chot-va-gia-dinh.md). Các giả định
 ảnh hưởng nhiều tới yêu cầu:
 
@@ -267,7 +268,7 @@ công nợ của tháng, không phải lập tay.
 |---|---|---|---|---|
 | US-005 | UC011 | Tính phí tự động, cập nhật đơn giá | AC-015 – AC-018: phí = diện tích × đơn giá; phí quản lý mặc định 7.000 đ/m², đổi được; đơn giá phí dịch vụ ngoài 2.500 – 16.500 đ/m² bị chặn; tổng hiển thị chính xác | Đã có trên `main` |
 | US-006 | UC012 | Tạo khoản thu tự nguyện | AC-019 – AC-021: khoản mới hiện trong danh mục; trùng tên trong cùng đợt thì báo; không nhập số tiền cố định vẫn lưu được | Đã có trên `main` |
-| US-008 | UC013 | Sửa khoản phải nộp của một hộ | AC-025 – AC-026: chưa có thanh toán thì lưu giá trị mới; đã có thanh toán thì từ chối, yêu cầu hủy phiếu trước | Đã có trên `main` |
+| US-008 | UC013 | Sửa khoản phải nộp của một hộ | AC-025 – AC-026: chưa có thanh toán thì lưu giá trị mới; đã có thanh toán thì từ chối, yêu cầu hủy phiếu trước; giảm tiền thì bắt buộc ghi lý do (giả định 74) | Đã có trên `main` |
 | US-009 | UC014 | Chốt công nợ | AC-027 – AC-029: tạo khoản phải nộp cho mọi hộ đang ở; chốt lại không tạo trùng; hộ chưa có diện tích bị bỏ qua và cảnh báo | Đã có trên `main` (gồm nhắc chốt trên Trang chính) |
 | US-015 | UC015 | In thông báo phí cho từng hộ | AC-044 – AC-045: thông báo liệt kê khoản và số tiền cần đóng; hộ không có khoản thì báo | Đã có trên `main` (màn Thông báo phí, có xem trước, in nhiều trang) |
 
@@ -285,7 +286,7 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
-| US-010 | UC016 | Tra cứu phí theo mã phòng | AC-030 – AC-032: hiện hộ và các khoản chưa đóng; mã không có thì báo "Không tìm thấy phòng"; kết quả dưới 3 giây | Đã có trên `main` (màn Thu phí, tab Tra cứu phí); AC-032 kiểm bằng tay, chưa đo |
+| US-010 | UC016 | Tra cứu phí theo mã phòng | AC-030 – AC-032: hiện hộ và các khoản chưa đóng; mã không có thì báo "Không tìm thấy hộ"; kết quả dưới 3 giây | Đã có trên `main` (màn Thu phí, tab Tra cứu phí); AC-032 kiểm bằng tay, chưa đo |
 | US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172) |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã có trên `main` (#173); dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
