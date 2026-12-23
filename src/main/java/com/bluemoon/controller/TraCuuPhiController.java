@@ -196,7 +196,7 @@ public class TraCuuPhiController {
                 xoaChiTietCongNo();
             }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
+            hienLoi(CauBaoThuPhi.khiDoc(loi));
         }
     }
 
@@ -222,7 +222,7 @@ public class TraCuuPhiController {
             bangKhoanNo.getItems().setAll(kq.cacKhoanNo());
             nhanTongCongNo.setText(dinhDangTien(kq.tongNo()));
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
+            hienLoi(CauBaoThuPhi.khiDoc(loi));
         }
     }
 

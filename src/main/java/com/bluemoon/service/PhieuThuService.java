@@ -1,15 +1,19 @@
 package com.bluemoon.service;
 
+import com.bluemoon.dao.LoiPhieuChuaRo;
 import com.bluemoon.dao.PhieuThuDao;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauLapPhieu;
 import com.bluemoon.util.ManHinh;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 /**
@@ -31,8 +35,19 @@ public class PhieuThuService {
     /** Ghi chú tối đa (cột phieu_thu.ghi_chu). */
     public static final int GHI_CHU_TOI_DA = 255;
 
+    /** Câu báo khi có thu tiền mà chưa chọn hình thức (AC-038). */
+    public static final String LOI_THIEU_HINH_THUC =
+            "Vui lòng chọn hình thức thanh toán.";
+
     /** Lý do hủy tối đa (cột phieu_thu.ly_do_huy). */
     public static final int LY_DO_HUY_TOI_DA = 200;
+
+    /**
+     * Phiếu của lần thu trước chưa rõ đã lưu hay chưa. Dùng chung cho mọi
+     * màn thu và giữ cả khi chuyển màn, để không lập phiếu mới trước khi
+     * kiểm xong.
+     */
+    private static volatile PhieuChuaRo chuaRo;
 
     private final PhieuThuDao phieuThuDao;
 
@@ -55,15 +70,65 @@ public class PhieuThuService {
      * @throws LoiNghiepVu khi dữ liệu phiếu không hợp lệ, hộ đã chuyển đi
      *         mà phiếu có đóng góp, hoặc một khoản phải nộp không còn khớp
      *         CSDL (giả định 34)
+     * @throws LoiPhieuDaLuuTruoc khi phiếu chưa rõ của lần trước đã lưu;
+     *         lần này không lập phiếu
+     * @throws LoiPhieuChuaRo khi mất kết nối lúc lưu và chưa kiểm được
      */
     public PhieuThu lapPhieu(YeuCauLapPhieu yc) {
         NguoiDung nguoiThu = PhanQuyen.yeuCau(ManHinh.THU_PHI);
+        kiemPhieuTruoc();
         YeuCauLapPhieu daKiem = kiemTra(yc);
         try {
             return phieuThuDao.lapPhieu(daKiem, nguoiThu);
+        } catch (LoiPhieuChuaRo e) {
+            chuaRo = e.phieu();
+            throw e;
         } catch (IllegalArgumentException | IllegalStateException e) {
             throw new LoiNghiepVu(e.getMessage());
         }
+    }
+
+    /**
+     * Kiểm phiếu chưa rõ của lần trước, nếu có; gọi trước mọi lần lập phiếu.
+     *
+     * @throws LoiPhieuDaLuuTruoc khi phiếu đó đã lưu
+     * @throws LoiPhieuChuaRo khi vẫn chưa kiểm được
+     */
+    void kiemPhieuTruoc() {
+        PhieuChuaRo truoc = chuaRo;
+        if (truoc == null) {
+            return;
+        }
+        Optional<PhieuThu> daLuu = phieuThuDao.timPhieu(truoc);
+        chuaRo = null;
+        if (daLuu.isPresent()) {
+            throw new LoiPhieuDaLuuTruoc(truoc, daLuu.get());
+        }
+    }
+
+    /**
+     * Phiếu của lần thu trước còn chưa rõ đã lưu hay chưa.
+     *
+     * @return phiếu cần kiểm, rỗng khi không có
+     */
+    public static Optional<PhieuChuaRo> phieuChuaRo() {
+        return Optional.ofNullable(chuaRo);
+    }
+
+    /**
+     * Mô tả ngắn để tìm lại phiếu chưa rõ.
+     *
+     * @param phieu phiếu chưa rõ
+     * @return vd "PT-2026-00051 (hộ A0101, 350.000 đ)"
+     */
+    public static String moTa(PhieuChuaRo phieu) {
+        return phieu.phieu().soBienLai() + " (hộ " + phieu.maCanHo() + ", "
+                + SoTien.dinhDangDong(phieu.phieu().tongTien()) + ")";
+    }
+
+    /** Bỏ phiếu chưa rõ đang giữ, để mỗi test bắt đầu từ đầu. */
+    static void quenPhieuChuaRo() {
+        chuaRo = null;
     }
 
     /**
@@ -144,7 +209,7 @@ public class PhieuThuService {
             tong = tong.add(soTien);
         }
         if (tong.signum() > 0 && yc.hinhThuc() == null) {
-            throw new LoiNghiepVu("Vui lòng chọn hình thức thanh toán.");
+            throw new LoiNghiepVu(LOI_THIEU_HINH_THUC);
         }
         if (yc.nguoiNop() != null
                 && yc.nguoiNop().strip().length() > NGUOI_NOP_TOI_DA) {

@@ -29,6 +29,7 @@ import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -42,6 +43,7 @@ import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -524,8 +526,9 @@ public class NhanKhauController {
             String chuHoMoi = ungVien.stream()
                     .filter(nk -> nk.id() == ketQua.get().chuHoMoiId())
                     .map(NhanKhau::hoTen).findFirst().orElse("");
-            hienThanhCong("Đã đổi chủ hộ " + ho.maCanHo() + " thành "
-                    + chuHoMoi + ".");
+            hienThanhCong(cauDaDoiChuHo(ho.maCanHo(), chuHoMoi,
+                    chuHoCu == null ? null : chuHoCu.hoTen(),
+                    ungVien.size() - 1));
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -563,7 +566,8 @@ public class NhanKhauController {
                         QuanHe.VO_CHONG, QuanHe.CON,
                         QuanHe.BO_ME, QuanHe.KHAC));
         chonQuanHeCu.setPrefWidth(260);
-        chonQuanHeCu.setValue(QuanHe.VO_CHONG);
+        // Không điền sẵn: đoán sai thì sổ hộ ghi sai quan hệ.
+        chonQuanHeCu.setPromptText("Chọn quan hệ...");
         chonQuanHeCu.disableProperty().bind(oRoiHo.selectedProperty());
 
         Label chuHoHienTai = new Label(
@@ -575,9 +579,11 @@ public class NhanKhauController {
                 chonQuanHeCu);
         Label nhanQuanHeCu = (Label) khoiQuanHeCu.getChildren().get(0);
         // Chủ hộ cũ rời hộ thì không cần quan hệ mới.
-        oRoiHo.selectedProperty().addListener((o, cu, moi) ->
-                nhanQuanHeCu.setText("Quan hệ mới của chủ hộ cũ"
-                        + (moi ? "" : " *")));
+        oRoiHo.selectedProperty().addListener((o, cu, moi) -> {
+            nhanQuanHeCu.setText("Quan hệ mới của chủ hộ cũ"
+                    + (moi ? "" : " *"));
+            LoiDuoiO.an(chonQuanHeCu);
+        });
         VBox noiDung = new VBox(
                 dauKhung("ĐỔI CHỦ HỘ", "Hộ " + ho.maCanHo()
                         + ": chọn thành viên đang ở làm chủ hộ mới. Các ô có "
@@ -591,8 +597,27 @@ public class NhanKhauController {
 
         HopThoai.ganKieu(hopThoai);
         hopThoai.getDialogPane().setContent(noiDung);
-        hopThoai.getDialogPane().lookupButton(nutLuu).getStyleClass()
-                .add("nut-chinh");
+        Node luu = hopThoai.getDialogPane().lookupButton(nutLuu);
+        luu.getStyleClass().add("nut-chinh");
+        luu.addEventFilter(ActionEvent.ACTION, suKien -> {
+            if (!oRoiHo.isSelected() && chonQuanHeCu.getValue() == null) {
+                LoiDuoiO.hien(chonQuanHeCu, "Vui lòng chọn quan hệ của chủ "
+                        + "hộ cũ với chủ hộ mới.");
+                chonQuanHeCu.requestFocus();
+                hopThoai.getDialogPane().getScene().getWindow().sizeToScene();
+                suKien.consume();
+                return;
+            }
+            NhanKhau moi = chonMoi.getValue();
+            if (moi != null && chuaDu18(moi.ngaySinh(), LocalDate.now())
+                    && !HopThoai.xacNhan("Chủ hộ mới chưa đủ 18 tuổi?",
+                            moi.hoTen() + " sinh ngày "
+                            + Ngay.dinhDang(moi.ngaySinh()) + ", chưa đủ 18 "
+                            + "tuổi. Kiểm tra lại người được chọn; vẫn đúng "
+                            + "thì lưu.", "Vẫn lưu", "Chọn lại")) {
+                suKien.consume();
+            }
+        });
         hopThoai.setResultConverter(nut -> {
             if (nut != nutLuu || chonMoi.getValue() == null) {
                 return null;
@@ -603,6 +628,37 @@ public class NhanKhauController {
         });
         return hopThoai.showAndWait();
     }
+
+    /**
+     * Người này còn thiếu tuổi thành niên hay không.
+     *
+     * @param ngaySinh ngày sinh, có thể {@code null}
+     * @param homNay ngày tính tuổi
+     * @return {@code true} khi chưa đủ 18 tuổi
+     */
+    static boolean chuaDu18(LocalDate ngaySinh, LocalDate homNay) {
+        return ngaySinh != null && ngaySinh.plusYears(18).isAfter(homNay);
+    }
+
+    /**
+     * Câu báo sau khi đổi chủ hộ. Còn thành viên khác thì nhắc xem lại quan
+     * hệ của họ, vì phần mềm không tự suy ra được.
+     *
+     * @param maCanHo mã căn hộ
+     * @param chuHoMoi tên chủ hộ mới
+     * @param chuHoCu tên chủ hộ cũ, có thể {@code null}
+     * @param soNguoiKhac số thành viên ngoài chủ hộ cũ và chủ hộ mới
+     * @return câu báo
+     */
+    static String cauDaDoiChuHo(String maCanHo, String chuHoMoi,
+            String chuHoCu, int soNguoiKhac) {
+        return "Đã đổi chủ hộ " + maCanHo + " thành " + chuHoMoi + "."
+                + (soNguoiKhac <= 0 ? "" : " Quan hệ của " + soNguoiKhac
+                        + " thành viên khác vẫn ghi theo chủ hộ cũ"
+                        + (chuHoCu == null ? "" : " (" + chuHoCu + ")")
+                        + "; hãy xem lại và sửa cho đúng.");
+    }
+
     @FXML
     private void taiLaiThanhVien() {
         anThongBao();

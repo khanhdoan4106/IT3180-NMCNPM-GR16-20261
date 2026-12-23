@@ -4,20 +4,25 @@ import com.bluemoon.dao.BienLaiDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.LoiPhieuChuaRo;
 import com.bluemoon.dao.PhieuThuDaoJdbc;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.service.BienLaiService;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.service.LoiPhieuDaLuuTruoc;
+import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
@@ -80,6 +85,10 @@ public class DongGopController {
     @FXML
     private Label lblTong;
     @FXML
+    private Label nhanHoThu;
+    @FXML
+    private Label nhanTongThu;
+    @FXML
     private ComboBox<HinhThucThanhToan> oHinhThuc;
     @FXML
     private TextField oNguoiNop;
@@ -96,6 +105,8 @@ public class DongGopController {
      * số tiền (kèm dòng lỗi), nhãn ô số tiền khi xếp dọc.
      */
     private final List<Node[]> hangQuy = new ArrayList<>();
+    /** Phiếu chưa rõ do chính form này gửi đi lưu, nội dung còn trên form. */
+    private PhieuChuaRo phieuCuaForm;
     /** Đang xếp ô số tiền xuống hàng riêng. */
     private boolean xepDoc;
 
@@ -125,10 +136,14 @@ public class DongGopController {
                 .bind(thongBaoThanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
         lblKhongCoQuy.managedProperty().bind(lblKhongCoQuy.visibleProperty());
+        nhanTongThu.textProperty().bind(lblTong.textProperty());
         OChonHo.gan(oHo, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHo.valueProperty().addListener((o, cu, moi) -> {
+            nhanHoThu.setText(moi == null ? CauBaoThuPhi.nhanHo(null, null)
+                    : CauBaoThuPhi.nhanHo(moi.maCanHo(), moi.tenChuHo()));
             anThongBao();
             hienTrangThai();
+            nhacPhieuChuaRo();
         });
         oHinhThuc.setItems(FXCollections.observableArrayList(
                 HinhThucThanhToan.values()));
@@ -148,6 +163,7 @@ public class DongGopController {
         ngheKhung();
         taiLai();
         FormNhapDo.theoDoi(this::duLieuNhap);
+        FormNhapDo.nhacKhiRoi(CauBaoThuPhi::nhacPhieuChuaRo);
     }
 
     /** Dữ liệu chưa lưu; hộ đang chọn chỉ để xem nên không tính. */
@@ -175,8 +191,9 @@ public class DongGopController {
             }
             dungLuoi(service.quyDangMo());
             hienTrangThai();
+            nhacPhieuChuaRo();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
+            hienLoi(CauBaoThuPhi.khiDoc(loi));
         }
     }
 
@@ -275,7 +292,7 @@ public class DongGopController {
             try {
                 daGhi = service.dongGopCuaHo(ho.id());
             } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-                hienLoi(loi.getMessage());
+                hienLoi(CauBaoThuPhi.khiDoc(loi));
             }
         }
         for (KhoanPhi quy : quyTheoMa.values()) {
@@ -396,37 +413,71 @@ public class DongGopController {
             GiaoDienChung.cuonToi(cuon, oSaiDau.getParent());
             return;
         }
+        if (CauBaoThuPhi.baoThieuHinhThuc(oHinhThuc, soTien.values().stream()
+                .reduce(BigDecimal.ZERO, BigDecimal::add), cuon)) {
+            return;
+        }
+        boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
         try {
             PhieuThu phieu = service.ghiDongGop(ho.id(), soTien,
                     oHinhThuc.getValue(), oNguoiNop.getText(),
                     oGhiChu.getText());
-            for (TextField o : oTheoQuy.values()) {
-                o.clear();
-            }
-            oNguoiNop.clear();
-            oGhiChu.clear();
-            oHinhThuc.setValue(null);
-            capNhatTong();
+            xoaFormDaLuu();
             hienTrangThai();
-            hienThanhCong("Đã lập phiếu " + phieu.soBienLai() + " cho hộ "
+            hienThanhCong("Đã lưu phiếu " + phieu.soBienLai() + " cho hộ "
                     + ho.maCanHo() + (phieu.tongTien().signum() == 0
                     ? ", không thu tiền."
                     : ", tổng " + SoTien.dinhDangDong(phieu.tongTien()) + "."));
             inBienLai.hienNut(nutInBienLai, phieu);
+        } catch (LoiPhieuDaLuuTruoc loi) {
+            daLuuTuLanTruoc(loi, ho);
         } catch (LoiNghiepVu | IllegalArgumentException | LoiKhongCoQuyen
                 | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
+            if (loi instanceof LoiPhieuChuaRo moi && !coPhieuCho) {
+                phieuCuaForm = moi.phieu();
+            }
+            hienLoi(CauBaoThuPhi.khiLuu(loi));
         }
+    }
+
+    /** Còn phiếu chưa rõ thì nhắc đi kiểm (đổi hộ, tải lại, nhập lại). */
+    private void nhacPhieuChuaRo() {
+        String nhac = CauBaoThuPhi.nhacPhieuChuaRo();
+        if (nhac != null) {
+            hienLoi(nhac);
+        }
+    }
+
+    /**
+     * Lần trước thật ra đã lưu. Form còn đúng phiếu đó thì xóa trắng như
+     * vừa lưu xong; là phiếu khác thì giữ nguyên để lưu tiếp.
+     */
+    private void daLuuTuLanTruoc(LoiPhieuDaLuuTruoc loi, HoGiaDinh ho) {
+        boolean cungPhieu = phieuCuaForm != null
+                && phieuCuaForm.phieu().hoId() == ho.id();
+        phieuCuaForm = null;
+        if (cungPhieu) {
+            xoaFormDaLuu();
+            hienTrangThai();
+        }
+        hienThanhCong(loi.getMessage() + (cungPhieu ? ""
+                : CauBaoThuPhi.formConLai(ho.maCanHo())));
+        inBienLai.hienNut(nutInBienLai, loi.phieu());
     }
 
     /** Xóa các ô đã nhập. */
     @FXML
     public void nhapLai() {
         anThongBao();
+        anLoiCacO();
+        xoaFormDaLuu();
+        nhacPhieuChuaRo();
+    }
+
+    private void xoaFormDaLuu() {
         for (TextField o : oTheoQuy.values()) {
             o.clear();
         }
-        anLoiCacO();
         oNguoiNop.clear();
         oGhiChu.clear();
         oHinhThuc.setValue(null);
@@ -455,6 +506,7 @@ public class DongGopController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         nutInBienLai.setVisible(false);
+        LoiDuoiO.an(oHinhThuc);
     }
 
     /** Chưa in được thì giữ nút để bấm in lại. */

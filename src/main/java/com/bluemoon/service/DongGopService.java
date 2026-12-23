@@ -126,6 +126,8 @@ public class DongGopService {
     public PhieuThu ghiDongGop(int hoId,
             Map<Integer, BigDecimal> soTienTheoQuy,
             HinhThucThanhToan hinhThuc, String nguoiNop, String ghiChu) {
+        PhanQuyen.yeuCau(ManHinh.THU_PHI);
+        phieuThuService.kiemPhieuTruoc();
         List<DongPhieuThu> cacDong = taoCacDongGop(hoId, soTienTheoQuy);
         return phieuThuService.lapPhieu(new YeuCauLapPhieu(hoId, cacDong,
                 hinhThuc, nguoiNop, ghiChu));
@@ -150,6 +152,7 @@ public class DongGopService {
             Map<Integer, BigDecimal> soTienTheoQuy,
             HinhThucThanhToan hinhThuc, String nguoiNop, String ghiChu) {
         PhanQuyen.yeuCau(ManHinh.THU_PHI);
+        phieuThuService.kiemPhieuTruoc();
         List<DongPhieuThu> cacDong = new ArrayList<>(khoanBatBuoc);
         if (!soTienTheoQuy.isEmpty()) {
             cacDong.addAll(taoCacDongGop(hoId, soTienTheoQuy));

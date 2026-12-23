@@ -128,7 +128,8 @@ diện tích mới.
 2. Chọn **Chủ hộ mới**.
 3. Chọn quan hệ mới của chủ hộ cũ, hoặc đánh dấu **Chủ hộ cũ rời hộ (chuyển
    đi)**.
-4. Bấm **Lưu chủ hộ mới**.
+4. Bấm **Lưu chủ hộ mới**. Chủ hộ mới chưa đủ 18 tuổi thì phần mềm hỏi lại.
+5. Xem lại quan hệ của các thành viên khác, vì vẫn đang ghi theo chủ hộ cũ.
 
 ### Chuyển đi
 
@@ -221,7 +222,8 @@ nhập thu hộ, in thông báo và thu phí của tháng đó.
 
 - Chỉ chốt được tháng này hoặc tháng đã qua.
 - Chốt lại một tháng đã chốt thì chỉ thêm khoản còn thiếu, không đổi khoản đã
-  có.
+  có. Khoản thêm mới, kể cả của tháng cũ, tính theo đơn giá hiện nay ở Danh mục
+  khoản thu.
 - Sửa tiền của một hộ, ví dụ miễn giảm: chọn khoản, bấm **Sửa số tiền**, nhập
   số mới và lý do, bấm **Lưu số tiền**. Giảm tiền thì bắt buộc ghi lý do. Nhập 0
   nếu miễn hẳn.
@@ -285,8 +287,9 @@ Thu tiền ở tab **Thu khoản bắt buộc**:
 2. Đánh dấu các khoản hộ nộp, hoặc bấm **Thu tất cả**.
 3. Hộ đóng thêm quỹ thì nhập số tiền ở khung "Đóng góp tự nguyện cùng phiếu".
 4. Chọn **Hình thức thanh toán**: Tiền mặt hoặc Chuyển khoản. Người nộp không
-   phải chủ hộ thì ghi tên vào ô **Người nộp**.
-5. Đối chiếu **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận thu**.
+   phải chủ hộ thì ghi tên vào ô **Người nộp**; để trống thì phiếu ghi tên chủ
+   hộ.
+5. Đối chiếu hộ và **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận thu**.
 
 ![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
 
@@ -385,6 +388,8 @@ Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 | Phần mềm báo | Cách xử lý |
 |---|---|
 | "Không kết nối được máy chủ MySQL" khi đang dùng | Kiểm tra máy chủ dữ liệu và mạng rồi bấm lại; không cần mở lại phần mềm |
+| "Phiếu chưa lưu, vì không kết nối được…" ở màn Thu phí | Phiếu chắc chắn chưa ghi. Có mạng lại thì bấm lưu lần nữa |
+| "Chưa rõ phiếu PT-… đã lưu hay chưa" | Đừng thu tiền lần nữa. Có mạng lại thì bấm lưu: phần mềm kiểm phiếu đó trước và không ghi trùng. Cũng có thể mở màn Phiếu thu, tìm đúng số biên lai trong câu báo |
 | "Không kết nối được cơ sở dữ liệu" khi mở | Kiểm tra máy chủ dữ liệu đã bật và mạng đang có, rồi mở lại. Vẫn lỗi thì báo người phụ trách cài đặt |
 | "Tên đăng nhập hoặc mật khẩu không đúng." | Kiểm tra phím Caps Lock và bộ gõ tiếng Việt. Quên mật khẩu thì nhờ Quản trị viên đặt lại |
 | "Tài khoản này đã bị khóa." | Nhờ Quản trị viên mở khóa |

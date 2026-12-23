@@ -71,10 +71,15 @@ public class ThongBaoPhiController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     /** Khoảng cách giữa các dòng của trang thông báo. */
     private static final double KHOANG_DONG = 4;
+    /** Khoảng cách giữa các dòng ở phần đầu và phần tổng. */
+    private static final double KHOANG_KHOI = 6;
     private static final double KHOANG_COT = 8;
+    /** Lề giấy A4, tính bằng điểm (0,5 inch) như biên lai. */
+    private static final double LE_A4 = 36;
     /** Phần chừa thêm dưới đáy vùng in để không dòng nào sát mép. */
     private static final double DU_PHONG = 4;
-    private static final double[] TY_LE_COT = {0.34, 0.28, 0.18, 0.20};
+    /** Đủ để "Phí dịch vụ (11/2026)" và hạn kèm "Quá hạn" nằm một dòng. */
+    private static final double[] TY_LE_COT = {0.285, 0.255, 0.28, 0.18};
     private static final String[] DAU_BANG =
         {"Khoản thu", "Chi tiết tính", "Hạn nộp", "Số tiền"};
 
@@ -362,7 +367,7 @@ public class ThongBaoPhiController {
         Printer mayIn = congViec.getPrinter();
         congViec.getJobSettings().setPageLayout(mayIn.createPageLayout(
                 Paper.A4, PageOrientation.PORTRAIT,
-                Printer.MarginType.DEFAULT));
+                LE_A4, LE_A4, LE_A4, LE_A4));
         Window cuaSo = bangHo.getScene() == null
                 ? null : bangHo.getScene().getWindow();
         if (!congViec.showPrintDialog(cuaSo)) {
@@ -388,7 +393,7 @@ public class ThongBaoPhiController {
      * (giả định 35, ui.md: chữ trang in giữ 14 px).
      */
     static VBox taoTrangThongBao(ThongBaoPhiHo tb, double rong) {
-        VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb));
+        VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb, true));
         for (DongIn d : taoCacDongThan(tb, rong)) {
             trang.getChildren().add(d.nut());
         }
@@ -412,7 +417,7 @@ public class ThongBaoPhiController {
             double cao) {
         List<DongIn> cacDong = taoCacDongThan(tb, rong);
         VBox phanTong = taoPhanTong(tb);
-        VBox doThu = new VBox(KHOANG_DONG, taoPhanDau(tb),
+        VBox doThu = new VBox(KHOANG_DONG, taoPhanDau(tb, true),
                 hangKhoan(DAU_BANG, true, rong), chanTrang(1, 1));
         for (DongIn d : cacDong) {
             doThu.getChildren().add(d.nut());
@@ -441,7 +446,8 @@ public class ThongBaoPhiController {
         List<VBox> ketQua = new ArrayList<>();
         for (int i = 0; i < cacTrang.size(); i++) {
             ChiaTrang.Trang<DongIn> t = cacTrang.get(i);
-            VBox trang = new VBox(KHOANG_DONG, taoPhanDau(tb));
+            VBox trang = new VBox(KHOANG_DONG,
+                    taoPhanDau(tb, i == 0));
             if (!t.dong().isEmpty() && t.dong().get(0).laKhoan()) {
                 trang.getChildren().add(hangKhoan(DAU_BANG, true, rong));
             }
@@ -472,7 +478,11 @@ public class ThongBaoPhiController {
     private record DongIn(Region nut, boolean laKhoan) {
     }
 
-    private static VBox taoPhanDau(ThongBaoPhiHo tb) {
+    /**
+     * Phần đầu của một trang. Số phải đóng ghi ngay đầu trang 1 để in nhiều
+     * trang vẫn thấy; các trang sau thì không lặp lại.
+     */
+    private static VBox taoPhanDau(ThongBaoPhiHo tb, boolean trangDau) {
         String thangStr = tenThang(tb.thang());
         Label donVi = nhan("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON",
                 "-fx-font-size: 14px; -fx-font-weight: bold;");
@@ -482,11 +492,17 @@ public class ThongBaoPhiController {
                 + "   |   Chủ hộ: " + tb.tenChuHo()
                 + (tb.dangO() ? "" : " (Đã chuyển đi)");
         Label thongTinHo = nhan(dongHo, "-fx-font-size: 14px;");
+        HBox.setHgrow(thongTinHo, Priority.ALWAYS);
         Label ngayLap = nhan("Ngày lập: " + Ngay.dinhDang(LocalDate.now()),
                 "-fx-font-size: 14px;");
-        VBox phanDau = new VBox(10, donVi, tieuDe, thongTinHo, ngayLap,
-                new Separator());
-        phanDau.setPadding(new Insets(0, 0, 6, 0));
+        ngayLap.setMinWidth(Region.USE_PREF_SIZE);
+        VBox phanDau = new VBox(KHOANG_KHOI, donVi, tieuDe,
+                new HBox(12, thongTinHo, ngayLap));
+        if (trangDau) {
+            phanDau.getChildren().add(hangTong("TỔNG CẦN ĐÓNG:",
+                    SoTien.dinhDangDong(tb.tongCanDong()), true));
+        }
+        phanDau.getChildren().add(new Separator());
         return phanDau;
     }
 
@@ -521,7 +537,7 @@ public class ThongBaoPhiController {
                     ? d.tenKhoanPhi() + " (" + tenThang(d.thangDot()) + ")"
                     : d.tenKhoanPhi();
             String[] o = {ten, chiTietTinh(d),
-                Ngay.hanNop(d.hanNop(), LocalDate.now()),
+                Ngay.hanNop(d.hanNop(), LocalDate.now()).replace('\n', ' '),
                 SoTien.dinhDangDong(d.soTien())};
             ds.add(new DongIn(hangKhoan(o, false, rong), true));
         }
@@ -529,7 +545,7 @@ public class ThongBaoPhiController {
 
     /**
      * Chữ ở cột "Chi tiết tính" của thông báo: số xe hoặc diện tích nhân
-     * đơn giá. Tiền thu hộ lấy theo thông báo của nhà cung cấp, không có
+     * đơn giá. Tiền thu hộ lấy theo hóa đơn của nhà cung cấp, không có
      * đơn giá. Khoản đã sửa tiền ghi thêm số gốc, vì số tiền không còn bằng
      * phép nhân; lý do sửa không in cho cư dân.
      *
@@ -538,7 +554,7 @@ public class ThongBaoPhiController {
      */
     static String chiTietTinh(DongThongBaoPhi d) {
         String cach = switch (d.cachTinh()) {
-            case THU_HO -> "Theo thông báo";
+            case THU_HO -> "Theo hóa đơn của nhà cung cấp";
             case THEO_XE_MAY, THEO_O_TO -> d.soLuong() + " xe × "
                     + SoTien.dinhDangDong(d.donGia());
             default -> DienTich.dinhDang(d.dienTich()) + " × "
@@ -576,7 +592,7 @@ public class ThongBaoPhiController {
         List<DongThongBaoPhi> cacKhoan =
                 new ArrayList<>(tb.cacKhoanNoTruoc());
         cacKhoan.addAll(tb.cacKhoanThangNay());
-        VBox phanTong = new VBox(10, new Separator(),
+        VBox phanTong = new VBox(KHOANG_KHOI, new Separator(),
                 hangTong("TỔNG CỘNG CẦN ĐÓNG:",
                         SoTien.dinhDangDong(tb.tongCanDong()), true),
                 nhan(cauHanNop(cacKhoan, LocalDate.now()),

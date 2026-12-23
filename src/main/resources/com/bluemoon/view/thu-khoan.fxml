@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <ScrollPane xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
@@ -52,8 +53,13 @@
     <VBox styleClass="khung" spacing="8">
         <Label text="XÁC NHẬN PHIẾU THU" styleClass="tieu-de-khung"/>
         <GridPane hgap="12" vgap="8">
+            <rowConstraints>
+                <RowConstraints valignment="BASELINE"/>
+            </rowConstraints>
             <Label text="Hình thức thanh toán *" styleClass="nhan-truong" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="oHinhThuc" maxWidth="Infinity" promptText="Chọn hình thức..." GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                <ComboBox fx:id="oHinhThuc" maxWidth="Infinity" promptText="Chọn hình thức..."/>
+            </VBox>
             <Label text="Người nộp" styleClass="nhan-truong" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
             <TextField fx:id="oNguoiNop" promptText="Họ tên, nếu khác chủ hộ" prefWidth="260" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
             <Label text="Ghi chú" styleClass="nhan-truong" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
@@ -61,8 +67,11 @@
         </GridPane>
         <HBox alignment="CENTER_RIGHT" spacing="10">
             <Label fx:id="nhanNgayThu" text="Ngày thu dự kiến"/>
-            <Label text="Tổng phiếu:"/><Label fx:id="nhanTongPhieu" text="0 đ"/>
-            <Button text="Xác nhận thu" onAction="#xacNhanThu" styleClass="nut-chinh"/>
+        </HBox>
+        <HBox alignment="CENTER_RIGHT" spacing="10">
+            <Label fx:id="nhanHoThu" text="Chưa chọn hộ" styleClass="gia-tri-chi-xem" wrapText="true" minHeight="-Infinity"/>
+            <Label text="Tổng phiếu:" minWidth="-Infinity"/><Label fx:id="nhanTongPhieu" text="0 đ" styleClass="gia-tri-chi-xem" minWidth="-Infinity"/>
+            <Button text="Xác nhận thu" minWidth="-Infinity" onAction="#xacNhanThu" styleClass="nut-chinh"/>
         </HBox>
     </VBox>
   </VBox></content>

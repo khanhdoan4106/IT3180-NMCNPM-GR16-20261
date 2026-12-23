@@ -25,14 +25,14 @@
 | STT | Thực hiện bởi | Hành động |
 |---:|---|---|
 | 1 | Quản trị viên | Chọn hộ đang ở trên màn Nhân khẩu và nhấn "Đổi chủ hộ". |
-| 2 | View | Hiển thị hộp thoại có chủ hộ hiện tại và danh sách các thành viên đang ở khác của hộ; chọn sẵn thành viên đầu danh sách và quan hệ "Vợ/Chồng" cho chủ hộ cũ. |
+| 2 | View | Hiển thị hộp thoại có chủ hộ hiện tại và danh sách các thành viên đang ở khác của hộ; chọn sẵn thành viên đầu danh sách; quan hệ mới của chủ hộ cũ để trống, phải tự chọn. |
 | 3 | Quản trị viên | Chọn thành viên làm chủ hộ mới; chọn quan hệ mới của chủ hộ cũ hoặc đánh dấu "Chủ hộ cũ rời hộ (chuyển đi)"; nhấn "Lưu chủ hộ mới". |
-| 4 | Controller | Lấy lựa chọn từ hộp thoại và gọi Service. |
+| 4 | Controller | Thiếu quan hệ mới của chủ hộ cũ thì báo dưới ô; chủ hộ mới chưa đủ 18 tuổi thì hỏi lại, không chặn; rồi lấy lựa chọn từ hộp thoại và gọi Service. |
 | 5 | Service | Kiểm tra quyền; kiểm tra yêu cầu có hộ, chủ hộ mới và quan hệ mới hợp lệ của chủ hộ cũ (hoặc chủ hộ cũ rời hộ); gọi DAO. |
 | 6 | DAO | Trong một giao dịch: khóa dòng hộ và các nhân khẩu của hộ; kiểm tra hộ đang ở, còn thành viên khác đang ở, có chủ hộ và người được chọn đang ở trong hộ; đổi chủ hộ cũ sang quan hệ mới hoặc đánh dấu đã chuyển đi; đặt người được chọn làm chủ hộ; ghi lịch sử biến động; ghi nhật ký `DOI_CHU_HO`; xác nhận giao dịch. |
 | 7 | Service | Trả kết quả đổi chủ hộ. |
 | 8 | Controller | Nhận kết quả và yêu cầu View cập nhật. |
-| 9 | View | Hiển thị "Đã đổi chủ hộ" và danh sách thành viên với chủ hộ mới. |
+| 9 | View | Hiển thị "Đã đổi chủ hộ", nhắc xem lại quan hệ của các thành viên khác (nếu có) và danh sách thành viên với chủ hộ mới. |
 
 ## Luồng thay thế và ngoại lệ
 

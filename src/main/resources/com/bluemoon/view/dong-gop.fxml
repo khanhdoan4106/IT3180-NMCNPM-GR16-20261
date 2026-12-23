@@ -7,6 +7,7 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Tab Đóng góp tự nguyện (US-007, UC018): chọn hộ, nhập số tiền cho các
@@ -66,10 +67,14 @@
                        minHeight="-Infinity"/>
             </VBox>
             <GridPane hgap="16" vgap="10">
+                <rowConstraints>
+                    <RowConstraints valignment="BASELINE"/>
+                </rowConstraints>
                 <Label text="Hình thức thanh toán *" styleClass="nhan-truong"
                        GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <ComboBox fx:id="oHinhThuc" promptText="Chọn hình thức..." prefWidth="200"
-                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <VBox spacing="4" GridPane.rowIndex="0" GridPane.columnIndex="1">
+                    <ComboBox fx:id="oHinhThuc" promptText="Chọn hình thức..." prefWidth="200"/>
+                </VBox>
                 <Label text="Người nộp" styleClass="nhan-truong"
                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                 <TextField fx:id="oNguoiNop" promptText="Họ tên, nếu khác chủ hộ"
@@ -80,6 +85,11 @@
                 <TextField fx:id="oGhiChu" promptText="Tùy chọn" onAction="#luu"
                            GridPane.rowIndex="2" GridPane.columnIndex="1"/>
             </GridPane>
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <Label fx:id="nhanHoThu" text="Chưa chọn hộ" styleClass="gia-tri-chi-xem"
+                       wrapText="true" minHeight="-Infinity"/>
+                <Label fx:id="nhanTongThu" styleClass="gia-tri-chi-xem" minWidth="-Infinity"/>
+            </HBox>
             <HBox styleClass="hang-nut">
                 <Button text="Lưu đóng góp" onAction="#luu"
                         styleClass="nut-chinh"/>

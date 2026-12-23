@@ -16,4 +16,9 @@ public final class PhienKiemThu {
     public static void batDau(NguoiDung nguoiDung) {
         PhienDangNhap.batDau(nguoiDung);
     }
+
+    /** Bỏ phiếu chưa rõ còn giữ từ kiểm thử trước. */
+    public static void quenPhieuChuaRo() {
+        PhieuThuService.quenPhieuChuaRo();
+    }
 }
