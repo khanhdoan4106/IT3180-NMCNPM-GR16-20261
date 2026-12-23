@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
  * @param tenKhoan tên khoản thu
  * @param soTien số tiền của khoản trên phiếu
  * @param laThuHo {@code true} nếu dòng thuộc khoản thu hộ điện, nước, internet
+ * @param hinhThuc hình thức thanh toán của phiếu, {@code null} khi phiếu 0 đ
  */
 public record ChiTietBaoCaoThu(
         int phieuThuId,
@@ -27,13 +28,6 @@ public record ChiTietBaoCaoThu(
         int khoanPhiId,
         String tenKhoan,
         BigDecimal soTien,
-        boolean laThuHo) {
-
-    /** Khởi tạo dòng chi tiết khoản thu chung cư (tương thích v1.0). */
-    public ChiTietBaoCaoThu(int phieuThuId, String soBienLai, String maCanHo,
-            String tenChuHo, LocalDateTime thoiDiem, BigDecimal tongPhieu,
-            int khoanPhiId, String tenKhoan, BigDecimal soTien) {
-        this(phieuThuId, soBienLai, maCanHo, tenChuHo, thoiDiem, tongPhieu,
-                khoanPhiId, tenKhoan, soTien, false);
-    }
+        boolean laThuHo,
+        HinhThucThanhToan hinhThuc) {
 }

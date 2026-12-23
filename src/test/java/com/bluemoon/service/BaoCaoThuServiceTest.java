@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.bluemoon.dao.BaoCaoThuDao;
 import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.ChiTietBaoCaoThu;
+import com.bluemoon.model.DoiChieuQuy;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
@@ -33,14 +35,17 @@ class BaoCaoThuServiceTest {
         DaoGia dao = new DaoGia(List.of(
                 new ChiTietBaoCaoThu(10, "PT-2026-00001", "A-101",
                         "Nguyễn Văn A", ngay, new BigDecimal("150000"),
-                        1, "Phí quản lý", new BigDecimal("100000")),
+                        1, "Phí quản lý", new BigDecimal("100000"),
+                        false, HinhThucThanhToan.TIEN_MAT),
                 new ChiTietBaoCaoThu(10, "PT-2026-00001", "A-101",
                         "Nguyễn Văn A", ngay, new BigDecimal("150000"),
-                        2, "Quỹ khuyến học", new BigDecimal("50000")),
+                        2, "Quỹ khuyến học", new BigDecimal("50000"),
+                        false, HinhThucThanhToan.TIEN_MAT),
                 new ChiTietBaoCaoThu(11, "PT-2026-00002", "A-102",
                         "Trần Văn B", ngay.plusDays(1),
                         new BigDecimal("100000"), 1, "Phí quản lý",
-                        new BigDecimal("100000"))));
+                        new BigDecimal("100000"), false,
+                        HinhThucThanhToan.TIEN_MAT)));
 
         BaoCaoThu baoCao = new BaoCaoThuService(dao).taoBaoCao(thang);
 
@@ -111,6 +116,57 @@ class BaoCaoThuServiceTest {
         assertThrows(LoiKhongCoQuyen.class,
                 () -> new BaoCaoThuService(new DaoGia(List.of()))
                         .cacThangChonDuoc(YearMonth.of(2026, 12)));
+    }
+
+    /** Tiền mặt + Chuyển khoản = Tổng đã nhận = chung cư + thu hộ. */
+    @Test
+    void doiChieuQuyBangTienChungCuCongThuHoKeCaPhieuGopVaPhieu0Dong() {
+        PhienDangNhap.batDau(new NguoiDung(1, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        BaoCaoThu baoCao = new BaoCaoThuService(new DaoGia(List.of(
+                // Phiếu gộp ba khoản: tổng phiếu chỉ được cộng một lần.
+                dong(1, "920000", 1, "350000", false,
+                        HinhThucThanhToan.TIEN_MAT),
+                dong(1, "920000", 2, "50000", false,
+                        HinhThucThanhToan.TIEN_MAT),
+                dong(1, "920000", 10, "520000", true,
+                        HinhThucThanhToan.TIEN_MAT),
+                dong(2, "100000", 1, "100000", false,
+                        HinhThucThanhToan.CHUYEN_KHOAN),
+                dong(3, "80000", 10, "80000", true,
+                        HinhThucThanhToan.CHUYEN_KHOAN),
+                // Phiếu 0 đ không có hình thức thanh toán.
+                dong(4, "0", 2, "0", false, null))))
+                .taoBaoCao(YearMonth.of(2026, 12));
+
+        DoiChieuQuy quy = baoCao.doiChieuQuy();
+        assertEquals(new BigDecimal("920000"), quy.tienMat());
+        assertEquals(new BigDecimal("180000"), quy.chuyenKhoan());
+        assertEquals(new BigDecimal("1100000"), quy.tongDaNhan());
+        assertEquals(new BigDecimal("600000"), quy.thuHo());
+        assertEquals(quy.tongDaNhan(),
+                baoCao.tongTien().add(baoCao.thuHo().tongTien()));
+    }
+
+    @Test
+    void thangChiCoPhieu0DongThiDoiChieuQuyBang0() {
+        PhienDangNhap.batDau(new NguoiDung(1, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        DoiChieuQuy quy = new BaoCaoThuService(new DaoGia(List.of(
+                dong(4, "0", 2, "0", false, null))))
+                .taoBaoCao(YearMonth.of(2026, 12)).doiChieuQuy();
+
+        assertEquals(0, quy.tongDaNhan().signum());
+        assertEquals(0, quy.thuHo().signum());
+    }
+
+    private static ChiTietBaoCaoThu dong(int phieu, String tongPhieu,
+            int khoan, String tien, boolean thuHo,
+            HinhThucThanhToan hinhThuc) {
+        return new ChiTietBaoCaoThu(phieu, "PT-2026-0000" + phieu, "A-101",
+                "Nguyễn Văn A", LocalDateTime.of(2026, 12, 5, 10, 0),
+                new BigDecimal(tongPhieu), khoan, "Khoản " + khoan,
+                new BigDecimal(tien), thuHo, hinhThuc);
     }
 
     private static final class DaoGia implements BaoCaoThuDao {

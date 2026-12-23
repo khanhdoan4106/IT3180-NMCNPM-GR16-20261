@@ -11,6 +11,7 @@ import com.bluemoon.dao.ThongKeKhoanThuDao;
 import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.ChiTietBaoCaoThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
@@ -93,13 +94,16 @@ class ThuHoThongKeVaBaoCaoTest {
         List<ChiTietBaoCaoThu> chiTiet = List.of(
                 new ChiTietBaoCaoThu(1, "PT-2026-00001", "A0601",
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
-                        1, "Phí quản lý", new BigDecimal("100000"), false),
+                        1, "Phí quản lý", new BigDecimal("100000"), false,
+                        HinhThucThanhToan.TIEN_MAT),
                 new ChiTietBaoCaoThu(1, "PT-2026-00001", "A0601",
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
-                        10, "Tiền điện", new BigDecimal("400000"), true),
+                        10, "Tiền điện", new BigDecimal("400000"), true,
+                        HinhThucThanhToan.TIEN_MAT),
                 new ChiTietBaoCaoThu(1, "PT-2026-00001", "A0601",
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
-                        11, "Tiền nước", new BigDecimal("120000"), true));
+                        11, "Tiền nước", new BigDecimal("120000"), true,
+                        HinhThucThanhToan.TIEN_MAT));
 
         BaoCaoThu baoCao = new BaoCaoThuService(daoGia(chiTiet))
                 .taoBaoCao(thang);
@@ -136,7 +140,8 @@ class ThuHoThongKeVaBaoCaoTest {
         List<ChiTietBaoCaoThu> chiTiet = List.of(
                 new ChiTietBaoCaoThu(2, "PT-2026-00002", "A0602",
                         "Trần Thị Bình", ngay, new BigDecimal("220000"),
-                        12, "Tiền internet", new BigDecimal("220000"), true));
+                        12, "Tiền internet", new BigDecimal("220000"), true,
+                        HinhThucThanhToan.TIEN_MAT));
 
         BaoCaoThu baoCao = new BaoCaoThuService(daoGia(chiTiet))
                 .taoBaoCao(thang);

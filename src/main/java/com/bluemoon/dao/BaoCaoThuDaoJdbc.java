@@ -3,11 +3,12 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.ChiTietBaoCaoThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +18,7 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
 
     private static final String SQL_BAO_CAO =
             "SELECT pt.id AS phieu_id, pt.nam, pt.so, pt.thoi_diem, "
+            + "pt.hinh_thuc, "
             + "pt.tong_tien, h.ma_can_ho, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
             + "kp.id AS khoan_id, kp.ten AS ten_khoan, "
@@ -60,10 +62,9 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
         try (Connection ketNoi = nguon.moKetNoi();
                 PreparedStatement lenh = ketNoi.prepareStatement(
                         SQL_BAO_CAO)) {
-            lenh.setTimestamp(1, Timestamp.valueOf(
-                    thang.atDay(1).atStartOfDay()));
-            lenh.setTimestamp(2, Timestamp.valueOf(
-                    thang.plusMonths(1).atDay(1).atStartOfDay()));
+            // Không qua Timestamp: máy đặt múi giờ khác sẽ lệch mốc tháng.
+            lenh.setObject(1, thang.atDay(1).atStartOfDay());
+            lenh.setObject(2, thang.plusMonths(1).atDay(1).atStartOfDay());
             List<ChiTietBaoCaoThu> ketQua = new ArrayList<>();
             try (ResultSet rs = lenh.executeQuery()) {
                 while (rs.next()) {
@@ -73,18 +74,23 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                                     rs.getInt("nam"), rs.getInt("so")),
                             rs.getString("ma_can_ho"),
                             rs.getString("ten_chu_ho"),
-                            rs.getTimestamp("thoi_diem").toLocalDateTime(),
+                            rs.getObject("thoi_diem", LocalDateTime.class),
                             rs.getBigDecimal("tong_tien"),
                             rs.getInt("khoan_id"),
                             rs.getString("ten_khoan"),
                             rs.getBigDecimal("so_tien"),
-                            "THU_HO".equals(rs.getString("cach_tinh"))));
+                            "THU_HO".equals(rs.getString("cach_tinh")),
+                            hinhThuc(rs.getString("hinh_thuc"))));
                 }
             }
             return List.copyOf(ketQua);
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    private static HinhThucThanhToan hinhThuc(String ma) {
+        return ma == null ? null : HinhThucThanhToan.valueOf(ma);
     }
 
     @Override

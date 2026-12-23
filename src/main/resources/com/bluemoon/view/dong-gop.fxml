@@ -17,10 +17,15 @@
             fx:id="cuon"
             styleClass="cuon-form" fitToWidth="true" hbarPolicy="NEVER">
     <VBox styleClass="noi-dung">
-        <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
-               wrapText="true" minHeight="-Infinity" visible="false"/>
-        <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
-               wrapText="true" minHeight="-Infinity" visible="false"/>
+        <HBox fx:id="hangThongBao" spacing="16" alignment="CENTER_LEFT">
+            <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
+                   wrapText="true" minHeight="-Infinity" visible="false"/>
+            <Label fx:id="thongBaoThanhCong"
+                   styleClass="thong-bao-thanh-cong"
+                   wrapText="true" minHeight="-Infinity" visible="false"/>
+            <Button fx:id="nutInBienLai" text="In biên lai"
+                    visible="false"/>
+        </HBox>
 
         <HBox styleClass="khung" alignment="CENTER_LEFT">
             <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>

@@ -5,6 +5,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -34,6 +35,16 @@
             <ComboBox fx:id="oThang" prefWidth="220" minWidth="-Infinity"/>
             <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
         </HBox>
+        <!-- So với tiền mặt trong két và sao kê ngân hàng của tháng. -->
+        <FlowPane fx:id="doiChieuQuy" styleClass="doi-chieu-quy">
+            <Label text="Đối chiếu quỹ" styleClass="nhan-truong"
+                   minWidth="-Infinity"/>
+            <Label fx:id="quyTienMat" minWidth="-Infinity"/>
+            <Label fx:id="quyChuyenKhoan" minWidth="-Infinity"/>
+            <Label fx:id="quyTong" styleClass="nhan-truong"
+                   minWidth="-Infinity"/>
+            <Label fx:id="quyThuHo" minWidth="-Infinity"/>
+        </FlowPane>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS">
             <placeholder>
                 <Label text="Không có phiếu thu nào để hiện."/>

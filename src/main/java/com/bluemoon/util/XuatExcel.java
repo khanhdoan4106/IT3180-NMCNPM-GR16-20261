@@ -1,6 +1,7 @@
 package com.bluemoon.util;
 
 import com.bluemoon.model.BaoCaoThu;
+import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.model.KhoanBaoCaoThu;
@@ -35,6 +36,9 @@ public final class XuatExcel {
      * lọc được trong Excel; dấu phân nhóm theo vùng của máy mở tệp.
      */
     static final String DANG_TIEN = "#,##0\" đ\"";
+
+    /** Cột "Chủ hộ", nơi đặt chữ "Tổng cộng" của báo cáo thu. */
+    private static final int COT_NHAN_TONG = 2;
 
     private XuatExcel() {
     }
@@ -103,9 +107,9 @@ public final class XuatExcel {
 
     /**
      * Xuất báo cáo thu theo tháng gồm phần thu của chung cư và mục "Thu hộ"
-     * tách riêng (US-018, AC-118). STT và các cột tiền (kể cả dòng tổng)
-     * ghi ô kiểu số, tiền hiển thị theo {@link #DANG_TIEN}; mã căn hộ, số
-     * biên lai, ngày thu vẫn là chữ.
+     * tách riêng (US-018, AC-118), cuối tệp có mục "Đối chiếu quỹ". STT và
+     * các cột tiền (kể cả dòng tổng) ghi ô kiểu số, tiền hiển thị theo
+     * {@link #DANG_TIEN}; mã căn hộ, số biên lai, ngày thu vẫn là chữ.
      *
      * @param duongDan vị trí tệp đích
      * @param baoCao dữ liệu báo cáo thu đã tổng hợp
@@ -147,16 +151,38 @@ public final class XuatExcel {
                         .setCellValue("Thu hộ");
                 List<String> tieuDeTh = tieuDeBaoCaoThu(thuHo.cacDichVu());
                 soCotToiDa = Math.max(soCotToiDa, tieuDeTh.size());
-                ghiBang(sheet, chiSoDong, tieuDeTh,
+                chiSoDong = ghiBang(sheet, chiSoDong, tieuDeTh,
                         duLieuBaoCaoThu(thuHo.cacDichVu(), thuHo.cacPhieu(),
                                 thuHo.tongTheoDichVu(), thuHo.tongTien()),
                         kieuTien);
             }
 
+            ghiDoiChieuQuy(sheet, chiSoDong + 1, baoCao.doiChieuQuy(),
+                    kieuTien);
+            soCotToiDa = Math.max(soCotToiDa, COT_NHAN_TONG + 2);
+
             for (int i = 0; i < soCotToiDa; i++) {
                 sheet.autoSizeColumn(i);
             }
             luuWorkbook(wb, duongDan);
+        }
+    }
+
+    /** Mục "Đối chiếu quỹ" cuối tệp: nhãn và số thẳng cột dòng tổng. */
+    private static void ghiDoiChieuQuy(Sheet sheet, int chiSoBatDau,
+            DoiChieuQuy quy, CellStyle kieuTien) {
+        int chiSoDong = chiSoBatDau;
+        sheet.createRow(chiSoDong++).createCell(0)
+                .setCellValue("Đối chiếu quỹ");
+        Object[][] cacDong = {
+                {"Tiền mặt", quy.tienMat()},
+                {"Chuyển khoản", quy.chuyenKhoan()},
+                {"Tổng đã nhận", quy.tongDaNhan()},
+                {"Trong đó thu hộ", quy.thuHo()}};
+        for (Object[] dong : cacDong) {
+            Row hang = sheet.createRow(chiSoDong++);
+            ghiO(hang.createCell(COT_NHAN_TONG), dong[0], null);
+            ghiO(hang.createCell(COT_NHAN_TONG + 1), dong[1], kieuTien);
         }
     }
 

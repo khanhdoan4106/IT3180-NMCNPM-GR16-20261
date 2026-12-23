@@ -5,6 +5,7 @@ import com.bluemoon.model.BienLai;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.util.ManHinh;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -60,6 +61,16 @@ public class BienLaiService {
     }
 
     /**
+     * Phiếu 0 đ (hộ không đóng góp) chỉ để ghi nhận, không có biên lai.
+     *
+     * @param tongTien tổng tiền của phiếu
+     * @return {@code true} khi phiếu có thu tiền
+     */
+    public static boolean coBienLai(BigDecimal tongTien) {
+        return tongTien.signum() > 0;
+    }
+
+    /**
      * Kiểm tra phiếu đủ điều kiện xem/in.
      *
      * @param bienLai phiếu cần in
@@ -69,7 +80,7 @@ public class BienLaiService {
         if (bienLai == null) {
             throw new IllegalArgumentException("Vui lòng chọn phiếu thu.");
         }
-        if (bienLai.tongTien().signum() <= 0) {
+        if (!coBienLai(bienLai.tongTien())) {
             throw new IllegalArgumentException(
                     "Phiếu không thu tiền, không thể in biên lai.");
         }
