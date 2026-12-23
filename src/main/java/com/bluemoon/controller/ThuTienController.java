@@ -18,6 +18,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
+import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.SoTien;
@@ -186,6 +187,7 @@ public class ThuTienController {
         for (KhoanPhi q : ds) {
             TextField o = new TextField();
             o.setPromptText("VD: 50.000");
+            DinhDangTien.gan(o);
             o.setPrefWidth(300);
             o.textProperty().addListener((obs, cu, moi) -> capNhatTong());
             oQuy.put(q.id(), o);

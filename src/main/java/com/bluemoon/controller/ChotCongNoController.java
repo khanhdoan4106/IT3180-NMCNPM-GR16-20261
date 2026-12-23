@@ -15,6 +15,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
@@ -431,6 +432,7 @@ public class ChotCongNoController {
         TextField oSoTien = new TextField(
                 pn.soTien().setScale(0, RoundingMode.HALF_UP)
                         .toPlainString());
+        oSoTien.getStyleClass().add(DinhDangTien.LOP_O_TIEN);
         Label goiYSoTien = new Label(
                 "Nhập 0 nếu hộ được miễn đóng khoản này.");
         goiYSoTien.getStyleClass().add("chu-goi-y");

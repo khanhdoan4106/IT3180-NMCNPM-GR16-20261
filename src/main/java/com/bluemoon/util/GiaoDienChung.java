@@ -293,6 +293,9 @@ public final class GiaoDienChung {
     private static void trangTri(Node nut) {
         if (nut instanceof Label nhan) {
             DauBatBuoc.gan(nhan);
+        } else if (nut instanceof TextField o && o.getStyleClass()
+                .contains(DinhDangTien.LOP_O_TIEN)) {
+            DinhDangTien.gan(o);
         }
     }
 
