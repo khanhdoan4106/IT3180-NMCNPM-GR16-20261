@@ -323,6 +323,7 @@ public class PhuongTienController {
         Label loiNgay = new Label();
         loiNgay.getStyleClass().add("thong-bao-loi");
         loiNgay.setWrapText(true);
+        loiNgay.setMinHeight(Region.USE_PREF_SIZE);
         loiNgay.setVisible(false);
         loiNgay.managedProperty().bind(loiNgay.visibleProperty());
 

@@ -201,6 +201,9 @@ public class DanhMucKhoanThuController {
         });
 
         cboKhoanPhiBatBuoc.valueProperty().addListener((obs, cu, moi) -> {
+            if (moi != null) {
+                oDonGiaMoi.setPromptText(goiYDonGia(moi.cachTinh()));
+            }
             if (moi != null && moi.donGia() != null) {
                 lblDonGiaHienTai.setText(
                         chuDonGia(moi.donGia(), moi.cachTinh()));
@@ -304,6 +307,20 @@ public class DanhMucKhoanThuController {
     static String chuDonGia(BigDecimal donGia, CachTinhPhi cachTinh) {
         return SoTien.dinhDangDong(donGia)
                 + donViDonGia(cachTinh).substring(1);
+    }
+
+    /**
+     * Chữ gợi ý trong ô đơn giá mới, cùng cỡ tiền với khoản đang chọn.
+     *
+     * @param cachTinh cách tính của khoản đang chọn
+     * @return vd "VD: 8.000" cho phí theo m²
+     */
+    static String goiYDonGia(CachTinhPhi cachTinh) {
+        return switch (cachTinh) {
+            case THEO_XE_MAY -> "VD: 80.000";
+            case THEO_O_TO -> "VD: 1.300.000";
+            default -> "VD: 8.000";
+        };
     }
 
     private static String donViDonGia(CachTinhPhi cachTinh) {

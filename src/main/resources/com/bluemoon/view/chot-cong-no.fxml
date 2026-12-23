@@ -49,7 +49,7 @@
                     <VBox spacing="4">
                         <ComboBox fx:id="cboThang" prefWidth="220"/>
                         <Label fx:id="loiThang" styleClass="thong-bao-loi"
-                               wrapText="true" visible="false"/>
+                               wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
                     <Label fx:id="nhanTrangThaiThang"
                            styleClass="nhan-trang-thai, canh-bao"

@@ -32,7 +32,7 @@
         <HBox spacing="12" alignment="CENTER_LEFT">
             <Label text="Tháng *" styleClass="nhan-truong" minWidth="-Infinity"/>
             <ComboBox fx:id="oThang" prefWidth="220" minWidth="-Infinity"/>
-            <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true"/>
+            <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
         </HBox>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS">
             <placeholder>

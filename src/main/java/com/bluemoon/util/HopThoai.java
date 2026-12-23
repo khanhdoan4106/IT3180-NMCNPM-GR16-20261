@@ -198,6 +198,7 @@ public final class HopThoai {
     private static Label doanVan(String chu) {
         Label nhan = new Label(chu);
         nhan.setWrapText(true);
+        nhan.setMinHeight(Region.USE_PREF_SIZE);
         return nhan;
     }
 }

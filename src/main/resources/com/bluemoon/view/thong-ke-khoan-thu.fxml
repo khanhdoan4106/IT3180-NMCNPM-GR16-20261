@@ -15,7 +15,7 @@
             <Label text="Thống kê theo khoản thu"
                    styleClass="tieu-de-trang"/>
             <Label text="Xem tổng tiền đã thu của từng khoản hoặc quỹ theo đợt."
-                   styleClass="mo-ta-trang" wrapText="true"/>
+                   styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
         </VBox>
     </HBox>
     <VBox styleClass="khung" spacing="16" VBox.vgrow="ALWAYS">
@@ -23,7 +23,7 @@
             <Label text="CHỌN KHOẢN VÀ ĐỢT THU"
                    styleClass="tieu-de-khung"/>
             <Label text="Khoản bắt buộc cần chọn tháng đã chốt; khoản tự nguyện tính cả đợt."
-                   styleClass="mo-ta-khung" wrapText="true"/>
+                   styleClass="mo-ta-khung" wrapText="true" minHeight="-Infinity"/>
         </VBox>
         <HBox spacing="12">
             <VBox spacing="6">
@@ -44,6 +44,6 @@
         <Label fx:id="nhanDot" styleClass="mo-ta-khung"/>
         <Label text="TỔNG ĐÃ THU" styleClass="tieu-de-khung"/>
         <Label fx:id="nhanTong" text="–" styleClass="so-lon"/>
-        <Label fx:id="thongBao" styleClass="thong-bao-loi" wrapText="true"/>
+        <Label fx:id="thongBao" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity"/>
     </VBox>
 </VBox>

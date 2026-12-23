@@ -9,6 +9,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
@@ -110,6 +111,7 @@ public final class DieuHuong {
         Label bao = new Label(cauKhongCoQuyen(manHinh, vaiTro));
         bao.getStyleClass().add("thong-bao-loi");
         bao.setWrapText(true);
+        bao.setMinHeight(Region.USE_PREF_SIZE);
         return bao;
     }
 

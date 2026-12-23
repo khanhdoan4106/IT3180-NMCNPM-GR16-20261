@@ -15,15 +15,18 @@
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.QuanLyTaiKhoanController"
-      styleClass="khung">
+      styleClass="khung, gon">
     <VBox styleClass="dau-khung">
         <Label text="DANH SÁCH TÀI KHOẢN" styleClass="tieu-de-khung"/>
         <Label text="Tài khoản đã khóa không đăng nhập được."
                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
     </VBox>
+    <!-- Kết quả và mọi nút nhìn thấy ngay ở cửa sổ nhỏ nhất: thông báo đứng
+         trên bảng, bảng co lại nhường chỗ (ui.md). -->
+    <Label fx:id="thongBao" wrapText="true" minHeight="-Infinity" visible="false"/>
     <TableView fx:id="bangTaiKhoan" VBox.vgrow="ALWAYS" prefHeight="300"
-               minHeight="130">
+               minHeight="96">
         <columns>
             <TableColumn fx:id="cotTenDangNhap" text="Tên đăng nhập"
                          prefWidth="180"/>
@@ -36,13 +39,13 @@
             <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
         </columnResizePolicy>
     </TableView>
-    <Label fx:id="dangChon" styleClass="chu-phu" wrapText="true"/>
-    <FlowPane styleClass="hang-thao-tac">
+    <Label fx:id="dangChon" styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
+    <FlowPane styleClass="hang-thao-tac, gon">
         <HBox styleClass="hang-nut" alignment="CENTER_LEFT">
-            <Label text="Vai trò mới" styleClass="nhan-truong"
+            <Label text="Vai trò" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
             <ComboBox fx:id="vaiTroMoi" promptText="Chọn vai trò"
-                      prefWidth="200"/>
+                      prefWidth="164"/>
             <Button fx:id="nutDoiVaiTro" text="Đổi vai trò"
                     onAction="#doiVaiTro"/>
         </HBox>
@@ -51,5 +54,4 @@
         <Button fx:id="nutKhoa" text="Khóa tài khoản"
                 styleClass="nut-nguy-hiem" onAction="#khoaHoacMoKhoa"/>
     </FlowPane>
-    <Label fx:id="thongBao" wrapText="true" visible="false"/>
 </VBox>

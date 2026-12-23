@@ -32,9 +32,9 @@
     </HBox>
 
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
-           wrapText="true" visible="false"/>
+           wrapText="true" minHeight="-Infinity" visible="false"/>
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
-           wrapText="true" visible="false"/>
+           wrapText="true" minHeight="-Infinity" visible="false"/>
 
     <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
