@@ -78,7 +78,14 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   tiêu đề nếu khung là form chính), không chạy nút của khung khác trên cùng
   màn. Ô ngày và danh sách chọn dùng Enter để nhận giá trị.
 - Nút lưu của form ở hàng tiêu đề ghi "Lưu …" (vd "Lưu hộ gia đình").
-- Nhãn thông báo chỉ chiếm chỗ khi có chữ.
+- Nhãn thông báo chỉ chiếm chỗ khi có chữ. Nhãn xuống dòng luôn có
+  `minHeight="-Infinity"` (mã: `USE_PREF_SIZE`) để không bị ép còn một dòng.
+- Màn cuộn cả trang: hiện câu báo thì cuộn về đầu (`GiaoDienChung.cuonToiDau`),
+  ô sai thì cuộn tới ô đó (`GiaoDienChung.cuonToi`).
+- Việc không hoàn tác được (chốt công nợ, hủy phiếu, đánh dấu chuyển đi) hỏi
+  lại bằng `HopThoai.xacNhan`, nút mặc định là Hủy.
+- Chưa in được thì dùng một câu chung `InAn.CHUA_IN_DUOC`: JavaFX không phân
+  biệt được người dùng hủy ở hộp lưu PDF với máy in hỏng.
 - Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung.
 - Form dài: phần ô nhập cuộn được, thông báo và hàng nút luôn nhìn thấy ở
   cuối khung, hoặc nút chính ở hàng tiêu đề trang.
@@ -192,6 +199,7 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
 | Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu, khoản phí) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
+| Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |
 | Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai, Nhân khẩu bằng họ tên |
 | Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 112, ngày giờ thu 172, số biên lai 160, tiền 130 (145 nếu là tổng), trạng thái 136. Ô trống ghi "–" |
 | Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |

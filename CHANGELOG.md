@@ -5,6 +5,29 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Sửa lỗi
+
+Các lỗi chọn từ lượt kiểm tra toàn ứng dụng sau v2.0.1; không đổi cấu trúc
+CSDL.
+
+- Bảng: bấm tiêu đề cột tiền, đơn giá, diện tích, số xe, số tháng, ngày thì
+  xếp theo giá trị, không theo chữ; ô trống luôn ở cuối. Áp dụng cho mọi bảng
+  (`CotBang`, `SoSanhO`).
+- Trang chính: thẻ "Đã thu tháng này" luôn hiện đủ số tiền, hai thẻ đếm nhường
+  chỗ.
+- Mọi nhãn thông báo xuống dòng đủ chữ, không còn bị cắt "…" khi cửa sổ thấp.
+- In biên lai, thông báo phí, báo cáo nhân khẩu: hủy ở hộp lưu PDF không còn bị
+  báo là hỏng máy in và không tính là đã in (`InAn`).
+- Chốt công nợ: hỏi lại trước khi chốt, ghi rõ tháng và việc không bỏ chốt
+  được; nút mặc định là Hủy.
+- Đóng góp tự nguyện: tự cuộn tới câu báo lỗi hoặc thành công.
+- Quản lý tài khoản, Tạo tài khoản: ở cửa sổ nhỏ nhất thấy ngay câu kết quả và
+  mọi nút; vùng nhập cao hơn, tự cuộn tới ô sai đầu tiên.
+- Danh mục khoản thu: gợi ý đơn giá mới theo khoản đang chọn (m², xe máy, ô tô).
+- Mã căn hộ lưu chữ hoa; kiểm tra trùng không phân biệt chữ hoa, chữ thường.
+- Nhật ký: dòng mới của phương tiện và khoản thu tự nguyện ghi mã căn hộ, tên
+  hình thức, ngày dd/MM/yyyy, tiền có dấu chấm. Dòng cũ giữ nguyên.
+
 ### Thay đổi
 
 - Tài liệu hiện hành ghi thống nhất một lần UAT, ngày 15/12/2026. Biên bản họp

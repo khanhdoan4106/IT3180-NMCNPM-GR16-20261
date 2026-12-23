@@ -64,6 +64,8 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
   thái) và ngày dạng dd/MM/yyyy (`Ngay.dinhDang`), vd "Tạm trú: Nguyễn
   Văn A, từ 01/11/2026 đến 30/04/2027", "Vai trò: Thủ quỹ → Quản trị
   viên". Giá trị trống ghi "(trống)".
+- Tiền có dấu chấm nghìn (`SoTien`), vd "50.000 đ"; hình thức, cách tính
+  ghi tên, không ghi tên hằng trong mã.
 
 ## Kiểm soát truy cập và bất biến
 

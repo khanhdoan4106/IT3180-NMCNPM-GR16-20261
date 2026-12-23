@@ -95,6 +95,7 @@ Nên chốt công nợ ngay trong tháng. Hộ đã chuyển đi trước lúc c
 ![Màn Hộ gia đình](anh/huong-dan-su-dung/ho-gia-dinh.png)
 
 Danh sách hộ nằm ở phần dưới, tìm theo mã căn hộ hoặc tên chủ hộ. Mã căn hộ
+gõ chữ thường hay chữ hoa đều được, phần mềm lưu chữ hoa. Mã căn hộ
 không sửa được: nhập sai mã thì đánh dấu hộ đó chuyển đi rồi thêm lại. Đổi diện
 tích thì các tháng đã chốt giữ nguyên số tiền, chỉ các lần chốt sau tính theo
 diện tích mới.
@@ -198,7 +199,9 @@ Chốt công nợ là tính tiền phải nộp của mọi hộ cho một thán
 nhập thu hộ, in thông báo và thu phí của tháng đó.
 
 1. Mở **Chốt công nợ**, chọn tháng.
-2. Bấm **Chốt công nợ**. Phần mềm báo số khoản, số hộ và tổng tiền.
+2. Bấm **Chốt công nợ**, đọc lại tháng trong hộp hỏi rồi bấm **Chốt công nợ**
+   lần nữa. Chốt rồi thì không bỏ chốt được. Phần mềm báo số khoản, số hộ và
+   tổng tiền.
 
 ![Màn Chốt công nợ](anh/huong-dan-su-dung/chot-cong-no.png)
 
@@ -363,6 +366,7 @@ Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 | Tệp thu hộ báo kỳ sai dạng | Excel đã đổi `12/2026` thành ngày; định dạng cột là Văn bản rồi gõ lại |
 | "Không lưu được tệp Excel." | Đóng tệp đang mở trong Excel rồi xuất lại |
 | "Tháng MM/yyyy không có dữ liệu thu." | Tháng đó chưa có phiếu thu nào còn hiệu lực; kiểm tra lại tháng đã chọn |
+| "Chưa in được. Nếu bạn vừa hủy thì bỏ qua…" | Vừa bấm Hủy khi lưu PDF thì không cần làm gì; nếu không, kiểm tra máy in rồi in lại. Lần này không tính là đã in |
 | "Không tìm thấy máy in." | Bật máy in, kiểm tra dây hoặc mạng, rồi in lại |
 
 Dữ liệu được sao lưu theo hướng dẫn ở [backup-restore.md](backup-restore.md),
