@@ -46,7 +46,7 @@
                 <!-- Khối riêng để câu báo lỗi nằm ngay dưới ô chọn hộ. -->
                 <VBox styleClass="o-form" alignment="CENTER_LEFT">
                     <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
-                              promptText="Chọn mã căn hộ – tên chủ hộ..."/>
+                              promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
                 </VBox>
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>

@@ -22,7 +22,7 @@
     </HBox>
     <HBox styleClass="khung" spacing="8" alignment="CENTER_LEFT">
         <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
-        <ComboBox fx:id="oHo" promptText="Chọn mã căn hộ – tên chủ hộ..." prefWidth="360"/>
+        <ComboBox fx:id="oHo" promptText="Gõ mã căn hộ hoặc tên chủ hộ..." prefWidth="360"/>
         <Button text="Tải lại" onAction="#taiLai"/>
     </HBox>
     <VBox styleClass="khung" spacing="8">

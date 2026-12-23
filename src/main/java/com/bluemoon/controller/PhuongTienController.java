@@ -17,6 +17,7 @@ import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.OChonHo;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
@@ -43,7 +44,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 /**
  * Điều khiển màn hình quản lý phương tiện ({@code phuong-tien.fxml}).
@@ -143,20 +143,7 @@ public class PhuongTienController {
     }
 
     private void cauHinhChonHo() {
-        oHoGiaDinh.setConverter(new StringConverter<HoGiaDinh>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                if (ho == null) {
-                    return "";
-                }
-                return ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String s) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
     }
 
     private void cauHinhBang() {

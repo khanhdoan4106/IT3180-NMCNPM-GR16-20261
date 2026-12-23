@@ -21,6 +21,7 @@ import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
+import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -96,12 +97,7 @@ public class ThuTienController {
         loi.managedProperty().bind(loi.visibleProperty());
         thanhCong.managedProperty().bind(thanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
-        oHo.setConverter(new StringConverter<>() {
-            @Override public String toString(HoTraCuuPhi h) {
-                return h == null ? "" : h.maCanHo() + " – " + h.tenChuHo();
-            }
-            @Override public HoTraCuuPhi fromString(String s) { return null; }
-        });
+        OChonHo.gan(oHo, HoTraCuuPhi::maCanHo, HoTraCuuPhi::tenChuHo);
         oHinhThuc.getItems().setAll(HinhThucThanhToan.values());
         oHinhThuc.setConverter(new StringConverter<>() {
             @Override public String toString(HinhThucThanhToan h) {

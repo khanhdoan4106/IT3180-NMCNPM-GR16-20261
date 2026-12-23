@@ -16,6 +16,7 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.OChonHo;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -192,18 +193,7 @@ public class TamTruTamVangController {
     }
 
     private void cauHinhChonHo() {
-        oHoGiaDinh.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                return ho == null ? ""
-                        : ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String s) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHoGiaDinh.getSelectionModel().selectedItemProperty()
                 .addListener((ob, cu, moi) -> {
                     // Đổi hộ thì bỏ dở việc sửa đợt của hộ cũ.

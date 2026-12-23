@@ -18,6 +18,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -122,17 +123,7 @@ public class DongGopController {
                 .bind(thongBaoThanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
         lblKhongCoQuy.managedProperty().bind(lblKhongCoQuy.visibleProperty());
-        oHo.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                return ho == null ? "" : ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String chuoi) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHo, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHo.valueProperty().addListener((o, cu, moi) -> {
             anThongBao();
             hienTrangThai();

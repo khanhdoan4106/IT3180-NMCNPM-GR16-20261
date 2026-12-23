@@ -27,6 +27,7 @@ import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.OChonHo;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -278,20 +279,7 @@ public class NhanKhauController {
     }
 
     private void cauHinhChonHo() {
-        oHoGiaDinh.setConverter(new StringConverter<HoGiaDinh>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                if (ho == null) {
-                    return "";
-                }
-                return ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String s) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
 
         oHoGiaDinh.getSelectionModel().selectedItemProperty()
                 .addListener((ob, cu, moi) -> {
