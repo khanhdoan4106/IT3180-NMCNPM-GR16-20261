@@ -22,10 +22,13 @@ final class SoSanhO implements Comparator<Object> {
             "([-−]?)(\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,(\\d+))?"
             + "(?:\\s*(?:đ(?:/\\S+)?|m²|xe|tháng|%))?");
 
-    /** "05/09/2026", có thể kèm " 09:00" hoặc " 09:00:30". */
+    /**
+     * "05/09/2026", có thể kèm " 09:00", " 09:00:30" hoặc phần chữ sau gạch
+     * ngang như " – Quá hạn" ({@link Ngay#hanNopMotDong}).
+     */
     private static final Pattern NGAY = Pattern.compile(
             "(\\d{1,2})/(\\d{1,2})/(\\d{4})"
-            + "(?: (\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?");
+            + "(?: (\\d{1,2}):(\\d{2})(?::(\\d{2}))?)?(?:\\s+–\\s.*)?");
 
     /** "12/2026". */
     private static final Pattern THANG = Pattern.compile(

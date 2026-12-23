@@ -193,6 +193,18 @@ public final class Ngay {
     }
 
     /**
+     * Hạn nộp viết trên một dòng, cho ô của bảng. {@link SoSanhO} phải đọc
+     * được ngày trong chuỗi này để xếp cột.
+     *
+     * @param han ngày cuối cùng còn được nộp đúng hạn
+     * @param tinhToi ngày xem
+     * @return vd "30/11/2026" hoặc "30/11/2026 – Quá hạn"
+     */
+    public static String hanNopMotDong(LocalDate han, LocalDate tinhToi) {
+        return hanNop(han, tinhToi).replace("\n", " – ");
+    }
+
+    /**
      * Câu báo cho chữ trong ô ngày; ô trống không tính là sai.
      *
      * @param chuoi chữ trong ô

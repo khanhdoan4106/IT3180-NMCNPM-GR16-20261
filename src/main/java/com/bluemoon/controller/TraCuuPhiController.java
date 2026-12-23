@@ -158,8 +158,8 @@ public class TraCuuPhiController {
         cotTenKhoanPhi.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().nhanKhoanPhi()));
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
-                Ngay.hanNop(d.getValue().hanNop(), LocalDate.now())
-                        .replace("\n", " – ")));
+                Ngay.hanNopMotDong(d.getValue().hanNop(),
+                        LocalDate.now())));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangTien(d.getValue().soTien())));
     }
