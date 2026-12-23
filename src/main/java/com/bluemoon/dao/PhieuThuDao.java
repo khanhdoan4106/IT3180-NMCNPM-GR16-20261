@@ -1,10 +1,12 @@
 package com.bluemoon.dao;
 
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.model.YeuCauLapPhieu;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * Lập và đọc phiếu thu (bảng {@code phieu_thu}, {@code phieu_thu_chi_tiet},
@@ -34,9 +36,22 @@ public interface PhieuThuDao {
      * @throws IllegalStateException khi một khoản phải nộp không thuộc hộ,
      *         không khớp khoản thu, đã đổi số tiền hoặc đã được thu (giả
      *         định 34), hoặc hết số biên lai của năm
-     * @throws LoiCsdl khi lỗi CSDL
+     * @throws LoiPhieuChuaRo khi mất kết nối đúng lúc commit và chưa kiểm
+     *         lại được phiếu đã lưu hay chưa
+     * @throws LoiCsdl khi lỗi CSDL khác; chắc chắn chưa lưu gì
      */
     PhieuThu lapPhieu(YeuCauLapPhieu yc, NguoiDung nguoiThu);
+
+    /**
+     * Tìm phiếu chưa rõ đã lưu hay chưa, trên kết nối mới. Khóa dòng hộ
+     * trước để chờ giao dịch cũ kết thúc, rồi khớp số biên lai, hộ, người
+     * thu, thời điểm và tổng tiền.
+     *
+     * @param chuaRo phiếu cần kiểm
+     * @return phiếu đã lưu; rỗng khi chắc chắn chưa lưu
+     * @throws LoiPhieuChuaRo khi vẫn chưa kiểm được
+     */
+    Optional<PhieuThu> timPhieu(PhieuChuaRo chuaRo);
 
     /**
      * Tình trạng đóng góp của hộ cho từng quỹ, chỉ tính phiếu chưa hủy.

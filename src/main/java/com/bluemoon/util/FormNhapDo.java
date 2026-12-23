@@ -21,6 +21,10 @@ public final class FormNhapDo {
     /** Form của màn đang mở; màn khác được nạp thì bỏ hết. */
     private static final List<FormNhapDo> CAC_FORM = new ArrayList<>();
 
+    /** Việc của màn đang mở cần nhắc trước khi rời, dù form trống. */
+    private static final List<Supplier<String>> CAC_LOI_NHAC =
+            new ArrayList<>();
+
     private final Supplier<?> duLieu;
     private Object luc;
 
@@ -53,6 +57,20 @@ public final class FormNhapDo {
         return form;
     }
 
+    /**
+     * Thêm một lời nhắc phải hỏi trước khi rời màn hình.
+     *
+     * @param nhac cho câu nhắc, {@code null} khi không có gì cần nhắc
+     */
+    public static void nhacKhiRoi(Supplier<String> nhac) {
+        CAC_LOI_NHAC.add(nhac);
+    }
+
+    private static String cauNhac() {
+        return CAC_LOI_NHAC.stream().map(Supplier::get)
+                .filter(Objects::nonNull).findFirst().orElse(null);
+    }
+
     /** Coi dữ liệu đang có trên form là đã lưu. */
     public void datMoc() {
         luc = duLieu.get();
@@ -61,15 +79,16 @@ public final class FormNhapDo {
     /** Bỏ các form của màn cũ, gọi trước khi nạp màn khác. */
     static void boTatCa() {
         CAC_FORM.clear();
+        CAC_LOI_NHAC.clear();
     }
 
     /**
-     * Màn đang mở có dữ liệu chưa lưu hay không.
+     * Màn đang mở có dữ liệu chưa lưu hoặc có việc cần nhắc hay không.
      *
-     * @return {@code true} khi có ô khác lúc mở form
+     * @return {@code true} khi phải hỏi trước khi rời màn hình
      */
     public static boolean dangDo() {
-        return CAC_FORM.stream().anyMatch(
+        return cauNhac() != null || CAC_FORM.stream().anyMatch(
                 f -> !Objects.equals(f.luc, f.duLieu.get()));
     }
 
@@ -79,6 +98,11 @@ public final class FormNhapDo {
      * @return {@code true} khi được rời màn hình
      */
     public static boolean dongYBo() {
+        String nhac = cauNhac();
+        if (nhac != null) {
+            return HopThoai.xacNhan("Chưa rõ phiếu thu đã lưu hay chưa",
+                    nhac, "Rời màn hình", "Ở lại");
+        }
         return !dangDo() || HopThoai.xacNhan("Bỏ thay đổi?",
                 "Dữ liệu vừa nhập chưa được lưu. Rời màn hình này thì phải "
                 + "nhập lại từ đầu.", "Bỏ thay đổi", "Ở lại");

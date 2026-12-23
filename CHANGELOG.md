@@ -94,6 +94,12 @@ CSDL.
   cột đang xếp chừa chỗ cho mũi tên; ô trống hiện "–" (`CotBang`).
 - Mất kết nối MySQL: Báo cáo thu báo lỗi màu đỏ ngay trên màn; câu báo khuyên
   thử lại, chỉ bảo mở lại ứng dụng khi vừa sửa tệp cấu hình.
+- Thu phí: mất mạng đúng lúc lưu thì bấm lưu lại không ghi trùng phiếu. Phần
+  mềm mở kết nối mới để kiểm phiếu vừa gửi; chưa kiểm được thì báo chưa rõ kèm
+  số biên lai và lần bấm sau phải kiểm xong mới lập phiếu mới (`PhieuChuaRo`,
+  giả định 76). Đổi hộ hoặc rời màn lúc đó thì nhắc mở màn Phiếu thu để kiểm.
+- Thu phí: câu báo khi lưu nói trước tiên phiếu đã lưu, chưa lưu hay chưa rõ,
+  không còn nhắc MySQL và tệp cấu hình (`CauBaoThuPhi`).
 
 ### Thay đổi
 

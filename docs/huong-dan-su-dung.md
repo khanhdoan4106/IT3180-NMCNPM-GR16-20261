@@ -385,6 +385,8 @@ Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 | Phần mềm báo | Cách xử lý |
 |---|---|
 | "Không kết nối được máy chủ MySQL" khi đang dùng | Kiểm tra máy chủ dữ liệu và mạng rồi bấm lại; không cần mở lại phần mềm |
+| "Phiếu chưa lưu, vì không kết nối được…" ở màn Thu phí | Phiếu chắc chắn chưa ghi. Có mạng lại thì bấm lưu lần nữa |
+| "Chưa rõ phiếu PT-… đã lưu hay chưa" | Đừng thu tiền lần nữa. Có mạng lại thì bấm lưu: phần mềm kiểm phiếu đó trước và không ghi trùng. Cũng có thể mở màn Phiếu thu, tìm đúng số biên lai trong câu báo |
 | "Không kết nối được cơ sở dữ liệu" khi mở | Kiểm tra máy chủ dữ liệu đã bật và mạng đang có, rồi mở lại. Vẫn lỗi thì báo người phụ trách cài đặt |
 | "Tên đăng nhập hoặc mật khẩu không đúng." | Kiểm tra phím Caps Lock và bộ gõ tiếng Việt. Quên mật khẩu thì nhờ Quản trị viên đặt lại |
 | "Tài khoản này đã bị khóa." | Nhờ Quản trị viên mở khóa |

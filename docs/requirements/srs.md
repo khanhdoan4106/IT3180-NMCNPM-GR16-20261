@@ -206,7 +206,7 @@ thêm hộ đến hủy phiếu thu.
 
 ### 2.6. Giả định và phụ thuộc
 
-Nhóm đã chốt 75 giả định cho những chỗ đề bài chưa nói rõ; toàn văn và
+Nhóm đã chốt 76 giả định cho những chỗ đề bài chưa nói rõ; toàn văn và
 ngày chốt ở [11-chot-va-gia-dinh.md](11-chot-va-gia-dinh.md). Các giả định
 ảnh hưởng nhiều tới yêu cầu:
 

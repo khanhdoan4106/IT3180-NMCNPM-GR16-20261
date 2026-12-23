@@ -16,6 +16,7 @@ import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.model.TrangThaiKhoanPhi;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -300,6 +302,11 @@ class DongGopServiceTest {
         private final Map<Integer, TrangThaiDongGop> dongGop =
                 new HashMap<>();
         private int nguoiThu;
+
+        @Override
+        public Optional<PhieuThu> timPhieu(PhieuChuaRo chuaRo) {
+            return Optional.empty();
+        }
 
         @Override
         public String huyPhieu(int phieuId, String lyDo, NguoiDung nguoi,

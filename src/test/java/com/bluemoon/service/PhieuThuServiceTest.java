@@ -10,6 +10,7 @@ import com.bluemoon.dao.PhieuThuDao;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.model.VaiTro;
@@ -19,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -35,6 +37,11 @@ class PhieuThuServiceTest {
         private NguoiDung nguoiThu;
         private final List<String> huy = new ArrayList<>();
         private RuntimeException loiHuy;
+
+        @Override
+        public Optional<PhieuThu> timPhieu(PhieuChuaRo chuaRo) {
+            return Optional.empty();
+        }
 
         @Override
         public String huyPhieu(int phieuId, String lyDo, NguoiDung nguoi,
@@ -267,6 +274,11 @@ class PhieuThuServiceTest {
             @Override
             public Map<Integer, TrangThaiDongGop> dongGopCuaHo(int hoId) {
                 return Map.of();
+            }
+
+            @Override
+            public Optional<PhieuThu> timPhieu(PhieuChuaRo chuaRo) {
+                return Optional.empty();
             }
 
             @Override

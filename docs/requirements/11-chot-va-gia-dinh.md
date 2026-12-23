@@ -108,3 +108,7 @@ Giả định 74–75 bổ sung ngày 23/12/2026, sau lượt kiểm tra theo va
 
 74. **Giảm số tiền phải nộp phải ghi lý do (US-008):** số tiền mới nhỏ hơn số tiền đang lưu thì ô ghi chú là bắt buộc, để trống thì không lưu; tăng tiền hoặc giữ nguyên thì không bắt buộc. Lý do nằm trong ghi chú của khoản và trong nhật ký, không in lên giấy gửi cư dân. Lưu mà số tiền và ghi chú đều không đổi thì không ghi gì.
 75. **Nơi nộp, số tài khoản trên thông báo phí (US-015):** đọc từ tệp `config/thong-tin-thu-phi.properties` của từng nơi cài đặt, không bắt buộc, không lưu trong CSDL. Thiếu tệp hoặc để trống dòng nào thì không in dòng đó và không báo lỗi. Khoản đã sửa tiền in kèm số gốc; khoản có hạn nộp trước ngày in thì ghi "Quá hạn".
+
+Giả định 76 bổ sung ngày 23/12/2026, sau lượt rà soát ba vai.
+
+76. **Mất kết nối đúng lúc lưu phiếu thu:** lỗi xảy ra trước khi gửi lệnh lưu thì chắc chắn chưa lưu. Lỗi ở chính lệnh lưu thì chưa biết, nên phần mềm mở kết nối mới, khóa dòng hộ để chờ giao dịch cũ kết thúc rồi tìm phiếu theo số biên lai, hộ, người thu, thời điểm và tổng tiền. Tìm thấy là đã lưu; không thấy là chưa lưu và thu lại được. Chưa kiểm được thì phần mềm giữ thông tin phiếu tới khi tắt ứng dụng, và không lập phiếu nào khác trước khi kiểm xong.

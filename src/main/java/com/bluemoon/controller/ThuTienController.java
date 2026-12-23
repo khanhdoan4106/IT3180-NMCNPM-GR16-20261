@@ -4,6 +4,7 @@ import com.bluemoon.dao.BienLaiDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.LoiPhieuChuaRo;
 import com.bluemoon.dao.PhieuThuDaoJdbc;
 import com.bluemoon.dao.TraCuuPhiDaoJdbc;
 import com.bluemoon.model.DongPhieuThu;
@@ -11,11 +12,14 @@ import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.service.BienLaiService;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.service.LoiPhieuDaLuuTruoc;
+import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.DinhDangTien;
@@ -64,6 +68,8 @@ public class ThuTienController {
     private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
     /** Tên quỹ theo mã, để câu báo nêu đúng quỹ. */
     private final Map<Integer, String> tenQuy = new LinkedHashMap<>();
+    /** Phiếu chưa rõ do chính form này gửi đi lưu, nội dung còn trên form. */
+    private PhieuChuaRo phieuCuaForm;
     @FXML private ScrollPane cuon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
     @FXML private TableView<DongNo> bangNo;
@@ -127,11 +133,13 @@ public class ThuTienController {
                 anThongBao();
             }
             taiCongNo(moi);
+            nhacPhieuChuaRo();
         });
         nhanNgayThu.setText("Ngày thu dự kiến: "
                 + LocalDate.now().format(NGAY));
         taiLai();
         FormNhapDo.theoDoi(this::duLieuNhap);
+        FormNhapDo.nhacKhiRoi(CauBaoThuPhi::nhacPhieuChuaRo);
     }
 
     /** Dữ liệu chưa lưu; hộ đang chọn chỉ để xem nên không tính. */
@@ -158,7 +166,7 @@ public class ThuTienController {
             taoDanhSachQuy(dongGop.quyDangMo());
             taiCongNo(giu);
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
-            hienLoi(e.getMessage());
+            hienLoi(CauBaoThuPhi.khiDoc(e));
         }
     }
 
@@ -186,7 +194,9 @@ public class ThuTienController {
             nhanTongNo.setText(tien(kq.tongNo()));
             capNhatTong();
         } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException e) {
-            hienLoi(e.getMessage());
+            bangNo.setPlaceholder(new Label("Chưa tải được khoản nợ của hộ. "
+                    + "Bấm Tải lại để thử lần nữa."));
+            hienLoi(CauBaoThuPhi.khiDoc(e));
         }
     }
 
@@ -280,29 +290,66 @@ public class ThuTienController {
             }
             tienQuy.put(muc.getKey(), so);
         }
+        boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
         try {
             PhieuThu p = dongGop.thuTien(ho.hoId(), dong, tienQuy,
                     oHinhThuc.getValue(), oNguoiNop.getText(),
                     oGhiChu.getText());
-            oNguoiNop.clear(); oGhiChu.clear(); oHinhThuc.setValue(null);
-            oQuy.values().forEach(TextField::clear);
-            bangNo.getItems().forEach(d -> d.chon.set(false));
+            xoaFormDaLuu();
             taiCongNo(ho);
             nhanNgayThu.setText("Ngày thu: "
                     + p.thoiDiem().toLocalDate().format(NGAY));
-            hienThanhCong("Đã lập phiếu " + p.soBienLai()
+            hienThanhCong("Đã lưu phiếu " + p.soBienLai()
                     + " cho hộ " + ho.maCanHo() + ", tổng "
                     + tien(p.tongTien()) + ".");
             inBienLai.hienNut(nutInBienLai, p);
+        } catch (LoiPhieuDaLuuTruoc e) {
+            daLuuTuLanTruoc(e, ho);
         } catch (LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
+            if (e instanceof LoiPhieuChuaRo moi && !coPhieuCho) {
+                phieuCuaForm = moi.phieu();
+            }
             // Câu báo từ DAO khi khoản phải nộp đã đổi ở máy khác.
             if (e.getMessage() != null
                     && e.getMessage().endsWith(PhieuThuDaoJdbc.TRA_CUU_LAI)) {
                 taiCongNo(ho);
             }
-            hienLoi(e.getMessage());
+            hienLoi(CauBaoThuPhi.khiLuu(e));
         }
+    }
+
+    private void xoaFormDaLuu() {
+        oNguoiNop.clear();
+        oGhiChu.clear();
+        oHinhThuc.setValue(null);
+        oQuy.values().forEach(TextField::clear);
+        bangNo.getItems().forEach(d -> d.chon.set(false));
+    }
+
+    /** Còn phiếu chưa rõ thì nhắc đi kiểm (đổi hộ, tải lại, nhập lại). */
+    private void nhacPhieuChuaRo() {
+        String nhac = CauBaoThuPhi.nhacPhieuChuaRo();
+        if (nhac != null) {
+            hienLoi(nhac);
+        }
+    }
+
+    /**
+     * Lần trước thật ra đã lưu. Form còn đúng phiếu đó thì xóa trắng như
+     * vừa lưu xong; là phiếu khác thì giữ nguyên để lưu tiếp.
+     */
+    private void daLuuTuLanTruoc(LoiPhieuDaLuuTruoc loi, HoTraCuuPhi ho) {
+        boolean cungPhieu = phieuCuaForm != null
+                && phieuCuaForm.phieu().hoId() == ho.hoId();
+        phieuCuaForm = null;
+        if (cungPhieu) {
+            xoaFormDaLuu();
+            taiCongNo(ho);
+        }
+        hienThanhCong(loi.getMessage() + (cungPhieu ? ""
+                : CauBaoThuPhi.formConLai(ho.maCanHo())));
+        inBienLai.hienNut(nutInBienLai, loi.phieu());
     }
 
     /** Câu báo tiền quỹ sai định dạng, nêu tên quỹ. */

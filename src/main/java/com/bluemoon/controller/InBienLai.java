@@ -137,7 +137,7 @@ final class InBienLai {
             hopThoai.showAndWait().filter(nutChonMayIn::equals)
                     .ifPresent(boQua -> in(dayDu, inLai, cuaSo));
         } catch (LoiCsdl | LoiKhongCoQuyen | IllegalArgumentException e) {
-            baoLoi.accept(e.getMessage());
+            baoLoi.accept(CauBaoThuPhi.khiDoc(e));
         }
     }
 
