@@ -33,6 +33,8 @@ CSDL.
 - Quản lý tài khoản, Tạo tài khoản: ở cửa sổ nhỏ nhất thấy ngay câu kết quả và
   mọi nút; vùng nhập cao hơn, tự cuộn tới ô sai đầu tiên.
 - Danh mục khoản thu: gợi ý đơn giá mới theo khoản đang chọn (m², xe máy, ô tô).
+- Báo cáo thu: mốc đầu, cuối tháng không còn lệch khi máy đặt múi giờ khác Việt
+  Nam.
 - Mã căn hộ lưu chữ hoa; kiểm tra trùng không phân biệt chữ hoa, chữ thường.
 - Nhật ký: dòng mới của phương tiện và khoản thu tự nguyện ghi mã căn hộ, tên
   hình thức, ngày dd/MM/yyyy, tiền có dấu chấm. Dòng cũ giữ nguyên.
