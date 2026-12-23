@@ -119,6 +119,31 @@ class HoGiaDinhServiceTest {
         assertEquals(1, dao.danhSach.size());
     }
 
+    /** Mã căn hộ lưu chữ hoa nên "b-202" và "B-202" là một căn. */
+    @Test
+    void maCanHoChuThuongLuuChuHoaVaVanBaoTrung() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+
+        service.themHoGiaDinh(yeuCauCanHo(" b-202a ", "001185000111"));
+        assertEquals("B-202A", dao.danhSach.get(0).maCanHo());
+
+        for (String ma : List.of("b-202a", "B-202a", "B-202A")) {
+            IllegalArgumentException loi = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> service.themHoGiaDinh(
+                            yeuCauCanHo(ma, "001185000222")));
+            assertTrue(loi.getMessage().contains("đã tồn tại"), ma);
+        }
+        assertEquals(1, dao.danhSach.size());
+    }
+
+    private static YeuCauThemHo yeuCauCanHo(String ma, String cccd) {
+        return new YeuCauThemHo(ma, LoaiCanHo.CAN_HO, 2,
+                new BigDecimal("68.00"), null, LocalDate.of(2026, 11, 1),
+                "Trần Thị Bình", LocalDate.of(1985, 8, 20), "NU", cccd);
+    }
+
     @Test
     void thuQuyKhongDuocThemHo() {
         PhienDangNhap.batDau(new NguoiDung(

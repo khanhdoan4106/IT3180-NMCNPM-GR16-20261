@@ -89,6 +89,7 @@ class HoGiaDinhDaoJdbcIT {
         
         dao.themHoGiaDinh(taoYeuCauMau("C-303", "001090123458"), quanTri);
         assertTrue(dao.tonTaiMaCanHoDangO("C-303"));
+        assertTrue(dao.tonTaiMaCanHoDangO("c-303"));
     }
 
     @Test

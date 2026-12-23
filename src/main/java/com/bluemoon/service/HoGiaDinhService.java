@@ -14,6 +14,7 @@ import java.time.Period;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 /**
@@ -160,7 +161,8 @@ public class HoGiaDinhService {
         kiemTraTruongBatBuoc(yc);
         kiemTraMienGiaTri(yc);
 
-        String maCanHo = yc.maCanHo().trim();
+        // Lưu chữ hoa để một căn hộ chỉ có một cách viết mã.
+        String maCanHo = yc.maCanHo().strip().toUpperCase(Locale.ROOT);
         if (hoGiaDinhDao.tonTaiMaCanHoDangO(maCanHo)) {
             throw new IllegalArgumentException(
                     "Mã căn hộ " + maCanHo + " đã tồn tại.");
