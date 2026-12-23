@@ -210,6 +210,22 @@ public final class GiaoDienChung {
     }
 
     /**
+     * Cuộn vùng cuộn gần nhất đang chứa khối; khối không nằm trong vùng
+     * cuộn nào (vd trong hộp thoại) thì không làm gì.
+     *
+     * @param khoi khối cần thấy, có thể {@code null}
+     */
+    public static void cuonToi(Node khoi) {
+        Node cha = khoi;
+        while (cha != null && !(cha instanceof ScrollPane)) {
+            cha = cha.getParent();
+        }
+        if (cha instanceof ScrollPane cuon) {
+            cuonToi(cuon, khoi);
+        }
+    }
+
+    /**
      * Vị trí cuộn (0 đến 1) để thấy trọn đoạn từ {@code tren} tới
      * {@code duoi}; đang thấy sẵn thì giữ nguyên chỗ cuộn.
      *

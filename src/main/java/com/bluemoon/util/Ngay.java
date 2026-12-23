@@ -164,6 +164,7 @@ public final class Ngay {
         }
         if (saiDau != null) {
             saiDau.requestFocus();
+            GiaoDienChung.cuonToi(saiDau.getParent());
         }
         return saiDau == null;
     }

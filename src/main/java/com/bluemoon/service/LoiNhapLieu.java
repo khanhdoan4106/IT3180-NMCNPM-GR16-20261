@@ -21,9 +21,49 @@ public class LoiNhapLieu extends IllegalArgumentException {
      * @param loiTheoO câu báo theo từng ô, theo thứ tự trên form
      */
     public LoiNhapLieu(Map<?, String> loiTheoO) {
-        super(String.join(" ", loiTheoO.values()));
+        this(String.join(" ", loiTheoO.values()), loiTheoO);
+    }
+
+    /**
+     * Tạo lỗi có câu chung riêng, dùng ở nơi không hiện được câu dưới ô.
+     *
+     * @param cauChung câu gộp mọi ô sai
+     * @param loiTheoO câu báo theo từng ô, theo thứ tự trên form
+     */
+    public LoiNhapLieu(String cauChung, Map<?, String> loiTheoO) {
+        super(cauChung);
         this.loiTheoO = Collections.unmodifiableMap(
                 new LinkedHashMap<>(loiTheoO));
+    }
+
+    /**
+     * Báo thiếu: một câu gộp "Vui lòng nhập đầy đủ: …" và câu riêng dưới
+     * từng ô.
+     *
+     * @param thieu tên trường còn thiếu theo từng ô; rỗng thì không báo
+     * @throws LoiNhapLieu khi có ô còn thiếu
+     */
+    public static void baoThieu(Map<?, String> thieu) {
+        if (thieu.isEmpty()) {
+            return;
+        }
+        Map<Object, String> cau = new LinkedHashMap<>();
+        thieu.forEach((o, ten) -> cau.put(o,
+                "Không được để trống " + ten + "."));
+        throw new LoiNhapLieu("Vui lòng nhập đầy đủ: "
+                + String.join(", ", thieu.values()) + ".", cau);
+    }
+
+    /**
+     * Báo mọi ô sai đã gom được.
+     *
+     * @param loi câu báo theo từng ô; rỗng thì không báo
+     * @throws LoiNhapLieu khi có ô sai
+     */
+    public static void baoNeuCo(Map<?, String> loi) {
+        if (!loi.isEmpty()) {
+            throw new LoiNhapLieu(loi);
+        }
     }
 
     /**

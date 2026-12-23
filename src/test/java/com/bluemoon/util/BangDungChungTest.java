@@ -114,4 +114,12 @@ class BangDungChungTest {
             return ds;
         }
     }
+
+    @Test
+    void oTrongGhiGachNgang() {
+        assertEquals("–", CotBang.chuTrongO(null));
+        assertEquals("–", CotBang.chuTrongO("  "));
+        assertEquals("0", CotBang.chuTrongO(0));
+        assertEquals("A0601", CotBang.chuTrongO("A0601"));
+    }
 }

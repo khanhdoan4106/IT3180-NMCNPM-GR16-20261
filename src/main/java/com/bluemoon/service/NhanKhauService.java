@@ -11,14 +11,60 @@ import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.util.ManHinh;
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Xử lý nghiệp vụ nhân khẩu: kiểm tra ngày sinh, độ tuổi cấp CCCD, thông tin
  * cư trú, chặn trùng lặp.
  */
 public class NhanKhauService {
+
+    /** Ô của form nhân khẩu có câu báo riêng. */
+    public enum O {
+        /** Hộ gia đình. */
+        HO,
+        /** Họ và tên. */
+        HO_TEN,
+        /** Ngày sinh. */
+        NGAY_SINH,
+        /** Giới tính. */
+        GIOI_TINH,
+        /** Quan hệ với chủ hộ. */
+        QUAN_HE,
+        /** Bí danh. */
+        BI_DANH,
+        /** Số CCCD. */
+        CCCD,
+        /** Ngày cấp CCCD. */
+        NGAY_CAP,
+        /** Nơi cấp CCCD. */
+        NOI_CAP,
+        /** Nơi sinh. */
+        NOI_SINH,
+        /** Quê quán. */
+        QUE_QUAN,
+        /** Dân tộc. */
+        DAN_TOC,
+        /** Tôn giáo. */
+        TON_GIAO,
+        /** Nghề nghiệp. */
+        NGHE_NGHIEP,
+        /** Nơi làm việc. */
+        NOI_LAM_VIEC,
+        /** Loại cư trú. */
+        LOAI_CU_TRU,
+        /** Nơi thường trú của người tạm trú. */
+        NOI_THUONG_TRU,
+        /** Ngày bắt đầu tạm trú. */
+        TAM_TRU_TU,
+        /** Ngày kết thúc tạm trú. */
+        TAM_TRU_DEN,
+        /** Ghi chú. */
+        GHI_CHU
+    }
 
     private static final int TUOI_CAP_CCCD = 14;
 
@@ -50,19 +96,18 @@ public class NhanKhauService {
     public int themNhanKhau(YeuCauThemNhanKhau yc) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
         kiemTraTruongBatBuoc(yc);
-        kiemTraNgaySinh(yc);
+        Map<O, String> loi = new EnumMap<>(O.class);
         if (QuanHe.tuMa(yc.quanHe()) == QuanHe.CHU_HO) {
-            throw new IllegalArgumentException("Mỗi hộ chỉ có một chủ hộ.");
+            loi.put(O.QUAN_HE, "Mỗi hộ chỉ có một chủ hộ.");
         }
         if (yc.loaiCuTru() == LoaiCuTru.TAM_TRU) {
-            kiemTraNoiThuongTru(yc);
-            kiemTraThoiHanTamTru(yc);
+            kiemTraThoiHanTamTru(yc, loi);
         }
-        YeuCauThemNhanKhau daChuanHoa = kiemTraVaChuanHoa(yc);
+        YeuCauThemNhanKhau daChuanHoa = kiemTraVaChuanHoa(yc, loi);
         String cccd = daChuanHoa.soCccd();
         if (cccd != null && nhanKhauDao.tonTaiCccdDangO(cccd)) {
-            throw new IllegalArgumentException(
-                    String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd));
+            throw new LoiNhapLieu(Map.of(O.CCCD,
+                    String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd)));
         }
         return nhanKhauDao.themNhanKhau(daChuanHoa, nguoiDung);
     }
@@ -99,136 +144,130 @@ public class NhanKhauService {
                     "Vui lòng chọn nhân khẩu trong danh sách.");
         }
         kiemTraTruongBatBuoc(yc);
-        kiemTraNgaySinh(yc);
-        if (yc.loaiCuTru() == LoaiCuTru.TAM_TRU) {
-            kiemTraNoiThuongTru(yc);
-        }
-        YeuCauThemNhanKhau daChuanHoa = kiemTraVaChuanHoa(yc);
+        YeuCauThemNhanKhau daChuanHoa =
+                kiemTraVaChuanHoa(yc, new EnumMap<>(O.class));
         String cccd = daChuanHoa.soCccd();
         if (cccd != null && nhanKhauDao.cccdCuaNguoiKhac(cccd, nhanKhauId)) {
-            throw new IllegalArgumentException(
-                    String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd));
+            throw new LoiNhapLieu(Map.of(O.CCCD,
+                    String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd)));
         }
         return nhanKhauDao.suaNhanKhau(nhanKhauId, daChuanHoa, nguoiDung);
     }
 
-    private static void kiemTraNgaySinh(YeuCauThemNhanKhau yc) {
-        if (yc.ngaySinh().isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException(
-                    "Ngày sinh không được sau ngày hôm nay.");
-        }
-    }
-
-    /** Kiểm tra CCCD, lý lịch, độ dài; bỏ khoảng trắng thừa. */
+    /**
+     * Kiểm tra ngày sinh, CCCD, lý lịch, độ dài; bỏ khoảng trắng thừa. Mọi
+     * ô sai được gom vào {@code loi} rồi báo một lần.
+     */
     private static YeuCauThemNhanKhau kiemTraVaChuanHoa(
-            YeuCauThemNhanKhau yc) {
+            YeuCauThemNhanKhau yc, Map<O, String> loi) {
+        if (yc.ngaySinh().isAfter(LocalDate.now())) {
+            loi.put(O.NGAY_SINH, "Ngày sinh không được sau ngày hôm nay.");
+        }
         boolean tamTru = yc.loaiCuTru() == LoaiCuTru.TAM_TRU;
+        if (tamTru && chuanHoa(yc.noiThuongTru()) == null) {
+            loi.put(O.NOI_THUONG_TRU,
+                    "Người tạm trú bắt buộc nhập nơi thường trú.");
+        }
 
         String cccd = chuanHoa(yc.soCccd());
         if (cccd != null) {
             if (!cccd.matches("\\d{12}")) {
-                throw new IllegalArgumentException(
-                        "Số CCCD phải gồm đúng 12 chữ số.");
+                loi.put(O.CCCD, "Số CCCD phải gồm đúng 12 chữ số.");
             }
         } else {
             int tuoi = Period.between(yc.ngaySinh(), LocalDate.now())
                     .getYears();
             if (tuoi >= TUOI_CAP_CCCD) {
-                throw new IllegalArgumentException(
+                loi.put(O.CCCD,
                         "Công dân từ đủ 14 tuổi bắt buộc nhập số CCCD.");
             }
         }
 
-        return new YeuCauThemNhanKhau(
+        YeuCauThemNhanKhau gon = new YeuCauThemNhanKhau(
                 yc.hoId(),
-                gon("Họ tên", yc.hoTen(), 100),
+                gon(O.HO_TEN, "Họ tên", yc.hoTen(), 100, loi),
                 yc.ngaySinh(),
                 yc.gioiTinh(),
                 yc.quanHe(),
                 cccd,
-                gon("Dân tộc", yc.danToc(), 50),
-                gon("Tôn giáo", yc.tonGiao(), 50),
-                gon("Nghề nghiệp", yc.ngheNghiep(), 100),
+                gon(O.DAN_TOC, "Dân tộc", yc.danToc(), 50, loi),
+                gon(O.TON_GIAO, "Tôn giáo", yc.tonGiao(), 50, loi),
+                gon(O.NGHE_NGHIEP, "Nghề nghiệp", yc.ngheNghiep(), 100, loi),
                 yc.loaiCuTru(),
-                tamTru ? gon("Nơi thường trú", yc.noiThuongTru(), 200)
-                        : null,
+                tamTru ? gon(O.NOI_THUONG_TRU, "Nơi thường trú",
+                        yc.noiThuongTru(), 200, loi) : null,
                 tamTru ? yc.tamTruTu() : null,
                 tamTru ? yc.tamTruDen() : null,
-                lyLichDaKiemTra(yc, cccd != null));
+                lyLichDaKiemTra(yc, cccd != null, loi));
+        LoiNhapLieu.baoNeuCo(loi);
+        return gon;
     }
 
     private static LyLichBoSung lyLichDaKiemTra(YeuCauThemNhanKhau yc,
-            boolean coCccd) {
+            boolean coCccd, Map<O, String> loi) {
         LyLichBoSung ll = yc.lyLich();
         LocalDate ngayCap = ll.ngayCapCccd();
-        String noiCap = gon("Nơi cấp CCCD", ll.noiCapCccd(), 150);
+        String noiCap = gon(O.NOI_CAP, "Nơi cấp CCCD", ll.noiCapCccd(), 150,
+                loi);
         if (!coCccd && (ngayCap != null || noiCap != null)) {
-            throw new IllegalArgumentException("Chưa có số CCCD thì để "
+            loi.put(ngayCap != null ? O.NGAY_CAP : O.NOI_CAP,
+                    "Chưa có số CCCD thì để "
                     + "trống ngày cấp và nơi cấp CCCD.");
-        }
-        if (ngayCap != null && (ngayCap.isAfter(LocalDate.now())
+        } else if (ngayCap != null && (ngayCap.isAfter(LocalDate.now())
                 || ngayCap.isBefore(yc.ngaySinh()))) {
-            throw new IllegalArgumentException("Ngày cấp CCCD phải từ ngày "
+            loi.put(O.NGAY_CAP, "Ngày cấp CCCD phải từ ngày "
                     + "sinh đến ngày hôm nay.");
         }
-        return new LyLichBoSung(gon("Bí danh", ll.biDanh(), 100),
-                gon("Nơi sinh", ll.noiSinh(), 150),
-                gon("Quê quán", ll.queQuan(), 150),
-                gon("Nơi làm việc", ll.noiLamViec(), 150),
-                ngayCap, noiCap, gon("Ghi chú", ll.ghiChu(), 500));
+        return new LyLichBoSung(
+                gon(O.BI_DANH, "Bí danh", ll.biDanh(), 100, loi),
+                gon(O.NOI_SINH, "Nơi sinh", ll.noiSinh(), 150, loi),
+                gon(O.QUE_QUAN, "Quê quán", ll.queQuan(), 150, loi),
+                gon(O.NOI_LAM_VIEC, "Nơi làm việc", ll.noiLamViec(), 150,
+                        loi),
+                ngayCap, noiCap,
+                gon(O.GHI_CHU, "Ghi chú", ll.ghiChu(), 500, loi));
     }
 
     /** Bỏ khoảng trắng hai đầu; trống thì null; dài quá cột CSDL thì báo. */
-    private static String gon(String truong, String chuoi, int daiToiDa) {
+    private static String gon(O o, String truong, String chuoi,
+            int daiToiDa, Map<O, String> loi) {
         String kq = chuanHoa(chuoi);
         if (kq != null && kq.length() > daiToiDa) {
-            throw new IllegalArgumentException(
-                    truong + " tối đa " + daiToiDa + " ký tự.");
+            loi.put(o, truong + " tối đa " + daiToiDa + " ký tự.");
         }
         return kq;
     }
 
     private void kiemTraTruongBatBuoc(YeuCauThemNhanKhau yc) {
-        List<String> thieu = new ArrayList<>();
+        Map<O, String> thieu = new LinkedHashMap<>();
         if (yc.hoId() <= 0) {
-            thieu.add("hộ gia đình");
+            thieu.put(O.HO, "hộ gia đình");
         }
         if (yc.hoTen() == null || yc.hoTen().isBlank()) {
-            thieu.add("họ tên");
+            thieu.put(O.HO_TEN, "họ tên");
         }
         if (yc.ngaySinh() == null) {
-            thieu.add("ngày sinh");
+            thieu.put(O.NGAY_SINH, "ngày sinh");
         }
         if (yc.gioiTinh() == null || yc.gioiTinh().isBlank()) {
-            thieu.add("giới tính");
+            thieu.put(O.GIOI_TINH, "giới tính");
         }
         if (yc.quanHe() == null || yc.quanHe().isBlank()) {
-            thieu.add("quan hệ");
+            thieu.put(O.QUAN_HE, "quan hệ");
         }
         if (yc.loaiCuTru() == null) {
-            thieu.add("loại cư trú");
+            thieu.put(O.LOAI_CU_TRU, "loại cư trú");
         }
-        if (!thieu.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Vui lòng nhập đầy đủ: " + String.join(", ", thieu)
-                            + ".");
-        }
+        LoiNhapLieu.baoThieu(thieu);
     }
 
-    private static void kiemTraNoiThuongTru(YeuCauThemNhanKhau yc) {
-        if (chuanHoa(yc.noiThuongTru()) == null) {
-            throw new IllegalArgumentException(
-                    "Người tạm trú bắt buộc nhập nơi thường trú.");
-        }
-    }
-
-    private static void kiemTraThoiHanTamTru(YeuCauThemNhanKhau yc) {
+    private static void kiemTraThoiHanTamTru(YeuCauThemNhanKhau yc,
+            Map<O, String> loi) {
         if (yc.tamTruTu() == null || yc.tamTruDen() == null) {
-            throw new IllegalArgumentException(
+            loi.put(yc.tamTruTu() == null ? O.TAM_TRU_TU : O.TAM_TRU_DEN,
                     "Người tạm trú bắt buộc nhập thời hạn tạm trú.");
-        }
-        if (yc.tamTruDen().isBefore(yc.tamTruTu())) {
-            throw new IllegalArgumentException(
+        } else if (yc.tamTruDen().isBefore(yc.tamTruTu())) {
+            loi.put(O.TAM_TRU_DEN,
                     "Ngày kết thúc tạm trú không được trước ngày bắt đầu.");
         }
     }

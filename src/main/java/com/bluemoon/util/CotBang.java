@@ -77,6 +77,15 @@ public final class CotBang {
     /** Khóa đánh dấu bảng đã được chia cột giãn. */
     private static final String DA_GIAN = "CotBang.daGian";
 
+    /** Chữ trong ô không có dữ liệu. */
+    static final String O_TRONG = "–";
+
+    /** Chỗ cho mũi tên xếp cạnh chữ tiêu đề, tính bằng điểm ảnh. */
+    private static final double CHO_MUI_TEN = 22;
+
+    /** Khóa giữ bề rộng cột trước khi chừa chỗ cho mũi tên xếp. */
+    private static final String TRUOC_XEP = "CotBang.truocXep";
+
     private CotBang() {
     }
 
@@ -262,7 +271,7 @@ public final class CotBang {
 
     /**
      * Cột chữ tự do: ô hẹp thì rút gọn "…", rê chuột vào ô hiện chú thích
-     * đủ chữ; ô trống thì không có chú thích.
+     * đủ chữ; ô trống ghi "–", không có chú thích.
      *
      * @param cot cột chữ tự do
      * @param <S> kiểu dòng của bảng
@@ -273,7 +282,7 @@ public final class CotBang {
             protected void updateItem(String chu, boolean rong) {
                 super.updateItem(chu, rong);
                 if (rong || chu == null || chu.isBlank()) {
-                    setText(null);
+                    setText(rong ? null : O_TRONG);
                     setTooltip(null);
                 } else {
                     setText(chu);
@@ -285,7 +294,7 @@ public final class CotBang {
 
     /**
      * Cho cột chữ dài xuống dòng trong ô để luôn đọc đủ chữ, kèm chú thích
-     * khi rê chuột; ô trống thì không có chú thích.
+     * khi rê chuột; ô trống ghi "–", không có chú thích.
      *
      * @param cot cột chữ cần hiện đủ nội dung
      * @param <S> kiểu dòng của bảng
@@ -311,7 +320,7 @@ public final class CotBang {
             protected void updateItem(String chu, boolean rong) {
                 super.updateItem(chu, rong);
                 if (rong || chu == null || chu.isBlank()) {
-                    setText(null);
+                    setText(rong ? null : O_TRONG);
                     setTooltip(null);
                 } else {
                     setText(chu);
@@ -331,6 +340,7 @@ public final class CotBang {
         xepTheoGiaTri(bang);
         cauTrongXuongDong(bang);
         cotGianTheoLop(bang);
+        gachOTrong(bang);
         Runnable giuTieuDe = () -> giuDuTieuDe(bang);
         if (bang.getSkin() != null) {
             Platform.runLater(giuTieuDe);
@@ -340,7 +350,44 @@ public final class CotBang {
                 Platform.runLater(giuTieuDe);
             }
         });
+        bang.getSortOrder().addListener((ListChangeListener<Object>)
+                c -> Platform.runLater(giuTieuDe));
         vuaSoDong(bang);
+    }
+
+    /**
+     * Ô không có dữ liệu ghi "–", áp cho cột chưa có cách vẽ ô riêng. Bảng
+     * dựng bằng mã trong hộp thoại phải tự gọi.
+     *
+     * @param bang bảng đã có đủ cột
+     */
+    public static void gachOTrong(TableView<?> bang) {
+        bang.getColumns().forEach(CotBang::gachOTrong);
+    }
+
+    private static <S, T> void gachOTrong(TableColumn<S, T> cot) {
+        if ((Object) cot.getCellFactory()
+                != TableColumn.DEFAULT_CELL_FACTORY) {
+            return;
+        }
+        cot.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(T giaTri, boolean rong) {
+                super.updateItem(giaTri, rong);
+                setText(rong ? null : chuTrongO(giaTri));
+            }
+        });
+    }
+
+    /**
+     * Chữ hiện trong ô của bảng.
+     *
+     * @param giaTri giá trị của ô
+     * @return chữ của giá trị, "–" khi không có dữ liệu
+     */
+    static String chuTrongO(Object giaTri) {
+        String chu = giaTri == null ? "" : giaTri.toString();
+        return chu.isBlank() ? O_TRONG : chu;
     }
 
     /**
@@ -410,7 +457,8 @@ public final class CotBang {
 
     /**
      * Nâng {@code minWidth} của cột hẹp hơn chữ tiêu đề (đo trên nhãn tiêu
-     * đề đã có CSS), để tiêu đề không bị rút gọn "…".
+     * đề đã có CSS), để tiêu đề không bị rút gọn "…"; cột đang xếp chừa
+     * thêm chỗ cho mũi tên.
      */
     private static void giuDuTieuDe(TableView<?> bang) {
         bang.applyCss();
@@ -421,9 +469,16 @@ public final class CotBang {
                 continue;
             }
             TableColumnBase<?, ?> cot = dau.getTableColumn();
+            boolean dangXep = bang.getSortOrder().contains(cot);
+            traLaiTruocXep(cot, dangXep);
             double can = Math.ceil(nhan.prefWidth(-1) + dau.snappedLeftInset()
-                    + dau.snappedRightInset()) + CHUA_LE;
+                    + dau.snappedRightInset()) + CHUA_LE
+                    + (dangXep ? CHO_MUI_TEN : 0);
             if (cot.getMinWidth() < can) {
+                if (dangXep) {
+                    cot.getProperties().put(TRUOC_XEP, new double[] {
+                        cot.getPrefWidth(), cot.getMinWidth()});
+                }
                 if (cot.getMaxWidth() < can) {
                     cot.setMaxWidth(can);
                 }
@@ -432,6 +487,20 @@ public final class CotBang {
                     cot.setPrefWidth(can);
                 }
             }
+        }
+    }
+
+    /**
+     * Cột thôi xếp thì trả lại bề rộng trước khi chừa chỗ cho mũi tên; nếu
+     * không, xếp lần lượt nhiều cột làm bảng rộng dần và phải cuộn ngang.
+     */
+    private static void traLaiTruocXep(TableColumnBase<?, ?> cot,
+            boolean dangXep) {
+        if (!dangXep && cot.getProperties().remove(TRUOC_XEP)
+                instanceof double[] truoc) {
+            // minWidth trước: bề rộng không xuống dưới minWidth được.
+            cot.setMinWidth(truoc[1]);
+            cot.setPrefWidth(truoc[0]);
         }
     }
 

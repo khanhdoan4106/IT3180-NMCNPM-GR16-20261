@@ -7,12 +7,14 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.TaiKhoanService.O;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.GiaoDienChung;
 import java.util.EnumMap;
 import java.util.Map;
 import javafx.fxml.FXML;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 
 /**
@@ -32,6 +34,8 @@ public class TaiKhoanCuaToiController {
     private final TaiKhoanService taiKhoanService =
             new TaiKhoanService(new TaiKhoanDaoJdbc());
 
+    @FXML
+    private ScrollPane cuon;
     @FXML
     private Label tenDangNhap;
     @FXML
@@ -151,7 +155,7 @@ public class TaiKhoanCuaToiController {
         }
     }
 
-    private static void hienLoiTheoO(LoiNhapLieu loi, Map<O, Control> o,
+    private void hienLoiTheoO(LoiNhapLieu loi, Map<O, Control> o,
             Map<O, Label> nhanLoi) {
         Control oDauTien = null;
         for (Map.Entry<O, Label> muc : nhanLoi.entrySet()) {
@@ -169,6 +173,8 @@ public class TaiKhoanCuaToiController {
         }
         if (oDauTien != null) {
             oDauTien.requestFocus();
+            // Câu báo ở cột kia có thể đang khuất: cuộn cho thấy cả ô.
+            GiaoDienChung.cuonToi(cuon, oDauTien.getParent());
         }
     }
 

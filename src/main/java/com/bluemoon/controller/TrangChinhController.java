@@ -45,6 +45,9 @@ import javafx.scene.layout.VBox;
  */
 public class TrangChinhController {
 
+    private static final String KIEU_SO_DAI = "dai";
+    /** Số chữ còn vừa thẻ ở cỡ to: "99.999.999 đ". */
+    private static final int SO_CHU_VUA_THE = 12;
     /**
      * Màn hình ở khung Tác vụ nhanh, theo thứ tự hiện; chỉ hiện màn vai trò
      * được mở (US-022) và đã có giao diện.
@@ -97,6 +100,13 @@ public class TrangChinhController {
 
     @FXML
     private void initialize() {
+        // Từ trăm triệu ("100.000.000 đ") chữ nhỏ lại cho vừa thẻ.
+        tongThuThang.textProperty().addListener((o, cu, moi) -> {
+            tongThuThang.getStyleClass().remove(KIEU_SO_DAI);
+            if (moi != null && moi.length() > SO_CHU_VUA_THE) {
+                tongThuThang.getStyleClass().add(KIEU_SO_DAI);
+            }
+        });
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
         hangNhacChot.managedProperty().bind(hangNhacChot.visibleProperty());
         khungTacVuNhanh.managedProperty().bind(

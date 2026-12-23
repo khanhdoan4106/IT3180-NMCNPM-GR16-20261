@@ -69,6 +69,31 @@ class EnterTrongFormTest {
         }
     }
 
+    @Test
+    void moManThayDanhSachFormThuGonSan() throws Exception {
+        for (String tep : new String[] {"ho-gia-dinh.fxml", "nhan-khau.fxml",
+            "danh-muc-khoan-thu.fxml"}) {
+            Element goc = doc(tep);
+            Element form = cacThe(goc, "VBox").stream()
+                    .filter(e -> e.getAttribute("fx:id").equals("khungForm"))
+                    .findFirst().orElseThrow();
+            assertEquals("false", form.getAttribute("visible"), tep);
+            // Danh sách đứng ngay sau form.
+            Element sau = (Element) cungCap(form);
+            assertEquals(1, cacThe(sau, "TableView").size(), tep);
+            assertTrue(cacThe(goc, "Button").stream().anyMatch(e ->
+                    e.getAttribute("onAction").equals("#moFormThem")), tep);
+        }
+    }
+
+    private static Node cungCap(Node n) {
+        Node sau = n.getNextSibling();
+        while (!(sau instanceof Element)) {
+            sau = sau.getNextSibling();
+        }
+        return sau;
+    }
+
     private static Element nutLuu(Element goc, String tep) {
         List<Element> nut = new ArrayList<>();
         for (Element e : cacThe(goc, "Button")) {

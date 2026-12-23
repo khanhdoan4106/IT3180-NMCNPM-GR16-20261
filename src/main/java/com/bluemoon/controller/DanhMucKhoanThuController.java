@@ -13,6 +13,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.Ngay;
@@ -34,6 +35,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /**
@@ -106,6 +108,10 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label moTaForm;
     @FXML
+    private VBox khungForm;
+    @FXML
+    private Button nutMoForm;
+    @FXML
     private Button nutLuu;
     @FXML
     private Button nutNhapLai;
@@ -113,6 +119,8 @@ public class DanhMucKhoanThuController {
     private Button nutSua;
     @FXML
     private Button nutDongMo;
+
+    private FormThuGon form;
 
     /** Khoản đang sửa trên form; {@code null} khi form dùng để tạo mới. */
     private KhoanPhi dangSua;
@@ -168,6 +176,7 @@ public class DanhMucKhoanThuController {
         loiDonGiaMoi.managedProperty().bind(loiDonGiaMoi.visibleProperty());
         loiDienTich.managedProperty().bind(loiDienTich.visibleProperty());
         loiDonGia.managedProperty().bind(loiDonGia.visibleProperty());
+        form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
 
         // Khoản tự nguyện chỉ áp dụng cố định theo hộ hoặc tùy tâm đóng góp
         oCachTinh.setItems(FXCollections.observableArrayList(
@@ -247,7 +256,7 @@ public class DanhMucKhoanThuController {
         }
         if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
             return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở khung "
-                    + "“Cập nhật đơn giá phí bắt buộc”.";
+                    + "“Cập nhật đơn giá phí bắt buộc” bên dưới.";
         }
         return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
                 ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
@@ -562,8 +571,14 @@ public class DanhMucKhoanThuController {
         Ngay.dat(oTuNgay, kp.tuNgay());
         Ngay.dat(oDenNgay, kp.denNgay());
         oGhiChu.setText(kp.ghiChu());
-        cuonTrang.setVvalue(0);
-        oTenKhoanThu.requestFocus();
+        form.mo(oTenKhoanThu);
+    }
+
+    /** Mở form trống để tạo khoản tự nguyện. */
+    @FXML
+    private void moFormThem() {
+        anThongBao();
+        form.mo(oTenKhoanThu);
     }
 
     /** Đóng khoản đang thu sau khi hỏi lại, hoặc mở lại khoản đã đóng. */
@@ -613,7 +628,7 @@ public class DanhMucKhoanThuController {
         tieuDeForm.setText(sua ? "Sửa khoản thu " + kp.ten() : TIEU_DE_TAO);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_TAO);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khoản thu");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
     }
 
     /**
@@ -685,8 +700,9 @@ public class DanhMucKhoanThuController {
         anThongBao();
     }
 
-    /** Xóa các ô và đưa form về chế độ tạo khoản mới. */
+    /** Xóa các ô, đưa form về chế độ tạo khoản mới và thu form lại. */
     private void xoaForm() {
+        form.thu();
         cheDoSua(null);
         oTenKhoanThu.clear();
         oCachTinh.setValue(CachTinhPhi.KHONG_CO_DINH);

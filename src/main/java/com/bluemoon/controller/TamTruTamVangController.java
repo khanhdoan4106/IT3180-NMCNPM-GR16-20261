@@ -9,19 +9,25 @@ import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.TamTruTamVangService;
+import com.bluemoon.service.TamTruTamVangService.O;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -64,6 +70,9 @@ public class TamTruTamVangController {
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
+
+    /** Ô nhập theo tên ô ở Service, đúng thứ tự trên form. */
+    private final Map<O, Control> cacO = new LinkedHashMap<>();
 
     /** Đợt đang sửa trên form; {@code null} khi form dùng để thêm. */
     private TamTruTamVang dotDangSua;
@@ -115,6 +124,13 @@ public class TamTruTamVangController {
         Ngay.ganDinhDang(oTuNgay);
         Ngay.ganDinhDang(oDenNgay);
 
+        cacO.put(O.NHAN_KHAU, oNhanKhau);
+        cacO.put(O.LOAI, oLoaiKhaiBao);
+        cacO.put(O.SO_GIAY, oSoGiay);
+        cacO.put(O.NOI_DEN, oDiaChiVang);
+        cacO.put(O.TU_NGAY, oTuNgay);
+        cacO.put(O.DEN_NGAY, oDenNgay);
+        cacO.put(O.LY_DO, oLyDo);
         cauHinhBang();
         cauHinhChonHo();
         cauHinhChonNhanKhau();
@@ -309,21 +325,18 @@ public class TamTruTamVangController {
     @FXML
     private void themKhaiBao() {
         anThongBao();
+        cacO.values().forEach(LoiDuoiO::an);
         if (!Ngay.hopLe(oTuNgay, oDenNgay)) {
             return;
         }
         NguoiTrongHo nk = oNhanKhau.getValue();
-        if (nk == null) {
-            hienLoi("Vui lòng chọn người cần khai báo ở ô Nhân khẩu.");
-            return;
-        }
         try {
             String soGiay = gonHoacNull(oSoGiay.getText());
             String lyDo = gonHoacNull(oLyDo.getText());
             String diaChi = gonHoacNull(oDiaChiVang.getText());
 
             YeuCauKhaiBao yc = new YeuCauKhaiBao(
-                    nk.id(),
+                    nk == null ? 0 : nk.id(),
                     oLoaiKhaiBao.getValue(),
                     soGiay,
                     oTuNgay.getValue(),
@@ -351,6 +364,10 @@ public class TamTruTamVangController {
             hienThanhCong("Đã thêm khai báo của " + nk.hoTen() + ", từ "
                     + Ngay.dinhDang(yc.tuNgay()) + " đến "
                     + Ngay.dinhDang(yc.denNgay()) + ".");
+        } catch (LoiNhapLieu loi) {
+            if (!LoiDuoiO.hienCacO(cacO, loi::loiCua, cuonTrang)) {
+                hienLoi(loi.getMessage());
+            }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -381,6 +398,7 @@ public class TamTruTamVangController {
         Ngay.dat(oDenNgay, null);
         oLyDo.clear();
         oDiaChiVang.clear();
+        cacO.values().forEach(LoiDuoiO::an);
     }
 
     private void anThongBao() {

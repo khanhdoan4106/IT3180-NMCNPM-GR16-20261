@@ -11,7 +11,7 @@
 
 <!-- Tab Tra cứu phí của màn Thu phí (US-010, UC016): gõ mã căn hộ hoặc tên
      chủ hộ, chọn hộ để xem các khoản bắt buộc chưa đóng và tổng nợ. -->
-<ScrollPane xmlns="http://javafx.com/javafx/21"
+<ScrollPane fx:id="cuonTrang" xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.bluemoon.controller.TraCuuPhiController"
             styleClass="cuon-form" fitToWidth="true" hbarPolicy="NEVER">
@@ -19,7 +19,7 @@
         <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
                wrapText="true" minHeight="-Infinity" visible="false"/>
 
-        <VBox styleClass="khung">
+        <VBox styleClass="khung, gon">
             <VBox styleClass="dau-khung">
                 <Label text="TÌM HỘ" styleClass="tieu-de-khung"/>
                 <Label text="Nhập mã căn hộ (ví dụ A1205) hoặc tên chủ hộ, không cần dấu. Hộ đã chuyển đi chỉ hiện khi còn nợ."
@@ -50,12 +50,12 @@
                     <TableColumn fx:id="cotTongNoHo" text="Tổng nợ"
                                  prefWidth="145" styleClass="cot-so"/>
                     <TableColumn fx:id="cotTrangThaiHo" text="Trạng thái"
-                                 prefWidth="136"/>
+                                 prefWidth="144"/>
                 </columns>
             </TableView>
         </VBox>
 
-        <VBox styleClass="khung">
+        <VBox fx:id="khungCongNo" styleClass="khung, gon">
             <VBox styleClass="dau-khung">
                 <Label fx:id="nhanHoDangChon" text="CÔNG NỢ CỦA HỘ"
                        styleClass="tieu-de-khung" wrapText="true"
@@ -74,7 +74,7 @@
                     <TableColumn fx:id="cotSoTien" text="Số tiền"
                                  prefWidth="130" styleClass="cot-so"/>
                     <TableColumn fx:id="cotHanNop" text="Hạn nộp"
-                                 prefWidth="118"/>
+                                 prefWidth="210" minWidth="210"/>
                 </columns>
             </TableView>
             <HBox spacing="12" alignment="CENTER_RIGHT">

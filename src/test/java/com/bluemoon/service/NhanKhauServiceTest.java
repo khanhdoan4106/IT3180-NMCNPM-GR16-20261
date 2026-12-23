@@ -371,4 +371,23 @@ class NhanKhauServiceTest {
      service.doiChuHo(yc);
      assertEquals(yc, daDoiChuHo);
  }
+
+    @Test
+    void moiOSaiCoCauBaoRieng() {
+        YeuCauThemNhanKhau yc = new YeuCauThemNhanKhau(1,
+                "a".repeat(101), LocalDate.now().minusYears(15), "NAM",
+                "KHAC", "", null, null, null, LoaiCuTru.TAM_TRU, " ", null,
+                null);
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.themNhanKhau(yc));
+        assertEquals("Họ tên tối đa 100 ký tự.",
+                loi.loiCua(NhanKhauService.O.HO_TEN));
+        assertEquals("Công dân từ đủ 14 tuổi bắt buộc nhập số CCCD.",
+                loi.loiCua(NhanKhauService.O.CCCD));
+        assertEquals("Người tạm trú bắt buộc nhập nơi thường trú.",
+                loi.loiCua(NhanKhauService.O.NOI_THUONG_TRU));
+        assertEquals("Người tạm trú bắt buộc nhập thời hạn tạm trú.",
+                loi.loiCua(NhanKhauService.O.TAM_TRU_TU));
+        assertNull(daLuu);
+    }
 }

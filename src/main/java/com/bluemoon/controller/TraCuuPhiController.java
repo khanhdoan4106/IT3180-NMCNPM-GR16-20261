@@ -7,6 +7,7 @@ import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
@@ -14,12 +15,15 @@ import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 /**
  * Tab "Tra cứu phí" của màn Thu phí ({@code tra-cuu-phi.fxml}, US-010,
@@ -50,6 +54,8 @@ public class TraCuuPhiController {
     @FXML private TableColumn<HoTraCuuPhi, String> cotSoKhoanNo;
     @FXML private TableColumn<HoTraCuuPhi, String> cotTongNoHo;
 
+    @FXML private ScrollPane cuonTrang;
+    @FXML private VBox khungCongNo;
     @FXML private Label nhanHoDangChon;
     @FXML private Label nhanCanhBaoChuyenDi;
 
@@ -86,6 +92,20 @@ public class TraCuuPhiController {
 
         bangHo.getSelectionModel().selectedItemProperty().addListener(
                 (obs, cu, moi) -> hienThiCongNo(moi));
+        // Chọn hộ bằng chuột hay phím mũi tên: cuộn cho thấy bảng công nợ.
+        // Đang gõ ở ô tìm thì không cuộn, kẻo ô tìm ra ngoài màn.
+        bangHo.getSelectionModel().selectedItemProperty().addListener(
+                (obs, cu, moi) -> {
+                    if (moi != null && bangHo.isFocused()) {
+                        Platform.runLater(this::cuonToiCongNo);
+                    }
+                });
+        // Hộ đã được chọn sẵn sau khi tìm: bấm vào vẫn cuộn tới công nợ.
+        bangHo.setOnMouseClicked(e -> {
+            if (bangHo.getSelectionModel().getSelectedItem() != null) {
+                cuonToiCongNo();
+            }
+        });
 
         taiDanhSachHo("");
     }
@@ -101,6 +121,19 @@ public class TraCuuPhiController {
         anLoi();
         oTimKiem.clear();
         taiDanhSachHo("");
+    }
+
+    private void cuonToiCongNo() {
+        GiaoDienChung.cuonToi(cuonTrang, khungCongNo);
+    }
+
+    /**
+     * Gõ tìm còn đúng một hộ: đưa ô tìm lên đầu vùng cuộn để thấy luôn tên
+     * hộ, câu cảnh báo và công nợ mà ô tìm vẫn còn trên màn.
+     */
+    private void cuonKhiTimThayMotHo() {
+        GiaoDienChung.cuonToi(cuonTrang, khungCongNo);
+        GiaoDienChung.cuonToi(cuonTrang, oTimKiem);
     }
 
     private void cauHinhBangHo() {
@@ -125,7 +158,8 @@ public class TraCuuPhiController {
         cotTenKhoanPhi.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().nhanKhoanPhi()));
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
-                Ngay.hanNop(d.getValue().hanNop(), LocalDate.now())));
+                Ngay.hanNop(d.getValue().hanNop(), LocalDate.now())
+                        .replace("\n", " – ")));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangTien(d.getValue().soTien())));
     }
@@ -150,6 +184,9 @@ public class TraCuuPhiController {
             if (viTri >= 0) {
                 bangHo.getSelectionModel().select(viTri);
                 bangHo.scrollTo(viTri);
+                if (coTuKhoa && ds.size() == 1) {
+                    Platform.runLater(this::cuonKhiTimThayMotHo);
+                }
             } else {
                 bangHo.getSelectionModel().clearSelection();
                 xoaChiTietCongNo();

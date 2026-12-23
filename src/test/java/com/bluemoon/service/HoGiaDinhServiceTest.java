@@ -565,4 +565,28 @@ class HoGiaDinhServiceTest {
                 LoaiCanHo.CAN_HO, 9, new BigDecimal("60.00"), null,
                 LocalDate.now())));
     }
+
+    @Test
+    void moiOSaiCoCauBaoRieng() {
+        HoGiaDinhService service =
+                new HoGiaDinhService(new HoGiaDinhDaoGia());
+        LoiNhapLieu thieu = assertThrows(LoiNhapLieu.class,
+                () -> service.suaHoGiaDinh(new YeuCauSuaHo(
+                        7, LoaiCanHo.CAN_HO, null, null, null,
+                        LocalDate.of(2026, 1, 1))));
+        assertEquals("Không được để trống tầng.",
+                thieu.loiCua(HoGiaDinhService.O.TANG));
+        assertEquals("Không được để trống diện tích.",
+                thieu.loiCua(HoGiaDinhService.O.DIEN_TICH));
+        assertNull(thieu.loiCua(HoGiaDinhService.O.LOAI_CAN_HO));
+
+        LoiNhapLieu sai = assertThrows(LoiNhapLieu.class,
+                () -> service.suaHoGiaDinh(sua(31, "0", "12")));
+        assertEquals("Tầng phải nằm trong khoảng từ 1 đến 30.",
+                sai.loiCua(HoGiaDinhService.O.TANG));
+        assertEquals("Diện tích căn hộ phải lớn hơn 0.",
+                sai.loiCua(HoGiaDinhService.O.DIEN_TICH));
+        assertEquals(TaiKhoanService.LOI_SO_DIEN_THOAI,
+                sai.loiCua(HoGiaDinhService.O.SO_DIEN_THOAI));
+    }
 }

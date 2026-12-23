@@ -133,8 +133,8 @@ class PhuongTienServiceTest {
                 LoaiPhuongTien.O_TO, "30A99999", NGAY, null));
 
         assertThrows(IllegalArgumentException.class, () -> service.kiemTra(
-                0, LoaiPhuongTien.O_TO, "30A-999.99", NGAY));
-        service.kiemTra(6, LoaiPhuongTien.O_TO, "30A-999.99",
+                0, 11, LoaiPhuongTien.O_TO, "30A-999.99", NGAY));
+        service.kiemTra(6, 11, LoaiPhuongTien.O_TO, "30A-999.99",
                 NGAY.plusYears(5));
         assertEquals(null, daoGia.xeCapNhat);
     }
@@ -193,5 +193,18 @@ class PhuongTienServiceTest {
         public List<PhuongTien> danhSachTinhPhi(YearMonth thang) {
             return List.of();
         }
+    }
+
+    @Test
+    void moiOConThieuCoCauBaoRieng() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.kiemTra(0, 0, null, " ", null));
+        assertEquals("Vui lòng chọn hộ gia đình.",
+                loi.loiCua(PhuongTienService.O.HO));
+        assertEquals("Vui lòng nhập biển số xe.",
+                loi.loiCua(PhuongTienService.O.BIEN_SO));
+        assertEquals("Vui lòng chọn ngày bắt đầu gửi.",
+                loi.loiCua(PhuongTienService.O.NGAY_BAT_DAU));
     }
 }

@@ -13,7 +13,9 @@ import java.time.LocalDate;
 import java.time.Period;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
@@ -25,8 +27,34 @@ public class HoGiaDinhService {
 
     /** Ô của form hộ gia đình có câu báo riêng. */
     public enum O {
+        /** Mã căn hộ. */
+        MA_CAN_HO,
+        /** Loại căn hộ. */
+        LOAI_CAN_HO,
+        /** Tầng. */
+        TANG,
+        /** Diện tích. */
+        DIEN_TICH,
+        /** Tên chủ hộ. */
+        TEN_CHU_HO,
+        /** Ngày sinh chủ hộ. */
+        NGAY_SINH,
+        /** Giới tính chủ hộ. */
+        GIOI_TINH,
+        /** Số CCCD chủ hộ. */
+        CCCD,
+        /** Số điện thoại. */
+        SO_DIEN_THOAI,
         /** Ngày chuyển đến. */
-        NGAY_CHUYEN_DEN
+        NGAY_CHUYEN_DEN,
+        /** Loại cư trú chủ hộ. */
+        LOAI_CU_TRU,
+        /** Nơi thường trú của chủ hộ tạm trú. */
+        NOI_THUONG_TRU,
+        /** Ngày bắt đầu tạm trú. */
+        TAM_TRU_TU,
+        /** Ngày kết thúc tạm trú. */
+        TAM_TRU_DEN
     }
 
     private static final int TANG_TOI_THIEU = 1;
@@ -171,14 +199,14 @@ public class HoGiaDinhService {
         // Lưu chữ hoa để một căn hộ chỉ có một cách viết mã.
         String maCanHo = yc.maCanHo().strip().toUpperCase(Locale.ROOT);
         if (hoGiaDinhDao.tonTaiMaCanHoDangO(maCanHo)) {
-            throw new IllegalArgumentException(
-                    "Mã căn hộ " + maCanHo + " đã tồn tại.");
+            throw new LoiNhapLieu(Map.of(O.MA_CAN_HO,
+                    "Mã căn hộ " + maCanHo + " đã tồn tại."));
         }
 
         String cccd = chuanHoaTuyChon(yc.cccdChuHo());
         if (cccd != null && hoGiaDinhDao.tonTaiCccdDangO(cccd)) {
-            throw new IllegalArgumentException(
-                    "Số CCCD " + cccd + " đã tồn tại.");
+            throw new LoiNhapLieu(Map.of(O.CCCD,
+                    "Số CCCD " + cccd + " đã tồn tại."));
         }
 
         boolean tamTru = yc.loaiCuTruChuHo() == LoaiCuTru.TAM_TRU;
@@ -237,27 +265,29 @@ public class HoGiaDinhService {
 
     private static void kiemTraSua(YeuCauSuaHo yc) {
         kiemTraChonHo(yc == null ? 0 : yc.hoId());
-        baoThieu(truongHoConThieu(yc.loaiCanHo(), yc.tang(), yc.dienTich(),
-                yc.ngayChuyenDen()));
-        kiemTraNgayChuyenDen(yc.ngayChuyenDen());
-        kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
+        LoiNhapLieu.baoThieu(truongHoConThieu(yc.loaiCanHo(), yc.tang(),
+                yc.dienTich(), yc.ngayChuyenDen()));
+        Map<O, String> loi = new EnumMap<>(O.class);
+        kiemTraNgayChuyenDen(yc.ngayChuyenDen(), loi);
+        kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai(), loi);
+        LoiNhapLieu.baoNeuCo(loi);
     }
 
     /** Các trường bắt buộc của hộ, dùng chung khi thêm và khi sửa. */
-    private static List<String> truongHoConThieu(Object loaiCanHo,
+    private static Map<O, String> truongHoConThieu(Object loaiCanHo,
             Integer tang, BigDecimal dienTich, LocalDate ngayChuyenDen) {
-        List<String> thieu = new ArrayList<>();
+        Map<O, String> thieu = new LinkedHashMap<>();
         if (loaiCanHo == null) {
-            thieu.add("loại căn hộ");
+            thieu.put(O.LOAI_CAN_HO, "loại căn hộ");
         }
         if (tang == null) {
-            thieu.add("tầng");
+            thieu.put(O.TANG, "tầng");
         }
         if (dienTich == null) {
-            thieu.add("diện tích");
+            thieu.put(O.DIEN_TICH, "diện tích");
         }
         if (ngayChuyenDen == null) {
-            thieu.add("ngày chuyển đến");
+            thieu.put(O.NGAY_CHUYEN_DEN, "ngày chuyển đến");
         }
         return thieu;
     }
@@ -266,42 +296,31 @@ public class HoGiaDinhService {
      * Hộ ở ngày mai trở đi vẫn hiện "Đang ở" nhưng không được chốt công nợ
      * (giả định 32), nên chỉ nhận tới hôm nay.
      */
-    private static void kiemTraNgayChuyenDen(LocalDate ngay) {
+    private static void kiemTraNgayChuyenDen(LocalDate ngay,
+            Map<O, String> loi) {
         if (ngay.isAfter(LocalDate.now())) {
-            throw new LoiNhapLieu(Map.of(O.NGAY_CHUYEN_DEN,
-                    "Ngày chuyển đến không được sau ngày hôm nay."));
-        }
-    }
-
-    private static void baoThieu(List<String> thieu) {
-        if (!thieu.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Vui lòng nhập đầy đủ: " + String.join(", ", thieu) + ".");
+            loi.put(O.NGAY_CHUYEN_DEN,
+                    "Ngày chuyển đến không được sau ngày hôm nay.");
         }
     }
 
     /** Miền giá trị của hộ, dùng chung khi thêm và khi sửa. */
     private static void kiemTraThongTinHo(int tang, BigDecimal dienTich,
-            String soDienThoai) {
+            String soDienThoai, Map<O, String> loi) {
         if (tang < TANG_TOI_THIEU || tang > TANG_TOI_DA) {
-            throw new IllegalArgumentException(
-                    "Tầng phải nằm trong khoảng từ 1 đến 30.");
+            loi.put(O.TANG, "Tầng phải nằm trong khoảng từ 1 đến 30.");
         }
         if (dienTich.compareTo(BigDecimal.ZERO) <= 0) {
-            throw new IllegalArgumentException(
-                    "Diện tích căn hộ phải lớn hơn 0.");
-        }
-        if (dienTich.compareTo(DIEN_TICH_TOI_DA) > 0) {
-            throw new IllegalArgumentException(
-                    "Diện tích căn hộ tối đa 9.999,99 m².");
-        }
-        if (dienTich.stripTrailingZeros().scale() > SO_LE_DIEN_TICH) {
-            throw new IllegalArgumentException(
+            loi.put(O.DIEN_TICH, "Diện tích căn hộ phải lớn hơn 0.");
+        } else if (dienTich.compareTo(DIEN_TICH_TOI_DA) > 0) {
+            loi.put(O.DIEN_TICH, "Diện tích căn hộ tối đa 9.999,99 m².");
+        } else if (dienTich.stripTrailingZeros().scale() > SO_LE_DIEN_TICH) {
+            loi.put(O.DIEN_TICH,
                     "Diện tích căn hộ chỉ nhận tối đa hai chữ số lẻ.");
         }
         if (!TaiKhoanService.soDienThoaiHopLe(
                 TaiKhoanService.gonSoDienThoai(soDienThoai))) {
-            throw new IllegalArgumentException(
+            loi.put(O.SO_DIEN_THOAI,
                     TaiKhoanService.LOI_SO_DIEN_THOAI);
         }
     }
@@ -310,75 +329,77 @@ public class HoGiaDinhService {
         if (yc == null) {
             throw new IllegalArgumentException("Dữ liệu hộ không hợp lệ.");
         }
-        List<String> thieu = new ArrayList<>();
+        Map<O, String> thieu = new LinkedHashMap<>();
         if (trong(yc.maCanHo())) {
-            thieu.add("mã căn hộ");
+            thieu.put(O.MA_CAN_HO, "mã căn hộ");
         }
-        thieu.addAll(truongHoConThieu(yc.loaiCanHo(), yc.tang(),
+        thieu.putAll(truongHoConThieu(yc.loaiCanHo(), yc.tang(),
                 yc.dienTich(), yc.ngayChuyenDen()));
         if (trong(yc.tenChuHo())) {
-            thieu.add("tên chủ hộ");
+            thieu.put(O.TEN_CHU_HO, "tên chủ hộ");
         }
         if (yc.ngaySinhChuHo() == null) {
-            thieu.add("ngày sinh chủ hộ");
+            thieu.put(O.NGAY_SINH, "ngày sinh chủ hộ");
         }
         if (trong(yc.gioiTinhChuHo())) {
-            thieu.add("giới tính chủ hộ");
+            thieu.put(O.GIOI_TINH, "giới tính chủ hộ");
         }
         if (yc.loaiCuTruChuHo() == null) {
-            thieu.add("loại cư trú chủ hộ");
+            thieu.put(O.LOAI_CU_TRU, "loại cư trú chủ hộ");
         }
-        baoThieu(thieu);
+        LoiNhapLieu.baoThieu(thieu);
     }
 
     /** Chữ dài quá cột CSDL thì báo đúng ô, không để MySQL từ chối. */
-    private static void kiemTraDoDai(String truong, String chuoi,
-            int toiDa) {
+    private static void kiemTraDoDai(O o, String truong, String chuoi,
+            int toiDa, Map<O, String> loi) {
         if (chuoi != null && chuoi.trim().length() > toiDa) {
-            throw new IllegalArgumentException(
-                    truong + " tối đa " + toiDa + " ký tự.");
+            loi.put(o, truong + " tối đa " + toiDa + " ký tự.");
         }
     }
 
     private void kiemTraMienGiaTri(YeuCauThemHo yc) {
-        kiemTraDoDai("Mã căn hộ", yc.maCanHo(), DAI_MA_CAN_HO);
-        kiemTraNgayChuyenDen(yc.ngayChuyenDen());
-        kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai());
-        kiemTraDoDai("Tên chủ hộ", yc.tenChuHo(), DAI_HO_TEN);
+        Map<O, String> loi = new EnumMap<>(O.class);
+        kiemTraDoDai(O.MA_CAN_HO, "Mã căn hộ", yc.maCanHo(), DAI_MA_CAN_HO,
+                loi);
+        kiemTraNgayChuyenDen(yc.ngayChuyenDen(), loi);
+        kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai(), loi);
+        kiemTraDoDai(O.TEN_CHU_HO, "Tên chủ hộ", yc.tenChuHo(), DAI_HO_TEN,
+                loi);
         if (yc.ngaySinhChuHo().isAfter(LocalDate.now())) {
-            throw new IllegalArgumentException(
+            loi.put(O.NGAY_SINH,
                     "Ngày sinh chủ hộ không được sau ngày hôm nay.");
         }
         int tuoi = Period.between(
                 yc.ngaySinhChuHo(), LocalDate.now()).getYears();
         String cccd = chuanHoaTuyChon(yc.cccdChuHo());
         if (tuoi >= TUOI_BAT_BUOC_CCCD && cccd == null) {
-            throw new IllegalArgumentException(
+            loi.put(O.CCCD,
                     "Chủ hộ từ đủ 14 tuổi bắt buộc nhập số CCCD.");
         }
         if (cccd != null && !cccd.matches("\\d{12}")) {
-            throw new IllegalArgumentException(
-                    "Số CCCD phải gồm đúng 12 chữ số.");
+            loi.put(O.CCCD, "Số CCCD phải gồm đúng 12 chữ số.");
         }
         if (yc.loaiCuTruChuHo() == LoaiCuTru.TAM_TRU) {
-            kiemTraChuHoTamTru(yc);
+            kiemTraChuHoTamTru(yc, loi);
         }
+        LoiNhapLieu.baoNeuCo(loi);
     }
 
     /** Chủ hộ tạm trú cần nơi thường trú và đợt tạm trú đầu (giả định 10). */
-    private void kiemTraChuHoTamTru(YeuCauThemHo yc) {
+    private void kiemTraChuHoTamTru(YeuCauThemHo yc,
+            Map<O, String> loi) {
         if (trong(yc.noiThuongTruChuHo())) {
-            throw new IllegalArgumentException(
+            loi.put(O.NOI_THUONG_TRU,
                     "Chủ hộ tạm trú bắt buộc nhập nơi thường trú.");
         }
-        kiemTraDoDai("Nơi thường trú", yc.noiThuongTruChuHo(),
-                DAI_NOI_THUONG_TRU);
+        kiemTraDoDai(O.NOI_THUONG_TRU, "Nơi thường trú",
+                yc.noiThuongTruChuHo(), DAI_NOI_THUONG_TRU, loi);
         if (yc.tamTruTu() == null || yc.tamTruDen() == null) {
-            throw new IllegalArgumentException(
+            loi.put(yc.tamTruTu() == null ? O.TAM_TRU_TU : O.TAM_TRU_DEN,
                     "Chủ hộ tạm trú bắt buộc nhập thời hạn tạm trú.");
-        }
-        if (yc.tamTruDen().isBefore(yc.tamTruTu())) {
-            throw new IllegalArgumentException(
+        } else if (yc.tamTruDen().isBefore(yc.tamTruTu())) {
+            loi.put(O.TAM_TRU_DEN,
                     "Ngày kết thúc tạm trú không được trước ngày bắt đầu.");
         }
     }
