@@ -12,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -293,6 +294,8 @@ public final class GiaoDienChung {
     private static void trangTri(Node nut) {
         if (nut instanceof Label nhan) {
             DauBatBuoc.gan(nhan);
+        } else if (nut instanceof PasswordField o) {
+            XemMatKhau.gan(o);
         } else if (nut instanceof TextField o && o.getStyleClass()
                 .contains(DinhDangTien.LOP_O_TIEN)) {
             DinhDangTien.gan(o);
@@ -343,6 +346,10 @@ public final class GiaoDienChung {
         if (goc instanceof ScrollPane cuon) {
             apDung(cuon.getContent());
         } else if (goc instanceof TabPane cacTab) {
+            // Sang tab khác thì ẩn lại mật khẩu đang xem.
+            cacTab.getSelectionModel().selectedItemProperty().addListener(
+                    (o, cu, moi) -> cacTab.lookupAll(".password-field")
+                            .forEach(m -> XemMatKhau.an((PasswordField) m)));
             for (Tab tab : cacTab.getTabs()) {
                 apDung(tab.getContent());
             }

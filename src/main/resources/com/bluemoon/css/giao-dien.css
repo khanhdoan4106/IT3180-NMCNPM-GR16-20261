@@ -930,6 +930,23 @@
     -fx-cursor: hand;
 }
 
+/* Ô mật khẩu chừa chỗ cho nút con mắt (XemMatKhau). */
+.password-field {
+    -fx-padding: 4 40 4 12;
+}
+
+.nut-xem-mat-khau {
+    -fx-cursor: hand;
+}
+
+.nut-xem-mat-khau .bieu-tuong {
+    -fx-fill: -mau-chu-phu;
+}
+
+.nut-xem-mat-khau:hover .bieu-tuong {
+    -fx-fill: -mau-chinh;
+}
+
 /* Danh sách hộ đang lọc, mở dưới ô chọn hộ. */
 .danh-sach-ho {
     -fx-background-color: -mau-vien, -mau-be-mat;
