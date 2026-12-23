@@ -86,15 +86,18 @@ Nên chốt công nợ ngay trong tháng. Hộ đã chuyển đi trước lúc c
 
 ### Thêm hộ mới
 
-1. Mở **Hộ gia đình**.
+1. Mở **Hộ gia đình**, bấm **Thêm hộ gia đình** để mở phần nhập.
 2. Điền thông tin căn hộ và chủ hộ. Chủ hộ là người tạm trú thì chọn **Loại
    cư trú chủ hộ** là Tạm trú, điền thêm nơi thường trú và thời hạn. Số điện
    thoại gồm 10 chữ số, bắt đầu bằng số 0; không có thì để trống.
-3. Bấm **Lưu hộ gia đình**.
+3. Bấm **Lưu hộ gia đình**. Ô nào sai thì ô đó viền đỏ, câu báo nằm ngay dưới
+   ô. Không thêm nữa thì bấm **Hủy thêm**.
 
 ![Màn Hộ gia đình](anh/huong-dan-su-dung/ho-gia-dinh.png)
 
-Danh sách hộ nằm ở phần dưới, tìm theo mã căn hộ hoặc tên chủ hộ. Mã căn hộ
+![Phần nhập hộ mới](anh/huong-dan-su-dung/ho-gia-dinh-them.png)
+
+Mở màn là thấy danh sách hộ, tìm theo mã căn hộ hoặc tên chủ hộ. Mã căn hộ
 gõ chữ thường hay chữ hoa đều được, phần mềm lưu chữ hoa. Mã căn hộ
 không sửa được: nhập sai mã thì đánh dấu hộ đó chuyển đi rồi thêm lại. Đổi diện
 tích thì các tháng đã chốt giữ nguyên số tiền, chỉ các lần chốt sau tính theo
@@ -103,9 +106,10 @@ diện tích mới.
 ### Thêm, sửa người trong hộ
 
 1. Mở **Nhân khẩu**, chọn hộ ở ô đầu trang.
-2. Điền thông tin rồi bấm **Lưu thành viên**. Người từ đủ 14 tuổi phải có số
-   CCCD 12 chữ số.
-3. Sửa: chọn người trong danh sách phía dưới, bấm **Sửa**.
+2. Bấm **Thêm thành viên**, điền thông tin rồi bấm **Lưu thành viên**. Người từ
+   đủ 14 tuổi phải có số CCCD 12 chữ số.
+3. Sửa: chọn người trong danh sách, bấm **Sửa**, đổi thông tin rồi bấm **Lưu
+   thay đổi**. Không sửa nữa thì bấm **Hủy sửa**.
 
 ![Màn Nhân khẩu](anh/huong-dan-su-dung/nhan-khau.png)
 
@@ -185,7 +189,7 @@ buộc", nhập đơn giá mới, bấm **Cập nhật đơn giá**.
 trước phí của một căn hộ thì nhập diện tích ở khung "Tính thử phí theo diện
 tích" rồi bấm **Tính phí**.
 
-**Mở một quỹ tự nguyện:** nhập tên, ngày bắt đầu, ngày kết thúc. Hình thức chọn
+**Mở một quỹ tự nguyện:** bấm **Tạo khoản thu**, nhập tên, ngày bắt đầu, ngày kết thúc. Hình thức chọn
 "Tùy tâm đóng góp" hoặc "Cố định theo hộ" (nhập thêm số tiền). Bấm **Lưu khoản
 thu**.
 

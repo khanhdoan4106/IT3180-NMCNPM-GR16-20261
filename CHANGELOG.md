@@ -65,11 +65,25 @@ CSDL.
 - Báo cáo nhân khẩu in nền trắng; không có ai thì chữ trong bảng khớp câu báo.
 - Ô chọn có chữ gợi ý hiện lại gợi ý sau khi lưu xong hoặc nhập lại.
 - Hủy phiếu: hộp nhập lý do ghi rõ số phiếu, căn hộ, số tiền.
+- Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, Phương tiện: báo cùng lúc mọi ô
+  sai, viền đỏ và câu lỗi ngay dưới từng ô, tự cuộn và đặt con trỏ vào ô sai
+  đầu tiên (`LoiDuoiO.hienCacO`). Nhãn CCCD ghi "bắt buộc từ 14 tuổi".
+- Cửa sổ 1120×645: Nhật ký đọc đủ cột Nội dung thay đổi, Báo cáo thu đủ cả giờ
+  thu, thẻ số liệu ở Trang chính vừa với số tiền dài, câu báo sai mật khẩu
+  hiện tại không bị khuất.
+- Tạo tài khoản: phóng to cửa sổ thì nút Tạo vẫn nằm ngay dưới form.
+- Tra cứu phí: chọn hộ xong tự cuộn tới bảng công nợ; tìm ra hộ đã chuyển đi
+  thì thấy ngay câu cảnh báo.
+- Bảng: không còn cắt "Đã chuyển đi", "Penthouse", "1.200.000 đ/xe"; tiêu đề
+  cột đang xếp chừa chỗ cho mũi tên; ô trống hiện "–" (`CotBang`).
 - Mất kết nối MySQL: Báo cáo thu báo lỗi màu đỏ ngay trên màn; câu báo khuyên
   thử lại, chỉ bảo mở lại ứng dụng khi vừa sửa tệp cấu hình.
 
 ### Thay đổi
 
+- Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thấy ngay danh sách, form
+  thêm thu gọn sau nút "Thêm hộ gia đình", "Thêm thành viên", "Tạo khoản thu".
+  Bấm Sửa thì form tự mở; lưu xong hoặc hủy thì thu lại (`FormThuGon`).
 - Sửa số tiền phải nộp: giảm tiền thì bắt buộc ghi lý do (giả định 74).
 - Quỹ cố định theo hộ: nhập khác mức quy định thì có dòng nhắc "Mức đề nghị
   50.000 đ/hộ" dưới ô, vẫn lưu được (giả định 23).
