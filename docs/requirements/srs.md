@@ -289,7 +289,7 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172) |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã có trên `main` (#173); dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
-| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); in ra Microsoft Print to PDF đạt (K1); chưa thử máy in giấy |
+| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); in ra Microsoft Print to PDF đạt (K1); chưa thử máy in giấy. Từ bản sau v2.0.1, phiếu vừa lập ở Thu khoản bắt buộc, Đóng góp tự nguyện có nút "In biên lai" ngay cạnh câu báo |
 | US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Đã có trên `main` (#178) |
 
 Nhận xét: đây là nhóm còn nhiều việc nhất. Phần lập phiếu thu (số biên
@@ -307,7 +307,7 @@ Thủ quỹ xuất báo cáo thu tiền ra Excel theo mẫu sổ thu cũ để l
 |---|---|---|---|---|
 | US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính |
 | US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng) |
-| US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu) |
+| US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu). Từ bản sau v2.0.1 có thêm "Đối chiếu quỹ" theo tháng, trên màn và cuối tệp Excel: Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; chỉ tính phiếu chưa hủy |
 | US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu) |
 
 Nhận xét: cả bốn story thống kê đã có trên `main`. Tiền thu khoản bắt buộc

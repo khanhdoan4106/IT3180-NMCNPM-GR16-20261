@@ -269,6 +269,9 @@ Thu tiền ở tab **Thu khoản bắt buộc**:
 
 ![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
 
+Lập phiếu xong, bấm **In biên lai** cạnh câu báo để xem trước và in ngay (mục
+12).
+
 Bấm **Xác nhận thu** là phiếu được lập ngay, không hỏi lại. Mỗi khoản thu đủ
 hoặc chưa thu, không thu một phần của một khoản. Lập nhầm thì hủy phiếu (mục
 12) rồi lập lại.
@@ -285,6 +288,9 @@ Hộ chỉ đóng quỹ thì dùng tab **Đóng góp tự nguyện** trong màn 
 - **Để trống**: chưa hỏi hộ, chưa ghi gì.
 - **Nhập 0**: đã hỏi, hộ không đóng.
 
+Lập phiếu xong, bấm **In biên lai** cạnh câu báo để in ngay. Phiếu 0 đồng không
+có nút này.
+
 Một hộ đóng nhiều lần cho cùng một quỹ được; phần mềm cộng các lần lại.
 
 ## 12. In biên lai, hủy phiếu
@@ -293,7 +299,8 @@ Mở **Phiếu thu**, tìm theo số biên lai hoặc mã căn hộ.
 
 ![Màn Phiếu thu](anh/huong-dan-su-dung/phieu-thu.png)
 
-**In biên lai:** chọn phiếu, bấm **Xem trước / In biên lai**, rồi bấm **Chọn
+**In biên lai:** phiếu vừa lập thì in được ngay ở màn Thu phí (mục 10, 11).
+Phiếu lập trước đó, hoặc in lại: chọn phiếu, bấm **Xem trước / In biên lai**, rồi bấm **Chọn
 máy in và in**. Từ lần in thứ hai, biên lai có chữ "BẢN IN LẠI". Phiếu 0 đồng
 không in biên lai.
 
@@ -320,12 +327,16 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp. Ô chọn tháng gồm
   tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
   tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai.
+- **Đối chiếu quỹ** (dòng dưới ô chọn tháng của Báo cáo thu): so **Tiền mặt**
+  với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.
+  **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ngay bên cạnh.
 
 ![Báo cáo thu](anh/huong-dan-su-dung/bao-cao-thu.png)
 
 Trong tệp Excel, mỗi phiếu thu là một dòng, mỗi khoản thu là một cột, có dòng
 tổng. Phiếu đã hủy không được tính. Tiền thu hộ nằm ở mục "Thu hộ" riêng vì
-không phải tiền của chung cư; muốn khớp quỹ thì cộng cả hai mục.
+không phải tiền của chung cư. Cuối tệp có mục "Đối chiếu quỹ": Tổng đã nhận
+bằng tổng của hai mục trên cộng lại.
 
 ## 14. Tài khoản và nhật ký
 

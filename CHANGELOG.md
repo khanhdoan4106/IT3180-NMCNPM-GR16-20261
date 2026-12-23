@@ -5,6 +5,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- Báo cáo thu: dòng "Đối chiếu quỹ" của tháng đang chọn gồm Tiền mặt, Chuyển
+  khoản, Tổng đã nhận và phần thu hộ trong đó; tệp Excel có mục cùng tên ở
+  cuối. Tính từ phiếu chưa hủy, gồm cả thu hộ (`DoiChieuQuy`).
+- Thu khoản bắt buộc, Đóng góp tự nguyện: lập phiếu xong có nút "In biên lai"
+  cạnh câu báo, mở hộp xem trước như ở màn Phiếu thu (`InBienLai`). Phiếu 0 đ
+  không có nút.
+
 ### Sửa lỗi
 
 Các lỗi chọn từ lượt kiểm tra toàn ứng dụng sau v2.0.1; không đổi cấu trúc
