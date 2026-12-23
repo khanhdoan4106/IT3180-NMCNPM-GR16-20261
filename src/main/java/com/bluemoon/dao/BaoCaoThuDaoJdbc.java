@@ -3,6 +3,7 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.ChiTietBaoCaoThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -17,6 +18,7 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
 
     private static final String SQL_BAO_CAO =
             "SELECT pt.id AS phieu_id, pt.nam, pt.so, pt.thoi_diem, "
+            + "pt.hinh_thuc, "
             + "pt.tong_tien, h.ma_can_ho, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
             + "kp.id AS khoan_id, kp.ten AS ten_khoan, "
@@ -78,13 +80,18 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                             rs.getInt("khoan_id"),
                             rs.getString("ten_khoan"),
                             rs.getBigDecimal("so_tien"),
-                            "THU_HO".equals(rs.getString("cach_tinh"))));
+                            "THU_HO".equals(rs.getString("cach_tinh")),
+                            hinhThuc(rs.getString("hinh_thuc"))));
                 }
             }
             return List.copyOf(ketQua);
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    private static HinhThucThanhToan hinhThuc(String ma) {
+        return ma == null ? null : HinhThucThanhToan.valueOf(ma);
     }
 
     @Override

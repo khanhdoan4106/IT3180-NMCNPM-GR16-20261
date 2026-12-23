@@ -15,6 +15,7 @@ import java.util.Map;
  * @param tongTheoKhoan tổng tiền cuối bảng theo từng khoản của chung cư
  * @param tongTien tổng tiền thu của chung cư
  * @param thuHo mục thu hộ tách riêng
+ * @param doiChieuQuy tiền đã nhận theo hình thức thanh toán, gồm cả thu hộ
  */
 public record BaoCaoThu(
         YearMonth thang,
@@ -22,12 +23,16 @@ public record BaoCaoThu(
         List<DongBaoCaoThu> cacPhieu,
         Map<Integer, BigDecimal> tongTheoKhoan,
         BigDecimal tongTien,
-        MucThuHoBaoCao thuHo) {
+        MucThuHoBaoCao thuHo,
+        DoiChieuQuy doiChieuQuy) {
 
-    /** Chuẩn hóa mục thu hộ rỗng khi truyền null. */
+    /** Chuẩn hóa mục thu hộ và đối chiếu quỹ rỗng khi truyền null. */
     public BaoCaoThu {
         if (thuHo == null) {
             thuHo = MucThuHoBaoCao.RONG;
+        }
+        if (doiChieuQuy == null) {
+            doiChieuQuy = DoiChieuQuy.RONG;
         }
     }
 
@@ -36,7 +41,7 @@ public record BaoCaoThu(
             List<DongBaoCaoThu> cacPhieu,
             Map<Integer, BigDecimal> tongTheoKhoan, BigDecimal tongTien) {
         this(thang, cacKhoan, cacPhieu, tongTheoKhoan, tongTien,
-                MucThuHoBaoCao.RONG);
+                MucThuHoBaoCao.RONG, DoiChieuQuy.RONG);
     }
 
     /**

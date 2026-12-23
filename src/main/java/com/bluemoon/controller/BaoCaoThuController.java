@@ -3,6 +3,7 @@ package com.bluemoon.controller;
 import com.bluemoon.dao.BaoCaoThuDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.BaoCaoThu;
+import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.LoiKhongCoQuyen;
@@ -20,6 +21,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.layout.FlowPane;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 import javafx.util.StringConverter;
@@ -36,6 +38,11 @@ public class BaoCaoThuController {
 
     @FXML private ComboBox<YearMonth> oThang;
     @FXML private Label thongBao;
+    @FXML private FlowPane doiChieuQuy;
+    @FXML private Label quyTienMat;
+    @FXML private Label quyChuyenKhoan;
+    @FXML private Label quyTong;
+    @FXML private Label quyThuHo;
     @FXML private TableView<DongBaoCaoThu> bang;
     @FXML private TableColumn<DongBaoCaoThu, String> cotStt;
     @FXML private TableColumn<DongBaoCaoThu, String> cotBienLai;
@@ -47,6 +54,8 @@ public class BaoCaoThuController {
     @FXML
     private void initialize() {
         thongBao.managedProperty().bind(thongBao.visibleProperty());
+        doiChieuQuy.managedProperty().bind(doiChieuQuy.visibleProperty());
+        doiChieuQuy.setVisible(false);
         cotStt.setCellValueFactory(d -> new SimpleStringProperty(
                 String.valueOf(d.getValue().stt())));
         cotBienLai.setCellValueFactory(d -> new SimpleStringProperty(
@@ -91,11 +100,13 @@ public class BaoCaoThuController {
             YearMonth thang = oThang.getValue();
             BaoCaoThu baoCao = service.taoBaoCao(thang);
             bang.getItems().setAll(baoCao.cacPhieu());
+            hienDoiChieuQuy(baoCao.doiChieuQuy());
             hienThongBao(baoCao.coDuLieu() ? moTaKetQua(baoCao)
                     : cauKhongCoDuLieu(thang));
             return baoCao;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            doiChieuQuy.setVisible(false);
             hienThongBao("");
             HopThoai.baoLoi("Không thể lập báo cáo", loi.getMessage());
             return null;
@@ -108,6 +119,16 @@ public class BaoCaoThuController {
         if (baoCao != null && baoCao.coDuLieu()) {
             chonNoiLuu(baoCao);
         }
+    }
+
+    /** Tiền đã nhận trong tháng theo hình thức, gồm cả thu hộ. */
+    private void hienDoiChieuQuy(DoiChieuQuy quy) {
+        quyTienMat.setText("Tiền mặt: " + soTien(quy.tienMat()));
+        quyChuyenKhoan.setText("Chuyển khoản: "
+                + soTien(quy.chuyenKhoan()));
+        quyTong.setText("Tổng đã nhận: " + soTien(quy.tongDaNhan()));
+        quyThuHo.setText("Trong đó thu hộ: " + soTien(quy.thuHo()));
+        doiChieuQuy.setVisible(true);
     }
 
     private void hienThongBao(String cau) {

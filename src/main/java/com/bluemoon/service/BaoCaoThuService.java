@@ -3,7 +3,9 @@ package com.bluemoon.service;
 import com.bluemoon.dao.BaoCaoThuDao;
 import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.ChiTietBaoCaoThu;
+import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.KhoanBaoCaoThu;
 import com.bluemoon.model.MucThuHoBaoCao;
 import com.bluemoon.util.ManHinh;
@@ -11,9 +13,12 @@ import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -62,7 +67,8 @@ public class BaoCaoThuService {
                 thuHo.cacKhoan(), thuHo.cacPhieu(),
                 thuHo.tongTheoKhoan(), thuHo.tongTien());
         return new BaoCaoThu(thang, chungCu.cacKhoan(), chungCu.cacPhieu(),
-                chungCu.tongTheoKhoan(), chungCu.tongTien(), mucThuHo);
+                chungCu.tongTheoKhoan(), chungCu.tongTien(), mucThuHo,
+                doiChieuQuy(chiTiet, thuHo.tongTien()));
     }
 
     /**
@@ -80,6 +86,30 @@ public class BaoCaoThuService {
         cacThang.add(hienTai);
         cacThang.addAll(baoCaoThuDao.cacThangCoPhieuThu());
         return List.copyOf(cacThang);
+    }
+
+    /**
+     * Cộng tổng tiền của từng phiếu theo hình thức thanh toán. Lấy tổng ghi
+     * trên phiếu, không cộng lại từng khoản, để so được với hai mục thu.
+     */
+    private static DoiChieuQuy doiChieuQuy(List<ChiTietBaoCaoThu> chiTiet,
+            BigDecimal tongThuHo) {
+        Map<HinhThucThanhToan, BigDecimal> daNhan =
+                new EnumMap<>(HinhThucThanhToan.class);
+        Set<Integer> daCong = new HashSet<>();
+        for (ChiTietBaoCaoThu dong : chiTiet) {
+            // Phiếu 0 đ không có hình thức thanh toán.
+            if (dong.hinhThuc() != null && daCong.add(dong.phieuThuId())) {
+                daNhan.merge(dong.hinhThuc(), dong.tongPhieu(),
+                        BigDecimal::add);
+            }
+        }
+        return new DoiChieuQuy(
+                daNhan.getOrDefault(HinhThucThanhToan.TIEN_MAT,
+                        BigDecimal.ZERO),
+                daNhan.getOrDefault(HinhThucThanhToan.CHUYEN_KHOAN,
+                        BigDecimal.ZERO),
+                tongThuHo);
     }
 
     private static KetQuaNhom tongHopNhom(List<ChiTietBaoCaoThu> chiTiet) {

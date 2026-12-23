@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.ChiTietBaoCaoThu;
+import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.HoNoDong;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
@@ -128,6 +130,70 @@ class ThuHoTachSoThuIT {
         assertEquals(0, new BigDecimal("700000").compareTo(tongThuHo));
     }
 
+    /**
+     * Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + thu hộ, với
+     * phiếu gộp, phiếu đã hủy, phiếu 0 đ và phiếu của tháng khác.
+     */
+    @Test
+    void doiChieuQuyKhopTienChungCuCongThuHo() throws SQLException {
+        int dot12 = chenDotThu(LocalDate.of(2026, 12, 1));
+        int pnQlA = chenPhaiNop(dot12, hoAId, phiQlId,
+                new BigDecimal("500000"));
+        int pnDienA = chenPhaiNop(dot12, hoAId, tienDienId,
+                new BigDecimal("400000"));
+        int pnQlB = chenPhaiNop(dot12, hoBId, phiQlId,
+                new BigDecimal("300000"));
+        int pnDienB = chenPhaiNop(dot12, hoBId, tienDienId,
+                BigDecimal.ZERO);
+        int pnNuocB = chenPhaiNop(dot12, hoBId, tienNuocId,
+                new BigDecimal("90000"));
+        LocalDateTime t = LocalDateTime.of(2026, 12, 10, 9, 0);
+
+        int gop = chenPhieuThu(2026, 1, hoAId, new BigDecimal("900000"), t,
+                false, "TIEN_MAT");
+        chenChiTietPhieu(gop, phiQlId, pnQlA, new BigDecimal("500000"),
+                true);
+        chenChiTietPhieu(gop, tienDienId, pnDienA,
+                new BigDecimal("400000"), true);
+        int chuyenKhoan = chenPhieuThu(2026, 2, hoBId,
+                new BigDecimal("300000"), t.plusHours(1), false,
+                "CHUYEN_KHOAN");
+        chenChiTietPhieu(chuyenKhoan, phiQlId, pnQlB,
+                new BigDecimal("300000"), true);
+        int khongDong = chenPhieuThu(2026, 3, hoBId, BigDecimal.ZERO,
+                t.plusHours(2), false, null);
+        chenChiTietPhieu(khongDong, tienDienId, pnDienB, BigDecimal.ZERO,
+                true);
+        int daHuy = chenPhieuThu(2026, 4, hoBId, new BigDecimal("90000"),
+                t.plusHours(3), true, "CHUYEN_KHOAN");
+        chenChiTietPhieu(daHuy, tienNuocId, pnNuocB,
+                new BigDecimal("90000"), false);
+        int thangSau = chenPhieuThu(2027, 1, hoBId,
+                new BigDecimal("90000"), LocalDateTime.of(2027, 1, 1, 0, 0),
+                false, "TIEN_MAT");
+        chenChiTietPhieu(thangSau, tienNuocId, pnNuocB,
+                new BigDecimal("90000"), true);
+
+        BaoCaoThu baoCao;
+        PhienKiemThu.batDau(quanTri);
+        try {
+            baoCao = new BaoCaoThuService(new BaoCaoThuDaoJdbc(nguon))
+                    .taoBaoCao(YearMonth.of(2026, 12));
+        } finally {
+            PhienDangNhap.ketThuc();
+        }
+
+        DoiChieuQuy quy = baoCao.doiChieuQuy();
+        assertEquals(0, new BigDecimal("900000").compareTo(quy.tienMat()));
+        assertEquals(0, new BigDecimal("300000")
+                .compareTo(quy.chuyenKhoan()));
+        assertEquals(0, new BigDecimal("1200000")
+                .compareTo(quy.tongDaNhan()));
+        assertEquals(0, new BigDecimal("400000").compareTo(quy.thuHo()));
+        assertEquals(0, quy.tongDaNhan().compareTo(
+                baoCao.tongTien().add(baoCao.thuHo().tongTien())));
+    }
+
     @Test
     void baoCaoThu_CacThangCoPhieuKeCaPhieuDaHuyMoiNhatTruoc()
             throws SQLException {
@@ -221,7 +287,18 @@ class ThuHoTachSoThuIT {
             assertEquals("Tổng cộng", chu(trang, 9, 2));
             assertEquals(400000, tien(trang, 9, 3));
             assertEquals(400000, tien(trang, 9, 4));
-            assertEquals(9, trang.getLastRowNum());
+
+            // Mục "Đối chiếu quỹ": 825.000 đ chung cư + 400.000 đ thu hộ.
+            assertEquals("Đối chiếu quỹ", chu(trang, 11, 0));
+            assertEquals("Tiền mặt", chu(trang, 12, 2));
+            assertEquals(1225000, tien(trang, 12, 3));
+            assertEquals("Chuyển khoản", chu(trang, 13, 2));
+            assertEquals(0, tien(trang, 13, 3));
+            assertEquals("Tổng đã nhận", chu(trang, 14, 2));
+            assertEquals(1225000, tien(trang, 14, 3));
+            assertEquals("Trong đó thu hộ", chu(trang, 15, 2));
+            assertEquals(400000, tien(trang, 15, 3));
+            assertEquals(15, trang.getLastRowNum());
 
             // Phiếu đã hủy không xuất hiện ở bất kỳ ô nào.
             for (Row dong : trang) {
@@ -361,10 +438,17 @@ class ThuHoTachSoThuIT {
 
     private int chenPhieuThu(int nam, int so, int hoId, BigDecimal tong,
             LocalDateTime thoiDiem, boolean daHuy) throws SQLException {
+        return chenPhieuThu(nam, so, hoId, tong, thoiDiem, daHuy,
+                "TIEN_MAT");
+    }
+
+    private int chenPhieuThu(int nam, int so, int hoId, BigDecimal tong,
+            LocalDateTime thoiDiem, boolean daHuy, String hinhThuc)
+            throws SQLException {
         String sql = "INSERT INTO phieu_thu "
                 + "(nam, so, ho_id, tong_tien, hinh_thuc, nguoi_thu, "
                 + "thoi_diem, da_huy, nguoi_huy, thoi_diem_huy, ly_do_huy) "
-                + "VALUES (?, ?, ?, ?, 'TIEN_MAT', ?, ?, ?, ?, ?, ?)";
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection kn = nguon.moKetNoi();
                 PreparedStatement ps = kn.prepareStatement(
                         sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -372,17 +456,18 @@ class ThuHoTachSoThuIT {
             ps.setInt(2, so);
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, tong);
-            ps.setInt(5, quanTri.id());
-            ps.setObject(6, thoiDiem);
-            ps.setBoolean(7, daHuy);
+            ps.setString(5, hinhThuc);
+            ps.setInt(6, quanTri.id());
+            ps.setObject(7, thoiDiem);
+            ps.setBoolean(8, daHuy);
             if (daHuy) {
-                ps.setInt(8, quanTri.id());
-                ps.setObject(9, thoiDiem.plusMinutes(5));
-                ps.setString(10, "Thu nhầm");
+                ps.setInt(9, quanTri.id());
+                ps.setObject(10, thoiDiem.plusMinutes(5));
+                ps.setString(11, "Thu nhầm");
             } else {
-                ps.setNull(8, java.sql.Types.INTEGER);
-                ps.setNull(9, java.sql.Types.TIMESTAMP);
-                ps.setNull(10, java.sql.Types.VARCHAR);
+                ps.setNull(9, java.sql.Types.INTEGER);
+                ps.setNull(10, java.sql.Types.TIMESTAMP);
+                ps.setNull(11, java.sql.Types.VARCHAR);
             }
             ps.executeUpdate();
             return layId(ps);

@@ -1001,6 +1001,15 @@
     -fx-spacing: 8;
 }
 
+/* Dòng đối chiếu quỹ của Báo cáo thu: các số cạnh nhau, hẹp thì xuống hàng. */
+.doi-chieu-quy {
+    -fx-background-color: -mau-nen;
+    -fx-background-radius: 8;
+    -fx-padding: 10 14;
+    -fx-hgap: 20;
+    -fx-vgap: 4;
+}
+
 /* Các khung đứng cạnh nhau, cửa sổ hẹp thì xuống hàng. */
 .hang-khung {
     -fx-hgap: 24;

@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
+import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.model.KhoanBaoCaoThu;
 import com.bluemoon.model.MucThuHoBaoCao;
@@ -92,7 +93,7 @@ class XuatExcelTest {
         BaoCaoThu rong = new BaoCaoThu(YearMonth.of(2026, 12), List.of(),
                 List.of(), Map.of(), BigDecimal.ZERO,
                 new MucThuHoBaoCao(List.of(), List.of(), Map.of(),
-                        BigDecimal.ZERO));
+                        BigDecimal.ZERO), null);
 
         assertThrows(IllegalArgumentException.class,
                 () -> XuatExcel.xuatBaoCaoThu(tep, rong));
@@ -126,6 +127,8 @@ class XuatExcelTest {
                                         11, tien("120000")),
                                 tien("520000"), ngay)),
                         Map.of(10, tien("400000"), 11, tien("120000")),
+                        tien("520000")),
+                new DoiChieuQuy(tien("670000"), tien("1234567"),
                         tien("520000")));
 
         XuatExcel.xuatBaoCaoThu(tep, baoCao);
@@ -170,6 +173,14 @@ class XuatExcelTest {
             assertEquals(400000, tienO(sheet, 9, 3));
             assertEquals(120000, tienO(sheet, 9, 4));
             assertEquals(520000, tienO(sheet, 9, 5));
+
+            // Mục "Đối chiếu quỹ" cuối tệp, tổng bằng hai mục trên cộng lại.
+            assertEquals("Đối chiếu quỹ", chu(sheet, 11, 0));
+            assertEquals(670000, tienO(sheet, 12, 3));
+            assertEquals(1234567, tienO(sheet, 13, 3));
+            assertEquals("Tổng đã nhận", chu(sheet, 14, 2));
+            assertEquals(1384567 + 520000, tienO(sheet, 14, 3));
+            assertEquals(520000, tienO(sheet, 15, 3));
         }
     }
 
