@@ -1,6 +1,9 @@
 package com.bluemoon.util;
 
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
@@ -14,6 +17,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 
 /**
@@ -49,6 +53,10 @@ public final class HopThoai {
         DialogPane khung = hopThoai.getDialogPane();
         if (!khung.getStylesheets().contains(css)) {
             khung.getStylesheets().add(css);
+            // Nội dung thường đặt sau khi gắn kiểu.
+            khung.contentProperty().addListener((o, cu, moi) ->
+                    GiaoDienChung.apDungHopThoai(moi));
+            GiaoDienChung.apDungHopThoai(khung.getContent());
         }
         // Hộp thoại đứng giữa cửa sổ đang dùng, không giữa màn hình.
         if (hopThoai.getOwner() == null) {
@@ -86,6 +94,47 @@ public final class HopThoai {
      */
     public static void baoThanhCong(String tieuDe, Node noiDung) {
         hienKhoi(tieuDe, noiDung, BieuTuong.HOAN_THANH, "tot");
+    }
+
+    /**
+     * Báo đã lưu một tệp, có nút mở tệp và mở thư mục chứa tệp. Hộp vẫn
+     * mở sau khi bấm; máy không mở được thì báo ngay trong hộp.
+     *
+     * @param tieuDe câu ngắn nói việc đã xong
+     * @param tep tệp vừa lưu
+     */
+    public static void baoDaLuuTep(String tieuDe, Path tep) {
+        Label duongDan = doanVan("Đã lưu tại: " + tep.toAbsolutePath());
+        Label loi = doanVan("");
+        loi.getStyleClass().add("thong-bao-loi");
+        loi.setVisible(false);
+        loi.managedProperty().bind(loi.visibleProperty());
+        ButtonType moTep = new ButtonType("Mở tệp",
+                ButtonBar.ButtonData.LEFT);
+        ButtonType moThuMuc = new ButtonType("Mở thư mục",
+                ButtonBar.ButtonData.LEFT);
+        Alert hopThoai = tao(tieuDe, new VBox(12, duongDan, loi),
+                BieuTuong.HOAN_THANH, "tot", moTep, moThuMuc,
+                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+        ganNutMo(hopThoai, moTep, tep, MoTep.LOI_MO_TEP, loi);
+        ganNutMo(hopThoai, moThuMuc, tep.toAbsolutePath().getParent(),
+                MoTep.LOI_MO_THU_MUC, loi);
+        hopThoai.showAndWait();
+    }
+
+    private static void ganNutMo(Alert hopThoai, ButtonType nut, Path cai,
+            String cauLoi, Label loi) {
+        DialogPane khung = hopThoai.getDialogPane();
+        khung.lookupButton(nut).addEventFilter(ActionEvent.ACTION, e -> {
+            e.consume();
+            loi.setVisible(false);
+            MoTep.mo(cai, () -> {
+                loi.setText(Files.exists(cai) ? cauLoi
+                        : MoTep.LOI_KHONG_THAY);
+                loi.setVisible(true);
+                khung.getScene().getWindow().sizeToScene();
+            });
+        });
     }
 
     /**

@@ -45,6 +45,7 @@ try {
         --app-version ($PhienBan -replace "-.*$", "") `
         --input $ThuVien --main-jar $TepJar `
         --main-class com.bluemoon.Launcher --dest $Dich `
+        --icon (Join-Path $PSScriptRoot "bluemoon.ico") `
         --java-options '-Duser.dir=$ROOTDIR'
     if ($LASTEXITCODE -ne 0) { throw "jpackage loi, ma $LASTEXITCODE." }
 

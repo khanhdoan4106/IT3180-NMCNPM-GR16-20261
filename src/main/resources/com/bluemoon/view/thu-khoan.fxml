@@ -22,7 +22,7 @@
     </HBox>
     <HBox styleClass="khung" spacing="8" alignment="CENTER_LEFT">
         <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
-        <ComboBox fx:id="oHo" promptText="Chọn mã căn hộ – tên chủ hộ..." prefWidth="360"/>
+        <ComboBox fx:id="oHo" promptText="Gõ mã căn hộ hoặc tên chủ hộ..." prefWidth="360"/>
         <Button text="Tải lại" onAction="#taiLai"/>
     </HBox>
     <VBox styleClass="khung" spacing="8">
@@ -46,7 +46,7 @@
     </VBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="ĐÓNG GÓP TỰ NGUYỆN CÙNG PHIẾU" styleClass="tieu-de-khung"/>
-        <Label text="Để trống quỹ không ghi lần này; nhập 0 nếu hộ không đóng." styleClass="mo-ta-khung" wrapText="true" minHeight="-Infinity"/>
+        <Label text="Để trống quỹ không ghi lần này; nhập 0 nếu hộ không đóng. Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán." styleClass="mo-ta-khung" wrapText="true" minHeight="-Infinity"/>
         <VBox fx:id="danhSachQuy" spacing="6"/>
     </VBox>
     <VBox styleClass="khung" spacing="8">

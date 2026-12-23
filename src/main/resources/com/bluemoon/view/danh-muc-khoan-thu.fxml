@@ -62,8 +62,8 @@
                         <ComboBox fx:id="oCachTinh" maxWidth="Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Số tiền cố định (đ)"/>
-                        <TextField onAction="#taoKhoan" fx:id="oDonGia" promptText="VD: 200.000"/>
+                        <Label fx:id="lblNhanDonGia" styleClass="nhan-truong" text="Số tiền cố định (đ)"/>
+                        <TextField onAction="#taoKhoan" fx:id="oDonGia" styleClass="o-tien" promptText="VD: 200.000"/>
                         <Label fx:id="loiDonGia" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
@@ -88,7 +88,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH CÁC KHOẢN THU" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaBang" text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
+                    <Label text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -96,6 +96,8 @@
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo tên khoản thu..."
                                onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
@@ -133,7 +135,7 @@
                       maxHeight="Infinity">
                     <VBox styleClass="dau-khung">
                         <Label text="CẬP NHẬT ĐƠN GIÁ PHÍ BẮT BUỘC" styleClass="tieu-de-khung"/>
-                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên. Phí gửi xe tính theo xe, mỗi tháng."
+                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên. Phí gửi xe tính theo xe, mỗi tháng. Các ô có dấu * là bắt buộc."
                                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                     </VBox>
@@ -150,7 +152,7 @@
                     <VBox styleClass="o-form">
                         <Label fx:id="lblNhanDonGiaMoi" styleClass="nhan-truong"
                                text="Đơn giá mới *"/>
-                        <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" promptText="VD: 8.000"/>
+                        <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" styleClass="o-tien" promptText="VD: 8.000"/>
                         <Label fx:id="loiDonGiaMoi" styleClass="thong-bao-loi"
                                wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
@@ -163,7 +165,7 @@
                       maxHeight="Infinity">
                     <VBox styleClass="dau-khung">
                         <Label text="TÍNH THỬ PHÍ THEO DIỆN TÍCH" styleClass="tieu-de-khung"/>
-                        <Label text="Dùng đơn giá đang áp dụng, không lưu kết quả."
+                        <Label text="Dùng đơn giá đang áp dụng, không lưu kết quả. Ô có dấu * là bắt buộc."
                                styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                     </VBox>

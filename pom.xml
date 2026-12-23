@@ -53,6 +53,23 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- Chi ghi so phien ban vao mot tep; tep khac giu nguyen vi
+                 loc se lam hong phong chu, anh. -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <includes>
+                    <include>com/bluemoon/phien-ban.properties</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>src/main/resources</directory>
+                <excludes>
+                    <exclude>com/bluemoon/phien-ban.properties</exclude>
+                </excludes>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

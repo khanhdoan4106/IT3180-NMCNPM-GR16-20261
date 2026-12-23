@@ -13,9 +13,11 @@ import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.TamTruTamVangService;
 import com.bluemoon.service.TamTruTamVangService.O;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.OChonHo;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -98,6 +100,9 @@ public class TamTruTamVangController {
                 new TamTruTamVangDaoJdbc());
     }
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -145,6 +150,8 @@ public class TamTruTamVangController {
                         + GiaoDienChung.CACH_SUA
                 : dot.hoTen() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.ganSoDong(moTaBang, bang, "đợt");
+        nhapDo = FormNhapDo.theoDoi(
+                cacO.values().toArray(Control[]::new));
         taiLai();
     }
 
@@ -192,18 +199,7 @@ public class TamTruTamVangController {
     }
 
     private void cauHinhChonHo() {
-        oHoGiaDinh.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                return ho == null ? ""
-                        : ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String s) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHoGiaDinh.getSelectionModel().selectedItemProperty()
                 .addListener((ob, cu, moi) -> {
                     // Đổi hộ thì bỏ dở việc sửa đợt của hộ cũ.
@@ -301,6 +297,7 @@ public class TamTruTamVangController {
         Ngay.dat(oDenNgay, dot.denNgay());
         oDiaChiVang.setText(dot.diaChiTamVang());
         oLyDo.setText(dot.lyDo());
+        nhapDo.datMoc();
         cuonTrang.setVvalue(0);
         oSoGiay.requestFocus();
     }
@@ -399,6 +396,7 @@ public class TamTruTamVangController {
         oLyDo.clear();
         oDiaChiVang.clear();
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {

@@ -263,8 +263,8 @@ public class BaoCaoNhanKhauController {
                 XuatExcel.xuatTamVang(Path.of(tep.toURI()), ngay,
                         bang.getItems());
             }
-            hienThanhCong("Đã lưu báo cáo nhân khẩu " + tenLoai()
-                    + " tại: " + tep.getAbsolutePath());
+            HopThoai.baoDaLuuTep("Đã xuất báo cáo nhân khẩu " + tenLoai(),
+                    tep.toPath());
         } catch (IOException | IllegalArgumentException loi) {
             NHAT_KY.log(System.Logger.Level.WARNING,
                     "Không xuất được tệp Excel " + tep, loi);

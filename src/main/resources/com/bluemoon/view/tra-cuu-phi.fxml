@@ -35,6 +35,8 @@
                     <Label fx:id="lblKhongThay" styleClass="thong-bao-loi"
                            wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
+                <Label fx:id="nhanSoDong" styleClass="so-dong"
+                       minWidth="-Infinity"/>
                 <Button text="Tra cứu" styleClass="nut-chinh"
                         onAction="#timKiem" minWidth="-Infinity"/>
                 <Button text="Tải lại" onAction="#taiLai"

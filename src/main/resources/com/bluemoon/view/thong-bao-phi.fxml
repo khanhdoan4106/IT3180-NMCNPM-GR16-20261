@@ -40,7 +40,7 @@
                 <VBox styleClass="dau-khung">
                     <Label text="THÁNG THÔNG BÁO VÀ TÌM HỘ"
                            styleClass="tieu-de-khung"/>
-                    <Label text="Chỉ lập thông báo cho tháng đã chốt công nợ. In cho tất cả chỉ gồm hộ đang ở còn khoản cần đóng."
+                    <Label text="Chỉ lập thông báo cho tháng đã chốt công nợ. In cho tất cả chỉ gồm hộ đang ở còn khoản cần đóng. Các ô có dấu * là bắt buộc."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
@@ -53,6 +53,8 @@
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
                                promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <CheckBox fx:id="oHienDaChuyenDi"
                               text="Hiện cả hộ đã chuyển đi"
                               minWidth="-Infinity"/>

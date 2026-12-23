@@ -59,7 +59,7 @@
                         <Label styleClass="nhan-truong"
                                text="Hộ gia đình *"/>
                         <ComboBox fx:id="oHoGiaDinh" maxWidth="Infinity"
-                                  promptText="Chọn mã căn hộ – tên chủ hộ..."/>
+                                  promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
                     </VBox>
                     <VBox styleClass="o-form"
                           GridPane.rowIndex="0" GridPane.columnIndex="1">
@@ -89,7 +89,7 @@
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH PHƯƠNG TIỆN"
                            styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaBang" text="Gồm cả xe đang gửi và xe đã ngừng gửi."
+                    <Label text="Gồm cả xe đang gửi và xe đã ngừng gửi."
                            styleClass="mo-ta-khung" wrapText="true"
                            minHeight="-Infinity"/>
                 </VBox>
@@ -98,6 +98,8 @@
                                promptText="Tìm theo mã căn hộ hoặc biển số..."
                                prefWidth="300" minWidth="204"
                                onKeyReleased="#timKiem"/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa"

@@ -12,11 +12,13 @@ import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.PhuongTienService;
 import com.bluemoon.service.PhuongTienService.O;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.OChonHo;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
@@ -43,7 +45,6 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 /**
  * Điều khiển màn hình quản lý phương tiện ({@code phuong-tien.fxml}).
@@ -80,7 +81,7 @@ public class PhuongTienController {
     @FXML
     private Label goiYChon;
     @FXML
-    private Label moTaBang;
+    private Label nhanSoDong;
     @FXML private TableView<PhuongTien> bang;
     @FXML private Label bangTrong;
     @FXML private TableColumn<PhuongTien, String> cotMaCanHo;
@@ -101,6 +102,9 @@ public class PhuongTienController {
         this.hoService = new HoGiaDinhService(new HoGiaDinhDaoJdbc());
         this.ptService = new PhuongTienService(new PhuongTienDaoJdbc());
     }
+
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
 
     @FXML
     private void initialize() {
@@ -133,7 +137,8 @@ public class PhuongTienController {
                         + GiaoDienChung.CACH_SUA
                 : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaPhuongTien);
-        GiaoDienChung.ganSoDong(moTaBang, bang, "xe");
+        nhapDo = FormNhapDo.theoDoi(
+                cacO.values().toArray(Control[]::new));
 
         taiLai();
     }
@@ -143,20 +148,7 @@ public class PhuongTienController {
     }
 
     private void cauHinhChonHo() {
-        oHoGiaDinh.setConverter(new StringConverter<HoGiaDinh>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                if (ho == null) {
-                    return "";
-                }
-                return ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String s) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
     }
 
     private void cauHinhBang() {
@@ -208,10 +200,14 @@ public class PhuongTienController {
             bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
                     "Chưa có phương tiện nào. Nhập thông tin ở trên rồi bấm "
                     + "“Lưu phương tiện”.", "phương tiện"));
-            CotBang.napGiuCho(bang, ptService.timKiem(tuKhoa),
-                    PhuongTien::id);
+            List<PhuongTien> ds = ptService.timKiem(tuKhoa);
+            CotBang.napGiuCho(bang, ds, PhuongTien::id);
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
+                    tuKhoa.isBlank() ? ds.size()
+                            : ptService.timKiem("").size(), "xe"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
     }
@@ -337,6 +333,7 @@ public class PhuongTienController {
         oLoaiXe.setValue(xe.loai());
         oBienSo.setText(xe.bienSo());
         Ngay.dat(oNgayBatDau, xe.ngayBatDau());
+        nhapDo.datMoc();
         cuonTrang.setVvalue(0);
         oBienSo.requestFocus();
     }
@@ -397,7 +394,7 @@ public class PhuongTienController {
                 dauKhung("NGỪNG GỬI PHƯƠNG TIỆN",
                         "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
                         + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
-                        + "ký lại được."),
+                        + "ký lại được. Ô có dấu * là bắt buộc."),
                 oForm("Phương tiện", thongTin),
                 oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");
@@ -449,6 +446,7 @@ public class PhuongTienController {
         oLoaiXe.setValue(LoaiPhuongTien.XE_MAY);
         Ngay.dat(oNgayBatDau, LocalDate.now());
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     /**

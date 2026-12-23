@@ -20,7 +20,7 @@
         <VBox styleClass="khung" prefWidth="350">
             <VBox styleClass="dau-khung">
                 <Label text="THÔNG TIN CÁ NHÂN" styleClass="tieu-de-khung"/>
-                <Label text="Không sửa được tên đăng nhập và vai trò."
+                <Label text="Không sửa được tên đăng nhập và vai trò. Các ô có dấu * là bắt buộc."
                        styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
             </VBox>
@@ -56,7 +56,7 @@
         <VBox styleClass="khung" prefWidth="350">
             <VBox styleClass="dau-khung">
                 <Label text="ĐỔI MẬT KHẨU" styleClass="tieu-de-khung"/>
-                <Label text="Nhập mật khẩu hiện tại để xác nhận."
+                <Label text="Nhập mật khẩu hiện tại để xác nhận. Các ô có dấu * là bắt buộc."
                        styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
             </VBox>

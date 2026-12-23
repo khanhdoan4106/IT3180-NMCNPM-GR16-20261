@@ -21,12 +21,14 @@ import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.service.NhanKhauService.O;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.OChonHo;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -68,10 +70,11 @@ public class NhanKhauController {
     private static final String NU = "Nữ";
     private static final String TIEU_DE_THEM = "THÊM THÀNH VIÊN MỚI";
     private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
-            + "ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú.";
+            + "ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
+            + "hợp đó.";
     private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc; ô "
-            + "ghi (tạm trú *) chỉ bắt buộc khi tạm trú. Đợt tạm trú, tạm "
-            + "vắng không sửa ở đây.";
+            + "ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
+            + "hợp đó. Đợt tạm trú, tạm vắng không sửa ở đây.";
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -149,6 +152,9 @@ public class NhanKhauController {
                 new BienDongNhanKhauDaoJdbc());
     }
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(
@@ -192,6 +198,9 @@ public class NhanKhauController {
                 : nk.hoTen() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaNhanKhau);
         GiaoDienChung.ganSoDong(moTaBang, bang, "người");
+        // Ô chọn hộ dùng để xem danh sách, không phải dữ liệu nhập.
+        nhapDo = FormNhapDo.theoDoi(cacO.values().stream()
+                .filter(o -> o != oHoGiaDinh).toArray(Control[]::new));
         taiLai();
     }
 
@@ -277,20 +286,7 @@ public class NhanKhauController {
     }
 
     private void cauHinhChonHo() {
-        oHoGiaDinh.setConverter(new StringConverter<HoGiaDinh>() {
-            @Override
-            public String toString(HoGiaDinh ho) {
-                if (ho == null) {
-                    return "";
-                }
-                return ho.maCanHo() + " – " + ho.tenChuHo();
-            }
-
-            @Override
-            public HoGiaDinh fromString(String s) {
-                return null;
-            }
-        });
+        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
 
         oHoGiaDinh.getSelectionModel().selectedItemProperty()
                 .addListener((ob, cu, moi) -> {
@@ -365,6 +361,7 @@ public class NhanKhauController {
             xoaTrangForm();
             cheDoSua(nk);
             dienForm(tt);
+            nhapDo.datMoc();
             form.mo(oHoTen);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -574,13 +571,21 @@ public class NhanKhauController {
         chuHoHienTai.getStyleClass().add("gia-tri-chi-xem");
         chonMoi.setMaxWidth(Double.MAX_VALUE);
         chonQuanHeCu.setMaxWidth(Double.MAX_VALUE);
+        VBox khoiQuanHeCu = oForm("Quan hệ mới của chủ hộ cũ *",
+                chonQuanHeCu);
+        Label nhanQuanHeCu = (Label) khoiQuanHeCu.getChildren().get(0);
+        // Chủ hộ cũ rời hộ thì không cần quan hệ mới.
+        oRoiHo.selectedProperty().addListener((o, cu, moi) ->
+                nhanQuanHeCu.setText("Quan hệ mới của chủ hộ cũ"
+                        + (moi ? "" : " *")));
         VBox noiDung = new VBox(
                 dauKhung("ĐỔI CHỦ HỘ", "Hộ " + ho.maCanHo()
-                        + ": chọn thành viên đang ở làm chủ hộ mới."),
+                        + ": chọn thành viên đang ở làm chủ hộ mới. Các ô có "
+                        + "dấu * là bắt buộc."),
                 oForm("Chủ hộ hiện tại", chuHoHienTai),
                 oForm("Chủ hộ mới *", chonMoi),
                 oRoiHo,
-                oForm("Quan hệ mới của chủ hộ cũ", chonQuanHeCu));
+                khoiQuanHeCu);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
 
@@ -767,6 +772,7 @@ public class NhanKhauController {
         Ngay.dat(oTamTruTu, null);
         Ngay.dat(oTamTruDen, null);
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {

@@ -22,7 +22,7 @@
         <VBox styleClass="dau-khung">
             <Label text="CHỌN KHOẢN VÀ ĐỢT THU"
                    styleClass="tieu-de-khung"/>
-            <Label text="Khoản bắt buộc cần chọn tháng đã chốt; khoản tự nguyện tính cả đợt."
+            <Label text="Khoản bắt buộc cần chọn tháng đã chốt; khoản tự nguyện tính cả đợt. Các ô có dấu * là bắt buộc."
                    styleClass="mo-ta-khung" wrapText="true" minHeight="-Infinity"/>
         </VBox>
         <HBox spacing="12">

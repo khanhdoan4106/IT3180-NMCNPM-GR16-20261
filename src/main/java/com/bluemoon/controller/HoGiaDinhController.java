@@ -18,6 +18,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
@@ -60,7 +61,8 @@ public class HoGiaDinhController {
     private static final String NHAN_NU = "Nữ";
     private static final String TIEU_DE_THEM = "THÊM HỘ GIA ĐÌNH MỚI";
     private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
-            + "ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú.";
+            + "ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
+            + "hợp đó.";
     private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
             + "Mã căn hộ không sửa được: nhập sai mã thì đánh dấu hộ chuyển "
             + "đi rồi thêm lại.";
@@ -112,7 +114,7 @@ public class HoGiaDinhController {
     @FXML
     private Label goiYChon;
     @FXML
-    private Label moTaBang;
+    private Label nhanSoDong;
     @FXML
     private TableView<HoGiaDinh> bangHo;
     @FXML
@@ -168,6 +170,9 @@ public class HoGiaDinhController {
     /** Mã các hộ đã chuyển đi trong bảng đang hiện. */
     private Set<Integer> hoDaChuyenDi = new HashSet<>();
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -211,7 +216,8 @@ public class HoGiaDinhController {
                         + GiaoDienChung.CACH_SUA
                 : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
-        GiaoDienChung.ganSoDong(moTaBang, bangHo, "hộ");
+        nhapDo = FormNhapDo.theoDoi(
+                cacO.values().toArray(Control[]::new));
         taiLai();
     }
 
@@ -298,8 +304,12 @@ public class HoGiaDinhController {
                     "Chưa có hộ nào đang ở. Bấm “Thêm hộ gia đình” "
                     + "để nhập.", "hộ"));
             CotBang.napGiuCho(bangHo, danhSach, HoGiaDinh::id);
+            nhanSoDong.setText(GiaoDienChung.soDong(danhSach.size(),
+                    tuKhoa.isBlank() ? danhSach.size() : hoGiaDinhService
+                            .timKiem("", caDaChuyenDi).size(), "hộ"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
+            nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
     }
@@ -351,6 +361,7 @@ public class HoGiaDinhController {
                 .replace(" " + DienTich.DON_VI, "").replace(".", ""));
         oSoDienThoai.setText(ho.soDienThoai());
         Ngay.dat(oNgayChuyenDen, ho.ngayChuyenDen());
+        nhapDo.datMoc();
         form.mo(oLoaiCanHo);
     }
 
@@ -565,6 +576,7 @@ public class HoGiaDinhController {
         Ngay.dat(oTamTruTu, null);
         Ngay.dat(oTamTruDen, null);
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {

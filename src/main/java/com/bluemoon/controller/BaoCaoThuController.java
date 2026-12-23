@@ -182,8 +182,7 @@ public class BaoCaoThuController {
         }
         try {
             XuatExcel.xuatBaoCaoThu(tep.toPath(), baoCao);
-            HopThoai.baoThanhCong("Xuất báo cáo",
-                    "Đã lưu báo cáo thu tại: " + tep.getAbsolutePath());
+            HopThoai.baoDaLuuTep("Đã xuất báo cáo thu", tep.toPath());
         } catch (IOException | IllegalArgumentException loi) {
             HopThoai.baoLoi("Không thể lưu báo cáo",
                     "Không lưu được tệp Excel. Hãy đóng tệp nếu đang mở "

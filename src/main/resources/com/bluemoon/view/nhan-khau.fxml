@@ -46,7 +46,7 @@
                 <!-- Khối riêng để câu báo lỗi nằm ngay dưới ô chọn hộ. -->
                 <VBox styleClass="o-form" alignment="CENTER_LEFT">
                     <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
-                              promptText="Chọn mã căn hộ – tên chủ hộ..."/>
+                              promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
                 </VBox>
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>
@@ -59,7 +59,7 @@
             <VBox fx:id="khungForm" styleClass="khung" visible="false">
                 <VBox styleClass="dau-khung">
                     <Label fx:id="tieuDeForm" text="THÊM THÀNH VIÊN MỚI" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú."
+                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường hợp đó."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -91,7 +91,7 @@
                         <TextField onAction="#luu" fx:id="oBiDanh" promptText="Tùy chọn"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Số CCCD (bắt buộc từ 14 tuổi)"/>
+                        <Label styleClass="nhan-truong" text="Số CCCD (từ 14 tuổi *)"/>
                         <TextField onAction="#luu" fx:id="oCccd" promptText="12 chữ số"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">

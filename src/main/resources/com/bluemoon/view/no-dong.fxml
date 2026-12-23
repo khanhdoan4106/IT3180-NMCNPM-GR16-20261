@@ -28,12 +28,15 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="DANH SÁCH NỢ TỪ 3 THÁNG" styleClass="tieu-de-khung"/>
-            <Label fx:id="moTaBang" text="Tính các khoản bắt buộc, gồm cả thu hộ. Có cả hộ đã chuyển đi."
+            <Label text="Tính các khoản bắt buộc, gồm cả thu hộ. Có cả hộ đã chuyển đi."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <TextField fx:id="oTimKiem"
-                   promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <TextField fx:id="oTimKiem"
+                       HBox.hgrow="ALWAYS" promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+            <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
+        </HBox>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS"
                    prefHeight="420" minHeight="240">
             <placeholder>

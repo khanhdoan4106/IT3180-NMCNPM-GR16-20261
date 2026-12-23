@@ -32,11 +32,14 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="PHIẾU THU MỚI NHẤT" styleClass="tieu-de-khung"/>
-            <Label fx:id="moTaBang" text="Mới nhất ở trên, tối đa 500 phiếu."
+            <Label text="Mới nhất ở trên, tối đa 500 phiếu."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <TextField fx:id="oTim" promptText="Tìm theo mã căn hộ hoặc số biên lai..."/>
+        <HBox spacing="12" alignment="CENTER_LEFT">
+            <TextField fx:id="oTim" HBox.hgrow="ALWAYS" promptText="Tìm theo mã căn hộ hoặc số biên lai..."/>
+            <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
+        </HBox>
         <Label fx:id="ghiChuPhieu" styleClass="chu-goi-y" wrapText="true"
                minHeight="-Infinity"/>
         <TableView fx:id="bangPhieu" VBox.vgrow="ALWAYS">

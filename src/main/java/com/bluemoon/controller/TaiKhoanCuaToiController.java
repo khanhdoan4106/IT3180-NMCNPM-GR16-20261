@@ -7,6 +7,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.TaiKhoanService.O;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import java.util.EnumMap;
 import java.util.Map;
@@ -75,6 +76,9 @@ public class TaiKhoanCuaToiController {
     private final Map<O, Control> oMatKhau = new EnumMap<>(O.class);
     private final Map<O, Label> loiMatKhau = new EnumMap<>(O.class);
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         goiYMatKhau.setText("Ít nhất " + TaiKhoanService.MAT_KHAU_TOI_THIEU
@@ -95,6 +99,8 @@ public class TaiKhoanCuaToiController {
                 thongBaoMatKhau}) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
+        nhapDo = FormNhapDo.theoDoi(hoTen, soDienThoai);
+        FormNhapDo.theoDoi(matKhauCu, matKhauMoi, nhapLai);
         napThongTin();
     }
 
@@ -107,6 +113,7 @@ public class TaiKhoanCuaToiController {
             hoTen.setText(tk.hoTen());
             soDienThoai.setText(tk.soDienThoai() == null
                     ? "" : tk.soDienThoai());
+            nhapDo.datMoc();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienThongBao(thongBaoThongTin, loi.getMessage(), KIEU_LOI);
         }

@@ -9,6 +9,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
 import java.util.Optional;
@@ -50,6 +51,8 @@ public class QuanLyTaiKhoanController {
     @FXML
     private TableColumn<TaiKhoan, String> cotTrangThai;
     @FXML
+    private Label moTaBang;
+    @FXML
     private Label dangChon;
     @FXML
     private ComboBox<VaiTro> vaiTroMoi;
@@ -69,6 +72,7 @@ public class QuanLyTaiKhoanController {
         cot(cotVaiTro, tk -> tk.vaiTro().getTen());
         cot(cotTrangThai, QuanLyTaiKhoanController::trangThai);
         NhanTrangThai.gan(cotTrangThai);
+        GiaoDienChung.ganSoDong(moTaBang, bangTaiKhoan, "tài khoản");
         bangTaiKhoan.setPlaceholder(new Label("Chưa có tài khoản nào."));
         vaiTroMoi.getItems().setAll(VaiTro.values());
         thongBao.managedProperty().bind(thongBao.visibleProperty());

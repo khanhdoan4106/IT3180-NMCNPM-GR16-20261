@@ -15,6 +15,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
@@ -87,6 +88,8 @@ public class ChotCongNoController {
     private Button nutSuaSoTien;
     @FXML
     private TextField oTimKiem;
+    @FXML
+    private Label nhanSoDong;
     @FXML
     private Label lblBangTrong;
     @FXML
@@ -374,6 +377,7 @@ public class ChotCongNoController {
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             danhSachThang = List.of();
             bangPhaiNop.getItems().clear();
+            nhanSoDong.setText("");
             lblTongBang.setText("");
             hienLoi(e.getMessage());
         }
@@ -383,6 +387,7 @@ public class ChotCongNoController {
         String tuKhoa = oTimKiem.getText();
         if (tuKhoa == null || tuKhoa.isBlank()) {
             CotBang.napGiuCho(bangPhaiNop, danhSachThang, PhaiNop::id);
+            hienSoDong(danhSachThang.size());
             return;
         }
         lblBangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa, "",
@@ -396,6 +401,12 @@ public class ChotCongNoController {
             }
         }
         CotBang.napGiuCho(bangPhaiNop, ketQua, PhaiNop::id);
+        hienSoDong(ketQua.size());
+    }
+
+    private void hienSoDong(int soKhop) {
+        nhanSoDong.setText(GiaoDienChung.soDong(soKhop,
+                danhSachThang.size(), "khoản"));
     }
 
     private void chonDongTheoId(int id) {
@@ -416,7 +427,8 @@ public class ChotCongNoController {
         Label tieuDe = new Label("SỬA SỐ TIỀN PHẢI NỘP");
         tieuDe.getStyleClass().add("tieu-de-khung");
         Label moTa = new Label("Hộ " + pn.maCanHo() + " – "
-                + pn.tenKhoanPhi() + tenThang);
+                + pn.tenKhoanPhi() + tenThang
+                + ". Các ô có dấu * là bắt buộc.");
         moTa.getStyleClass().add("mo-ta-khung");
         moTa.setWrapText(true);
         moTa.setMinHeight(Region.USE_PREF_SIZE);
@@ -430,6 +442,7 @@ public class ChotCongNoController {
         TextField oSoTien = new TextField(
                 pn.soTien().setScale(0, RoundingMode.HALF_UP)
                         .toPlainString());
+        oSoTien.getStyleClass().add(DinhDangTien.LOP_O_TIEN);
         Label goiYSoTien = new Label(
                 "Nhập 0 nếu hộ được miễn đóng khoản này.");
         goiYSoTien.getStyleClass().add("chu-goi-y");

@@ -8,6 +8,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.TaiKhoanService.O;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import java.util.EnumMap;
 import java.util.Map;
@@ -66,6 +67,9 @@ public class TaiKhoanController {
     private final Map<O, Control> oNhap = new EnumMap<>(O.class);
     private final Map<O, Label> nhanLoi = new EnumMap<>(O.class);
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         vaiTro.getItems().setAll(VaiTro.values());
@@ -96,6 +100,8 @@ public class TaiKhoanController {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
         thongBao.managedProperty().bind(thongBao.visibleProperty());
+        nhapDo = FormNhapDo.theoDoi(
+                oNhap.values().toArray(Control[]::new));
     }
 
     @FXML
@@ -112,6 +118,7 @@ public class TaiKhoanController {
             hoTen.clear();
             matKhau.clear();
             nhapLai.clear();
+            nhapDo.datMoc();
             tenDangNhap.requestFocus();
         } catch (LoiNhapLieu loi) {
             hienLoiTheoO(loi);

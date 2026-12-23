@@ -26,7 +26,9 @@ phần mềm xem [setup.md](setup.md); phần này chỉ nói cách dùng.
 ## 1. Đăng nhập và phân quyền
 
 Nhập **Tên đăng nhập**, **Mật khẩu** rồi bấm **Đăng nhập**. Tài khoản do Quản
-trị viên cấp. Dùng xong thì bấm **Đăng xuất** ở góc dưới bên trái.
+trị viên cấp. Bấm hình con mắt ở cuối ô mật khẩu để xem chữ vừa gõ, bấm lần nữa
+để ẩn. Dùng xong thì bấm **Đăng xuất** ở góc dưới bên trái. Số phiên bản phần
+mềm nằm ở cuối màn này.
 
 ![Màn đăng nhập](anh/huong-dan-su-dung/dang-nhap.png)
 
@@ -55,13 +57,20 @@ Menu bên trái chỉ hiện những việc bạn được làm:
 
 Cách dùng chung cho mọi màn:
 
-- Ô có dấu `*` là bắt buộc. Nhập sai thì phần mềm nêu lỗi và không lưu.
+- Ô có dấu `*` màu đỏ là bắt buộc. Nhập sai thì phần mềm nêu lỗi và không lưu.
 - Muốn sửa một dòng trong bảng: nhấp đúp vào dòng đó, hoặc chọn dòng rồi
   nhấn Enter hay bấm **Sửa**. Sửa xong bấm **Lưu thay đổi**, không muốn sửa
   nữa thì bấm **Hủy sửa**.
 - Nút màu xám là chưa bấm được. Dòng chữ nhỏ gần nút cho biết cần làm gì
   trước, ví dụ "Chọn một xe trong danh sách để sửa hoặc ngừng gửi."
-- Dòng chữ nhỏ dưới tên danh sách cho biết danh sách có bao nhiêu dòng.
+- Ô chọn hộ: gõ mã căn hộ hoặc tên chủ hộ (không cần dấu), danh sách lọc ngay.
+  Dùng phím mũi tên và Enter, hoặc bấm chuột để chọn; Esc để đóng danh sách.
+  Sửa chữ trong ô là bỏ hộ đang chọn, phải chọn lại.
+- Ô tiền tự thêm dấu chấm: gõ `500000` hiện `500.000`. Không viết tắt `500k`.
+- Rời màn hình, đăng xuất hay đóng cửa sổ khi đang nhập dở thì phần mềm hỏi
+  "Bỏ thay đổi?". Bấm **Ở lại** để nhập tiếp, **Bỏ thay đổi** nếu không cần nữa.
+- Chữ cạnh ô tìm cho biết danh sách có bao nhiêu dòng, ví dụ "14 hộ"; đang tìm
+  thì ghi "3 trong 14 hộ".
 - Danh sách trống vì từ khóa không khớp thì xóa chữ trong ô tìm kiếm để xem
   lại tất cả.
 - Nhiều người cùng dùng: bấm **Tải lại** để thấy dữ liệu người khác vừa ghi.
@@ -149,7 +158,8 @@ Lập danh sách gửi công an phường:
 
 1. Mở **Báo cáo nhân khẩu**.
 2. Chọn loại Tạm vắng hoặc Tạm trú, chọn ngày, bấm **Lập báo cáo**.
-3. Bấm **Xuất Excel** hoặc **In báo cáo**.
+3. Bấm **Xuất Excel** hoặc **In báo cáo**. Xuất xong có nút **Mở tệp** và **Mở
+   thư mục**.
 
 ## 5. Phương tiện
 
@@ -271,7 +281,7 @@ tên chủ hộ (không cần dấu), danh sách lọc ngay khi gõ.
 
 Thu tiền ở tab **Thu khoản bắt buộc**:
 
-1. Chọn hộ.
+1. Gõ mã căn hộ hoặc tên chủ hộ rồi nhấn Enter để chọn hộ.
 2. Đánh dấu các khoản hộ nộp, hoặc bấm **Thu tất cả**.
 3. Hộ đóng thêm quỹ thì nhập số tiền ở khung "Đóng góp tự nguyện cùng phiếu".
 4. Chọn **Hình thức thanh toán**: Tiền mặt hoặc Chuyển khoản. Người nộp không
@@ -335,8 +345,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 - **Thống kê theo khoản thu:** chọn khoản, chọn tháng đã chốt (khoản tự nguyện
   thì không cần chọn tháng), bấm **Xem thống kê** để xem tổng đã thu.
 - **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
-  Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp. Ô chọn tháng gồm
-  tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
+  Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp; xong thì bấm
+  **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
   tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai.
 - **Đối chiếu quỹ** (dòng dưới ô chọn tháng của Báo cáo thu): so **Tiền mặt**
   với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.

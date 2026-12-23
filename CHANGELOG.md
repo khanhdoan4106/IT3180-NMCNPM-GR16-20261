@@ -16,6 +16,22 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Thông báo phí: in nơi nộp, số tài khoản, điện thoại liên hệ nếu có tệp
   `config/thong-tin-thu-phi.properties` (mẫu kèm theo, xem
   [setup.md](docs/setup.md)). Không có tệp thì không in.
+- Dấu * của ô bắt buộc màu đỏ ở mọi màn và hộp thoại (`DauBatBuoc`). Thêm dấu
+  * còn thiếu ở màn đăng nhập, Báo cáo nhân khẩu, số tiền cố định của khoản thu,
+  CCCD từ 14 tuổi, quan hệ mới của chủ hộ cũ; thêm câu giải thích ở các màn
+  chưa có.
+- Ô tiền tự thêm dấu chấm hàng nghìn khi gõ; dán "500 000", "500.000 đ" nhận
+  đúng, "500k" vẫn báo lỗi (`DinhDangTien`).
+- Gõ mã căn hộ hoặc tên chủ hộ ngay trong ô chọn hộ ở Thu khoản, Đóng góp, Nhân
+  khẩu, Tạm trú tạm vắng, Phương tiện; chữ không khớp thì coi như chưa chọn hộ
+  (`OChonHo`).
+- Nút con mắt để xem mật khẩu ở mọi ô mật khẩu (`XemMatKhau`).
+- Hỏi "Bỏ thay đổi?" khi chuyển màn, đăng xuất, đóng cửa sổ mà form đang nhập dở
+  (`FormNhapDo`).
+- Báo cáo thu, Báo cáo nhân khẩu: xuất tệp xong có nút "Mở tệp", "Mở thư mục".
+- Biểu tượng BlueMoon cho cửa sổ, thanh tác vụ và `BlueMoon.exe`; số phiên bản ở
+  màn đăng nhập.
+- Số dòng của danh sách đứng cạnh ô tìm, đang lọc thì ghi "3 trong 14 hộ".
 
 ### Sửa lỗi
 

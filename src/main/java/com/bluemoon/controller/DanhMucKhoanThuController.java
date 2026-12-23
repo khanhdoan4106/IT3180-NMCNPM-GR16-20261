@@ -13,6 +13,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
@@ -93,6 +94,8 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label loiDonGia;
     @FXML
+    private Label lblNhanDonGia;
+    @FXML
     private Label lblNhanDonGiaMoi;
     @FXML
     private TextField oGhiChu;
@@ -130,7 +133,7 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label goiYChon;
     @FXML
-    private Label moTaBang;
+    private Label nhanSoDong;
     @FXML
     private Label bangTrong;
     @FXML
@@ -168,6 +171,9 @@ public class DanhMucKhoanThuController {
         this.khoanPhiService = khoanPhiService;
     }
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -187,6 +193,8 @@ public class DanhMucKhoanThuController {
         oCachTinh.valueProperty().addListener((obs, cu, moi) -> {
             boolean khongCoDinh = (moi == CachTinhPhi.KHONG_CO_DINH);
             oDonGia.setDisable(khongCoDinh);
+            lblNhanDonGia.setText("Số tiền cố định (đ)"
+                    + (khongCoDinh ? "" : " *"));
             if (khongCoDinh) {
                 oDonGia.clear();
                 anLoiO(oDonGia, loiDonGia);
@@ -244,7 +252,9 @@ public class DanhMucKhoanThuController {
         GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
         GiaoDienChung.goiYChon(goiYChon, bangKhoanThu,
                 DanhMucKhoanThuController::goiYThaoTac);
-        GiaoDienChung.ganSoDong(moTaBang, bangKhoanThu, "khoản");
+        nhapDo = FormNhapDo.theoDoi(oTenKhoanThu, oCachTinh, oDonGia,
+                oTuNgay, oDenNgay, oGhiChu);
+        FormNhapDo.theoDoi(oDonGiaMoi);
         taiLai();
     }
 
@@ -365,10 +375,14 @@ public class DanhMucKhoanThuController {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
             bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
                     "Chưa có khoản thu nào.", "khoản thu"));
-            CotBang.napGiuCho(bangKhoanThu,
-                    khoanPhiService.timKiem(tuKhoa), KhoanPhi::id);
+            List<KhoanPhi> ds = khoanPhiService.timKiem(tuKhoa);
+            CotBang.napGiuCho(bangKhoanThu, ds, KhoanPhi::id);
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
+                    tuKhoa.isBlank() ? ds.size()
+                            : khoanPhiService.timKiem("").size(), "khoản"));
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangKhoanThu.getItems().clear();
+            nhanSoDong.setText("");
             hienLoi(e.getMessage());
         }
     }
@@ -571,6 +585,7 @@ public class DanhMucKhoanThuController {
         Ngay.dat(oTuNgay, kp.tuNgay());
         Ngay.dat(oDenNgay, kp.denNgay());
         oGhiChu.setText(kp.ghiChu());
+        nhapDo.datMoc();
         form.mo(oTenKhoanThu);
     }
 
@@ -712,6 +727,7 @@ public class DanhMucKhoanThuController {
         oGhiChu.clear();
         Ngay.dat(oTuNgay, LocalDate.now());
         Ngay.dat(oDenNgay, null);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {

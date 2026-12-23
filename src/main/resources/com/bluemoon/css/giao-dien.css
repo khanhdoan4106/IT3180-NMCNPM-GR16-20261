@@ -507,6 +507,18 @@
 
 /* ---- Màn đăng nhập, tạo tài khoản: chia đôi ---- */
 
+/* Số dòng của bảng, đứng cạnh ô tìm. */
+.so-dong {
+    -fx-text-fill: -mau-chu-phu;
+}
+
+/* Số phiên bản ở đáy màn đăng nhập. */
+.chu-phien-ban {
+    -fx-font-size: 14px;
+    -fx-text-fill: -mau-chu-phu;
+    -fx-padding: 0 0 16 0;
+}
+
 .nua-gioi-thieu {
     -fx-background-color: -mau-menu;
     -fx-padding: 48 40 32 48;
@@ -915,6 +927,59 @@
 .date-picker:hover > .arrow-button > .arrow,
 .date-picker:focused > .arrow-button > .arrow {
     -fx-background-color: -mau-chinh-dam;
+}
+
+/* Ô chọn hộ gõ tìm được: ô gõ nằm trong viền của ô chọn. */
+.combo-box:editable > .text-field {
+    -fx-background-color: transparent;
+    -fx-min-height: 0;
+    -fx-padding: 4 0 4 12;
+}
+
+.combo-box:editable > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-cursor: hand;
+}
+
+/* Ô mật khẩu chừa chỗ cho nút con mắt (XemMatKhau). */
+.password-field {
+    -fx-padding: 4 40 4 12;
+}
+
+.nut-xem-mat-khau {
+    -fx-cursor: hand;
+}
+
+.nut-xem-mat-khau .bieu-tuong {
+    -fx-fill: -mau-chu-phu;
+}
+
+.nut-xem-mat-khau:hover .bieu-tuong {
+    -fx-fill: -mau-chinh;
+}
+
+/* Danh sách hộ đang lọc, mở dưới ô chọn hộ. */
+.danh-sach-ho {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 0;
+    -fx-padding: 1;
+}
+
+.danh-sach-ho .list-cell {
+    -fx-background-color: -mau-be-mat;
+    -fx-text-fill: -mau-chu;
+    -fx-font-size: 16px;
+    -fx-padding: 4 12;
+}
+
+.danh-sach-ho .list-cell:filled:hover {
+    -fx-background-color: -mau-dong-re;
+}
+
+.danh-sach-ho .list-cell:filled:selected {
+    -fx-background-color: -mau-dong-chon;
 }
 
 /* ---- Khung và form ---- */

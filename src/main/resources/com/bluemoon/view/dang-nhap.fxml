@@ -62,18 +62,18 @@
               maxHeight="-Infinity">
             <VBox styleClass="dau-dang-nhap">
                 <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
-                <Label text="Dùng tài khoản do Quản trị viên cấp."
+                <Label text="Dùng tài khoản do Quản trị viên cấp. Các ô có dấu * là bắt buộc."
                        styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
             </VBox>
 
             <VBox styleClass="o-form">
-                <Label styleClass="nhan-truong" text="Tên đăng nhập"/>
+                <Label styleClass="nhan-truong" text="Tên đăng nhập *"/>
                 <TextField fx:id="tenDangNhap"/>
                 <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"
                        wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
-                <Label styleClass="nhan-truong" text="Mật khẩu"/>
+                <Label styleClass="nhan-truong" text="Mật khẩu *"/>
                 <PasswordField fx:id="matKhau"/>
                 <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
                        wrapText="true" minHeight="-Infinity" visible="false"/>
@@ -85,5 +85,7 @@
                     defaultButton="true" maxWidth="Infinity"
                     onAction="#dangNhap"/>
         </VBox>
+        <Label fx:id="phienBan" styleClass="chu-phien-ban"
+               StackPane.alignment="BOTTOM_CENTER"/>
     </StackPane>
 </HBox>

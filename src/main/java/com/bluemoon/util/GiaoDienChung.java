@@ -12,6 +12,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -82,8 +83,22 @@ public final class GiaoDienChung {
     }
 
     /**
-     * Ghi số dòng của bảng trước dòng mô tả sẵn có, vd "14 hộ. Mặc định chỉ
-     * hiện hộ đang ở."; bảng trống thì chỉ còn dòng mô tả.
+     * Số dòng ghi cạnh ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ".
+     *
+     * @param soKhop số dòng đang hiện
+     * @param tong số dòng khi không gõ từ khóa
+     * @param donVi đơn vị đếm, vd "hộ"
+     * @return chữ hiện cho người dùng
+     */
+    public static String soDong(int soKhop, int tong, String donVi) {
+        return (soKhop == tong ? "" : soKhop + " trong ") + tong + " "
+                + donVi;
+    }
+
+    /**
+     * Ghi số dòng của bảng trước dòng mô tả sẵn có, vd "3 người. Theo hộ
+     * đang chọn ở trên."; dùng cho bảng không có ô tìm, bảng trống thì chỉ
+     * còn dòng mô tả.
      *
      * @param nhan nhãn đang ghi dòng mô tả
      * @param bang bảng cần đếm
@@ -289,6 +304,35 @@ public final class GiaoDienChung {
         chongLapLai(nut);
     }
 
+    /** Quy tắc của riêng một nút, dùng cho cả màn hình lẫn hộp thoại. */
+    private static void trangTri(Node nut) {
+        if (nut instanceof Label nhan) {
+            DauBatBuoc.gan(nhan);
+        } else if (nut instanceof PasswordField o) {
+            XemMatKhau.gan(o);
+        } else if (nut instanceof TextField o && o.getStyleClass()
+                .contains(DinhDangTien.LOP_O_TIEN)) {
+            DinhDangTien.gan(o);
+        }
+    }
+
+    /**
+     * Áp quy tắc của nhãn và ô nhập cho nội dung một hộp thoại dựng bằng
+     * mã; {@link HopThoai#ganKieu} tự gọi.
+     *
+     * @param goc nội dung hộp thoại
+     */
+    static void apDungHopThoai(Node goc) {
+        if (goc == null) {
+            return;
+        }
+        trangTri(goc);
+        if (goc instanceof Parent cha) {
+            cha.getChildrenUnmodifiable()
+                    .forEach(GiaoDienChung::apDungHopThoai);
+        }
+    }
+
     /**
      * Áp quy tắc chung cho mọi nút trong cây, kể cả nội dung khung cuộn và
      * các tab (chưa nằm trong cây con khi chưa hiện).
@@ -299,6 +343,7 @@ public final class GiaoDienChung {
         if (goc == null) {
             return;
         }
+        trangTri(goc);
         if (goc instanceof TableView<?> bang) {
             CotBang.chuanHoa(bang);
         } else if (goc instanceof Button nut) {
@@ -315,6 +360,10 @@ public final class GiaoDienChung {
         if (goc instanceof ScrollPane cuon) {
             apDung(cuon.getContent());
         } else if (goc instanceof TabPane cacTab) {
+            // Sang tab khác thì ẩn lại mật khẩu đang xem.
+            cacTab.getSelectionModel().selectedItemProperty().addListener(
+                    (o, cu, moi) -> cacTab.lookupAll(".password-field")
+                            .forEach(m -> XemMatKhau.an((PasswordField) m)));
             for (Tab tab : cacTab.getTabs()) {
                 apDung(tab.getContent());
             }

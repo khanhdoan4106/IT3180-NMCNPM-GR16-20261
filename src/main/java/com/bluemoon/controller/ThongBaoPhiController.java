@@ -87,6 +87,8 @@ public class ThongBaoPhiController {
     @FXML
     private TextField oTimKiem;
     @FXML
+    private Label nhanSoDong;
+    @FXML
     private CheckBox oHienDaChuyenDi;
     @FXML
     private Label thongBaoLoi;
@@ -208,6 +210,7 @@ public class ThongBaoPhiController {
                 lblBangTrong.setText("Chưa có tháng nào được chốt. Vào "
                         + "màn Chốt công nợ để chốt trước.");
                 bangHo.getItems().clear();
+                nhanSoDong.setText("");
                 return;
             }
             nutInTatCa.setDisable(false);
@@ -220,6 +223,7 @@ public class ThongBaoPhiController {
             }
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
+            nhanSoDong.setText("");
             nutInTatCa.setDisable(true);
             hienLoi(e.getMessage());
         }
@@ -279,6 +283,7 @@ public class ThongBaoPhiController {
         YearMonth thang = cboThang.getValue();
         if (thang == null) {
             bangHo.getItems().clear();
+            nhanSoDong.setText("");
             return;
         }
         String ten = tenThang(thang);
@@ -290,6 +295,11 @@ public class ThongBaoPhiController {
             List<HoThongBaoPhi> ds = service.danhSachHo(thang,
                     oTimKiem.getText(), oHienDaChuyenDi.isSelected());
             CotBang.napGiuCho(bangHo, ds, HoThongBaoPhi::hoId);
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
+                    oTimKiem.getText().isBlank() ? ds.size()
+                            : service.danhSachHo(thang, "",
+                                    oHienDaChuyenDi.isSelected()).size(),
+                    "hộ"));
             long soHoConNo = ds.stream()
                     .filter(h -> h.tongCanDong().signum() > 0).count();
             BigDecimal tong = BigDecimal.ZERO;
@@ -303,6 +313,7 @@ public class ThongBaoPhiController {
                     oTimKiem.getText(), "Tháng này không có hộ nào.", "hộ"));
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
+            nhanSoDong.setText("");
             lblTongBang.setText("");
             hienLoi(e.getMessage());
         }

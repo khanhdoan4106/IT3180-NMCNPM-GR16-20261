@@ -45,7 +45,7 @@
             <VBox fx:id="khungForm" styleClass="khung" visible="false">
                 <VBox styleClass="dau-khung">
                     <Label fx:id="tieuDeForm" text="THÊM HỘ GIA ĐÌNH MỚI" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú."
+                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường hợp đó."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -84,7 +84,7 @@
                         <ComboBox fx:id="oGioiTinhChuHo" maxWidth="Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="CCCD chủ hộ (bắt buộc từ 14 tuổi)"/>
+                        <Label styleClass="nhan-truong" text="CCCD chủ hộ (từ 14 tuổi *)"/>
                         <TextField onAction="#luu" fx:id="oCccdChuHo" promptText="12 chữ số"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="2">
@@ -120,7 +120,7 @@
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">
                 <VBox styleClass="dau-khung">
                     <Label text="DANH SÁCH HỘ GIA ĐÌNH" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaBang" text="Mặc định chỉ hiện hộ đang ở."
+                    <Label text="Mặc định chỉ hiện hộ đang ở."
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
@@ -129,6 +129,8 @@
                                promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
                                prefWidth="300" minWidth="204"
                                onKeyReleased="#timKiem"/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
                     <CheckBox fx:id="oHienDaChuyenDi"
                               text="Hiện cả hộ đã chuyển đi"
                               onAction="#timKiem" minWidth="-Infinity"/>
