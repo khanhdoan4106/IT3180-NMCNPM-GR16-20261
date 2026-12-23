@@ -172,11 +172,16 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
     }
 
     @Override
-    public void capNhat(PhuongTien xe, NguoiDung nguoiDung) {
+    public boolean capNhat(PhuongTien xe, NguoiDung nguoiDung) {
         try (Connection kn = nguonKetNoi.moKetNoi()) {
             kn.setAutoCommit(false);
             try {
                 ThongTinXe truoc = khoaVaDocXeDangGui(kn, xe.id());
+                String noiDung = noiDungSua(truoc, xe);
+                if (noiDung.isEmpty()) {
+                    kn.rollback();
+                    return false;
+                }
                 try (PreparedStatement ps = kn.prepareStatement(SQL_CAP_NHAT)) {
                     ps.setString(1, xe.loai().name());
                     ps.setString(2, xe.bienSo());
@@ -184,15 +189,10 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                     ps.setInt(4, xe.id());
                     ps.executeUpdate();
                 }
-                String noiDung = "Sửa loại xe từ " + truoc.loai().getTen()
-                        + " thành " + xe.loai().getTen()
-                        + ", biển số từ " + truoc.bienSo() + " thành "
-                        + xe.bienSo() + ", ngày bắt đầu từ "
-                        + Ngay.dinhDang(truoc.ngayBatDau()) + " thành "
-                        + Ngay.dinhDang(xe.ngayBatDau());
                 nhatKyDao.ghi(kn, nguoiDung, ThaoTac.SUA_PHUONG_TIEN,
                         doiTuong(truoc.maCanHo(), xe.bienSo()), noiDung);
                 kn.commit();
+                return true;
             } catch (SQLException | RuntimeException loi) {
                 hoanTac(kn, loi);
                 throw loi;
@@ -200,6 +200,24 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    /** Chỉ ghi phần đã đổi; rỗng khi không có gì đổi. */
+    private static String noiDungSua(ThongTinXe truoc, PhuongTien xe) {
+        List<String> doi = new ArrayList<>();
+        if (truoc.loai() != xe.loai()) {
+            doi.add("loại xe từ " + truoc.loai().getTen() + " thành "
+                    + xe.loai().getTen());
+        }
+        if (!truoc.bienSo().equals(xe.bienSo())) {
+            doi.add("biển số từ " + truoc.bienSo() + " thành "
+                    + xe.bienSo());
+        }
+        if (!truoc.ngayBatDau().equals(xe.ngayBatDau())) {
+            doi.add("ngày bắt đầu từ " + Ngay.dinhDang(truoc.ngayBatDau())
+                    + " thành " + Ngay.dinhDang(xe.ngayBatDau()));
+        }
+        return doi.isEmpty() ? "" : "Sửa " + String.join(", ", doi);
     }
 
     @Override

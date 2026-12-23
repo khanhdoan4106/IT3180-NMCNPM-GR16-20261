@@ -284,7 +284,7 @@ Là Thủ quỹ, tôi muốn nhập mã phòng để xem ngay các khoản chưa
 **Acceptance Criteria**
 
 - **AC-030:** **Giả sử** mã phòng tồn tại, **khi** thủ quỹ nhập mã phòng, **thì** hệ thống hiển thị thông tin hộ và các khoản chưa đóng.
-- **AC-031:** **Giả sử** mã phòng không tồn tại, **khi** tìm kiếm, **thì** hệ thống báo "Không tìm thấy phòng".
+- **AC-031:** **Giả sử** mã phòng không tồn tại, **khi** tìm kiếm, **thì** hệ thống báo "Không tìm thấy hộ".
 - **AC-032:** **Giả sử** dữ liệu bình thường, **khi** tìm kiếm theo mã phòng, **thì** kết quả hiển thị trong dưới 3 giây.
 
 ### US-011: Thu tất cả các khoản

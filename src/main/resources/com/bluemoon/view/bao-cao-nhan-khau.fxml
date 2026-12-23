@@ -36,7 +36,9 @@
         <ComboBox fx:id="oLoai" minWidth="-Infinity"/>
         <Label text="Ngày báo cáo" styleClass="nhan-truong"
                minWidth="-Infinity"/>
-        <DatePicker fx:id="oNgayBaoCao" promptText="ngày/tháng/năm"/>
+        <VBox spacing="4">
+            <DatePicker fx:id="oNgayBaoCao" promptText="ngày/tháng/năm"/>
+        </VBox>
         <Button text="Lập báo cáo" onAction="#taiBaoCao"
                 styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>

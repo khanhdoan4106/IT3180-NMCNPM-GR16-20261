@@ -4,6 +4,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.Objects;
+import javafx.application.Platform;
 import javafx.scene.control.DatePicker;
 import javafx.util.StringConverter;
 
@@ -63,9 +65,7 @@ public final class Ngay {
         try {
             return LocalDate.parse(gon, DOC);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("Ngày “" + gon
-                    + "” không đúng. Nhập theo dạng ngày/tháng/năm, "
-                    + "ví dụ 05/09/2026.", e);
+            throw new IllegalArgumentException(cauSai(gon), e);
         }
     }
 
@@ -95,15 +95,111 @@ public final class Ngay {
 
     /**
      * Gắn dạng {@code dd/MM/yyyy} cho ô ngày, kèm chữ gợi ý
-     * "ngày/tháng/năm" nếu ô chưa có gợi ý.
+     * "ngày/tháng/năm" nếu ô chưa có gợi ý. Gõ ngày không có thật rồi rời ô
+     * hoặc nhấn Enter: chữ đã gõ giữ nguyên, câu báo hiện dưới ô, giá trị
+     * của ô là {@code null}. Trước khi lưu phải gọi {@link #hopLe}.
      *
      * @param oNgay ô ngày trên màn hình
      */
     public static void ganDinhDang(DatePicker oNgay) {
-        oNgay.setConverter(boChuyenDoi());
+        StringConverter<LocalDate> goc = boChuyenDoi();
+        String[] giuChu = {null};
+        oNgay.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(LocalDate ngay) {
+                return goc.toString(ngay);
+            }
+
+            @Override
+            public LocalDate fromString(String chuoi) {
+                String loi = loiCua(chuoi);
+                if (loi == null) {
+                    return goc.fromString(chuoi);
+                }
+                giuChu[0] = chuoi;
+                Platform.runLater(() -> giuChu[0] = null);
+                LoiDuoiO.hien(oNgay, loi);
+                return null;
+            }
+        });
+        // Đọc hỏng thì DatePicker xóa trắng ô: trả lại chữ người dùng gõ.
+        oNgay.getEditor().textProperty().addListener((o, cu, moi) -> {
+            String chu = giuChu[0];
+            if (chu != null && !chu.equals(moi)) {
+                oNgay.getEditor().setText(chu);
+            }
+        });
         if (oNgay.getPromptText() == null
                 || oNgay.getPromptText().isEmpty()) {
             oNgay.setPromptText(GOI_Y);
         }
+    }
+
+    /**
+     * Đọc chữ đang có trong các ô ngày (kể cả ô chưa rời con trỏ) và báo
+     * dưới mọi ô có ngày sai, đưa con trỏ về ô sai đầu tiên. Ô đang tắt
+     * hoặc đang ẩn được bỏ qua.
+     *
+     * @param cacO các ô ngày của form, theo thứ tự trên form
+     * @return {@code true} khi không ô nào sai; {@code false} thì không lưu
+     */
+    public static boolean hopLe(DatePicker... cacO) {
+        DatePicker saiDau = null;
+        for (DatePicker o : cacO) {
+            if (o.isDisabled() || o.getParent() != null
+                    && !o.getParent().isVisible()) {
+                continue;
+            }
+            String chu = o.getEditor().getText();
+            String loi = loiCua(chu);
+            if (loi != null) {
+                LoiDuoiO.hien(o, loi);
+                saiDau = saiDau == null ? o : saiDau;
+                continue;
+            }
+            LocalDate ngay = boChuyenDoi().fromString(chu);
+            if (!Objects.equals(ngay, o.getValue())) {
+                o.setValue(ngay);
+            }
+        }
+        if (saiDau != null) {
+            saiDau.requestFocus();
+        }
+        return saiDau == null;
+    }
+
+    /**
+     * Đặt ngày cho ô từ mã, xóa cả chữ sai và câu báo còn lại trong ô.
+     *
+     * @param oNgay ô ngày
+     * @param ngay ngày cần đặt, {@code null} để ô trống
+     */
+    public static void dat(DatePicker oNgay, LocalDate ngay) {
+        oNgay.setValue(ngay);
+        oNgay.getEditor().setText(dinhDang(ngay));
+        LoiDuoiO.an(oNgay);
+    }
+
+    /**
+     * Câu báo cho chữ trong ô ngày; ô trống không tính là sai.
+     *
+     * @param chuoi chữ trong ô
+     * @return câu báo, {@code null} khi trống hoặc là ngày có thật
+     */
+    static String loiCua(String chuoi) {
+        if (chuoi == null || chuoi.isBlank()) {
+            return null;
+        }
+        try {
+            LocalDate.parse(chuoi.strip(), DOC);
+            return null;
+        } catch (DateTimeParseException loi) {
+            return cauSai(chuoi);
+        }
+    }
+
+    private static String cauSai(String chuoi) {
+        return "Ngày “" + chuoi.strip() + "” không đúng. Nhập theo dạng "
+                + "ngày/tháng/năm, ví dụ 05/09/2026.";
     }
 }

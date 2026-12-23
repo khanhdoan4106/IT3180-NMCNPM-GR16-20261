@@ -18,7 +18,7 @@ class TraCuuPhiControllerTest {
     @Test
     void ac031_khongCoHoKhopBaoKhongTimThayPhong() {
         String cau = TraCuuPhiController.cauKhongThay(" 9999 ");
-        assertTrue(cau.startsWith("Không tìm thấy phòng \"9999\""), cau);
+        assertTrue(cau.startsWith("Không tìm thấy hộ “9999”"), cau);
     }
 
     @Test

@@ -866,7 +866,8 @@
 }
 
 .text-field.o-sai,
-.combo-box.o-sai {
+.combo-box.o-sai,
+.date-picker.o-sai {
     -fx-background-color: -mau-loi, -mau-be-mat;
     -fx-background-insets: 0, 2;
 }

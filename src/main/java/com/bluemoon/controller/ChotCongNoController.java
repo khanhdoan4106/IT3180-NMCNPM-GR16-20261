@@ -26,6 +26,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
@@ -58,6 +59,8 @@ public class ChotCongNoController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final String KHONG_CO = "–";
     private static final String KIEU_O_SAI = "o-sai";
+
+    private static final String NHAN_GHI_CHU = "Ghi chú / lý do";
 
     private final ChotCongNoService service;
     private List<PhaiNop> danhSachThang = List.of();
@@ -254,9 +257,20 @@ public class ChotCongNoController {
         PhaiNop daSua = ketQua.get();
         taiThang();
         chonDongTheoId(daSua.id());
+        if (khongDoi(chon, daSua)) {
+            lblCanhBao.setText("Không có gì thay đổi.");
+            lblCanhBao.setVisible(true);
+            return;
+        }
         hienThanhCong("Đã cập nhật " + daSua.tenKhoanPhi() + " hộ "
                 + daSua.maCanHo() + " thành "
                 + SoTien.dinhDangDong(daSua.soTien()) + ".");
+    }
+
+    /** Số tiền và ghi chú đều như cũ, không có gì được ghi. */
+    static boolean khongDoi(PhaiNop truoc, PhaiNop sau) {
+        return truoc.soTien().compareTo(sau.soTien()) == 0
+                && Objects.equals(truoc.ghiChu(), sau.ghiChu());
     }
 
     /** Chốt công nợ tháng đang chọn (UC014 bước 3–11). */
@@ -427,12 +441,20 @@ public class ChotCongNoController {
         Label loiGhiChu = nhanLoi();
         Label loiChung = nhanLoi();
 
+        VBox khoiGhiChu = oForm(NHAN_GHI_CHU, oGhiChu, loiGhiChu);
+        Label tenGhiChu = (Label) khoiGhiChu.getChildren().get(0);
+        // Giảm tiền thì lý do là bắt buộc (giả định 74).
+        oSoTien.textProperty().addListener((o, cu, moi) ->
+                tenGhiChu.setText(ChotCongNoService.canLyDo(pn.soTien(),
+                        SoTien.doc(moi)) ? NHAN_GHI_CHU + " *"
+                        : NHAN_GHI_CHU));
+
         VBox noiDung = new VBox(dau,
                 oForm("Chủ hộ", giaTriChuHo),
                 oForm("Số tiền gốc (lúc chốt)", giaTriGoc),
                 oForm("Số tiền hiện tại", giaTriHienTai),
                 oForm("Số tiền mới (đ) *", oSoTien, goiYSoTien, loiSoTien),
-                oForm("Ghi chú / lý do", oGhiChu, loiGhiChu),
+                khoiGhiChu,
                 loiChung);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);

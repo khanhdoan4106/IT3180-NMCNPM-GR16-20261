@@ -538,4 +538,31 @@ class HoGiaDinhServiceTest {
 
         assertThrows(LoiKhongCoQuyen.class, () -> service.timKiem(""));
     }
+
+    @Test
+    void ngayChuyenDenSauHomNayBiTuChoiCaKhiThemVaSua() {
+        LocalDate mai = LocalDate.now().plusDays(1);
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+        YeuCauThemHo them = new YeuCauThemHo("A0901", LoaiCanHo.CAN_HO, 9,
+                new BigDecimal("60.00"), null, mai, "Trần Thị Bình",
+                LocalDate.of(1985, 8, 20), "NU", "001195012345");
+        YeuCauSuaHo sua = new YeuCauSuaHo(7, LoaiCanHo.CAN_HO, 9,
+                new BigDecimal("60.00"), null, mai);
+
+        for (org.junit.jupiter.api.function.Executable viec
+                : new org.junit.jupiter.api.function.Executable[] {
+                    () -> service.themHoGiaDinh(them),
+                    () -> service.suaHoGiaDinh(sua)}) {
+            LoiNhapLieu loi = assertThrows(LoiNhapLieu.class, viec);
+            assertEquals("Ngày chuyển đến không được sau ngày hôm nay.",
+                    loi.loiCua(HoGiaDinhService.O.NGAY_CHUYEN_DEN));
+        }
+        assertTrue(dao.danhSach.isEmpty());
+        assertNull(dao.daSua);
+
+        assertTrue(service.suaHoGiaDinh(new YeuCauSuaHo(7,
+                LoaiCanHo.CAN_HO, 9, new BigDecimal("60.00"), null,
+                LocalDate.now())));
+    }
 }

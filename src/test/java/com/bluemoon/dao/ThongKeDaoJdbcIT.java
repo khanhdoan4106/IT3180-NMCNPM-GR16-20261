@@ -14,11 +14,11 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
-import java.sql.Timestamp;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.TimeZone;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +59,26 @@ class ThongKeDaoJdbcIT {
 
         assertEquals(0, new BigDecimal("300000").compareTo(
                 dao.tongThu(tu, den)));
+    }
+
+    @Test
+    void mocThangKhongLechKhiMayDatMuiGioKhac() throws SQLException {
+        YearMonth thang = YearMonth.now();
+        LocalDateTime tu = thang.atDay(1).atStartOfDay();
+        LocalDateTime den = thang.plusMonths(1).atDay(1).atStartOfDay();
+        themPhieu(tu.plusMinutes(30), "100000", false);
+        themPhieu(den.plusMinutes(30), "200000", false);
+        TimeZone cu = TimeZone.getDefault();
+        try {
+            for (String mui : new String[] {"America/New_York", "UTC",
+                    "Pacific/Auckland"}) {
+                TimeZone.setDefault(TimeZone.getTimeZone(mui));
+                assertEquals(0, new BigDecimal("100000").compareTo(
+                        dao.tongThu(tu, den)), mui);
+            }
+        } finally {
+            TimeZone.setDefault(cu);
+        }
     }
 
     @Test
@@ -223,12 +243,12 @@ class ThongKeDaoJdbcIT {
         try (Connection kn = nguon.moKetNoi();
                 PreparedStatement ps = kn.prepareStatement(sql,
                         Statement.RETURN_GENERATED_KEYS)) {
-            ps.setTimestamp(1, Timestamp.valueOf(thoiDiem));
+            ps.setObject(1, thoiDiem);
             ps.setInt(2, demSo(thoiDiem.getYear()) + 1);
             ps.setInt(3, hoId);
             ps.setBigDecimal(4, tien);
             ps.setInt(5, quanTri.id());
-            ps.setTimestamp(6, Timestamp.valueOf(thoiDiem));
+            ps.setObject(6, thoiDiem);
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 khoa.next();
@@ -253,7 +273,7 @@ class ThongKeDaoJdbcIT {
                             + "nguoi_huy = ?, thoi_diem_huy = ?, "
                             + "ly_do_huy = 'Kiểm thử' WHERE id = ?")) {
                 ps.setInt(1, quanTri.id());
-                ps.setTimestamp(2, Timestamp.valueOf(thoiDiem.plusHours(1)));
+                ps.setObject(2, thoiDiem.plusHours(1));
                 ps.setInt(3, id);
                 ps.executeUpdate();
             }

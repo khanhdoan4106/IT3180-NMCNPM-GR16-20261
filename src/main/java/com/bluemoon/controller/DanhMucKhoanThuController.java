@@ -186,7 +186,7 @@ public class DanhMucKhoanThuController {
 
         Ngay.ganDinhDang(oTuNgay);
         Ngay.ganDinhDang(oDenNgay);
-        oTuNgay.setValue(LocalDate.now());
+        Ngay.dat(oTuNgay, LocalDate.now());
 
         cboKhoanPhiBatBuoc.setConverter(new StringConverter<>() {
             @Override
@@ -559,8 +559,8 @@ public class DanhMucKhoanThuController {
         oCachTinh.setValue(kp.cachTinh());
         oDonGia.setText(kp.donGia() == null ? ""
                 : SoTien.dinhDang(kp.donGia()));
-        oTuNgay.setValue(kp.tuNgay());
-        oDenNgay.setValue(kp.denNgay());
+        Ngay.dat(oTuNgay, kp.tuNgay());
+        Ngay.dat(oDenNgay, kp.denNgay());
         oGhiChu.setText(kp.ghiChu());
         cuonTrang.setVvalue(0);
         oTenKhoanThu.requestFocus();
@@ -625,6 +625,9 @@ public class DanhMucKhoanThuController {
         try {
             anThongBao();
             anLoiO(oDonGia, loiDonGia);
+            if (!Ngay.hopLe(oTuNgay, oDenNgay)) {
+                return;
+            }
             CachTinhPhi cachTinh = oCachTinh.getValue();
             BigDecimal donGia = null;
 
@@ -667,7 +670,7 @@ public class DanhMucKhoanThuController {
             napKhoanBatBuoc();
             napBang();
             hienThanhCong("Đã tạo khoản thu " + yc.ten().strip() + ".");
-        } catch (LoiNhapLieu | LoiNghiepVu | IllegalArgumentException
+        } catch (LoiNghiepVu | IllegalArgumentException
                 | LoiKhongCoQuyen | LoiCsdl e) {
             hienLoi(e.getMessage());
         }
@@ -691,8 +694,8 @@ public class DanhMucKhoanThuController {
         oDonGia.setDisable(true);
         anLoiO(oDonGia, loiDonGia);
         oGhiChu.clear();
-        oTuNgay.setValue(LocalDate.now());
-        oDenNgay.setValue(null);
+        Ngay.dat(oTuNgay, LocalDate.now());
+        Ngay.dat(oDenNgay, null);
     }
 
     private void anThongBao() {

@@ -105,7 +105,7 @@ public class BaoCaoNhanKhauController {
         thongBaoRong.managedProperty().bind(
                 thongBaoRong.visibleProperty());
         Ngay.ganDinhDang(oNgayBaoCao);
-        oNgayBaoCao.setValue(LocalDate.now());
+        Ngay.dat(oNgayBaoCao, LocalDate.now());
         oNgayBaoCao.valueProperty().addListener(
                 (o, cu, moi) -> capNhatNut());
         cauHinhBang();
@@ -171,6 +171,10 @@ public class BaoCaoNhanKhauController {
     @FXML
     private void taiBaoCao() {
         anThongBao();
+        if (!Ngay.hopLe(oNgayBaoCao)) {
+            capNhatNut();
+            return;
+        }
         LocalDate ngay = oNgayBaoCao.getValue();
         if (ngay == null) {
             hienLoi("Vui lòng chọn ngày báo cáo.");

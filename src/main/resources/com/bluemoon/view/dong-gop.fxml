@@ -68,7 +68,7 @@
             <GridPane hgap="16" vgap="10">
                 <Label text="Hình thức thanh toán *" styleClass="nhan-truong"
                        GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                <ComboBox fx:id="oHinhThuc" prefWidth="200"
+                <ComboBox fx:id="oHinhThuc" promptText="Chọn hình thức..." prefWidth="200"
                           GridPane.rowIndex="0" GridPane.columnIndex="1"/>
                 <Label text="Người nộp" styleClass="nhan-truong"
                        GridPane.rowIndex="1" GridPane.columnIndex="0"/>

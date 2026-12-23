@@ -127,6 +127,19 @@ class PhuongTienServiceTest {
     }
 
     @Test
+    void kiemTraTruocKhiHoiBaoTrungBienSoVaKhongLuu() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        daoGia.ds.add(new PhuongTien(6, 11, "A0602",
+                LoaiPhuongTien.O_TO, "30A99999", NGAY, null));
+
+        assertThrows(IllegalArgumentException.class, () -> service.kiemTra(
+                0, LoaiPhuongTien.O_TO, "30A-999.99", NGAY));
+        service.kiemTra(6, LoaiPhuongTien.O_TO, "30A-999.99",
+                NGAY.plusYears(5));
+        assertEquals(null, daoGia.xeCapNhat);
+    }
+
+    @Test
     void ngungGuiThieuNgayHoacId_BaoLoi() {
         PhienDangNhap.batDau(QUAN_TRI);
 
@@ -165,8 +178,9 @@ class PhuongTienServiceTest {
         }
 
         @Override
-        public void capNhat(PhuongTien xe, NguoiDung nguoiDung) {
+        public boolean capNhat(PhuongTien xe, NguoiDung nguoiDung) {
             this.xeCapNhat = xe;
+            return true;
         }
 
         @Override

@@ -395,6 +395,62 @@ class ChotCongNoServiceTest {
     }
 
     @Test
+    void giaDinh74_giamTienPhaiGhiLyDo() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+        int nhatKyTruoc = phaiNopDao.nhatKy.size();
+
+        for (String lyDo : new String[] {null, "", "   "}) {
+            LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                    () -> service.suaSoTien(id, new BigDecimal("362499"),
+                            lyDo));
+            assertEquals("Giảm số tiền phải nộp thì phải ghi lý do.",
+                    loi.loiCua(ChotCongNoService.O.GHI_CHU));
+        }
+        assertEquals(nhatKyTruoc, phaiNopDao.nhatKy.size());
+        assertEquals(0, new BigDecimal("362500").compareTo(
+                phaiNopDao.luu.get(0).soTien()));
+
+        // Tăng tiền thì không bắt buộc; mốc so là số đang lưu.
+        service.suaSoTien(id, new BigDecimal("400000"), null);
+        assertThrows(LoiNhapLieu.class, () -> service.suaSoTien(
+                id, new BigDecimal("380000"), null));
+    }
+
+    @Test
+    void chiDoiGhiChuThiNhatKyKhongGhiSuaSoTien() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        int id = phaiNopDao.luu.get(0).id();
+
+        service.suaSoTien(id, new BigDecimal("362500"), "Hẹn tuần sau");
+        String nhatKy = phaiNopDao.nhatKy.get(phaiNopDao.nhatKy.size() - 1);
+        assertTrue(nhatKy.endsWith("Sửa ghi chú, giữ số tiền 362.500 đ; "
+                + "ghi chú: Hẹn tuần sau"), nhatKy);
+
+        int soDong = phaiNopDao.nhatKy.size();
+        service.suaSoTien(id, new BigDecimal("362500"), " Hẹn tuần sau ");
+        assertEquals(soDong, phaiNopDao.nhatKy.size());
+    }
+
+    @Test
+    void hoChuyenDenSauThangChotDuocNeuTrongKetQua() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        hoDao.them(2, "A-102", "72.50", LocalDate.of(2026, 12, 1));
+        hoDao.them(3, "A-103", "72.50", LocalDate.of(2030, 1, 1));
+
+        KetQuaChotCongNo kq = service.chot(THANG_11);
+
+        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(List.of("Bỏ qua 2 hộ có ngày chuyển đến sau tháng "
+                + "11/2026: A-102, A-103."), kq.danhSachCanhBao());
+        assertTrue(phaiNopDao.nhatKy.get(0).endsWith(
+                "; bỏ qua 2 hộ chuyển đến sau tháng này"),
+                phaiNopDao.nhatKy.get(0));
+    }
+
+    @Test
     void giaDinh51_thuQuyDuocSuaSoTien() {
         hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
         service.chot(THANG_11);
@@ -402,7 +458,8 @@ class ChotCongNoServiceTest {
         PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
                 VaiTro.THU_QUY));
 
-        PhaiNop sau = service.suaSoTien(id, new BigDecimal("200000"), null);
+        PhaiNop sau = service.suaSoTien(id, new BigDecimal("200000"),
+                "Giảm phí");
 
         assertEquals(2, sau.nguoiSua());
         assertEquals(0, new BigDecimal("200000").compareTo(sau.soTien()));
@@ -638,7 +695,7 @@ class ChotCongNoServiceTest {
         }
 
         @Override
-        public void capNhat(PhuongTien xe, NguoiDung nguoiDung) {
+        public boolean capNhat(PhuongTien xe, NguoiDung nguoiDung) {
             throw new UnsupportedOperationException();
         }
 
@@ -756,9 +813,9 @@ class ChotCongNoServiceTest {
                             truoc.cachTinh(), truoc.dienTich(), truoc.donGia(),
                             truoc.soLuong(), truoc.soTienGoc(), soTienMoi,
                             nguoiSua.id(), LocalDateTime.now(), ghiChu);
-                    luu.set(i, sau);
                     NhatKySua nk = taoNhatKy.lap(truoc,
                             dot != null ? dot.thang() : null);
+                    luu.set(i, sau);
                     nhatKy.add(nk.doiTuong() + " | " + nk.noiDung());
                     return sau;
                 }

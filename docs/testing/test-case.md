@@ -407,7 +407,8 @@ tiền hiện tại, ô "Số tiền mới (đ)" và ô ghi chú. Số tiền g�
 nguyên; 0 đ nghĩa là hộ được miễn khoản đó (giả định 33). Khoản đã có
 thanh toán thì không sửa được: bấm "Sửa số tiền" thì hộp thoại không mở,
 hệ thống nêu số biên lai và yêu cầu hủy phiếu thu trước; hủy phiếu xong
-(US-014) thì sửa lại được (AC-026).
+(US-014) thì sửa lại được (AC-026). Số mới nhỏ hơn số đang lưu thì phải ghi
+lý do, nhãn ô ghi chú có dấu * (giả định 74).
 
 Ô "Số tiền mới" đọc như mọi ô tiền khác (`SoTien`): số nguyên đồng, dấu
 chấm ngăn cách phải đúng nhóm 3 chữ số hoặc viết liền, tối đa 12 chữ số.
@@ -420,8 +421,9 @@ chấm ngăn cách phải đúng nhóm 3 chữ số hoặc viết liền, tối 
 | | M4 | Có dấu trừ | Không |
 | | M5 | Phần lẻ sau dấu chấm (`10.5`), khoảng trắng giữa số (`300 000`), dấu phẩy (`10,5`), nhóm sau dấu chấm không đủ 3 chữ số, chữ | Không |
 | | M6 | Từ 13 chữ số | Không |
-| Ghi chú | G1 | Trống hoặc tối đa 200 ký tự | Có |
+| Ghi chú | G1 | Trống (khi không giảm tiền) hoặc tối đa 200 ký tự | Có |
 | | G2 | Trên 200 ký tự | Không |
+| | G3 | Trống trong khi số tiền mới nhỏ hơn số đang lưu | Không |
 
 | Biên | Giá trị thử | Kết quả |
 |---|---|---|
@@ -443,6 +445,8 @@ chấm ngăn cách phải đúng nhóm 3 chữ số hoặc viết liền, tối 
 | ST-09 | Lỗi ghi nhật ký | Nhật ký không ghi được | Như ST-01 | Số tiền giữ giá trị cũ, không có dòng nhật ký | – | TS-002 | `ChotCongNoIT.suaSoTienGhiNhatKyLoiThiRollback` |
 | ST-10 | Khoản đã có thanh toán | Khoản "Phí dịch vụ" hộ A-101 tháng 11/2026 đã thu bằng một phiếu thu chưa hủy | 1. Đăng nhập Thủ quỹ. 2. Thu phí khoản đó (lập phiếu). 3. Chốt công nợ, chọn tháng, chọn dòng của khoản đó. 4. Bấm "Sửa số tiền" | Hộp thoại không mở; hiện "Khoản phải nộp đã có thanh toán (phiếu PT-…). Vui lòng hủy phiếu thu trước khi sửa."; số tiền giữ nguyên | – | AC-026 | `ChotCongNoServiceTest.ac026_khoanDaCoThanhToanBiTuChoiVaYeuCauHuyPhieuTruoc`; `ChotCongNoIT.ac026_khoanDaCoPhieuThuBiChanVaHuyPhieuXongDuocSua` |
 | ST-11 | Sửa sau khi hủy phiếu | Phiếu ở ST-10 hủy trong ngày, kèm lý do; số tiền mới `300.000` | 1. Hủy phiếu ở màn Phiếu thu (US-014). 2. Làm lại bước 3, 4 của ST-10, nhập số, bấm lưu | Hộp thoại mở; lưu được, hiện như ST-01 | M1, G1 | AC-026 | `ChotCongNoServiceTest.ac026_sauKhiHuyPhieuThuDuocSuaLai`; `ChotCongNoIT.ac026_khoanDaCoPhieuThuBiChanVaHuyPhieuXongDuocSua` |
+| ST-12 | Giảm tiền thiếu lý do | Khoản 362.500 đ; số tiền mới `362.499`; ghi chú trống hoặc toàn dấu cách | Như ST-01 | Nhãn ô thành "Ghi chú / lý do *"; dưới ô hiện "Giảm số tiền phải nộp thì phải ghi lý do."; không lưu, không ghi nhật ký | G3 | Giả định 74 | `ChotCongNoServiceTest.giaDinh74_giamTienPhaiGhiLyDo`; `ChotCongNoIT.giaDinh74_giamTienThieuLyDoThiKhongGhiGi` |
+| ST-13 | Lưu khi không đổi gì | Giữ nguyên số tiền, ghi chú | Như ST-01 | Hiện "Không có gì thay đổi."; không ghi CSDL, không có dòng nhật ký | M1, G1 | Giả định 74 | `ChotCongNoServiceTest.chiDoiGhiChuThiNhatKyKhongGhiSuaSoTien`; `ChotCongNoControllerTest.khongDoiKhiSoTienVaGhiChuNhuCu` |
 
 Nhận xét: mọi lớp và biên của ô "Số tiền mới" có test tự động. ST-05 –
 ST-07 là lỗi tìm thấy sau khi gộp Sprint 3: ô này từng bỏ mọi dấu chấm và
@@ -831,7 +835,7 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-007 | AC-023 | Ghi 0 đ là "không đóng", khác "chưa thu" | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`, `giaDinh29_khongGhi0dChoQuyDaCoLanGhi`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien` | Ghi 0: cột "Đã ghi" hiện "Không đóng" |
 | US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
 | US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
-| US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy phòng" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy phòng …" |
+| US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy hộ" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy hộ …" |
 | US-010 | AC-032 | Kết quả dưới 3 giây | `HieuNangTraCuuIT.traCuuPhiDuoi3Giay` (500 hộ, 12 tháng đã chốt) | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
 | US-014 | AC-041 | Hủy trong ngày kèm lý do, khôi phục công nợ | `PhieuThuHuyIT.ac041_huyThiCongNoVaSoLieuThuTroLaiNhuChuaThu`; `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy` | HP-01, HP-02 |
 | US-014 | AC-042 | Phiếu ngày trước không hủy được | `PhieuThuHuyIT.ac042_phieuNgayTruocKhongHuyDuocKeCaQuanTri` | HP-03 |

@@ -24,7 +24,7 @@ import javafx.scene.control.TextField;
  * Tab "Tra cứu phí" của màn Thu phí ({@code tra-cuu-phi.fxml}, US-010,
  * UC016): tìm hộ theo mã căn hộ hoặc tên chủ hộ, chọn hộ để xem các khoản
  * bắt buộc chưa đóng (AC-030); không có hộ khớp thì báo "Không tìm thấy
- * phòng" (AC-031).
+ * hộ" (AC-031).
  */
 public class TraCuuPhiController {
 
@@ -140,7 +140,8 @@ public class TraCuuPhiController {
                 String cau = cauKhongThay(tuKhoa);
                 lblKhongThay.setText(cau);
                 lblKhongThay.setVisible(true);
-                bangHo.setPlaceholder(new Label(cau));
+                // Câu báo đã ở dưới ô tìm, bảng chỉ để trống.
+                bangHo.setPlaceholder(new Label(""));
             } else {
                 lblKhongThay.setVisible(false);
                 bangHo.setPlaceholder(
@@ -200,8 +201,8 @@ public class TraCuuPhiController {
      * @return câu báo
      */
     static String cauKhongThay(String tuKhoa) {
-        return "Không tìm thấy phòng \"" + tuKhoa.strip()
-                + "\". Kiểm tra lại mã căn hộ hoặc tên chủ hộ.";
+        return "Không tìm thấy hộ “" + tuKhoa.strip()
+                + "”. Kiểm tra lại mã căn hộ hoặc tên chủ hộ.";
     }
 
     /**

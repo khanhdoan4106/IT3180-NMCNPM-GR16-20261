@@ -14,9 +14,11 @@ import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
@@ -163,7 +165,7 @@ public class HoGiaDinhController {
         oGioiTinhChuHo.setItems(
                 FXCollections.observableArrayList(NHAN_NAM, NHAN_NU));
         oGioiTinhChuHo.setValue(NHAN_NAM);
-        oNgayChuyenDen.setValue(LocalDate.now());
+        Ngay.dat(oNgayChuyenDen, LocalDate.now());
         Ngay.ganDinhDang(oNgaySinhChuHo);
         Ngay.ganDinhDang(oNgayChuyenDen);
         Ngay.ganDinhDang(oTamTruTu);
@@ -277,6 +279,11 @@ public class HoGiaDinhController {
     /** Lưu form: thêm hộ mới, hoặc lưu thay đổi của hộ đang sửa. */
     @FXML
     private void luu() {
+        anThongBao();
+        if (!Ngay.hopLe(oNgaySinhChuHo, oNgayChuyenDen, oTamTruTu,
+                oTamTruDen)) {
+            return;
+        }
         if (hoDangSua == null) {
             themHo();
         } else {
@@ -300,7 +307,7 @@ public class HoGiaDinhController {
         oDienTich.setText(DienTich.dinhDang(ho.dienTich())
                 .replace(" " + DienTich.DON_VI, "").replace(".", ""));
         oSoDienThoai.setText(ho.soDienThoai());
-        oNgayChuyenDen.setValue(ho.ngayChuyenDen());
+        Ngay.dat(oNgayChuyenDen, ho.ngayChuyenDen());
         cuonTrang.setVvalue(0);
         oLoaiCanHo.requestFocus();
     }
@@ -353,6 +360,8 @@ public class HoGiaDinhController {
             xoaTrangForm();
             napVaChon(h -> h.id() == ho.id());
             hienThanhCong("Đã lưu thay đổi của hộ " + ho.maCanHo() + ".");
+        } catch (LoiNhapLieu loi) {
+            hienLoiTheoO(loi);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -397,6 +406,8 @@ public class HoGiaDinhController {
             hienThanhCong("Đã thêm hộ " + yc.maCanHo().strip()
                     .toUpperCase(Locale.ROOT) + ", chủ hộ "
                     + yc.tenChuHo().strip() + ".");
+        } catch (LoiNhapLieu loi) {
+            hienLoiTheoO(loi);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -493,15 +504,15 @@ public class HoGiaDinhController {
         oTang.clear();
         oDienTich.clear();
         oSoDienThoai.clear();
-        oNgayChuyenDen.setValue(LocalDate.now());
+        Ngay.dat(oNgayChuyenDen, LocalDate.now());
         oTenChuHo.clear();
-        oNgaySinhChuHo.setValue(null);
+        Ngay.dat(oNgaySinhChuHo, null);
         oGioiTinhChuHo.setValue(NHAN_NAM);
         oCccdChuHo.clear();
         oLoaiCuTruChuHo.setValue(LoaiCuTru.THUONG_TRU);
         oNoiThuongTruChuHo.clear();
-        oTamTruTu.setValue(null);
-        oTamTruDen.setValue(null);
+        Ngay.dat(oTamTruTu, null);
+        Ngay.dat(oTamTruDen, null);
     }
 
     private void anThongBao() {
@@ -513,6 +524,18 @@ public class HoGiaDinhController {
         thongBaoThanhCong.setVisible(false);
         thongBaoLoi.setText(thongDiep);
         thongBaoLoi.setVisible(true);
+    }
+
+    /** Hiện câu báo dưới ô sai và đưa con trỏ về ô đó. */
+    private void hienLoiTheoO(LoiNhapLieu loi) {
+        String cau = loi.loiCua(HoGiaDinhService.O.NGAY_CHUYEN_DEN);
+        if (cau == null) {
+            hienLoi(loi.getMessage());
+            return;
+        }
+        LoiDuoiO.hien(oNgayChuyenDen, cau);
+        oNgayChuyenDen.requestFocus();
+        GiaoDienChung.cuonToi(cuonTrang, oNgayChuyenDen.getParent());
     }
 
     private void hienThanhCong(String thongDiep) {

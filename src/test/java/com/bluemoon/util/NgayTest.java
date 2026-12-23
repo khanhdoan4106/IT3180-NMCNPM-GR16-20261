@@ -75,4 +75,17 @@ class NgayTest {
         assertThrows(DateTimeParseException.class,
                 () -> chuyen.fromString("31/02/2026"));
     }
+
+    @Test
+    void ngayKhongCoThatCoCauBaoNeuDungChuDaGo() {
+        for (String sai : new String[] {"30/02/1985", "32/13/2026",
+                "31/02/2026", "abc", "1/1/26x"}) {
+            assertEquals("Ngày “" + sai + "” không đúng. Nhập theo dạng "
+                    + "ngày/tháng/năm, ví dụ 05/09/2026.", Ngay.loiCua(sai));
+        }
+        assertNull(Ngay.loiCua("29/02/2024"));
+        assertNull(Ngay.loiCua(" 5/9/2026 "));
+        assertNull(Ngay.loiCua(""));
+        assertNull(Ngay.loiCua(null));
+    }
 }

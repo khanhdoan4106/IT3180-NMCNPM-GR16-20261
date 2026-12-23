@@ -9,7 +9,7 @@ import java.util.Map;
  * controller hiện ngay dưới ô đó (ui.md: lỗi nhập liệu hiện dưới ô sai).
  * Tên ô thường là một hằng enum của form.
  */
-public class LoiNhapLieu extends RuntimeException {
+public class LoiNhapLieu extends IllegalArgumentException {
 
     private static final long serialVersionUID = 1L;
 

@@ -80,9 +80,11 @@ class PhuongTienDaoJdbcIT {
         int id = ptDao.them(new PhuongTien(0, hoAId, null,
                 LoaiPhuongTien.XE_MAY, "29B112345", NGAY_DAU, null), quanTri);
 
-        ptDao.capNhat(new PhuongTien(id, hoAId, null,
+        PhuongTien moi = new PhuongTien(id, hoAId, null,
                 LoaiPhuongTien.O_TO, "30A55555",
-                NGAY_DAU.plusDays(2), null), quanTri);
+                NGAY_DAU.plusDays(2), null);
+        assertTrue(ptDao.capNhat(moi, quanTri));
+        assertFalse(ptDao.capNhat(moi, quanTri));
         assertEquals("30A55555", ptDao.timKiem("A0601").get(0).bienSo());
 
         assertThrows(IllegalArgumentException.class,

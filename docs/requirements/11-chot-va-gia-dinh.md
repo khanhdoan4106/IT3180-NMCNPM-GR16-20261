@@ -103,3 +103,7 @@ Giả định 62–73 cho bản v2.0 (US-024, US-025), **đã chốt (15/12)**. 
 71. **Trùng kỳ:** mỗi hộ, mỗi dịch vụ, mỗi tháng một khoản. Tệp sau không ghi đè; muốn đổi số thì sửa bằng US-008.
 72. **Tiền thu hộ không phải thu của chung cư:** không tính vào tổng thu tháng, tỷ lệ thu, biểu đồ công nợ, thống kê theo khoản thu và báo cáo thu; báo cáo thu có mục "Thu hộ" riêng. Loại theo từng dòng của phiếu: phiếu gồm cả phí chung cư và thu hộ thì biên lai vẫn ghi đủ tổng tiền cư dân đã nộp. Vì vậy tổng thu của chung cư cộng tổng thu hộ mới khớp sổ quỹ (bổ sung cho giả định 24).
 73. **Nợ đọng gồm cả khoản thu hộ chưa đóng** khi đếm số tháng nợ và cộng tiền nợ; phần thu hộ hiển thị tách rõ là khoản thu hộ.
+
+Giả định 74 bổ sung ngày 23/12/2026, sau lượt kiểm tra theo vai trò.
+
+74. **Giảm số tiền phải nộp phải ghi lý do (US-008):** số tiền mới nhỏ hơn số tiền đang lưu thì ô ghi chú là bắt buộc, để trống thì không lưu; tăng tiền hoặc giữ nguyên thì không bắt buộc. Lý do nằm trong ghi chú của khoản và trong nhật ký, không in lên giấy gửi cư dân. Lưu mà số tiền và ghi chú đều không đổi thì không ghi gì.

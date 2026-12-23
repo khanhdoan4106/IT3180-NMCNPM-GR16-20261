@@ -281,8 +281,8 @@ public class TamTruTamVangController {
                 .findFirst().ifPresent(oNhanKhau::setValue);
         oLoaiKhaiBao.setValue(dot.loai());
         oSoGiay.setText(dot.soGiay());
-        oTuNgay.setValue(dot.tuNgay());
-        oDenNgay.setValue(dot.denNgay());
+        Ngay.dat(oTuNgay, dot.tuNgay());
+        Ngay.dat(oDenNgay, dot.denNgay());
         oDiaChiVang.setText(dot.diaChiTamVang());
         oLyDo.setText(dot.lyDo());
         cuonTrang.setVvalue(0);
@@ -308,6 +308,10 @@ public class TamTruTamVangController {
 
     @FXML
     private void themKhaiBao() {
+        anThongBao();
+        if (!Ngay.hopLe(oTuNgay, oDenNgay)) {
+            return;
+        }
         NguoiTrongHo nk = oNhanKhau.getValue();
         if (nk == null) {
             hienLoi("Vui lòng chọn người cần khai báo ở ô Nhân khẩu.");
@@ -373,8 +377,8 @@ public class TamTruTamVangController {
         oNhanKhau.setValue(null);
         oLoaiKhaiBao.setValue("TAM_TRU");
         oSoGiay.clear();
-        oTuNgay.setValue(null);
-        oDenNgay.setValue(null);
+        Ngay.dat(oTuNgay, null);
+        Ngay.dat(oDenNgay, null);
         oLyDo.clear();
         oDiaChiVang.clear();
     }
