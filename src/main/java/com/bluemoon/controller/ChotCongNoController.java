@@ -288,12 +288,14 @@ public class ChotCongNoController {
             cboThang.requestFocus();
             return;
         }
-        if (!HopThoai.xacNhan(
-                "Chốt công nợ tháng " + tenThang(thang) + "?",
-                noiDungHoiChot(thang), "Chốt công nợ")) {
-            return;
-        }
         try {
+            if (!HopThoai.xacNhan(
+                    "Chốt công nợ tháng " + tenThang(thang) + "?",
+                    noiDungHoiChot(thang, service.xemDotThu(thang).isPresent(),
+                            thang.isBefore(service.thangHienTai())),
+                    "Chốt công nợ")) {
+                return;
+            }
             KetQuaChotCongNo kq = service.chot(thang);
             hienKetQua(kq);
         } catch (LoiNghiepVu | LoiKhongCoQuyen e) {
@@ -306,16 +308,30 @@ public class ChotCongNoController {
     }
 
     /**
-     * Nội dung hộp hỏi trước khi chốt: tháng nào, và chốt rồi thì không bỏ
-     * được.
+     * Nội dung hộp hỏi trước khi chốt: tháng nào, đơn giá nào, và chốt rồi
+     * thì không bỏ được. Tháng đã chốt thì chỉ thêm khoản còn thiếu. Đơn
+     * giá luôn lấy ở Danh mục khoản thu lúc bấm chốt, kể cả với tháng cũ.
      *
      * @param thang tháng cần chốt
+     * @param daChot tháng đã chốt trước đó hay chưa
+     * @param thangCu tháng trước tháng hiện tại hay không
      * @return câu hiện dưới câu hỏi
      */
-    static String noiDungHoiChot(YearMonth thang) {
-        return "Phần mềm tạo khoản phải nộp tháng " + tenThang(thang)
-                + " cho các hộ đang ở theo đơn giá đang áp dụng. Chốt rồi "
-                + "thì không bỏ chốt được, chỉ sửa được số tiền từng khoản.";
+    static String noiDungHoiChot(YearMonth thang, boolean daChot,
+            boolean thangCu) {
+        String ten = tenThang(thang);
+        String donGia = thangCu ? "đơn giá hiện nay ở Danh mục khoản thu, "
+                + "không phải đơn giá của tháng " + ten
+                : "đơn giá đang áp dụng";
+        if (daChot) {
+            return "Tháng " + ten + " đã chốt rồi. Phần mềm chỉ thêm khoản "
+                    + "còn thiếu của các hộ đang ở, giữ nguyên mọi khoản đã "
+                    + "có, kể cả khoản đã sửa tiền. Khoản thêm mới tính theo "
+                    + donGia + ", và không bỏ ra được.";
+        }
+        return "Phần mềm tạo khoản phải nộp tháng " + ten + " cho các hộ "
+                + "đang ở theo " + donGia + ". Chốt rồi thì không bỏ chốt "
+                + "được, chỉ sửa được số tiền từng khoản.";
     }
 
     private void hienKetQua(KetQuaChotCongNo kq) {

@@ -35,6 +35,10 @@ public class PhieuThuService {
     /** Ghi chú tối đa (cột phieu_thu.ghi_chu). */
     public static final int GHI_CHU_TOI_DA = 255;
 
+    /** Câu báo khi có thu tiền mà chưa chọn hình thức (AC-038). */
+    public static final String LOI_THIEU_HINH_THUC =
+            "Vui lòng chọn hình thức thanh toán.";
+
     /** Lý do hủy tối đa (cột phieu_thu.ly_do_huy). */
     public static final int LY_DO_HUY_TOI_DA = 200;
 
@@ -205,7 +209,7 @@ public class PhieuThuService {
             tong = tong.add(soTien);
         }
         if (tong.signum() > 0 && yc.hinhThuc() == null) {
-            throw new LoiNghiepVu("Vui lòng chọn hình thức thanh toán.");
+            throw new LoiNghiepVu(LOI_THIEU_HINH_THUC);
         }
         if (yc.nguoiNop() != null
                 && yc.nguoiNop().strip().length() > NGUOI_NOP_TOI_DA) {

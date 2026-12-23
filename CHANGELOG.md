@@ -76,8 +76,21 @@ CSDL.
 - Thông báo phí: khoản đã sửa tiền ghi "Đã điều chỉnh, số gốc …" ở cột Chi tiết
   tính; câu nhắc ghi "chậm nhất ngày …"; khoản quá hạn tính tới ngày in ghi
   "Quá hạn", cả ở Tra cứu phí.
-- Biên lai A5: 9 khoản nằm gọn một trang, kể cả bản in lại; nhiều trang thì
+- Biên lai A5: chỗ ký cao hơn 2 cm, nên 7 khoản vừa một trang; nhiều trang thì
   trang cuối luôn có ít nhất một khoản đi cùng tổng và chỗ ký (`ChiaTrang`).
+- Thông báo phí: ghi "Tổng cần đóng" ngay đầu trang 1; lề và cột gọn lại nên hộ
+  nợ ba tháng vẫn vừa một trang; khoản thu hộ ghi "Theo hóa đơn của nhà cung
+  cấp".
+- Phiếu thu để trống Người nộp thì lưu tên chủ hộ lúc thu (giả định 49). Phiếu
+  cũ giữ nguyên.
+- Thu khoản, Đóng góp: quên chọn hình thức thanh toán thì báo ngay dưới ô, viền
+  đỏ, tự cuộn tới; cạnh tổng tiền có mã căn hộ và tên chủ hộ; ô quỹ báo lỗi
+  không còn lệch cột.
+- Đổi chủ hộ: không điền sẵn quan hệ mới của chủ hộ cũ; chủ hộ mới chưa đủ 18
+  tuổi thì hỏi lại; đổi xong nhắc xem lại quan hệ của các thành viên khác.
+- Chốt công nợ: tháng đã chốt thì hộp hỏi nói rõ chỉ thêm khoản còn thiếu; tháng
+  cũ thì nói khoản mới tính theo đơn giá hiện nay.
+- Phiếu thu, Báo cáo thu: cột Ngày thu hiện đủ giờ phút ở mọi cỡ cửa sổ.
 - Báo cáo nhân khẩu in nền trắng; không có ai thì chữ trong bảng khớp câu báo.
 - Ô chọn có chữ gợi ý hiện lại gợi ý sau khi lưu xong hoặc nhập lại.
 - Hủy phiếu: hộp nhập lý do ghi rõ số phiếu, căn hộ, số tiền.

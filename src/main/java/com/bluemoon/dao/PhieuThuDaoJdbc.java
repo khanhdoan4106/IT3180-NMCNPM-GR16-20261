@@ -73,6 +73,10 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
             + "WHERE nam = ? AND so = ? AND ho_id = ? AND nguoi_thu = ? "
             + "AND thoi_diem = ? AND tong_tien = ?";
 
+    /** Chủ hộ lúc thu, ghi làm người nộp khi để trống (giả định 49). */
+    private static final String SQL_CHU_HO = "SELECT ho_ten FROM nhan_khau "
+            + "WHERE ho_id = ? AND quan_he = 'CHU_HO'";
+
     private static final String SQL_HO_CUA_PHIEU =
             "SELECT ho_id FROM phieu_thu WHERE id = ?";
 
@@ -525,13 +529,25 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 ps.setString(5, yc.hinhThuc().name());
             }
             ps.setInt(6, nguoiThu.id());
-            datChuoi(ps, 7, yc.nguoiNop());
+            datChuoi(ps, 7, yc.nguoiNop() == null || yc.nguoiNop().isBlank()
+                    ? tenChuHo(kn, yc.hoId()) : yc.nguoiNop());
             ps.setTimestamp(8, Timestamp.valueOf(thoiDiem));
             datChuoi(ps, 9, yc.ghiChu());
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 khoa.next();
                 return khoa.getInt(1);
+            }
+        }
+    }
+
+    /** Tên chủ hộ hiện tại, {@code null} khi hộ chưa có chủ hộ. */
+    private static String tenChuHo(Connection kn, int hoId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_CHU_HO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next() ? kq.getString(1) : null;
             }
         }
     }

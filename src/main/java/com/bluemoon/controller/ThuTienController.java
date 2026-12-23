@@ -84,6 +84,7 @@ public class ThuTienController {
     @FXML private Label nhanDaChon;
     @FXML private Label nhanTongNo;
     @FXML private Label nhanTongPhieu;
+    @FXML private Label nhanHoThu;
     @FXML private Label nhanNgayThu;
     @FXML private Label loi;
     @FXML private Label thanhCong;
@@ -132,6 +133,8 @@ public class ThuTienController {
                 // Câu báo và nút In biên lai là của hộ trước.
                 anThongBao();
             }
+            nhanHoThu.setText(moi == null ? CauBaoThuPhi.nhanHo(null, null)
+                    : CauBaoThuPhi.nhanHo(moi.maCanHo(), moi.tenChuHo()));
             taiCongNo(moi);
             nhacPhieuChuaRo();
         });
@@ -216,7 +219,9 @@ public class ThuTienController {
             ten.getStyleClass().add("nhan-truong");
             ten.setWrapText(true);
             ten.setMinHeight(Region.USE_PREF_SIZE);
-            ten.setPrefWidth(300);
+            // Câu lỗi dưới ô dài thì xuống dòng, không đẩy lệch cột tên.
+            ten.setMinWidth(300);
+            ten.setMaxWidth(300);
             VBox khoiO = new VBox(4, o, DongGopController.nhanMucDeNghi(q, o));
             HBox.setHgrow(khoiO, Priority.ALWAYS);
             o.setMaxWidth(300);
@@ -289,6 +294,14 @@ public class ThuTienController {
                 return;
             }
             tienQuy.put(muc.getKey(), so);
+        }
+        BigDecimal tong = dong.stream().map(DongPhieuThu::soTien)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        for (BigDecimal so : tienQuy.values()) {
+            tong = tong.add(so);
+        }
+        if (CauBaoThuPhi.baoThieuHinhThuc(oHinhThuc, tong, cuon)) {
+            return;
         }
         boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
         try {
@@ -403,6 +416,7 @@ public class ThuTienController {
         loi.setVisible(false);
         thanhCong.setVisible(false);
         nutInBienLai.setVisible(false);
+        LoiDuoiO.an(oHinhThuc);
     }
     private static String tien(long n) {
         return NumberFormat.getIntegerInstance(VI).format(n) + " đ";

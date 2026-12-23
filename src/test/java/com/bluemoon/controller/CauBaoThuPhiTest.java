@@ -53,6 +53,14 @@ class CauBaoThuPhiTest {
     }
 
     @Test
+    void ghiHoCanhTongTien() {
+        assertEquals("Hộ A0101 – Đặng Văn Khoa",
+                CauBaoThuPhi.nhanHo("A0101", "Đặng Văn Khoa"));
+        assertEquals("Hộ A0101", CauBaoThuPhi.nhanHo("A0101", null));
+        assertEquals("Chưa chọn hộ", CauBaoThuPhi.nhanHo(null, null));
+    }
+
+    @Test
     void nhacMoManPhieuThuKemSoBienLai() {
         assertEquals("Phiếu PT-2026-00051 (hộ A0101, 350.000 đ) chưa rõ đã "
                 + "lưu hay chưa. Mở màn Phiếu thu, tìm số PT-2026-00051 để "

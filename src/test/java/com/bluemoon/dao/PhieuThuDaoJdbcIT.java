@@ -115,6 +115,28 @@ class PhieuThuDaoJdbcIT {
     }
 
     @Test
+    void giaDinh49_deTrongNguoiNopThiLuuTenChuHoLucThu()
+            throws SQLException {
+        PhieuThu phieu = dao.lapPhieu(yc(quyNgheo, "25000"), thuNgan);
+        PhieuThu trang = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.dongGop(quyNgheo, new BigDecimal("1000"))),
+                HinhThucThanhToan.TIEN_MAT, "   ", null), thuNgan);
+        // Đổi tên chủ hộ sau khi thu thì phiếu vẫn ghi người lúc đó.
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE nhan_khau SET ho_ten = 'Người khác' "
+                    + "WHERE ho_id = " + hoId);
+        }
+
+        for (PhieuThu p : List.of(phieu, trang)) {
+            assertEquals("Nguyễn Văn A", chu("SELECT nguoi_nop "
+                    + "FROM phieu_thu WHERE id = " + p.id()));
+            assertEquals("Nguyễn Văn A", bienLaiDao.tim(p.id())
+                    .orElseThrow().nguoiNop());
+        }
+    }
+
+    @Test
     void ac036_ac037_luuChuyenKhoanNguoiThuVaThoiDiemMayChu()
             throws SQLException {
         PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(

@@ -17,7 +17,7 @@
 1. Khoản bắt buộc phải đóng đủ số tiền của khoản; thu tất cả thì công nợ của hộ về 0 (AC-033, giả định 23).
 2. Chỉ ghi nhận các khoản được chọn; tổng tiền tự cộng từ các khoản đó (AC-034, AC-035).
 3. Bắt buộc chọn hình thức thanh toán: tiền mặt hoặc chuyển khoản (AC-036, AC-038).
-4. Người thu là tài khoản đang đăng nhập, thời điểm lấy theo giờ máy chủ dữ liệu (AC-037, giả định 38). Họ tên người nộp và ghi chú là tùy chọn (giả định 49).
+4. Người thu là tài khoản đang đăng nhập, thời điểm lấy theo giờ máy chủ dữ liệu (AC-037, giả định 38). Họ tên người nộp và ghi chú là tùy chọn; người nộp để trống thì lưu tên chủ hộ lúc thu (giả định 49).
 5. Số biên lai dạng `PT-<năm>-<5 chữ số>`, tăng liên tục theo năm, kể cả khi hai máy cùng lập phiếu (giả định 31).
 6. Một khoản trong phiếu vừa được thu hoặc vừa bị sửa ở máy khác thì từ chối cả phiếu (giả định 34).
 7. Hộ đã chuyển đi chỉ thu các khoản còn nợ (giả định 21, 39).

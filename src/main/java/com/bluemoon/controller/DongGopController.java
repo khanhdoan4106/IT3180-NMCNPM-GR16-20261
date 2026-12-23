@@ -22,6 +22,7 @@ import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
@@ -84,6 +85,10 @@ public class DongGopController {
     @FXML
     private Label lblTong;
     @FXML
+    private Label nhanHoThu;
+    @FXML
+    private Label nhanTongThu;
+    @FXML
     private ComboBox<HinhThucThanhToan> oHinhThuc;
     @FXML
     private TextField oNguoiNop;
@@ -131,8 +136,11 @@ public class DongGopController {
                 .bind(thongBaoThanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
         lblKhongCoQuy.managedProperty().bind(lblKhongCoQuy.visibleProperty());
+        nhanTongThu.textProperty().bind(lblTong.textProperty());
         OChonHo.gan(oHo, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHo.valueProperty().addListener((o, cu, moi) -> {
+            nhanHoThu.setText(moi == null ? CauBaoThuPhi.nhanHo(null, null)
+                    : CauBaoThuPhi.nhanHo(moi.maCanHo(), moi.tenChuHo()));
             anThongBao();
             hienTrangThai();
             nhacPhieuChuaRo();
@@ -405,6 +413,10 @@ public class DongGopController {
             GiaoDienChung.cuonToi(cuon, oSaiDau.getParent());
             return;
         }
+        if (CauBaoThuPhi.baoThieuHinhThuc(oHinhThuc, soTien.values().stream()
+                .reduce(BigDecimal.ZERO, BigDecimal::add), cuon)) {
+            return;
+        }
         boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
         try {
             PhieuThu phieu = service.ghiDongGop(ho.id(), soTien,
@@ -494,6 +506,7 @@ public class DongGopController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         nutInBienLai.setVisible(false);
+        LoiDuoiO.an(oHinhThuc);
     }
 
     /** Chưa in được thì giữ nút để bấm in lại. */

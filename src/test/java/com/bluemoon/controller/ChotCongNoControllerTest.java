@@ -106,10 +106,30 @@ class ChotCongNoControllerTest {
     @Test
     void hoiTruocKhiChotNeuThangVaKhongBoChotDuoc() {
         String cau = ChotCongNoController.noiDungHoiChot(
-                YearMonth.of(2026, 9));
+                YearMonth.of(2026, 9), false, false);
 
         assertTrue(cau.contains("tháng 09/2026"), cau);
         assertTrue(cau.contains("không bỏ chốt được"), cau);
+        assertTrue(cau.contains("theo đơn giá đang áp dụng"), cau);
+    }
+
+    /** Tháng đã chốt chỉ thêm khoản thiếu; tháng cũ dùng đơn giá hiện nay. */
+    @Test
+    void hoiChotBuNoiRoChiThemKhoanThieuVaDonGia() {
+        String bu = ChotCongNoController.noiDungHoiChot(
+                YearMonth.of(2026, 9), true, true);
+        assertTrue(bu.startsWith("Tháng 09/2026 đã chốt rồi. Phần mềm chỉ "
+                + "thêm khoản còn thiếu"), bu);
+        assertTrue(bu.contains("giữ nguyên mọi khoản đã có"), bu);
+        assertTrue(bu.contains("đơn giá hiện nay ở Danh mục khoản thu, "
+                + "không phải đơn giá của tháng 09/2026"), bu);
+
+        assertTrue(ChotCongNoController.noiDungHoiChot(
+                YearMonth.of(2026, 9), false, true).contains(
+                        "đơn giá hiện nay ở Danh mục khoản thu"));
+        assertTrue(ChotCongNoController.noiDungHoiChot(
+                YearMonth.of(2026, 12), true, false).contains(
+                        "tính theo đơn giá đang áp dụng"));
     }
 
     @Test

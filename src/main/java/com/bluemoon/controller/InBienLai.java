@@ -53,7 +53,9 @@ final class InBienLai {
     private static final double KHOANG_DONG = 2;
     /** Chừa thêm dưới đáy vùng in để không dòng nào sát mép. */
     private static final double DU_PHONG = 4;
-    /** Lề giấy A5, tính bằng điểm (0,5 inch) để 9 khoản vừa một trang. */
+    /** Khoảng trống để ký dưới "Người nộp", "Người thu": hơn 2 cm (57 pt). */
+    static final double CHO_KY = 60;
+    /** Lề giấy A5, tính bằng điểm (0,5 inch). */
     private static final double LE_A5 = 36;
 
     private final BienLaiService bienLai;
@@ -310,7 +312,7 @@ final class InBienLai {
         HBox.setHgrow(giuaHaiChuKy, Priority.ALWAYS);
         HBox kyTen = new HBox(nhan("Người nộp", 14, true), giuaHaiChuKy,
                 nhan("Người thu", 14, true));
-        kyTen.setPadding(new Insets(0, 24, 0, 24));
+        kyTen.setPadding(new Insets(0, 24, CHO_KY, 24));
         VBox cuoi = new VBox(KHOANG_DONG,
                 nhan("TỔNG CỘNG: " + tien(phieu.tongTien()), 14, true),
                 nhan("Bằng chữ: " + SoTienBangChu.doc(phieu.tongTien()), 14,

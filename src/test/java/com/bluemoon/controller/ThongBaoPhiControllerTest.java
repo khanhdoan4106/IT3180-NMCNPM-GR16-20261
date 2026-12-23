@@ -29,7 +29,7 @@ class ThongBaoPhiControllerTest {
 
     @Test
     void tienThuHoKhongGhiTheoDienTich() {
-        assertEquals("Theo thông báo", chiTiet(
+        assertEquals("Theo hóa đơn của nhà cung cấp", chiTiet(
                 CachTinhPhi.THU_HO, "512000", 1));
     }
 
@@ -46,7 +46,8 @@ class ThongBaoPhiControllerTest {
         assertEquals("68,50 m² × 7.000 đ\nĐã điều chỉnh, số gốc 479.500 đ",
                 ThongBaoPhiController.chiTietTinh(khoan(12, "100000",
                         CachTinhPhi.THEO_DIEN_TICH)));
-        assertEquals("Theo thông báo\nĐã điều chỉnh, số gốc 479.500 đ",
+        assertEquals("Theo hóa đơn của nhà cung cấp\n"
+                + "Đã điều chỉnh, số gốc 479.500 đ",
                 ThongBaoPhiController.chiTietTinh(khoan(11, "0",
                         CachTinhPhi.THU_HO)));
         assertEquals("68,50 m² × 7.000 đ", ThongBaoPhiController.chiTietTinh(

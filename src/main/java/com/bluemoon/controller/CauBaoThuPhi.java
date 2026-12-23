@@ -2,8 +2,14 @@ package com.bluemoon.controller;
 
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.LoiPhieuChuaRo;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.service.PhieuThuService;
+import com.bluemoon.util.LoiDuoiO;
+import java.math.BigDecimal;
+import java.util.Map;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.ScrollPane;
 
 /**
  * Câu báo của màn Thu phí. Đang thu tiền thì nói trước tiên phiếu đã lưu,
@@ -50,6 +56,34 @@ final class CauBaoThuPhi {
         return loi instanceof LoiCsdl ? "Không đọc được dữ liệu, vì không "
                 + "kết nối được với máy chủ dữ liệu. Chờ một lát rồi thử "
                 + "lại, " + GOI_NGUOI : loi.getMessage();
+    }
+
+    /**
+     * Có thu tiền mà chưa chọn hình thức thì báo ngay dưới ô, viền đỏ và
+     * cuộn tới ô.
+     *
+     * @param o ô hình thức thanh toán
+     * @param tong tổng tiền của phiếu
+     * @param cuon vùng cuộn chứa form
+     * @return {@code true} khi còn thiếu, chưa lưu được
+     */
+    static boolean baoThieuHinhThuc(ComboBox<HinhThucThanhToan> o,
+            BigDecimal tong, ScrollPane cuon) {
+        return LoiDuoiO.hienCacO(Map.of("", o),
+                ten -> tong.signum() > 0 && o.getValue() == null
+                        ? PhieuThuService.LOI_THIEU_HINH_THUC : null, cuon);
+    }
+
+    /**
+     * Hộ ghi cạnh tổng tiền ở khung xác nhận, để đọc lại trước khi lưu.
+     *
+     * @param maCanHo mã căn hộ, {@code null} khi chưa chọn hộ
+     * @param tenChuHo tên chủ hộ, có thể {@code null}
+     * @return vd "Hộ A0101 – Đặng Văn Khoa"
+     */
+    static String nhanHo(String maCanHo, String tenChuHo) {
+        return maCanHo == null ? "Chưa chọn hộ" : "Hộ " + maCanHo
+                + (tenChuHo == null ? "" : " – " + tenChuHo);
     }
 
     /**
