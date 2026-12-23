@@ -40,4 +40,25 @@ class DinhDangONgayTest {
         }
         assertEquals(List.of(), thieu);
     }
+
+    /**
+     * Đặt ngày bằng {@code setValue} khi màn chưa hiện thì ô chưa có chữ,
+     * {@code Ngay.hopLe} coi là ô trống và xóa mất ngày.
+     */
+    @Test
+    void datNgayTuMaBangNgayDat() throws IOException {
+        List<String> sai = new ArrayList<>();
+        try (Stream<Path> tep = Files.list(THU_MUC)) {
+            for (Path p : tep.toList()) {
+                String ma = Files.readString(p, StandardCharsets.UTF_8);
+                Matcher m = KHAI_BAO.matcher(ma);
+                while (m.find()) {
+                    if (ma.contains(m.group(1) + ".setValue(")) {
+                        sai.add(p.getFileName() + ": " + m.group(1));
+                    }
+                }
+            }
+        }
+        assertEquals(List.of(), sai);
+    }
 }

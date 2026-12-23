@@ -109,7 +109,7 @@ public class BaoCaoNhanKhauController {
         thongBaoRong.managedProperty().bind(
                 thongBaoRong.visibleProperty());
         Ngay.ganDinhDang(oNgayBaoCao);
-        oNgayBaoCao.setValue(LocalDate.now());
+        Ngay.dat(oNgayBaoCao, LocalDate.now());
         oNgayBaoCao.valueProperty().addListener(
                 (o, cu, moi) -> capNhatNut());
         cauHinhBang();
