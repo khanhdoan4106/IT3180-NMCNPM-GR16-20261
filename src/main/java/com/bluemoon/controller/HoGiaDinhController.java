@@ -60,7 +60,8 @@ public class HoGiaDinhController {
     private static final String NHAN_NU = "Nữ";
     private static final String TIEU_DE_THEM = "THÊM HỘ GIA ĐÌNH MỚI";
     private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
-            + "ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú.";
+            + "ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
+            + "hợp đó.";
     private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
             + "Mã căn hộ không sửa được: nhập sai mã thì đánh dấu hộ chuyển "
             + "đi rồi thêm lại.";

@@ -17,7 +17,7 @@
     <HBox styleClass="dau-trang" alignment="CENTER_LEFT">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Báo cáo nhân khẩu" styleClass="tieu-de-trang"/>
-            <Label text="Danh sách tạm vắng, tạm trú theo ngày."
+            <Label text="Danh sách tạm vắng, tạm trú theo ngày. Các ô có dấu * là bắt buộc."
                    styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
         </VBox>
         <Button text="Xuất Excel" fx:id="nutXuatExcel" minWidth="-Infinity"
@@ -32,9 +32,9 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
 
     <HBox styleClass="khung" alignment="CENTER_LEFT" spacing="10">
-        <Label text="Loại" styleClass="nhan-truong" minWidth="-Infinity"/>
+        <Label text="Loại *" styleClass="nhan-truong" minWidth="-Infinity"/>
         <ComboBox fx:id="oLoai" minWidth="-Infinity"/>
-        <Label text="Ngày báo cáo" styleClass="nhan-truong"
+        <Label text="Ngày báo cáo *" styleClass="nhan-truong"
                minWidth="-Infinity"/>
         <VBox spacing="4">
             <DatePicker fx:id="oNgayBaoCao" promptText="ngày/tháng/năm"/>

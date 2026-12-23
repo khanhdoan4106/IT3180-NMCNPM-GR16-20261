@@ -289,6 +289,30 @@ public final class GiaoDienChung {
         chongLapLai(nut);
     }
 
+    /** Quy tắc của riêng một nút, dùng cho cả màn hình lẫn hộp thoại. */
+    private static void trangTri(Node nut) {
+        if (nut instanceof Label nhan) {
+            DauBatBuoc.gan(nhan);
+        }
+    }
+
+    /**
+     * Áp quy tắc của nhãn và ô nhập cho nội dung một hộp thoại dựng bằng
+     * mã; {@link HopThoai#ganKieu} tự gọi.
+     *
+     * @param goc nội dung hộp thoại
+     */
+    static void apDungHopThoai(Node goc) {
+        if (goc == null) {
+            return;
+        }
+        trangTri(goc);
+        if (goc instanceof Parent cha) {
+            cha.getChildrenUnmodifiable()
+                    .forEach(GiaoDienChung::apDungHopThoai);
+        }
+    }
+
     /**
      * Áp quy tắc chung cho mọi nút trong cây, kể cả nội dung khung cuộn và
      * các tab (chưa nằm trong cây con khi chưa hiện).
@@ -299,6 +323,7 @@ public final class GiaoDienChung {
         if (goc == null) {
             return;
         }
+        trangTri(goc);
         if (goc instanceof TableView<?> bang) {
             CotBang.chuanHoa(bang);
         } else if (goc instanceof Button nut) {

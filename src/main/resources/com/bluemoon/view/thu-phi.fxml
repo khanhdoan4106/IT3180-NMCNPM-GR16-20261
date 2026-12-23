@@ -16,7 +16,7 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Thu phí" styleClass="tieu-de-trang"/>
-            <Label text="Thu tiền và ghi đóng góp của các hộ đang ở."
+            <Label text="Thu tiền và ghi đóng góp của các hộ đang ở. Các ô có dấu * là bắt buộc."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>

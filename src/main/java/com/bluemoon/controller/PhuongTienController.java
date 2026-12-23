@@ -397,7 +397,7 @@ public class PhuongTienController {
                 dauKhung("NGỪNG GỬI PHƯƠNG TIỆN",
                         "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
                         + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
-                        + "ký lại được."),
+                        + "ký lại được. Ô có dấu * là bắt buộc."),
                 oForm("Phương tiện", thongTin),
                 oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");

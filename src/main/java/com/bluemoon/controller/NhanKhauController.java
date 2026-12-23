@@ -68,10 +68,11 @@ public class NhanKhauController {
     private static final String NU = "Nữ";
     private static final String TIEU_DE_THEM = "THÊM THÀNH VIÊN MỚI";
     private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
-            + "ô ghi (tạm trú *) chỉ bắt buộc khi tạm trú.";
+            + "ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
+            + "hợp đó.";
     private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc; ô "
-            + "ghi (tạm trú *) chỉ bắt buộc khi tạm trú. Đợt tạm trú, tạm "
-            + "vắng không sửa ở đây.";
+            + "ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
+            + "hợp đó. Đợt tạm trú, tạm vắng không sửa ở đây.";
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -574,13 +575,21 @@ public class NhanKhauController {
         chuHoHienTai.getStyleClass().add("gia-tri-chi-xem");
         chonMoi.setMaxWidth(Double.MAX_VALUE);
         chonQuanHeCu.setMaxWidth(Double.MAX_VALUE);
+        VBox khoiQuanHeCu = oForm("Quan hệ mới của chủ hộ cũ *",
+                chonQuanHeCu);
+        Label nhanQuanHeCu = (Label) khoiQuanHeCu.getChildren().get(0);
+        // Chủ hộ cũ rời hộ thì không cần quan hệ mới.
+        oRoiHo.selectedProperty().addListener((o, cu, moi) ->
+                nhanQuanHeCu.setText("Quan hệ mới của chủ hộ cũ"
+                        + (moi ? "" : " *")));
         VBox noiDung = new VBox(
                 dauKhung("ĐỔI CHỦ HỘ", "Hộ " + ho.maCanHo()
-                        + ": chọn thành viên đang ở làm chủ hộ mới."),
+                        + ": chọn thành viên đang ở làm chủ hộ mới. Các ô có "
+                        + "dấu * là bắt buộc."),
                 oForm("Chủ hộ hiện tại", chuHoHienTai),
                 oForm("Chủ hộ mới *", chonMoi),
                 oRoiHo,
-                oForm("Quan hệ mới của chủ hộ cũ", chonQuanHeCu));
+                khoiQuanHeCu);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
 

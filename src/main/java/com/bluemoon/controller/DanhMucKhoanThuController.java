@@ -93,6 +93,8 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label loiDonGia;
     @FXML
+    private Label lblNhanDonGia;
+    @FXML
     private Label lblNhanDonGiaMoi;
     @FXML
     private TextField oGhiChu;
@@ -187,6 +189,8 @@ public class DanhMucKhoanThuController {
         oCachTinh.valueProperty().addListener((obs, cu, moi) -> {
             boolean khongCoDinh = (moi == CachTinhPhi.KHONG_CO_DINH);
             oDonGia.setDisable(khongCoDinh);
+            lblNhanDonGia.setText("Số tiền cố định (đ)"
+                    + (khongCoDinh ? "" : " *"));
             if (khongCoDinh) {
                 oDonGia.clear();
                 anLoiO(oDonGia, loiDonGia);

@@ -49,6 +49,10 @@ public final class HopThoai {
         DialogPane khung = hopThoai.getDialogPane();
         if (!khung.getStylesheets().contains(css)) {
             khung.getStylesheets().add(css);
+            // Nội dung thường đặt sau khi gắn kiểu.
+            khung.contentProperty().addListener((o, cu, moi) ->
+                    GiaoDienChung.apDungHopThoai(moi));
+            GiaoDienChung.apDungHopThoai(khung.getContent());
         }
         // Hộp thoại đứng giữa cửa sổ đang dùng, không giữa màn hình.
         if (hopThoai.getOwner() == null) {

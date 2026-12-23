@@ -416,7 +416,8 @@ public class ChotCongNoController {
         Label tieuDe = new Label("SỬA SỐ TIỀN PHẢI NỘP");
         tieuDe.getStyleClass().add("tieu-de-khung");
         Label moTa = new Label("Hộ " + pn.maCanHo() + " – "
-                + pn.tenKhoanPhi() + tenThang);
+                + pn.tenKhoanPhi() + tenThang
+                + ". Các ô có dấu * là bắt buộc.");
         moTa.getStyleClass().add("mo-ta-khung");
         moTa.setWrapText(true);
         moTa.setMinHeight(Region.USE_PREF_SIZE);

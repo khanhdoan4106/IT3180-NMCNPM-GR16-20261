@@ -105,6 +105,7 @@ public final class CuaSoUngDung {
         Parent goc;
         try {
             goc = FXMLLoader.load(viTri);
+            GiaoDienChung.apDung(goc);
         } catch (IOException e) {
             throw new IllegalStateException("Không nạp được view/" + tep, e);
         }

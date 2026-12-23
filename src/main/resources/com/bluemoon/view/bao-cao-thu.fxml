@@ -26,7 +26,7 @@
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="PHIẾU THU TRONG THÁNG" styleClass="tieu-de-khung"/>
-            <Label text="Danh sách chỉ ghi tiền chung cư. Tiền thu hộ nằm ở mục “Thu hộ” trong tệp Excel."
+            <Label text="Danh sách chỉ ghi tiền chung cư. Tiền thu hộ nằm ở mục “Thu hộ” trong tệp Excel. Các ô có dấu * là bắt buộc."
                    styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
