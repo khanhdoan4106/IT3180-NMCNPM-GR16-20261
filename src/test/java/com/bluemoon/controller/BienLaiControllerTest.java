@@ -34,7 +34,7 @@ class BienLaiControllerTest {
                 new BigDecimal("864000"), 0, false, null, null, null,
                 List.of());
 
-        assertEquals("Phiếu PT-2026-00012, căn hộ A0601, số tiền 864.000 đ.",
+        assertEquals("Phiếu PT-2026-00012 của căn hộ A0601\nSố tiền: 864.000 đ",
                 BienLaiController.moTaPhieuHuy(phieu));
     }
 }

@@ -264,8 +264,8 @@ final class InBienLai {
                 nhan("Chủ hộ: " + giaTri(phieu.tenChuHo()), 14, false),
                 nhan("Người nộp: " + giaTri(phieu.nguoiNop()), 14, false),
                 nhan("Người thu: " + phieu.nguoiThu(), 14, false),
-                haiCot(nhan("Ngày: " + NGAY_GIO.format(phieu.thoiDiem()), 14,
-                        false), nhan(giaTriHinhThuc(phieu.hinhThuc()), 14,
+                haiCot(nhan("Ngày thu: "
+                        + NGAY_GIO.format(phieu.thoiDiem()), 14, false), nhan(giaTriHinhThuc(phieu.hinhThuc()), 14,
                         false)),
                 nhan("CÁC KHOẢN THU", 14, true));
         if (phieu.daHuy()) {

@@ -168,8 +168,8 @@ public class BienLaiController {
 
     /** Phiếu sắp hủy, ghi trong hộp nhập lý do để đối chiếu với giấy. */
     static String moTaPhieuHuy(BienLai phieu) {
-        return "Phiếu " + phieu.soBienLai() + ", căn hộ " + phieu.maCanHo()
-                + ", số tiền " + tien(phieu.tongTien()) + ".";
+        return "Phiếu " + phieu.soBienLai() + " của căn hộ " + phieu.maCanHo()
+                + "\nSố tiền: " + tien(phieu.tongTien());
     }
 
     /** Hỏi lý do, hỏi xác nhận rồi hủy phiếu đang chọn (US-014). */

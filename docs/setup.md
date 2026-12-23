@@ -46,6 +46,12 @@ IntelliJ → Open → chọn thư mục repo → Trust Project, chờ tải thư
 3. Sao chép `config/db.properties.example` thành `config/db.properties`,
    điền `user` và `password`. File này nằm trong `.gitignore`, **không
    commit**; không viết mật khẩu vào mã nguồn.
+   Không bắt buộc: muốn thông báo phí ghi nơi nộp, số tài khoản, điện thoại
+   thì sao chép `config/thong-tin-thu-phi.properties.example` thành
+   `config/thong-tin-thu-phi.properties`, thay chữ trong `<...>` bằng thông tin
+   thật và lưu bằng mã UTF-8. Thiếu tệp, để trống hoặc giữ nguyên `<...>` ở
+   dòng nào thì dòng đó không in. Sửa tệp xong in lại là có, không cần mở lại
+   ứng dụng.
 4. Chạy ứng dụng: mở lớp `com.bluemoon.Launcher` → Run, hoặc Maven →
    Plugins → javafx → `javafx:run` (dòng lệnh: `mvn javafx:run`). Thư mục
    chạy là thư mục gốc repo để ứng dụng tìm thấy `config/db.properties`.
@@ -97,7 +103,7 @@ verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`).
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Không kết nối được cơ sở dữ liệu | Sai `user`/`password` trong `config/db.properties`, hoặc MySQL chưa chạy. Sửa xong thì tắt và mở lại ứng dụng |
+| Không kết nối được cơ sở dữ liệu | Sai `user`/`password` trong `config/db.properties`, hoặc MySQL chưa chạy. Bật lại MySQL thì chỉ cần thử lại; vừa sửa tệp cấu hình thì tắt và mở lại ứng dụng |
 | Thiếu cấu hình kết nối | Chưa có `config/db.properties` (mục 3, bước 3) |
 | `release version 21 not supported` | Chọn JDK 21 trong Project Structure |
 | `'mvn' is not recognized` | Chạy bằng bảng Maven trong IntelliJ |
@@ -234,6 +240,7 @@ Kết quả ở `target/dong-goi/BlueMoon/` (khoảng 180 MB):
 |---|---|
 | `BlueMoon.exe` | Nhấp đúp để mở ứng dụng |
 | `config/db.properties.example` | Mẫu cấu hình kết nối |
+| `config/thong-tin-thu-phi.properties.example` | Mẫu nơi nộp, số tài khoản, điện thoại in trên thông báo phí (không bắt buộc) |
 | `app/`, `runtime/` | Ứng dụng, thư viện và Java đi kèm; phải để cạnh tệp exe |
 
 Đưa sang máy khác:

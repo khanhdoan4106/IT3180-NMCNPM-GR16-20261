@@ -34,6 +34,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.print.PageLayout;
 import javafx.print.PageOrientation;
 import javafx.print.Paper;
@@ -599,6 +600,7 @@ public class ThongBaoPhiController {
                 l.setAlignment(Pos.CENTER_RIGHT);
                 l.setPadding(new Insets(0, 4, 0, 0));
             }
+            GridPane.setValignment(l, VPos.TOP);
             hang.add(l, c, 0);
         }
         return hang;

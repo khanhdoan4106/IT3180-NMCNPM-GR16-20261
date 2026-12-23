@@ -253,6 +253,12 @@ chỉ nhập một lần; nhập rồi mà số tiền sai thì sửa ở màn C
 ![Thông báo phí của một hộ](anh/huong-dan-su-dung/thong-bao-phi.png)
 
 Thông báo ghi khoản của tháng, các khoản tháng trước chưa đóng và tổng cần đóng.
+Khoản đã sửa tiền có dòng "Đã điều chỉnh, số gốc …"; lý do sửa không in. Khoản
+qua hạn nộp tính tới ngày in thì ghi "Quá hạn".
+
+Muốn thông báo ghi nơi nộp, số tài khoản và điện thoại liên hệ, nhờ người phụ
+trách cài đặt điền tệp `thong-tin-thu-phi.properties` trong thư mục `config` (cách
+điền ở [setup.md](setup.md), mục 3). Dòng nào để trống thì không in.
 
 ## 10. Thu tiền
 
@@ -364,6 +370,7 @@ Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 
 | Phần mềm báo | Cách xử lý |
 |---|---|
+| "Không kết nối được máy chủ MySQL" khi đang dùng | Kiểm tra máy chủ dữ liệu và mạng rồi bấm lại; không cần mở lại phần mềm |
 | "Không kết nối được cơ sở dữ liệu" khi mở | Kiểm tra máy chủ dữ liệu đã bật và mạng đang có, rồi mở lại. Vẫn lỗi thì báo người phụ trách cài đặt |
 | "Tên đăng nhập hoặc mật khẩu không đúng." | Kiểm tra phím Caps Lock và bộ gõ tiếng Việt. Quên mật khẩu thì nhờ Quản trị viên đặt lại |
 | "Tài khoản này đã bị khóa." | Nhờ Quản trị viên mở khóa |
