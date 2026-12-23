@@ -16,12 +16,14 @@ import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.util.DinhDangTien;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -145,6 +147,17 @@ public class DongGopController {
         luoiQuy.parentProperty().addListener((o, cu, moi) -> ngheKhung());
         ngheKhung();
         taiLai();
+        FormNhapDo.theoDoi(this::duLieuNhap);
+    }
+
+    /** Dữ liệu chưa lưu; hộ đang chọn chỉ để xem nên không tính. */
+    private List<Object> duLieuNhap() {
+        return Arrays.asList(
+                oTheoQuy.values().stream()
+                        .map(o -> FormNhapDo.gon(o.getText()))
+                        .filter(chu -> !chu.isEmpty()).toList(),
+                oHinhThuc.getValue(), FormNhapDo.gon(oNguoiNop.getText()),
+                FormNhapDo.gon(oGhiChu.getText()));
     }
 
     /** Đọc lại danh sách hộ và các quỹ đang mở. */

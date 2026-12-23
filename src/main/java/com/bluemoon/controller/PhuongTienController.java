@@ -12,6 +12,7 @@ import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.PhuongTienService;
 import com.bluemoon.service.PhuongTienService.O;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
@@ -102,6 +103,9 @@ public class PhuongTienController {
         this.ptService = new PhuongTienService(new PhuongTienDaoJdbc());
     }
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -134,6 +138,8 @@ public class PhuongTienController {
                 : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaPhuongTien);
         GiaoDienChung.ganSoDong(moTaBang, bang, "xe");
+        nhapDo = FormNhapDo.theoDoi(
+                cacO.values().toArray(Control[]::new));
 
         taiLai();
     }
@@ -324,6 +330,7 @@ public class PhuongTienController {
         oLoaiXe.setValue(xe.loai());
         oBienSo.setText(xe.bienSo());
         Ngay.dat(oNgayBatDau, xe.ngayBatDau());
+        nhapDo.datMoc();
         cuonTrang.setVvalue(0);
         oBienSo.requestFocus();
     }
@@ -436,6 +443,7 @@ public class PhuongTienController {
         oLoaiXe.setValue(LoaiPhuongTien.XE_MAY);
         Ngay.dat(oNgayBatDau, LocalDate.now());
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     /**

@@ -9,6 +9,7 @@ import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.util.BieuTuong;
 import com.bluemoon.util.CuaSoUngDung;
 import com.bluemoon.util.DieuHuong;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.NhomMenu;
 import com.bluemoon.util.VietTat;
@@ -74,6 +75,7 @@ public class CuaSoChinhController {
     private void initialize() {
         dieuHuong = new DieuHuong(vungThan, CuaSoUngDung::hienDangNhap);
         DieuHuong.datCachMo(this::mo);
+        CuaSoUngDung.datHoiKhiDong(this::dongYRoi);
         PhienDangNhap.nguoiDung().ifPresent(this::hienNguoiDung);
         // US-023: sửa họ tên thì thanh đầu đổi theo ngay; US-022: đổi vai
         // trò thì menu đổi theo ngay.
@@ -103,16 +105,42 @@ public class CuaSoChinhController {
 
     @FXML
     private void dangXuat() {
+        if (!dongYRoi()) {
+            return;
+        }
         dangNhapService.dangXuat();
         CuaSoUngDung.hienDangNhap();
+    }
+
+    /**
+     * Hỏi "Bỏ thay đổi?" khi form của màn đang mở nhập dở. Tài khoản vừa
+     * bị khóa hoặc đổi vai trò thì không lưu được nữa nên không hỏi.
+     *
+     * @return {@code true} khi được rời màn hình
+     */
+    private boolean dongYRoi() {
+        if (!FormNhapDo.dangDo()) {
+            return true;
+        }
+        VaiTro truoc = vaiTroHienTai();
+        try {
+            dangNhapService.lamMoiPhien();
+        } catch (LoiCsdl loi) {
+            // Không đọc được CSDL thì vẫn hỏi, không tự bỏ dữ liệu.
+        }
+        return vaiTroHienTai() != truoc || FormNhapDo.dongYBo();
+    }
+
+    private static VaiTro vaiTroHienTai() {
+        return PhienDangNhap.nguoiDung().map(NguoiDung::vaiTro)
+                .orElse(null);
     }
 
     /** Dựng menu trái: chỉ các màn vai trò hiện tại được mở (US-022). */
     private void taoMenu() {
         menuTrai.getChildren().clear();
         nutMenu.clear();
-        VaiTro vaiTro = PhienDangNhap.nguoiDung().map(NguoiDung::vaiTro)
-                .orElse(null);
+        VaiTro vaiTro = vaiTroHienTai();
         NhomMenu nhomTruoc = null;
         for (ManHinh manHinh : ManHinh.values()) {
             if (!manHinh.duocMo(vaiTro)) {
@@ -153,6 +181,9 @@ public class CuaSoChinhController {
     }
 
     private void mo(ManHinh manHinh) {
+        if (!dongYRoi()) {
+            return;
+        }
         // Giả định 17: đọc lại tài khoản trước khi mở. Bị khóa thì đăng
         // xuất; đổi vai trò thì menu, thanh đầu đã đổi qua khiDoiNguoiDung.
         try {

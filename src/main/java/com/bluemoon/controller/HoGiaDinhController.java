@@ -18,6 +18,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
@@ -169,6 +170,9 @@ public class HoGiaDinhController {
     /** Mã các hộ đã chuyển đi trong bảng đang hiện. */
     private Set<Integer> hoDaChuyenDi = new HashSet<>();
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -213,6 +217,8 @@ public class HoGiaDinhController {
                 : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
         GiaoDienChung.ganSoDong(moTaBang, bangHo, "hộ");
+        nhapDo = FormNhapDo.theoDoi(
+                cacO.values().toArray(Control[]::new));
         taiLai();
     }
 
@@ -352,6 +358,7 @@ public class HoGiaDinhController {
                 .replace(" " + DienTich.DON_VI, "").replace(".", ""));
         oSoDienThoai.setText(ho.soDienThoai());
         Ngay.dat(oNgayChuyenDen, ho.ngayChuyenDen());
+        nhapDo.datMoc();
         form.mo(oLoaiCanHo);
     }
 
@@ -566,6 +573,7 @@ public class HoGiaDinhController {
         Ngay.dat(oTamTruTu, null);
         Ngay.dat(oTamTruDen, null);
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {

@@ -21,6 +21,7 @@ import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.service.NhanKhauService.O;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
@@ -151,6 +152,9 @@ public class NhanKhauController {
                 new BienDongNhanKhauDaoJdbc());
     }
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(
@@ -194,6 +198,9 @@ public class NhanKhauController {
                 : nk.hoTen() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, this::suaNhanKhau);
         GiaoDienChung.ganSoDong(moTaBang, bang, "người");
+        // Ô chọn hộ dùng để xem danh sách, không phải dữ liệu nhập.
+        nhapDo = FormNhapDo.theoDoi(cacO.values().stream()
+                .filter(o -> o != oHoGiaDinh).toArray(Control[]::new));
         taiLai();
     }
 
@@ -354,6 +361,7 @@ public class NhanKhauController {
             xoaTrangForm();
             cheDoSua(nk);
             dienForm(tt);
+            nhapDo.datMoc();
             form.mo(oHoTen);
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -764,6 +772,7 @@ public class NhanKhauController {
         Ngay.dat(oTamTruTu, null);
         Ngay.dat(oTamTruDen, null);
         cacO.values().forEach(LoiDuoiO::an);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {

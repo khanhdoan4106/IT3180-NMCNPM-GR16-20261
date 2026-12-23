@@ -127,6 +127,7 @@ public final class DieuHuong {
             throw new IllegalStateException("Không có tệp view/" + tep);
         }
         try {
+            FormNhapDo.boTatCa();
             Node manHinh = FXMLLoader.load(viTri);
             GiaoDienChung.apDung(manHinh);
             return manHinh;

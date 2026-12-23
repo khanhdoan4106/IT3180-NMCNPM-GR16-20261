@@ -4,6 +4,7 @@ import com.bluemoon.service.PhienDangNhap;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 import javafx.fxml.FXMLLoader;
 import javafx.geometry.Rectangle2D;
 import javafx.scene.Parent;
@@ -29,6 +30,8 @@ public final class CuaSoUngDung {
     private static String kieuDungChung;
     /** Câu báo chờ hiện trên màn đăng nhập (giả định 17: bị khóa). */
     private static String cauBaoDangNhap;
+    /** Hỏi trước khi đóng cửa sổ; màn đăng nhập thì đóng luôn. */
+    private static BooleanSupplier hoiKhiDong = () -> true;
 
     private CuaSoUngDung() {
     }
@@ -44,6 +47,20 @@ public final class CuaSoUngDung {
         kieuDungChung = tepCss;
         cuaSo.setMinWidth(RONG_DANG_NHAP);
         cuaSo.setMinHeight(CAO_DANG_NHAP);
+        cuaSo.setOnCloseRequest(e -> {
+            if (!hoiKhiDong.getAsBoolean()) {
+                e.consume();
+            }
+        });
+    }
+
+    /**
+     * Cửa sổ chính đăng ký câu hỏi trước khi đóng cửa sổ.
+     *
+     * @param hoi trả về {@code false} để giữ cửa sổ mở
+     */
+    public static void datHoiKhiDong(BooleanSupplier hoi) {
+        hoiKhiDong = hoi;
     }
 
     /** Hiện màn đăng nhập (khi mở ứng dụng, khi đăng xuất). */
@@ -103,6 +120,8 @@ public final class CuaSoUngDung {
         URL viTri = CuaSoUngDung.class.getResource(
                 "/com/bluemoon/view/" + tep);
         Parent goc;
+        hoiKhiDong = () -> true;
+        FormNhapDo.boTatCa();
         try {
             goc = FXMLLoader.load(viTri);
             GiaoDienChung.apDung(goc);

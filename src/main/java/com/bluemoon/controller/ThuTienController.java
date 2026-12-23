@@ -19,6 +19,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.DinhDangTien;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.OChonHo;
@@ -28,6 +29,7 @@ import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -129,6 +131,18 @@ public class ThuTienController {
         nhanNgayThu.setText("Ngày thu dự kiến: "
                 + LocalDate.now().format(NGAY));
         taiLai();
+        FormNhapDo.theoDoi(this::duLieuNhap);
+    }
+
+    /** Dữ liệu chưa lưu; hộ đang chọn chỉ để xem nên không tính. */
+    private List<Object> duLieuNhap() {
+        return Arrays.asList(
+                bangNo.getItems().stream().filter(d -> d.chon.get())
+                        .map(d -> d.no.phaiNopId()).toList(),
+                oQuy.values().stream().map(o -> FormNhapDo.gon(o.getText()))
+                        .filter(chu -> !chu.isEmpty()).toList(),
+                oHinhThuc.getValue(), FormNhapDo.gon(oNguoiNop.getText()),
+                FormNhapDo.gon(oGhiChu.getText()));
     }
 
     @FXML public void taiLai() {

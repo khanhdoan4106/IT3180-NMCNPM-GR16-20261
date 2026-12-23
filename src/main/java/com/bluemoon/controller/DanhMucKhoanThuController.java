@@ -13,6 +13,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
@@ -170,6 +171,9 @@ public class DanhMucKhoanThuController {
         this.khoanPhiService = khoanPhiService;
     }
 
+    /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
+    private FormNhapDo nhapDo;
+
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -249,6 +253,9 @@ public class DanhMucKhoanThuController {
         GiaoDienChung.goiYChon(goiYChon, bangKhoanThu,
                 DanhMucKhoanThuController::goiYThaoTac);
         GiaoDienChung.ganSoDong(moTaBang, bangKhoanThu, "khoản");
+        nhapDo = FormNhapDo.theoDoi(oTenKhoanThu, oCachTinh, oDonGia,
+                oTuNgay, oDenNgay, oGhiChu);
+        FormNhapDo.theoDoi(oDonGiaMoi);
         taiLai();
     }
 
@@ -575,6 +582,7 @@ public class DanhMucKhoanThuController {
         Ngay.dat(oTuNgay, kp.tuNgay());
         Ngay.dat(oDenNgay, kp.denNgay());
         oGhiChu.setText(kp.ghiChu());
+        nhapDo.datMoc();
         form.mo(oTenKhoanThu);
     }
 
@@ -716,6 +724,7 @@ public class DanhMucKhoanThuController {
         oGhiChu.clear();
         Ngay.dat(oTuNgay, LocalDate.now());
         Ngay.dat(oDenNgay, null);
+        nhapDo.datMoc();
     }
 
     private void anThongBao() {
