@@ -18,7 +18,7 @@
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Báo cáo nhân khẩu" styleClass="tieu-de-trang"/>
             <Label text="Danh sách tạm vắng, tạm trú theo ngày."
-                   styleClass="mo-ta-trang" wrapText="true"/>
+                   styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
         </VBox>
         <Button text="Xuất Excel" fx:id="nutXuatExcel" minWidth="-Infinity"
                 onAction="#xuatExcel" disable="true"/>
@@ -27,9 +27,9 @@
     </HBox>
 
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
-           wrapText="true" visible="false"/>
+           wrapText="true" minHeight="-Infinity" visible="false"/>
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
-           wrapText="true" visible="false"/>
+           wrapText="true" minHeight="-Infinity" visible="false"/>
 
     <HBox styleClass="khung" alignment="CENTER_LEFT" spacing="10">
         <Label text="Loại" styleClass="nhan-truong" minWidth="-Infinity"/>
@@ -47,7 +47,7 @@
                styleClass="tieu-de-khung"/>
         <Label fx:id="ngayBaoCaoIn" text="Ngày báo cáo"/>
         <Label fx:id="thongBaoRong" visible="false"
-               styleClass="chu-phu" wrapText="true"/>
+               styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="140">
             <placeholder>
                 <Label text="Chọn ngày và lập báo cáo để xem dữ liệu."/>

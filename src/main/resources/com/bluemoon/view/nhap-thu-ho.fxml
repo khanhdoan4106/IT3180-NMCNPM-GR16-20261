@@ -61,7 +61,7 @@
                             onAction="#xoaXemTruoc" disable="true"
                             minWidth="-Infinity"/>
                     <Label fx:id="lblTenTep" text="Chưa chọn tệp nào."
-                           styleClass="chu-phu" wrapText="true"/>
+                           styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
                 </FlowPane>
             </VBox>
 

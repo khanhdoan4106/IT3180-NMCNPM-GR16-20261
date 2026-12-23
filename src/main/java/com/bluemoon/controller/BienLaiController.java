@@ -13,6 +13,7 @@ import com.bluemoon.util.ChiaTrang;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.InAn;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.TimKiem;
 import com.bluemoon.util.SoTienBangChu;
@@ -74,9 +75,6 @@ public class BienLaiController {
     private final ObservableList<BienLai> cacPhieu =
             FXCollections.observableArrayList();
 
-    private static final String LOI_IN =
-            "Không in được biên lai. Hãy kiểm tra máy in đang bật, còn giấy "
-                    + "rồi bấm in lại.";
     private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
             + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
 
@@ -236,6 +234,7 @@ public class BienLaiController {
         Label loi = new Label();
         loi.getStyleClass().add("thong-bao-loi");
         loi.setWrapText(true);
+        loi.setMinHeight(Region.USE_PREF_SIZE);
         loi.managedProperty().bind(loi.textProperty().isNotEmpty());
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
@@ -319,17 +318,10 @@ public class BienLaiController {
         }
         PageLayout trangIn = congViec.getJobSettings().getPageLayout();
         bienLai.kiemTraNguoiIn();
-        for (VBox trang : taoCacTrangIn(phieu, inLai,
-                trangIn.getPrintableWidth(), trangIn.getPrintableHeight())) {
-            if (!congViec.printPage(trangIn, trang)) {
-                congViec.cancelJob();
-                hienLoi(LOI_IN);
-                return;
-            }
-        }
-        if (!congViec.endJob()) {
-            congViec.cancelJob();
-            hienLoi(LOI_IN);
+        if (!InAn.gui(congViec, trangIn, taoCacTrangIn(phieu, inLai,
+                trangIn.getPrintableWidth(),
+                trangIn.getPrintableHeight()))) {
+            hienLoi(InAn.CHUA_IN_DUOC);
             return;
         }
         try {

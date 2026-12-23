@@ -17,6 +17,7 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.InAn;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
@@ -356,23 +357,16 @@ public class ThongBaoPhiController {
             return;
         }
         PageLayout khoGiay = congViec.getJobSettings().getPageLayout();
-        int soTrang = 0;
+        List<VBox> cacTrang = new ArrayList<>();
         for (ThongBaoPhiHo tb : danhSach) {
-            for (VBox trang : taoCacTrangIn(tb,
-                    khoGiay.getPrintableWidth(),
-                    khoGiay.getPrintableHeight())) {
-                if (!congViec.printPage(khoGiay, trang)) {
-                    congViec.cancelJob();
-                    hienLoi("Không in được thông báo phí. "
-                            + "Hãy kiểm tra máy in đang bật, còn giấy "
-                            + "rồi bấm in lại.");
-                    return;
-                }
-                soTrang++;
-            }
+            cacTrang.addAll(taoCacTrangIn(tb, khoGiay.getPrintableWidth(),
+                    khoGiay.getPrintableHeight()));
         }
-        congViec.endJob();
-        hienThanhCong("Đã gửi " + soTrang + " trang thông báo phí của "
+        if (!InAn.gui(congViec, khoGiay, cacTrang)) {
+            hienLoi(InAn.CHUA_IN_DUOC);
+            return;
+        }
+        hienThanhCong("Đã gửi " + cacTrang.size() + " trang thông báo phí của "
                 + danhSach.size() + " hộ tới máy in.");
     }
 

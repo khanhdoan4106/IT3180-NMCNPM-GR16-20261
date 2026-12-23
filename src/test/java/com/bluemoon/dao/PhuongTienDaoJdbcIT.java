@@ -11,6 +11,7 @@ import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhuongTien;
 import com.bluemoon.model.VaiTro;
+import com.bluemoon.util.Ngay;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -104,7 +105,18 @@ class PhuongTienDaoJdbcIT {
         assertTrue(noiDungNhatKy("SUA_PHUONG_TIEN")
                 .contains("29B112345 thành 30A55555"));
         assertTrue(noiDungNhatKy("NGUNG_PHUONG_TIEN")
-                .contains("Ngừng gửi từ ngày"));
+                .contains("Ngừng gửi từ ngày "
+                        + Ngay.dinhDang(NGAY_DAU.plusDays(10))));
+        assertTrue(noiDungNhatKy("SUA_PHUONG_TIEN").contains(
+                Ngay.dinhDang(NGAY_DAU) + " thành "
+                        + Ngay.dinhDang(NGAY_DAU.plusDays(2))));
+        assertTrue(noiDungNhatKy("THEM_PHUONG_TIEN").contains(
+                Ngay.dinhDang(NGAY_DAU.plusDays(12))));
+        // Đối tượng ghi mã căn hộ, không ghi số thứ tự của hộ trong CSDL.
+        for (String thaoTac : List.of("THEM_PHUONG_TIEN",
+                "SUA_PHUONG_TIEN", "NGUNG_PHUONG_TIEN")) {
+            assertTrue(coDoiTuongNhatKy(thaoTac, "(hộ A0601)"), thaoTac);
+        }
     }
 
     @Test

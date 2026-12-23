@@ -271,6 +271,11 @@ public class ChotCongNoController {
             cboThang.requestFocus();
             return;
         }
+        if (!HopThoai.xacNhan(
+                "Chốt công nợ tháng " + tenThang(thang) + "?",
+                noiDungHoiChot(thang), "Chốt công nợ")) {
+            return;
+        }
         try {
             KetQuaChotCongNo kq = service.chot(thang);
             hienKetQua(kq);
@@ -281,6 +286,19 @@ public class ChotCongNoController {
                     + ", không có khoản nào được lưu. " + e.getMessage());
         }
         taiThang();
+    }
+
+    /**
+     * Nội dung hộp hỏi trước khi chốt: tháng nào, và chốt rồi thì không bỏ
+     * được.
+     *
+     * @param thang tháng cần chốt
+     * @return câu hiện dưới câu hỏi
+     */
+    static String noiDungHoiChot(YearMonth thang) {
+        return "Phần mềm tạo khoản phải nộp tháng " + tenThang(thang)
+                + " cho các hộ đang ở theo đơn giá đang áp dụng. Chốt rồi "
+                + "thì không bỏ chốt được, chỉ sửa được số tiền từng khoản.";
     }
 
     private void hienKetQua(KetQuaChotCongNo kq) {
@@ -513,6 +531,7 @@ public class ChotCongNoController {
         Label nhan = new Label();
         nhan.getStyleClass().add("thong-bao-loi");
         nhan.setWrapText(true);
+        nhan.setMinHeight(Region.USE_PREF_SIZE);
         nhan.setVisible(false);
         nhan.managedProperty().bind(nhan.visibleProperty());
         return nhan;

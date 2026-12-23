@@ -6,6 +6,7 @@ import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhuongTien;
 import com.bluemoon.model.ThaoTac;
+import com.bluemoon.util.Ngay;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -37,7 +38,8 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
             + "WHERE pt.bien_so_dang_gui = ? LIMIT 1";
 
     private static final String SQL_KIEM_TRA_HO_DANG_O =
-            "SELECT trang_thai FROM ho_gia_dinh WHERE id = ? FOR UPDATE";
+            "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
+            + "WHERE id = ? FOR UPDATE";
 
     private static final String SQL_THEM =
             "INSERT INTO phuong_tien (ho_id, loai, bien_so, ngay_bat_dau) "
@@ -49,9 +51,11 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
             + "WHERE id = ? AND ngay_ngung IS NULL";
 
     private static final String SQL_KHOA_XE =
-            "SELECT ho_id, loai, bien_so, ngay_bat_dau, ngay_ngung "
-            + "FROM phuong_tien "
-            + "WHERE id = ? FOR UPDATE";
+            "SELECT (SELECT h.ma_can_ho FROM ho_gia_dinh h "
+            + "WHERE h.id = pt.ho_id) AS ma_can_ho, "
+            + "pt.loai, pt.bien_so, pt.ngay_bat_dau, pt.ngay_ngung "
+            + "FROM phuong_tien pt "
+            + "WHERE pt.id = ? FOR UPDATE";
 
     private static final String SQL_NGUNG_GUI =
             "UPDATE phuong_tien SET ngay_ngung = ? WHERE id = ?";
@@ -136,7 +140,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
         try (Connection kn = nguonKetNoi.moKetNoi()) {
             kn.setAutoCommit(false);
             try {
-                kiemTraHoDangO(kn, xe.hoId());
+                String maCanHo = khoaHoDangO(kn, xe.hoId());
                 int idMoi;
                 try (PreparedStatement ps = kn.prepareStatement(
                         SQL_THEM, co)) {
@@ -150,9 +154,10 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                         idMoi = khoa.getInt(1);
                     }
                 }
-                String doiTuong = doiTuong(xe.hoId(), xe.bienSo());
+                String doiTuong = doiTuong(maCanHo, xe.bienSo());
                 String noiDung = "Đăng ký " + xe.loai().getTen()
-                        + ", bắt đầu gửi ngày " + xe.ngayBatDau();
+                        + ", bắt đầu gửi ngày "
+                        + Ngay.dinhDang(xe.ngayBatDau());
                 nhatKyDao.ghi(kn, nguoiDung, ThaoTac.THEM_PHUONG_TIEN,
                         doiTuong, noiDung);
                 kn.commit();
@@ -183,9 +188,10 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                         + " thành " + xe.loai().getTen()
                         + ", biển số từ " + truoc.bienSo() + " thành "
                         + xe.bienSo() + ", ngày bắt đầu từ "
-                        + truoc.ngayBatDau() + " thành " + xe.ngayBatDau();
+                        + Ngay.dinhDang(truoc.ngayBatDau()) + " thành "
+                        + Ngay.dinhDang(xe.ngayBatDau());
                 nhatKyDao.ghi(kn, nguoiDung, ThaoTac.SUA_PHUONG_TIEN,
-                        doiTuong(truoc.hoId(), xe.bienSo()), noiDung);
+                        doiTuong(truoc.maCanHo(), xe.bienSo()), noiDung);
                 kn.commit();
             } catch (SQLException | RuntimeException loi) {
                 hoanTac(kn, loi);
@@ -213,8 +219,8 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                     }
                 }
                 nhatKyDao.ghi(kn, nguoiDung, ThaoTac.NGUNG_PHUONG_TIEN,
-                        doiTuong(xe.hoId(), xe.bienSo()),
-                        "Ngừng gửi từ ngày " + ngayNgung);
+                        doiTuong(xe.maCanHo(), xe.bienSo()),
+                        "Ngừng gửi từ ngày " + Ngay.dinhDang(ngayNgung));
                 kn.commit();
             } catch (SQLException | RuntimeException loi) {
                 hoanTac(kn, loi);
@@ -247,7 +253,8 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
         }
     }
 
-    private static void kiemTraHoDangO(Connection kn, int hoId)
+    /** Khóa dòng hộ đang ở, trả về mã căn hộ. */
+    private static String khoaHoDangO(Connection kn, int hoId)
             throws SQLException {
         try (PreparedStatement ps = kn.prepareStatement(
                 SQL_KIEM_TRA_HO_DANG_O)) {
@@ -261,6 +268,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                     throw new IllegalArgumentException(
                             "Chỉ đăng ký phương tiện cho hộ đang ở.");
                 }
+                return kq.getString("ma_can_ho");
             }
         }
     }
@@ -278,7 +286,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                     throw new IllegalArgumentException(
                             "Phương tiện đã ngừng gửi trước đó.");
                 }
-                return new ThongTinXe(kq.getInt("ho_id"),
+                return new ThongTinXe(kq.getString("ma_can_ho"),
                         LoaiPhuongTien.valueOf(kq.getString("loai")),
                         kq.getString("bien_so"),
                         kq.getDate("ngay_bat_dau").toLocalDate());
@@ -294,8 +302,8 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
         }
     }
 
-    private static String doiTuong(int hoId, String bienSo) {
-        return "Phương tiện " + bienSo + " (hộ " + hoId + ")";
+    private static String doiTuong(String maCanHo, String bienSo) {
+        return "Phương tiện " + bienSo + " (hộ " + maCanHo + ")";
     }
 
     private static void hoanTac(Connection kn, Exception loi) {
@@ -332,7 +340,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                 ngayNgung == null ? null : ngayNgung.toLocalDate());
     }
 
-    private record ThongTinXe(int hoId, LoaiPhuongTien loai, String bienSo,
-            LocalDate ngayBatDau) {
+    private record ThongTinXe(String maCanHo, LoaiPhuongTien loai,
+            String bienSo, LocalDate ngayBatDau) {
     }
 }

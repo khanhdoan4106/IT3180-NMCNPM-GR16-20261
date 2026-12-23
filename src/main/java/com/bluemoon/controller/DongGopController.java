@@ -13,6 +13,7 @@ import com.bluemoon.model.TrangThaiDongGop;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
@@ -48,6 +50,8 @@ public class DongGopController {
 
     private final DongGopService service;
 
+    @FXML
+    private ScrollPane cuon;
     @FXML
     private Label thongBaoLoi;
     @FXML
@@ -180,6 +184,7 @@ public class DongGopController {
             Label loi = new Label();
             loi.getStyleClass().add("thong-bao-loi");
             loi.setWrapText(true);
+            loi.setMinHeight(Region.USE_PREF_SIZE);
             loi.setVisible(false);
             loi.managedProperty().bind(loi.visibleProperty());
             loiTheoQuy.put(quy.id(), loi);
@@ -187,6 +192,7 @@ public class DongGopController {
             trangThai.setId("trangThai" + quy.id());
             Label ten = new Label(quy.ten());
             ten.setWrapText(true);
+            ten.setMinHeight(Region.USE_PREF_SIZE);
             ten.setMinWidth(160);
             Label nhanO = new Label("Số tiền lần này (đ)");
             nhanO.getStyleClass().add("chu-phu");
@@ -311,6 +317,7 @@ public class DongGopController {
         if (ho == null) {
             hienLoi("Vui lòng chọn hộ gia đình.");
             oHo.requestFocus();
+            GiaoDienChung.cuonToiDau(cuon);
             return;
         }
         anLoiCacO();
@@ -338,6 +345,8 @@ public class DongGopController {
         }
         if (oSaiDau != null) {
             oSaiDau.requestFocus();
+            // Ô và câu báo dưới ô nằm chung một khối.
+            GiaoDienChung.cuonToi(cuon, oSaiDau.getParent());
             return;
         }
         try {
@@ -402,11 +411,13 @@ public class DongGopController {
         thongBaoThanhCong.setVisible(false);
         thongBaoLoi.setText(cau);
         thongBaoLoi.setVisible(true);
+        GiaoDienChung.cuonToiDau(cuon);
     }
 
     private void hienThanhCong(String cau) {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setText(cau);
         thongBaoThanhCong.setVisible(true);
+        GiaoDienChung.cuonToiDau(cuon);
     }
 }

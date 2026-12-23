@@ -22,7 +22,7 @@
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
-           wrapText="true" visible="false"/>
+           wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung" VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="THAO TÁC GẦN ĐÂY" styleClass="tieu-de-khung"/>

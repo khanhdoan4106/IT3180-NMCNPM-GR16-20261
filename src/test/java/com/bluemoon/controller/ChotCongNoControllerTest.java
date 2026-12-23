@@ -2,11 +2,13 @@ package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -97,5 +99,15 @@ class ChotCongNoControllerTest {
         return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1, "Khoản",
                 cachTinh, new BigDecimal("75.50"), so, soLuong, so, so,
                 null, null, null);
+    }
+
+    /** Hộp hỏi phải nêu tháng và việc không bỏ chốt được. */
+    @Test
+    void hoiTruocKhiChotNeuThangVaKhongBoChotDuoc() {
+        String cau = ChotCongNoController.noiDungHoiChot(
+                YearMonth.of(2026, 9));
+
+        assertTrue(cau.contains("tháng 09/2026"), cau);
+        assertTrue(cau.contains("không bỏ chốt được"), cau);
     }
 }

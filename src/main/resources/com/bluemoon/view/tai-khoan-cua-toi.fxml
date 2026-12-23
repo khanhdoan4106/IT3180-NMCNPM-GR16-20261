@@ -36,7 +36,7 @@
                 <Label styleClass="nhan-truong" text="Họ tên *"/>
                 <TextField fx:id="hoTen" onAction="#luuThongTin"/>
                 <Label fx:id="loiHoTen" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
                 <Label styleClass="nhan-truong" text="Số điện thoại"/>
@@ -44,9 +44,9 @@
                            onAction="#luuThongTin"/>
                 <Label text="Không bắt buộc." styleClass="chu-goi-y"/>
                 <Label fx:id="loiSoDienThoai" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
-            <Label fx:id="thongBaoThongTin" wrapText="true" visible="false"/>
+            <Label fx:id="thongBaoThongTin" wrapText="true" minHeight="-Infinity" visible="false"/>
             <HBox styleClass="hang-nut">
                 <Button text="Lưu thông tin" styleClass="nut-chinh"
                         onAction="#luuThongTin"/>
@@ -64,23 +64,23 @@
                 <Label styleClass="nhan-truong" text="Mật khẩu hiện tại *"/>
                 <PasswordField fx:id="matKhauCu" onAction="#doiMatKhau"/>
                 <Label fx:id="loiMatKhauCu" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
                 <Label styleClass="nhan-truong" text="Mật khẩu mới *"/>
                 <PasswordField fx:id="matKhauMoi" onAction="#doiMatKhau"/>
                 <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
-                       wrapText="true"/>
+                       wrapText="true" minHeight="-Infinity"/>
                 <Label fx:id="loiMatKhauMoi" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
                 <Label styleClass="nhan-truong" text="Nhập lại mật khẩu mới *"/>
                 <PasswordField fx:id="nhapLai" onAction="#doiMatKhau"/>
                 <Label fx:id="loiNhapLai" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
-            <Label fx:id="thongBaoMatKhau" wrapText="true" visible="false"/>
+            <Label fx:id="thongBaoMatKhau" wrapText="true" minHeight="-Infinity" visible="false"/>
             <HBox styleClass="hang-nut">
                 <Button text="Đổi mật khẩu" onAction="#doiMatKhau"/>
             </HBox>

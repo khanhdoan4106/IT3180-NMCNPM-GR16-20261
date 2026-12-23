@@ -14,12 +14,13 @@
 <ScrollPane xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.bluemoon.controller.DongGopController"
+            fx:id="cuon"
             styleClass="cuon-form" fitToWidth="true" hbarPolicy="NEVER">
     <VBox styleClass="noi-dung">
         <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
-               wrapText="true" visible="false"/>
+               wrapText="true" minHeight="-Infinity" visible="false"/>
         <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
-               wrapText="true" visible="false"/>
+               wrapText="true" minHeight="-Infinity" visible="false"/>
 
         <HBox styleClass="khung" alignment="CENTER_LEFT">
             <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>

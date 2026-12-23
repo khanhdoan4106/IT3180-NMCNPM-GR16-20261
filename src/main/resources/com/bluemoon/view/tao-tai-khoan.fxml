@@ -31,7 +31,7 @@
                styleClass="loi-gioi-thieu" wrapText="true"
                minHeight="-Infinity"/>
     </VBox>
-    <VBox styleClass="khung, nua-form" HBox.hgrow="ALWAYS">
+    <VBox styleClass="khung, nua-form, gon" HBox.hgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="TẠO TÀI KHOẢN" styleClass="tieu-de-khung"/>
             <Label text="Các ô có dấu * là bắt buộc. Người dùng tự đổi được mật khẩu sau."
@@ -50,16 +50,16 @@
                     <Label styleClass="nhan-truong" text="Tên đăng nhập *"/>
                     <TextField fx:id="tenDangNhap" promptText="VD: thuquy01"/>
                     <Label text="Chữ không dấu, chữ số, dấu chấm hoặc gạch dưới."
-                           styleClass="chu-goi-y" wrapText="true"/>
+                           styleClass="chu-goi-y" wrapText="true" minHeight="-Infinity"/>
                     <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"
-                           wrapText="true" visible="false"/>
+                           wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
                 <VBox styleClass="o-form" GridPane.columnIndex="1"
                       GridPane.rowIndex="0">
                     <Label styleClass="nhan-truong" text="Họ tên *"/>
                     <TextField fx:id="hoTen"/>
                     <Label fx:id="loiHoTen" styleClass="thong-bao-loi"
-                           wrapText="true" visible="false"/>
+                           wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
 
                 <VBox styleClass="o-form" GridPane.columnIndex="0"
@@ -68,7 +68,7 @@
                     <ComboBox fx:id="vaiTro" promptText="Chọn vai trò"
                               maxWidth="Infinity"/>
                     <Label fx:id="loiVaiTro" styleClass="thong-bao-loi"
-                           wrapText="true" visible="false"/>
+                           wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
 
                 <VBox styleClass="o-form" GridPane.columnIndex="0"
@@ -76,23 +76,25 @@
                     <Label styleClass="nhan-truong" text="Mật khẩu *"/>
                     <PasswordField fx:id="matKhau"/>
                     <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
-                           wrapText="true"/>
+                           wrapText="true" minHeight="-Infinity"/>
                     <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
-                           wrapText="true" visible="false"/>
+                           wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
                 <VBox styleClass="o-form" GridPane.columnIndex="1"
                       GridPane.rowIndex="2">
                     <Label styleClass="nhan-truong" text="Nhập lại mật khẩu *"/>
                     <PasswordField fx:id="nhapLai"/>
                     <Label fx:id="loiNhapLai" styleClass="thong-bao-loi"
-                           wrapText="true" visible="false"/>
+                           wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
             </GridPane>
         </ScrollPane>
-        <Label fx:id="thongBao" wrapText="true" visible="false"/>
-        <HBox styleClass="hang-nut">
+        <!-- Thông báo cùng hàng với nút để phần ô nhập cao hơn. -->
+        <HBox styleClass="hang-nut" spacing="16" alignment="CENTER_LEFT">
             <Button text="Tạo tài khoản" styleClass="nut-chinh"
                     defaultButton="true" onAction="#taoTaiKhoan"/>
+            <Label fx:id="thongBao" wrapText="true" minHeight="-Infinity"
+                   visible="false" HBox.hgrow="ALWAYS"/>
         </HBox>
     </VBox>
 </HBox>

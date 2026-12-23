@@ -15,8 +15,8 @@
       fx:id="cuon"
       styleClass="cuon-form" fitToWidth="true" hbarPolicy="NEVER">
   <content><VBox styleClass="noi-dung" spacing="12">
-    <Label fx:id="loi" styleClass="thong-bao-loi" wrapText="true" visible="false"/>
-    <Label fx:id="thanhCong" styleClass="thong-bao-thanh-cong" wrapText="true" visible="false"/>
+    <Label fx:id="loi" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity" visible="false"/>
+    <Label fx:id="thanhCong" styleClass="thong-bao-thanh-cong" wrapText="true" minHeight="-Infinity" visible="false"/>
     <HBox styleClass="khung" spacing="8" alignment="CENTER_LEFT">
         <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
         <ComboBox fx:id="oHo" promptText="Chọn mã căn hộ – tên chủ hộ..." prefWidth="360"/>
@@ -42,7 +42,7 @@
     </VBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="ĐÓNG GÓP TỰ NGUYỆN CÙNG PHIẾU" styleClass="tieu-de-khung"/>
-        <Label text="Để trống quỹ không ghi lần này; nhập 0 nếu hộ không đóng." styleClass="mo-ta-khung" wrapText="true"/>
+        <Label text="Để trống quỹ không ghi lần này; nhập 0 nếu hộ không đóng." styleClass="mo-ta-khung" wrapText="true" minHeight="-Infinity"/>
         <VBox fx:id="danhSachQuy" spacing="6"/>
     </VBox>
     <VBox styleClass="khung" spacing="8">

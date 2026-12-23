@@ -22,6 +22,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 /**
@@ -226,6 +227,7 @@ public class QuanLyTaiKhoanController {
                 + "khoản của tôi”). Mật khẩu chỉ hiện một lần, đóng hộp "
                 + "thoại là không xem lại được.");
         huongDan.setWrapText(true);
+        huongDan.setMinHeight(Region.USE_PREF_SIZE);
         Platform.runLater(() -> {
             o.requestFocus();
             o.selectAll();

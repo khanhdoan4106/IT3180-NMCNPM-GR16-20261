@@ -344,15 +344,16 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
         }
     }
 
-    private static String noiDungTaoKhoanTuNguyen(KhoanPhi kp) {
+    static String noiDungTaoKhoanTuNguyen(KhoanPhi kp) {
         String noiDung = "Tạo khoản thu tự nguyện, hình thức "
-                + kp.cachTinh().name() + ", từ ngày " + kp.tuNgay();
+                + kp.cachTinh().getTen() + ", từ ngày "
+                + Ngay.dinhDang(kp.tuNgay());
         if (kp.denNgay() != null) {
-            noiDung += " đến ngày " + kp.denNgay();
+            noiDung += " đến ngày " + Ngay.dinhDang(kp.denNgay());
         }
         if (kp.donGia() != null) {
-            noiDung += ", số tiền cố định " + kp.donGia().toPlainString()
-                    + " đ";
+            noiDung += ", số tiền cố định "
+                    + SoTien.dinhDangDong(kp.donGia());
         }
         if (kp.ghiChu() != null && !kp.ghiChu().isBlank()) {
             noiDung += ", ghi chú: " + kp.ghiChu().trim();

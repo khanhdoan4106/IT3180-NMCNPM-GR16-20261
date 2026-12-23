@@ -644,6 +644,7 @@ public class NhanKhauController {
 
         bangLs.getColumns().addAll(
                 List.of(cotNgay, cotLoai, cotTen, cotGhiChu, cotNguoi));
+        CotBang.xepTheoGiaTri(bangLs);
         bangLs.getItems().setAll(ds);
 
         VBox noiDung = new VBox(dauKhung("LỊCH SỬ BIẾN ĐỘNG",

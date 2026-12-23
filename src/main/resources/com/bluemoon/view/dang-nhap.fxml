@@ -63,24 +63,24 @@
             <VBox styleClass="dau-dang-nhap">
                 <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
                 <Label text="Dùng tài khoản do Quản trị viên cấp."
-                       styleClass="mo-ta-trang" wrapText="true"/>
+                       styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
             </VBox>
 
             <VBox styleClass="o-form">
                 <Label styleClass="nhan-truong" text="Tên đăng nhập"/>
                 <TextField fx:id="tenDangNhap"/>
                 <Label fx:id="loiTenDangNhap" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
             <VBox styleClass="o-form">
                 <Label styleClass="nhan-truong" text="Mật khẩu"/>
                 <PasswordField fx:id="matKhau"/>
                 <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
-                       wrapText="true" visible="false"/>
+                       wrapText="true" minHeight="-Infinity" visible="false"/>
             </VBox>
 
             <Label fx:id="thongBao" styleClass="thong-bao-loi"
-                   wrapText="true" visible="false"/>
+                   wrapText="true" minHeight="-Infinity" visible="false"/>
             <Button text="Đăng nhập" styleClass="nut-chinh"
                     defaultButton="true" maxWidth="Infinity"
                     onAction="#dangNhap"/>

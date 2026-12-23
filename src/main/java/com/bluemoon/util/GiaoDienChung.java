@@ -4,6 +4,7 @@ import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
+import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -175,6 +176,61 @@ public final class GiaoDienChung {
      */
     static boolean laLanLap(long xongLuc, long luc) {
         return luc - xongLuc < CHO_GIUA_HAI_LAN;
+    }
+
+    /**
+     * Cuộn vùng cuộn về đầu, nơi đặt thông báo của màn (ui.md: thông báo
+     * luôn nhìn thấy).
+     *
+     * @param cuon vùng cuộn của màn
+     */
+    public static void cuonToiDau(ScrollPane cuon) {
+        cuon.setVvalue(cuon.getVmin());
+    }
+
+    /**
+     * Cuộn cho một khối hiện trọn trong khung nhìn (ScrollPane không tự
+     * cuộn tới ô có tiêu điểm).
+     *
+     * @param cuon vùng cuộn chứa khối
+     * @param khoi khối cần thấy, vd ô nhập kèm câu báo lỗi
+     */
+    public static void cuonToi(ScrollPane cuon, Node khoi) {
+        Node noiDung = cuon.getContent();
+        cuon.applyCss();
+        cuon.layout();
+        Bounds b = noiDung.sceneToLocal(
+                khoi.localToScene(khoi.getBoundsInLocal()));
+        cuon.setVvalue(viTriCuon(cuon.getVvalue(),
+                noiDung.getBoundsInLocal().getHeight(),
+                cuon.getViewportBounds().getHeight(),
+                b.getMinY(), b.getMaxY()));
+    }
+
+    /**
+     * Vị trí cuộn (0 đến 1) để thấy trọn đoạn từ {@code tren} tới
+     * {@code duoi}; đang thấy sẵn thì giữ nguyên chỗ cuộn.
+     *
+     * @param dangO vị trí đang cuộn
+     * @param caoNoiDung chiều cao nội dung
+     * @param caoKhung chiều cao khung nhìn
+     * @param tren mép trên của khối trong nội dung
+     * @param duoi mép dưới của khối trong nội dung
+     * @return vị trí cuộn mới
+     */
+    static double viTriCuon(double dangO, double caoNoiDung, double caoKhung,
+            double tren, double duoi) {
+        double thua = caoNoiDung - caoKhung;
+        if (thua <= 0) {
+            return 0;
+        }
+        double dinh = dangO * thua;
+        if (tren < dinh) {
+            dinh = tren;
+        } else if (duoi > dinh + caoKhung) {
+            dinh = Math.min(tren, duoi - caoKhung);
+        }
+        return Math.max(0, Math.min(1, dinh / thua));
     }
 
     /** Nút không rút gọn chữ; nút nguy hiểm đứng tách khỏi nút bên cạnh. */

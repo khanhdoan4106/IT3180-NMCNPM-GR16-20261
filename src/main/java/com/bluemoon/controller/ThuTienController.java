@@ -14,8 +14,9 @@ import com.bluemoon.model.PhieuThu;
 import com.bluemoon.service.DongGopService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
-import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.service.TraCuuPhiService;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -39,6 +40,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -168,6 +170,7 @@ public class ThuTienController {
             Label ten = new Label(q.ten());
             ten.getStyleClass().add("nhan-truong");
             ten.setWrapText(true);
+            ten.setMinHeight(Region.USE_PREF_SIZE);
             ten.setPrefWidth(300);
             HBox dong = new HBox(12, ten, o);
             dong.setAlignment(Pos.CENTER_LEFT);
@@ -275,7 +278,7 @@ public class ThuTienController {
     }
     /** Thông báo nằm ở đầu vùng cuộn, nút xác nhận ở cuối (ui.md). */
     private void cuonToiThongBao() {
-        cuon.setVvalue(0);
+        GiaoDienChung.cuonToiDau(cuon);
     }
     private void anThongBao() {
         loi.setVisible(false);

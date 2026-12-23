@@ -6,12 +6,12 @@ import com.bluemoon.model.TaiKhoanMoi;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.TaiKhoanService;
 import com.bluemoon.service.TaiKhoanService.O;
+import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.GiaoDienChung;
 import java.util.EnumMap;
 import java.util.Map;
 import javafx.fxml.FXML;
-import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
@@ -128,33 +128,8 @@ public class TaiKhoanController {
         if (oDauTien != null) {
             oDauTien.requestFocus();
             // Ô nhập, gợi ý và câu báo lỗi nằm chung một khối (o-form).
-            cuonToi(oDauTien.getParent());
+            GiaoDienChung.cuonToi(cuonForm, oDauTien.getParent());
         }
-    }
-
-    /**
-     * Cuộn phần ô nhập cho một khối hiện trọn trong khung nhìn (ScrollPane
-     * không tự cuộn tới ô có tiêu điểm).
-     */
-    private void cuonToi(Node khoi) {
-        Node noiDung = cuonForm.getContent();
-        cuonForm.applyCss();
-        cuonForm.layout();
-        double caoNoiDung = noiDung.getBoundsInLocal().getHeight();
-        double caoKhung = cuonForm.getViewportBounds().getHeight();
-        double thua = caoNoiDung - caoKhung;
-        if (thua <= 0) {
-            return;
-        }
-        Bounds b = noiDung.sceneToLocal(
-                khoi.localToScene(khoi.getBoundsInLocal()));
-        double dinh = cuonForm.getVvalue() * thua;
-        if (b.getMinY() < dinh) {
-            dinh = b.getMinY();
-        } else if (b.getMaxY() > dinh + caoKhung) {
-            dinh = Math.min(b.getMinY(), b.getMaxY() - caoKhung);
-        }
-        cuonForm.setVvalue(Math.max(0, Math.min(1, dinh / thua)));
     }
 
     private void xoaThongBao() {

@@ -8,6 +8,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.ChiaTrang;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.InAn;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.XuatExcel;
 import java.io.IOException;
@@ -357,15 +358,11 @@ public class BaoCaoNhanKhauController {
             trang.resize(khoGiay.getPrintableWidth(),
                     trang.prefHeight(khoGiay.getPrintableWidth()));
             trang.layout();
-            if (!congViec.printPage(khoGiay, trang)) {
-                congViec.cancelJob();
-                hienLoi("Không in được báo cáo. "
-                        + "Hãy kiểm tra máy in đang bật, còn giấy "
-                        + "rồi bấm in lại.");
-                return;
-            }
         }
-        congViec.endJob();
+        if (!InAn.gui(congViec, khoGiay, cacTrang)) {
+            hienLoi(InAn.CHUA_IN_DUOC);
+            return;
+        }
         hienThanhCong("Đã gửi " + cacTrang.size()
                 + " trang báo cáo tới máy in.");
     }

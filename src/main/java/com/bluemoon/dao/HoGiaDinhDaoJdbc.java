@@ -116,7 +116,7 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
 
     private static final String SQL_CO_MA_HO =
             "SELECT 1 FROM ho_gia_dinh "
-            + "WHERE ma_can_ho = ? "
+            + "WHERE UPPER(ma_can_ho) = UPPER(?) "
             + "AND trang_thai = 'DANG_O' LIMIT 1";
 
     private static final String SQL_CO_CCCD =

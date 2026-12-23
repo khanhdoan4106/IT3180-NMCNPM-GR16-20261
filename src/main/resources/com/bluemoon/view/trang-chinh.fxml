@@ -27,7 +27,7 @@
         </VBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
-    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true"
+    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity"
            visible="false"/>
     <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
@@ -76,7 +76,9 @@
                         <Label text="Đã thu tháng này" styleClass="chu-phu"
                                wrapText="true" minHeight="-Infinity"/>
                     </HBox>
-                    <Label fx:id="tongThuThang" styleClass="so-lon"/>
+                    <!-- Số tiền luôn đủ chữ; hai thẻ đếm nhường chỗ. -->
+                    <Label fx:id="tongThuThang" styleClass="so-lon"
+                           minWidth="-Infinity"/>
                     <Label fx:id="tyLeThuThang" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
