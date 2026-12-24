@@ -7,6 +7,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Thống kê theo khoản thu: mở màn là thấy mọi khoản bắt buộc của tháng (phải
+  thu, đã thu, còn thiếu, tỷ lệ); bấm một dòng để xem hộ nào đã đóng, chưa
+  đóng. Khoản tự nguyện có số hộ đã đóng góp, trung bình mỗi hộ. Xuất được
+  Excel (giả định 77).
+- Hộ nợ đọng: chọn mức nợ từ 1, 2, 3 tháng, có số điện thoại, tháng nợ cũ nhất,
+  số hộ và tổng nợ, từng khoản còn nợ của hộ đang chọn; xuất được Excel (giả
+  định 78).
 - Báo cáo thu: dòng "Đối chiếu quỹ" của tháng đang chọn gồm Tiền mặt, Chuyển
   khoản, Tổng đã nhận và phần thu hộ trong đó; tệp Excel có mục cùng tên ở
   cuối. Tính từ phiếu chưa hủy, gồm cả thu hộ (`DoiChieuQuy`).
@@ -137,6 +144,8 @@ CSDL.
 
 ### Thay đổi
 
+- Thống kê theo khoản thu: bỏ nút "Xem thống kê", chọn khoản hoặc tháng là có
+  số ngay.
 - Dùng một tên "Khoản thu" ở mọi màn, giấy in và nhật ký mới; dòng nhật ký cũ
   giữ nguyên. Nút in trong ba hộp xem trước cùng tên "In".
 - Menu trái: biểu tượng có màu theo nhóm, chữ đậm hơn một nấc, tên nhóm viết
@@ -147,8 +156,7 @@ CSDL.
   số tiền tổng cộng thẳng cột tiền.
 - Tiêu đề mọi hộp thoại một kiểu (`HopThoai.phanDau`); nhãn "Đã chốt", "Chưa
   chốt" có chấm màu; gạch dưới tab nằm trên đường xám.
-- Thống kê theo khoản thu, Quản lý tài khoản: phóng to thì khung rộng tối đa
-  1080. Báo cáo thu ở cửa sổ nhỏ: cột Chủ hộ rộng hơn.
+- Quản lý tài khoản: phóng to thì khung rộng tối đa 1080. Báo cáo thu ở cửa sổ nhỏ: cột Chủ hộ rộng hơn.
 - Tra cứu phí: bỏ nút "Tra cứu" vì danh sách lọc ngay khi gõ; Enter vẫn chạy.
 - Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thấy ngay danh sách, form
   thêm thu gọn sau nút "Thêm hộ gia đình", "Thêm thành viên", "Tạo khoản thu".

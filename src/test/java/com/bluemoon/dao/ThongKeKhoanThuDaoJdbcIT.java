@@ -4,10 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.HoThuKhoan;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.TongQuanKhoanThu;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauThemHo;
 import java.io.IOException;
@@ -98,6 +100,100 @@ class ThongKeKhoanThuDaoJdbcIT {
                 dao.tongThu(khoanId, null)));
     }
 
+    /** Mọi số trên màn khớp nhau và khớp biểu đồ công nợ ở Trang chính. */
+    @Test
+    void tongQuanTungHoVaBieuDoKhopNhau() throws SQLException {
+        YearMonth thang = YearMonth.now().minusMonths(1);
+        int dotId = themDotThu(thang);
+        int khoanId = themKhoanBatBuoc(thang);
+        int thuHoId = themKhoan("Tiền điện thử", "BAT_BUOC", "THU_HO");
+        int hoHuy = themHoKhac("A-102", "001090000002");
+        int hoKhong = themHoKhac("A-103", "001090000003");
+        int hoDi = themHoKhac("A-104", "001090000004");
+        int daDong = themPhaiNop(dotId, khoanId, "300000");
+        int biHuy = themPhaiNop(dotId, khoanId, "100000", hoHuy);
+        themPhaiNop(dotId, khoanId, "0", hoKhong);
+        int suaTien = themPhaiNop(dotId, khoanId, "500000", hoDi);
+        int thuHo = themPhaiNop(dotId, thuHoId, "77000");
+        chay("UPDATE phai_nop SET so_tien = 450000 WHERE id = " + suaTien);
+        chay("UPDATE ho_gia_dinh SET trang_thai = 'DA_CHUYEN_DI' "
+                + "WHERE id = " + hoDi);
+        // Thu ở tháng sau tháng của khoản, phút đầu tiên của tháng.
+        LocalDateTime dauThangSau =
+                thang.plusMonths(1).atDay(1).atStartOfDay();
+        themPhieu(dauThangSau, khoanId, daDong, "300000", false);
+        themPhieu(dauThangSau, khoanId, biHuy, "100000", true);
+        themPhieu(dauThangSau, thuHoId, thuHo, "77000", false);
+
+        List<TongQuanKhoanThu> tongQuan = dao.tongQuan(thang);
+        assertEquals(1, tongQuan.size());
+        soTien("850000", tongQuan.get(0).phaiThu());
+        soTien("300000", tongQuan.get(0).daThu());
+        soTien("550000", tongQuan.get(0).conThieu());
+        soTien("300000", dao.tongThu(khoanId, thang));
+
+        List<HoThuKhoan> cacHo = dao.cacHoPhaiNop(khoanId, thang);
+        assertEquals(List.of("A-101", "A-102", "A-104"),
+                cacHo.stream().map(HoThuKhoan::maCanHo).toList());
+        assertEquals(dauThangSau, cacHo.get(0).ngayNop());
+        soTien("0", cacHo.get(1).daNop());
+        soTien("450000", cacHo.get(2).phaiNop());
+        soTien("850000", cacHo.stream().map(HoThuKhoan::phaiNop)
+                .reduce(BigDecimal.ZERO, BigDecimal::add));
+        assertEquals(List.of(), dao.cacHoPhaiNop(thuHoId, thang));
+
+        var bieuDo = new ThongKeDaoJdbc(nguon)
+                .congNoTheoThang(thang, thang.plusMonths(1)).get(0);
+        soTien("850000", bieuDo.tongPhaiNop());
+        soTien("300000", bieuDo.thuDungHan().add(bieuDo.thuTreHan()));
+        soTien("550000", bieuDo.conNo());
+        assertEquals(List.of(thang), dao.cacThangDaChot());
+        assertEquals(List.of(), dao.tongQuan(thang.minusMonths(1)));
+    }
+
+    @Test
+    void dongGopCongTheoHoTrongCaDot() throws SQLException {
+        LocalDate tu = LocalDate.now().withDayOfMonth(1).minusMonths(1);
+        LocalDate den = tu.plusDays(20);
+        int khoanId = new KhoanPhiDaoJdbc(nguon).them(new KhoanPhi(
+                0, "Quỹ 100%_thử", LoaiKhoanPhi.TU_NGUYEN,
+                CachTinhPhi.KHONG_CO_DINH, null, tu, den,
+                TrangThaiKhoanPhi.DANG_THU, null));
+        themPhieu(tu.atStartOfDay(), khoanId, null, "80000", false);
+        LocalDateTime cuoi = den.atTime(23, 59, 59);
+        themPhieu(cuoi, khoanId, null, "20000", false);
+        themPhieu(den.atTime(10, 0), khoanId, null, "70000", true);
+        themPhieu(den.plusDays(1).atStartOfDay(), khoanId, null, "5000",
+                false);
+
+        List<HoThuKhoan> cacHo = dao.cacHoDongGop(khoanId);
+        assertEquals(1, cacHo.size());
+        soTien("100000", cacHo.get(0).daNop());
+        soTien("100000", dao.tongThu(khoanId, null));
+        assertEquals(cuoi, cacHo.get(0).ngayNop());
+    }
+
+    private static void soTien(String mongDoi, BigDecimal thuc) {
+        assertEquals(0, new BigDecimal(mongDoi).compareTo(thuc),
+                () -> "mong " + mongDoi + ", được " + thuc);
+    }
+
+    private void chay(String sql) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                Statement st = kn.createStatement()) {
+            st.executeUpdate(sql);
+        }
+    }
+
+    private int themKhoan(String ten, String loai, String cachTinh)
+            throws SQLException {
+        chay("INSERT INTO khoan_phi (ten, loai, cach_tinh, tu_ngay) "
+                + "VALUES ('" + ten + "', '" + loai + "', '" + cachTinh
+                + "', '2026-01-01')");
+        return new KhoanPhiDaoJdbc(nguon).timTheoTen(ten).orElseThrow()
+                .id();
+    }
+
     private int themDotThu(YearMonth thang) throws SQLException {
         String sql = "INSERT INTO dot_thu (thang, nguoi_chot) VALUES (?, ?)";
         try (Connection kn = nguon.moKetNoi();
@@ -158,12 +254,16 @@ class ThongKeKhoanThuDaoJdbcIT {
     }
 
     private int themHoKhac() throws SQLException {
+        return themHoKhac("A-102", "001090000002");
+    }
+
+    private int themHoKhac(String ma, String cccd) throws SQLException {
         return new HoGiaDinhDaoJdbc(nguon).themHoGiaDinh(
-                new YeuCauThemHo("A-102", LoaiCanHo.CAN_HO, 1,
+                new YeuCauThemHo(ma, LoaiCanHo.CAN_HO, 1,
                         new BigDecimal("65.00"), "0912345679",
                         LocalDate.now().minusDays(20), "Trần Văn B",
                         LocalDate.now().minusYears(35), "NAM",
-                        "001090000002"), quanTri);
+                        cccd), quanTri);
     }
 
     private void themPhieu(LocalDateTime luc, int khoanId, Integer phaiNopId,

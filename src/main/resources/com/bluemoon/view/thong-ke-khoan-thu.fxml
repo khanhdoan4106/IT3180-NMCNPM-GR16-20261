@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- US-019: tổng quan các khoản bắt buộc của tháng, hoặc từng hộ của một
+     khoản. Bốn thẻ và hai bảng do controller điền theo khoản đang chọn. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.ThongKeKhoanThuController"
@@ -15,41 +20,113 @@
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Thống kê theo khoản thu"
                    styleClass="tieu-de-trang"/>
-            <Label text="Xem tổng tiền đã thu của từng khoản hoặc quỹ theo đợt."
+            <Label text="Xem từng khoản đã thu bao nhiêu, còn thiếu bao nhiêu và hộ nào chưa đóng."
                    styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
         </VBox>
+        <Button fx:id="nutXuat" text="Xuất Excel" onAction="#xuatExcel"
+                styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
-    <VBox styleClass="khung" spacing="16" maxWidth="1080"
-          VBox.vgrow="ALWAYS">
-        <VBox styleClass="dau-khung">
-            <Label text="CHỌN KHOẢN VÀ ĐỢT THU"
-                   styleClass="tieu-de-khung"/>
-            <Label text="Khoản bắt buộc cần chọn tháng đã chốt; khoản tự nguyện tính cả đợt. Các ô có dấu * là bắt buộc."
-                   styleClass="mo-ta-khung" wrapText="true" minHeight="-Infinity"/>
+    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true"
+           minHeight="-Infinity" visible="false"/>
+    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
+                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <VBox styleClass="noi-dung, gon">
+            <VBox styleClass="khung, gon">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="Khoản thu" styleClass="nhan-truong"
+                           minWidth="-Infinity"/>
+                    <ComboBox fx:id="chonKhoan" prefWidth="320"/>
+                    <Label text="Tháng" styleClass="nhan-truong"
+                           minWidth="-Infinity"/>
+                    <ComboBox fx:id="chonThang" prefWidth="180"
+                              minWidth="-Infinity"/>
+                </HBox>
+                <Label fx:id="cachTinh" styleClass="mo-ta-khung"
+                       wrapText="true" minHeight="-Infinity"/>
+            </VBox>
+            <HBox fx:id="hangThe" styleClass="hang-the, gon">
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    <HBox styleClass="so-kem">
+                        <Label styleClass="so-lon" minWidth="-Infinity"/>
+                        <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    <HBox styleClass="so-kem">
+                        <Label styleClass="so-lon" minWidth="-Infinity"/>
+                        <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    <HBox styleClass="so-kem">
+                        <Label styleClass="so-lon" minWidth="-Infinity"/>
+                        <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
+                    <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    <HBox styleClass="so-kem">
+                        <Label styleClass="so-lon" minWidth="-Infinity"/>
+                        <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+            <VBox styleClass="khung, gon" VBox.vgrow="ALWAYS">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <VBox styleClass="dau-khung" HBox.hgrow="ALWAYS">
+                        <Label fx:id="tieuDeBang" styleClass="tieu-de-khung"
+                               wrapText="true" minHeight="-Infinity"/>
+                        <Label fx:id="moTaBang" styleClass="mo-ta-khung"
+                               wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                    <Button fx:id="nutTongQuan" text="Về tất cả khoản"
+                            onAction="#veTongQuan" minWidth="-Infinity"/>
+                </HBox>
+                <HBox fx:id="hangLoc" spacing="12" alignment="CENTER_LEFT">
+                    <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
+                               promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+                    <ComboBox fx:id="locTrangThai" prefWidth="160"
+                              minWidth="-Infinity"/>
+                    <Label fx:id="nhanSoDong" styleClass="so-dong"
+                           minWidth="-Infinity"/>
+                </HBox>
+                <TableView fx:id="bangKhoan" styleClass="bam-duoc"
+                           VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="cotKhoan" text="Khoản thu"
+                                     styleClass="cot-nhan-dien"
+                                     prefWidth="240" minWidth="150"/>
+                        <TableColumn fx:id="cotPhaiThu" text="Phải thu"
+                                     prefWidth="142" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotDaThu" text="Đã thu"
+                                     prefWidth="142" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotConThieu" text="Còn thiếu"
+                                     prefWidth="142" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotTyLe" text="Tỷ lệ đã thu"
+                                     prefWidth="116" styleClass="cot-so"/>
+                    </columns>
+                </TableView>
+                <TableView fx:id="bangHo" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
+                                     prefWidth="72"/>
+                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                                     styleClass="cot-nhan-dien"
+                                     prefWidth="200" minWidth="90"/>
+                        <TableColumn fx:id="cotPhaiNop" text="Phải nộp"
+                                     prefWidth="122" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotDaNop" text="Đã nộp"
+                                     prefWidth="122" styleClass="cot-so"/>
+                        <TableColumn fx:id="cotNgayNop" text="Ngày nộp"
+                                     prefWidth="112"/>
+                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                     prefWidth="126"/>
+                    </columns>
+                </TableView>
+            </VBox>
         </VBox>
-        <HBox spacing="12">
-            <VBox spacing="6">
-                <Label text="Khoản thu *" styleClass="nhan-truong"/>
-                <ComboBox fx:id="chonKhoan" prefWidth="320" minWidth="-Infinity"
-                          promptText="Chọn khoản thu"/>
-            </VBox>
-            <VBox spacing="6">
-                <Label text="Tháng đã chốt *" styleClass="nhan-truong"/>
-                <ComboBox fx:id="chonThang" prefWidth="180"
-                          promptText="Chọn tháng" disable="true"/>
-            </VBox>
-            <!-- Nhãn trống giữ nút thẳng hàng ô, kể cả khi có câu lỗi. -->
-            <VBox spacing="6">
-                <Label styleClass="nhan-truong" text=" "/>
-                <Button text="Xem thống kê" onAction="#thongKe"
-                        styleClass="nut-chinh">
-                    <VBox.margin><Insets top="-2" bottom="-2"/></VBox.margin>
-                </Button>
-            </VBox>
-        </HBox>
-        <Label fx:id="nhanDot" styleClass="mo-ta-khung"/>
-        <Label text="TỔNG ĐÃ THU" styleClass="tieu-de-khung"/>
-        <Label fx:id="nhanTong" text="–" styleClass="so-lon"/>
-        <Label fx:id="thongBao" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity"/>
-    </VBox>
+    </ScrollPane>
 </VBox>

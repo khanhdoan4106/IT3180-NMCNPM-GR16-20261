@@ -3,11 +3,13 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.HoNoDong;
+import com.bluemoon.model.KhoanNo;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,6 +18,7 @@ public class NoDongDaoJdbc implements NoDongDao {
 
     private static final String SQL_DANH_SACH =
             "SELECT h.id AS ho_id, h.ma_can_ho, h.trang_thai, "
+            + "h.so_dien_thoai, MIN(dt.thang) AS no_tu, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
             + "COUNT(DISTINCT dt.thang) AS so_thang_no, "
             + "SUM(pn.so_tien) AS tong_tien_no, "
@@ -31,7 +34,8 @@ public class NoDongDaoJdbc implements NoDongDao {
             + "AND NOT EXISTS (SELECT 1 FROM phieu_thu_chi_tiet ct "
             + "JOIN phieu_thu pt ON pt.id = ct.phieu_thu_id "
             + "WHERE ct.phai_nop_id = pn.id AND pt.da_huy = FALSE) "
-            + "GROUP BY h.id, h.ma_can_ho, ch.ho_ten, h.trang_thai "
+            + "GROUP BY h.id, h.ma_can_ho, ch.ho_ten, h.trang_thai, "
+            + "h.so_dien_thoai "
             + "HAVING COUNT(DISTINCT dt.thang) >= ? "
             + "ORDER BY so_thang_no DESC, h.ma_can_ho";
 
@@ -49,6 +53,12 @@ public class NoDongDaoJdbc implements NoDongDao {
      */
     public NoDongDaoJdbc(NguonKetNoi nguon) {
         this.nguon = nguon;
+    }
+
+    /** Cùng câu lệnh với Tra cứu phí nên hai màn luôn khớp nhau. */
+    @Override
+    public List<KhoanNo> cacKhoanNo(int hoId) {
+        return new TraCuuPhiDaoJdbc(nguon).layKhoanNoTheoHo(hoId);
     }
 
     @Override
@@ -70,6 +80,9 @@ public class NoDongDaoJdbc implements NoDongDao {
                             rs.getInt("ho_id"),
                             rs.getString("ma_can_ho"),
                             rs.getString("ten_chu_ho"),
+                            rs.getString("so_dien_thoai"),
+                            YearMonth.from(rs.getDate("no_tu")
+                                    .toLocalDate()),
                             rs.getInt("so_thang_no"),
                             tong == null ? BigDecimal.ZERO : tong,
                             thuHo == null ? BigDecimal.ZERO : thuHo,

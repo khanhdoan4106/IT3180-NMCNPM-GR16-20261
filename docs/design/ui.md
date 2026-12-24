@@ -260,13 +260,15 @@ dùng họ "Be Vietnam Pro Medium".
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |
 | Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai, Nhân khẩu bằng họ tên |
-| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu xếp hai dòng, nhường chỗ cho tên chủ hộ |
+| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu xếp hai dòng, nhường chỗ cho tên chủ hộ. Hộ nợ đọng: bảng hẹp hơn 900 thì bỏ cột Trong đó thu hộ, Trạng thái; tiền thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ |
 | Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |
 | Bảng trong trang cuộn | Bảng không cao hơn vùng nhìn thấy, tiêu đề cột luôn hiện. Lăn chuột: trang cuộn trước cho tới khi thấy hết bảng, rồi bảng mới cuộn (`CotBang`) |
 | Sửa, tải lại | Nhấp đúp hoặc Enter để sửa ở mọi bảng sửa được. Sau khi lưu hoặc tải lại vẫn giữ dòng đang chọn và chỗ đang cuộn (`CotBang.napGiuCho`) |
 | Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng (ít nhất 3 dòng), khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc |
+| Thẻ trên bảng | Màn có bảng bên dưới (Thống kê theo khoản thu, Hộ nợ đọng) dùng hàng thẻ thấp: lớp `hang-the, gon`, số 20 đậm, cách nhau 12; các khối của trang cách nhau 12 (`noi-dung, gon`) |
+| Dòng cộng | Chữ đậm, luôn ở cuối bảng dù xếp theo cột nào |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px nằm trên đường xám của hàng tab; tab thường chữ phụ; nội dung cách đường xám 16 |
-| Bề rộng tối đa | Khung ít nội dung (Thống kê theo khoản thu, Quản lý tài khoản, Tạo tài khoản) rộng tối đa 1080 khi phóng to, đứng sát lề trái |
+| Bề rộng tối đa | Khung ít nội dung (Quản lý tài khoản, Tạo tài khoản) rộng tối đa 1080 khi phóng to, đứng sát lề trái |
 
 ## Quy tắc biểu đồ
 

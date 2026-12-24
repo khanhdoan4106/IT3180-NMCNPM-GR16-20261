@@ -28,6 +28,7 @@ story và tiêu chí chấp nhận ở
    - 3.7. Sửa và đóng khoản thu tự nguyện (US-030)
    - 3.8. Sửa đợt tạm trú, tạm vắng (US-031)
    - 3.9. Danh sách tạm trú (US-032)
+   - 3.10. Thống kê theo khoản thu, Hộ nợ đọng (US-017, US-019)
 4. [Kiểm thử hộp trắng](#4-kiểm-thử-hộp-trắng)
    - 4.1. Hàm kiểm tra đăng nhập
    - 4.2. Hàm kiểm tra phiếu thu
@@ -568,6 +569,21 @@ Các bước chung: đăng nhập Quản trị viên, mở Báo cáo nhân khẩ
 | TT-08 | Lịch tiếng Việt trên Windows tiếng Anh | Máy đặt ngôn ngữ tiếng Anh (Mỹ) | Mở lịch ở một ô ngày; xem số tiền, diện tích; xuất Excel; nhập tệp CSV | Lịch ghi "Tháng 12", "Th 2" tới "CN", tuần bắt đầu từ Thứ Hai; số tiền "1.250.000 đ", diện tích "75,50 m²"; ô tiền trong Excel vẫn là số | – | `LauncherTest`; chạy tay |
 | TT-09 | Bảng khi không đọc được dữ liệu | Ngắt kết nối MySQL | Mở lần lượt các màn có bảng; nối lại rồi bấm "Tải lại" | Bảng ghi "Chưa tải được dữ liệu. Bấm “Tải lại” để thử lại.", không ghi "Chưa có…"; tải lại được thì câu này mất | – | `BangChuaTaiDuocTest`; chạy tay |
 | TT-10 | In báo cáo nhân khẩu nhiều trang | 47 người tạm trú, 47 người tạm vắng; có tên dài, ô trống, số giấy 16 ký tự | In ra Microsoft Print to PDF, khổ A4 ngang | Chữ từ 12 px; số giấy, CCCD, ngày trên một dòng; ô trống ghi "–"; mỗi trang có lại tiêu đề và "Trang i/n", không dòng nào bị cắt | – | `InBaoCaoNhanKhauTest.cotChuDaiChiaDeuPhanGiayConLai`; bản in kiểm tay |
+
+### 3.10. Thống kê theo khoản thu, Hộ nợ đọng (US-017, US-019)
+
+Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít nhất một tháng.
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| TH-01 | Tổng quan của tháng | Tháng có phiếu đã hủy, khoản đã sửa tiền, khoản 0 đ, khoản thu hộ, hộ đã chuyển đi | Mở Thống kê theo khoản thu | Mỗi khoản bắt buộc một dòng, có dòng tổng; không có thu hộ; Phải thu = Đã thu + Còn thiếu, bằng cột của tháng ở biểu đồ Trang chính | AC-052, AC-117 | `ThongKeKhoanThuDaoJdbcIT.tongQuanTungHoVaBieuDoKhopNhau`; chạy tay |
+| TH-02 | Từng hộ của khoản bắt buộc | Như TH-01 | Bấm một dòng; lọc Chưa đóng, Đã đóng; tìm không dấu, tìm "%" | Tổng cột bằng số trên thẻ; khoản 0 đ không có trong bảng; "%" và "_" tìm như chữ thường | AC-052 | `ThongKeKhoanThuControllerTest`; chạy tay |
+| TH-03 | Khoản tự nguyện | Phiếu ở giây đầu, giây cuối của đợt; phiếu sau đợt; phiếu đã hủy | Chọn quỹ | Cộng theo hộ, chỉ phiếu trong đợt chưa hủy; không ghi "còn thiếu" | AC-052, AC-053 | `ThongKeKhoanThuDaoJdbcIT.dongGopCongTheoHoTrongCaDot` |
+| TH-04 | Xếp cột ở bảng tổng quan | – | Bấm từng tiêu đề cột, cả hai chiều | Dòng "Tổng cộng" luôn ở cuối | – | `ThongKeKhoanThuControllerTest.xepCotNaoDongTongCungOCuoi` |
+| TH-05 | Mức nợ | Hộ nợ 2 tháng, tháng cũ nhất ở năm trước | Mở Hộ nợ đọng; chọn Nợ từ 2 tháng, 1 tháng | Mở màn chỉ có hộ nợ từ 3 tháng; chọn mức thấp hơn thì có hộ đó, "Nợ từ tháng" ghi đúng tháng năm trước | AC-048, AC-049 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
+| TH-06 | Chi tiết nợ | Hộ nợ nhiều khoản, hộ không có số điện thoại | Bấm một hộ | Từng khoản có tháng, số tiền, hạn nộp; tổng bằng Tra cứu phí và Thông báo phí; không có số điện thoại thì ghi "–" | AC-049, AC-119 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
+| TH-07 | Xuất Excel hai màn | Danh sách đang lọc | Bấm "Xuất Excel" | Tệp có đúng các dòng đang xem, dòng cộng ở cuối; tiền là số, số điện thoại giữ số 0 đầu | – | `NoDongControllerTest`, `ThongKeKhoanThuControllerTest.excelCoDongCongKhopTungHo`; chạy tay |
+| TH-08 | Thủ quỹ | Đăng nhập Thủ quỹ | Gọi các chức năng của hai màn | Bị từ chối ở Service, menu không có hai màn | AC-060 | `NoDongServiceTest`, `ThongKeKhoanThuServiceTest` |
 
 ## 4. Kiểm thử hộp trắng
 

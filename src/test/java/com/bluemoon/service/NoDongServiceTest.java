@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.NoDongDao;
 import com.bluemoon.model.HoNoDong;
+import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
@@ -53,11 +54,35 @@ class NoDongServiceTest {
         assertEquals(0, dao.soLanGoi);
     }
 
+    @Test
+    void locTheoMucNoVaXemTungKhoan() {
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
+                VaiTro.QUAN_TRI));
+        DaoGia dao = new DaoGia(List.of());
+
+        new NoDongService(dao).danhSachNoDong(1);
+        assertEquals(1, dao.soThangToiThieu);
+        assertEquals(List.of(), new NoDongService(dao).cacKhoanNo(7));
+        assertEquals(7, dao.hoId);
+    }
+
+    @Test
+    void thuQuyKhongDuocXemTungKhoanNo() {
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        NoDongService service = new NoDongService(new DaoGia(List.of()));
+
+        assertThrows(LoiKhongCoQuyen.class, () -> service.cacKhoanNo(1));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.danhSachNoDong(1));
+    }
+
     private static final class DaoGia implements NoDongDao {
 
         private final List<HoNoDong> ketQua;
         private int soThangToiThieu;
         private int soLanGoi;
+        private int hoId;
 
         DaoGia(List<HoNoDong> ketQua) {
             this.ketQua = ketQua;
@@ -68,6 +93,12 @@ class NoDongServiceTest {
             this.soThangToiThieu = soThangToiThieu;
             soLanGoi++;
             return ketQua;
+        }
+
+        @Override
+        public List<KhoanNo> cacKhoanNo(int hoId) {
+            this.hoId = hoId;
+            return List.of();
         }
     }
 }
