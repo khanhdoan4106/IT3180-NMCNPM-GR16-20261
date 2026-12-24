@@ -28,9 +28,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
@@ -40,8 +42,8 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.util.StringConverter;
 
 /**
  * Điều khiển màn hình Danh mục khoản thu, tính phí tự động và tạo khoản thu
@@ -51,10 +53,19 @@ public class DanhMucKhoanThuController {
 
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final String KIEU_O_SAI = "o-sai";
-    private static final String TIEU_DE_TAO = "TẠO KHOẢN THU TỰ NGUYỆN MỚI";
-    private static final String MO_TA_TAO = "Các ô có dấu * là bắt buộc.";
-    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
-            + "Phiếu đã lập giữ nguyên số tiền.";
+    private static final String TIEU_DE_TAO = "Tạo khoản thu tự nguyện";
+    private static final String MO_TA_TAO = "Đang tạo khoản tự nguyện mới.";
+    private static final String MO_TA_SUA =
+            "Phiếu đã lập giữ nguyên số tiền.";
+
+    /** Danh sách cạnh chi tiết: chỉ giữ tên, mức thu, trạng thái. */
+    private static final double BANG_HEP = 700;
+
+    /** Dưới mức này bớt cột loại. */
+    private static final double DU_COT_LOAI = 800;
+
+    /** Dưới mức này bớt cách tính, ghi chú (có ở phần chi tiết). */
+    private static final double BANG_VUA = 1100;
 
     private final KhoanPhiService khoanPhiService;
 
@@ -70,7 +81,17 @@ public class DanhMucKhoanThuController {
     private Label thongBaoThanhCong;
 
     @FXML
-    private ComboBox<KhoanPhi> cboKhoanPhiBatBuoc;
+    private VBox khungChiTiet;
+    @FXML
+    private Label tenChiTiet;
+    @FXML
+    private Label moTaChiTiet;
+    @FXML
+    private Label nhanMucThu;
+    @FXML
+    private VBox khoiDonGia;
+    @FXML
+    private VBox khoiTinhThu;
     @FXML
     private Label lblDonGiaHienTai;
     @FXML
@@ -115,7 +136,9 @@ public class DanhMucKhoanThuController {
     @FXML
     private VBox khungForm;
     @FXML
-    private Button nutMoForm;
+    private HBox ketForm;
+    @FXML
+    private HBox ketDanhSach;
     @FXML
     private Button nutLuu;
     @FXML
@@ -187,7 +210,8 @@ public class DanhMucKhoanThuController {
                 thongBaoThanhCong.visibleProperty());
         loiDonGiaMoi.managedProperty().bind(loiDonGiaMoi.visibleProperty());
         loiDienTich.managedProperty().bind(loiDienTich.visibleProperty());
-        form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
+        form = new FormThuGon(khungForm, ketForm, ketDanhSach,
+                cuonTrang);
 
         // Khoản tự nguyện chỉ áp dụng cố định theo hộ hoặc tùy tâm đóng góp
         oCachTinh.setItems(FXCollections.observableArrayList(
@@ -216,45 +240,32 @@ public class DanhMucKhoanThuController {
         Ngay.ganDinhDang(oDenNgay);
         Ngay.dat(oTuNgay, LocalDate.now());
 
-        cboKhoanPhiBatBuoc.setConverter(new StringConverter<>() {
-            @Override
-            public String toString(KhoanPhi kp) {
-                return kp != null ? kp.ten() : "";
-            }
-
-            @Override
-            public KhoanPhi fromString(String string) {
-                return null;
-            }
-        });
-
-        cboKhoanPhiBatBuoc.valueProperty().addListener((obs, cu, moi) -> {
-            if (moi != null) {
-                oDonGiaMoi.setPromptText(goiYDonGia(moi.cachTinh()));
-            }
-            if (moi != null && moi.donGia() != null) {
-                lblDonGiaHienTai.setText(
-                        chuDonGia(moi.donGia(), moi.cachTinh()));
-                lblNhanDonGiaMoi.setText("Đơn giá mới ("
-                        + donViDonGia(moi.cachTinh()) + ") *");
-            } else {
-                lblDonGiaHienTai.setText("–");
-                lblNhanDonGiaMoi.setText("Đơn giá mới *");
-            }
-        });
-
+        for (Node n : List.of(khungChiTiet, khoiDonGia, khoiTinhThu)) {
+            n.managedProperty().bind(n.visibleProperty());
+        }
+        hienChiTiet(null);
         bangKhoanThu.getSelectionModel().selectedItemProperty()
                 .addListener((obs, cu, moi) -> {
-                    if (moi != null
-                            && moi.loai() == LoaiKhoanPhi.BAT_BUOC) {
-                        for (KhoanPhi item : khoanBatBuoc) {
-                            if (item.id() == moi.id()) {
-                                cboKhoanPhiBatBuoc.setValue(item);
-                                break;
-                            }
-                        }
+                    // Đơn giá gõ dở là của khoản cũ, không để sang khoản mới.
+                    if (cu != null && moi != null && cu.id() != moi.id()) {
+                        oDonGiaMoi.clear();
+                        anLoiO(oDonGiaMoi, loiDonGiaMoi);
+                    }
+                    hienChiTiet(moi);
+                    if (moi != null && bangKhoanThu.isFocused()) {
+                        Platform.runLater(() -> GiaoDienChung.cuonToi(
+                                cuonTrang, khungChiTiet));
                     }
                 });
+        bangKhoanThu.widthProperty().addListener((o, cu, moi) -> {
+            boolean vua = moi.doubleValue() >= BANG_VUA;
+            boolean hep = moi.doubleValue() < BANG_HEP;
+            cotCachTinh.setVisible(vua);
+            cotGhiChu.setVisible(vua);
+            cotLoai.setVisible(moi.doubleValue() >= DU_COT_LOAI);
+            cotTuNgay.setVisible(!hep);
+            cotDenNgay.setVisible(!hep);
+        });
 
         cauHinhBang();
         bangKhoanThu.getSelectionModel().selectedItemProperty()
@@ -269,6 +280,48 @@ public class DanhMucKhoanThuController {
         taiLai();
     }
 
+    /** Khoản đổi được đơn giá: bắt buộc, không phải thu hộ. */
+    private static boolean laBatBuoc(KhoanPhi kp) {
+        return kp != null && kp.loai() == LoaiKhoanPhi.BAT_BUOC
+                && kp.cachTinh() != CachTinhPhi.THU_HO;
+    }
+
+    /** Phần chi tiết: mức thu, thời gian, và việc làm được với khoản. */
+    private void hienChiTiet(KhoanPhi kp) {
+        khungChiTiet.setVisible(kp != null);
+        khoiDonGia.setVisible(laBatBuoc(kp));
+        khoiTinhThu.setVisible(laBatBuoc(kp)
+                && kp.cachTinh() == CachTinhPhi.THEO_DIEN_TICH);
+        if (kp == null) {
+            return;
+        }
+        tenChiTiet.setText(kp.ten());
+        moTaChiTiet.setText(moTa(kp));
+        nhanMucThu.setText(laBatBuoc(kp) ? "Đơn giá hiện tại" : "Mức thu");
+        lblDonGiaHienTai.setText(dinhDangDonGia(kp));
+        if (laBatBuoc(kp)) {
+            oDonGiaMoi.setPromptText(goiYDonGia(kp.cachTinh()));
+            lblNhanDonGiaMoi.setText("Đơn giá mới ("
+                    + donViDonGia(kp.cachTinh()) + ") *");
+        }
+    }
+
+    /**
+     * Loại, cách tính, thời gian và ghi chú của một khoản.
+     *
+     * @param kp khoản đang chọn
+     * @return câu ở đầu phần chi tiết
+     */
+    static String moTa(KhoanPhi kp) {
+        String thoiGian = kp.tuNgay() == null ? ""
+                : ". Từ " + Ngay.dinhDang(kp.tuNgay()) + (kp.denNgay() == null
+                        ? "" : " đến " + Ngay.dinhDang(kp.denNgay()));
+        return kp.loai().getTen() + ", " + kp.cachTinh().getTen()
+                .toLowerCase(VI_VN) + thoiGian + "."
+                + (kp.ghiChu() == null || kp.ghiChu().isBlank() ? ""
+                        : " Ghi chú: " + kp.ghiChu().strip());
+    }
+
     /** Vì sao nút Sửa, Đóng khoản bật hay tắt với khoản đang chọn. */
     static String goiYThaoTac(KhoanPhi kp) {
         if (kp == null) {
@@ -280,8 +333,8 @@ public class DanhMucKhoanThuController {
                     + "Nhập thu hộ, không sửa ở đây.";
         }
         if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
-            return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở khung "
-                    + "“Cập nhật đơn giá phí bắt buộc” bên dưới.";
+            return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở phần "
+                    + "chi tiết.";
         }
         return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
                 ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
@@ -393,6 +446,7 @@ public class DanhMucKhoanThuController {
             List<KhoanPhi> ds = khoanPhiService.timKiem(tuKhoa);
             CotBang.daTai(bangKhoanThu);
             CotBang.napGiuCho(bangKhoanThu, ds, KhoanPhi::id);
+            CotBang.chonDongDau(bangKhoanThu);
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
                     tuKhoa.isBlank() ? ds.size()
                             : khoanPhiService.timKiem("").size(), "khoản"));
@@ -409,28 +463,12 @@ public class DanhMucKhoanThuController {
      * kiếm.
      */
     private void napKhoanBatBuoc() {
-        KhoanPhi dangChon = cboKhoanPhiBatBuoc.getValue();
         try {
             khoanBatBuoc = khoanPhiService.layKhoanBatBuoc();
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             khoanBatBuoc = new ArrayList<>();
             hienLoi(e.getMessage());
         }
-        cboKhoanPhiBatBuoc.setItems(
-                FXCollections.observableArrayList(khoanBatBuoc));
-        KhoanPhi chonLai = null;
-        if (dangChon != null) {
-            for (KhoanPhi item : khoanBatBuoc) {
-                if (item.id() == dangChon.id()) {
-                    chonLai = item;
-                    break;
-                }
-            }
-        }
-        if (chonLai == null && !khoanBatBuoc.isEmpty()) {
-            chonLai = khoanBatBuoc.get(0);
-        }
-        cboKhoanPhiBatBuoc.setValue(chonLai);
         tinhThuKhiGo();
     }
 
@@ -441,9 +479,11 @@ public class DanhMucKhoanThuController {
     public void capNhatDonGia() {
         anThongBao();
         anLoiO(oDonGiaMoi, loiDonGiaMoi);
-        KhoanPhi chon = cboKhoanPhiBatBuoc.getValue();
-        if (chon == null) {
-            hienLoi("Chưa có khoản thu bắt buộc để cập nhật đơn giá.");
+        KhoanPhi chon = bangKhoanThu.getSelectionModel()
+                .getSelectedItem();
+        if (!laBatBuoc(chon)) {
+            hienLoi("Chọn một khoản bắt buộc trong danh sách để đổi đơn "
+                    + "giá.");
             return;
         }
         String chuoi = oDonGiaMoi.getText();

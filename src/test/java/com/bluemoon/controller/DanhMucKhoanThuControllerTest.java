@@ -30,7 +30,7 @@ class DanhMucKhoanThuControllerTest {
                 khoan(CachTinhPhi.THU_HO)).contains("Nhập thu hộ"));
         assertTrue(DanhMucKhoanThuController.goiYThaoTac(
                 khoan(CachTinhPhi.THEO_DIEN_TICH))
-                .contains("Cập nhật đơn giá phí bắt buộc"));
+                .contains("ở phần chi tiết"));
     }
 
     private static KhoanPhi khoan(CachTinhPhi cach) {

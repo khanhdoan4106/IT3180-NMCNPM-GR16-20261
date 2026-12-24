@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.ChiaDoi?>
+<?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
@@ -14,192 +16,248 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Màn hình Danh mục khoản thu (US-005, US-006). -->
+<!-- US-005, US-006: danh sách khoản thu; đổi đơn giá, tính thử ở phần chi
+     tiết của khoản đang chọn. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.DanhMucKhoanThuController"
       styleClass="trang">
-
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
+        <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Danh mục khoản thu" styleClass="tieu-de-trang"/>
-            <Label text="Đặt đơn giá phí bắt buộc và mở khoản tự nguyện theo từng đợt."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
-        <Button fx:id="nutMoForm" text="Tạo khoản thu" onAction="#moFormThem"
-                minWidth="-Infinity"/>
-        <Button fx:id="nutLuu" text="Lưu khoản thu" onAction="#taoKhoan"
-                styleClass="nut-chinh" minWidth="-Infinity"/>
+            <NutGiaiThich tieuDe="Các loại khoản thu"
+                          noiDung="Khoản bắt buộc: chỉ đổi được đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, sửa và đóng được.&#10;Khoản thu hộ: số tiền lấy từ tệp ở màn Nhập thu hộ."/>
+        </HBox>
+        <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
-
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" minHeight="-Infinity" visible="false"/>
-
-    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
-                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-        <VBox styleClass="noi-dung">
-            <!-- Khung tạo khoản thu tự nguyện mới (US-006) -->
-            <VBox fx:id="khungForm" styleClass="khung" visible="false">
-                <VBox styleClass="dau-khung">
-                    <Label fx:id="tieuDeForm" text="TẠO KHOẢN THU TỰ NGUYỆN MỚI" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc."
-                           styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-                </VBox>
-                <GridPane styleClass="luoi-form">
-                    <columnConstraints>
-                        <ColumnConstraints percentWidth="50"/>
-                        <ColumnConstraints percentWidth="50"/>
-                    </columnConstraints>
-                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Tên khoản thu *"/>
-                        <TextField onAction="#taoKhoan" fx:id="oTenKhoanThu" promptText="VD: Quỹ vì người nghèo 2026"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Hình thức đóng góp *"/>
-                        <ComboBox fx:id="oCachTinh" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
-                        <Label fx:id="lblNhanDonGia" styleClass="nhan-truong" text="Số tiền cố định (đ)"/>
-                        <TextField onAction="#taoKhoan" fx:id="oDonGia" styleClass="o-tien" promptText="VD: 200.000"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Ghi chú"/>
-                        <TextField onAction="#taoKhoan" fx:id="oGhiChu" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Ngày bắt đầu *"/>
-                        <DatePicker fx:id="oTuNgay" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Ngày kết thúc *"/>
-                        <DatePicker fx:id="oDenNgay" maxWidth="Infinity"/>
-                    </VBox>
-                </GridPane>
-                <HBox styleClass="hang-nut">
-                    <Button fx:id="nutNhapLai" text="Hủy thêm" onAction="#nhapLai"/>
-                </HBox>
-            </VBox>
-
-            <!-- Danh sách các khoản thu hiện có trong hệ thống -->
-            <VBox styleClass="khung" VBox.vgrow="ALWAYS">
-                <VBox styleClass="dau-khung">
-                    <Label text="DANH SÁCH CÁC KHOẢN THU" styleClass="tieu-de-khung"/>
-                    <Label text="Chọn khoản bắt buộc để đổi đơn giá, khoản tự nguyện để sửa hoặc đóng."
-                           styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-                </VBox>
-                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
-                    <TextField fx:id="oTimKiem"
-                               promptText="Tìm theo tên khoản thu..."
-                               prefWidth="300" minWidth="204"
-                               onKeyReleased="#timKiem"/>
-                    <Label fx:id="nhanSoDong" styleClass="so-dong"
-                           minWidth="-Infinity"/>
-                    <Button text="Tải lại" onAction="#taiLai"
-                            minWidth="-Infinity"/>
-                    <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
-                            minWidth="-Infinity"/>
-                    <Button fx:id="nutDongMo" text="Đóng khoản"
-                            onAction="#dongMoKhoan" minWidth="-Infinity"/>
-                </FlowPane>
-                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
-                       minHeight="-Infinity"/>
-                <TableView fx:id="bangKhoanThu" VBox.vgrow="ALWAYS" prefHeight="320"
-                           minHeight="240">
-                    <placeholder>
-                        <Label fx:id="bangTrong" text="Chưa có khoản thu nào."/>
-                    </placeholder>
-                    <columns>
-                        <TableColumn fx:id="cotTen" text="Tên khoản thu" styleClass="cot-nhan-dien" prefWidth="210" minWidth="130"/>
-                        <TableColumn fx:id="cotLoai" text="Loại" prefWidth="95"/>
-                        <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="156"/>
-                        <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" styleClass="cot-so" prefWidth="138"/>
-                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="122"/>
-                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="122"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="114"/>
-                        <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="60"/>
-                    </columns>
-                </TableView>
-            </VBox>
-
-            <!-- Cập nhật đơn giá (US-005), tính thử phí (AC-015, AC-018) -->
-            <GridPane styleClass="luoi-form">
-                <columnConstraints>
-                    <ColumnConstraints percentWidth="50"/>
-                    <ColumnConstraints percentWidth="50"/>
-                </columnConstraints>
-                <VBox styleClass="khung" GridPane.columnIndex="0"
-                      maxHeight="Infinity">
-                    <VBox styleClass="dau-khung">
-                        <Label text="CẬP NHẬT ĐƠN GIÁ PHÍ BẮT BUỘC" styleClass="tieu-de-khung"/>
-                        <Label text="Phí dịch vụ từ 2.500 đến 16.500 đ/m², phí quản lý từ 7.000 đ/m² trở lên. Phí gửi xe tính theo xe, mỗi tháng. Các ô có dấu * là bắt buộc."
-                               styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form">
-                        <Label styleClass="nhan-truong" text="Khoản thu *"/>
-                        <ComboBox fx:id="cboKhoanPhiBatBuoc"
-                                  maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form">
-                        <Label styleClass="nhan-truong" text="Đơn giá hiện tại"/>
-                        <Label fx:id="lblDonGiaHienTai" text="-"
-                               styleClass="chu-phu"/>
-                    </VBox>
-                    <VBox styleClass="o-form">
-                        <Label fx:id="lblNhanDonGiaMoi" styleClass="nhan-truong"
-                               text="Đơn giá mới *"/>
-                        <TextField onAction="#capNhatDonGia" fx:id="oDonGiaMoi" styleClass="o-tien" promptText="VD: 8.000"/>
-                        <Label fx:id="loiDonGiaMoi" styleClass="thong-bao-loi"
-                               wrapText="true" minHeight="-Infinity" visible="false"/>
-                    </VBox>
-                    <HBox styleClass="hang-nut">
-                        <Button text="Cập nhật đơn giá"
-                                onAction="#capNhatDonGia"/>
+    <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
+        <FlowPane styleClass="phan, dau, nhat, hang-loc">
+            <TextField fx:id="oTimKiem" prefWidth="320"
+                       promptText="Tìm theo tên khoản thu..."
+                       onKeyReleased="#timKiem"/>
+            <Label fx:id="nhanSoDong" styleClass="so-dong"
+                   minWidth="-Infinity"/>
+        </FlowPane>
+        <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
+                    fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+            <VBox>
+                <VBox fx:id="khungForm" styleClass="phan-form" visible="false">
+                    <HBox styleClass="hang-nhan">
+                        <Label fx:id="tieuDeForm" text="Tạo khoản thu tự nguyện"
+                               styleClass="tieu-de-khung"/>
+                        <NutGiaiThich tieuDe="Hình thức đóng góp"
+                                      noiDung="Tùy tâm: hộ đóng bao nhiêu cũng được.&#10;Cố định theo hộ: phải nhập số tiền cố định.&#10;Sửa khoản thì phiếu đã lập giữ nguyên số tiền."/>
                     </HBox>
-                </VBox>
-                <VBox styleClass="khung" GridPane.columnIndex="1"
-                      maxHeight="Infinity">
-                    <VBox styleClass="dau-khung">
-                        <Label text="TÍNH THỬ PHÍ THEO DIỆN TÍCH" styleClass="tieu-de-khung"/>
-                        <Label text="Dùng đơn giá đang áp dụng, không lưu kết quả. Ô có dấu * là bắt buộc."
-                               styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
+                    <VBox styleClass="nhom-o">
+                        <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>
+                        <GridPane styleClass="luoi-form">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Tên khoản thu *"/>
+                                <TextField fx:id="oTenKhoanThu" onAction="#taoKhoan"
+                                           promptText="VD: Quỹ vì người nghèo 2026"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Hình thức đóng góp *"/>
+                                <ComboBox fx:id="oCachTinh" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Số tiền cố định (đ)"/>
+                                <TextField fx:id="oDonGia" onAction="#taoKhoan"
+                                           styleClass="o-tien" promptText="VD: 200.000"/>
+                            </VBox>
+                        </GridPane>
                     </VBox>
-                    <VBox styleClass="o-form">
-                        <Label styleClass="nhan-truong" text="Diện tích căn hộ (m²) *"/>
-                        <TextField onAction="#tinhThuPhi" fx:id="oDienTichTinhThu"
-                                   promptText="VD: 72,50"
-                                   onKeyReleased="#tinhThuKhiGo"/>
-                        <Label fx:id="loiDienTich" styleClass="thong-bao-loi"
-                               wrapText="true" minHeight="-Infinity" visible="false"/>
+                    <VBox styleClass="nhom-o">
+                        <Label text="Thời gian và ghi chú" styleClass="tieu-de-nhom"/>
+                        <GridPane styleClass="luoi-form">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Ngày bắt đầu *"/>
+                                <DatePicker fx:id="oTuNgay" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Ngày kết thúc *"/>
+                                <DatePicker fx:id="oDenNgay" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Ghi chú"/>
+                                <TextField fx:id="oGhiChu" onAction="#taoKhoan"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                        </GridPane>
                     </VBox>
-                    <GridPane hgap="16" vgap="8">
-                        <Label text="Phí dịch vụ:" minWidth="-Infinity"
-                               GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <Label fx:id="lblKetQuaPhiDichVu" text="-"
-                               GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-                        <Label text="Phí quản lý:" minWidth="-Infinity"
-                               GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-                        <Label fx:id="lblKetQuaPhiQuanLy" text="-"
-                               GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Label text="Tổng phí hằng tháng:"
-                               minWidth="-Infinity"
-                               styleClass="gia-tri-chi-xem"
-                               GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-                        <Label fx:id="lblTongCongPhi" text="-"
-                               styleClass="gia-tri-chi-xem"
-                               GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                    </GridPane>
-                    <HBox styleClass="hang-nut">
-                        <Button text="Tính phí" onAction="#tinhThuPhi"/>
-                    </HBox>
                 </VBox>
-            </GridPane>
-        </VBox>
-    </ScrollPane>
+                <ChiaDoi VBox.vgrow="ALWAYS">
+                    <VBox styleClass="phan-danh-sach">
+                        <TableView fx:id="bangKhoanThu" VBox.vgrow="ALWAYS">
+                            <placeholder>
+                                <Label fx:id="bangTrong" text="Chưa có khoản thu nào."/>
+                            </placeholder>
+                            <columns>
+                                <TableColumn fx:id="cotTen" text="Tên khoản thu"
+                                             prefWidth="210" minWidth="130"
+                                             styleClass="cot-nhan-dien"/>
+                                <TableColumn fx:id="cotLoai" text="Loại"
+                                             prefWidth="95"/>
+                                <TableColumn fx:id="cotCachTinh" text="Cách tính"
+                                             prefWidth="156"/>
+                                <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá"
+                                             prefWidth="138"
+                                             styleClass="cot-so, cot-tien"/>
+                                <TableColumn fx:id="cotTuNgay" text="Từ ngày"
+                                             prefWidth="122"/>
+                                <TableColumn fx:id="cotDenNgay" text="Đến ngày"
+                                             prefWidth="122"/>
+                                <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                             prefWidth="114"/>
+                                <TableColumn fx:id="cotGhiChu" text="Ghi chú"
+                                             prefWidth="160" minWidth="60"
+                                             styleClass="cot-gian"/>
+                            </columns>
+                        </TableView>
+                    </VBox>
+                    <VBox fx:id="khungChiTiet" styleClass="phan-chi-tiet">
+                        <HBox styleClass="dau-chi-tiet, ngang">
+                            <VBox HBox.hgrow="ALWAYS">
+                                <Label fx:id="tenChiTiet"
+                                       styleClass="ten-chi-tiet" wrapText="true"
+                                       minHeight="-Infinity"/>
+                                <Label fx:id="moTaChiTiet" styleClass="chu-goi-y"
+                                       wrapText="true" minHeight="-Infinity"/>
+                            </VBox>
+                            <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
+                                <Label fx:id="nhanMucThu"
+                                       styleClass="nhan-truong"/>
+                                <Label fx:id="lblDonGiaHienTai"
+                                       styleClass="so-quan-trong"/>
+                            </VBox>
+                        </HBox>
+                        <VBox fx:id="khoiDonGia" styleClass="phan, khoi-viec">
+                            <HBox styleClass="hang-nhan">
+                                <Label text="Đổi đơn giá"
+                                       styleClass="tieu-de-nhom"/>
+                                <NutGiaiThich tieuDe="Mức đơn giá"
+                                              noiDung="Phí dịch vụ từ 2.500 đến 16.500 đ/m².&#10;Phí quản lý từ 7.000 đ/m² trở lên.&#10;Phí gửi xe tính theo xe, mỗi tháng.&#10;Tháng đã chốt giữ nguyên số tiền."/>
+                            </HBox>
+                            <VBox styleClass="o-form">
+                                <Label fx:id="lblNhanDonGiaMoi"
+                                       styleClass="nhan-truong"
+                                       text="Đơn giá mới *"/>
+                                <HBox spacing="12">
+                                    <TextField fx:id="oDonGiaMoi"
+                                               onAction="#capNhatDonGia"
+                                               styleClass="o-tien"
+                                               promptText="VD: 8.000"/>
+                                    <Button text="Cập nhật đơn giá"
+                                            onAction="#capNhatDonGia"
+                                            minWidth="-Infinity"/>
+                                </HBox>
+                                <Label fx:id="loiDonGiaMoi"
+                                       styleClass="thong-bao-loi" wrapText="true"
+                                       minHeight="-Infinity" visible="false"/>
+                            </VBox>
+                        </VBox>
+                        <VBox fx:id="khoiTinhThu"
+                              styleClass="phan, ke-tren, khoi-viec">
+                            <HBox styleClass="hang-nhan">
+                                <Label text="Tính thử phí theo diện tích"
+                                       styleClass="tieu-de-nhom"/>
+                                <NutGiaiThich tieuDe="Tính thử"
+                                              noiDung="Dùng đơn giá đang áp dụng của phí dịch vụ và phí quản lý.&#10;Chỉ để xem, không lưu kết quả."/>
+                            </HBox>
+                            <VBox styleClass="o-form">
+                                <Label styleClass="nhan-truong"
+                                       text="Diện tích căn hộ (m²) *"/>
+                                <HBox spacing="12">
+                                    <TextField fx:id="oDienTichTinhThu"
+                                               onAction="#tinhThuPhi"
+                                               promptText="VD: 72,50"
+                                               onKeyReleased="#tinhThuKhiGo"/>
+                                    <Button text="Tính phí"
+                                            onAction="#tinhThuPhi"
+                                            minWidth="-Infinity"/>
+                                </HBox>
+                                <Label fx:id="loiDienTich"
+                                       styleClass="thong-bao-loi" wrapText="true"
+                                       minHeight="-Infinity" visible="false"/>
+                            </VBox>
+                            <GridPane hgap="24" vgap="4">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="-Infinity"/>
+                                    <ColumnConstraints halignment="RIGHT"/>
+                                </columnConstraints>
+                                <Label text="Phí dịch vụ"
+                                       GridPane.rowIndex="0"
+                                       GridPane.columnIndex="0"/>
+                                <Label fx:id="lblKetQuaPhiDichVu" text="–"
+                                       GridPane.rowIndex="0"
+                                       GridPane.columnIndex="1"/>
+                                <Label text="Phí quản lý"
+                                       GridPane.rowIndex="1"
+                                       GridPane.columnIndex="0"/>
+                                <Label fx:id="lblKetQuaPhiQuanLy" text="–"
+                                       GridPane.rowIndex="1"
+                                       GridPane.columnIndex="1"/>
+                                <Label text="Tổng phí hằng tháng"
+                                       styleClass="gia-tri-chi-xem"
+                                       GridPane.rowIndex="2"
+                                       GridPane.columnIndex="0"/>
+                                <Label fx:id="lblTongCongPhi" text="–"
+                                       styleClass="gia-tri-chi-xem"
+                                       GridPane.rowIndex="2"
+                                       GridPane.columnIndex="1"/>
+                            </GridPane>
+                        </VBox>
+                    </VBox>
+                </ChiaDoi>
+            </VBox>
+        </ScrollPane>
+        <!-- Đang xem danh sách và đang mở form: mỗi lúc một thanh kết. -->
+        <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
+            <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                   minHeight="-Infinity" maxWidth="Infinity"
+                   HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
+                    minWidth="-Infinity"/>
+            <Button fx:id="nutDongMo" text="Đóng khoản" onAction="#dongMoKhoan"
+                    minWidth="-Infinity"/>
+            <Button fx:id="nutMoForm" text="Tạo khoản thu" onAction="#moFormThem"
+                    styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
+        <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
+            <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
+                   minHeight="-Infinity" maxWidth="Infinity"
+                   HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutNhapLai" text="Hủy thêm" onAction="#nhapLai"
+                    minWidth="-Infinity"/>
+            <Button fx:id="nutLuu" text="Lưu khoản thu" onAction="#taoKhoan"
+                    styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
+    </VBox>
 </VBox>
