@@ -74,8 +74,7 @@
                                          prefWidth="200" minWidth="110"
                                          styleClass="cot-nhan-dien"/>
                             <TableColumn fx:id="cotNoSoThang" text="Nợ"
-                                         prefWidth="84"
-                                         styleClass="cot-so"/>
+                                         prefWidth="108"/>
                             <TableColumn fx:id="cotNoSoKhoan"
                                          text="Số&#10;khoản" prefWidth="70"
                                          styleClass="cot-so"/>

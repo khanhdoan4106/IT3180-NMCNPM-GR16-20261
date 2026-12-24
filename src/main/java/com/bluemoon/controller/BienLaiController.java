@@ -224,7 +224,8 @@ public class BienLaiController {
         // in xem ở khung chi tiết.
         bangKhoan.minHeightProperty().bind(bangKhoan.prefHeightProperty());
         CotBang.hienDuNoiDung(cotSo, phieu -> phieu.daHuy()
-                && !cotTrangThai.isVisible() ? DA_HUY : null);
+                && !cotTrangThai.isVisible() ? DA_HUY : null,
+                phieu -> CotBang.NHAN_XAM);
         CotBang.hienDuNoiDung(cotNgay);
         CotBang.hienDuNoiDung(cotHinhThuc);
         List<TableColumn<BienLai, String>> cacCot = List.of(cotSo,

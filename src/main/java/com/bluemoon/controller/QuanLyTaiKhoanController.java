@@ -105,7 +105,8 @@ public class QuanLyTaiKhoanController {
             }
         });
         CotBang.hienDuNoiDung(cotHoTen, tk -> cotTrangThai.isVisible()
-                || tk.hoatDong() ? null : trangThai(tk));
+                || tk.hoatDong() ? null : trangThai(tk),
+                tk -> CotBang.NHAN_XAM);
         khungChiTiet.managedProperty().bind(
                 khungChiTiet.visibleProperty());
         bangTaiKhoan.setPlaceholder(new Label("Chưa có tài khoản nào."));

@@ -42,21 +42,21 @@
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
         <HBox styleClass="dai-so">
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
+            <VBox styleClass="muc-so, y-thong-tin" HBox.hgrow="ALWAYS"
                   maxWidth="Infinity">
                 <Label text="Số người" styleClass="nhan-truong"
                        minWidth="-Infinity"/>
                 <Label fx:id="soNguoi" styleClass="so-quan-trong"
                        minWidth="-Infinity"/>
             </VBox>
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
+            <VBox styleClass="muc-so, y-thong-tin" HBox.hgrow="ALWAYS"
                   maxWidth="Infinity">
                 <Label text="Số căn hộ" styleClass="nhan-truong"
                        minWidth="-Infinity"/>
                 <Label fx:id="soCanHo" styleClass="so-quan-trong"
                        minWidth="-Infinity"/>
             </VBox>
-            <VBox styleClass="muc-so, cuoi-dai" HBox.hgrow="ALWAYS"
+            <VBox styleClass="muc-so, cuoi-dai, y-trung-tinh" HBox.hgrow="ALWAYS"
                   maxWidth="Infinity">
                 <Label text="Ngày báo cáo" styleClass="nhan-truong"
                        minWidth="-Infinity"/>

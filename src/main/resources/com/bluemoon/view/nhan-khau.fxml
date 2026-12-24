@@ -34,7 +34,8 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <DaiSoLoc fx:id="daiSo"
-                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"/>
+                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"
+                  cacKieu="THONG_TIN|THONG_TIN|THONG_TIN|THONG_TIN"/>
         <FlowPane styleClass="phan, hang-loc">
             <TextField fx:id="oTim" prefWidth="236"
                        promptText="Họ tên, CCCD, mã căn hộ..."/>

@@ -33,7 +33,8 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <DaiSoLoc fx:id="daiSo"
-                  cacNhan="Đang tạm vắng|Đang tạm trú|Sắp hết hạn|Đã hết hạn|Tất cả"/>
+                  cacNhan="Đang tạm vắng|Đang tạm trú|Sắp hết hạn|Đã hết hạn|Tất cả"
+                  cacKieu="THONG_TIN|THONG_TIN|CANH_BAO|TRUNG_TINH|THONG_TIN"/>
         <HBox styleClass="phan, nhat, thap, ngang">
             <TextField fx:id="oTim" prefWidth="330"
                        promptText="Tìm theo mã căn hộ, tên, số CCCD..."/>

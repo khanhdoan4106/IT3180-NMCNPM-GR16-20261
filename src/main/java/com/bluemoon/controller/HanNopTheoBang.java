@@ -1,9 +1,13 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.util.CotBang;
+import com.bluemoon.util.HomNay;
+import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import java.time.LocalDate;
 import java.util.function.Function;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
@@ -43,9 +47,25 @@ final class HanNopTheoBang {
             String nhan = ten.apply(dong) + (cotThang.isVisible() ? ""
                     : " " + cotThang.getCellObservableValue(dong)
                             .getValue());
-            return new SimpleStringProperty(cotHan.isVisible()
-                    ? nhan : nhan + "\n"
-                            + hanDuoiTen(han.apply(dong), LocalDate.now()));
+            return new SimpleStringProperty(nhan);
+        });
+        CotBang.hienDuNoiDung(cotKhoan, dong -> cotHan.isVisible() ? null
+                : hanDuoiTen(han.apply(dong), HomNay.ngay().get()),
+                dong -> "han-nop " + MucDo.lop(MucDo.hanNop(
+                        han.apply(dong), HomNay.ngay().get())));
+        cotHan.setCellFactory(c -> new TableCell<>() {
+            @Override
+            protected void updateItem(String chu, boolean trong) {
+                super.updateItem(chu, trong);
+                S dong = trong ? null : getTableRow().getItem();
+                setText(dong == null ? null : chu);
+                getStyleClass().remove("han-nop");
+                if (dong != null) {
+                    getStyleClass().add("han-nop");
+                    MucDo.dat(this, MucDo.hanNop(han.apply(dong),
+                            HomNay.ngay().get()));
+                }
+            }
         });
         bang.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
@@ -63,9 +83,10 @@ final class HanNopTheoBang {
      *
      * @param han ngày cuối còn được nộp đúng hạn
      * @param tinhToi ngày xem
-     * @return vd "Hạn 30/11/2026 – Quá hạn"
+     * @return vd "Quá hạn 30/11/2026", "Hạn 31/12/2026"
      */
     static String hanDuoiTen(LocalDate han, LocalDate tinhToi) {
-        return "Hạn " + Ngay.hanNopMotDong(han, tinhToi);
+        return (han.isBefore(tinhToi) ? "Quá hạn " : "Hạn ")
+                + Ngay.dinhDang(han);
     }
 }

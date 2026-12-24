@@ -30,6 +30,8 @@ import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.MotBuoc;
+import com.bluemoon.util.MucDo;
+import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
@@ -212,6 +214,8 @@ public class ThuTienController {
                 c.getValue().tenChuHo()));
         cotNoSoThang.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().soThangNo() + " tháng"));
+        NhanTrangThai.gan(cotNoSoThang, chu -> MucDo.noThang(
+                Integer.parseInt(chu.split(" ")[0])));
         cotNoSoKhoan.setCellValueFactory(c -> new SimpleStringProperty(
                 String.valueOf(c.getValue().soKhoanNo())));
         cotNoTong.setCellValueFactory(c -> new SimpleStringProperty(

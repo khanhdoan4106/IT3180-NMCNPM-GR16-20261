@@ -57,7 +57,7 @@ public record DotCuTru(TamTruTamVang dot, int hoId, String maCanHo,
         long con = soNgayCon(ngay);
         return switch (tinhTrang(ngay)) {
             case SAP_HET_HAN, DANG_HIEU_LUC -> con == 0
-                    ? "Hết hạn hôm nay" : "Còn " + con + " ngày";
+                    ? "Hết hôm nay" : "Còn " + con + " ngày";
             case SAP_TOI -> ChronoUnit.DAYS.between(ngay, dot.tuNgay())
                     + " ngày nữa";
             case HET_HAN -> "Hết hạn " + -con + " ngày";
