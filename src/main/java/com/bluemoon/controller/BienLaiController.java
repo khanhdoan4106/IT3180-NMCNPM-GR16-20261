@@ -60,13 +60,9 @@ public class BienLaiController {
      */
     private static final double[] RONG_HEP = {156, 132, 74, 112, 142};
 
-    private final BienLaiService bienLai = new BienLaiService(
-            new BienLaiDaoJdbc());
-    private final InBienLai inBienLai = new InBienLai(bienLai,
-            this::hienLoi, this::daIn);
-
-    private final PhieuThuService phieuThu = new PhieuThuService(
-            new PhieuThuDaoJdbc());
+    private final BienLaiService bienLai;
+    private final InBienLai inBienLai;
+    private final PhieuThuService phieuThu;
 
     private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
             + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
@@ -109,6 +105,24 @@ public class BienLaiController {
 
     /** Đang đổi nhiều ô lọc cùng lúc thì chưa tải lại. */
     private boolean dangDat;
+
+    /** Dùng các DAO JDBC mặc định. */
+    public BienLaiController() {
+        this(new BienLaiService(new BienLaiDaoJdbc()),
+                new PhieuThuService(new PhieuThuDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (test).
+     *
+     * @param bienLai đọc và in biên lai
+     * @param phieuThu hủy phiếu
+     */
+    BienLaiController(BienLaiService bienLai, PhieuThuService phieuThu) {
+        this.bienLai = bienLai;
+        this.phieuThu = phieuThu;
+        this.inBienLai = new InBienLai(bienLai, this::hienLoi, this::daIn);
+    }
 
     @FXML
     private void initialize() {

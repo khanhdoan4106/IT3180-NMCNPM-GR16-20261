@@ -623,8 +623,8 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | NT-04 | Xem chi tiết nhân khẩu | Người đang ở, người đã chuyển đi | Chọn người, bấm "Xem chi tiết" | Thấy đủ lý lịch, ô trống ghi "–" | Giả định 88 | `ChiTietNhanKhauTest`, `SuaNhanKhauIT.xemLaiLyLichCuaNguoiDaChuyenDi` |
 | NT-05 | Giờ cập nhật | Có mạng, mất mạng | Bấm "Tải lại" | Giờ đổi; mất mạng thì có câu lỗi, giờ giữ nguyên | Giả định 89 | `NutCoXuLyTest`; mất mạng chạy tay |
 | NT-06 | Khoản đã sửa tiền | Khoản sửa từ 362.500 đ | Mở Chốt công nợ ở cửa sổ 1120×645, chọn dòng | Thấy dấu "Đã sửa" dưới tên khoản mà không cuộn ngang; câu trên bảng nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu | AC-025 | `ChotCongNoIT.ac025_*`, `ChotCongNoControllerTest`, `DauDaSuaTest` |
-| NT-07 | Chọn ngày trên lịch | Nhật ký thao tác | Bấm một ngày ở lịch của "Đến ngày" | Ô đổi ngày, danh sách lọc theo ngày đó | – | Chạy tay |
-| NT-08 | Lọc sau khi Tải lại | Phiếu thu, Nhật ký | Bấm "Tải lại", chọn "Tất cả các tháng", "Mọi người" | Danh sách đổi theo | – | Chạy tay |
+| NT-07 | Chọn ngày trên lịch | Nhật ký thao tác | Bấm một ngày ở lịch của "Đến ngày" | Ô đổi ngày, danh sách lọc theo ngày đó | – | `OLocTest.chonNgayTrenLichThiLocTheoNgayMoi` |
+| NT-08 | Lọc sau khi Tải lại | Phiếu thu, Nhật ký | Bấm "Tải lại", chọn "Tất cả các tháng", "Mọi người" | Danh sách đổi theo | – | `OLocTest.phieuThuTaiLaiRoiChonTatCaCacThangThiDanhSachDoi`, `OLocTest.nhatKyTaiLaiRoiChonMoiNguoiThiDanhSachDoi` |
 | NT-09 | Chọn khoản thu hộ | Danh mục khoản thu | Chọn một khoản thu hộ | Câu dưới bảng chỉ sang màn Nhập thu hộ | – | `DanhMucKhoanThuControllerTest` |
 
 ## 4. Kiểm thử hộp trắng
