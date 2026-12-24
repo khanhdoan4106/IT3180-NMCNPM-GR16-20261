@@ -6,6 +6,11 @@ on:
   push:
     branches: [main, v2]
 
+# Giờ Việt Nam như máy người dùng và phiên MySQL (+07:00); để UTC thì ngày
+# của Java và CURDATE() lệch nhau từ 0 giờ đến 7 giờ sáng.
+env:
+  TZ: Asia/Ho_Chi_Minh
+
 jobs:
   build:
     runs-on: ubuntu-latest
