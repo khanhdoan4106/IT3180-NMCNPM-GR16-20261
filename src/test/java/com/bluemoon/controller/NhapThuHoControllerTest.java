@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 class NhapThuHoControllerTest {
 
     @Test
-    void dinhDangSoTien_DongHopLeCoDauChamDongLoiGiuNguyen() {
+    void dinhDangSoTien_DocDuocThiCoDauChamSaiThiGiuNguyen() {
         DongTepThuHo hopLe = new DongTepThuHo(
                 2, "A0601", "DIEN", "12/2026", "452000", List.of());
         DongTepThuHo sai = new DongTepThuHo(
@@ -27,6 +27,18 @@ class NhapThuHoControllerTest {
                 NhapThuHoController.dinhDangSoTienHienThi(hopLe));
         assertEquals("1.250.000",
                 NhapThuHoController.dinhDangSoTienHienThi(sai));
+        assertEquals("180.000 đ", tienDongLoi("180000"),
+                "dòng sai mã căn hộ, số tiền vẫn đọc được");
+        for (String chu : List.of("12abc", "-5000", "1e6", "12,5", "")) {
+            assertEquals(chu, tienDongLoi(chu));
+        }
+        assertEquals("", tienDongLoi(null));
+    }
+
+    private static String tienDongLoi(String soTien) {
+        return NhapThuHoController.dinhDangSoTienHienThi(new DongTepThuHo(
+                3, "A9999", "DIEN", "12/2026", soTien,
+                List.of("Không có hộ")));
     }
 
     @Test
