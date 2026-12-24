@@ -70,8 +70,11 @@ public class TrangChinhController {
     /** Cạnh biểu tượng trên nút tác vụ nhanh (điểm ảnh). */
     private static final double CANH_BIEU_TUONG_TAC_VU = 20;
 
+    /** Hẹp hơn mức này thì thẻ bớt lề để vẫn vừa một hàng. */
+    static final double THE_GON = 1160;
+
     /** Hẹp hơn mức này thì bốn thẻ xếp hai hàng. */
-    private static final double THE_HAI_HANG = 1160;
+    static final double THE_HAI_HANG = 900;
 
     /** Rê chuột vào cột bao lâu thì hiện số tiền. */
     private static final Duration CHO_HIEN_SO = Duration.millis(200);
@@ -129,7 +132,7 @@ public class TrangChinhController {
     @FXML
     private BieuDoCotCoNhan bieuDoCongNo;
     @FXML
-    private VBox khungTacVuNhanh;
+    private HBox khungTacVuNhanh;
     @FXML
     private FlowPane hangTacVuNhanh;
 
@@ -142,9 +145,8 @@ public class TrangChinhController {
 
     @FXML
     private void initialize() {
-        // Từ trăm triệu ("100.000.000 đ") chữ nhỏ lại cho vừa thẻ.
         luoiThe.widthProperty().addListener((o, cu, moi) -> xepThe(
-                moi.doubleValue() < THE_HAI_HANG));
+                moi.doubleValue()));
         ganCacThe();
         HomNay.ngay().addListener(new WeakChangeListener<>(khiSangNgay));
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
@@ -187,8 +189,12 @@ public class TrangChinhController {
         khungTacVuNhanh.setVisible(!cacMan.isEmpty());
     }
 
-    /** Rộng thì bốn thẻ một hàng, hẹp thì hai hàng hai thẻ. */
-    private void xepThe(boolean haiHang) {
+    /**
+     * Bốn thẻ một hàng, đủ chỗ cho "999.999.999 đ"; cửa sổ nhỏ nhất thì hai
+     * hàng hai thẻ.
+     */
+    private void xepThe(double rong) {
+        boolean haiHang = rong < THE_HAI_HANG;
         List<VBox> cacThe = List.of(theHo, theNhanKhau, theDaThu, theConNo);
         int moiHang = haiHang ? 2 : cacThe.size();
         for (int i = 0; i < cacThe.size(); i++) {
@@ -201,7 +207,7 @@ public class TrangChinhController {
             luoiThe.getColumnConstraints().add(cot);
         }
         luoiThe.getStyleClass().remove(KIEU_GON);
-        if (haiHang) {
+        if (rong < THE_GON) {
             luoiThe.getStyleClass().add(KIEU_GON);
         }
     }

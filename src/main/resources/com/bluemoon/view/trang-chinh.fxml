@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import com.bluemoon.util.BieuDoCotCoNhan?>
@@ -29,7 +30,7 @@
            visible="false"/>
     <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-        <VBox styleClass="noi-dung">
+        <VBox styleClass="noi-dung, gon">
             <!-- Giả định 15: nhắc chốt công nợ khi tháng hiện tại chưa chốt. -->
             <HBox fx:id="hangNhacChot" styleClass="khung, the-nhac"
                   spacing="16" alignment="CENTER_LEFT" visible="false">
@@ -97,19 +98,24 @@
                 </VBox>
             </GridPane>
             <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
-            <VBox fx:id="khungTacVuNhanh" styleClass="khung">
-                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"/>
-                <FlowPane fx:id="hangTacVuNhanh" styleClass="hang-thao-tac"/>
-            </VBox>
-            <VBox styleClass="khung" spacing="8" VBox.vgrow="ALWAYS">
+            <HBox fx:id="khungTacVuNhanh" styleClass="khung, thap"
+                  spacing="16" alignment="CENTER_LEFT">
+                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"
+                       minWidth="-Infinity"/>
+                <FlowPane fx:id="hangTacVuNhanh" hgap="8" vgap="8"
+                          HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <VBox styleClass="khung, thap" spacing="4" VBox.vgrow="ALWAYS">
                 <HBox styleClass="hang-nhan">
                     <Label text="Thu phí 6 tháng gần nhất"
-                           styleClass="tieu-de-khung"/>
+                           styleClass="tieu-de-khung" minWidth="-Infinity"/>
                     <NutGiaiThich tieuDe="Số liệu biểu đồ"
                                   noiDung="Tính theo tháng của khoản, không theo tháng thu tiền.&#10;Không gồm quỹ tự nguyện và thu hộ.&#10;Số trên đầu cột là tỷ lệ đã thu của tháng đã chốt."/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="congNoThangNay"
+                           styleClass="gia-tri-chi-xem" wrapText="true"
+                           minHeight="-Infinity"/>
                 </HBox>
-                <Label fx:id="congNoThangNay" styleClass="gia-tri-chi-xem"
-                       wrapText="true" minHeight="-Infinity"/>
                 <!-- ui.md "Quy tắc biểu đồ": đơn vị trục Y nằm ngang ở đầu
                      trục, không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi
                      xoay). Biểu đồ giãn hết phần còn lại của trang.
