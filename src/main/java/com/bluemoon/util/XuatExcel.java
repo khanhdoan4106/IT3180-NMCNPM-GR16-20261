@@ -273,7 +273,8 @@ public final class XuatExcel {
         for (KhoanBaoCaoThu khoan : cacKhoan) {
             ketQua.add(khoan.ten());
         }
-        ketQua.addAll(List.of("Tổng", "Ngày thu", "Số biên lai"));
+        ketQua.addAll(List.of("Tổng", "Ngày thu", "Số biên lai",
+                "Hình thức"));
         return ketQua;
     }
 
@@ -292,6 +293,9 @@ public final class XuatExcel {
             dong.add(phieu.tongTien());
             dong.add(NGAY_GIO.format(phieu.thoiDiem()));
             dong.add(giaTri(phieu.soBienLai()));
+            // Cột thêm sau mẫu sổ cũ (AC-050) nên đứng cuối.
+            dong.add(phieu.hinhThuc() == null ? ""
+                    : phieu.hinhThuc().getNhan());
             ketQua.add(dong);
         }
         List<Object> tong = new ArrayList<>(List.of("", "", "Tổng cộng"));
@@ -300,6 +304,7 @@ public final class XuatExcel {
                     khoan.id(), BigDecimal.ZERO));
         }
         tong.add(tongTatCa);
+        tong.add("");
         tong.add("");
         tong.add("");
         ketQua.add(tong);

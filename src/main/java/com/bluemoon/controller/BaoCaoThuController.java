@@ -5,16 +5,16 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.util.CotBang;
-import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.XuatExcel;
-import java.io.File;
-import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Locale;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -23,8 +23,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.FlowPane;
-import javafx.stage.FileChooser;
-import javafx.stage.Window;
 import javafx.util.StringConverter;
 
 /** Điều khiển màn hình xuất báo cáo thu Excel (US-018, AC-118). */
@@ -51,12 +49,21 @@ public class BaoCaoThuController {
     @FXML private TableColumn<DongBaoCaoThu, String> cotChuHo;
     @FXML private TableColumn<DongBaoCaoThu, String> cotTong;
     @FXML private TableColumn<DongBaoCaoThu, String> cotNgayThu;
+    @FXML private TableColumn<DongBaoCaoThu, String> cotHinhThuc;
+    @FXML private ComboBox<HinhThucThanhToan> chonHinhThuc;
+    @FXML private Label nhanSoDong;
+
+    /** Mọi phiếu thu chung cư của tháng, chưa lọc theo hình thức. */
+    private List<DongBaoCaoThu> cacPhieu = List.of();
 
     /** Bảng hẹp hơn mức này thì cột Ngày thu xếp hai dòng. */
     private static final double BANG_HEP = 800;
 
     /** Bề rộng cột Ngày thu khi xếp hai dòng: vừa đủ "dd/MM/yyyy". */
     private static final double NGAY_THU_HAI_DONG = 112;
+
+    /** Bề rộng cột Hình thức khi "Chuyển khoản" xếp hai dòng. */
+    private static final double HINH_THUC_HAI_DONG = 78;
 
     @FXML
     private void initialize() {
@@ -75,12 +82,28 @@ public class BaoCaoThuController {
                 soTien(d.getValue().tongTien())));
         cotNgayThu.setCellValueFactory(d -> new SimpleStringProperty(
                 DINH_DANG_NGAY.format(d.getValue().thoiDiem())));
-        // Bảng hẹp: ngày, giờ xếp hai dòng để nhường chỗ cho tên chủ hộ.
+        cotHinhThuc.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().hinhThuc() == null ? ""
+                        : d.getValue().hinhThuc().getNhan()));
+        chonHinhThuc.getItems().add(null);
+        chonHinhThuc.getItems().addAll(HinhThucThanhToan.values());
+        GiaoDienChung.mucTatCa(chonHinhThuc, "Tất cả hình thức",
+                HinhThucThanhToan::getNhan);
+        chonHinhThuc.valueProperty().addListener(
+                (o, cu, moi) -> hienTheoHinhThuc());
+        // Bảng hẹp: ngày giờ, hình thức xếp hai dòng, bỏ số thứ tự để
+        // nhường chỗ cho tên chủ hộ.
         CotBang.hienDuNoiDung(cotNgayThu);
+        CotBang.hienDuNoiDung(cotHinhThuc);
         double rongNgayThu = cotNgayThu.getPrefWidth();
-        bang.widthProperty().addListener((o, cu, moi) ->
-                cotNgayThu.setPrefWidth(moi.doubleValue() < BANG_HEP
-                        ? NGAY_THU_HAI_DONG : rongNgayThu));
+        double rongHinhThuc = cotHinhThuc.getPrefWidth();
+        bang.widthProperty().addListener((o, cu, moi) -> {
+            boolean hep = moi.doubleValue() < BANG_HEP;
+            cotStt.setVisible(!hep);
+            cotNgayThu.setPrefWidth(hep ? NGAY_THU_HAI_DONG : rongNgayThu);
+            cotHinhThuc.setPrefWidth(hep ? HINH_THUC_HAI_DONG
+                    : rongHinhThuc);
+        });
 
         YearMonth hienTai = YearMonth.now();
         oThang.setConverter(new StringConverter<>() {
@@ -114,18 +137,46 @@ public class BaoCaoThuController {
             YearMonth thang = oThang.getValue();
             BaoCaoThu baoCao = service.taoBaoCao(thang);
             CotBang.daTai(bang);
-            bang.getItems().setAll(baoCao.cacPhieu());
+            cacPhieu = baoCao.cacPhieu();
+            hienTheoHinhThuc();
             hienDoiChieuQuy(baoCao.doiChieuQuy());
             hienThongBao(baoCao.coDuLieu() ? moTaKetQua(baoCao)
                     : cauKhongCoDuLieu(thang));
             return baoCao;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            cacPhieu = List.of();
             bang.getItems().clear();
+            nhanSoDong.setText("");
             CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             doiChieuQuy.setVisible(false);
             hienLoi(loi.getMessage());
             return null;
         }
+    }
+
+    /** Lọc bảng trên màn; đối chiếu quỹ và tệp Excel vẫn tính cả tháng. */
+    private void hienTheoHinhThuc() {
+        if (CotBang.chuaTai(bang)) {
+            return;
+        }
+        List<DongBaoCaoThu> dangXem =
+                loc(cacPhieu, chonHinhThuc.getValue());
+        bang.getItems().setAll(dangXem);
+        nhanSoDong.setText(GiaoDienChung.soDong(dangXem.size(),
+                cacPhieu.size(), "phiếu"));
+    }
+
+    /**
+     * Các phiếu có một hình thức thanh toán.
+     *
+     * @param cacPhieu các phiếu của tháng
+     * @param hinhThuc hình thức cần xem, {@code null} là tất cả
+     * @return các phiếu khớp, giữ thứ tự và số thứ tự
+     */
+    static List<DongBaoCaoThu> loc(List<DongBaoCaoThu> cacPhieu,
+            HinhThucThanhToan hinhThuc) {
+        return cacPhieu.stream().filter(p -> hinhThuc == null
+                || p.hinhThuc() == hinhThuc).toList();
     }
 
     @FXML
@@ -183,27 +234,9 @@ public class BaoCaoThuController {
     }
 
     private void chonNoiLuu(BaoCaoThu baoCao) {
-        FileChooser chonTep = new FileChooser();
-        chonTep.setTitle("Lưu báo cáo thu");
-        chonTep.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter(
-                        "Tệp Excel (*.xlsx)", "*.xlsx"));
-        chonTep.setInitialFileName("bao-cao-thu-"
-                + baoCao.thang().format(DateTimeFormatter.ofPattern("yyyy-MM"))
-                + ".xlsx");
-        Window cuaSo = bang.getScene().getWindow();
-        File tep = chonTep.showSaveDialog(cuaSo);
-        if (tep == null) {
-            return;
-        }
-        try {
-            XuatExcel.xuatBaoCaoThu(tep.toPath(), baoCao);
-            HopThoai.baoDaLuuTep("Đã xuất báo cáo thu", tep.toPath());
-        } catch (IOException | IllegalArgumentException loi) {
-            HopThoai.baoLoi("Không thể lưu báo cáo",
-                    "Không lưu được tệp Excel. Hãy đóng tệp nếu đang mở "
-                            + "trong Excel rồi thử lại.");
-        }
+        LuuExcel.luu(bang, "bao-cao-thu-" + baoCao.thang(),
+                "Đã xuất báo cáo thu",
+                tep -> XuatExcel.xuatBaoCaoThu(tep, baoCao));
     }
 
     private static String soTien(BigDecimal tien) {

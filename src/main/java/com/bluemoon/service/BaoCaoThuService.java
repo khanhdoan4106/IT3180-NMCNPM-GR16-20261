@@ -144,7 +144,8 @@ public class BaoCaoThuService {
             tongTatCa = tongTatCa.add(tongPhieu);
             cacPhieu.add(new DongBaoCaoThu(stt++, thongTin.soBienLai(),
                     thongTin.maCanHo(), thongTin.tenChuHo(),
-                    Map.copyOf(tienKhoan), tongPhieu, thongTin.thoiDiem()));
+                    Map.copyOf(tienKhoan), tongPhieu, thongTin.thoiDiem(),
+                    thongTin.hinhThuc()));
         }
         List<KhoanBaoCaoThu> danhSachKhoan = cacKhoan.values().stream()
                 .sorted(Comparator.comparing(KhoanBaoCaoThu::ten,
