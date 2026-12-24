@@ -22,7 +22,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
 
 /** Điều khiển màn hình xuất báo cáo thu Excel (US-018, AC-118). */
@@ -37,7 +37,8 @@ public class BaoCaoThuController {
 
     @FXML private ComboBox<YearMonth> oThang;
     @FXML private Label thongBao;
-    @FXML private FlowPane doiChieuQuy;
+    @FXML private Label thongBaoLoi;
+    @FXML private HBox doiChieuQuy;
     @FXML private Label quyTienMat;
     @FXML private Label quyChuyenKhoan;
     @FXML private Label quyTong;
@@ -63,13 +64,14 @@ public class BaoCaoThuController {
     private static final double NGAY_THU_HAI_DONG = 112;
 
     /** Bề rộng cột Hình thức khi "Chuyển khoản" xếp hai dòng. */
-    private static final double HINH_THUC_HAI_DONG = 78;
+    private static final double HINH_THUC_HAI_DONG = 96;
 
     @FXML
     private void initialize() {
-        thongBao.managedProperty().bind(thongBao.visibleProperty());
+        thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
         doiChieuQuy.managedProperty().bind(doiChieuQuy.visibleProperty());
         doiChieuQuy.setVisible(false);
+        GiaoDienChung.gonKhiHep(doiChieuQuy);
         cotStt.setCellValueFactory(d -> new SimpleStringProperty(
                 String.valueOf(d.getValue().stt())));
         cotBienLai.setCellValueFactory(d -> new SimpleStringProperty(
@@ -189,23 +191,22 @@ public class BaoCaoThuController {
 
     /** Tiền đã nhận trong tháng theo hình thức, gồm cả thu hộ. */
     private void hienDoiChieuQuy(DoiChieuQuy quy) {
-        quyTienMat.setText("Tiền mặt: " + soTien(quy.tienMat()));
-        quyChuyenKhoan.setText("Chuyển khoản: "
-                + soTien(quy.chuyenKhoan()));
-        quyTong.setText("Tổng đã nhận: " + soTien(quy.tongDaNhan()));
-        quyThuHo.setText("Trong đó thu hộ: " + soTien(quy.thuHo()));
+        quyTienMat.setText(soTien(quy.tienMat()));
+        quyChuyenKhoan.setText(soTien(quy.chuyenKhoan()));
+        quyTong.setText(soTien(quy.tongDaNhan()));
+        quyThuHo.setText(soTien(quy.thuHo()));
         doiChieuQuy.setVisible(true);
     }
 
     private void hienLoi(String cau) {
-        hienThongBao(cau);
-        thongBao.getStyleClass().setAll("label", "thong-bao-loi");
+        thongBao.setText("");
+        thongBaoLoi.setText(cau);
+        thongBaoLoi.setVisible(true);
     }
 
     private void hienThongBao(String cau) {
-        thongBao.getStyleClass().setAll("label", "chu-phu");
+        thongBaoLoi.setVisible(false);
         thongBao.setText(cau);
-        thongBao.setVisible(!cau.isEmpty());
     }
 
     /**
