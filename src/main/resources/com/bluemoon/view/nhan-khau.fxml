@@ -244,14 +244,14 @@
                                 <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
                                              prefWidth="70" styleClass="cot-ma"/>
                                 <TableColumn fx:id="cotHoTen" text="Họ và tên"
-                                             prefWidth="170" minWidth="134"
+                                             prefWidth="170" minWidth="132"
                                              styleClass="cot-nhan-dien"/>
                                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
                                              prefWidth="112"/>
                                 <TableColumn fx:id="cotGioiTinh" text="Giới tính"
                                              prefWidth="81"/>
                                 <TableColumn fx:id="cotQuanHe" text="Quan hệ"
-                                             prefWidth="95"/>
+                                             prefWidth="99"/>
                                 <TableColumn fx:id="cotCccd" text="Số CCCD"
                                              prefWidth="140"/>
                                 <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
