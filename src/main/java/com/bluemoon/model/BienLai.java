@@ -22,7 +22,8 @@ public record BienLai(
         String nguoiHuy,
         LocalDateTime thoiDiemHuy,
         String lyDoHuy,
-        List<DongBienLai> cacKhoan) {
+        List<DongBienLai> cacKhoan,
+        String ghiChu) {
 
     public BienLai {
         cacKhoan = List.copyOf(cacKhoan);

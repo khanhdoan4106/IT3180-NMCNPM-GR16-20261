@@ -18,7 +18,7 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
 
     private static final String SQL_BAO_CAO =
             "SELECT pt.id AS phieu_id, pt.nam, pt.so, pt.thoi_diem, "
-            + "pt.hinh_thuc, "
+            + "pt.hinh_thuc, pt.ghi_chu, "
             + "pt.tong_tien, h.ma_can_ho, "
             + "COALESCE(ch.ho_ten, '') AS ten_chu_ho, "
             + "kp.id AS khoan_id, kp.ten AS ten_khoan, "
@@ -80,7 +80,8 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                             rs.getString("ten_khoan"),
                             rs.getBigDecimal("so_tien"),
                             "THU_HO".equals(rs.getString("cach_tinh")),
-                            hinhThuc(rs.getString("hinh_thuc"))));
+                            hinhThuc(rs.getString("hinh_thuc")),
+                            rs.getString("ghi_chu")));
                 }
             }
             return List.copyOf(ketQua);

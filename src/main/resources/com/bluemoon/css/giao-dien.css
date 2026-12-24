@@ -1199,13 +1199,6 @@
     -fx-spacing: 10;
 }
 
-/* Khung báo trống (trang chưa xây dựng): nội dung căn giữa. */
-.khung-trong {
-    -fx-alignment: center;
-    -fx-padding: 56 24;
-    -fx-spacing: 10;
-}
-
 /* Tiêu đề khung và dòng phụ; cách nội dung bên dưới 16 (spacing khung). */
 .dau-khung {
     -fx-spacing: 4;

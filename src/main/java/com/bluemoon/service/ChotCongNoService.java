@@ -281,7 +281,7 @@ public class ChotCongNoService {
                 canTao.add(new PhaiNop(0, 0, ho.id(), ho.maCanHo(),
                         ho.tenChuHo(), kp.id(), kp.ten(), kp.cachTinh(),
                         dienTich, kp.donGia(), soLuong, soTien, soTien, null,
-                        null, null));
+                        null, null, null));
             }
         }
         int thieuDienTich = canhBao.size();

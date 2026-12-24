@@ -22,6 +22,7 @@ import java.time.LocalDateTime;
  * @param nguoiSua ID người sửa số tiền (nếu có)
  * @param ngaySua thời điểm sửa số tiền (nếu có)
  * @param ghiChu ghi chú lý do điều chỉnh
+ * @param tenNguoiSua họ tên người sửa số tiền, {@code null} khi chưa sửa
  */
 public record PhaiNop(
         int id,
@@ -39,7 +40,8 @@ public record PhaiNop(
         BigDecimal soTien,
         Integer nguoiSua,
         LocalDateTime ngaySua,
-        String ghiChu) {
+        String ghiChu,
+        String tenNguoiSua) {
 
     /**
      * Tạo khoản phải nộp không tính theo số phương tiện.
@@ -66,6 +68,6 @@ public record PhaiNop(
             String ghiChu) {
         this(id, dotThuId, hoId, maCanHo, tenChuHo, khoanPhiId, tenKhoanPhi,
                 CachTinhPhi.THEO_DIEN_TICH, dienTich, donGia, 1, soTienGoc,
-                soTien, nguoiSua, ngaySua, ghiChu);
+                soTien, nguoiSua, ngaySua, ghiChu, null);
     }
 }

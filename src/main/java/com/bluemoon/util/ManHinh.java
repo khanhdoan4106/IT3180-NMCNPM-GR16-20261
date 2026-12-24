@@ -17,8 +17,7 @@ import java.util.Set;
  *
  * <p>Thêm màn hình mới: tạo tệp FXML trong
  * {@code src/main/resources/com/bluemoon/view/} rồi ghi tên tệp vào dòng
- * của màn hình đó. Mục còn {@code null} mở trang "Chức năng đang được xây
- * dựng". Xem docs/design/kien-truc.md.
+ * của màn hình đó. Xem docs/design/kien-truc.md.
  */
 public enum ManHinh {
 
@@ -102,7 +101,7 @@ public enum ManHinh {
     }
 
     /**
-     * Tên trên menu, cũng là tiêu đề trang khi chưa có màn hình.
+     * Tên trên menu.
      *
      * @return tên tiếng Việt có dấu
      */
@@ -122,7 +121,7 @@ public enum ManHinh {
     /**
      * Tên tệp FXML trong thư mục view.
      *
-     * @return tên tệp, {@code null} khi màn hình chưa làm
+     * @return tên tệp
      */
     public String getTepFxml() {
         return tepFxml;

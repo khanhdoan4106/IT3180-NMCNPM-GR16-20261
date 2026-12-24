@@ -118,15 +118,15 @@ class ThuHoThongKeVaBaoCaoTest {
                 new ChiTietBaoCaoThu(1, "PT-2026-00001", "A0601",
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
                         1, "Phí quản lý", new BigDecimal("100000"), false,
-                        HinhThucThanhToan.TIEN_MAT),
+                        HinhThucThanhToan.TIEN_MAT, null),
                 new ChiTietBaoCaoThu(1, "PT-2026-00001", "A0601",
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
                         10, "Tiền điện", new BigDecimal("400000"), true,
-                        HinhThucThanhToan.TIEN_MAT),
+                        HinhThucThanhToan.TIEN_MAT, null),
                 new ChiTietBaoCaoThu(1, "PT-2026-00001", "A0601",
                         "Nguyễn Văn An", ngay, new BigDecimal("620000"),
                         11, "Tiền nước", new BigDecimal("120000"), true,
-                        HinhThucThanhToan.TIEN_MAT));
+                        HinhThucThanhToan.TIEN_MAT, null));
 
         BaoCaoThu baoCao = new BaoCaoThuService(daoGia(chiTiet))
                 .taoBaoCao(thang);
@@ -164,7 +164,7 @@ class ThuHoThongKeVaBaoCaoTest {
                 new ChiTietBaoCaoThu(2, "PT-2026-00002", "A0602",
                         "Trần Thị Bình", ngay, new BigDecimal("220000"),
                         12, "Tiền internet", new BigDecimal("220000"), true,
-                        HinhThucThanhToan.TIEN_MAT));
+                        HinhThucThanhToan.TIEN_MAT, null));
 
         BaoCaoThu baoCao = new BaoCaoThuService(daoGia(chiTiet))
                 .taoBaoCao(thang);

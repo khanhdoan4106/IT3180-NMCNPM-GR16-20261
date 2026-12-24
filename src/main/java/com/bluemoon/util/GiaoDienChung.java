@@ -1,6 +1,7 @@
 package com.bluemoon.util;
 
 import java.util.Locale;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.animation.PauseTransition;
@@ -438,6 +439,7 @@ public final class GiaoDienChung {
             CotBang.chuanHoa(bang);
         } else if (goc instanceof Button nut) {
             chuanHoaNut(nut);
+            CapNhatLuc.gan(nut);
         } else if (goc instanceof TextField) {
             chongLapLai(goc);
         } else if (goc instanceof ComboBox<?> oChon) {
@@ -458,7 +460,8 @@ public final class GiaoDienChung {
                 apDung(tab.getContent());
             }
         } else if (goc instanceof Parent cha) {
-            for (Node con : cha.getChildrenUnmodifiable()) {
+            // Chép ra: nút "Tải lại" thêm nhãn giờ vào chính hàng này.
+            for (Node con : List.copyOf(cha.getChildrenUnmodifiable())) {
                 apDung(con);
             }
         }

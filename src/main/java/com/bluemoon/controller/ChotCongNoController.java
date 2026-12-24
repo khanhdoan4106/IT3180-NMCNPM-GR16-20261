@@ -177,10 +177,8 @@ public class ChotCongNoController {
                 SoTien.dinhDangDong(d.getValue().soTienGoc())));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().soTien())));
-        cotGhiChu.setCellValueFactory(d -> {
-            String gc = d.getValue().ghiChu();
-            return new SimpleStringProperty(gc == null ? "" : gc);
-        });
+        cotGhiChu.setCellValueFactory(d -> new SimpleStringProperty(
+                chuGhiChu(d.getValue())));
         CotBang.hienDuNoiDung(cotChuHo);
         CotBang.hienDuNoiDung(cotKhoan);
         CotBang.rutGonCoChuThich(cotGhiChu);
@@ -194,7 +192,8 @@ public class ChotCongNoController {
         GiaoDienChung.goiYChon(goiYChon, bangPhaiNop, pn -> pn == null
                 ? "Chọn một khoản trong danh sách để sửa số tiền."
                 : "Đang chọn " + pn.tenKhoanPhi() + " của hộ "
-                        + pn.maCanHo() + GiaoDienChung.CACH_SUA);
+                        + pn.maCanHo() + cauDaSua(pn)
+                        + GiaoDienChung.CACH_SUA);
 
         taiThang();
     }
@@ -227,6 +226,41 @@ public class ChotCongNoController {
         }
         return SoTien.dinhDangDong(pn.donGia())
                 + (laPhiXe(pn.cachTinh()) ? "/xe" : "/m²");
+    }
+
+    /**
+     * Chữ ở cột "Ghi chú"; khoản đã sửa tiền thì mở đầu bằng "Đã sửa" để
+     * nhận ra ngay trong bảng.
+     *
+     * @param pn khoản phải nộp
+     * @return chữ hiện trong ô
+     */
+    static String chuGhiChu(PhaiNop pn) {
+        String ghiChu = pn.ghiChu() == null ? "" : pn.ghiChu();
+        if (pn.ngaySua() == null) {
+            return ghiChu;
+        }
+        return ghiChu.isBlank() ? "Đã sửa" : "Đã sửa: " + ghiChu;
+    }
+
+    /**
+     * Ai sửa số tiền, lúc nào, từ bao nhiêu thành bao nhiêu.
+     *
+     * @param pn khoản phải nộp
+     * @return câu nối sau tên khoản, rỗng khi khoản chưa sửa
+     */
+    static String cauDaSua(PhaiNop pn) {
+        if (pn.ngaySua() == null) {
+            return "";
+        }
+        return ". " + pn.tenNguoiSua() + " sửa lúc "
+                + pn.ngaySua().format(GIO_CHOT)
+                + (pn.soTien().compareTo(pn.soTienGoc()) == 0
+                        ? ", số tiền bằng tiền gốc "
+                                + SoTien.dinhDangDong(pn.soTienGoc())
+                        : ", từ " + SoTien.dinhDangDong(pn.soTienGoc())
+                                + " thành "
+                                + SoTien.dinhDangDong(pn.soTien()));
     }
 
     private static boolean laPhiXe(CachTinhPhi cachTinh) {

@@ -9,6 +9,7 @@ import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import org.junit.jupiter.api.Test;
 
@@ -99,7 +100,7 @@ class ChotCongNoControllerTest {
         BigDecimal so = new BigDecimal(donGia);
         return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1, "Khoản",
                 cachTinh, new BigDecimal("75.50"), so, soLuong, so, so,
-                null, null, null);
+                null, null, null, null);
     }
 
     /** Hộp hỏi phải nêu tháng và việc không bỏ chốt được. */
@@ -148,6 +149,34 @@ class ChotCongNoControllerTest {
                 "Phí dịch vụ", CachTinhPhi.THEO_DIEN_TICH,
                 new BigDecimal("68.50"), new BigDecimal("7000"), 1,
                 new BigDecimal("479500"), new BigDecimal(soTien), null,
-                null, ghiChu);
+                null, ghiChu, null);
+    }
+
+    /** Khoản đã sửa nhận ra được trong bảng và nói rõ ai sửa, bao nhiêu. */
+    @Test
+    void khoanDaSuaGhiAiSuaTuBaoNhieuThanhBaoNhieu() {
+        PhaiNop chuaSua = khoan("479500", null);
+        assertEquals("", ChotCongNoController.chuGhiChu(chuaSua));
+        assertEquals("", ChotCongNoController.cauDaSua(chuaSua));
+
+        PhaiNop daSua = daSua("411000", "Hộ mới về ở");
+        assertEquals("Đã sửa: Hộ mới về ở",
+                ChotCongNoController.chuGhiChu(daSua));
+        assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, từ 479.500 đ "
+                + "thành 411.000 đ", ChotCongNoController.cauDaSua(daSua));
+
+        PhaiNop veGoc = daSua("479500", null);
+        assertEquals("Đã sửa", ChotCongNoController.chuGhiChu(veGoc));
+        assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, số tiền bằng "
+                + "tiền gốc 479.500 đ", ChotCongNoController.cauDaSua(veGoc));
+    }
+
+    private static PhaiNop daSua(String soTien, String ghiChu) {
+        return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1,
+                "Phí dịch vụ", CachTinhPhi.THEO_DIEN_TICH,
+                new BigDecimal("68.50"), new BigDecimal("7000"), 1,
+                new BigDecimal("479500"), new BigDecimal(soTien), 2,
+                LocalDateTime.of(2026, 12, 24, 9, 5), ghiChu,
+                "Lê Văn Bình");
     }
 }

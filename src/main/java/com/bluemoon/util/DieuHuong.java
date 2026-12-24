@@ -11,20 +11,14 @@ import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.VBox;
 
 /**
- * Nạp màn hình vào vùng thân của cửa sổ chính theo {@link ManHinh}. Màn
- * hình chưa có tệp FXML thì hiện trang "Chức năng đang được xây dựng".
+ * Nạp màn hình vào vùng thân của cửa sổ chính theo {@link ManHinh}.
  * Mọi màn hình đều mở qua đây nên chỉ cần chặn chưa đăng nhập (AC-059) và
  * chặn màn vai trò không được mở (US-022, {@link ManHinh#duocMo}) ở một
  * chỗ.
  */
 public final class DieuHuong {
-
-    /** Cạnh biểu tượng của trang chưa xây dựng (điểm ảnh). */
-    private static final double CANH_BIEU_TUONG_TRONG = 24;
 
     /** Thư mục chứa tệp FXML trong resources. */
     private static final String THU_MUC_VIEW = "/com/bluemoon/view/";
@@ -114,14 +108,14 @@ public final class DieuHuong {
         }
         VaiTro vaiTro = PhienDangNhap.nguoiDung().orElseThrow().vaiTro();
         if (!manHinh.duocMo(vaiTro)) {
-            Node trangChinh = noiDung(ManHinh.TRANG_CHINH);
+            Node trangChinh = napFxml(ManHinh.TRANG_CHINH.getTepFxml());
             if (trangChinh instanceof Pane trang) {
                 trang.getChildren().add(0, baoKhongCoQuyen(manHinh, vaiTro));
             }
             vungThan.getChildren().setAll(trangChinh);
             return ManHinh.TRANG_CHINH;
         }
-        vungThan.getChildren().setAll(noiDung(manHinh));
+        vungThan.getChildren().setAll(napFxml(manHinh.getTepFxml()));
         return manHinh;
     }
 
@@ -145,12 +139,6 @@ public final class DieuHuong {
         return bao;
     }
 
-    private static Node noiDung(ManHinh manHinh) {
-        return manHinh.getTepFxml() == null
-                ? trangDangXayDung(manHinh)
-                : napFxml(manHinh.getTepFxml());
-    }
-
     private static Node napFxml(String tep) {
         URL viTri = DieuHuong.class.getResource(THU_MUC_VIEW + tep);
         if (viTri == null) {
@@ -164,23 +152,5 @@ public final class DieuHuong {
         } catch (IOException e) {
             throw new IllegalStateException("Không nạp được view/" + tep, e);
         }
-    }
-
-    private static Node trangDangXayDung(ManHinh manHinh) {
-        Label tieuDe = new Label(manHinh.getTen());
-        tieuDe.getStyleClass().add("tieu-de-trang");
-        StackPane oBieuTuong = new StackPane(BieuTuong.tao(
-                BieuTuong.cua(manHinh) != null ? BieuTuong.cua(manHinh)
-                        : BieuTuong.TRANG_CHU, CANH_BIEU_TUONG_TRONG));
-        oBieuTuong.getStyleClass().add("o-bieu-tuong");
-        Label loiNhan = new Label("Chức năng này đang được xây dựng.");
-        loiNhan.getStyleClass().add("tieu-de-khung");
-        Label ghiChu = new Label("Màn hình sẽ có trong các Sprint tới.");
-        ghiChu.getStyleClass().add("chu-phu");
-        VBox khung = new VBox(oBieuTuong, loiNhan, ghiChu);
-        khung.getStyleClass().addAll("khung", "khung-trong");
-        VBox trang = new VBox(tieuDe, khung);
-        trang.getStyleClass().add("trang");
-        return trang;
     }
 }

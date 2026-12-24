@@ -207,7 +207,7 @@ class ThuHoServiceTest {
                 "Thu hộ tiền điện", CachTinhPhi.THU_HO,
                 new BigDecimal("75.50"), new BigDecimal("452000"), 1,
                 new BigDecimal("452000"), new BigDecimal("452000"),
-                null, null, null);
+                null, null, null, null);
         PhaiNopDaoGia phaiNopDao = new PhaiNopDaoGia(khoanThuHo);
         ChotCongNoService chotService = new ChotCongNoService(
                 hoDao, null, null, dotThuDao, phaiNopDao);
@@ -385,7 +385,7 @@ class ThuHoServiceTest {
                     banGhi.tenKhoanPhi(), banGhi.cachTinh(),
                     banGhi.dienTich(), banGhi.donGia(), banGhi.soLuong(),
                     banGhi.soTienGoc(), soTienMoi, nguoiSua.id(),
-                    LocalDateTime.now(), ghiChu);
+                    LocalDateTime.now(), ghiChu, null);
             return banGhi;
         }
     }

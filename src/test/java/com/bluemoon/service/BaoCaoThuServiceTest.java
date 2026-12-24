@@ -36,16 +36,16 @@ class BaoCaoThuServiceTest {
                 new ChiTietBaoCaoThu(10, "PT-2026-00001", "A-101",
                         "Nguyễn Văn A", ngay, new BigDecimal("150000"),
                         1, "Phí quản lý", new BigDecimal("100000"),
-                        false, HinhThucThanhToan.TIEN_MAT),
+                        false, HinhThucThanhToan.TIEN_MAT, null),
                 new ChiTietBaoCaoThu(10, "PT-2026-00001", "A-101",
                         "Nguyễn Văn A", ngay, new BigDecimal("150000"),
                         2, "Quỹ khuyến học", new BigDecimal("50000"),
-                        false, HinhThucThanhToan.TIEN_MAT),
+                        false, HinhThucThanhToan.TIEN_MAT, null),
                 new ChiTietBaoCaoThu(11, "PT-2026-00002", "A-102",
                         "Trần Văn B", ngay.plusDays(1),
                         new BigDecimal("100000"), 1, "Phí quản lý",
                         new BigDecimal("100000"), false,
-                        HinhThucThanhToan.TIEN_MAT)));
+                        HinhThucThanhToan.TIEN_MAT, null)));
 
         BaoCaoThu baoCao = new BaoCaoThuService(dao).taoBaoCao(thang);
 
@@ -166,7 +166,7 @@ class BaoCaoThuServiceTest {
         return new ChiTietBaoCaoThu(phieu, "PT-2026-0000" + phieu, "A-101",
                 "Nguyễn Văn A", LocalDateTime.of(2026, 12, 5, 10, 0),
                 new BigDecimal(tongPhieu), khoan, "Khoản " + khoan,
-                new BigDecimal(tien), thuHo, hinhThuc);
+                new BigDecimal(tien), thuHo, hinhThuc, null);
     }
 
     private static final class DaoGia implements BaoCaoThuDao {

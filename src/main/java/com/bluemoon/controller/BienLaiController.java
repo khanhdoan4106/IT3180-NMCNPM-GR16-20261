@@ -318,7 +318,7 @@ public class BienLaiController {
     }
 
     /**
-     * Căn hộ, chủ hộ, người nộp và hình thức của một phiếu.
+     * Căn hộ, chủ hộ, người nộp, hình thức và ghi chú của một phiếu.
      *
      * @param phieu phiếu đang chọn
      * @return câu mô tả
@@ -334,7 +334,9 @@ public class BienLaiController {
                 + nguoiNop + ". Người thu: " + phieu.nguoiThu() + ". "
                 + (cach.isEmpty() ? "Phiếu không thu tiền."
                         : cach + ", tổng " + tien(phieu.tongTien())
-                                + ". Đã in " + phieu.soLanIn() + " lần.");
+                                + ". Đã in " + phieu.soLanIn() + " lần.")
+                + (phieu.ghiChu() == null || phieu.ghiChu().isBlank() ? ""
+                        : " Ghi chú: " + phieu.ghiChu());
     }
 
     /**

@@ -783,7 +783,7 @@ class ChotCongNoServiceTest {
                         p.maCanHo(), p.tenChuHo(), p.khoanPhiId(),
                         p.tenKhoanPhi(), p.cachTinh(), p.dienTich(), p.donGia(),
                         p.soLuong(), p.soTienGoc(), p.soTien(), null, null,
-                        null));
+                        null, null));
                 moi++;
                 ho.add(p.hoId());
                 tienMoi = tienMoi.add(p.soTien());
@@ -836,7 +836,7 @@ class ChotCongNoServiceTest {
                             truoc.khoanPhiId(), truoc.tenKhoanPhi(),
                             truoc.cachTinh(), truoc.dienTich(), truoc.donGia(),
                             truoc.soLuong(), truoc.soTienGoc(), soTienMoi,
-                            nguoiSua.id(), LocalDateTime.now(), ghiChu);
+                            nguoiSua.id(), LocalDateTime.now(), ghiChu, null);
                     NhatKySua nk = taoNhatKy.lap(truoc,
                             dot != null ? dot.thang() : null);
                     luu.set(i, sau);
