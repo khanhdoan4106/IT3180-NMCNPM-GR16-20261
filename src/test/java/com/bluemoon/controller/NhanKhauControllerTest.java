@@ -11,6 +11,7 @@ import com.bluemoon.model.CuDan;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
+import com.bluemoon.model.LocCuDan;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.VaiTro;
@@ -26,14 +27,18 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -56,7 +61,7 @@ class NhanKhauControllerTest {
             LoaiCuTru loai, boolean dangO, boolean tamVang) {
         return new CuDan(new NhanKhau(id, hoId, ten,
                 LocalDate.of(1990, 1, 1), "NU", "00100" + id, quanHe, loai,
-                null), maCanHo(hoId), dangO, tamVang);
+                null), maCanHo(hoId), dangO, tamVang, id != 5);
     }
 
     private static String maCanHo(int hoId) {
@@ -94,6 +99,64 @@ class NhanKhauControllerTest {
                 dai.setDangChon(i);
                 assertEquals(mongDoi.get(i), cacMa());
             }
+            return null;
+        });
+    }
+
+    /** Loại Tạm trú mà không có đợt còn hạn: nêu số chênh, bấm để lọc. */
+    @Test
+    void tamTruThieuDotConHan() throws Exception {
+        cacNguoi = List.of(cacNguoi.get(0), cacNguoi.get(2), nguoi(5, 2,
+                "Người hết đợt", "CON", LoaiCuTru.TAM_TRU, true, false));
+        GiaoDienThu.chay(() -> {
+            moMan();
+            DaiSoLoc dai = (DaiSoLoc) o.get("daiSo");
+            Hyperlink thieu = (Hyperlink) dai.lookup(".so-bam");
+            assertEquals("1 người chưa có đợt còn hạn", thieu.getText());
+
+            thieu.fire();
+            assertEquals(List.of(5), cacMa());
+            assertEquals(LocCuDan.TAM_TRU.ordinal(), dai.getDangChon());
+            thieu.fire();
+            assertEquals(List.of(3, 5), cacMa());
+
+            thieu.fire();
+            dai.setDangChon(LocCuDan.DANG_O.ordinal());
+            assertEquals(List.of(1, 3, 5), cacMa());
+            return null;
+        });
+    }
+
+    @Test
+    void aiCungConHanThiKhongGhiChenh() throws Exception {
+        GiaoDienThu.chay(() -> {
+            moMan();
+            assertFalse(((DaiSoLoc) o.get("daiSo")).lookup(".so-bam")
+                    .isVisible());
+            return null;
+        });
+    }
+
+    /** Mã căn hộ dài vẫn hiện đủ ở cửa sổ nhỏ, có thanh cuộn. */
+    @Test
+    void maCanHoKhongBiCat() throws Exception {
+        cacNguoi = IntStream.range(0, 60).mapToObj(i -> new CuDan(
+                nguoi(1, 1, "Tên", "CON", LoaiCuTru.THUONG_TRU, true,
+                        false).nk(), "PH-W0" + i, true, false, true))
+                .toList();
+        GiaoDienThu.chay(() -> {
+            moMan();
+            bang().getScene().getWindow().setWidth(1120);
+            bang().getScene().getRoot().layout();
+            return null;
+        });
+        GiaoDienThu.chay(() -> {
+            Text chu = new Text("PH-W059");
+            chu.setFont(Font.font("Be Vietnam Pro SemiBold", 16));
+            TableColumn<?, ?> cot = (TableColumn<?, ?>) o.get("cotCanHo");
+            double canCo = chu.getLayoutBounds().getWidth() + 26;
+            assertTrue(cot.getWidth() >= canCo,
+                    cot.getWidth() + " < " + canCo);
             return null;
         });
     }

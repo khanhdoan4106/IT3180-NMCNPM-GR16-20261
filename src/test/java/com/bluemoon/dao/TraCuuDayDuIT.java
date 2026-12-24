@@ -9,6 +9,7 @@ import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.CuDan;
 import com.bluemoon.model.LocCuDan;
+import com.bluemoon.model.LocDotCuTru;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LocNhatKy;
@@ -232,5 +233,37 @@ class TraCuuDayDuIT {
                         .count());
         assertFalse(dao.layTatCa(nay.plusDays(1)).stream()
                 .anyMatch(CuDan::dangTamVang));
+    }
+
+    /** Hai màn đếm theo hai cách; phần chênh là người hết đợt. */
+    @Test
+    void tamTruTheoLoaiTruNguoiHetDotBangSoDotConHan() throws SQLException {
+        LocalDate nay = LocalDate.of(2026, 12, 24);
+        int ho = themHo("B0602", "Đinh Thị Chủ", "001090000003");
+        for (String ten : List.of("Còn hạn", "Hết hạn", "Chưa khai")) {
+            chay("INSERT INTO nhan_khau (ho_id, ho_ten, ngay_sinh, "
+                    + "gioi_tinh, quan_he, trang_thai, loai_cu_tru) VALUES ("
+                    + ho + ", '" + ten + "', '1990-01-01', 'NAM', 'KHAC', "
+                    + "'DANG_O', 'TAM_TRU')");
+        }
+        for (String[] dot : new String[][] {{"Còn hạn", "2026-12-24"},
+                {"Hết hạn", "2026-12-23"}}) {
+            chay("INSERT INTO tam_tru_tam_vang (nhan_khau_id, loai, "
+                    + "tu_ngay, den_ngay) SELECT id, 'TAM_TRU', "
+                    + "'2026-06-01', '" + dot[1] + "' FROM nhan_khau "
+                    + "WHERE ho_ten = '" + dot[0] + "'");
+        }
+        List<CuDan> trongHo = new NhanKhauDaoJdbc(nguon).layTatCa(nay)
+                .stream().filter(c -> c.nk().hoId() == ho).toList();
+        assertEquals(3, trongHo.stream().filter(LocCuDan.TAM_TRU::khop)
+                .count());
+        assertEquals(List.of("Hết hạn", "Chưa khai"), trongHo.stream()
+                .filter(CuDan::thieuDotTamTru).map(c -> c.nk().hoTen())
+                .toList());
+        assertEquals(1, new TamTruTamVangDaoJdbc(nguon).layTatCa().stream()
+                .filter(d -> d.dot().hoTen().equals("Còn hạn")
+                        || d.dot().hoTen().equals("Hết hạn"))
+                .filter(d -> LocDotCuTru.DANG_TAM_TRU.khop(d, nay))
+                .count());
     }
 }

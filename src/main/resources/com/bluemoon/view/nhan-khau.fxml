@@ -34,8 +34,7 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <DaiSoLoc fx:id="daiSo"
-                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"
-                  cacKieu="THONG_TIN|THONG_TIN|THONG_TIN|THONG_TIN"/>
+                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"/>
         <FlowPane styleClass="phan, hang-loc">
             <TextField fx:id="oTim" prefWidth="236"
                        promptText="Họ tên, CCCD, mã căn hộ..."/>
@@ -255,7 +254,8 @@
                                 <TableColumn fx:id="cotQuanHe" text="Quan hệ"
                                              prefWidth="99"/>
                                 <TableColumn fx:id="cotCccd" text="Số CCCD"
-                                             prefWidth="140"/>
+                                             prefWidth="140"
+                                             styleClass="cot-du-chu"/>
                                 <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
                                              prefWidth="100"/>
                                 <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường&#10;trú"
