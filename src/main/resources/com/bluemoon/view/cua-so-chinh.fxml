@@ -25,7 +25,7 @@
                     <fx:include source="logo.fxml"/>
                     <VBox>
                         <Label text="BlueMoon" styleClass="ten-ung-dung"/>
-                        <Label text="QUẢN LÝ CHUNG CƯ" styleClass="khau-hieu"/>
+                        <Label text="Quản lý chung cư" styleClass="khau-hieu"/>
                     </VBox>
                 </HBox>
             </top>

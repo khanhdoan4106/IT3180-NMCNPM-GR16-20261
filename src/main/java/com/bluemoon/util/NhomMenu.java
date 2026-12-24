@@ -1,5 +1,7 @@
 package com.bluemoon.util;
 
+import java.util.Locale;
+
 /** Các nhóm trên menu trái, theo mảng nghiệp vụ. */
 public enum NhomMenu {
 
@@ -27,5 +29,14 @@ public enum NhomMenu {
      */
     public String getTen() {
         return ten;
+    }
+
+    /**
+     * Lớp CSS cho màu biểu tượng của nhóm, vd {@code nhom-thu-phi}.
+     *
+     * @return tên lớp trong giao-dien.css
+     */
+    public String getLopKieu() {
+        return "nhom-" + name().toLowerCase(Locale.ROOT).replace('_', '-');
     }
 }
