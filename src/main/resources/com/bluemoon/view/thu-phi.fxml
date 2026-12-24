@@ -12,6 +12,7 @@
      tab, như màn Tài khoản (ui.md). -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bluemoon.controller.ThuPhiController"
       styleClass="trang">
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
@@ -21,15 +22,15 @@
                    minHeight="-Infinity"/>
         </VBox>
     </HBox>
-    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
-        <Tab text="Tra cứu phí">
-            <fx:include source="tra-cuu-phi.fxml"/>
+    <TabPane fx:id="cacTab" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab fx:id="tabTraCuu" text="Tra cứu phí">
+            <fx:include fx:id="traCuu" source="tra-cuu-phi.fxml"/>
         </Tab>
-        <Tab text="Thu khoản bắt buộc">
-            <fx:include source="thu-khoan.fxml"/>
+        <Tab fx:id="tabThuKhoan" text="Thu khoản bắt buộc">
+            <fx:include fx:id="thuKhoan" source="thu-khoan.fxml"/>
         </Tab>
-        <Tab text="Đóng góp tự nguyện">
-            <fx:include source="dong-gop.fxml"/>
+        <Tab fx:id="tabDongGop" text="Đóng góp tự nguyện">
+            <fx:include fx:id="dongGop" source="dong-gop.fxml"/>
         </Tab>
     </TabPane>
 </VBox>

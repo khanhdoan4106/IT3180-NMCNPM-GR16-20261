@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.HoTraCuuPhi;
+import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -13,6 +14,17 @@ class TraCuuPhiControllerTest {
     private static HoTraCuuPhi ho(String ma) {
         return new HoTraCuuPhi(1, ma, "Nguyễn Văn A", true, 0,
                 java.math.BigDecimal.ZERO);
+    }
+
+    @Test
+    void nutThuTienNoiViSaoKhongBamDuoc() {
+        assertEquals("Chọn một hộ để thu tiền.",
+                TraCuuPhiController.cauVaoThu(null));
+        assertEquals("Hộ A0203 không còn khoản bắt buộc nào chưa đóng.",
+                TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1, "A0203",
+                        "Vương Đức Long", true, 0, BigDecimal.ZERO)));
+        assertEquals("", TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1,
+                "C0901", "Lâm Văn Sơn", false, 2, BigDecimal.TEN)));
     }
 
     @Test

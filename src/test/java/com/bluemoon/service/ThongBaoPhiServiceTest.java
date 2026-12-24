@@ -249,7 +249,8 @@ class ThongBaoPhiServiceTest {
         public Optional<DotThu> timTheoThang(LocalDate thang) {
             YearMonth ym = YearMonth.from(thang);
             return daChot.contains(ym)
-                    ? Optional.of(new DotThu(1, thang, 1, LocalDateTime.now()))
+                    ? Optional.of(new DotThu(1, thang, 1, "Quản trị",
+                            LocalDateTime.now()))
                     : Optional.empty();
         }
 

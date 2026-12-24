@@ -32,7 +32,7 @@ Theo đúng thứ tự trong `ManHinh` (cũng là thứ tự trên menu trái).
 
 | Màn hình (`ManHinh`) | Nhóm menu | US | Quản trị viên | Thủ quỹ | Căn cứ |
 |---|---|---|---|---|---|
-| Trang chính (`TRANG_CHINH`) | – | US-016 | Có | Có (trang mở đầu sau đăng nhập), gồm thẻ tổng thu tháng | AC-061; giả định 51 |
+| Trang chính (`TRANG_CHINH`) | – | US-016 | Có | Có (trang mở đầu sau đăng nhập), gồm thẻ tổng thu tháng, tổng còn nợ | AC-061; giả định 51, 83 |
 | Hộ gia đình (`HO_GIA_DINH`) | Hộ gia đình | US-001 | Có | Không | AC-060, AC-062 |
 | Nhân khẩu (`NHAN_KHAU`) | Hộ gia đình | US-002 | Có | Không | AC-060, AC-062; giả định 48 |
 | Tạm trú, tạm vắng (`TAM_TRU_TAM_VANG`) | Hộ gia đình | US-003 | Có | Không | AC-060, AC-062 |

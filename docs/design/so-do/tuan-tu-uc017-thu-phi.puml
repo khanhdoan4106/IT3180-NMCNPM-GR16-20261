@@ -17,15 +17,19 @@ entity "PhieuThuDaoJdbc" as DAO
 entity "NhatKyDaoJdbc" as NhatKy
 database "MySQL" as DB
 
-User -> View : [1] Chọn khoản hoặc nhấn "Thu tất cả"
+User -> View : [1] Chọn khoản cần thu
 View --> User : [2] Hiển thị tổng tiền tự cộng
-User -> View : [3] Chọn hình thức thanh toán,\nnhập người nộp, nhấn "Xác nhận thu"
-View -> Controller : xacNhanThu()
+User -> View : [3] Chọn hình thức thanh toán,\nnhập người nộp, nhấn "Xác nhận thu" hoặc "Thu tất cả"
+View -> Controller : xacNhanThu() hoặc thuTatCa()
 Controller -> Controller : [4] Kiểm tra đã chọn khoản\nvà hình thức thanh toán
 alt Chưa chọn khoản hoặc hình thức thanh toán [4a, 4b]
   Controller --> View : Báo lỗi ở ô còn thiếu
   View --> User : Hiển thị câu báo
 else Đã chọn đủ
+  opt Nhấn "Thu tất cả" [3a]
+    Controller --> User : Hỏi lại hộ, số khoản, tổng tiền, hình thức
+    User --> Controller : Đồng ý (bấm Hủy thì dừng, không lưu)
+  end
   Controller -> Service : lapPhieuThu(yeuCau)
   Service -> Service : [5] PhanQuyen.yeuCau(ManHinh.THU_PHI),\nlấy người thu từ phiên
   alt Không đủ quyền [5a]

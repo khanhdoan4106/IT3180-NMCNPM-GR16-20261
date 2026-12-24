@@ -32,9 +32,21 @@ mềm nằm ở cuối màn này.
 
 ![Màn đăng nhập](anh/huong-dan-su-dung/dang-nhap.png)
 
-Sau khi đăng nhập, Trang chính hiện số hộ, số người đang ở, tiền đã thu trong
-tháng và biểu đồ thu phí 6 tháng gần nhất. Con số trên đầu mỗi cột là tỷ lệ đã
-thu của tháng đó.
+Sau khi đăng nhập, Trang chính hiện bốn thẻ:
+
+- **Hộ đang ở**, **Nhân khẩu đang ở**.
+- **Đã thu tháng này**: tiền thu trong tháng, tính theo ngày thu. Tiền thu hộ
+  ghi riêng ở dòng dưới. Cộng hai số lại bằng "Tổng đã nhận" ở Báo cáo thu.
+- **Còn nợ**: tổng các khoản chưa đóng của mọi tháng đã chốt, gồm thu hộ và hộ
+  đã chuyển đi; dòng dưới là số hộ nợ từ 3 tháng.
+
+Bấm một thẻ (hoặc Tab tới thẻ rồi nhấn Enter) để mở màn liên quan, nếu bạn được
+dùng màn đó.
+
+Bên dưới là biểu đồ thu phí 6 tháng gần nhất, tính theo tháng của khoản, không
+gồm quỹ và thu hộ. Con số trên đầu mỗi cột là tỷ lệ đã thu của tháng đó; rê
+chuột vào cột để thấy số tiền đủ. Tháng nào quên chốt thì có dòng nhắc ở trên
+cùng, bấm nút cạnh đó để mở đúng tháng.
 
 ![Trang chính của Quản trị viên](anh/huong-dan-su-dung/trang-chinh.png)
 
@@ -283,24 +295,29 @@ trách cài đặt điền tệp `thong-tin-thu-phi.properties` trong thư mục
 ## 10. Thu tiền
 
 Mở **Thu phí**. Tab **Tra cứu phí** cho biết hộ nào còn nợ gì: gõ mã căn hộ hoặc
-tên chủ hộ (không cần dấu), danh sách lọc ngay khi gõ.
+tên chủ hộ (không cần dấu), danh sách lọc ngay khi gõ. Chọn hộ rồi bấm **Thu
+tiền hộ này** để sang tab thu tiền với hộ đã chọn sẵn.
 
 Thu tiền ở tab **Thu khoản bắt buộc**:
 
 1. Gõ mã căn hộ hoặc tên chủ hộ rồi nhấn Enter để chọn hộ.
-2. Đánh dấu các khoản hộ nộp, hoặc bấm **Thu tất cả**.
+2. Đánh dấu các khoản hộ nộp. Hộ nộp hết thì bỏ qua bước này.
 3. Hộ đóng thêm quỹ thì nhập số tiền ở khung "Đóng góp tự nguyện cùng phiếu".
 4. Chọn **Hình thức thanh toán**: Tiền mặt hoặc Chuyển khoản. Người nộp không
    phải chủ hộ thì ghi tên vào ô **Người nộp**; để trống thì phiếu ghi tên chủ
    hộ.
-5. Đối chiếu hộ và **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận thu**.
+5. Đối chiếu hộ và **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận
+   thu**. Hộ nộp hết thì bấm **Thu tất cả**, đọc lại hộ, số khoản, tổng tiền,
+   hình thức trong hộp hỏi rồi bấm nút **Thu …**; công nợ của hộ về 0. Bấm
+   **Hủy** thì chưa lưu gì.
 
 ![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
 
 Lập phiếu xong, bấm **In biên lai** cạnh câu báo để xem trước và in ngay (mục
 12).
 
-Bấm **Xác nhận thu** là phiếu được lập ngay, không hỏi lại. Mỗi khoản thu đủ
+Bấm **Xác nhận thu** là phiếu được lập ngay, không hỏi lại. Chuyển qua lại giữa
+ba tab không mất dữ liệu đang nhập; mỗi tab tự đọc lại số mới nhất. Mỗi khoản thu đủ
 hoặc chưa thu, không thu một phần của một khoản. Lập nhầm thì hủy phiếu (mục
 12) rồi lập lại.
 

@@ -48,4 +48,21 @@ class DieuHuongTest {
         }
         assertEquals(List.of(ManHinh.CHOT_CONG_NO), daMo);
     }
+
+    @Test
+    void moSanChiCoTrongLucMoMan() {
+        List<Object> nhan = new ArrayList<>();
+        DieuHuong.datCachMo(man -> nhan.add(
+                DieuHuong.moSan(Integer.class).orElse(-1)));
+        try {
+            DieuHuong.yeuCauMo(ManHinh.NO_DONG, 1);
+            DieuHuong.yeuCauMo(ManHinh.NO_DONG);
+            DieuHuong.yeuCauMo(ManHinh.NO_DONG, "khác kiểu");
+        } finally {
+            DieuHuong.datCachMo(man -> { });
+        }
+
+        assertEquals(List.of(1, -1, -1), nhan);
+        assertTrue(DieuHuong.moSan(Integer.class).isEmpty());
+    }
 }

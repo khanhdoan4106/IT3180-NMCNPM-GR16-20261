@@ -24,16 +24,31 @@ endif
 
 |Người dùng|
 repeat
-  :[1] Chọn khoản cần thu hoặc nhấn "Thu tất cả";
+  :[1] Chọn khoản cần thu
+  (thu tất cả thì bỏ qua bước này);
   |View|
   :[2] Hiển thị tổng tiền tự cộng;
   |Người dùng|
   :[3] Chọn hình thức thanh toán, nhập người nộp,
-  ghi chú (nếu có), nhấn "Xác nhận thu";
+  ghi chú (nếu có), nhấn "Xác nhận thu"
+  hoặc "Thu tất cả";
   |Controller|
 backward :[4a, 4b] Báo chưa chọn khoản
 hoặc hình thức thanh toán;
 repeat while (Đã chọn khoản và hình thức?) is (Không) not (Có)
+if (Nhấn "Thu tất cả"?) then (Có)
+  |View|
+  :[3a] Chọn hết các khoản, hỏi lại hộ,
+  số khoản, tổng tiền, hình thức;
+  |Người dùng|
+  if (Đồng ý?) then (Không)
+    :[3a] Bấm Hủy, không lưu gì;
+    stop
+  else (Có)
+  endif
+else (Không)
+endif
+|Controller|
 :[4] Gọi Service;
 
 |Service|

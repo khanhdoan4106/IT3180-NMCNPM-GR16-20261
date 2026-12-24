@@ -30,8 +30,7 @@
                 <VBox spacing="4" HBox.hgrow="ALWAYS">
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
-                               onAction="#timKiem"
-                               onKeyReleased="#timKiem"/>
+                               onAction="#timKiem"/>
                     <Label fx:id="lblKhongThay" styleClass="thong-bao-loi"
                            wrapText="true" minHeight="-Infinity" visible="false"/>
                 </VBox>
@@ -39,6 +38,14 @@
                        minWidth="-Infinity"/>
                 <Button text="Tải lại" onAction="#taiLai"
                         minWidth="-Infinity"/>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Button fx:id="nutThu" text="Thu tiền hộ này"
+                        onAction="#thuHoNay" styleClass="nut-chinh"
+                        minWidth="-Infinity"/>
+                <Label fx:id="nhanVaoThu" styleClass="chu-goi-y"
+                       wrapText="true" minHeight="-Infinity"
+                       maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             </HBox>
             <TableView fx:id="bangHo" prefHeight="244">
                 <columns>
@@ -78,9 +85,9 @@
                 </columns>
             </TableView>
             <HBox spacing="12" alignment="CENTER_RIGHT">
-                <Label text="Tổng còn nợ:" styleClass="chu-phu"/>
+                <Label minWidth="-Infinity" text="Tổng còn nợ:" styleClass="chu-phu"/>
                 <Label fx:id="nhanTongCongNo" text="0 đ"
-                       styleClass="gia-tri-chi-xem"/>
+                       minWidth="-Infinity" styleClass="gia-tri-chi-xem"/>
             </HBox>
         </VBox>
     </VBox>

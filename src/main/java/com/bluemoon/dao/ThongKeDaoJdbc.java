@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.CongNoConLai;
 import com.bluemoon.model.ThongKeCongNoThang;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -17,14 +18,29 @@ import java.util.List;
 /** Bản JDBC của {@link ThongKeDao}. */
 public class ThongKeDaoJdbc implements ThongKeDao {
 
+    /** Thêm "<>" (tiền chung cư) hoặc "=" (thu hộ) vào chỗ %s. */
     private static final String SQL_TONG_THU =
             "SELECT COALESCE(SUM(ct.so_tien), 0) "
             + "FROM phieu_thu_chi_tiet ct "
             + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
             + "JOIN khoan_phi kp ON kp.id = ct.khoan_phi_id "
             + "WHERE p.da_huy = FALSE "
-            + "AND kp.cach_tinh <> 'THU_HO' "
+            + "AND kp.cach_tinh %s 'THU_HO' "
             + "AND p.thoi_diem >= ? AND p.thoi_diem < ?";
+
+    /** Điều kiện giống NoDongDaoJdbc nên hai màn luôn khớp nhau. */
+    private static final String SQL_CON_NO =
+            "SELECT COALESCE(SUM(t.no), 0), "
+            + "COALESCE(SUM(t.so_thang >= ?), 0) "
+            + "FROM (SELECT SUM(pn.so_tien) AS no, "
+            + "COUNT(DISTINCT pn.dot_thu_id) AS so_thang "
+            + "FROM phai_nop pn "
+            + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
+            + "WHERE kp.loai = 'BAT_BUOC' AND pn.so_tien > 0 "
+            + "AND NOT EXISTS (SELECT 1 FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu pt ON pt.id = ct.phieu_thu_id "
+            + "WHERE ct.phai_nop_id = pn.id AND pt.da_huy = FALSE) "
+            + "GROUP BY pn.ho_id) t";
 
     private static final String SQL_CONG_NO_THEO_THANG =
             "SELECT dt.thang, COALESCE(SUM(pn.so_tien), 0) "
@@ -77,13 +93,38 @@ public class ThongKeDaoJdbc implements ThongKeDao {
 
     @Override
     public BigDecimal tongThu(LocalDateTime tu, LocalDateTime den) {
+        return tongTien("<>", tu, den);
+    }
+
+    @Override
+    public BigDecimal tongThuHo(LocalDateTime tu, LocalDateTime den) {
+        return tongTien("=", tu, den);
+    }
+
+    @Override
+    public CongNoConLai congNoConLai(int soThang) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_CON_NO)) {
+            lenh.setInt(1, soThang);
+            try (ResultSet kq = lenh.executeQuery()) {
+                kq.next();
+                return new CongNoConLai(kq.getBigDecimal(1), kq.getInt(2));
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private BigDecimal tongTien(String soSanh, LocalDateTime tu,
+            LocalDateTime den) {
         if (tu == null || den == null || !tu.isBefore(den)) {
             throw new IllegalArgumentException(
                     "Khoảng thời gian thống kê không hợp lệ.");
         }
         try (Connection ketNoi = nguonKetNoi.moKetNoi();
                 PreparedStatement lenh = ketNoi.prepareStatement(
-                        SQL_TONG_THU)) {
+                        SQL_TONG_THU.formatted(soSanh))) {
             // Không qua Timestamp: máy đặt múi giờ khác sẽ lệch mốc tháng.
             lenh.setObject(1, tu);
             lenh.setObject(2, den);

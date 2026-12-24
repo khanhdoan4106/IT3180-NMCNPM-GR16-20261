@@ -16,6 +16,7 @@ import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
@@ -155,7 +156,8 @@ public class ChotCongNoController {
                 return null;
             }
         });
-        cboThang.setValue(hienTai);
+        cboThang.setValue(DieuHuong.moSan(YearMonth.class)
+                .filter(cacThang::contains).orElse(hienTai));
         cboThang.valueProperty().addListener((o, cu, moi) -> {
             anThongBao();
             taiThang();
@@ -378,7 +380,8 @@ public class ChotCongNoController {
             if (dot.isPresent()) {
                 hienNhanThang(true);
                 lblTrangThaiThang.setText("Chốt lúc "
-                        + dot.get().ngayChot().format(GIO_CHOT) + ".");
+                        + dot.get().ngayChot().format(GIO_CHOT)
+                        + ", người chốt " + dot.get().tenNguoiChot() + ".");
                 BigDecimal tong = BigDecimal.ZERO;
                 for (PhaiNop pn : danhSachThang) {
                     tong = tong.add(pn.soTien());

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.ThongKeDao;
+import com.bluemoon.model.CongNoConLai;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.VaiTro;
@@ -96,6 +97,23 @@ class ThongKeServiceTest {
                 service::tongThuThangHienTai);
     }
 
+    @Test
+    void thuHoVaConNoChoCaHaiVaiTroChanNguoiKhac() {
+        DaoGiaLap dao = new DaoGiaLap(new BigDecimal("5000"));
+        ThongKeService service = new ThongKeService(dao, DONG_HO);
+        for (VaiTro vaiTro : VaiTro.values()) {
+            PhienDangNhap.batDau(new NguoiDung(1, "a", "A", vaiTro));
+            assertEquals(new BigDecimal("7000"),
+                    service.thuHoThangHienTai());
+            // Số hộ đếm từ 3 tháng, như màn Hộ nợ đọng.
+            assertEquals(new CongNoConLai(new BigDecimal("5000"), 3),
+                    service.congNoConLai());
+        }
+        PhienDangNhap.ketThuc();
+        assertThrows(LoiKhongCoQuyen.class, service::thuHoThangHienTai);
+        assertThrows(LoiKhongCoQuyen.class, service::congNoConLai);
+    }
+
     private static final class DaoGiaLap implements ThongKeDao {
 
         private final BigDecimal tong;
@@ -114,6 +132,18 @@ class ThongKeServiceTest {
             this.tu = tu;
             this.den = den;
             return tong;
+        }
+
+        @Override
+        public BigDecimal tongThuHo(LocalDateTime tu, LocalDateTime den) {
+            this.tu = tu;
+            this.den = den;
+            return new BigDecimal("7000");
+        }
+
+        @Override
+        public CongNoConLai congNoConLai(int soThang) {
+            return new CongNoConLai(tong, soThang);
         }
 
         @Override

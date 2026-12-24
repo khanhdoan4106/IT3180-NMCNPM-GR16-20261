@@ -5,8 +5,8 @@ import com.bluemoon.dao.TraCuuPhiDaoJdbc;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
-import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
@@ -16,9 +16,12 @@ import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
@@ -68,6 +71,12 @@ public class TraCuuPhiController {
     @FXML private TableColumn<KhoanNo, String> cotHanNop;
     @FXML private TableColumn<KhoanNo, String> cotSoTien;
     @FXML private Label nhanTongCongNo;
+    @FXML private Button nutThu;
+    @FXML private Label nhanVaoThu;
+
+    private Consumer<HoTraCuuPhi> khiThu = ho -> { };
+    /** Nút Tải lại xóa ô tìm rồi tự đọc, không để ô tìm đọc thêm lần nữa. */
+    private boolean dangXoaTim;
 
     /** Khởi tạo controller mặc định. */
     public TraCuuPhiController() {
@@ -110,7 +119,60 @@ public class TraCuuPhiController {
             }
         });
 
+        nhanVaoThu.textProperty().bind(Bindings.createStringBinding(
+                () -> cauVaoThu(bangHo.getSelectionModel().getSelectedItem()),
+                bangHo.getSelectionModel().selectedItemProperty()));
+        nutThu.disableProperty().bind(nhanVaoThu.textProperty().isNotEmpty());
+        oTimKiem.textProperty().addListener((o, cu, moi) -> {
+            if (!dangXoaTim) {
+                timKiem();
+            }
+        });
+
         taiDanhSachHo("");
+    }
+
+    /**
+     * Vì sao chưa thu được hộ đang chọn.
+     *
+     * @param ho hộ đang chọn, {@code null} khi chưa chọn
+     * @return câu cạnh nút "Thu tiền hộ này"; rỗng khi thu được
+     */
+    static String cauVaoThu(HoTraCuuPhi ho) {
+        if (ho == null) {
+            return "Chọn một hộ để thu tiền.";
+        }
+        return ho.soKhoanNo() > 0 ? "" : "Hộ " + ho.maCanHo()
+                + " không còn khoản bắt buộc nào chưa đóng.";
+    }
+
+    /**
+     * Việc làm khi bấm "Thu tiền hộ này".
+     *
+     * @param viec nhận hộ đang chọn
+     */
+    void datKhiThu(Consumer<HoTraCuuPhi> viec) {
+        khiThu = viec;
+    }
+
+    @FXML
+    private void thuHoNay() {
+        HoTraCuuPhi ho = bangHo.getSelectionModel().getSelectedItem();
+        if (ho != null) {
+            khiThu.accept(ho);
+        }
+    }
+
+    /** Đọc lại, giữ chữ đang tìm và hộ đang chọn. */
+    void capNhat() {
+        anLoi();
+        HoTraCuuPhi cu = bangHo.getSelectionModel().getSelectedItem();
+        double cuon = cuonTrang.getVvalue();
+        taiDanhSachHo(oTimKiem.getText());
+        if (cu != null) {
+            CotBang.chonDong(bangHo, h -> h.hoId() == cu.hoId());
+        }
+        cuonTrang.setVvalue(cuon);
     }
 
     @FXML
@@ -122,7 +184,9 @@ public class TraCuuPhiController {
     @FXML
     private void taiLai() {
         anLoi();
+        dangXoaTim = true;
         oTimKiem.clear();
+        dangXoaTim = false;
         taiDanhSachHo("");
     }
 

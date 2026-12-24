@@ -18,6 +18,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   thực hiện, loại thao tác; tìm trong đối tượng và nội dung không cần dấu; mỗi
   lần hiện 200 dòng, có "Xem thêm"; chọn một dòng để đọc đủ nội dung (giả định
   79).
+- Trang chính: thẻ "Còn nợ" (mọi tháng đã chốt, gồm thu hộ), dòng thu hộ dưới
+  số đã thu, dòng công nợ có tên tháng ở khung biểu đồ; bấm thẻ hoặc nhấn Enter
+  để mở màn liên quan; tác vụ nhanh riêng cho từng vai trò; rê chuột vào cột
+  thấy tháng và số tiền đủ (giả định 83, 86).
+- Nhắc chốt cả các tháng bị bỏ quên trong 6 tháng gần nhất, nút mở đúng tháng
+  (giả định 84).
+- Tra cứu phí: nút "Thu tiền hộ này" mở tab thu tiền với hộ đã chọn sẵn.
 - Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, số biên lai tìm
   trong mọi tháng; có cột Hình thức và khung chi tiết phiếu. Bỏ mức chặn 500
   phiếu, danh sách tải từng phần (giả định 80).
@@ -58,6 +65,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 Các lỗi chọn từ lượt kiểm tra toàn ứng dụng sau v2.0.1; không đổi cấu trúc
 CSDL.
 
+- "Thu tất cả" lập phiếu thật: hỏi lại hộ, số khoản, tổng tiền, hình thức rồi
+  lưu, công nợ về 0 (AC-033). Trước đây nút chỉ đánh dấu các khoản (giả định
+  85).
+- Ba tab Thu phí luôn cùng số liệu: lập phiếu ở tab này thì tab kia đúng ngay
+  khi chuyển sang, dữ liệu đang nhập dở còn nguyên. "Tải lại" không còn xóa
+  tiền quỹ và khoản đã đánh dấu.
+- Tháng đã chốt mà không ai phải nộp ghi "Không có khoản phải nộp", không ghi
+  0%.
+- Ngày trên thanh đầu và "Ngày thu dự kiến" tự đổi khi sang ngày mới
+  (`HomNay`).
+- Nút "Bỏ chọn" mờ khi chưa chọn khoản nào; Chốt công nợ ghi cả người chốt; dán
+  bằng chuột vào ô tìm ở Tra cứu phí cũng lọc.
 - Bảng: bấm tiêu đề cột tiền, đơn giá, diện tích, số xe, số tháng, ngày thì
   xếp theo giá trị, không theo chữ; ô trống luôn ở cuối. Áp dụng cho mọi bảng
   (`CotBang`, `SoSanhO`).
