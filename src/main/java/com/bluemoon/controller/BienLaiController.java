@@ -54,6 +54,9 @@ public class BienLaiController {
     /** Bảng hẹp hơn mức này thì bớt cột, xem {@link #cauHinhBang}. */
     private static final double BANG_HEP = 1000;
 
+    /** Từ mức này đủ chỗ cho hình thức, ngày thu trên một dòng. */
+    private static final double BANG_VUA = 850;
+
     /** Danh sách cạnh chi tiết: hình thức, ngày thu đọc ở chi tiết. */
     private static final double BANG_RAT_HEP = 700;
 
@@ -195,8 +198,9 @@ public class BienLaiController {
             boolean ratHep = moi.doubleValue() < BANG_RAT_HEP;
             cotHinhThuc.setVisible(!ratHep);
             cotNgay.setVisible(!ratHep);
+            boolean gon = moi.doubleValue() < BANG_VUA;
             for (int i = 0; i < cacCot.size(); i++) {
-                cacCot.get(i).setPrefWidth(hep ? RONG_HEP[i] : rong[i]);
+                cacCot.get(i).setPrefWidth(gon ? RONG_HEP[i] : rong[i]);
             }
         });
         bangPhieu.getSelectionModel().selectedItemProperty()
