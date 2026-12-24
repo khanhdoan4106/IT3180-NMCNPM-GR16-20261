@@ -66,6 +66,9 @@ public class BienLaiController {
      */
     private static final double[] RONG_HEP = {170, 134, 74, 112, 158};
 
+    /** Như trên, khi hình thức và ngày thu vừa đủ một dòng. */
+    private static final double[] RONG_VUA = {166, 136, 128, 164, 150};
+
     private final BienLaiService bienLai;
     private final InBienLai inBienLai;
     private final PhieuThuService phieuThu;
@@ -198,9 +201,10 @@ public class BienLaiController {
             boolean ratHep = moi.doubleValue() < BANG_RAT_HEP;
             cotHinhThuc.setVisible(!ratHep);
             cotNgay.setVisible(!ratHep);
-            boolean gon = moi.doubleValue() < BANG_VUA;
+            double[] gon = moi.doubleValue() < BANG_VUA
+                    ? RONG_HEP : RONG_VUA;
             for (int i = 0; i < cacCot.size(); i++) {
-                cacCot.get(i).setPrefWidth(gon ? RONG_HEP[i] : rong[i]);
+                cacCot.get(i).setPrefWidth(hep ? gon[i] : rong[i]);
             }
         });
         bangPhieu.getSelectionModel().selectedItemProperty()

@@ -66,7 +66,7 @@
                                          text="Hình&#10;thức"
                                          prefWidth="130"/>
                             <TableColumn fx:id="cotNgay" text="Ngày thu"
-                                         prefWidth="157"/>
+                                         prefWidth="173"/>
                             <TableColumn fx:id="cotNguoiThu" text="Người thu"
                                          styleClass="cot-nhan-dien"
                                          prefWidth="200" minWidth="100"/>
