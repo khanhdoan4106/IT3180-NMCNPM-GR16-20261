@@ -2,12 +2,10 @@ package com.bluemoon.controller;
 
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.HomNay;
-import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import java.time.LocalDate;
 import java.util.function.Function;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
@@ -51,22 +49,7 @@ final class HanNopTheoBang {
         });
         CotBang.hienDuNoiDung(cotKhoan, dong -> cotHan.isVisible() ? null
                 : hanDuoiTen(han.apply(dong), HomNay.ngay().get()),
-                dong -> "han-nop " + MucDo.lop(MucDo.hanNop(
-                        han.apply(dong), HomNay.ngay().get())));
-        cotHan.setCellFactory(c -> new TableCell<>() {
-            @Override
-            protected void updateItem(String chu, boolean trong) {
-                super.updateItem(chu, trong);
-                S dong = trong ? null : getTableRow().getItem();
-                setText(dong == null ? null : chu);
-                getStyleClass().remove("han-nop");
-                if (dong != null) {
-                    getStyleClass().add("han-nop");
-                    MucDo.dat(this, MucDo.hanNop(han.apply(dong),
-                            HomNay.ngay().get()));
-                }
-            }
-        });
+                dong -> "han-nop");
         bang.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
             boolean nho = moi.doubleValue() < BANG_NHO;

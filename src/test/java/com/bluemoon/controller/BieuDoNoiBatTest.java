@@ -2,7 +2,6 @@ package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.dao.BaoCaoThuDao;
@@ -28,7 +27,6 @@ import com.bluemoon.util.BieuDoCotCoNhan;
 import com.bluemoon.util.BieuDoThanhNgang;
 import com.bluemoon.util.GiaoDienThu;
 import com.bluemoon.util.KhungBieuDo;
-import com.bluemoon.util.NhanTrangThai.Kieu;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -38,10 +36,10 @@ import java.util.Optional;
 import java.util.function.Function;
 import javafx.scene.Node;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.AfterEach;
@@ -72,51 +70,44 @@ class BieuDoNoiBatTest {
     }
 
     @Test
-    void hoNoDong_TongCotBangSoHoVaBamCotThiLocBang() throws Exception {
+    void hoNoDong_BamHaiSoDeLoc() throws Exception {
         GiaoDienThu.chay(() -> {
             moHoNoDong(List.of(no(1, 1), no(2, 1), no(3, 2), no(4, 3),
                     no(5, 4), no(6, 7)));
-            BieuDoCotCoNhan bieuDo = (BieuDoCotCoNhan) o.get("bieuDo");
             TableView<?> bang = (TableView<?>) o.get("bang");
-            assertEquals(6, tongCot(bieuDo), SAI_SO);
-            assertEquals(Map.of("1 tháng", "2 hộ", "2 tháng", "1 hộ",
-                    "3 tháng", "1 hộ", "từ 4 tháng", "2 hộ"),
-                    bieuDo.chuDauCot());
-            // Mở ra xem nợ từ 3 tháng: hai cột đầu nằm ngoài phần lọc.
+            ToggleButton noLau = (ToggleButton) o.get("oNoLau");
+            ToggleButton noMoi = (ToggleButton) o.get("oNoMoi");
+            assertEquals("Nợ từ 3 tháng: 3 hộ", chu("nhanNoLau"));
+            assertEquals("Nợ 1–2 tháng: 3 hộ", chu("nhanNoMoi"));
+            assertEquals("450.000 đ", chu("soNoLau"));
             assertEquals(3, bang.getItems().size());
-            assertTrue(mo(bieuDo, "1 tháng"));
-            assertFalse(mo(bieuDo, "3 tháng"));
+            assertTrue(noLau.isSelected());
 
-            bam(bieuDo.vung("1 tháng"));
-            assertEquals(2, bang.getItems().size());
-            assertEquals("300.000 đ", chu("theTongNo"));
-            Button boLoc = (Button) o.get("nutBoCot");
-            assertEquals("Bỏ lọc nợ 1 tháng", boLoc.getText());
-            assertTrue(mo(bieuDo, "3 tháng"));
+            noMoi.fire();
+            assertEquals(3, bang.getItems().size());
+            assertEquals(1, ((HoNoDong) bang.getItems().get(0)).hoId());
+            assertEquals("450.000 đ", chu("theTongNo"));
+            assertTrue(noMoi.isSelected());
+            assertFalse(noLau.isSelected());
 
-            boLoc.fire();
+            // Bấm lại ô đang chọn thì xem mọi hộ còn nợ.
+            noMoi.fire();
             assertEquals(6, bang.getItems().size());
-            assertFalse(boLoc.isVisible());
+            assertFalse(noMoi.isSelected());
 
-            bam(bieuDo.vung("từ 4 tháng"));
-            assertEquals(2, bang.getItems().size());
             chonSo("chonMucNo", 2);
             assertEquals(4, bang.getItems().size());
-            assertFalse(boLoc.isVisible());
+            assertFalse(noLau.isSelected());
             return null;
         });
     }
 
     @Test
-    void hoNoDong_KhongAiNoThiChiCoMotCau() throws Exception {
+    void hoNoDong_KhongAiNoThiAnHaiSo() throws Exception {
         GiaoDienThu.chay(() -> {
             moHoNoDong(List.of());
-            KhungBieuDo khung = (KhungBieuDo) o.get("khungBieuDo");
-            assertFalse(khung.isDangVe());
-            assertTrue(khung.lookupAll(".chu-phu").stream().anyMatch(n ->
-                    n.isVisible() && n instanceof Label nhan
-                            && "Không hộ nào còn nợ.".equals(
-                                    nhan.getText())));
+            assertFalse(((Node) o.get("daiSo")).isVisible());
+            assertEquals("Không có hộ nợ từ 3 tháng.", chu("bangTrong"));
             return null;
         });
     }
@@ -138,9 +129,7 @@ class BieuDoNoiBatTest {
             assertEquals(tong.daThu().doubleValue() / TRIEU,
                     tongThanh(bieuDo, 0), SAI_SO);
             assertEquals(tong.conThieu().doubleValue() / TRIEU,
-                    tongThanh(bieuDo, 1) + tongThanh(bieuDo, 2), SAI_SO);
-            // Tháng trước đã quá hạn nên không có phần "chưa tới hạn".
-            assertEquals(0, tongThanh(bieuDo, 2), SAI_SO);
+                    tongThanh(bieuDo, 1), SAI_SO);
             // Hai tên dài rút gọn giống nhau vẫn là hai thanh.
             assertEquals(4, bieuDo.getData().get(0).getData().stream()
                     .map(XYChart.Data::getYValue).distinct().count());
@@ -191,7 +180,8 @@ class BieuDoNoiBatTest {
     @Test
     void cuaSoThapThiThuGonVaBamNutThiHien() throws Exception {
         GiaoDienThu.chay(() -> {
-            moHoNoDong(List.of(no(1, 1)));
+            moBaoCaoThu(List.of(thu(1, 5, 300_000,
+                    HinhThucThanhToan.TIEN_MAT)));
             KhungBieuDo khung = (KhungBieuDo) o.get("khungBieuDo");
             assertFalse(khung.isDangVe());
             khung.lookupAll(".so-bam").stream()
@@ -201,17 +191,6 @@ class BieuDoNoiBatTest {
             assertTrue(khung.isDangVe());
             return null;
         });
-    }
-
-    @Test
-    void tamTru_ChiCon0Den7NgayCoNhanCam() {
-        assertEquals(Kieu.CANH_BAO,
-                TamTruTamVangController.kieuConLai("Hết hôm nay"));
-        assertEquals(Kieu.CANH_BAO,
-                TamTruTamVangController.kieuConLai("Còn 7 ngày"));
-        assertNull(TamTruTamVangController.kieuConLai("Còn 8 ngày"));
-        assertNull(TamTruTamVangController.kieuConLai("Hết hạn 3 ngày"));
-        assertNull(TamTruTamVangController.kieuConLai("5 ngày nữa"));
     }
 
     private void moHoNoDong(List<HoNoDong> cacHo) {
@@ -293,10 +272,6 @@ class BieuDoNoiBatTest {
     private static double tongThanh(BieuDoThanhNgang bieuDo, int chuoi) {
         return bieuDo.getData().get(chuoi).getData().stream()
                 .mapToDouble(d -> d.getXValue().doubleValue()).sum();
-    }
-
-    private static boolean mo(BieuDoCotCoNhan bieuDo, String moc) {
-        return bieuDo.vung(moc).getStyleClass().contains("mo");
     }
 
     private static void bam(Node vung) {

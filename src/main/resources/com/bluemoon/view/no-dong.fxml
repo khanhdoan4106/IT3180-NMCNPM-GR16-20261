@@ -9,15 +9,10 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.chart.CategoryAxis?>
-<?import javafx.scene.chart.NumberAxis?>
-<?import com.bluemoon.util.DaiSo?>
-<?import com.bluemoon.util.HangTongHop?>
-<?import com.bluemoon.util.KhungBieuDo?>
-<?import com.bluemoon.util.BieuDoCotCoNhan?>
 
 <!-- Danh sách hộ còn nợ phí bắt buộc (gồm thu hộ), mặc định từ ba tháng đã
      chốt; các khoản còn nợ của hộ đang chọn nằm cùng khung. -->
@@ -44,39 +39,33 @@
                       minWidth="-Infinity"/>
             <Label fx:id="nhanSoDong" styleClass="so-dong"
                    minWidth="-Infinity"/>
-            <Button fx:id="nutBoCot" onAction="#boCot" minWidth="-Infinity"
-                    visible="false"/>
         </HBox>
-        <HangTongHop>
-            <KhungBieuDo fx:id="khungBieuDo" tieuDe="Số hộ theo số tháng nợ"
-                         donVi="Hộ">
-                <BieuDoCotCoNhan fx:id="bieuDo" styleClass="bieu-do-no"
-                                 animated="false" legendVisible="false"
-                                 prefHeight="150" minHeight="150">
-                    <xAxis>
-                        <CategoryAxis label="Số tháng nợ"/>
-                    </xAxis>
-                    <yAxis>
-                        <NumberAxis fx:id="trucSoHo" autoRanging="false"
-                                    minorTickVisible="false"/>
-                    </yAxis>
-                </BieuDoCotCoNhan>
-            </KhungBieuDo>
-            <DaiSo fx:id="daiSo" soCotGap="1">
-                <VBox styleClass="muc-so, y-xau">
-                    <Label fx:id="nhanNoLau" styleClass="nhan-truong"
-                           minWidth="-Infinity"/>
-                    <Label fx:id="soNoLau" styleClass="so-quan-trong"
-                           minWidth="-Infinity"/>
-                </VBox>
-                <VBox styleClass="muc-so, y-canh-bao">
-                    <Label fx:id="nhanNoMoi" styleClass="nhan-truong"
-                           minWidth="-Infinity"/>
-                    <Label fx:id="soNoMoi" styleClass="so-quan-trong"
-                           minWidth="-Infinity"/>
-                </VBox>
-            </DaiSo>
-        </HangTongHop>
+        <HBox fx:id="daiSo" styleClass="dai-so">
+            <ToggleButton fx:id="oNoLau" styleClass="o-so-loc"
+                          contentDisplay="GRAPHIC_ONLY" prefWidth="1"
+                          maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                <graphic>
+                    <VBox>
+                        <Label fx:id="nhanNoLau" styleClass="nhan-truong"
+                               minWidth="-Infinity"/>
+                        <Label fx:id="soNoLau" styleClass="so-quan-trong"
+                               minWidth="-Infinity"/>
+                    </VBox>
+                </graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="oNoMoi" styleClass="o-so-loc"
+                          contentDisplay="GRAPHIC_ONLY" prefWidth="1"
+                          maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                <graphic>
+                    <VBox>
+                        <Label fx:id="nhanNoMoi" styleClass="nhan-truong"
+                               minWidth="-Infinity"/>
+                        <Label fx:id="soNoMoi" styleClass="so-quan-trong"
+                               minWidth="-Infinity"/>
+                    </VBox>
+                </graphic>
+            </ToggleButton>
+        </HBox>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
