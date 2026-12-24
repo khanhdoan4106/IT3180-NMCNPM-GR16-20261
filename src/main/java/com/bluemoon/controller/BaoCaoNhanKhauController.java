@@ -228,7 +228,8 @@ public class BaoCaoNhanKhauController {
             CotBang.daTai(bang);
             if (duLieu.isEmpty()) {
                 bangTrong.setText("Không có nhân khẩu " + tenLoai()
-                        + " ngày " + ngay.format(NGAY) + ".");
+                        + " ngày " + ngay.format(NGAY)
+                        + ". Chọn loại hoặc ngày khác.");
             }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();

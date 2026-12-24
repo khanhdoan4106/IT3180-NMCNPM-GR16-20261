@@ -199,8 +199,7 @@ public class NhatKyController {
             TrangDuLieu<NhatKy> trang =
                     nhatKyService.tim(boLoc(), null, soDong);
             CotBang.daTai(bangNhatKy);
-            bangTrong.setText("Không có thao tác nào khớp bộ lọc. Chọn "
-                    + "khoảng ngày rộng hơn hoặc bỏ bớt điều kiện.");
+            bangTrong.setText(cauBangTrong(boLoc(), LocalDate.now()));
             CotBang.napGiuCho(bangNhatKy, trang.cacDong(), NhatKy::id);
             CotBang.chonDongDau(bangNhatKy);
             hienSoDong(trang.tong());
@@ -232,6 +231,25 @@ public class NhatKyController {
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
         }
+    }
+
+    /**
+     * Câu trong bảng khi không có dòng nào.
+     *
+     * @param loc bộ lọc đang dùng
+     * @param homNay ngày hôm nay
+     * @return chưa đổi bộ lọc thì nói vì sao trống, đã lọc thì nói cách bỏ
+     */
+    static String cauBangTrong(LocNhatKy loc, LocalDate homNay) {
+        LocNhatKy macDinh = LocNhatKy.macDinh(homNay);
+        boolean chuaLoc = loc.tenDangNhap() == null && loc.thaoTac() == null
+                && (loc.tuKhoa() == null || loc.tuKhoa().isBlank())
+                && macDinh.tuNgay().equals(loc.tuNgay())
+                && macDinh.denNgay().equals(loc.denNgay());
+        return chuaLoc ? "30 ngày qua chưa có thao tác nào. Chọn từ ngày "
+                + "sớm hơn để xem các thao tác cũ."
+                : "Không có thao tác nào khớp bộ lọc. Chọn khoảng ngày rộng "
+                + "hơn hoặc bỏ bớt điều kiện.";
     }
 
     private LocNhatKy boLoc() {
