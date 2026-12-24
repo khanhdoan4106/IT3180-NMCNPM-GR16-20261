@@ -4,11 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.bluemoon.model.CongNoConLai;
 import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +21,9 @@ import org.junit.jupiter.api.Test;
  * thu trên đầu cột biểu đồ thu phí sáu tháng.
  */
 class TrangChinhControllerTest {
+
+    private static final LocalDate GIUA_THANG_12 =
+            LocalDate.of(2026, 12, 15);
 
     @Test
     void tacVuNhanhChiGomManVaiTroDuocMo() {
@@ -50,23 +55,22 @@ class TrangChinhControllerTest {
                 "0", "500000", false);
 
         Map<String, String> chu = TrangChinhController.tyLeTrenDauCot(
-                List.of(thang10, thang11, thang12));
+                List.of(thang10, thang11, thang12), GIUA_THANG_12);
 
-        assertEquals(List.of("10/2026", "11/2026"),
-                List.copyOf(chu.keySet()));
+        assertEquals(List.of("10/2026", "11/2026",
+                "12/2026\nTháng này"), List.copyOf(chu.keySet()));
         assertEquals(thang10.tyLeThu() + "%", chu.get("10/2026"));
         assertEquals("70%", chu.get("10/2026"));
         // Giả định 46: làm tròn xuống (66,66...% thành 66%).
         assertEquals("66%", chu.get("11/2026"));
-        assertEquals("12/2026\nChưa chốt",
-                TrangChinhController.nhanMoc(thang12));
-        assertFalse(chu.containsKey(TrangChinhController.nhanMoc(thang12)));
+        assertEquals("Chưa chốt", chu.get(TrangChinhController.nhanMoc(
+                thang12, GIUA_THANG_12)));
     }
 
     @Test
     void tyLeTrenDauCot_ThangChotKhongCoKhoanNaoThiGhiRoBangChu() {
         Map<String, String> chu = TrangChinhController.tyLeTrenDauCot(
-                List.of(thang(9, "0", "0", "0", "0", true)));
+                List.of(thang(9, "0", "0", "0", "0", true)), GIUA_THANG_12);
 
         assertEquals(Map.of("09/2026",
                 TrangChinhController.KHONG_PHAI_NOP), chu);
@@ -87,10 +91,23 @@ class TrangChinhControllerTest {
     }
 
     @Test
-    void reChuotVaoCotThayThangTenPhanVaSoTienDu() {
-        assertEquals("Tháng 12/2026, Còn nợ: 1.234.567.891 đ",
-                TrangChinhController.chuThichCot("12/2026", "Còn nợ",
-                        new BigDecimal("1234567891")));
+    void reChuotVaoCotDuBonSo() {
+        assertEquals("Tháng 11/2026\nPhải thu: 1.000.000 đ\n"
+                + "Đã thu: 700.000 đ (trễ hạn 100.000 đ)\n"
+                + "Còn nợ: 300.000 đ\nTỷ lệ đã thu: 70%",
+                TrangChinhController.cauReChuot(thang(11, "1000000",
+                        "600000", "100000", "300000", true)));
+        assertEquals("Tháng 12/2026\nChưa chốt công nợ",
+                TrangChinhController.cauReChuot(
+                        thang(12, "0", "0", "0", "0", false)));
+    }
+
+    @Test
+    void theConNoGhiHoNoLauHoacDaThuDu() {
+        assertEquals("2 hộ nợ từ 3 tháng", TrangChinhController.cauNoLau(
+                new CongNoConLai(new BigDecimal("5000"), 2)));
+        assertEquals("Đã thu đủ", TrangChinhController.cauNoLau(
+                new CongNoConLai(BigDecimal.ZERO, 0)));
     }
 
     @Test

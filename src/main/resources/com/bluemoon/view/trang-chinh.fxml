@@ -18,6 +18,7 @@
 <?import com.bluemoon.util.DinhDangSoTruc?>
 <?import com.bluemoon.util.HinhBieuTuong?>
 <?import com.bluemoon.util.NutGiaiThich?>
+<?import com.bluemoon.util.ThanhTyLe?>
 
 <!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -53,7 +54,7 @@
             </HBox>
             <!-- Thẻ mở được màn liên quan khi vai trò được mở màn đó. -->
             <GridPane fx:id="luoiThe" styleClass="luoi-the">
-                <VBox fx:id="theToiThu" styleClass="the-so-lieu">
+                <VBox fx:id="theToiThu" styleClass="the-so-lieu, y-tot">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="PHIEU_THU" canh="24"/>
@@ -68,7 +69,7 @@
                     <Label fx:id="toiThuTheoHinhThuc" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theHo" styleClass="the-so-lieu">
+                <VBox fx:id="theHo" styleClass="the-so-lieu, y-thong-tin">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="TOA_NHA" canh="24"/>
@@ -79,7 +80,7 @@
                     <Label fx:id="soHo" styleClass="so-lon"
                            minWidth="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theNhanKhau" styleClass="the-so-lieu">
+                <VBox fx:id="theNhanKhau" styleClass="the-so-lieu, y-thong-tin">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="NHOM_NGUOI" canh="24"/>
@@ -96,7 +97,7 @@
                                    minWidth="-Infinity"/>
                     </FlowPane>
                 </VBox>
-                <VBox fx:id="theDaThu" styleClass="the-so-lieu">
+                <VBox fx:id="theDaThu" styleClass="the-so-lieu, y-tot">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="DA_THU" canh="24"/>
@@ -109,7 +110,7 @@
                     <Label fx:id="thuHoThang" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theConNo" styleClass="the-so-lieu">
+                <VBox fx:id="theConNo" styleClass="the-so-lieu, y-trung-tinh">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="NO_DONG" canh="24"/>
@@ -119,10 +120,10 @@
                     </HBox>
                     <Label fx:id="tongConNo" styleClass="so-lon"
                            minWidth="-Infinity"/>
-                    <Label fx:id="soHoNoLau" styleClass="chu-phu"
+                    <Label fx:id="soHoNoLau" styleClass="chu-phu, du"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theHoChuaDu" styleClass="the-so-lieu">
+                <VBox fx:id="theHoChuaDu" styleClass="the-so-lieu, y-trung-tinh">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="CANH_BAO" canh="24"/>
@@ -132,6 +133,7 @@
                     </HBox>
                     <Label fx:id="soHoChuaDu" styleClass="so-lon"
                            minWidth="-Infinity"/>
+                    <ThanhTyLe fx:id="thanhHoChuaDu"/>
                     <Label fx:id="thangHoChuaDu" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
@@ -206,8 +208,9 @@
                     <Label text="Thu phí 6 tháng gần nhất"
                            styleClass="tieu-de-khung" minWidth="-Infinity"/>
                     <NutGiaiThich tieuDe="Số liệu biểu đồ"
-                                  noiDung="Tính theo tháng của khoản, không theo tháng thu tiền.&#10;Không gồm quỹ tự nguyện và thu hộ.&#10;Số trên đầu cột là tỷ lệ đã thu của tháng đã chốt."/>
-                    <Region HBox.hgrow="ALWAYS"/>
+                                  noiDung="Tính theo tháng của khoản, không theo tháng thu tiền.&#10;Không gồm quỹ tự nguyện và thu hộ.&#10;Số trên đầu cột là tỷ lệ đã thu. Bấm một cột để xem từng khoản của tháng đó."/>
+                    <FlowPane fx:id="chuGiai" styleClass="chu-giai" prefWrapLength="320"
+                              HBox.hgrow="ALWAYS"/>
                     <Label fx:id="congNoThangNay"
                            styleClass="gia-tri-chi-xem" wrapText="true"
                            minHeight="-Infinity"/>
@@ -216,21 +219,26 @@
                      trục, không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi
                      xoay). Biểu đồ giãn hết phần còn lại của trang.
                      Tháng đã chốt ghi tỷ lệ thu (%) trên đầu cột. -->
-                <Label text="Triệu đồng" styleClass="don-vi-truc"/>
-                <BieuDoCotCoNhan fx:id="bieuDoCongNo" animated="false"
-                                 legendVisible="true" prefHeight="240.0"
-                                 minHeight="240.0" VBox.vgrow="ALWAYS">
-                    <xAxis>
-                        <CategoryAxis label="Tháng"/>
-                    </xAxis>
-                    <yAxis>
-                        <NumberAxis forceZeroInRange="true">
-                            <tickLabelFormatter>
-                                <DinhDangSoTruc/>
-                            </tickLabelFormatter>
-                        </NumberAxis>
-                    </yAxis>
-                </BieuDoCotCoNhan>
+                <Label fx:id="bieuDoTrong" styleClass="chu-phu"
+                       wrapText="true" minHeight="-Infinity"
+                       visible="false"/>
+                <VBox fx:id="vungBieuDo" VBox.vgrow="ALWAYS">
+                    <Label text="Triệu đồng" styleClass="don-vi-truc"/>
+                    <BieuDoCotCoNhan fx:id="bieuDoCongNo" styleClass="bieu-do-cong-no" animated="false"
+                                     legendVisible="false" prefHeight="240.0"
+                                     minHeight="240.0" VBox.vgrow="ALWAYS">
+                        <xAxis>
+                            <CategoryAxis label="Tháng"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis forceZeroInRange="true">
+                                <tickLabelFormatter>
+                                    <DinhDangSoTruc/>
+                                </tickLabelFormatter>
+                            </NumberAxis>
+                        </yAxis>
+                    </BieuDoCotCoNhan>
+                </VBox>
             </VBox>
         </VBox>
     </ScrollPane>
