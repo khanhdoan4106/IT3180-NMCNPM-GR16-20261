@@ -108,8 +108,8 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                     .atStartOfDay());
             try (ResultSet rs = lenh.executeQuery()) {
                 rs.next();
-                return Optional.ofNullable(rs.getTimestamp(1)).map(
-                        luc -> YearMonth.from(luc.toLocalDateTime()));
+                return Optional.ofNullable(rs.getObject(1,
+                        LocalDateTime.class)).map(YearMonth::from);
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
