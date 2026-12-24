@@ -81,6 +81,7 @@ public class MotBuoc extends HBox {
         Label chu = new Label(ten);
         chu.getStyleClass().add("ten-buoc");
         chu.setMinWidth(Region.USE_PREF_SIZE);
+        DauBatBuoc.gan(chu);
         getChildren().setAll(o, chu);
         for (ThanhBuoc.TrangThai t : ThanhBuoc.TrangThai.values()) {
             pseudoClassStateChanged(t.lop, t == tt);

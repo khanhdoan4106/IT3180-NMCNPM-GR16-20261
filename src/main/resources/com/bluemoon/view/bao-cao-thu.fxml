@@ -86,7 +86,7 @@
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"
                              prefWidth="173"/>
                 <TableColumn fx:id="cotHinhThuc" text="Hình&#10;thức"
-                             prefWidth="130"/>
+                             prefWidth="146"/>
             </columns>
         </TableView>
         <HBox styleClass="thanh-ket">
