@@ -1,5 +1,6 @@
 package com.bluemoon.controller;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -30,5 +31,17 @@ class InBaoCaoNhanKhauTest {
         String giua = ma.substring(taoScene, danTrang);
         assertTrue(giua.contains("trang.resize("),
                 "Phải trang.resize(rộng trang in, ...) trước trang.layout()");
+    }
+
+    @Test
+    void cotChuDaiChiaDeuPhanGiayConLai() {
+        // Hai cột ngắn 80 và 60, hai cột chữ dài, ba khoảng cách 6.
+        assertArrayEquals(new double[] {276, 80, 60, 276},
+                BaoCaoNhanKhauController.chiaRong(710,
+                        new double[] {-900, 80, 60, -500}));
+        // Cột dài chỉ cần 40 thì nhường chỗ cho cột kia.
+        assertArrayEquals(new double[] {512, 80, 60, 40},
+                BaoCaoNhanKhauController.chiaRong(710,
+                        new double[] {-900, 80, 60, -40}));
     }
 }

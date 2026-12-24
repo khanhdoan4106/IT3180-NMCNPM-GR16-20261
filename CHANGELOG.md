@@ -32,6 +32,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Biểu tượng BlueMoon cho cửa sổ, thanh tác vụ và `BlueMoon.exe`; số phiên bản ở
   màn đăng nhập.
 - Số dòng của danh sách đứng cạnh ô tìm, đang lọc thì ghi "3 trong 14 hộ".
+- Nền phía sau tối nhẹ khi mở hộp thoại; danh sách xổ, lịch, nút chính khi rê
+  chuột có bóng rất nhẹ (`HopThoai`, `giao-dien.css`).
 
 ### Sửa lỗi
 
@@ -113,9 +115,31 @@ CSDL.
   giả định 76). Đổi hộ hoặc rời màn lúc đó thì nhắc mở màn Phiếu thu để kiểm.
 - Thu phí: câu báo khi lưu nói trước tiên phiếu đã lưu, chưa lưu hay chưa rõ,
   không còn nhắc MySQL và tệp cấu hình (`CauBaoThuPhi`).
+- Lịch của ô ngày bằng tiếng Việt, tuần bắt đầu từ Thứ Hai, kể cả khi Windows
+  đặt tiếng Anh (`Launcher.datNgonNgu`).
+- Danh sách xổ, lịch, chữ bôi đen: chữ đậm trên nền xanh nhạt thay cho chữ trắng
+  khó đọc; chữ gợi ý trong ô chọn khác hẳn giá trị đã chọn. Nút khi nhấn khác
+  khi rê chuột.
+- Bảng: cột Từ ngày, Đến ngày, Mã căn hộ, số tiền, số giấy đủ chữ ở mọi màn;
+  Chi tiết lỗi khi nhập thu hộ xuống dòng, đọc đủ ở cửa sổ nhỏ.
+- Trang chính: tỷ lệ thu không còn đè lên cột biểu đồ.
+- Danh mục khoản thu, Thu khoản, Đóng góp, Thống kê, Báo cáo nhân khẩu: lỗi hiện
+  ngay dưới ô, viền đỏ, con trỏ về ô sai đầu tiên. Câu báo bỏ trống dùng một
+  kiểu "Vui lòng nhập …", "Vui lòng chọn …".
+- Không đọc được dữ liệu thì bảng ghi "Chưa tải được dữ liệu…", không còn ghi
+  "Chưa có…" (`CotBang.chuaTaiDuoc`).
+- Thu phí: câu "Đừng thu tiền lần nữa" vẫn còn sau khi tải lại, tới khi kiểm xong
+  phiếu chưa rõ.
+- Báo cáo nhân khẩu: bản in chữ 14 px, tối thiểu 12 px, in đủ số giấy, ô trống
+  ghi "–"; không có ai thì chỉ báo một lần.
+- Hộp Lịch sử biến động vừa cửa sổ 1120×645; hộp Sửa số tiền ghi đủ tên chủ hộ
+  dài.
 
 ### Thay đổi
 
+- Dùng một tên "Khoản thu" ở mọi màn, giấy in và nhật ký mới; dòng nhật ký cũ
+  giữ nguyên. Nút in trong ba hộp xem trước cùng tên "In".
+- Tra cứu phí: bỏ nút "Tra cứu" vì danh sách lọc ngay khi gõ; Enter vẫn chạy.
 - Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thấy ngay danh sách, form
   thêm thu gọn sau nút "Thêm hộ gia đình", "Thêm thành viên", "Tạo khoản thu".
   Bấm Sửa thì form tự mở; lưu xong hoặc hủy thì thu lại (`FormThuGon`).

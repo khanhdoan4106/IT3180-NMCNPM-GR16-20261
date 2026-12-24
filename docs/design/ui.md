@@ -28,7 +28,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Mỗi màn: hàng tiêu đề (`dau-trang`) gồm tiêu đề, một dòng mô tả và nút
   chính ở góc phải; hàng này và thông báo luôn nhìn thấy, phần dưới cuộn
   được. Nội dung chia thành khung trắng bo 12 (`khung`), có bóng đổ rất
-  nhẹ (màu `-mau-bong`), cách nhau 24, đệm trong 24; đầu khung
+  nhẹ (màu `-mau-bong`, xem [Bóng](#bóng)), cách nhau 24, đệm trong 24; đầu khung
   (`dau-khung`) là tiêu đề in hoa đậm và một dòng phụ. Nhãn đứng trên ô
   nhập (`o-form` trong `luoi-form`), in đậm bằng lớp `nhan-truong`.
 - Lưới form ba cột (`luoi-form` có ba `ColumnConstraints`) tự xếp lại hai
@@ -79,11 +79,12 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   bản ở đáy màn đăng nhập lấy từ `pom.xml` lúc đóng gói (`NhanDien`).
 - Chọn tháng (Chốt công nợ, Thông báo phí, Báo cáo thu) dùng danh sách "Tháng
   MM/yyyy", không dùng ô ngày.
-- Ô tìm trên bảng lọc ngay khi gõ, gợi ý bắt đầu bằng "Tìm theo"; không có nút
-  "Tìm". Lưu xong mà dòng vừa lưu không khớp từ khóa thì xóa từ khóa để vẫn
+- Ô tìm lọc ngay khi gõ, gợi ý bắt đầu bằng "Tìm theo"; không có nút "Tìm"
+  hay "Tra cứu", Enter vẫn chạy. Lưu xong mà dòng vừa lưu không khớp từ khóa thì xóa từ khóa để vẫn
   thấy dòng đó.
-- Hộp thoại mở đè lên màn hình hiện tại, nền phía sau làm tối, cùng kiểu
-  với màn hình. Mọi hộp thoại đi qua `HopThoai`: hộp báo, hỏi có biểu tượng
+- Hộp thoại mở đè lên màn hình hiện tại, nền phía sau tối nhẹ (màu chữ 28%,
+  `HopThoai.MAU_TOI`), cùng kiểu với màn hình. Hộp đóng bằng cách nào thì lớp
+  tối cũng mất. Mọi hộp thoại đi qua `HopThoai`: hộp báo, hỏi có biểu tượng
   phẳng trong ô màu (thành công, cảnh báo, lỗi) và tiêu đề 18 đậm; hộp có
   form gọi `HopThoai.ganKieu`, đệm 24, nhãn `nhan-truong`, lỗi hiện dưới ô.
   Không dùng `Alert` trực tiếp vì sẽ hiện biểu tượng và nền mặc định của
@@ -99,7 +100,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   "Hủy sửa" thì thu lại. Dùng `FormThuGon`.
 - Bảng: ô không có giá trị hiện "–" (`CotBang.O_TRONG`), ô trống luôn xếp ở
   cuối. Cột đang xếp chừa thêm chỗ cho mũi tên, thôi xếp thì về bề rộng cũ.
-  Cột "Số biên lai" rộng 158, "Ngày thu" rộng 160 ở mọi màn.
+  Bề rộng cột chung xem bảng ở mục [Nút và ô nhập](#nút-và-ô-nhập).
 - Nhãn thông báo chỉ chiếm chỗ khi có chữ. Nhãn xuống dòng luôn có
   `minHeight="-Infinity"` (mã: `USE_PREF_SIZE`) để không bị ép còn một dòng.
 - Màn cuộn cả trang: hiện câu báo thì cuộn về đầu (`GiaoDienChung.cuonToiDau`),
@@ -145,12 +146,27 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 | dòng rê chuột | `#EEF3FF` | Dòng bảng khi rê chuột, dòng có tiêu điểm |
 | nền cảnh báo | `#FFF3DC` | Nền nhãn cảnh báo, băng nhắc chốt công nợ |
 | bóng khung | `rgba(15, 23, 42, 0.07)` | Bóng đổ của khung, thẻ số liệu |
+| bóng nổi | `rgba(15, 23, 42, 0.12)` | Bóng của danh sách xổ, danh sách hộ, lịch |
+| bóng nút | `rgba(49, 92, 235, 0.18)` | Bóng của nút chính khi rê chuột |
+| dòng chọn | `#DBE5FF` | Dòng chọn trong bảng, mục chọn trong danh sách xổ, ngày chọn trong lịch, nền chữ bôi đen; chữ luôn là màu chữ |
+| màu chính nhấn | `#1B3798` | Nút chính khi nhấn |
+| nền lỗi nhấn | `#F8D2D2` | Nút nguy hiểm khi nhấn |
 | trang trí | trắng 5% / màu chính 35% | Vòng tròn mờ trên nửa trái màn đăng nhập (không có chữ đè lên) |
 
 **Vì sao không dùng màu trạng thái trong Figma:** `#C64651`, `#16865B`,
 `#B97813`, `#697586` chỉ đạt 4,45, 4,26, 3,40, 4,36:1 trên nền `#F5F7FB` và
 thấp hơn nữa trên nền nhãn, chưa đủ 4,5:1 (NFR-008). Vì vậy giữ màu lỗi,
 thành công, chữ phụ đang dùng và chọn màu cảnh báo nâu cam đậm hơn.
+
+### Bóng
+
+Chỉ có ba mức, khai báo thành biến ở `.root`; thứ khác không có bóng.
+
+| Nơi dùng | Biến | Bán kính, lệch xuống |
+|---|---|---|
+| Khung, thẻ số liệu | `-mau-bong` (7%) | 14, 2 |
+| Danh sách xổ, danh sách hộ, lịch | `-mau-bong-noi` (12%) | 18, 4 |
+| Nút chính khi rê chuột | `-mau-bong-nut` (18%, tông màu chính) | 8, 2; mất khi nhấn hoặc có tiêu điểm |
 
 Màu riêng cho biểu đồ công nợ:
 
@@ -169,15 +185,16 @@ Màu riêng cho biểu đồ công nợ:
 
 | Chữ / nền | Tỷ lệ |
 |---|---|
-| Chữ trắng / màu chính; màu chính đậm | 5,44; 7,48 |
+| Chữ trắng / màu chính; màu chính đậm; màu chính nhấn | 5,44; 7,48; 10,26 |
 | Chữ trắng / màu menu; menu rê; menu chọn | 17,04; 14,00; 11,17 |
 | Chữ menu / màu menu; menu thẻ | 9,61; 7,84 |
 | Chữ / nền; dòng xen kẽ; dòng chọn; dòng rê chuột | 16,65; 17,06; 14,17; 16,07 |
 | Chữ menu / menu chọn (cuối dải màu màn đăng nhập) | 6,30 |
 | Màu chính đậm (biểu tượng) / nền thông tin | 6,55 |
+| Chữ / viền mờ (nút phụ khi nhấn) | 14,51 |
 | Chữ phụ / bề mặt; nền; nền trung tính | 6,37; 5,94; 5,62 |
 | Màu chính đậm / nền; nền thông tin | 6,97; 6,55 |
-| Lỗi / bề mặt; nền; nền lỗi | 6,47; 6,03; 5,66 |
+| Lỗi / bề mặt; nền; nền lỗi; nền lỗi nhấn | 6,47; 6,03; 5,66; 4,66 |
 | Thành công / bề mặt; nền; nền thành công | 7,13; 6,65; 6,29 |
 | Cảnh báo / bề mặt; nền; nền cảnh báo | 6,79; 6,34; 6,18 |
 | Chữ / nền cảnh báo (băng nhắc) | 16,24 |
@@ -196,7 +213,9 @@ Màu riêng cho biểu đồ công nợ:
 Phông **Be Vietnam Pro** (thiết kế cho tiếng Việt, dấu rõ ở cỡ nhỏ), nhúng
 từ `src/main/resources/com/bluemoon/fonts/` (giấy phép OFL đi kèm). Chữ gốc
 16 px; **không chữ nào trên màn hình dưới 14 px**, kể cả tiêu đề cột bảng,
-nhãn trục biểu đồ, dòng phụ, thông báo lỗi. Trang in giữ chữ 14 px.
+nhãn trục biểu đồ, dòng phụ, thông báo lỗi. Trang in giữ chữ 14 px;
+riêng bảng của báo cáo nhân khẩu (chín cột) giảm tới 12 px khi giấy A4 ngang
+không đủ rộng.
 
 | Kiểu | Cỡ / độ đậm | Dùng cho |
 |---|---|---|
@@ -219,22 +238,22 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 
 | Thành phần | Quy tắc |
 |---|---|
-| Nút chính | Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm. Nút mặc định của hộp thoại cùng kiểu |
-| Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ |
-| Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
+| Nút chính | Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm và có bóng, nhấn thì đậm thêm một bậc. Nút mặc định của hộp thoại cùng kiểu |
+| Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ. Nhấn thì nền viền mờ |
+| Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi, rê chuột nền lỗi, nhấn nền lỗi nhấn (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
 | Nút tắt | Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
-| Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ; rê chuột viền màu chữ phụ |
+| Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ, giá trị đã chọn màu chữ; rê chuột viền màu chữ phụ |
 | Ô tiền | Tự thêm dấu chấm hàng nghìn khi gõ, con trỏ không nhảy (`DinhDangTien`). Dán "500 000", "500.000 đ" thì nhận; "500k", số âm, số lẻ giữ nguyên chữ để báo lỗi, không đoán. Ô trong FXML đặt lớp `o-tien`. Không dùng cho diện tích, số điện thoại, CCCD |
 | Ô mật khẩu | Có nút con mắt để xem (`XemMatKhau`, tự gắn), mặc định ẩn; đổi tab hoặc xóa trống ô thì ẩn lại. Tab không dừng ở nút |
 | Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
 | Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên; danh sách dài thì tay kéo vẫn đủ dài để bấm giữ |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
 | Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
-| Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu, khoản phí) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
+| Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |
 | Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai, Nhân khẩu bằng họ tên |
-| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 112, ngày giờ thu 172, số biên lai 160, tiền 130 (145 nếu là tổng), trạng thái 136. Ô trống ghi "–" |
+| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–" |
 | Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |
 | Bảng trong trang cuộn | Bảng không cao hơn vùng nhìn thấy, tiêu đề cột luôn hiện. Lăn chuột: trang cuộn trước cho tới khi thấy hết bảng, rồi bảng mới cuộn (`CotBang`) |
 | Sửa, tải lại | Nhấp đúp hoặc Enter để sửa ở mọi bảng sửa được. Sau khi lưu hoặc tải lại vẫn giữ dòng đang chọn và chỗ đang cuộn (`CotBang.napGiuCho`) |
@@ -259,6 +278,8 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 - **Kỳ chưa kết thúc** ghi rõ bằng chú thích (vd "Tháng 11 đang thu, tính
   đến hôm nay"); kỳ chưa có số liệu ghi chữ tại vị trí của kỳ (vd "Chưa
   chốt"), không vẽ cột 0.
+- **Chữ của biểu đồ** dùng phông Be Vietnam Pro 14 px, màu chữ phụ; số ghi trên
+  cột không đè lên cột.
 - **Di chuột** lên cột hiện tooltip có đủ số liệu của cột.
 - **Không dùng hai trục Y.**
 
@@ -269,6 +290,9 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
   quỹ", không viết "Nhân viên thu phí").
 - Nút hộp thoại: "Đồng ý", "Hủy", "Đóng"; nút làm việc nguy hiểm ghi rõ
   việc đó ("Hủy phiếu", không chỉ "Đồng ý").
+- Bỏ trống ô bắt buộc: "Vui lòng nhập …" với ô gõ chữ, "Vui lòng chọn …" với
+  danh sách, ngày. Câu lỗi nằm ngay dưới ô, ô viền đỏ, con trỏ về ô sai đầu
+  tiên (`LoiDuoiO`).
 - Thông báo lỗi nói rõ sai ở đâu và cách sửa, không hiện mã lỗi hay chữ
   tiếng Anh của hệ thống (vd "Ngày kết thúc không được trước ngày bắt
   đầu").
@@ -277,11 +301,15 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
   ô nhập nhận cả dấu phẩy lẫn dấu chấm.
 - Hạn nộp viết "chậm nhất ngày dd/MM/yyyy"; đã qua hạn thì thêm dòng "Quá hạn"
   (`Ngay.hanNop`), cả trên màn và giấy in.
+- Phần mềm luôn chạy bằng tiếng Việt, không theo ngôn ngữ Windows
+  (`Launcher.datNgonNgu`): lịch ghi "Tháng 12", tuần bắt đầu từ Thứ Hai.
 - Ngày dạng `dd/MM/yyyy`; ô ngày trống có gợi ý "ngày/tháng/năm".
 - Bảng trống nói vì sao trống và làm gì tiếp: chưa có dữ liệu ("Chưa có hộ
   nào đang ở. Nhập thông tin ở trên rồi bấm “Lưu hộ gia đình”.") khác với
   không tìm thấy ("Không tìm thấy hộ nào khớp với “zzz”. Xóa chữ trong ô tìm
   kiếm để xem lại tất cả."). Dùng `GiaoDienChung.cauBangTrong`.
+- Không đọc được dữ liệu thì bảng ghi "Chưa tải được dữ liệu. Bấm “Tải lại” để
+  thử lại." (`CotBang.chuaTaiDuoc`), không ghi "Chưa có…"; tải lại được thì mất.
 - Danh sách ghi số dòng ngay sau ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ"
   (`GiaoDienChung.soDong`). Bảng không có ô tìm thì ghi ở đầu dòng mô tả: "3
   người. Theo hộ đang chọn ở trên." (`GiaoDienChung.ganSoDong`).

@@ -17,14 +17,15 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.IntFunction;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.geometry.VPos;
 import javafx.print.PageLayout;
 import javafx.print.PageOrientation;
 import javafx.print.Paper;
@@ -43,7 +44,11 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
+import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
@@ -63,11 +68,19 @@ public class BaoCaoNhanKhauController {
     private static final double RONG_IN_A4 = 770;
     private static final double CAO_IN_A4 = 523;
 
-    /** Chiều cao một dòng khi in, tính bằng điểm (1/72 inch). */
-    private static final double DONG_IN_CAO = 18;
+    /** Cỡ chữ khi in, thử từ lớn tới nhỏ; nhỏ nhất là 12 (ui.md). */
+    private static final int[] CO_CHU_IN = {14, 13, 12};
 
-    /** Phần tiêu đề và chân trang chiếm chỗ trên mỗi trang in. */
-    private static final double PHAN_DAU_CHAN_IN = 90;
+    /** Cột chữ dài hẹp hơn mức này thì giảm cỡ chữ cả bảng. */
+    static final double COT_DAI_TOI_THIEU = 100;
+
+    /** Cột chữ ngắn rộng hơn mức này thì xuống dòng (số giấy quá dài). */
+    private static final double COT_NGAN_TOI_DA = 140;
+
+    /** Khoảng cách giữa hai cột và giữa hai dòng khi in. */
+    private static final double KHOANG_IN = 6;
+
+    private static final String PHONG_IN = "Be Vietnam Pro";
 
     private static final String CHUA_LAP =
             "Chọn ngày và lập báo cáo để xem dữ liệu.";
@@ -379,40 +392,37 @@ public class BaoCaoNhanKhauController {
      * chiều cao thật của từng dòng.
      */
     private List<VBox> taoCacTrangIn(double rong, double cao) {
-        List<TableColumn<DongBaoCaoNhanKhau, ?>> cot =
-                new ArrayList<>();
-        bang.getColumns().stream().filter(TableColumn::isVisible)
-                .forEach(cot::add);
-        double tong = cot.stream()
-                .mapToDouble(TableColumn::getPrefWidth).sum();
-        double[] rongCot = cot.stream()
-                .mapToDouble(c -> c.getPrefWidth() / tong
-                        * (rong - 4 * (cot.size() - 1)))
-                .toArray();
-        List<GridPane> cacDong = new ArrayList<>();
+        List<TableColumn<DongBaoCaoNhanKhau, ?>> cot = bang.getColumns()
+                .stream().filter(TableColumn::isVisible).toList();
+        List<List<String>> chu = new ArrayList<>();
         for (DongBaoCaoNhanKhau dong : bang.getItems()) {
-            cacDong.add(dongIn(rongCot, c -> {
-                Object giaTri = cot.get(c).getCellData(dong);
-                return giaTri == null ? "" : giaTri.toString();
-            }, false));
+            chu.add(cot.stream().map(c -> chuIn(c.getCellData(dong)))
+                    .toList());
         }
+        int coChu = 0;
+        double[] rongCot = {};
+        for (int co : CO_CHU_IN) {
+            coChu = co;
+            double[] can = rongCan(cot, chu, co);
+            rongCot = chiaRong(rong, can);
+            if (duRong(can, rongCot)) {
+                break;
+            }
+        }
+
+        List<GridPane> cacDong = new ArrayList<>();
+        for (List<String> dong : chu) {
+            cacDong.add(dongIn(rongCot, dong, coChu, false));
+        }
+        double caoKhuDong = cao - caoThat(trangIn(rongCot, cot, coChu,
+                List.of(), "Trang 1/1"), rong);
         List<ChiaTrang.Trang<GridPane>> chia = ChiaTrang.chiaCoTong(cacDong,
-                d -> caoThat(d, rong), cao - PHAN_DAU_CHAN_IN, 0);
+                d -> caoThat(d, rong) + KHOANG_IN, caoKhuDong, 0);
 
         List<VBox> ketQua = new ArrayList<>();
         for (int i = 0; i < chia.size(); i++) {
-            Label tieuDe = new Label(tieuDeBang.getText());
-            tieuDe.setStyle("-fx-font-size: 14px; -fx-font-weight: bold;");
-            Label ngay =
-                    new Label("Ngày báo cáo: " + ngayDaLap.format(NGAY));
-            ngay.setStyle("-fx-font-size: 10px;");
-            Label chanTrang =
-                    new Label("Trang " + (i + 1) + "/" + chia.size());
-            chanTrang.setStyle("-fx-font-size: 9px;");
-            VBox trang = new VBox(6, tieuDe, ngay,
-                    dongIn(rongCot, c -> cot.get(c).getText(), true));
-            trang.getChildren().addAll(chia.get(i).dong());
-            trang.getChildren().add(chanTrang);
+            VBox trang = trangIn(rongCot, cot, coChu, chia.get(i).dong(),
+                    "Trang " + (i + 1) + "/" + chia.size());
             trang.setPadding(Insets.EMPTY);
             trang.setPrefWidth(rong);
             trang.setMaxWidth(rong);
@@ -423,30 +433,131 @@ public class BaoCaoNhanKhauController {
         return ketQua;
     }
 
-    private static GridPane dongIn(double[] rongCot,
-            IntFunction<String> chu, boolean dau) {
+    /** Một trang: tiêu đề, ngày, hàng tên cột, các dòng và số trang. */
+    private VBox trangIn(double[] rongCot,
+            List<TableColumn<DongBaoCaoNhanKhau, ?>> cot, int coChu,
+            List<GridPane> cacDong, String soTrang) {
+        VBox trang = new VBox(KHOANG_IN,
+                nhanIn(tieuDeBang.getText(), 18, true),
+                nhanIn("Ngày báo cáo: " + ngayDaLap.format(NGAY), 14, false),
+                dongIn(rongCot, cot.stream().map(TableColumn::getText)
+                        .toList(), coChu, true));
+        trang.getChildren().addAll(cacDong);
+        trang.getChildren().add(nhanIn(soTrang, 14, false));
+        return trang;
+    }
+
+    private static String chuIn(Object giaTri) {
+        String chu = giaTri == null ? "" : giaTri.toString();
+        return chu.isBlank() ? "–" : chu;
+    }
+
+    /** Cột họ tên, địa chỉ, lý do: chữ dài, được xuống dòng. */
+    private boolean chuDai(TableColumn<DongBaoCaoNhanKhau, ?> cot) {
+        return cot == cotHoTen || cot == cotThuongTru || cot == cotLyDo
+                || cot == cotNoiDen;
+    }
+
+    /**
+     * Bề rộng để mọi ô của cột nằm trên một dòng; cột chữ dài ghi số âm,
+     * là cột được xuống dòng khi giấy không đủ rộng.
+     */
+    private double[] rongCan(List<TableColumn<DongBaoCaoNhanKhau, ?>> cot,
+            List<List<String>> chu, int coChu) {
+        double[] rong = new double[cot.size()];
+        for (int c = 0; c < rong.length; c++) {
+            // Tên cột được xuống dòng giữa hai từ.
+            for (String tu : cot.get(c).getText().split(" ")) {
+                rong[c] = Math.max(rong[c], rongChu(tu, coChu, true));
+            }
+            for (List<String> dong : chu) {
+                rong[c] = Math.max(rong[c],
+                        rongChu(dong.get(c), coChu, false));
+            }
+            rong[c] = chuDai(cot.get(c)) ? -rong[c]
+                    : Math.min(rong[c], COT_NGAN_TOI_DA);
+        }
+        return rong;
+    }
+
+    /**
+     * Chia bề rộng giấy: cột ngắn lấy đủ, phần còn lại chia đều cho các
+     * cột chữ dài; cột dài nào cần ít hơn phần chia thì nhường chỗ thừa
+     * cho cột dài khác.
+     *
+     * @param rong bề rộng vùng in
+     * @param can bề rộng mỗi cột cần, số âm ở cột chữ dài
+     * @return bề rộng mọi cột
+     */
+    static double[] chiaRong(double rong, double[] can) {
+        double conLai = rong - KHOANG_IN * (can.length - 1);
+        double[] ketQua = new double[can.length];
+        List<Integer> cotDai = new ArrayList<>();
+        for (int c = 0; c < can.length; c++) {
+            if (can[c] < 0) {
+                cotDai.add(c);
+            } else {
+                ketQua[c] = can[c];
+                conLai -= can[c];
+            }
+        }
+        cotDai.sort(Comparator.comparingDouble(c -> -can[c]));
+        for (int i = 0; i < cotDai.size(); i++) {
+            int c = cotDai.get(i);
+            ketQua[c] = Math.min(-can[c], conLai / (cotDai.size() - i));
+            conLai -= ketQua[c];
+        }
+        return ketQua;
+    }
+
+    /** Cột chữ dài nào cũng đủ chữ hoặc rộng từ mức tối thiểu. */
+    private static boolean duRong(double[] can, double[] rongCot) {
+        for (int c = 0; c < can.length; c++) {
+            if (rongCot[c] < Math.min(-can[c], COT_DAI_TOI_THIEU)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static double rongChu(String chu, int coChu, boolean dam) {
+        Text mau = new Text(chu);
+        mau.setFont(Font.font(PHONG_IN,
+                dam ? FontWeight.BOLD : FontWeight.NORMAL, coChu));
+        return Math.ceil(mau.getLayoutBounds().getWidth()) + 2;
+    }
+
+    private static Label nhanIn(String chu, int coChu, boolean dam) {
+        Label nhan = new Label(chu);
+        nhan.setStyle("-fx-font-family: '" + PHONG_IN + "'; -fx-font-size: "
+                + coChu + "px;" + (dam ? " -fx-font-weight: bold;" : ""));
+        return nhan;
+    }
+
+    private static GridPane dongIn(double[] rongCot, List<String> chu,
+            int coChu, boolean dam) {
         GridPane luoi = new GridPane();
-        luoi.setHgap(4);
+        luoi.setHgap(KHOANG_IN);
         for (int c = 0; c < rongCot.length; c++) {
-            Label o = new Label(chu.apply(c));
+            Label o = nhanIn(chu.get(c), coChu, dam);
             o.setWrapText(true);
+            o.setMinHeight(Region.USE_PREF_SIZE);
+            o.setAlignment(Pos.TOP_LEFT);
             o.setMinWidth(rongCot[c]);
             o.setPrefWidth(rongCot[c]);
             o.setMaxWidth(rongCot[c]);
-            o.setMinHeight(DONG_IN_CAO);
-            o.setStyle("-fx-font-size: 10px;"
-                    + (dau ? " -fx-font-weight: bold;" : ""));
+            GridPane.setValignment(o, VPos.TOP);
             luoi.add(o, c, 0);
         }
         return luoi;
     }
 
-    /** Chiều cao của một dòng in, kể cả khoảng cách tới dòng sau. */
-    private static double caoThat(GridPane dong, double rong) {
-        VBox khung = new VBox(dong);
+    /** Chiều cao thật của một phần trang in, sau khi áp phông chữ. */
+    private static double caoThat(Region phan, double rong) {
+        VBox khung = new VBox(phan);
         new Scene(khung);
         khung.applyCss();
-        double cao = dong.prefHeight(rong) + 6;
+        double cao = phan.prefHeight(rong);
         khung.getChildren().clear();
         return cao;
     }

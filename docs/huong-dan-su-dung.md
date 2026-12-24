@@ -159,8 +159,8 @@ Lập danh sách gửi công an phường:
 
 1. Mở **Báo cáo nhân khẩu**.
 2. Chọn loại Tạm vắng hoặc Tạm trú, chọn ngày, bấm **Lập báo cáo**.
-3. Bấm **Xuất Excel** hoặc **In báo cáo**. Xuất xong có nút **Mở tệp** và **Mở
-   thư mục**.
+3. Bấm **Xuất Excel** hoặc **In báo cáo** (khổ A4 ngang). Xuất xong có nút **Mở
+   tệp** và **Mở thư mục**.
 
 ## 5. Phương tiện
 
@@ -324,8 +324,8 @@ Mở **Phiếu thu**, tìm theo số biên lai hoặc mã căn hộ.
 ![Màn Phiếu thu](anh/huong-dan-su-dung/phieu-thu.png)
 
 **In biên lai:** phiếu vừa lập thì in được ngay ở màn Thu phí (mục 10, 11).
-Phiếu lập trước đó, hoặc in lại: chọn phiếu, bấm **Xem trước / In biên lai**, rồi bấm **Chọn
-máy in và in**. Từ lần in thứ hai, biên lai có chữ "BẢN IN LẠI". Phiếu 0 đồng
+Phiếu lập trước đó, hoặc in lại: chọn phiếu, bấm **Xem trước / In biên lai**, rồi
+bấm **In** và chọn máy in. Từ lần in thứ hai, biên lai có chữ "BẢN IN LẠI". Phiếu 0 đồng
 không in biên lai.
 
 ![Biên lai](anh/huong-dan-su-dung/bien-lai.png)
@@ -389,7 +389,8 @@ Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 |---|---|
 | "Không kết nối được máy chủ MySQL" khi đang dùng | Kiểm tra máy chủ dữ liệu và mạng rồi bấm lại; không cần mở lại phần mềm |
 | "Phiếu chưa lưu, vì không kết nối được…" ở màn Thu phí | Phiếu chắc chắn chưa ghi. Có mạng lại thì bấm lưu lần nữa |
-| "Chưa rõ phiếu PT-… đã lưu hay chưa" | Đừng thu tiền lần nữa. Có mạng lại thì bấm lưu: phần mềm kiểm phiếu đó trước và không ghi trùng. Cũng có thể mở màn Phiếu thu, tìm đúng số biên lai trong câu báo |
+| "Chưa tải được dữ liệu." trong bảng | Bảng trống vì mất kết nối, không phải vì chưa có dữ liệu. Có mạng lại thì bấm **Tải lại**; màn không có nút đó thì mở lại màn |
+| "Chưa rõ phiếu PT-… đã lưu hay chưa" | Đừng thu tiền lần nữa; câu này còn hiện tới khi kiểm xong phiếu. Có mạng lại thì bấm lưu: phần mềm kiểm phiếu đó trước và không ghi trùng. Cũng có thể mở màn Phiếu thu, tìm đúng số biên lai trong câu báo |
 | "Không kết nối được cơ sở dữ liệu" khi mở | Kiểm tra máy chủ dữ liệu đã bật và mạng đang có, rồi mở lại. Vẫn lỗi thì báo người phụ trách cài đặt |
 | "Tên đăng nhập hoặc mật khẩu không đúng." | Kiểm tra phím Caps Lock và bộ gõ tiếng Việt. Quên mật khẩu thì nhờ Quản trị viên đặt lại |
 | "Tài khoản này đã bị khóa." | Nhờ Quản trị viên mở khóa |
@@ -399,6 +400,7 @@ Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 | Công nợ tháng chưa được chốt | Chốt tháng đó ở màn Chốt công nợ |
 | "Khoản phải nộp đã có thanh toán" khi sửa số tiền | Hủy phiếu thu nêu trong câu báo rồi sửa |
 | Nút **Hủy phiếu** bị mờ | Phiếu đã hủy, không lập trong hôm nay, hoặc do người khác lập (với Thủ quỹ) |
+| Ô viền đỏ, dưới ô có câu "Vui lòng nhập…" hoặc "Vui lòng chọn…" | Điền ô đó rồi bấm lưu lại; con trỏ đã ở ô sai đầu tiên |
 | "Vui lòng chọn hình thức thanh toán." | Chọn Tiền mặt hoặc Chuyển khoản |
 | Tệp thu hộ báo sai dòng tiêu đề | Dòng đầu phải là `ma_can_ho,loai_dich_vu,ky,so_tien` |
 | Tệp thu hộ báo kỳ sai dạng | Excel đã đổi `12/2026` thành ngày; định dạng cột là Văn bản rồi gõ lại |
