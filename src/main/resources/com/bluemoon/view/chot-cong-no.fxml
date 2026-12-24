@@ -68,8 +68,6 @@
                                wrapText="true" minHeight="-Infinity"/>
                     </VBox>
                     <HBox styleClass="hang-nut" alignment="CENTER_RIGHT">
-                        <Button text="Tải lại" onAction="#taiLai"
-                                minWidth="-Infinity"/>
                         <Button fx:id="nutSuaSoTien" text="Sửa số tiền"
                                 onAction="#suaSoTien" disable="true"
                                 minWidth="-Infinity"/>
@@ -78,8 +76,10 @@
 
                 <HBox spacing="12" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem"
-                               HBox.hgrow="ALWAYS" promptText="Tìm theo mã căn hộ, chủ hộ hoặc khoản thu..."/>
+                               HBox.hgrow="ALWAYS" promptText="Tìm căn hộ, chủ hộ, khoản thu..."/>
                     <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
+                    <Button text="Tải lại" onAction="#taiLai"
+                            minWidth="-Infinity"/>
                 </HBox>
 
                 <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"

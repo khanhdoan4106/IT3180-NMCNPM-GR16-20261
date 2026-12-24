@@ -125,10 +125,8 @@ public class NhatKyController {
             String dangChon = chonNguoi.getValue();
             List<String> cacNguoi = nhatKyService.cacNguoiThucHien();
             dangDat = true;
-            chonNguoi.getItems().setAll(MOI_NGUOI);
-            chonNguoi.getItems().addAll(cacNguoi);
-            chonNguoi.setValue(chonNguoi.getItems().contains(dangChon)
-                    ? dangChon : MOI_NGUOI);
+            GiaoDienChung.napMuc(chonNguoi, MOI_NGUOI, cacNguoi,
+                    cacNguoi.contains(dangChon) ? dangChon : MOI_NGUOI);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
             return;

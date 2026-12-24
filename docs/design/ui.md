@@ -324,6 +324,13 @@ dùng họ "Be Vietnam Pro Medium".
   kiếm để xem lại tất cả."). Dùng `GiaoDienChung.cauBangTrong`.
 - Không đọc được dữ liệu thì bảng ghi "Chưa tải được dữ liệu. Bấm “Tải lại” để
   thử lại." (`CotBang.chuaTaiDuoc`), không ghi "Chưa có…"; tải lại được thì mất.
+- Trước mọi nút "Tải lại" có chữ "Cập nhật lúc HH:mm:ss", giờ của lần đọc
+  thành công gần nhất (`CapNhatLuc`, gắn chung ở `GiaoDienChung.apDung`). Đọc
+  lỗi thì giữ giờ cũ và hiện câu lỗi.
+- Khoản đã sửa tiền có chữ "Đã sửa: lý do" ở cột Ghi chú; chọn dòng thì câu dưới
+  bảng nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
+- Nạp lại mục của ô lọc bằng `GiaoDienChung.napMuc`, không đặt riêng giá trị: ô
+  quên vị trí đang chọn thì lần sau bấm mục đầu không đổi gì.
 - Danh sách ghi số dòng ngay sau ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ"
   (`GiaoDienChung.soDong`). Bảng không có ô tìm thì ghi ở đầu dòng mô tả: "3
   người. Theo hộ đang chọn ở trên." (`GiaoDienChung.ganSoDong`).

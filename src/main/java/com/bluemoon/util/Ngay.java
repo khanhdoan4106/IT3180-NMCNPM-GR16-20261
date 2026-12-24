@@ -122,6 +122,13 @@ public final class Ngay {
                 return null;
             }
         });
+        // Chọn trên lịch: DatePicker đổi giá trị trước, đổi chữ sau. Đổi chữ
+        // ngay để hopLe gọi trong lúc đó không đọc phải ngày cũ.
+        oNgay.valueProperty().addListener((o, cu, moi) -> {
+            if (moi != null) {
+                oNgay.getEditor().setText(dinhDang(moi));
+            }
+        });
         // Đọc hỏng thì DatePicker xóa trắng ô: trả lại chữ người dùng gõ.
         oNgay.getEditor().textProperty().addListener((o, cu, moi) -> {
             String chu = giuChu[0];

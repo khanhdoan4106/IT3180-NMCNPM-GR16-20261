@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -50,8 +51,9 @@
                     <Label fx:id="lblTrangThaiThang" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </HBox>
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
+                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
+                    <TextField fx:id="oTimKiem" prefWidth="300"
+                               minWidth="204"
                                promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
                     <Label fx:id="nhanSoDong" styleClass="so-dong"
                            minWidth="-Infinity"/>
@@ -60,7 +62,7 @@
                               minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
                             minWidth="-Infinity"/>
-                </HBox>
+                </FlowPane>
             </VBox>
 
             <VBox styleClass="khung" VBox.vgrow="ALWAYS">

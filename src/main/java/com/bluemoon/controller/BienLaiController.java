@@ -202,9 +202,7 @@ public class BienLaiController {
             List<YearMonth> cacThang =
                     bienLai.cacThangChonDuoc(YearMonth.now());
             dangDat = true;
-            chonThang.getItems().setAll((YearMonth) null);
-            chonThang.getItems().addAll(cacThang);
-            chonThang.setValue(dangChon);
+            GiaoDienChung.napMuc(chonThang, null, cacThang, dangChon);
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
             khongTaiDuoc(e.getMessage());
             return;

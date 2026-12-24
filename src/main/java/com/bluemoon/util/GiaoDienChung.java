@@ -1,5 +1,6 @@
 package com.bluemoon.util;
 
+import java.util.ArrayList;
 import java.util.Locale;
 import java.util.List;
 import java.util.function.Consumer;
@@ -181,6 +182,26 @@ public final class GiaoDienChung {
         };
         o.setCellFactory(o1);
         o.setButtonCell(o1.call(null));
+    }
+
+    /**
+     * Nạp lại mục của ô lọc, giữ mục đang chọn. Phải chọn lại theo vị trí:
+     * chỉ đặt giá trị thì ô quên vị trí, lần sau bấm mục đầu không đổi gì.
+     *
+     * @param o ô chọn dùng để lọc
+     * @param mucDau mục "tất cả", có thể là {@code null}
+     * @param cacMuc các mục còn lại
+     * @param chon mục cần chọn
+     * @param <T> kiểu của mục
+     */
+    public static <T> void napMuc(ComboBox<T> o, T mucDau, List<T> cacMuc,
+            T chon) {
+        List<T> muc = new ArrayList<>();
+        muc.add(mucDau);
+        muc.addAll(cacMuc);
+        o.getItems().setAll(muc);
+        o.setValue(chon);
+        o.getSelectionModel().select(muc.indexOf(chon));
     }
 
     /**

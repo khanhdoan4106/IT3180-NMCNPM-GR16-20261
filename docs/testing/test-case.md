@@ -612,6 +612,20 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-08 | Ba tab cùng dữ liệu | Phiếu nhập dở ở một tab | Lập phiếu ở tab này, chuyển sang tab kia | Tab kia đúng ngay; phiếu nhập dở còn nguyên | – | Chạy tay |
 | TC-09 | Thu tiền hộ này | Hộ còn nợ, hộ hết nợ | Chọn ở Tra cứu phí, bấm nút | Mở tab thu với hộ đã chọn; hết nợ thì nút mờ, có câu nói vì sao | – | `TraCuuPhiControllerTest` |
 
+### 3.13. Nút và ô nhập có tác dụng
+
+| Mã | Tên | Dữ liệu | Các bước | Kết quả mong đợi | AC | Test tự động |
+|---|---|---|---|---|---|---|
+| NT-01 | Mọi nút có xử lý | Mọi tệp FXML | – | Nút nào cũng gắn việc; hàm khai báo đều có thật | – | `NutCoXuLyTest` |
+| NT-02 | Mọi mục menu có màn thật | `ManHinh` | – | Tệp FXML của từng mục mở được | – | `ManHinhTest` |
+| NT-03 | Ghi chú phiếu thu | Phiếu có và không có ghi chú | Chọn phiếu; xuất Báo cáo thu | Thấy ghi chú ở chi tiết và cột cuối tệp Excel | Giả định 87 | `TraCuuDayDuIT.ghiChuPhieuDocLaiDuocODanhSachVaChiTiet`, `BienLaiControllerTest`, `XuatExcelTest` |
+| NT-04 | Xem chi tiết nhân khẩu | Người đang ở, người đã chuyển đi | Chọn người, bấm "Xem chi tiết" | Thấy đủ lý lịch, ô trống ghi "–" | Giả định 88 | `ChiTietNhanKhauTest`, `SuaNhanKhauIT.xemLaiLyLichCuaNguoiDaChuyenDi` |
+| NT-05 | Giờ cập nhật | Có mạng, mất mạng | Bấm "Tải lại" | Giờ đổi; mất mạng thì có câu lỗi, giờ giữ nguyên | Giả định 89 | `NutCoXuLyTest`; mất mạng chạy tay |
+| NT-06 | Khoản đã sửa tiền | Khoản sửa từ 362.500 đ | Mở Chốt công nợ, chọn dòng | Có dấu "Đã sửa"; câu dưới bảng nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu | AC-025 | `ChotCongNoIT.ac025_*`, `ChotCongNoControllerTest` |
+| NT-07 | Chọn ngày trên lịch | Nhật ký thao tác | Bấm một ngày ở lịch của "Đến ngày" | Ô đổi ngày, danh sách lọc theo ngày đó | – | Chạy tay |
+| NT-08 | Lọc sau khi Tải lại | Phiếu thu, Nhật ký | Bấm "Tải lại", chọn "Tất cả các tháng", "Mọi người" | Danh sách đổi theo | – | Chạy tay |
+| NT-09 | Chọn khoản thu hộ | Danh mục khoản thu | Chọn một khoản thu hộ | Câu dưới bảng chỉ sang màn Nhập thu hộ | – | `DanhMucKhoanThuControllerTest` |
+
 ## 4. Kiểm thử hộp trắng
 
 Kiểm thử hộp trắng nhìn vào mã nguồn để bảo đảm mỗi nhánh rẽ đều được

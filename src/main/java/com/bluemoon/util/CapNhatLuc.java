@@ -2,13 +2,16 @@ package com.bluemoon.util;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Set;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 
@@ -20,6 +23,10 @@ final class CapNhatLuc {
 
     /** Chữ trên nút đọc lại dữ liệu, giống nhau ở mọi màn hình. */
     static final String TAI_LAI = "Tải lại";
+
+    /** Mã nhãn báo lỗi chung ở đầu màn hoặc đầu tab. */
+    private static final Set<String> LOI_CHUNG =
+            Set.of("thongBaoLoi", "loi");
 
     private static final DateTimeFormatter GIO =
             DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -40,6 +47,9 @@ final class CapNhatLuc {
         }
         Label nhan = new Label();
         nhan.getStyleClass().add("so-dong");
+        if (hang instanceof HBox h && h.getAlignment() == Pos.TOP_LEFT) {
+            nhan.getStyleClass().add("nhan-ngang-o");
+        }
         nhan.setMinWidth(Region.USE_PREF_SIZE);
         nhan.managedProperty().bind(nhan.textProperty().isNotEmpty());
         hang.getChildren().add(hang.getChildren().indexOf(nut), nhan);
@@ -82,8 +92,9 @@ final class CapNhatLuc {
         if (!goc.isVisible()) {
             return false;
         }
-        if (goc instanceof Label nhan
-                && nhan.getStyleClass().contains("thong-bao-loi")) {
+        // Lỗi dưới ô nhập là lỗi của form, không phải lỗi tải.
+        if (goc instanceof Label nhan && nhan.getId() != null
+                && LOI_CHUNG.contains(nhan.getId())) {
             return !nhan.getText().isBlank();
         }
         return goc instanceof Parent cha && cha.getChildrenUnmodifiable()

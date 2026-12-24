@@ -190,6 +190,13 @@ class ChotCongNoIT {
         assertEquals(thuQuy.id(), sau.nguoiSua());
         assertTrue(sau.ngaySua() != null);
         assertEquals("Hộ khó khăn được miễn", sau.ghiChu());
+        // Màn Chốt công nợ đọc lại danh sách và ghi ai đã sửa.
+        PhaiNop trenMan = service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.id() == muc.id()).findFirst().orElseThrow();
+        assertEquals(thuQuy.hoTen(), trenMan.tenNguoiSua());
+        assertTrue(service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.id() != muc.id())
+                .allMatch(p -> p.tenNguoiSua() == null));
 
         List<NhatKy> nhatKy = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(5);
         assertEquals(ThaoTac.SUA_SO_TIEN_PHAI_NOP, nhatKy.get(0).thaoTac());
