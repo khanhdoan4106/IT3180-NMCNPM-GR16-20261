@@ -1,86 +1,242 @@
 package com.bluemoon.controller;
 
 import com.bluemoon.dao.LoiCsdl;
-import com.bluemoon.dao.NhatKyDaoJdbc;
+import com.bluemoon.dao.TraCuuNhatKyDaoJdbc;
+import com.bluemoon.model.LocNhatKy;
 import com.bluemoon.model.NhatKy;
+import com.bluemoon.model.ThaoTac;
+import com.bluemoon.model.TrangDuLieu;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NhatKyService;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.LoiDuoiO;
+import com.bluemoon.util.Ngay;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import javafx.collections.FXCollections;
+import java.util.Comparator;
+import java.util.List;
+import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
 
 /** Màn hình xem nhật ký thao tác, chỉ Quản trị viên (TS-002). */
 public class NhatKyController {
 
     private static final DateTimeFormatter DINH_DANG_THOI_DIEM =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    private static final String MOI_NGUOI = "Mọi người";
+
+    /** Số ký tự của nội dung hiện trong bảng. */
+    private static final int DAI_TOI_DA = 80;
+
+    /** Thứ tự ghi nhật ký, cũ trước; bảng có thể đang xếp theo cột khác. */
+    private static final Comparator<NhatKy> CU_TRUOC = Comparator
+            .comparing(NhatKy::thoiDiem).thenComparing(NhatKy::id);
 
     private final NhatKyService nhatKyService =
-            new NhatKyService(new NhatKyDaoJdbc());
+            new NhatKyService(new TraCuuNhatKyDaoJdbc());
 
-    @FXML
-    private TableView<NhatKy> bangNhatKy;
-    @FXML
-    private TableColumn<NhatKy, String> cotThoiDiem;
-    @FXML
-    private TableColumn<NhatKy, String> cotNguoiDung;
-    @FXML
-    private TableColumn<NhatKy, String> cotThaoTac;
-    @FXML
-    private TableColumn<NhatKy, String> cotDoiTuong;
-    @FXML
-    private TableColumn<NhatKy, String> cotNoiDung;
-    @FXML
-    private Label thongBaoLoi;
+    @FXML private DatePicker oTuNgay;
+    @FXML private DatePicker oDenNgay;
+    @FXML private ComboBox<String> chonNguoi;
+    @FXML private ComboBox<ThaoTac> chonThaoTac;
+    @FXML private TextField oTimKiem;
+    @FXML private Label nhanSoDong;
+    @FXML private Button nutXemThem;
+    @FXML private Label bangTrong;
+    @FXML private TableView<NhatKy> bangNhatKy;
+    @FXML private TableColumn<NhatKy, String> cotThoiDiem;
+    @FXML private TableColumn<NhatKy, String> cotNguoiDung;
+    @FXML private TableColumn<NhatKy, String> cotThaoTac;
+    @FXML private TableColumn<NhatKy, String> cotDoiTuong;
+    @FXML private TableColumn<NhatKy, String> cotNoiDung;
+    @FXML private TextArea oChiTiet;
+    @FXML private Label thongBaoLoi;
+
+    /** Đang đổi nhiều ô lọc cùng lúc thì chưa tải lại. */
+    private boolean dangDat;
 
     @FXML
     private void initialize() {
-        cotThoiDiem.setCellValueFactory(
-                cell -> javafx.beans.binding.Bindings.createStringBinding(
-                        () -> cell.getValue().thoiDiem()
-                                .format(DINH_DANG_THOI_DIEM)));
-        cotNguoiDung.setCellValueFactory(
-                cell -> new javafx.beans.property.SimpleStringProperty(
-                        cell.getValue().tenDangNhap()));
-        cotThaoTac.setCellValueFactory(
-                cell -> new javafx.beans.property.SimpleStringProperty(
-                        cell.getValue().thaoTac().getNhan()));
-        cotDoiTuong.setCellValueFactory(
-                cell -> new javafx.beans.property.SimpleStringProperty(
-                        cell.getValue().doiTuong()));
-        cotNoiDung.setCellValueFactory(
-                cell -> new javafx.beans.property.SimpleStringProperty(
-                        cell.getValue().noiDung()));
-        // Cửa sổ nhỏ: mọi cột đều co và xuống dòng, nhường chỗ cho cột nội
-        // dung thay đổi.
-        CotBang.hienDuNoiDung(cotThoiDiem);
-        CotBang.hienDuNoiDung(cotNguoiDung);
-        CotBang.hienDuNoiDung(cotThaoTac);
-        CotBang.hienDuNoiDung(cotDoiTuong);
-        CotBang.hienDuNoiDung(cotNoiDung);
-        CotBang.gianTheoBang(bangNhatKy, cotThoiDiem, cotNguoiDung,
-                cotThaoTac, cotDoiTuong, cotNoiDung);
         thongBaoLoi.managedProperty().bind(
                 thongBaoLoi.visibleProperty());
+        nutXemThem.managedProperty().bind(nutXemThem.visibleProperty());
+        cauHinhBang();
+        LocNhatKy macDinh = LocNhatKy.macDinh(LocalDate.now());
+        Ngay.ganDinhDang(oTuNgay);
+        Ngay.ganDinhDang(oDenNgay);
+        Ngay.dat(oTuNgay, macDinh.tuNgay());
+        Ngay.dat(oDenNgay, macDinh.denNgay());
+        chonNguoi.getItems().setAll(MOI_NGUOI);
+        chonNguoi.setValue(MOI_NGUOI);
+        // Mục đầu null là "Mọi thao tác".
+        chonThaoTac.getItems().add(null);
+        chonThaoTac.getItems().addAll(ThaoTac.values());
+        GiaoDienChung.mucTatCa(chonThaoTac, "Mọi thao tác",
+                ThaoTac::getNhan);
+        oTuNgay.valueProperty().addListener((o, cu, moi) -> loc());
+        oDenNgay.valueProperty().addListener((o, cu, moi) -> loc());
+        chonNguoi.valueProperty().addListener((o, cu, moi) -> loc());
+        chonThaoTac.valueProperty().addListener((o, cu, moi) -> loc());
+        GiaoDienChung.khiNgungGo(oTimKiem, this::loc);
         taiLai();
     }
 
+    private void cauHinhBang() {
+        cotThoiDiem.setCellValueFactory(c -> new SimpleStringProperty(
+                DINH_DANG_THOI_DIEM.format(c.getValue().thoiDiem())));
+        cotNguoiDung.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().tenDangNhap()));
+        cotThaoTac.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().thaoTac().getNhan()));
+        cotDoiTuong.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().doiTuong()));
+        cotNoiDung.setCellValueFactory(c -> new SimpleStringProperty(
+                rutGon(c.getValue().noiDung())));
+        // Cửa sổ nhỏ: mọi cột đều co và xuống dòng, nhường chỗ cho cột nội
+        // dung thay đổi.
+        for (TableColumn<NhatKy, String> cot : List.of(cotThoiDiem,
+                cotNguoiDung, cotThaoTac, cotDoiTuong, cotNoiDung)) {
+            CotBang.hienDuNoiDung(cot);
+        }
+        CotBang.gianTheoBang(bangNhatKy, cotThoiDiem, cotNguoiDung,
+                cotThaoTac, cotDoiTuong, cotNoiDung);
+        GiaoDienChung.tabRaKhoiO(oChiTiet);
+        bangNhatKy.getSelectionModel().selectedItemProperty().addListener(
+                (o, cu, moi) -> {
+                    oChiTiet.setText(moTaDayDu(moi));
+                    oChiTiet.setVisible(moi != null);
+                });
+        oChiTiet.managedProperty().bind(oChiTiet.visibleProperty());
+    }
+
+    /** Đọc lại nhật ký, giữ bộ lọc và số dòng đang xem. */
     @FXML
     private void taiLai() {
         try {
-            bangNhatKy.setItems(FXCollections.observableArrayList(
-                    nhatKyService.xemMoiNhat()));
-            CotBang.daTai(bangNhatKy);
-            thongBaoLoi.setVisible(false);
+            String dangChon = chonNguoi.getValue();
+            List<String> cacNguoi = nhatKyService.cacNguoiThucHien();
+            dangDat = true;
+            chonNguoi.getItems().setAll(MOI_NGUOI);
+            chonNguoi.getItems().addAll(cacNguoi);
+            chonNguoi.setValue(chonNguoi.getItems().contains(dangChon)
+                    ? dangChon : MOI_NGUOI);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-            bangNhatKy.getItems().clear();
-            CotBang.chuaTaiDuoc(bangNhatKy);
+            hienLoi(loi.getMessage());
+            return;
+        } finally {
+            dangDat = false;
+        }
+        tai(Math.max(TrangDuLieu.SO_DONG, bangNhatKy.getItems().size()));
+    }
+
+    /** Bộ lọc đổi: xem lại từ dòng mới nhất. */
+    private void loc() {
+        if (!dangDat) {
+            tai(TrangDuLieu.SO_DONG);
+        }
+    }
+
+    private void tai(int soDong) {
+        thongBaoLoi.setVisible(false);
+        LoiDuoiO.an(oDenNgay);
+        if (!Ngay.hopLe(oTuNgay, oDenNgay)) {
+            return;
+        }
+        try {
+            TrangDuLieu<NhatKy> trang =
+                    nhatKyService.tim(boLoc(), null, soDong);
+            CotBang.daTai(bangNhatKy);
+            bangTrong.setText("Không có thao tác nào khớp bộ lọc. Chọn "
+                    + "khoảng ngày rộng hơn hoặc bỏ bớt điều kiện.");
+            CotBang.napGiuCho(bangNhatKy, trang.cacDong(), NhatKy::id);
+            hienSoDong(trang.tong());
+        } catch (IllegalArgumentException loi) {
+            LoiDuoiO.hien(oDenNgay, loi.getMessage());
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /** Lấy tiếp các dòng cũ hơn, giữ nguyên chỗ đang xem. */
+    @FXML
+    private void xemThem() {
+        List<NhatKy> dangCo = bangNhatKy.getItems();
+        if (dangCo.isEmpty()) {
+            return;
+        }
+        try {
+            int cuNhat = dangCo.stream().min(CU_TRUOC).orElseThrow().id();
+            TrangDuLieu<NhatKy> trang = nhatKyService.tim(boLoc(), cuNhat,
+                    TrangDuLieu.SO_DONG);
+            thongBaoLoi.setVisible(false);
+            dangCo.addAll(trang.cacDong());
+            hienSoDong(trang.tong());
+        } catch (IllegalArgumentException loi) {
+            LoiDuoiO.hien(oDenNgay, loi.getMessage());
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            // Giữ các dòng đã tải, chỉ báo phần sau chưa lấy được.
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
         }
+    }
+
+    private LocNhatKy boLoc() {
+        return new LocNhatKy(oTuNgay.getValue(), oDenNgay.getValue(),
+                MOI_NGUOI.equals(chonNguoi.getValue()) ? null
+                        : chonNguoi.getValue(),
+                chonThaoTac.getValue(), oTimKiem.getText());
+    }
+
+    private void hienSoDong(int tong) {
+        int dangHien = bangNhatKy.getItems().size();
+        nhanSoDong.setText(GiaoDienChung.soDong(dangHien, tong, "dòng"));
+        nutXemThem.setVisible(dangHien < tong);
+    }
+
+    private void hienLoi(String cau) {
+        bangNhatKy.getItems().clear();
+        nhanSoDong.setText("");
+        nutXemThem.setVisible(false);
+        CotBang.chuaTaiDuoc(bangNhatKy);
+        thongBaoLoi.setText(cau);
+        thongBaoLoi.setVisible(true);
+    }
+
+    /**
+     * Nội dung dài thì cắt bớt trong bảng, để một dòng không chiếm cả bảng;
+     * đọc đủ ở ô dưới bảng.
+     *
+     * @param noiDung nội dung thay đổi
+     * @return chữ hiện trong bảng
+     */
+    static String rutGon(String noiDung) {
+        return noiDung == null || noiDung.length() <= DAI_TOI_DA ? noiDung
+                : noiDung.substring(0, DAI_TOI_DA).strip() + "…";
+    }
+
+    /**
+     * Toàn bộ một dòng nhật ký, đọc và chép được.
+     *
+     * @param dong dòng đang chọn, {@code null} khi chưa chọn
+     * @return chữ hiện ở ô chi tiết
+     */
+    static String moTaDayDu(NhatKy dong) {
+        if (dong == null) {
+            return "";
+        }
+        String noiDung = dong.noiDung() == null || dong.noiDung().isBlank()
+                ? "Không ghi thêm nội dung." : dong.noiDung();
+        return DINH_DANG_THOI_DIEM.format(dong.thoiDiem()) + ", "
+                + dong.tenDangNhap() + ", " + dong.thaoTac().getNhan()
+                + "\nĐối tượng: " + dong.doiTuong() + "\n" + noiDung;
     }
 }
