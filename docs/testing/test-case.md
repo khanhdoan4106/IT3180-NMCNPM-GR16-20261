@@ -584,7 +584,9 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TH-05 | Mức nợ | Hộ nợ 2 tháng, tháng cũ nhất ở năm trước | Mở Hộ nợ đọng; chọn Nợ từ 2 tháng, 1 tháng | Mở màn chỉ có hộ nợ từ 3 tháng; chọn mức thấp hơn thì có hộ đó, "Nợ từ tháng" ghi đúng tháng năm trước | AC-048, AC-049 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
 | TH-06 | Chi tiết nợ | Hộ nợ nhiều khoản, hộ không có số điện thoại | Bấm một hộ | Từng khoản có tháng, số tiền, hạn nộp; tổng bằng Tra cứu phí và Thông báo phí; không có số điện thoại thì ghi "–" | AC-049, AC-119 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
 | TH-07 | Xuất Excel hai màn | Danh sách đang lọc | Bấm "Xuất Excel" | Tệp có đúng các dòng đang xem, dòng cộng ở cuối; tiền là số, số điện thoại giữ số 0 đầu | – | `NoDongControllerTest`, `ThongKeKhoanThuControllerTest.excelCoDongCongKhopTungHo`; chạy tay |
-| TH-08 | Thủ quỹ | Đăng nhập Thủ quỹ | Gọi các chức năng của hai màn | Bị từ chối ở Service, menu không có hai màn | AC-060 | `NoDongServiceTest`, `ThongKeKhoanThuServiceTest` |
+| TH-08 | Thủ quỹ | Đăng nhập Thủ quỹ | Gọi các chức năng của hai màn | Bản v2.0.1: bị từ chối ở Service, menu không có hai màn. Từ bản sau: thay bằng TH-09, TH-10 | AC-060 | Thay bằng TH-09, TH-10 |
+| TH-09 | Thủ quỹ xem Hộ nợ đọng | Đăng nhập Thủ quỹ; hộ nợ có số điện thoại | Mở Hộ nợ đọng, bấm một hộ, xuất Excel | Có danh sách, chi tiết; không có cột Số điện thoại trên màn và trong tệp; Service trả về không kèm số | AC-062 | `NoDongServiceTest.thuQuyXemNoDongKhongCoSoDienThoai`, `NoDongControllerTest.tepCuaThuQuyKhongCoCotSoDienThoai` |
+| TH-10 | Quyền từng màn của Thủ quỹ | Đăng nhập Thủ quỹ | Xem menu; gọi Service của từng màn | Mở được 8 màn theo bảng quyền; các màn cư dân, danh mục, thu hộ, thông báo phí, nhật ký bị từ chối | AC-060 | `ManHinhTest.bangQuyenKhopPhanQuyenMd`, `PhanQuyenTest.ac060ThuQuyChiThuPhiVaTraCuu` |
 
 ### 3.11. Tra cứu nhật ký, phiếu thu, nhân khẩu, báo cáo thu
 
@@ -612,6 +614,10 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-08 | Ba tab cùng dữ liệu | Phiếu nhập dở ở một tab | Lập phiếu ở tab này, chuyển sang tab kia | Tab kia đúng ngay; phiếu nhập dở còn nguyên | – | Chạy tay |
 | TC-09 | Thu tiền hộ này | Hộ còn nợ, hộ hết nợ | Chọn ở Tra cứu phí, bấm nút | Mở tab thu với hộ đã chọn; hết nợ thì nút mờ, có câu nói vì sao | – | `TraCuuPhiControllerTest` |
 | TC-10 | Thu tất cả sau khi đứt mạng | Phiếu hộ A đứt mạng lúc lưu | (a) Lưu lại được rồi Thu tất cả hộ B; (b) chuyển ngay sang hộ B rồi Thu tất cả; bấm Hủy ở hộp hỏi | Luôn hỏi trước; bấm Hủy thì không có phiếu nào của hộ B; phiếu hộ A đã lưu rồi thì không lập thêm | Giả định 85 | `ThuTatCaTest`, `DongGopDutMangTest` |
+| TC-11 | Tôi thu hôm nay | Phiếu tiền mặt, chuyển khoản, có thu hộ, đã hủy, của người khác, hôm qua | Xem thẻ | Chỉ cộng phiếu còn hiệu lực của mình trong ngày, gồm thu hộ | Giả định 92 | `ThongKeDaoJdbcIT.toiThuHomNayChiPhieuConHieuLucCuaMinh`, `ThongKeServiceTest` |
+| TC-12 | Bảng công việc | Hơn 8 hộ nợ, có phiếu vừa lập | Bấm một hộ, một phiếu | Nợ lâu nhất trước, tối đa 8 hộ; mở Thu khoản bắt buộc với hộ đó, mở Phiếu thu ở phiếu đó | Giả định 93 | `BangCongViecTest` |
+| TC-13 | Hộ chưa đóng đủ | Hai tháng đã chốt | Xem thẻ; thu đủ rồi xem lại | Tính ở tháng chốt gần nhất; chưa chốt thì ghi "Chưa chốt tháng nào" | Giả định 93 | `ThongKeDaoJdbcIT.hoChuaDongDuCuaThangChotGanNhat`, `BangCongViecTest` |
+| TC-14 | Tạm vắng, tạm trú ở Trang chính | Đợt đang hiệu lực, hết hạn, người đã chuyển đi | Quản trị viên bấm số | Bằng số ở Tạm trú, tạm vắng; mở đúng bộ lọc | Giả định 90 | `BangCongViecTest.quanTriVienThaySoTamVangTamTruBamDuoc` |
 
 ### 3.13. Nút và ô nhập có tác dụng
 

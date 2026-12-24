@@ -44,8 +44,8 @@ Theo đúng thứ tự trong `ManHinh` (cũng là thứ tự trên menu trái).
 | Thông báo phí (`THONG_BAO_PHI`) | Khoản thu | US-015 | Có | Không | AC-060; US-015 "Là Ban quản trị" |
 | Thu phí (`THU_PHI`) | Thu phí | US-007, US-010, US-011, US-012 | Có | Có | AC-060 (thu phí và tra cứu) |
 | Phiếu thu (`PHIEU_THU`) | Thu phí | US-013, US-014 | Có | Có; hủy phiếu theo mục 1.2 | AC-060; giả định 28 |
-| Hộ nợ đọng (`NO_DONG`) | Thống kê | US-017 | Có | Không | AC-060, AC-062; US-017 "Là Ban quản trị" |
-| Thống kê theo khoản thu (`THONG_KE_KHOAN_THU`) | Thống kê | US-019 | Có | Không | AC-060; US-019 "Là Ban quản trị" |
+| Hộ nợ đọng (`NO_DONG`) | Thống kê | US-017 | Có | Có; không có số điện thoại của hộ, cả trên màn lẫn trong tệp Excel | AC-060 (tra cứu), AC-062; giả định 51, 83 |
+| Thống kê theo khoản thu (`THONG_KE_KHOAN_THU`) | Thống kê | US-019 | Có | Có, gồm xuất Excel | AC-060 (tra cứu); giả định 51 |
 | Báo cáo thu (`BAO_CAO_THU`) | Thống kê | US-018 | Có | Có | Giả định 51 |
 | Tài khoản (`TAI_KHOAN`) | Hệ thống | US-020, US-022, US-023 | Có | Chỉ phần tài khoản của mình (US-023); không thấy phần quản lý tài khoản | AC-061; giả định 18, 19 |
 | Nhật ký thao tác (`NHAT_KY`) | Hệ thống | TS-002 | Có | Không | AC-069; giả định 44 |
@@ -70,7 +70,7 @@ Ghi chú:
 | Hủy phiếu thu | US-014 | Có, mọi phiếu, trong ngày lập phiếu | Chỉ phiếu do mình lập, trong ngày lập phiếu | AC-041, AC-042; giả định 28, 38 |
 | Xem nhật ký thao tác | TS-002 | Có | Không | AC-069; giả định 44 |
 
-## 2. Quyền của Thủ quỹ (đã chốt 22/11)
+## 2. Quyền của Thủ quỹ (chốt 22/11, sửa 24/12)
 
 Bốn story US-005, US-008, US-009, US-018 viết "Là Thủ quỹ", trong khi AC-060
 cho Thủ quỹ "thu phí và tra cứu". Nhóm thống nhất hiểu "thu phí" gồm cả
@@ -83,6 +83,14 @@ công việc trước và sau khi thu tiền (giả định 51):
 | US-009 | Chốt công nợ đầu tháng | Chốt công nợ | UC014 | Có |
 | US-018 | Xuất báo cáo thu tiền ra Excel | Báo cáo thu | UC023 | Có |
 | US-016 | Thẻ tổng thu tháng trên Trang chính | Trang chính | UC021 | Có |
+| US-017 | Xem, xuất Excel hộ nợ đọng, không có số điện thoại | Hộ nợ đọng | UC022 | Có (từ 24/12) |
+| US-019 | Xem, xuất Excel thống kê theo khoản thu | Thống kê theo khoản thu | UC024 | Có (từ 24/12) |
+
+Hai dòng cuối đổi ngày 24/12/2026 khi soát lỗi. Căn cứ:
+[03-visionary-scenario.md](../requirements/03-visionary-scenario.md) mục 8
+ghi người dùng phần thống kê và báo cáo là "Ban quản trị, Thủ quỹ". Hai màn
+này chỉ đọc số tiền; số điện thoại là thông tin của hộ nên
+`NoDongService` bỏ trước khi trả về cho Thủ quỹ (AC-062).
 
 ## 3. Cài đặt trong mã
 

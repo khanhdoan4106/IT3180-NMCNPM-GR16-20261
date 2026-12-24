@@ -4,16 +4,16 @@
 
 - **Mã:** UC024
 - **Tên:** Thống kê theo khoản thu
-- **Tác nhân chính:** Quản trị viên
+- **Tác nhân chính:** Người dùng (Quản trị viên, Thủ quỹ)
 - **Tác nhân phụ:** Không
-- **Tiền điều kiện:** Người dùng đã đăng nhập và có vai trò Quản trị viên.
-- **Kích hoạt:** Quản trị viên mở chức năng Thống kê theo khoản thu.
+- **Tiền điều kiện:** Người dùng đã đăng nhập và có vai trò Quản trị viên hoặc Thủ quỹ (giả định 51).
+- **Kích hoạt:** Người dùng mở chức năng Thống kê theo khoản thu.
 - **Hậu điều kiện thành công:** Tổng số tiền đã thu của khoản được chọn trong đợt/khoảng thời gian được hiển thị; dữ liệu không bị thay đổi.
 - **Hậu điều kiện thất bại:** Không có dữ liệu bị thay đổi; hệ thống hiển thị thông báo phù hợp.
 
 ## Quy tắc nghiệp vụ
 
-1. Quản trị viên chọn một khoản thu và đợt thống kê.
+1. Người dùng chọn một khoản thu và đợt thống kê.
 2. Với **khoản bắt buộc**, đợt là tháng đã chốt công nợ.
 3. Với **khoản tự nguyện**, đợt là khoảng thời gian thu của khoản (từ ngày – đến ngày).
 4. Chỉ cộng các khoản tiền thuộc phiếu thu **chưa bị hủy**.
@@ -26,11 +26,11 @@
 
 | STT | Thực hiện bởi | Hành động |
 |---:|---|---|
-| 1 | Quản trị viên | Mở chức năng “Thống kê theo khoản thu”. |
+| 1 | Người dùng | Mở chức năng “Thống kê theo khoản thu”. |
 | 2 | View | Hiển thị danh sách khoản thu, tháng chốt gần nhất và bảng tổng quan các khoản bắt buộc của tháng đó. |
-| 3 | Quản trị viên | Chọn một khoản thu, hoặc bấm một dòng của bảng tổng quan. |
+| 3 | Người dùng | Chọn một khoản thu, hoặc bấm một dòng của bảng tổng quan. |
 | 4 | View | Hiển thị lựa chọn đợt phù hợp với loại khoản: tháng đã chốt đối với khoản bắt buộc; khoảng thời gian thu đối với khoản tự nguyện. |
-| 5 | Quản trị viên | Chọn tháng khác nếu cần; số liệu tính lại ngay. |
+| 5 | Người dùng | Chọn tháng khác nếu cần; số liệu tính lại ngay. |
 | 6 | Controller | Kiểm tra lựa chọn đầu vào và gọi Service. |
 | 7 | Service | Kiểm tra quyền, tính hợp lệ của khoản thu và khoảng thống kê; yêu cầu DAO truy vấn tổng tiền và từng hộ. |
 | 8 | DAO | Truy vấn các dòng chi tiết thuộc khoản thu đã chọn, nối phiếu thu và loại các phiếu đã hủy; áp dụng điều kiện thời gian tương ứng. |
@@ -43,7 +43,7 @@
 - **4a.** Khoản bắt buộc chưa có tháng nào được chốt: hiển thị “Khoản này chưa có tháng nào được chốt công nợ.”.
 - **8a.** Không có phiếu thu phù hợp hoặc mọi phiếu liên quan đã bị hủy: DAO trả kết quả rỗng/0; tiếp tục luồng chính từ bước 9 và hiển thị **0 đ**.
 - **8b.** Lỗi truy cập CSDL: DAO ném lỗi CSDL theo quy ước dự án; Controller hiển thị thông báo tiếng Việt, không hiển thị stack trace.
-- **7a.** Người dùng không có vai trò Quản trị viên: Service từ chối thao tác; không truy vấn dữ liệu thống kê.
+- **7a.** Vai trò không được mở màn này: Service từ chối thao tác; không truy vấn dữ liệu thống kê.
 
 ## Dữ liệu đầu vào và đầu ra
 

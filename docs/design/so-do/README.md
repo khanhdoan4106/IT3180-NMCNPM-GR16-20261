@@ -91,9 +91,9 @@ phải UC riêng). US-024, US-025 thuộc v2.0, không vẽ.
 | UC019 | In biên lai | Người dùng | US-013 | Thu phí |
 | UC020 | Hủy phiếu thu | Người dùng | US-014 | Thu phí |
 | UC021 | Xem tổng thu tháng | Người dùng | US-016 | Thống kê |
-| UC022 | Lọc hộ nợ đọng | Quản trị viên | US-017 | Thống kê |
+| UC022 | Lọc hộ nợ đọng | Người dùng | US-017 | Thống kê |
 | UC023 | Xuất báo cáo thu | Người dùng | US-018 | Thống kê |
-| UC024 | Thống kê theo khoản thu | Quản trị viên | US-019 | Thống kê |
+| UC024 | Thống kê theo khoản thu | Người dùng | US-019 | Thống kê |
 
 ## 3. ERD khái niệm (tên thực thể chung)
 
@@ -245,7 +245,8 @@ Theo [biên bản Sprint Review 1](../../meeting-notes/2026-11-22-sprint-review-
 mục 4, và giả định 51.
 
 - **(a) Quyền của Thủ quỹ.** UC013, UC014, UC021, UC023 nối với "Người
-  dùng" (cả hai vai trò); UC011 chỉ Quản trị viên.
+  dùng" (cả hai vai trò); UC011 chỉ Quản trị viên. Từ 24/12/2026 thêm
+  UC022, UC024 (giả định 51).
 - **(b) UC011** đổi tên thành "Cập nhật đơn giá phí" (AC-016). Việc tính
   diện tích × đơn giá là bước tự động khi chốt công nợ (UC014), nằm trong
   tiến trình 4.0 của DFD.

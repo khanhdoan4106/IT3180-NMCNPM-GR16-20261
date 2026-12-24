@@ -22,9 +22,9 @@
 | RAW-018 | EPIC-03 | F-09 | US-011 | AC-033–035 | Giải quyết điểm đau |
 | RAW-019 | EPIC-03 | F-10 | US-014 | AC-041–043 |  |
 | RAW-020 | EPIC-04 | F-12 | US-016 | AC-046–047 |  |
-| RAW-021 | EPIC-04 | F-13 | US-017 | AC-048–049 |  |
+| RAW-021 | EPIC-04 | F-13 | US-017 | AC-048–049 | Thủ quỹ xem được, không có số điện thoại (giả định 51, 83) |
 | RAW-022 | EPIC-04 | F-14 | US-018 | AC-050–051 | Khớp với quy trình cũ |
-| RAW-023 | EPIC-04 | F-15 | US-019 | AC-052–053 |  |
+| RAW-023 | EPIC-04 | F-15 | US-019 | AC-052–053 | Thủ quỹ xem được (giả định 51) |
 | RAW-024 | EPIC-05 | F-21 | TS-003 | AC-070–071 | Ràng buộc kỹ thuật |
 | RAW-025 | EPIC-05 | F-17 | US-021 | AC-057–059 | Yêu cầu bảo mật cơ bản |
 | RAW-026 | EPIC-05 | F-18 | US-023 | AC-063–065 |  |

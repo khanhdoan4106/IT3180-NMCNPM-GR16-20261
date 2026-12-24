@@ -69,7 +69,7 @@ Các giả định 47–49 bổ sung khi đưa các trường dữ liệu của 
 
 Giả định 51 chốt ở họp Sprint Review 1 ngày 22/11/2026.
 
-51. **Phạm vi "thu phí" của Thủ quỹ (AC-060, US-022):** "thu phí" gồm cả công việc trước và sau khi thu tiền, đúng như các story viết "Là Thủ quỹ": Thủ quỹ được chốt công nợ đầu tháng (US-009), sửa khoản phải nộp của hộ trước khi hộ đóng (US-008), xuất báo cáo thu (US-018) và xem thẻ tổng thu tháng trên Trang chính (US-016). Đổi đơn giá phí (US-005, AC-016), tạo khoản thu tự nguyện (US-006), quản lý hộ và nhân khẩu, thống kê theo khoản thu (US-019), lọc nợ đọng (US-017) và quản lý tài khoản chỉ Quản trị viên. Bảng chi tiết: `docs/design/phan-quyen.md`.
+51. **Phạm vi "thu phí" của Thủ quỹ (AC-060, US-022):** "thu phí" gồm cả công việc trước và sau khi thu tiền, đúng như các story viết "Là Thủ quỹ": Thủ quỹ được chốt công nợ đầu tháng (US-009), sửa khoản phải nộp của hộ trước khi hộ đóng (US-008), xuất báo cáo thu (US-018) xem thẻ tổng thu tháng trên Trang chính (US-016), xem và xuất Excel hai màn Hộ nợ đọng (US-017), Thống kê theo khoản thu (US-019). Đổi đơn giá phí (US-005, AC-016), tạo khoản thu tự nguyện (US-006), quản lý hộ và nhân khẩu và quản lý tài khoản chỉ Quản trị viên. (Trước 24/12/2026, US-017 và US-019 chỉ Quản trị viên; đổi khi soát lỗi, căn cứ [03-visionary-scenario.md](03-visionary-scenario.md) mục 8.) Bảng chi tiết: `docs/design/phan-quyen.md`.
 
 Giả định 52 bổ sung ngày 23/11/2026, đã thống nhất ở họp 29/11/2026
 ([biên bản](../meeting-notes/2026-11-29-sprint-review-2.md), mục 4).
@@ -127,7 +127,7 @@ Giả định 79–82 bổ sung ngày 24/12/2026, khi làm đủ các màn tra c
 
 Giả định 83–86 bổ sung ngày 24/12/2026, khi làm chắc Trang chính và Thu phí.
 
-83. **Thẻ "Còn nợ":** cộng mọi khoản bắt buộc chưa đóng của các tháng đã chốt, gồm thu hộ và hộ đã chuyển đi, nên bằng tổng cột Tổng nợ ở Tra cứu phí. Thủ quỹ xem được số tổng và số hộ nợ từ 3 tháng, không xem danh sách ở màn Hộ nợ đọng. Quản trị viên bấm thẻ thì màn Hộ nợ đọng mở ở mức từ 1 tháng để tổng khớp thẻ.
+83. **Thẻ "Còn nợ":** cộng mọi khoản bắt buộc chưa đóng của các tháng đã chốt, gồm thu hộ và hộ đã chuyển đi, nên bằng tổng cột Tổng nợ ở Tra cứu phí. Thủ quỹ xem cả danh sách ở màn Hộ nợ đọng nhưng không có số điện thoại của hộ, kể cả trong tệp Excel, vì đó là thông tin của hộ (AC-062). Bấm thẻ thì màn Hộ nợ đọng mở ở mức từ 1 tháng để tổng khớp thẻ. (Trước 24/12/2026, Thủ quỹ chỉ xem số tổng; đổi khi soát lỗi, cùng căn cứ giả định 51.)
 84. **Nhắc chốt tháng bị bỏ quên (bổ sung cho giả định 15):** chỉ nhắc các tháng trong 6 tháng gần nhất, tính cả tháng này, và sau lần chốt đầu tiên. Chưa chốt lần nào thì chỉ nhắc tháng này. Nút mở màn Chốt công nợ ở tháng cũ nhất đang bị nhắc.
 85. **"Thu tất cả" (bổ sung cho AC-033):** hỏi lại một lần rồi lập phiếu ngay. Tiền quỹ đã gõ được tính cùng phiếu và ghi rõ trong hộp hỏi. Chưa chọn hình thức thanh toán thì báo ở ô đó, các khoản vẫn được chọn sẵn. Lần nào bấm cũng hỏi, kể cả khi phiếu trước đứt mạng lúc lưu; phần mềm vẫn kiểm phiếu đó trước, đã lưu rồi thì không lập thêm.
 86. **Tháng đã chốt mà tổng phải nộp bằng 0** (vd mọi khoản được miễn) ghi "Không có khoản phải nộp", không ghi 0%.
@@ -138,7 +138,9 @@ Giả định 87–89 bổ sung ngày 24/12/2026, khi kiểm từng nút, từng
 88. **Xem chi tiết nhân khẩu:** chỉ xem, dùng được cả với người đã chuyển đi; ai mở được màn Nhân khẩu thì xem được, như quyền sửa.
 89. **"Cập nhật lúc":** là giờ trên máy người dùng của lần đọc dữ liệu thành công gần nhất. Đọc lỗi thì giữ giờ cũ.
 
-Giả định 90–91 bổ sung ngày 24/12/2026 khi soát lỗi, để mở màn là thấy số liệu, căn cứ [03-visionary-scenario.md](03-visionary-scenario.md) mục 8.
+Giả định 90–93 bổ sung ngày 24/12/2026 khi soát lỗi, để mở màn là thấy số liệu, căn cứ [03-visionary-scenario.md](03-visionary-scenario.md) mục 8.
 
 90. **Tạm trú, tạm vắng của cả tòa nhà:** "đang" tạm trú, tạm vắng tính như Báo cáo nhân khẩu: hôm nay nằm trong đợt, người và hộ còn đang ở. "Sắp hết hạn" là đợt đang hiệu lực còn từ 0 đến 7 ngày, tính cả ngày cuối. Danh sách xếp đợt đang hiệu lực trước (sắp hết hạn lên đầu), rồi đợt sắp tới, rồi đợt đã hết hạn mới nhất trước. Người hoặc hộ đã chuyển đi không tính vào "đang", vẫn thấy ở "Tất cả" và ghi "Đã chuyển đi".
 91. **Tháng mở sẵn (bổ sung cho giả định 80):** Phiếu thu, Báo cáo thu mở ở tháng này; tháng này chưa có phiếu thì mở tháng gần nhất trước đó có phiếu và ghi rõ. Phiếu thu tính cả phiếu đã hủy, Báo cáo thu chỉ tính phiếu còn hiệu lực. Người dùng tự chọn tháng trống thì giữ đúng tháng đó.
+92. **"Tôi thu hôm nay" (Trang chính của Thủ quỹ):** tổng tiền các phiếu còn hiệu lực do người đang đăng nhập lập trong ngày hôm nay, tách tiền mặt và chuyển khoản. Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và thu hộ, vì là số để đối chiếu tiền đang giữ. Phiếu đã hủy, phiếu người khác lập không tính.
+93. **"Hộ chưa đóng đủ":** tính ở tháng đã chốt gần nhất, là số hộ còn ít nhất một khoản lớn hơn 0 đ chưa đóng trên số hộ có khoản phải nộp, gồm cả thu hộ. "Hộ cần thu" xếp hộ nợ nhiều tháng trước, tối đa 8 hộ; "Phiếu tôi vừa lập" là 5 phiếu gần nhất, kể cả phiếu đã hủy.

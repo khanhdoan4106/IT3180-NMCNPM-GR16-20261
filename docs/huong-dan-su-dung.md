@@ -60,12 +60,26 @@ Menu bên trái chỉ hiện những việc bạn được làm:
 | Thu phí (tra cứu, thu tiền, đóng góp) | Có | Có |
 | Phiếu thu: in biên lai | Có | Có |
 | Phiếu thu: hủy phiếu lập trong ngày | Mọi phiếu | Chỉ phiếu do mình lập |
-| Hộ nợ đọng, Thống kê theo khoản thu | Có | Không |
+| Hộ nợ đọng, Thống kê theo khoản thu | Có | Có; Hộ nợ đọng không hiện số điện thoại |
 | Báo cáo thu | Có | Có |
 | Sửa thông tin và đổi mật khẩu của mình | Có | Có |
 | Quản lý tài khoản người khác, Nhật ký thao tác | Có | Không |
 
 ![Trang chính và menu của Thủ quỹ](anh/huong-dan-su-dung/thu-quy.png)
+
+Trang chính của Thủ quỹ là bảng công việc trong ngày:
+
+- **Tôi thu hôm nay:** tiền trên các phiếu bạn lập hôm nay, trừ phiếu đã hủy,
+  tách tiền mặt và chuyển khoản. Gồm cả quỹ tự nguyện và thu hộ, để đối chiếu
+  với tiền bạn đang giữ.
+- **Hộ chưa đóng đủ:** ở tháng đã chốt gần nhất, bao nhiêu hộ còn khoản chưa
+  đóng. Bấm thẻ để xem theo từng khoản.
+- **Hộ cần thu:** hộ nợ nhiều tháng đứng trước. Bấm một hộ để sang Thu phí với
+  hộ đó.
+- **Phiếu tôi vừa lập:** 5 phiếu gần nhất. Bấm một phiếu để xem, in lại hoặc hủy.
+
+Quản trị viên thấy số người đang tạm vắng, tạm trú ở thẻ Nhân khẩu; bấm vào số
+để mở danh sách.
 
 Cách dùng chung cho mọi màn:
 
@@ -108,7 +122,7 @@ Cách dùng chung cho mọi màn:
 | 4 | Nhập tiền điện, nước, internet thu hộ | Quản trị viên | 8 |
 | 5 | In thông báo phí gửi các hộ | Quản trị viên | 9 |
 | 6 | Thu tiền, in biên lai | Thủ quỹ | 10, 12 |
-| 7 | Xem hộ nợ đọng, xuất báo cáo thu | Quản trị viên; Thủ quỹ xuất được báo cáo thu | 13 |
+| 7 | Xem hộ nợ đọng, xuất báo cáo thu | Quản trị viên, Thủ quỹ | 13 |
 
 Nên chốt công nợ ngay trong tháng. Hộ đã chuyển đi trước lúc chốt sẽ không
 được tính phí tháng đó.

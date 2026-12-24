@@ -5,7 +5,7 @@ skinparam shadowing false
 skinparam defaultFontName "Arial"
 title Biểu đồ hoạt động UC024 – Thống kê theo khoản thu
 
-|Quản trị viên|
+|Người dùng|
 start
 :Mở chức năng Thống kê theo khoản thu;
 
@@ -17,7 +17,7 @@ else (Không)
   stop
 endif
 
-|Quản trị viên|
+|Người dùng|
 :Chọn khoản thu;
 
 |View|
@@ -28,7 +28,7 @@ else (Không)
   :Hiển thị lựa chọn đợt phù hợp;
 endif
 
-|Quản trị viên|
+|Người dùng|
 :Chọn đợt/khoảng thời gian;
 :Nhấn Thống kê;
 
@@ -42,7 +42,7 @@ else (Không)
 endif
 
 |Service|
-:Kiểm tra quyền Quản trị viên;
+:Kiểm tra quyền mở màn;
 if (Có quyền?) then (Có)
   :Kiểm tra loại khoản và khoảng thời gian;
 else (Không)
