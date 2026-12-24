@@ -83,10 +83,17 @@ class BienLaiServiceTest {
 
     private static final class BienLaiDaoGia implements BienLaiDao {
         private int soLanIn;
+        private int nguoiVuaLap;
 
         @Override
         public List<BienLai> tim(LocPhieuThu loc, Integer sauId,
                 int gioiHan) {
+            return List.of();
+        }
+
+        @Override
+        public List<BienLai> phieuVuaLap(int nguoiThuId, int gioiHan) {
+            nguoiVuaLap = nguoiThuId;
             return List.of();
         }
 
@@ -113,6 +120,18 @@ class BienLaiServiceTest {
         public int ghiNhanDaIn(int phieuId, NguoiDung nguoi) {
             return ++soLanIn;
         }
+    }
+
+    @Test
+    void phieuToiVuaLapTheoNguoiDangNhap() {
+        BienLaiDaoGia dao = new BienLaiDaoGia();
+        BienLaiService service = new BienLaiService(dao);
+        PhienDangNhap.batDau(new NguoiDung(7, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        service.phieuToiVuaLap(5);
+        assertEquals(7, dao.nguoiVuaLap);
+        PhienDangNhap.batDau(new NguoiDung(3, "khac", "Người dùng", null));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.phieuToiVuaLap(5));
     }
 
     private static BienLai bienLai(BigDecimal tong, int soLanIn,

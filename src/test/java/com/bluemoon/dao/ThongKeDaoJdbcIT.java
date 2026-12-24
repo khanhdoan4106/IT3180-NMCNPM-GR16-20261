@@ -1,13 +1,17 @@
 package com.bluemoon.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BienLai;
 import com.bluemoon.model.CongNoConLai;
+import com.bluemoon.model.HoChuaDongDu;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.YeuCauThemHo;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.PhienKiemThu;
@@ -189,6 +193,61 @@ class ThongKeDaoJdbcIT {
                 .reduce(BigDecimal.ZERO, BigDecimal::add)));
         assertEquals(new NoDongDaoJdbc(nguon).danhSachNoTu(3).size(),
                 conNo.soHoNoLau());
+    }
+
+    /** Giả định 92: bỏ phiếu hủy, phiếu của người khác, phiếu hôm khác. */
+    @Test
+    void toiThuHomNayChiPhieuConHieuLucCuaMinh() throws SQLException {
+        LocalDateTime dau = LocalDate.now().atStartOfDay();
+        LocalDateTime cuoi = dau.plusDays(1);
+        int thuHo = themNo(themDotThu(YearMonth.now()),
+                themKhoanPhi("Thu hộ điện", "THU_HO"), "30000");
+        themPhieu(dau, "100000", false);
+        themPhieuChoKhoan(dau.plusMinutes(1), thuHo,
+                new BigDecimal("30000"), false);
+        themPhieu(dau.plusMinutes(2), "900000", true);
+        themPhieu(dau.minusSeconds(1), "700000", false);
+        themPhieu(dau.plusMinutes(3), "250000", false);
+        chay("UPDATE phieu_thu SET hinh_thuc = 'CHUYEN_KHOAN' "
+                + "WHERE tong_tien = 250000");
+
+        ThuTrongNgay toi = dao.thuCuaNguoi(quanTri.id(), dau, cuoi);
+        assertEquals(3, toi.soPhieu());
+        assertEquals(0, new BigDecimal("130000").compareTo(toi.tienMat()));
+        assertEquals(0, new BigDecimal("250000").compareTo(
+                toi.chuyenKhoan()));
+        ThuTrongNgay khac = dao.thuCuaNguoi(quanTri.id() + 1000, dau, cuoi);
+        assertEquals(0, khac.soPhieu());
+        assertEquals(0, khac.tong().signum());
+
+        List<BienLai> vuaLap = new BienLaiDaoJdbc(nguon)
+                .phieuVuaLap(quanTri.id(), 2);
+        // So theo số tiền: máy chạy test có thể khác múi giờ với MySQL.
+        assertEquals(List.of(250000, 900000), vuaLap.stream()
+                .map(b -> b.tongTien().intValue()).toList());
+        assertTrue(vuaLap.get(1).daHuy());
+    }
+
+    @Test
+    void hoChuaDongDuCuaThangChotGanNhat() throws SQLException {
+        assertTrue(dao.hoChuaDongDu().isEmpty());
+        YearMonth thang = YearMonth.of(2026, 1);
+        themKhoanPhaiNop(themDotThu(thang.minusMonths(1)), "Cũ", "100000");
+        int dot = themDotThu(thang);
+        int khoan = themKhoanPhaiNop(dot, "Mới", "200000");
+        assertEquals(new HoChuaDongDu(thang, 1, 1),
+                dao.hoChuaDongDu().orElseThrow());
+        themPhieuChoKhoan(thang.atDay(5).atStartOfDay(), khoan,
+                new BigDecimal("200000"), false);
+        assertEquals(new HoChuaDongDu(thang, 0, 1),
+                dao.hoChuaDongDu().orElseThrow());
+    }
+
+    private void chay(String sql) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate(sql);
+        }
     }
 
     @Test

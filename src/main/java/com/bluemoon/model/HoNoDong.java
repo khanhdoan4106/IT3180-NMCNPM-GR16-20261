@@ -50,4 +50,10 @@ public record HoNoDong(
         this(hoId, maCanHo, tenChuHo, null, null, soThangNo, tongTienNo,
                 BigDecimal.ZERO, dangO);
     }
+
+    /** @return cùng hộ này, không kèm số điện thoại */
+    public HoNoDong boSoDienThoai() {
+        return new HoNoDong(hoId, maCanHo, tenChuHo, null, noTuThang,
+                soThangNo, tongTienNo, tienThuHo, dangO);
+    }
 }

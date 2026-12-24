@@ -27,7 +27,7 @@ public class NoDongService {
      * Lấy các hộ còn khoản bắt buộc chưa thu trong ít nhất ba tháng đã chốt.
      *
      * @return danh sách hộ nợ, gồm cả hộ đã chuyển đi
-     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không được mở màn này
      */
     public List<HoNoDong> danhSachNoDong() {
         return danhSachNoDong(SO_THANG_NO_TOI_THIEU);
@@ -38,11 +38,25 @@ public class NoDongService {
      *
      * @param tuSoThang số tháng nợ tối thiểu, từ 1
      * @return danh sách hộ nợ, gồm cả hộ đã chuyển đi
-     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không được mở màn này
      */
     public List<HoNoDong> danhSachNoDong(int tuSoThang) {
         PhanQuyen.yeuCau(ManHinh.NO_DONG);
-        return noDongDao.danhSachNoTu(tuSoThang);
+        List<HoNoDong> cacHo = noDongDao.danhSachNoTu(tuSoThang);
+        return xemDuocSoDienThoai() ? cacHo
+                : cacHo.stream().map(HoNoDong::boSoDienThoai).toList();
+    }
+
+    /**
+     * Số điện thoại là thông tin của hộ (AC-062): ai mở được màn Hộ gia
+     * đình thì mới xem được (giả định 83).
+     *
+     * @return người đang đăng nhập có xem được số điện thoại không
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập
+     */
+    public boolean xemDuocSoDienThoai() {
+        return ManHinh.HO_GIA_DINH.duocMo(
+                PhanQuyen.daDangNhap().vaiTro());
     }
 
     /**
@@ -50,7 +64,7 @@ public class NoDongService {
      *
      * @param hoId mã hộ
      * @return các khoản bắt buộc chưa thu, gồm cả thu hộ
-     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không được mở màn này
      */
     public List<KhoanNo> cacKhoanNo(int hoId) {
         PhanQuyen.yeuCau(ManHinh.NO_DONG);

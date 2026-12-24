@@ -50,6 +50,8 @@ class PhanQuyenTest {
                     || manHinh == ManHinh.THU_PHI
                     || manHinh == ManHinh.PHIEU_THU
                     || manHinh == ManHinh.BAO_CAO_THU
+                    || manHinh == ManHinh.NO_DONG
+                    || manHinh == ManHinh.THONG_KE_KHOAN_THU
                     || manHinh == ManHinh.TAI_KHOAN;
             if (duoc) {
                 assertSame(THU_QUY, PhanQuyen.yeuCau(manHinh));

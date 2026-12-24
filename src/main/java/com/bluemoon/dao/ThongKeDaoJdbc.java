@@ -3,7 +3,9 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CongNoConLai;
+import com.bluemoon.model.HoChuaDongDu;
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.model.ThuTrongNgay;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.Date;
@@ -14,6 +16,7 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Bản JDBC của {@link ThongKeDao}. */
 public class ThongKeDaoJdbc implements ThongKeDao {
@@ -41,6 +44,28 @@ public class ThongKeDaoJdbc implements ThongKeDao {
             + "JOIN phieu_thu pt ON pt.id = ct.phieu_thu_id "
             + "WHERE ct.phai_nop_id = pn.id AND pt.da_huy = FALSE) "
             + "GROUP BY pn.ho_id) t";
+
+    /** Tổng tiền phiếu gồm cả thu hộ; phiếu 0 đ không có hình thức. */
+    private static final String SQL_THU_CUA_NGUOI =
+            "SELECT COUNT(*), "
+            + "COALESCE(SUM(IF(hinh_thuc = 'TIEN_MAT', tong_tien, 0)), 0), "
+            + "COALESCE(SUM(IF(hinh_thuc = 'CHUYEN_KHOAN', tong_tien, 0)), "
+            + "0) FROM phieu_thu WHERE nguoi_thu = ? AND da_huy = FALSE "
+            + "AND thoi_diem >= ? AND thoi_diem < ?";
+
+    /** Khoản chưa thu tính như {@link #SQL_CON_NO}. */
+    private static final String SQL_HO_CHUA_DONG_DU =
+            "SELECT dt.thang, COUNT(DISTINCT pn.ho_id), "
+            + "COUNT(DISTINCT IF(EXISTS (SELECT 1 "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu pt ON pt.id = ct.phieu_thu_id "
+            + "WHERE ct.phai_nop_id = pn.id AND pt.da_huy = FALSE), "
+            + "NULL, pn.ho_id)) "
+            + "FROM dot_thu dt "
+            + "LEFT JOIN phai_nop pn ON pn.dot_thu_id = dt.id "
+            + "AND pn.so_tien > 0 "
+            + "WHERE dt.thang = (SELECT MAX(thang) FROM dot_thu) "
+            + "GROUP BY dt.thang";
 
     private static final String SQL_CONG_NO_THEO_THANG =
             "SELECT dt.thang, COALESCE(SUM(pn.so_tien), 0) "
@@ -111,6 +136,39 @@ public class ThongKeDaoJdbc implements ThongKeDao {
                 kq.next();
                 return new CongNoConLai(kq.getBigDecimal(1), kq.getInt(2));
             }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public ThuTrongNgay thuCuaNguoi(int nguoiThuId, LocalDateTime tu,
+            LocalDateTime den) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_THU_CUA_NGUOI)) {
+            lenh.setInt(1, nguoiThuId);
+            lenh.setObject(2, tu);
+            lenh.setObject(3, den);
+            try (ResultSet kq = lenh.executeQuery()) {
+                kq.next();
+                return new ThuTrongNgay(kq.getInt(1), kq.getBigDecimal(2),
+                        kq.getBigDecimal(3));
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public Optional<HoChuaDongDu> hoChuaDongDu() {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_HO_CHUA_DONG_DU);
+                ResultSet kq = lenh.executeQuery()) {
+            return kq.next() ? Optional.of(new HoChuaDongDu(YearMonth.from(
+                    kq.getDate(1).toLocalDate()), kq.getInt(3),
+                    kq.getInt(2))) : Optional.empty();
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }

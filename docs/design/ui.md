@@ -146,6 +146,8 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 
 | Màn | Mở ra thấy |
 |---|---|
+| Trang chính, Quản trị viên | Số hộ, số người (đang tạm vắng, tạm trú bấm được), đã thu, còn nợ, biểu đồ |
+| Trang chính, Thủ quỹ | Tôi thu hôm nay, đã thu, còn nợ, hộ chưa đóng đủ; bảng Hộ cần thu, Phiếu tôi vừa lập; 1366×768 thấy đủ không cuộn, biểu đồ nằm dưới |
 | Nhân khẩu | Mọi người đang ở, theo căn hộ, chủ hộ đứng trước |
 | Tạm trú, tạm vắng | Các đợt của cả tòa nhà, sắp hết hạn lên đầu |
 | Tra cứu phí | Hộ còn nợ trước, công nợ cả tòa nhà ở bên phải |

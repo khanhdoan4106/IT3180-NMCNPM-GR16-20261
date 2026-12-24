@@ -427,6 +427,8 @@ Là Ban quản trị, tôi muốn xem tổng thu của từng khoản/quỹ theo
 - **AC-052:** **Giả sử** có nhiều khoản thu, **khi** BQT chọn một khoản (VD quỹ vì biển đảo) và đợt thu, **thì** hệ thống hiển thị tổng thu của khoản đó.
 - **AC-053:** **Giả sử** khoản thu chưa có giao dịch, **khi** thống kê, **thì** tổng thu bằng 0.
 
+US-017, US-019: từ 24/12/2026 Thủ quỹ cũng dùng được (giả định 51, 83 trong [11-chot-va-gia-dinh.md](11-chot-va-gia-dinh.md)).
+
 ## EPIC-05: Tài khoản, bảo mật và nền tảng hệ thống
 
 ### US-020: Đăng ký tài khoản

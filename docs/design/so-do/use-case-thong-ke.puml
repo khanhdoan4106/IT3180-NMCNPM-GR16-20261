@@ -25,14 +25,13 @@ rectangle "Phần mềm quản lý thu phí BlueMoon" {
   usecase "UC024 Thống kê theo khoản thu" as UC024
 }
 
-' UC022, UC024 chỉ Quản trị viên dùng.
-QT -- UC022
-QT -- UC024
-
-' UC021, UC023 là chức năng của Người dùng (chốt ở họp 22/11, giả định 51;
+' Cả nhóm là chức năng của Người dùng (giả định 51: UC021, UC023 chốt ở họp
+' 22/11, UC022, UC024 đổi ngày 24/12/2026;
 ' Quản trị viên và Thủ quỹ kế thừa Người dùng).
 ND -- UC021
+ND -- UC022
 ND -- UC023
+ND -- UC024
 
 ' Kế thừa vai trò
 QT --|> ND

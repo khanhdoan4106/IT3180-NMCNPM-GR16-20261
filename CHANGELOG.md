@@ -7,6 +7,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Thủ quỹ xem và xuất Excel được Hộ nợ đọng (không có số điện thoại của hộ) và
+  Thống kê theo khoản thu (giả định 51, 83).
+- Trang chính của Thủ quỹ: Tôi thu hôm nay, Hộ chưa đóng đủ, bảng Hộ cần thu và
+  Phiếu tôi vừa lập, bấm một dòng để mở đúng hộ, đúng phiếu (giả định 92, 93).
+- Trang chính của Quản trị viên: số người đang tạm vắng, tạm trú, bấm để mở danh
+  sách.
 - Tạm trú, tạm vắng: mở màn là thấy các đợt của cả tòa nhà, đợt sắp hết hạn lên
   đầu, có cột Còn lại; dải số bấm được để lọc, chọn hộ không bắt buộc (giả định
   90).

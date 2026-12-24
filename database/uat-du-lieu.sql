@@ -128,5 +128,100 @@ JOIN dot_thu d ON d.thang = t.thang
 JOIN phai_nop pn ON pn.dot_thu_id = d.id AND pn.ho_id = t.ho_id;
 DROP TEMPORARY TABLE tam_thu;
 
+-- Thêm chín đợt tạm trú, tạm vắng, tính theo ngày nạp, để màn Tạm trú, tạm
+-- vắng và Báo cáo nhân khẩu có đủ tình trạng: đang hiệu lực, sắp hết hạn,
+-- sắp tới, đã hết hạn, người đã chuyển đi. Ba người mới đều là tạm trú.
+INSERT INTO nhan_khau (ho_id, ho_ten, ngay_sinh, gioi_tinh, so_cccd, quan_he,
+        loai_cu_tru, noi_thuong_tru)
+SELECT h.id, d.ten, d.sinh, d.gt, d.cccd, 'KHAC', 'TAM_TRU', d.noi
+FROM (
+    SELECT 'A0304' AS ma, 'Phan Thị Thu Hà' AS ten, '2001-05-20' AS sinh,
+        'NU' AS gt, '040301000402' AS cccd,
+        'Phường Hưng Dũng, TP Vinh, Nghệ An' AS noi
+    UNION ALL SELECT 'B0503', 'Nguyễn Hoàng Long', '1997-08-14', 'NAM',
+        '038097000702', 'Phường Đông Thọ, TP Thanh Hóa, Thanh Hóa'
+    UNION ALL SELECT 'B0701', 'Trần Khánh Linh', '2003-12-02', 'NU',
+        '037303000802', 'Xã Ninh Phong, TP Ninh Bình, Ninh Bình'
+) AS d
+JOIN ho_gia_dinh h ON h.ma_can_ho = d.ma;
+
+CREATE TEMPORARY TABLE tam_dot AS
+SELECT n.id AS nhan_khau_id, n.ho_id, d.loai, d.so_giay,
+    CURDATE() + INTERVAL d.tu DAY AS tu_ngay,
+    CURDATE() + INTERVAL d.den DAY AS den_ngay, d.ly_do, d.noi_den
+FROM (
+    SELECT '040301000402' AS cccd, 'TAM_TRU' AS loai, 'TT-0118' AS so_giay,
+        -84 AS tu, 6 AS den, 'Ở cùng để đi học' AS ly_do, NULL AS noi_den
+    UNION ALL SELECT '038097000702', 'TAM_TRU', 'TT-0125', -15, 165,
+        'Thuê phòng để đi làm', NULL
+    UNION ALL SELECT '037303000802', 'TAM_TRU', 'TT-0097', -185, -5,
+        'Ở nhờ nhà người thân', NULL
+    UNION ALL SELECT '001181000102', 'TAM_VANG', NULL, -10, 3,
+        'Về quê chăm mẹ ốm', 'Xã Yên Trị, huyện Ý Yên, Nam Định'
+    UNION ALL SELECT '001198000302', 'TAM_VANG', 'TV-0042', -20, 70,
+        'Thực tập', 'Quận Hải Châu, Đà Nẵng'
+    UNION ALL SELECT '001083000601', 'TAM_VANG', NULL, -4, 9,
+        'Đi công tác', 'Quận 7, TP Hồ Chí Minh'
+    UNION ALL SELECT '001090005678', 'TAM_VANG', NULL, 6, 20,
+        'Đi du lịch cùng gia đình', 'Đà Lạt, Lâm Đồng'
+    UNION ALL SELECT '001185000602', 'TAM_VANG', 'TV-0031', -45, -12,
+        'Chăm con mới sinh', 'Quận Lê Chân, Hải Phòng'
+    UNION ALL SELECT '001094000303', 'TAM_VANG', NULL, -120, -60,
+        'Đi làm xa', 'Khu công nghiệp VSIP, Bình Dương'
+) AS d
+JOIN nhan_khau n ON n.so_cccd = d.cccd;
+
+INSERT INTO tam_tru_tam_vang (nhan_khau_id, loai, so_giay, tu_ngay,
+        den_ngay, ly_do, dia_chi_tam_vang)
+SELECT nhan_khau_id, loai, so_giay, tu_ngay, den_ngay, ly_do, noi_den
+FROM tam_dot;
+
+INSERT INTO bien_dong_nhan_khau (ho_id, nhan_khau_id, loai, ngay, ghi_chu,
+        nguoi_ghi)
+SELECT t.ho_id, t.nhan_khau_id, 'CHUYEN_DEN', t.tu_ngay, 'Dữ liệu mẫu',
+    @admin
+FROM tam_dot t WHERE t.loai = 'TAM_TRU';
+INSERT INTO bien_dong_nhan_khau (ho_id, nhan_khau_id, loai, ngay, ghi_chu,
+        nguoi_ghi)
+SELECT t.ho_id, t.nhan_khau_id, t.loai, t.tu_ngay,
+    CONCAT('Đến ', DATE_FORMAT(t.den_ngay, '%d/%m/%Y')), @admin
+FROM tam_dot t;
+DROP TEMPORARY TABLE tam_dot;
+
+-- Bốn phiếu của thuquy1 trong ngày nạp, đều là đóng góp tự nguyện để công nợ
+-- các tháng ở trên giữ nguyên. Giờ không lùi quá đầu ngày.
+SET @so = (SELECT COALESCE(MAX(so), 0) FROM phieu_thu
+    WHERE nam = YEAR(CURDATE()));
+CREATE TEMPORARY TABLE tam_phieu AS
+SELECT h.id AS ho_id, d.stt, d.hinh_thuc, d.ngheo, d.bien,
+    GREATEST(TIMESTAMP(CURDATE()), NOW() - INTERVAL d.truoc MINUTE) AS luc
+FROM (
+    SELECT 'A0102' AS ma, 1 AS stt, 'TIEN_MAT' AS hinh_thuc,
+        100000 AS ngheo, 50000 AS bien, 95 AS truoc
+    UNION ALL SELECT 'A0304', 2, 'CHUYEN_KHOAN', 200000, 50000, 60
+    UNION ALL SELECT 'B0503', 3, 'TIEN_MAT', 50000, 50000, 35
+    UNION ALL SELECT 'P1001', 4, 'TIEN_MAT', 200000, NULL, 12
+) AS d
+JOIN ho_gia_dinh h ON h.ma_can_ho = d.ma;
+
+INSERT INTO phieu_thu (nam, so, ho_id, tong_tien, hinh_thuc, nguoi_thu,
+        thoi_diem)
+SELECT YEAR(luc), @so + stt, ho_id, ngheo + COALESCE(bien, 0), hinh_thuc,
+    @tq1, luc
+FROM tam_phieu;
+
+INSERT INTO phieu_thu_chi_tiet (phieu_thu_id, khoan_phi_id, so_tien)
+SELECT p.id, k.id, t.ngheo
+FROM tam_phieu t
+JOIN phieu_thu p ON p.nam = YEAR(t.luc) AND p.so = @so + t.stt
+JOIN khoan_phi k ON k.ten = CONCAT('Quỹ vì người nghèo ', YEAR(CURDATE()));
+INSERT INTO phieu_thu_chi_tiet (phieu_thu_id, khoan_phi_id, so_tien)
+SELECT p.id, k.id, t.bien
+FROM tam_phieu t
+JOIN phieu_thu p ON p.nam = YEAR(t.luc) AND p.so = @so + t.stt
+JOIN khoan_phi k ON k.ten = 'Quỹ biển đảo'
+WHERE t.bien IS NOT NULL;
+DROP TEMPORARY TABLE tam_phieu;
+
 INSERT INTO bo_dem_bien_lai (nam, so_cuoi)
 SELECT nam, MAX(so) FROM phieu_thu GROUP BY nam;

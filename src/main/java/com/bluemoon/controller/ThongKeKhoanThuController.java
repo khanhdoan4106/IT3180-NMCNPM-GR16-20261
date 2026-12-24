@@ -11,6 +11,7 @@ import com.bluemoon.model.TongQuanKhoanThu;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.ThongKeKhoanThuService;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
@@ -173,6 +174,7 @@ public class ThongKeKhoanThuController {
         oTimKiem.textProperty().addListener((o, cu, moi) -> hienCacHo());
         locTrangThai.valueProperty().addListener(
                 (o, cu, moi) -> hienCacHo());
+        thangDangXem = DieuHuong.moSan(YearMonth.class).orElse(null);
         try {
             cacKhoan = service.danhSachKhoan();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {

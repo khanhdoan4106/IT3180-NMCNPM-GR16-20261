@@ -33,8 +33,6 @@ rectangle "Phần mềm quản lý thu phí BlueMoon" {
   usecase "UC011 Cập nhật đơn giá phí" as UC011
   usecase "UC012 Tạo khoản thu tự nguyện" as UC012
   usecase "UC015 In thông báo phí" as UC015
-  usecase "UC022 Lọc hộ nợ đọng" as UC022
-  usecase "UC024 Thống kê theo khoản thu" as UC024
   usecase "UC001 Đăng nhập" as UC001
   usecase "UC004 Cập nhật tài khoản cá nhân" as UC004
   usecase "UC013 Sửa khoản phải nộp" as UC013
@@ -45,7 +43,9 @@ rectangle "Phần mềm quản lý thu phí BlueMoon" {
   usecase "UC019 In biên lai" as UC019
   usecase "UC020 Hủy phiếu thu" as UC020
   usecase "UC021 Xem tổng thu tháng" as UC021
+  usecase "UC022 Lọc hộ nợ đọng" as UC022
   usecase "UC023 Xuất báo cáo thu" as UC023
+  usecase "UC024 Thống kê theo khoản thu" as UC024
 }
 
 ' UC chỉ Quản trị viên dùng
@@ -60,8 +60,6 @@ QT -- UC010
 QT -- UC011
 QT -- UC012
 QT -- UC015
-QT -- UC022
-QT -- UC024
 
 ' UC cả hai vai trò dùng: nối với Người dùng (giả định 51)
 UC001 -- ND
@@ -74,7 +72,9 @@ UC018 -- ND
 UC019 -- ND
 UC020 -- ND
 UC021 -- ND
+UC022 -- ND
 UC023 -- ND
+UC024 -- ND
 
 ' Đường ẩn để xếp hai cột UC cạnh nhau (không phải quan hệ)
 UC002 -[hidden]- UC001
@@ -87,7 +87,9 @@ UC009 -[hidden]- UC018
 UC010 -[hidden]- UC019
 UC011 -[hidden]- UC020
 UC012 -[hidden]- UC021
+UC012 -[hidden]- UC022
 UC015 -[hidden]- UC023
+UC015 -[hidden]- UC024
 
 ' Kế thừa: Quản trị viên, Thủ quỹ là Người dùng
 QT --|> ND

@@ -130,7 +130,7 @@ màn hình ở [phan-quyen.md](../design/phan-quyen.md).
 | Tác nhân | Là ai | Được làm |
 |---|---|---|
 | Quản trị viên | Thành viên Ban quản trị | Mọi chức năng, gồm quản lý tài khoản, hộ và nhân khẩu, đơn giá, khoản thu tự nguyện, xem nhật ký (AC-061) |
-| Thủ quỹ | Người của Ban quản trị phụ trách thu phí; Bộ bài tập gọi là Kế toán | Thu phí, tra cứu phí, ghi đóng góp; chốt công nợ, sửa khoản phải nộp, xuất báo cáo thu, xem tổng thu tháng (giả định 51); không xem được nhân khẩu (AC-060, AC-062) |
+| Thủ quỹ | Người của Ban quản trị phụ trách thu phí; Bộ bài tập gọi là Kế toán | Thu phí, tra cứu phí, ghi đóng góp; chốt công nợ, sửa khoản phải nộp, xuất báo cáo thu, xem tổng thu tháng, hộ nợ đọng (không có số điện thoại), thống kê theo khoản thu (giả định 51); không xem được nhân khẩu (AC-060, AC-062) |
 
 Cư dân và công an phường **không** dùng phần mềm: cư dân nhận biên lai và
 thông báo phí in ra; công an nhận danh sách tạm vắng do Quản trị viên xuất.
@@ -307,9 +307,9 @@ Thủ quỹ xuất báo cáo thu tiền ra Excel theo mẫu sổ thu cũ để l
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
 | US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính. Từ bản sau v2.0.1 có thêm thẻ "Còn nợ" (giả định 83), phần thu hộ ghi riêng dưới số đã thu, nhắc tháng bị bỏ quên (giả định 84) |
-| US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng). Từ bản sau v2.0.1: chọn mức nợ từ 1, 2, 3 tháng (mặc định 3), có số điện thoại, tháng nợ cũ nhất, chi tiết từng khoản, xuất Excel (giả định 78) |
+| US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng). Từ bản sau v2.0.1: chọn mức nợ từ 1, 2, 3 tháng (mặc định 3), có số điện thoại, tháng nợ cũ nhất, chi tiết từng khoản, xuất Excel (giả định 78); Thủ quỹ xem được, không có số điện thoại (giả định 83) |
 | US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu). Từ bản sau v2.0.1 có thêm "Đối chiếu quỹ" theo tháng, trên màn và cuối tệp Excel: Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; chỉ tính phiếu chưa hủy; thêm cột Hình thức (giả định 82) và Ghi chú (giả định 87) ở cuối tệp |
-| US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu). Từ bản sau v2.0.1: tổng quan các khoản bắt buộc của tháng, phải thu, đã thu, còn thiếu, tình hình từng hộ, xuất Excel (giả định 77) |
+| US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu). Từ bản sau v2.0.1: tổng quan các khoản bắt buộc của tháng, phải thu, đã thu, còn thiếu, tình hình từng hộ, xuất Excel (giả định 77); Thủ quỹ xem được (giả định 51) |
 
 Nhận xét: cả bốn story thống kê đã có trên `main`. Tiền thu khoản bắt buộc
 đã vào số liệu từ khi US-011 có trên `main`. Đặc tả chi tiết UC024 ở
@@ -355,7 +355,7 @@ diện đã chốt.
 | NFR-006 | Tuân thủ quy định | CCCD bắt buộc từ đủ 14 tuổi (giả định 5); danh sách tạm vắng có họ tên, ngày sinh, CCCD, căn hộ, thời gian, lý do (giả định 36); dân tộc, tôn giáo chỉ Quản trị viên xem (giả định 48) | Đạt trên `main` |
 | NFR-007 | Java máy tính để bàn, MySQL tập trung | Java 21, JavaFX, MySQL 8; hai máy cùng dùng thì máy này thấy dữ liệu máy kia vừa ghi (AC-071); hai máy cùng lập phiếu không trùng số biên lai (giả định 31) | Đạt trên `main` |
 | NFR-008 | Dễ dùng cho người lớn tuổi | Không chữ nào dưới 14 px; nút cao từ 44 px; mọi cặp chữ/nền tương phản từ 4,5:1; dùng đủ ở cửa sổ 1120×645 không mất nút, không cắt chữ ([ui.md](../design/ui.md)); thu phí một hộ tối đa 5 bước (AC-072) | Quy tắc chữ, nút, tương phản áp dụng cho các màn hiện có; số bước thu phí đo ở UAT (H15: 5 bước) |
-| NFR-009 | Bảo vệ thông tin cư dân | Thủ quỹ không mở được màn Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, lịch sử biến động (AC-062); bị từ chối ở cả menu và tầng nghiệp vụ | Đạt trên `main` |
+| NFR-009 | Bảo vệ thông tin cư dân | Thủ quỹ không mở được màn Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, lịch sử biến động (AC-062), không thấy số điện thoại ở Hộ nợ đọng (giả định 83); bị từ chối ở cả menu và tầng nghiệp vụ | Đạt trên `main` |
 
 Nhận xét: tám trên chín yêu cầu đã đạt và có cách kiểm; phần số bước của
 NFR-008 chỉ đo được khi màn Thu phí bắt buộc có trên `main`.

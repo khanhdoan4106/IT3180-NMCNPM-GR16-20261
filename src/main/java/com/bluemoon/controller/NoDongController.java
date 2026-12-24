@@ -55,6 +55,9 @@ public class NoDongController {
     /** Khoảng trống thêm cho ô hai dòng. */
     private static final double LE_O = 12;
 
+    /** Vị trí cột Số điện thoại trong tệp Excel. */
+    private static final int COT_DIEN_THOAI = 3;
+
     private static final String CHUYEN_DI = "Đã chuyển đi";
     private static final String CHUA_CHON =
             "Chọn một hộ trong danh sách để xem từng khoản còn nợ.";
@@ -63,6 +66,8 @@ public class NoDongController {
 
     private final NoDongService service;
     private List<HoNoDong> danhSach = List.of();
+    /** Thủ quỹ không xem số điện thoại, cả trên màn lẫn trong tệp. */
+    private boolean coDienThoai;
 
     @FXML private Button nutXuat;
     @FXML private Label thongBaoLoi;
@@ -197,9 +202,7 @@ public class NoDongController {
                         : rong ? rongTong : RONG_KEM_THU_HO);
                 bang.refresh();
             }
-            boolean vua = moi.doubleValue() >= BANG_RAT_HEP;
-            cotDienThoai.setVisible(vua);
-            cotNoTu.setVisible(vua);
+            hienCotTheoBeRong(moi.doubleValue());
         });
         bang.getSelectionModel().selectedItemProperty().addListener(
                 (o, cu, moi) -> {
@@ -209,6 +212,12 @@ public class NoDongController {
                                 cuonTrang, khungChiTiet));
                     }
                 });
+    }
+
+    private void hienCotTheoBeRong(double rong) {
+        boolean vua = rong >= BANG_RAT_HEP;
+        cotDienThoai.setVisible(vua && coDienThoai);
+        cotNoTu.setVisible(vua);
     }
 
     private void cauHinhBangKhoan() {
@@ -237,7 +246,9 @@ public class NoDongController {
         thongBaoLoi.setVisible(false);
         int tuSoThang = chonMucNo.getValue();
         try {
+            coDienThoai = service.xemDuocSoDienThoai();
             danhSach = service.danhSachNoDong(tuSoThang);
+            hienCotTheoBeRong(bang.getWidth());
             goiYMucThap(tuSoThang);
             CotBang.daTai(bang);
             theSoHo.setText("của " + danhSach.size() + " hộ");
@@ -354,20 +365,35 @@ public class NoDongController {
         }
         LuuExcel.luu(nutXuat, "ho-no-dong-" + LocalDate.now(),
                 "Đã xuất danh sách nợ", tep -> XuatExcel.xuatBang(tep,
-                        "Ho no dong", List.of("STT", "Mã căn hộ", "Chủ hộ",
-                                "Số điện thoại", "Nợ từ tháng",
-                                "Số tháng nợ", "Tổng tiền nợ",
-                                "Trong đó thu hộ", "Trạng thái"),
-                        thongTin, dongExcel(cacHo)));
+                        "Ho no dong", tenCotExcel(coDienThoai),
+                        thongTin, dongExcel(cacHo, coDienThoai)));
+    }
+
+    /**
+     * Tên cột của tệp Excel.
+     *
+     * @param coDienThoai có cột Số điện thoại hay không
+     * @return tên cột theo thứ tự
+     */
+    static List<String> tenCotExcel(boolean coDienThoai) {
+        List<String> cot = new ArrayList<>(List.of("STT", "Mã căn hộ",
+                "Chủ hộ", "Số điện thoại", "Nợ từ tháng", "Số tháng nợ",
+                "Tổng tiền nợ", "Trong đó thu hộ", "Trạng thái"));
+        if (!coDienThoai) {
+            cot.remove(COT_DIEN_THOAI);
+        }
+        return cot;
     }
 
     /**
      * Các dòng trong tệp Excel, cuối cùng là dòng cộng.
      *
      * @param cacHo các hộ đang xem
+     * @param coDienThoai có cột Số điện thoại hay không
      * @return ô tiền là số, số điện thoại là chữ để giữ số 0 đầu
      */
-    static List<List<Object>> dongExcel(List<HoNoDong> cacHo) {
+    static List<List<Object>> dongExcel(List<HoNoDong> cacHo,
+            boolean coDienThoai) {
         List<List<Object>> ketQua = new ArrayList<>();
         for (HoNoDong h : cacHo) {
             ketQua.add(List.of(ketQua.size() + 1, h.maCanHo(), h.tenChuHo(),
@@ -378,6 +404,13 @@ public class NoDongController {
         ketQua.add(List.of("", "", "Tổng cộng", "", "", "", tongNo(cacHo),
                 cacHo.stream().map(HoNoDong::tienThuHo)
                         .reduce(BigDecimal.ZERO, BigDecimal::add), ""));
+        if (!coDienThoai) {
+            ketQua.replaceAll(dong -> {
+                List<Object> bot = new ArrayList<>(dong);
+                bot.remove(COT_DIEN_THOAI);
+                return bot;
+            });
+        }
         return ketQua;
     }
 }
