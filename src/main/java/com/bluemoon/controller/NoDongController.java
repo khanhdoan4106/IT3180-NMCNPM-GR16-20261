@@ -20,7 +20,6 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -42,30 +41,31 @@ public class NoDongController {
      * Bảng hẹp hơn mức này thì bỏ hai cột Trong đó thu hộ, Trạng thái: tiền
      * thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ.
      */
-    private static final double BANG_HEP = 900;
+    private static final double BANG_HEP = 1000;
+
+    /** Danh sách cạnh chi tiết: điện thoại, nợ từ chỉ ghi ở chi tiết. */
+    private static final double BANG_RAT_HEP = 700;
 
     /** Bề rộng cột Tổng tiền nợ khi có thêm dòng tiền thu hộ. */
-    private static final double RONG_KEM_THU_HO = 160;
+    private static final double RONG_KEM_THU_HO = 206;
 
     /** Khoảng trống thêm cho ô hai dòng. */
     private static final double LE_O = 12;
 
     private static final String CHUYEN_DI = "Đã chuyển đi";
     private static final String CHUA_CHON =
-            "Chọn một hộ ở bảng trên để xem từng khoản còn nợ.";
+            "Chọn một hộ trong danh sách để xem từng khoản còn nợ.";
     private static final DateTimeFormatter THANG =
             DateTimeFormatter.ofPattern("MM/yyyy");
 
     private final NoDongService service;
     private List<HoNoDong> danhSach = List.of();
 
-    @FXML private Label moTaTrang;
     @FXML private Button nutXuat;
     @FXML private Label thongBaoLoi;
     @FXML private ScrollPane cuonTrang;
     @FXML private Label theSoHo;
     @FXML private Label theTongNo;
-    @FXML private Label tieuDeBang;
     @FXML private TextField oTimKiem;
     @FXML private ComboBox<Integer> chonMucNo;
     @FXML private Label nhanSoDong;
@@ -82,6 +82,7 @@ public class NoDongController {
 
     @FXML private VBox khungChiTiet;
     @FXML private Label tieuDeChiTiet;
+    @FXML private Label moTaChiTiet;
     @FXML private TableView<KhoanNo> bangKhoan;
     @FXML private TableColumn<KhoanNo, String> cotThang;
     @FXML private TableColumn<KhoanNo, String> cotKhoan;
@@ -177,6 +178,9 @@ public class NoDongController {
                         rong ? rongTong : RONG_KEM_THU_HO);
                 bang.refresh();
             }
+            boolean vua = moi.doubleValue() >= BANG_RAT_HEP;
+            cotDienThoai.setVisible(vua);
+            cotNoTu.setVisible(vua);
         });
         bang.getSelectionModel().selectedItemProperty().addListener(
                 (o, cu, moi) -> {
@@ -191,13 +195,13 @@ public class NoDongController {
     private void cauHinhBangKhoan() {
         cotThang.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().nhanDotThu()));
-        cotKhoan.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().nhanKhoanPhi()));
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().soTien())));
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
                 Ngay.hanNopMotDong(d.getValue().hanNop(),
                         LocalDate.now())));
+        HanNopTheoBang.gan(bangKhoan, cotKhoan, cotHanNop,
+                KhoanNo::nhanKhoanPhi, KhoanNo::hanNop);
     }
 
     private static String thang(YearMonth thang) {
@@ -213,20 +217,17 @@ public class NoDongController {
     private void taiLai() {
         thongBaoLoi.setVisible(false);
         int tuSoThang = chonMucNo.getValue();
-        moTaTrang.setText("Các hộ nợ từ " + tuSoThang
-                + " tháng đã chốt trở lên.");
-        tieuDeBang.setText("DANH SÁCH NỢ TỪ " + tuSoThang + " THÁNG");
         try {
             danhSach = service.danhSachNoDong(tuSoThang);
             CotBang.daTai(bang);
-            theSoHo.setText(danhSach.size() + " hộ");
+            theSoHo.setText("của " + danhSach.size() + " hộ");
             theTongNo.setText(SoTien.dinhDangDong(tongNo(danhSach)));
             apDungLoc();
             hienChiTiet(bang.getSelectionModel().getSelectedItem());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             danhSach = List.of();
             bang.getItems().clear();
-            theSoHo.setText("–");
+            theSoHo.setText("");
             theTongNo.setText("–");
             nhanSoDong.setText("");
             nutXuat.setDisable(true);
@@ -259,6 +260,7 @@ public class NoDongController {
                 "Không có hộ nào nợ từ " + chonMucNo.getValue()
                         + " tháng trở lên.", "hộ"));
         CotBang.napGiuCho(bang, ketQua, HoNoDong::hoId);
+        CotBang.chonDongDau(bang);
         nhanSoDong.setText(GiaoDienChung.soDong(ketQua.size(),
                 danhSach.size(), "hộ"));
         nutXuat.setDisable(ketQua.isEmpty());
@@ -269,9 +271,9 @@ public class NoDongController {
         tongChiTiet.setText("–");
         CotBang.daTai(bangKhoan);
         bangKhoan.setPlaceholder(new Label(CHUA_CHON));
-        tieuDeChiTiet.setText("CÁC KHOẢN CÒN NỢ" + (ho == null ? ""
-                : " CỦA HỘ " + (ho.maCanHo() + " – " + ho.tenChuHo())
-                        .toUpperCase(Locale.forLanguageTag("vi-VN"))));
+        tieuDeChiTiet.setText(ho == null ? "Chưa chọn hộ"
+                : ho.maCanHo() + " – " + ho.tenChuHo());
+        moTaChiTiet.setText(ho == null ? "" : moTa(ho));
         if (ho == null) {
             return;
         }
@@ -287,6 +289,20 @@ public class NoDongController {
             CotBang.chuaTaiDuoc(bangKhoan);
             hienLoi(loi);
         }
+    }
+
+    /**
+     * Dòng dưới tên hộ ở phần chi tiết.
+     *
+     * @param ho hộ đang chọn
+     * @return vd "Nợ từ 09/2026 (3 tháng), điện thoại 0912345678"
+     */
+    static String moTa(HoNoDong ho) {
+        return "Nợ từ " + thang(ho.noTuThang()) + " (" + ho.soThangNo()
+                + " tháng)" + (ho.soDienThoai() == null
+                        || ho.soDienThoai().isBlank() ? ""
+                        : ", điện thoại " + ho.soDienThoai())
+                + (ho.dangO() ? "" : ". " + CHUYEN_DI);
     }
 
     @FXML

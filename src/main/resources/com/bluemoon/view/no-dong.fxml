@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.ChiaDoi?>
+<?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -8,112 +10,105 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Danh sách hộ còn nợ phí bắt buộc (gồm thu hộ), mặc định từ ba tháng đã
-     chốt; chọn hộ thì hiện từng khoản còn nợ ở khung dưới. -->
+     chốt; các khoản còn nợ của hộ đang chọn nằm cùng khung. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.NoDongController"
       styleClass="trang">
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
+        <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Hộ nợ đọng" styleClass="tieu-de-trang"/>
-            <Label fx:id="moTaTrang"
-                   text="Các hộ nợ từ 3 tháng đã chốt trở lên."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
+            <NutGiaiThich tieuDe="Hộ nào có trong danh sách"
+                          noiDung="Tính các khoản bắt buộc hộ chưa đóng, gồm cả thu hộ.&#10;Số tháng nợ chỉ đếm tháng đã chốt công nợ.&#10;Có cả hộ đã chuyển đi mà còn nợ."/>
+        </HBox>
         <Button text="Tải lại" onAction="#taiLai"
                 minWidth="-Infinity"/>
-        <Button fx:id="nutXuat" text="Xuất Excel" onAction="#xuatExcel"
-                styleClass="nut-chinh" minWidth="-Infinity"/>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" minHeight="-Infinity" visible="false"/>
-    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true"
-                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-        <VBox styleClass="noi-dung, gon">
-            <HBox styleClass="hang-the, gon">
-                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                    <Label text="Số hộ" styleClass="chu-phu"/>
-                    <Label fx:id="theSoHo" styleClass="so-lon"
-                           minWidth="-Infinity"/>
+    <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
+        <HBox styleClass="phan, dau, nhat, ngang">
+            <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
+                       promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
+            <ComboBox fx:id="chonMucNo" prefWidth="180"
+                      minWidth="-Infinity"/>
+            <Label fx:id="nhanSoDong" styleClass="so-dong"
+                   minWidth="-Infinity"/>
+        </HBox>
+        <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
+                    fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+            <ChiaDoi>
+                <VBox styleClass="phan-danh-sach">
+                    <TableView fx:id="bang" VBox.vgrow="ALWAYS">
+                        <placeholder>
+                            <Label fx:id="bangTrong"/>
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ"
+                                         prefWidth="72" styleClass="cot-ma"/>
+                            <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                                         styleClass="cot-nhan-dien"
+                                         prefWidth="240" minWidth="110"/>
+                            <TableColumn fx:id="cotDienThoai" text="Số điện&#10;thoại"
+                                         prefWidth="122"/>
+                            <TableColumn fx:id="cotNoTu" text="Nợ từ&#10;tháng"
+                                         prefWidth="92"/>
+                            <TableColumn fx:id="cotSoThangNo" text="Số&#10;tháng nợ"
+                                         prefWidth="84" styleClass="cot-so"/>
+                            <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
+                                         prefWidth="142" styleClass="cot-so, cot-tien"/>
+                            <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"
+                                         prefWidth="142" styleClass="cot-so, cot-tien"/>
+                            <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                         prefWidth="144"/>
+                        </columns>
+                    </TableView>
                 </VBox>
-                <VBox styleClass="the-so-lieu" HBox.hgrow="ALWAYS" maxWidth="Infinity">
-                    <Label text="Tổng nợ" styleClass="chu-phu"/>
-                    <Label fx:id="theTongNo" styleClass="so-lon"
-                           minWidth="-Infinity"/>
+                <VBox fx:id="khungChiTiet" styleClass="phan-chi-tiet">
+                    <HBox styleClass="dau-chi-tiet, ngang">
+                        <VBox HBox.hgrow="ALWAYS">
+                            <Label fx:id="tieuDeChiTiet"
+                                   styleClass="ten-chi-tiet" wrapText="true"
+                                   minHeight="-Infinity"/>
+                            <Label fx:id="moTaChiTiet" styleClass="chu-goi-y"
+                                   wrapText="true" minHeight="-Infinity"/>
+                        </VBox>
+                        <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
+                            <Label text="Còn nợ" styleClass="nhan-truong"/>
+                            <Label fx:id="tongChiTiet" text="–"
+                                   styleClass="so-quan-trong"/>
+                        </VBox>
+                    </HBox>
+                    <TableView fx:id="bangKhoan" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="cotThang" text="Tháng"
+                                         prefWidth="88"/>
+                            <TableColumn fx:id="cotKhoan" text="Khoản thu"
+                                         prefWidth="280" minWidth="130"
+                                         styleClass="cot-nhan-dien"/>
+                            <TableColumn fx:id="cotHanNop" text="Hạn nộp"
+                                         prefWidth="212" minWidth="212"/>
+                            <TableColumn fx:id="cotSoTien" text="Số tiền"
+                                         prefWidth="142" styleClass="cot-so, cot-tien"/>
+                        </columns>
+                    </TableView>
                 </VBox>
-            </HBox>
-            <VBox styleClass="khung, gon">
-                <VBox styleClass="dau-khung">
-                    <Label fx:id="tieuDeBang" text="DANH SÁCH NỢ TỪ 3 THÁNG"
-                           styleClass="tieu-de-khung"/>
-                    <Label text="Tính các khoản bắt buộc, gồm cả thu hộ. Có cả hộ đã chuyển đi."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                </VBox>
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <TextField fx:id="oTimKiem"
-                               HBox.hgrow="ALWAYS" promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
-                    <ComboBox fx:id="chonMucNo" prefWidth="180"
-                              minWidth="-Infinity"/>
-                    <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
-                </HBox>
-                <TableView fx:id="bang" prefHeight="292">
-                    <placeholder>
-                        <Label fx:id="bangTrong"/>
-                    </placeholder>
-                    <columns>
-                        <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ"
-                                     prefWidth="72"/>
-                        <TableColumn fx:id="cotChuHo" text="Chủ hộ"
-                                     styleClass="cot-nhan-dien"
-                                     prefWidth="240" minWidth="110"/>
-                        <TableColumn fx:id="cotDienThoai" text="Số điện&#10;thoại"
-                                     prefWidth="122"/>
-                        <TableColumn fx:id="cotNoTu" text="Nợ từ&#10;tháng"
-                                     prefWidth="92"/>
-                        <TableColumn fx:id="cotSoThangNo" text="Số&#10;tháng nợ"
-                                     prefWidth="84" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
-                                     prefWidth="142" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"
-                                     prefWidth="142" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                     prefWidth="144"/>
-                    </columns>
-                </TableView>
+            </ChiaDoi>
+        </ScrollPane>
+        <HBox styleClass="thanh-ket">
+            <VBox minWidth="-Infinity">
+                <Label text="Tổng nợ" styleClass="nhan-truong"/>
+                <Label fx:id="theTongNo" styleClass="so-quan-trong"/>
             </VBox>
-            <VBox fx:id="khungChiTiet" styleClass="khung, gon">
-                <VBox styleClass="dau-khung">
-                    <Label fx:id="tieuDeChiTiet" text="CÁC KHOẢN CÒN NỢ"
-                           styleClass="tieu-de-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                    <Label text="Các khoản bắt buộc đã chốt mà hộ chưa đóng, cũ nhất ở trên."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                </VBox>
-                <TableView fx:id="bangKhoan" prefHeight="292">
-                    <columns>
-                        <TableColumn fx:id="cotThang" text="Tháng"
-                                     prefWidth="96"/>
-                        <TableColumn fx:id="cotKhoan" text="Khoản thu"
-                                     prefWidth="280" minWidth="130"
-                                     styleClass="cot-nhan-dien"/>
-                        <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="142" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotHanNop" text="Hạn nộp"
-                                     prefWidth="210" minWidth="210"/>
-                    </columns>
-                </TableView>
-                <HBox spacing="12" alignment="CENTER_RIGHT">
-                    <Label text="Tổng còn nợ:" styleClass="chu-phu"/>
-                    <Label fx:id="tongChiTiet" text="–"
-                           styleClass="gia-tri-chi-xem"/>
-                </HBox>
-            </VBox>
-        </VBox>
-    </ScrollPane>
+            <Label fx:id="theSoHo" styleClass="chu-phu"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutXuat" text="Xuất Excel" onAction="#xuatExcel"
+                    styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
+    </VBox>
 </VBox>
