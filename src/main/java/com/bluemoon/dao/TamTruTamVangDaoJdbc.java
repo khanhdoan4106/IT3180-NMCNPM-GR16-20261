@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.DotCuTru;
 import com.bluemoon.model.LoaiBienDong;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
@@ -33,6 +34,15 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             + "FROM tam_tru_tam_vang t "
             + "JOIN nhan_khau n ON t.nhan_khau_id = n.id "
             + "WHERE n.ho_id = ? ORDER BY t.tu_ngay DESC";
+
+    private static final String SQL_TAT_CA =
+            "SELECT t.id, t.nhan_khau_id, n.ho_ten, n.so_cccd, t.loai, "
+            + "t.so_giay, t.tu_ngay, t.den_ngay, t.ly_do, "
+            + "t.dia_chi_tam_vang, h.id AS ho_id, h.ma_can_ho, "
+            + "n.trang_thai = 'DANG_O' AND h.trang_thai = 'DANG_O' AS con_o "
+            + "FROM tam_tru_tam_vang t "
+            + "JOIN nhan_khau n ON n.id = t.nhan_khau_id "
+            + "JOIN ho_gia_dinh h ON h.id = n.ho_id";
 
     private static final String SQL_THEM =
             "INSERT INTO tam_tru_tam_vang (nhan_khau_id, loai, so_giay, "
@@ -123,23 +133,43 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             ps.setInt(1, hoId);
             try (ResultSet kq = ps.executeQuery()) {
                 while (kq.next()) {
-                    ds.add(new TamTruTamVang(
-                            kq.getInt("id"),
-                            kq.getInt("nhan_khau_id"),
-                            kq.getString("ho_ten"),
-                            kq.getString("so_cccd"),
-                            kq.getString("loai"),
-                            kq.getString("so_giay"),
-                            kq.getDate("tu_ngay").toLocalDate(),
-                            kq.getDate("den_ngay").toLocalDate(),
-                            kq.getString("ly_do"),
-                            kq.getString("dia_chi_tam_vang")));
+                    ds.add(docDot(kq));
                 }
             }
             return ds;
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    @Override
+    public List<DotCuTru> layTatCa() {
+        List<DotCuTru> ds = new ArrayList<>();
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(SQL_TAT_CA);
+                ResultSet kq = ps.executeQuery()) {
+            while (kq.next()) {
+                ds.add(new DotCuTru(docDot(kq), kq.getInt("ho_id"),
+                        kq.getString("ma_can_ho"), kq.getBoolean("con_o")));
+            }
+            return ds;
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static TamTruTamVang docDot(ResultSet kq) throws SQLException {
+        return new TamTruTamVang(
+                kq.getInt("id"),
+                kq.getInt("nhan_khau_id"),
+                kq.getString("ho_ten"),
+                kq.getString("so_cccd"),
+                kq.getString("loai"),
+                kq.getString("so_giay"),
+                kq.getDate("tu_ngay").toLocalDate(),
+                kq.getDate("den_ngay").toLocalDate(),
+                kq.getString("ly_do"),
+                kq.getString("dia_chi_tam_vang"));
     }
 
     @Override

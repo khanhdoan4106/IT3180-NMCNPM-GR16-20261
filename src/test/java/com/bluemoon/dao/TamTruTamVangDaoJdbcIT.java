@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.DotCuTru;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
+import com.bluemoon.model.LocDotCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
@@ -97,6 +99,52 @@ class TamTruTamVangDaoJdbcIT {
                 taoKhaiBao(nkId), quanTri));
         assertEquals(0, dem("SELECT COUNT(*) FROM tam_tru_tam_vang"));
         assertEquals(soNhatKyTruoc, demNhatKy());
+    }
+
+    /** Số "Đang" của màn bằng Báo cáo nhân khẩu cùng ngày. */
+    @Test
+    void soDangHieuLucBangBaoCaoNhanKhau() throws SQLException {
+        LocalDate nay = LocalDate.of(2026, 12, 24);
+        int[] tu = {-5, 0, -9, 1, -3, -3};
+        int[] den = {0, 9, -1, 9, 30, 30};
+        for (int i = 0; i < tu.length; i++) {
+            int hoId = taoHo("A-10" + i, "02" + i);
+            int nkId = dao.layNguoiTrongHo(hoId).get(0).id();
+            dao.themKhaiBao(tamVang(nkId, nay.plusDays(tu[i]),
+                    nay.plusDays(den[i])), quanTri);
+            if (i == 4) {
+                chay("UPDATE nhan_khau SET trang_thai = 'DA_CHUYEN_DI' "
+                        + "WHERE id = " + nkId);
+            }
+            if (i == 5) {
+                chay("UPDATE ho_gia_dinh SET trang_thai = 'DA_CHUYEN_DI' "
+                        + "WHERE id = " + hoId);
+            }
+        }
+        List<DotCuTru> tatCa = dao.layTatCa();
+        assertEquals(6, tatCa.size());
+        assertEquals(2, tatCa.stream().filter(d -> !d.conO()).count());
+        BaoCaoNhanKhauDaoJdbc baoCao = new BaoCaoNhanKhauDaoJdbc(nguon);
+        for (int i = -10; i <= 31; i++) {
+            LocalDate ngay = nay.plusDays(i);
+            assertEquals(baoCao.layDanhSachTamVang(ngay).size(),
+                    dem(tatCa, LocDotCuTru.DANG_TAM_VANG, ngay), "" + ngay);
+            assertEquals(baoCao.layDanhSachTamTru(ngay).size(),
+                    dem(tatCa, LocDotCuTru.DANG_TAM_TRU, ngay), "" + ngay);
+        }
+        assertEquals(2, dem(tatCa, LocDotCuTru.DANG_TAM_VANG, nay));
+    }
+
+    private static long dem(List<DotCuTru> cac, LocDotCuTru muc,
+            LocalDate ngay) {
+        return cac.stream().filter(d -> muc.khop(d, ngay)).count();
+    }
+
+    private void chay(String sql) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                java.sql.Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate(sql);
+        }
     }
 
     @Test

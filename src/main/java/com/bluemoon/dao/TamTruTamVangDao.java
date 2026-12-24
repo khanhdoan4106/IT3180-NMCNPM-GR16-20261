@@ -1,5 +1,6 @@
 package com.bluemoon.dao;
 
+import com.bluemoon.model.DotCuTru;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TamTruTamVang;
@@ -20,6 +21,9 @@ public interface TamTruTamVangDao {
 
     /** Lấy danh sách khai báo tạm trú, tạm vắng theo hộ. */
     List<TamTruTamVang> layDanhSachTheoHo(int hoId);
+
+    /** Mọi đợt của tòa nhà, kể cả của người và hộ đã chuyển đi. */
+    List<DotCuTru> layTatCa();
 
     /**
      * Lấy loại cư trú của nhân khẩu đang ở.
