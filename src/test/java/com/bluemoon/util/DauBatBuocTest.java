@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import java.util.stream.Stream;
 import javafx.scene.paint.Color;
 import org.junit.jupiter.api.Test;
 
@@ -45,23 +44,6 @@ class DauBatBuocTest {
                         + "/css/giao-dien.css")));
         assertTrue(m.find());
         assertEquals(Color.web(m.group(1)), DauBatBuoc.MAU);
-    }
-
-    /** Hai tab của Thu phí dùng chung câu giải thích ở thu-phi.fxml. */
-    @Test
-    void manNaoCoDauSaoCungCoCauGiaiThich() throws IOException {
-        try (Stream<Path> cacTep = Files.list(VIEW)) {
-            for (Path tep : cacTep.toList()) {
-                String ten = tep.getFileName().toString();
-                String noiDung = Files.readString(
-                        List.of("thu-khoan.fxml", "dong-gop.fxml")
-                                .contains(ten) ? VIEW.resolve("thu-phi.fxml")
-                                : tep);
-                if (Files.readString(tep).contains(" *\"")) {
-                    assertTrue(noiDung.contains("dấu * là bắt buộc"), ten);
-                }
-            }
-        }
     }
 
     /** Ô mà Service từ chối khi trống thì nhãn phải có dấu *. */

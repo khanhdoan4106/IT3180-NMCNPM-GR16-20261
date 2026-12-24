@@ -9,8 +9,10 @@ import java.util.function.Consumer;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 
 /**
  * Nạp màn hình vào vùng thân của cửa sổ chính theo {@link ManHinh}.
@@ -27,6 +29,9 @@ public final class DieuHuong {
     private static Consumer<ManHinh> cachMo = manHinh -> { };
 
     private static Object thuMoSan;
+
+    /** Cạnh biểu tượng trước tiêu đề trang, tính bằng điểm ảnh. */
+    private static final double CANH_BIEU_TUONG = 26;
 
     private final Pane vungThan;
     private final Runnable khiChuaDangNhap;
@@ -108,14 +113,14 @@ public final class DieuHuong {
         }
         VaiTro vaiTro = PhienDangNhap.nguoiDung().orElseThrow().vaiTro();
         if (!manHinh.duocMo(vaiTro)) {
-            Node trangChinh = napFxml(ManHinh.TRANG_CHINH.getTepFxml());
+            Node trangChinh = napMan(ManHinh.TRANG_CHINH);
             if (trangChinh instanceof Pane trang) {
                 trang.getChildren().add(0, baoKhongCoQuyen(manHinh, vaiTro));
             }
             vungThan.getChildren().setAll(trangChinh);
             return ManHinh.TRANG_CHINH;
         }
-        vungThan.getChildren().setAll(napFxml(manHinh.getTepFxml()));
+        vungThan.getChildren().setAll(napMan(manHinh));
         return manHinh;
     }
 
@@ -137,6 +142,19 @@ public final class DieuHuong {
         bao.setWrapText(true);
         bao.setMinHeight(Region.USE_PREF_SIZE);
         return bao;
+    }
+
+    /** Nạp màn hình và đặt biểu tượng của màn trước tiêu đề trang. */
+    private static Node napMan(ManHinh manHinh) {
+        Node man = napFxml(manHinh.getTepFxml());
+        String hinh = BieuTuong.cua(manHinh);
+        if (hinh != null && man.lookup(".dau-trang") instanceof HBox dau) {
+            StackPane o = new StackPane(
+                    BieuTuong.tao(hinh, CANH_BIEU_TUONG));
+            o.getStyleClass().add("o-bieu-tuong-trang");
+            dau.getChildren().add(0, o);
+        }
+        return man;
     }
 
     private static Node napFxml(String tep) {
