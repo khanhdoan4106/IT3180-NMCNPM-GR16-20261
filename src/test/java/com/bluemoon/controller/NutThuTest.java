@@ -49,8 +49,10 @@ class NutThuTest {
         chay(() -> {
             ThuTienController man = moThuKhoan();
             kiem(true, true, "Chọn hộ cần thu.");
+            assertFalse(hienHaiNut(), "chưa có hộ thì không có gì để thu");
 
             chonHo();
+            assertTrue(hienHaiNut());
             kiem(true, true, "Nhập tiền quỹ nếu hộ đóng góp.");
             assertEquals("Hộ không còn khoản bắt buộc nào chưa đóng.",
                     ((Label) ((TableView<?>) o.get("bangNo"))
@@ -143,6 +145,14 @@ class NutThuTest {
         assertEquals(tatXacNhan,
                 ((Button) o.get("nutXacNhan")).isDisabled());
         assertEquals(cau, canLam());
+    }
+
+    private boolean hienHaiNut() {
+        Button boChon = (Button) o.get("nutBoChon");
+        assertEquals(boChon.isVisible(), boChon.isManaged());
+        assertEquals(boChon.isVisible(),
+                ((Button) o.get("nutThuTatCa")).isVisible());
+        return boChon.isVisible();
     }
 
     private String canLam() {

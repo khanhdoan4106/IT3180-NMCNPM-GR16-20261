@@ -431,10 +431,10 @@ public class HoGiaDinhController {
                     oNgayChuyenDen.getValue());
             Optional<YearMonth> thangChot =
                     hoGiaDinhService.thangChotCanNhac(ho, yc);
-            if (thangChot.isPresent() && !HopThoai.xacNhan(
+            if (thangChot.isPresent() && !HopThoai.hoiLai(
                     "Đổi diện tích hộ " + ho.maCanHo() + "?",
                     nhacDienTich(ho.dienTich(), yc.dienTich(),
-                            thangChot.get()), "Lưu thay đổi")) {
+                            thangChot.get()), "Lưu thay đổi", "Hủy")) {
                 return;
             }
             if (!hoGiaDinhService.suaHoGiaDinh(yc)) {

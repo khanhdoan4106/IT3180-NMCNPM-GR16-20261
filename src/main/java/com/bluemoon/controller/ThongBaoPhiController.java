@@ -343,9 +343,6 @@ public class ThongBaoPhiController {
 
         VBox trang = taoTrangThongBao(tb, 560);
         trang.setPadding(new Insets(24));
-        trang.setStyle("-fx-background-color: white; "
-                + "-fx-border-color: #CBD5E1; -fx-border-radius: 8; "
-                + "-fx-background-radius: 8;");
 
         ScrollPane cuon = new ScrollPane(trang);
         cuon.setFitToWidth(true);

@@ -197,6 +197,10 @@ public class ThuTienController {
             nhacPhieuChuaRo();
         });
         hienNgayDuKien();
+        for (Button nut : List.of(nutBoChon, nutThuTatCa)) {
+            nut.managedProperty().bind(nut.visibleProperty());
+            nut.visibleProperty().bind(oHo.valueProperty().isNotNull());
+        }
         nutBoChon.setDisable(true);
         taiLai();
         FormNhapDo.theoDoi(this::duLieuNhap);
@@ -433,12 +437,12 @@ public class ThuTienController {
         }
         Map<String, BigDecimal> cacQuy = new LinkedHashMap<>();
         phieu.tienQuy().forEach((ma, so) -> cacQuy.put(tenQuy.get(ma), so));
-        if (HopThoai.xacNhan("Thu tất cả của hộ "
+        if (HopThoai.hoiLai("Thu tất cả của hộ "
                 + oHo.getValue().maCanHo() + "?",
                 noiDungThuTatCa(oHo.getValue(), phieu.khoan().size(),
                         phieu.tongKhoan(), cacQuy,
                         oHinhThuc.getValue().getNhan()),
-                "Thu " + tien(phieu.tong()))) {
+                "Thu " + tien(phieu.tong()), "Hủy")) {
             luuPhieu(phieu);
         }
     }

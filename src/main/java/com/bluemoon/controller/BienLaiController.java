@@ -536,9 +536,10 @@ public class BienLaiController {
         loi.managedProperty().bind(loi.textProperty().isNotEmpty());
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
-        VBox noiDung = new VBox(8, HopThoai.phanDau("Hủy phiếu thu",
-                moTaPhieuHuy(phieu)),
-                nhanLyDo, oLyDo, loi);
+        VBox khoiLyDo = new VBox(nhanLyDo, oLyDo, loi);
+        khoiLyDo.getStyleClass().add("o-form");
+        VBox noiDung = new VBox(HopThoai.phanDau("Hủy phiếu thu",
+                moTaPhieuHuy(phieu)), khoiLyDo);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
         HopThoai.ganKieu(hopThoai);

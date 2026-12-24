@@ -244,6 +244,26 @@ public final class HopThoai {
      */
     public static boolean xacNhan(String tieuDe, String noiDung,
             String chuNut, String chuNutKhong) {
+        return hoi(tieuDe, noiDung, chuNut, chuNutKhong, "nut-nguy-hiem");
+    }
+
+    /**
+     * Hỏi lại trước một việc bình thường nhưng cần xem kỹ (thu tiền, lưu
+     * thay đổi): nút đồng ý là nút chính, vẫn chọn sẵn nút còn lại.
+     *
+     * @param tieuDe câu hỏi ngắn
+     * @param noiDung hệ quả của việc đó
+     * @param chuNut chữ trên nút đồng ý, vd "Thu 552.000 đ"
+     * @param chuNutKhong chữ trên nút không làm
+     * @return {@code true} khi người dùng bấm nút đồng ý
+     */
+    public static boolean hoiLai(String tieuDe, String noiDung,
+            String chuNut, String chuNutKhong) {
+        return hoi(tieuDe, noiDung, chuNut, chuNutKhong, "nut-chinh");
+    }
+
+    private static boolean hoi(String tieuDe, String noiDung, String chuNut,
+            String chuNutKhong, String lopNut) {
         ButtonType dongY = new ButtonType(chuNut,
                 ButtonBar.ButtonData.OK_DONE);
         ButtonType huy = new ButtonType(chuNutKhong,
@@ -251,6 +271,8 @@ public final class HopThoai {
         Alert hopThoai = tao(tieuDe, doanVan(noiDung), BieuTuong.CANH_BAO,
                 "canh-bao", dongY, huy);
         chonSanNutAnToan(hopThoai, dongY, huy);
+        hopThoai.getDialogPane().lookupButton(dongY).getStyleClass()
+                .setAll("button", lopNut);
         return hopThoai.showAndWait().orElse(huy) == dongY;
     }
 
