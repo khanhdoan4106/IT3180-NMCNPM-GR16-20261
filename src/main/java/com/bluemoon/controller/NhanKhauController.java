@@ -35,7 +35,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -62,6 +61,7 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -73,13 +73,16 @@ public class NhanKhauController {
 
     private static final String NAM = "Nam";
     private static final String NU = "Nữ";
-    private static final String TIEU_DE_THEM = "THÊM THÀNH VIÊN MỚI";
-    private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
-            + "ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
-            + "hợp đó.";
-    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc; ô "
-            + "ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
-            + "hợp đó. Đợt tạm trú, tạm vắng không sửa ở đây.";
+    private static final String TIEU_DE_THEM = "Thêm thành viên";
+    private static final String MO_TA_THEM = "Đang thêm thành viên vào hộ "
+            + "đang chọn ở trên.";
+    private static final String MO_TA_SUA =
+            "Đợt tạm trú, tạm vắng không sửa ở đây.";
+
+    /** Bảng hẹp hơn mức này thì bớt cột cư trú (có ở "Xem chi tiết"). */
+    private static final double BANG_HEP = 1000;
+    /** Bảng hẹp hơn mức này (đang mở form) thì ẩn cả cột Giới tính. */
+    private static final double BANG_VUA = 760;
     /** Hộp chi tiết: số cột và bề rộng, vừa cửa sổ 1120×645. */
     private static final int SO_COT_CHI_TIET = 3;
     private static final double RONG_CHI_TIET = 720;
@@ -127,7 +130,8 @@ public class NhanKhauController {
     @FXML private Label moTaForm;
     @FXML private Label goiYQuanHe;
     @FXML private VBox khungForm;
-    @FXML private Button nutMoForm;
+    @FXML private HBox ketForm;
+    @FXML private HBox ketDanhSach;
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutXem;
@@ -199,7 +203,8 @@ public class NhanKhauController {
         goiYQuanHe.managedProperty().bind(goiYQuanHe.visibleProperty());
 
         ghepCacO();
-        form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
+        form = new FormThuGon(khungForm, ketForm, ketDanhSach,
+                cuonTrang);
         cauHinhBang();
         cauHinhChonHo();
         cauHinhTimNguoi();
@@ -211,12 +216,9 @@ public class NhanKhauController {
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
         GiaoDienChung.goiYChon(goiYChon, bang, nk -> nk == null
-                ? "Chọn một người trong danh sách để xem chi tiết, sửa hoặc "
-                        + "đánh dấu chuyển đi."
-                : suaDuoc(nk) ? "Đang chọn " + nk.hoTen()
-                        + GiaoDienChung.CACH_SUA
-                : nk.hoTen() + " đã chuyển đi. Nhấp đúp hoặc nhấn "
-                        + "Enter để xem chi tiết.");
+                ? "Chọn một người."
+                : suaDuoc(nk) ? "Nhấp đúp để sửa."
+                : "Đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, () -> {
             if (suaDuoc(bang.getSelectionModel().getSelectedItem())) {
                 suaNhanKhau();
@@ -224,7 +226,14 @@ public class NhanKhauController {
                 xemChiTiet();
             }
         });
-        GiaoDienChung.ganSoDong(moTaBang, bang, "người");
+        moTaBang.textProperty().bind(Bindings.createStringBinding(
+                () -> bang.getItems().size() + " người", bang.getItems()));
+        bang.widthProperty().addListener((o, cu, moi) -> {
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            cotLoaiCuTru.setVisible(rong);
+            cotNoiThuongTru.setVisible(rong);
+            cotGioiTinh.setVisible(moi.doubleValue() >= BANG_VUA);
+        });
         // Ô chọn hộ dùng để xem danh sách, không phải dữ liệu nhập.
         nhapDo = FormNhapDo.theoDoi(cacO.values().stream()
                 .filter(o -> o != oHoGiaDinh).toArray(Control[]::new));
@@ -613,8 +622,7 @@ public class NhanKhauController {
     private void cheDoSua(NhanKhau nk) {
         nkDangSua = nk;
         boolean sua = nk != null;
-        tieuDeForm.setText(sua ? "SỬA THÔNG TIN "
-                        + nk.hoTen().toUpperCase(Locale.ROOT)
+        tieuDeForm.setText(sua ? "Sửa thông tin " + nk.hoTen()
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu thành viên");
@@ -800,8 +808,7 @@ public class NhanKhauController {
         });
         VBox noiDung = new VBox(
                 HopThoai.phanDau("Đổi chủ hộ", "Hộ " + ho.maCanHo()
-                        + ": chọn thành viên đang ở làm chủ hộ mới. Các ô có "
-                        + "dấu * là bắt buộc."),
+                        + ": chọn thành viên đang ở làm chủ hộ mới."),
                 oForm("Chủ hộ hiện tại", chuHoHienTai),
                 oForm("Chủ hộ mới *", chonMoi),
                 oRoiHo,

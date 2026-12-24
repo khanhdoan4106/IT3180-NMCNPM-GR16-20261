@@ -64,7 +64,7 @@ class DauBatBuocTest {
                 "bao-cao-nhan-khau", List.of("Loại", "Ngày báo cáo"),
                 "danh-muc-khoan-thu", List.of("Tên khoản thu",
                         "Hình thức đóng góp", "Ngày bắt đầu", "Ngày kết thúc",
-                        "Khoản thu", "Đơn giá mới"),
+                        "Đơn giá mới"),
                 "tao-tai-khoan", List.of("Tên đăng nhập", "Họ tên",
                         "Vai trò", "Mật khẩu", "Nhập lại mật khẩu"),
                 "tai-khoan-cua-toi", List.of("Họ tên", "Mật khẩu hiện tại",

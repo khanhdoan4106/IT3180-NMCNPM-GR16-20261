@@ -328,21 +328,17 @@ public class NhapThuHoController {
     }
 
     /**
-     * Hiển thị số tiền có dấu chấm phân cách nếu dòng hợp lệ, ngược lại giữ
-     * nguyên chữ trong tệp để người dùng thấy chỗ sai.
+     * Số tiền đọc được (chỉ gồm chữ số) thì có dấu chấm phân cách, kể cả
+     * dòng lỗi ở cột khác; sai định dạng thì giữ nguyên chữ trong tệp để
+     * người dùng thấy chỗ sai.
      *
      * @param dong dòng xem trước
      * @return chuỗi hiển thị ở cột Số tiền
      */
     static String dinhDangSoTienHienThi(DongTepThuHo dong) {
-        if (dong.hopLe() && dong.soTien() != null && !dong.soTien().isBlank()) {
-            try {
-                return SoTien.dinhDangDong(new BigDecimal(dong.soTien()));
-            } catch (NumberFormatException ignored) {
-                return dong.soTien();
-            }
-        }
-        return dong.soTien() == null ? "" : dong.soTien();
+        String chu = dong.soTien() == null ? "" : dong.soTien();
+        return chu.strip().matches("\\d+")
+                ? SoTien.dinhDangDong(new BigDecimal(chu.strip())) : chu;
     }
 
     /**

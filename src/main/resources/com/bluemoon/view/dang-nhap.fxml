@@ -62,7 +62,7 @@
               maxHeight="-Infinity">
             <VBox styleClass="dau-dang-nhap">
                 <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
-                <Label text="Dùng tài khoản do Quản trị viên cấp. Các ô có dấu * là bắt buộc."
+                <Label text="Dùng tài khoản do Quản trị viên cấp."
                        styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
             </VBox>
 

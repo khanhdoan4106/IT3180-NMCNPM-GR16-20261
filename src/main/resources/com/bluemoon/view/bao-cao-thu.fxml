@@ -1,55 +1,72 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- US-016: phiếu thu của tháng, đối chiếu quỹ, xuất Excel. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.BaoCaoThuController"
       styleClass="trang">
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
+        <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Báo cáo thu" styleClass="tieu-de-trang"/>
-            <Label text="Xuất sổ thu theo tháng ra tệp Excel để lưu trữ và đối chiếu."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
-        <Button text="Xuất Excel" onAction="#xuatBaoCao"
-                styleClass="nut-chinh" minWidth="-Infinity"/>
-    </HBox>
-    <VBox styleClass="khung, gon" VBox.vgrow="ALWAYS">
-        <VBox styleClass="dau-khung">
-            <Label text="PHIẾU THU TRONG THÁNG" styleClass="tieu-de-khung"/>
-            <Label text="Tiền thu hộ nằm ở mục “Thu hộ” trong tệp Excel. Tệp Excel, đối chiếu quỹ tính cả tháng."
-                   styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
-        <HBox spacing="12" alignment="CENTER_LEFT">
-            <Label text="Tháng" styleClass="nhan-truong" minWidth="-Infinity"/>
-            <ComboBox fx:id="oThang" prefWidth="220" minWidth="-Infinity"/>
-            <Label text="Hình thức" styleClass="nhan-truong" minWidth="-Infinity"/>
-            <ComboBox fx:id="chonHinhThuc" prefWidth="196" minWidth="-Infinity"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
+            <NutGiaiThich tieuDe="Số liệu trong báo cáo"
+                          noiDung="Tính theo ngày thu, không tính phiếu đã hủy.&#10;Lọc theo hình thức chỉ đổi bảng; dải số và tệp Excel vẫn tính cả tháng.&#10;Dải số để so với tiền mặt trong két và sao kê ngân hàng, gồm cả thu hộ.&#10;Tiền thu hộ nằm ở mục “Thu hộ” trong tệp Excel."/>
         </HBox>
-        <Label fx:id="thongBao" styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
-        <!-- So với tiền mặt trong két và sao kê ngân hàng của tháng. -->
-        <FlowPane fx:id="doiChieuQuy" styleClass="doi-chieu-quy">
-            <Label text="Đối chiếu quỹ" styleClass="nhan-truong"
+    </HBox>
+    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
+           wrapText="true" minHeight="-Infinity" visible="false"/>
+    <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
+        <HBox styleClass="phan, dau, nhat, ngang">
+            <Label text="Tháng" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
-            <Label fx:id="quyTienMat" minWidth="-Infinity"/>
-            <Label fx:id="quyChuyenKhoan" minWidth="-Infinity"/>
-            <Label fx:id="quyTong" styleClass="nhan-truong"
+            <ComboBox fx:id="oThang" prefWidth="180" minWidth="-Infinity"/>
+            <Label text="Hình thức" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
-            <Label fx:id="quyThuHo" minWidth="-Infinity"/>
-        </FlowPane>
+            <ComboBox fx:id="chonHinhThuc" prefWidth="196"
+                      minWidth="-Infinity"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="nhanSoDong" styleClass="so-dong"
+                   minWidth="-Infinity"/>
+        </HBox>
+        <HBox fx:id="doiChieuQuy" styleClass="dai-so">
+            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
+                  maxWidth="Infinity">
+                <Label text="Tiền mặt" styleClass="nhan-truong"
+                       minWidth="-Infinity"/>
+                <Label fx:id="quyTienMat" styleClass="so-quan-trong"
+                       minWidth="-Infinity"/>
+            </VBox>
+            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
+                  maxWidth="Infinity">
+                <Label text="Chuyển khoản" styleClass="nhan-truong"
+                       minWidth="-Infinity"/>
+                <Label fx:id="quyChuyenKhoan" styleClass="so-quan-trong"
+                       minWidth="-Infinity"/>
+            </VBox>
+            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
+                  maxWidth="Infinity">
+                <Label text="Tổng đã nhận" styleClass="nhan-truong"
+                       minWidth="-Infinity"/>
+                <Label fx:id="quyTong" styleClass="so-quan-trong"
+                       minWidth="-Infinity"/>
+            </VBox>
+            <VBox styleClass="muc-so, cuoi-dai" HBox.hgrow="ALWAYS"
+                  maxWidth="Infinity">
+                <Label text="Trong đó thu hộ" styleClass="nhan-truong"
+                       minWidth="-Infinity"/>
+                <Label fx:id="quyThuHo" styleClass="so-quan-trong"
+                       minWidth="-Infinity"/>
+            </VBox>
+        </HBox>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS">
             <placeholder>
                 <Label text="Không có phiếu thu nào để hiện."/>
@@ -60,15 +77,24 @@
                 <TableColumn fx:id="cotBienLai" text="Số biên lai"
                              prefWidth="158"/>
                 <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
-                             prefWidth="80"/>
-                <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="220" minWidth="130"/>
+                             prefWidth="80" styleClass="cot-ma"/>
+                <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                             styleClass="cot-nhan-dien" prefWidth="220"
+                             minWidth="130"/>
                 <TableColumn fx:id="cotTong" text="Tiền chung cư"
-                             prefWidth="142" styleClass="cot-so"/>
+                             prefWidth="142" styleClass="cot-so, cot-tien"/>
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"
                              prefWidth="173"/>
                 <TableColumn fx:id="cotHinhThuc" text="Hình&#10;thức"
-                             prefWidth="130"/>
+                             prefWidth="146"/>
             </columns>
         </TableView>
+        <HBox styleClass="thanh-ket">
+            <Label fx:id="thongBao" styleClass="chu-goi-y" wrapText="true"
+                   minHeight="-Infinity" maxWidth="Infinity"
+                   HBox.hgrow="ALWAYS"/>
+            <Button text="Xuất Excel" onAction="#xuatBaoCao"
+                    styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
     </VBox>
 </VBox>

@@ -107,6 +107,8 @@
                 <Label fx:id="nhanHoThu" text="Chưa chọn hộ"
                        styleClass="ten-chi-tiet" wrapText="true"
                        minHeight="-Infinity"/>
+                <Label fx:id="nhanCanLam" styleClass="viec-can-lam"
+                       wrapText="true" minHeight="-Infinity"/>
             </VBox>
             <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
                 <Label text="Tổng lần này" styleClass="nhan-truong"/>
@@ -115,7 +117,7 @@
             </VBox>
             <Button text="Nhập lại" onAction="#nhapLai"
                     minWidth="-Infinity"/>
-            <Button text="Lưu đóng góp" onAction="#luu"
+            <Button fx:id="nutLuu" text="Lưu đóng góp" onAction="#luu"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
     </VBox>

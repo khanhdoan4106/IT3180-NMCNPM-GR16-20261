@@ -1,5 +1,6 @@
 package com.bluemoon.util;
 
+import com.bluemoon.service.PhienDangNhap;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
@@ -97,8 +98,13 @@ public final class GiaoDienThu {
         return nap.getNamespace();
     }
 
-    /** Đóng mọi cửa sổ đã mở. */
+    /**
+     * Đóng mọi cửa sổ đã mở, đăng xuất và quên form nhập dở, để test sau
+     * không bị hộp hỏi "bỏ dữ liệu đang nhập" chặn lại.
+     */
     public static void dongHet() {
+        FormNhapDo.boTatCa();
+        PhienDangNhap.ketThuc();
         List.copyOf(Window.getWindows()).forEach(Window::hide);
     }
 

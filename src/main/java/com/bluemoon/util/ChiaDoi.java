@@ -33,6 +33,7 @@ public class ChiaDoi extends Pane {
             new ReadOnlyBooleanWrapper(false);
     private double nguong = NGUONG;
     private double tyLe = TY_LE_MAC_DINH;
+    private double tyLeHep;
     private double caoTren = CAO_TREN_MAC_DINH;
     private ScrollPane cuon;
 
@@ -90,6 +91,21 @@ public class ChiaDoi extends Pane {
         requestLayout();
     }
 
+    /** @return như {@link #getTyLe}, khi khung hẹp hơn {@link #NGUONG} */
+    public double getTyLeHep() {
+        return tyLeHep;
+    }
+
+    /**
+     * Đặt tỷ lệ riêng cho cửa sổ nhỏ, khi danh sách chỉ còn cột chính.
+     *
+     * @param tyLeHep từ 0 đến 1; 0 thì dùng chung {@link #getTyLe}
+     */
+    public void setTyLeHep(double tyLeHep) {
+        this.tyLeHep = tyLeHep;
+        requestLayout();
+    }
+
     /** @return chiều cao tối đa của danh sách khi chi tiết ở dưới */
     public double getCaoTren() {
         return caoTren;
@@ -111,7 +127,8 @@ public class ChiaDoi extends Pane {
     }
 
     private double rongTrai(double rong) {
-        return snapSizeX(rong * tyLe);
+        return snapSizeX(rong
+                * (tyLeHep > 0 && rong < NGUONG ? tyLeHep : tyLe));
     }
 
     @Override

@@ -4,12 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import com.bluemoon.model.HoThuKhoan;
-import com.bluemoon.model.TongQuanKhoanThu;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
-import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -49,25 +46,6 @@ class ThongKeKhoanThuControllerTest {
     }
 
     @Test
-    void xepCotNaoDongTongCungOCuoi() {
-        TongQuanKhoanThu nho = new TongQuanKhoanThu(1, "A", tien("10"),
-                tien("5"));
-        TongQuanKhoanThu lon = new TongQuanKhoanThu(2, "B", tien("90"),
-                tien("85"));
-        List<TongQuanKhoanThu> dong = new ArrayList<>(List.of(nho, lon));
-        dong.add(0, TongQuanKhoanThu.tong(dong));
-        Comparator<TongQuanKhoanThu> theoTien =
-                Comparator.comparing(TongQuanKhoanThu::phaiThu);
-
-        dong.sort(ThongKeKhoanThuController.tongOCuoi(theoTien));
-        assertEquals(List.of(1, 2, 0), ma(dong));
-        dong.sort(ThongKeKhoanThuController.tongOCuoi(theoTien.reversed()));
-        assertEquals(List.of(2, 1, 0), ma(dong));
-        assertEquals(90, dong.get(2).tyLe());
-        assertEquals(tien("10"), dong.get(2).conThieu());
-    }
-
-    @Test
     void excelCoDongCongKhopTungHo() {
         List<List<Object>> batBuoc =
                 ThongKeKhoanThuController.dongCacHo(CAC_HO, true);
@@ -91,10 +69,6 @@ class ThongKeKhoanThuControllerTest {
 
     private static List<HoThuKhoan> loc(String trangThai, String tuKhoa) {
         return ThongKeKhoanThuController.loc(CAC_HO, trangThai, tuKhoa);
-    }
-
-    private static List<Integer> ma(List<TongQuanKhoanThu> dong) {
-        return dong.stream().map(TongQuanKhoanThu::khoanPhiId).toList();
     }
 
     private static BigDecimal tien(String so) {

@@ -27,6 +27,7 @@ import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -52,16 +53,31 @@ public class BienLaiController {
             DateTimeFormatter.ofPattern("MM/yyyy");
 
     /** Bảng hẹp hơn mức này thì bớt cột, xem {@link #cauHinhBang}. */
-    private static final double BANG_HEP = 1000;
+    private static final double BANG_HEP = 1040;
+
+    /** Từ mức này đủ chỗ cho hình thức, ngày thu trên một dòng. */
+    private static final double BANG_VUA = 850;
 
     /** Danh sách cạnh chi tiết: hình thức, ngày thu đọc ở chi tiết. */
     private static final double BANG_RAT_HEP = 700;
+
+    /** Cửa sổ nhỏ nhất: "Đã hủy" ghi dưới số biên lai. */
+    private static final double BANG_NHO = 500;
 
     /**
      * Bề rộng khi bảng hẹp: số biên lai, tổng tiền, hình thức, ngày, trạng
      * thái.
      */
     private static final double[] RONG_HEP = {170, 134, 74, 112, 158};
+
+    private static final PseudoClass NHO =
+            PseudoClass.getPseudoClass("nho");
+
+    /** Như trên, cửa sổ nhỏ nhất: chỉ còn số biên lai, tổng tiền. */
+    private static final double[] RONG_NHO = {168, 156, 74, 112, 158};
+
+    /** Như trên, khi hình thức và ngày thu vừa đủ một dòng. */
+    private static final double[] RONG_VUA = {166, 136, 128, 164, 150};
 
     private final BienLaiService bienLai;
     private final InBienLai inBienLai;
@@ -93,7 +109,7 @@ public class BienLaiController {
     @FXML private TableColumn<BienLai, String> cotSoLanIn;
     @FXML private TableColumn<BienLai, String> cotTrangThai;
     @FXML private ScrollPane cuonTrang;
-    @FXML private VBox khungChiTiet;
+    @FXML private ScrollPane khungChiTiet;
     @FXML private Label tieuDeChiTiet;
     @FXML private Label moTaPhieu;
     @FXML private Label tongPhieu;
@@ -180,6 +196,9 @@ public class BienLaiController {
                 tien(c.getValue().soTien())));
         // Bảng hẹp: ngày giờ, hình thức xếp hai dòng; người thu và số lần
         // in xem ở khung chi tiết.
+        bangKhoan.minHeightProperty().bind(bangKhoan.prefHeightProperty());
+        CotBang.hienDuNoiDung(cotSo, phieu -> phieu.daHuy()
+                && !cotTrangThai.isVisible() ? DA_HUY : null);
         CotBang.hienDuNoiDung(cotNgay);
         CotBang.hienDuNoiDung(cotHinhThuc);
         List<TableColumn<BienLai, String>> cacCot = List.of(cotSo,
@@ -195,8 +214,19 @@ public class BienLaiController {
             boolean ratHep = moi.doubleValue() < BANG_RAT_HEP;
             cotHinhThuc.setVisible(!ratHep);
             cotNgay.setVisible(!ratHep);
+            boolean nho = moi.doubleValue() < BANG_NHO;
+            if (nho == cotTrangThai.isVisible()) {
+                cotTrangThai.setVisible(!nho);
+                bangPhieu.refresh();
+                // Số phiếu và tổng tiền phải vừa một dòng.
+                tongPhieu.pseudoClassStateChanged(NHO, nho);
+                hienSoPhieu(bangPhieu.getSelectionModel()
+                        .getSelectedItem());
+            }
+            double[] gon = nho ? RONG_NHO
+                    : moi.doubleValue() < BANG_VUA ? RONG_HEP : RONG_VUA;
             for (int i = 0; i < cacCot.size(); i++) {
-                cacCot.get(i).setPrefWidth(hep ? RONG_HEP[i] : rong[i]);
+                cacCot.get(i).setPrefWidth(hep ? gon[i] : rong[i]);
             }
         });
         bangPhieu.getSelectionModel().selectedItemProperty()
@@ -207,6 +237,13 @@ public class BienLaiController {
                                 cuonTrang, khungChiTiet));
                     }
                 });
+    }
+
+    private void hienSoPhieu(BienLai phieu) {
+        if (phieu != null) {
+            tieuDeChiTiet.setText((cotTrangThai.isVisible() ? "Phiếu " : "")
+                    + phieu.soBienLai());
+        }
     }
 
     private static String hinhThuc(BienLai phieu) {
@@ -323,7 +360,7 @@ public class BienLaiController {
         if (phieu == null) {
             return;
         }
-        tieuDeChiTiet.setText("Phiếu " + phieu.soBienLai());
+        hienSoPhieu(phieu);
         tongPhieu.setText(tien(phieu.tongTien()));
         moTaPhieu.setText("Thu lúc " + NGAY_GIO.format(phieu.thoiDiem())
                 + ". " + moTaChiTiet(phieu));

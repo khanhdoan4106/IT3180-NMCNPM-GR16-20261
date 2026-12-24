@@ -4,16 +4,17 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.TamTruTamVangDaoJdbc;
 import com.bluemoon.model.HoGiaDinh;
-import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
+import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.TamTruTamVangService;
 import com.bluemoon.service.TamTruTamVangService.O;
+import com.bluemoon.service.TamTruTamVangService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.FormNhapDo;
+import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
@@ -21,7 +22,6 @@ import com.bluemoon.util.OChonHo;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
@@ -36,6 +36,8 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
 /** Điều khiển màn hình quản lý tạm trú, tạm vắng. */
@@ -44,10 +46,15 @@ public class TamTruTamVangController {
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
-    private static final String TIEU_DE_THEM = "THÊM KHAI BÁO MỚI";
-    private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc.";
-    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
-            + "Người của đợt không đổi được.";
+    private static final String TIEU_DE_THEM = "Thêm khai báo";
+    private static final String MO_TA_THEM = "Đang thêm khai báo cho hộ "
+            + "đang chọn ở trên.";
+    private static final String MO_TA_SUA =
+            "Người của đợt không đổi được.";
+
+    /** Bảng hẹp thì số CCCD, lý do đọc ở thanh kết khi chọn dòng. */
+    private static final double BANG_HEP = 900;
+    private static final double DU_COT_CCCD = 1100;
 
     private static final String CHUA_CHON_HO =
             "Chọn một hộ gia đình ở trên để xem lịch sử khai báo.";
@@ -69,12 +76,17 @@ public class TamTruTamVangController {
     @FXML private ScrollPane cuonTrang;
     @FXML private Label tieuDeForm;
     @FXML private Label moTaForm;
+    @FXML private HBox ketForm;
+    @FXML private HBox ketDanhSach;
+    @FXML private VBox khungForm;
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
 
     /** Ô nhập theo tên ô ở Service, đúng thứ tự trên form. */
     private final Map<O, Control> cacO = new LinkedHashMap<>();
+
+    private FormThuGon form;
 
     /** Đợt đang sửa trên form; {@code null} khi form dùng để thêm. */
     private TamTruTamVang dotDangSua;
@@ -132,11 +144,12 @@ public class TamTruTamVangController {
 
         cacO.put(O.NHAN_KHAU, oNhanKhau);
         cacO.put(O.LOAI, oLoaiKhaiBao);
-        cacO.put(O.SO_GIAY, oSoGiay);
         cacO.put(O.NOI_DEN, oDiaChiVang);
         cacO.put(O.TU_NGAY, oTuNgay);
         cacO.put(O.DEN_NGAY, oDenNgay);
+        cacO.put(O.SO_GIAY, oSoGiay);
         cacO.put(O.LY_DO, oLyDo);
+        form = new FormThuGon(khungForm, ketForm, ketDanhSach, cuonTrang);
         cauHinhBang();
         cauHinhChonHo();
         cauHinhChonNhanKhau();
@@ -148,12 +161,25 @@ public class TamTruTamVangController {
         GiaoDienChung.goiYChon(goiYChon, bang, dot -> dot == null
                 ? "Chọn một đợt trong danh sách để sửa."
                 : suaDuoc(dot) ? "Đang chọn đợt của " + dot.hoTen()
-                        + GiaoDienChung.CACH_SUA
+                        + chiTiet(dot) + GiaoDienChung.CACH_SUA
                 : dot.hoTen() + " đã chuyển đi, chỉ xem được.");
-        GiaoDienChung.ganSoDong(moTaBang, bang, "đợt");
+        moTaBang.textProperty().bind(Bindings.createStringBinding(
+                () -> bang.getItems().size() + " đợt", bang.getItems()));
+        bang.widthProperty().addListener((o, cu, moi) -> {
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            cotCccd.setVisible(moi.doubleValue() >= DU_COT_CCCD);
+            cotLyDo.setVisible(rong);
+        });
         nhapDo = FormNhapDo.theoDoi(
                 cacO.values().toArray(Control[]::new));
         taiLai();
+    }
+
+    /** Số CCCD và lý do của đợt, vd ", CCCD 0012…, lý do: Công tác". */
+    static String chiTiet(TamTruTamVang dot) {
+        return (dot.soCccd() == null ? "" : ", CCCD " + dot.soCccd())
+                + (dot.lyDo() == null || dot.lyDo().isBlank() ? ""
+                        : ", lý do: " + dot.lyDo().strip());
     }
 
     /** Chỉ sửa được đợt của người đang ở (người có trong ô Nhân khẩu). */
@@ -187,7 +213,6 @@ public class TamTruTamVangController {
                         d.getValue().denNgay().format(NGAY)));
         cotSoGiay.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().soGiay()));
-        CotBang.rutGonCoChuThich(cotSoGiay);
         cotDiaChi.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().diaChiTamVang()));
@@ -307,8 +332,7 @@ public class TamTruTamVangController {
         oDiaChiVang.setText(dot.diaChiTamVang());
         oLyDo.setText(dot.lyDo());
         nhapDo.datMoc();
-        cuonTrang.setVvalue(0);
-        oSoGiay.requestFocus();
+        form.mo(oLoaiKhaiBao);
     }
 
     /**
@@ -319,13 +343,19 @@ public class TamTruTamVangController {
     private void cheDoSua(TamTruTamVang dot) {
         dotDangSua = dot;
         boolean sua = dot != null;
-        tieuDeForm.setText(sua ? "SỬA ĐỢT KHAI BÁO CỦA "
-                + dot.hoTen().toUpperCase(Locale.ROOT)
+        tieuDeForm.setText(sua ? "Sửa đợt khai báo của " + dot.hoTen()
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oNhanKhau.setDisable(sua);
+    }
+
+    /** Mở form trống để thêm khai báo. */
+    @FXML
+    private void moFormThem() {
+        anThongBao();
+        form.mo(oHoGiaDinh.getValue() == null ? oHoGiaDinh : oNhanKhau);
     }
 
     @FXML
@@ -396,6 +426,7 @@ public class TamTruTamVangController {
 
     /** Xóa các ô và đưa form về chế độ thêm khai báo. */
     private void xoaTrangForm() {
+        form.thu();
         cheDoSua(null);
         oNhanKhau.setValue(null);
         oLoaiKhaiBao.setValue("TAM_TRU");

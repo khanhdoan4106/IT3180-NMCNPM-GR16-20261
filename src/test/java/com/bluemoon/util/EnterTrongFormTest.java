@@ -14,14 +14,15 @@ import org.w3c.dom.NodeList;
 
 /**
  * Enter trong ô chữ chạy đúng nút của khung chứa ô đó (ui.md): khung có
- * nút riêng thì chạy nút đó, form chính thì chạy nút lưu ở hàng tiêu đề.
+ * nút riêng thì chạy nút đó, form chính thì chạy nút lưu ở thanh kết.
  * Đọc thẳng FXML vì CI chạy không có màn hình.
  */
 class EnterTrongFormTest {
 
-    /** Màn có nút lưu ở hàng tiêu đề. */
+    /** Màn có form thu gọn, nút lưu ở thanh kết. */
     private static final String[] CAC_MAN = {"ho-gia-dinh.fxml",
-        "nhan-khau.fxml", "tam-tru-tam-vang.fxml", "danh-muc-khoan-thu.fxml"};
+        "nhan-khau.fxml", "tam-tru-tam-vang.fxml", "phuong-tien.fxml",
+        "danh-muc-khoan-thu.fxml"};
 
     /** Nút phụ trợ, không phải việc chính của khung. */
     private static final List<String> NUT_PHU_TRO =
@@ -48,7 +49,7 @@ class EnterTrongFormTest {
     }
 
     @Test
-    void nutLuuOHangTieuDeGhiLuu() throws Exception {
+    void nutLuuOThanhKetGhiLuu() throws Exception {
         for (String tep : CAC_MAN) {
             String chu = nutLuu(doc(tep), tep).getAttribute("text");
             assertTrue(chu.startsWith("Lưu "), tep + ": " + chu);
@@ -71,8 +72,7 @@ class EnterTrongFormTest {
 
     @Test
     void moManThayDanhSachFormThuGonSan() throws Exception {
-        for (String tep : new String[] {"ho-gia-dinh.fxml", "nhan-khau.fxml",
-            "danh-muc-khoan-thu.fxml"}) {
+        for (String tep : CAC_MAN) {
             Element goc = doc(tep);
             Element form = cacThe(goc, "VBox").stream()
                     .filter(e -> e.getAttribute("fx:id").equals("khungForm"))
@@ -95,16 +95,28 @@ class EnterTrongFormTest {
     }
 
     private static Element nutLuu(Element goc, String tep) {
-        List<Element> nut = new ArrayList<>();
-        for (Element e : cacThe(goc, "Button")) {
-            if (e.getAttribute("styleClass").contains("nut-chinh")) {
-                nut.add(e);
+        // Hai thanh kết thay nhau hiện, mỗi thanh một nút chính ở cuối.
+        Element luu = null;
+        for (Element ket : cacThe(goc, "HBox")) {
+            if (!ket.getAttribute("styleClass").equals("thanh-ket")) {
+                continue;
+            }
+            List<Element> nut = cacThe(ket, "Button");
+            assertEquals(1, nut.stream().filter(EnterTrongFormTest::laChinh)
+                    .count(), tep + ": mỗi thanh kết một nút chính");
+            Element cuoi = nut.get(nut.size() - 1);
+            assertTrue(laChinh(cuoi), tep + ": nút chính ngoài cùng phải");
+            if (ket.getAttribute("fx:id").equals("ketForm")) {
+                luu = cuoi;
             }
         }
-        assertEquals(1, nut.size(), tep + ": mỗi màn một nút chính");
-        Element cha = (Element) nut.get(0).getParentNode();
-        assertEquals("dau-trang", cha.getAttribute("styleClass"), tep);
-        return nut.get(0);
+        assertEquals(2, cacThe(goc, "Button").stream()
+                .filter(EnterTrongFormTest::laChinh).count(), tep);
+        return luu;
+    }
+
+    private static boolean laChinh(Element nut) {
+        return nut.getAttribute("styleClass").contains("nut-chinh");
     }
 
     private static java.util.Optional<String> nutRieng(Element khung) {
@@ -116,7 +128,8 @@ class EnterTrongFormTest {
     private static Element khungChua(Element o) {
         Node n = o;
         while (n instanceof Element e) {
-            if (e.getAttribute("styleClass").equals("khung")) {
+            String lop = e.getAttribute("styleClass");
+            if (lop.contains("khoi-viec") || lop.equals("phan-form")) {
                 return e;
             }
             n = n.getParentNode();

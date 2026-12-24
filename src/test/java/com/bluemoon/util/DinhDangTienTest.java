@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /** Tự thêm dấu chấm khi gõ tiền; dấu | trong chuỗi là con trỏ. */
@@ -109,11 +110,14 @@ class DinhDangTienTest {
         String fxml = Files.readString(Path.of("src/main/resources/com/"
                 + "bluemoon/view/danh-muc-khoan-thu.fxml"));
         for (String id : new String[] {"oDonGia", "oDonGiaMoi"}) {
-            assertTrue(fxml.contains("fx:id=\"" + id
-                    + "\" styleClass=\"o-tien\""), id);
+            assertTrue(laOTien(fxml, id), id);
         }
-        assertTrue(!fxml.contains(
-                "fx:id=\"oDienTichTinhThu\" styleClass=\"o-tien\""));
+        assertTrue(!laOTien(fxml, "oDienTichTinhThu"));
+    }
+
+    private static boolean laOTien(String fxml, String id) {
+        return Pattern.compile("fx:id=\"" + id + "\"[^>]*"
+                + "styleClass=\"o-tien\"").matcher(fxml).find();
     }
 
     /** Gõ từng phím một. */

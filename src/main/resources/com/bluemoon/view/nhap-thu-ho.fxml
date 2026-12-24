@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.DongLuuY?>
 <?import com.bluemoon.util.HinhBieuTuong?>
 <?import com.bluemoon.util.NhanLoc?>
 <?import com.bluemoon.util.NutGiaiThich?>
@@ -41,9 +42,10 @@
                 <Label text="Kéo tệp CSV thả vào đây, hoặc bấm nút để chọn"
                        styleClass="tieu-de-khung" wrapText="true"
                        minHeight="-Infinity" textAlignment="CENTER"/>
-                <Label text="Phần mềm kiểm tra trước; có một dòng sai thì chưa nhập dòng nào."
-                       styleClass="chu-goi-y" wrapText="true"
-                       minHeight="-Infinity" textAlignment="CENTER"/>
+                <DongLuuY cau="Có một dòng sai thì chưa nhập dòng nào."
+                          maxWidth="-Infinity"
+                          tieuDe="Kiểm tra trước khi nhập"
+                          noiDung="Phần mềm kiểm tra mọi dòng rồi mới cho nhập.&#10;Dòng sai có ghi lý do; sửa tệp CSV rồi bấm “Kiểm tra lại”."/>
                 <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
                        wrapText="true" minHeight="-Infinity" visible="false"
                        textAlignment="CENTER"/>

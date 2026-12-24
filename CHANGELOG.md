@@ -52,8 +52,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   [setup.md](docs/setup.md)). Không có tệp thì không in.
 - Dấu * của ô bắt buộc màu đỏ ở mọi màn và hộp thoại (`DauBatBuoc`). Thêm dấu
   * còn thiếu ở màn đăng nhập, Báo cáo nhân khẩu, số tiền cố định của khoản thu,
-  CCCD từ 14 tuổi, quan hệ mới của chủ hộ cũ; thêm câu giải thích ở các màn
-  chưa có.
+  CCCD từ 14 tuổi, quan hệ mới của chủ hộ cũ. Quy ước ghi một lần trong hướng
+  dẫn sử dụng, không nhắc lại trên từng màn.
 - Ô tiền tự thêm dấu chấm hàng nghìn khi gõ; dán "500 000", "500.000 đ" nhận
   đúng, "500k" vẫn báo lỗi (`DinhDangTien`).
 - Gõ mã căn hộ hoặc tên chủ hộ ngay trong ô chọn hộ ở Thu khoản, Đóng góp, Nhân
@@ -70,6 +70,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   chuột có bóng rất nhẹ (`HopThoai`, `giao-dien.css`).
 
 ### Sửa lỗi
+
+- Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai
+  mục khi mở màn từ thẻ hoặc tác vụ nhanh.
+- Thu phí: hộ không còn nợ thì không báo đỏ; "Thu tất cả", "Xác nhận thu", "Lưu
+  đóng góp" chỉ sáng khi có gì để thu, nút tắt có câu nhắc cần làm gì.
+- Cửa sổ nhỏ nhất: Phiếu thu, Danh mục khoản thu, Thống kê, Tra cứu phí, Hộ nợ
+  đọng, Nhật ký, Quản lý tài khoản thấy danh sách cạnh chi tiết; dòng tổng của
+  Thống kê không bị cắt.
+- Trang chính ở 1366×768: bốn thẻ một hàng, thấy đủ biểu đồ mà không cuộn.
+- Ô tìm ở Hộ gia đình, Phương tiện, Danh mục khoản thu và ô diện tích tính thử
+  lọc, tính ngay cả khi dán bằng chuột.
+- Nhập thu hộ: dòng lỗi vẫn hiện số tiền có dấu chấm khi đọc được.
 
 - Chốt lại công nợ: câu báo ghi đúng số hộ có khoản mới, không ghi mọi hộ đang
   ở.
@@ -194,11 +206,16 @@ CSDL.
 
 ### Thay đổi
 
-- Bố cục khung liền cho Nhập thu hộ, Hộ nợ đọng, Thu phí, Chốt công nợ, Thông báo
-  phí, Phiếu thu, Thống kê theo khoản thu, Nhật ký thao tác, Quản lý tài khoản:
-  mỗi việc một khung, danh sách cạnh chi tiết, nút chính và tổng tiền ở thanh
+- Bố cục khung liền ở mọi màn: mỗi việc một khung, danh sách cạnh chi tiết, nút chính và tổng tiền ở thanh
   kết luôn thấy khi cuộn. Quy tắc nghiệp vụ, cách tính gom vào nút (?), điều cần
   lưu ý ở nút (!); chữ có thứ bậc, bỏ tiêu đề viết HOA.
+- Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, Phương tiện, Danh mục khoản thu:
+  form mở ra trong cùng khung với danh sách, chia nhóm ô có tiêu đề nhỏ. Phương
+  tiện, Tạm trú tạm vắng mở màn là thấy danh sách, form thu gọn sẵn.
+- Danh mục khoản thu: đổi đơn giá, tính thử nằm ở phần chi tiết của khoản đang
+  chọn, không phải chọn khoản lần nữa.
+- Báo cáo thu, Báo cáo nhân khẩu: thanh chọn, dải số tổng, bảng và nút xuất nằm
+  trong một khung; cửa sổ hẹp bớt cột trên màn, bản in và tệp Excel vẫn đủ cột.
 - Nhập thu hộ: thanh bước, kéo thả tệp, lưu tệp mẫu, lọc dòng hợp lệ và dòng có
   lỗi.
 - Thống kê theo khoản thu: bỏ nút "Xem thống kê", chọn khoản hoặc tháng là có

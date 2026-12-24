@@ -21,21 +21,20 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
-import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
@@ -50,7 +49,13 @@ import javafx.util.StringConverter;
 public class ThongKeKhoanThuController {
 
     /** Bảng hẹp hơn mức này thì bớt cột. */
-    private static final double BANG_HEP = 660;
+    private static final double BANG_HEP = 680;
+
+    /** Bảng hộ hẹp hơn mức này thì ngày nộp ghi dưới tên chủ hộ. */
+    private static final double BANG_HO_HEP = 760;
+
+    /** Cửa sổ nhỏ nhất: bớt tỷ lệ (bảng khoản), trạng thái (bảng hộ). */
+    private static final double BANG_NHO = 450;
 
     /** Mục đầu danh sách khoản: xem mọi khoản bắt buộc của tháng. */
     static final KhoanPhi MOI_KHOAN = new KhoanPhi(
@@ -74,8 +79,8 @@ public class ThongKeKhoanThuController {
             DateTimeFormatter.ofPattern("MM/yyyy");
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
-    private static final PseudoClass DONG_TONG =
-            PseudoClass.getPseudoClass("tong");
+    /** Lề hai bên chữ trong ô của bảng. */
+    private static final double LE_O = 6;
 
     private final ThongKeKhoanThuService service;
 
@@ -101,6 +106,10 @@ public class ThongKeKhoanThuController {
     @FXML private Label nhanSoDong;
 
     @FXML private TableView<TongQuanKhoanThu> bangKhoan;
+    /** Dòng "Tổng cộng" đứng yên dưới bảng, không cuộn theo các khoản. */
+    @FXML private VBox khoiTong;
+    @FXML private HBox dongTong;
+    @FXML private Label nhanTongPhu;
     @FXML private TableColumn<TongQuanKhoanThu, String> cotKhoan;
     @FXML private TableColumn<TongQuanKhoanThu, String> cotPhaiThu;
     @FXML private TableColumn<TongQuanKhoanThu, String> cotDaThu;
@@ -118,6 +127,8 @@ public class ThongKeKhoanThuController {
     /** Các khoản đang có, để bấm dòng tổng quan thì mở đúng khoản. */
     private List<KhoanPhi> cacKhoan = List.of();
     private KetQuaThongKeKhoanThu ketQua;
+    /** Số cộng của các khoản đang hiện ở màn tổng quan. */
+    private TongQuanKhoanThu tong;
     /** Tháng đang xem, giữ lại khi đi qua khoản tự nguyện. */
     private YearMonth thangDangXem;
     private boolean dangNap;
@@ -140,7 +151,8 @@ public class ThongKeKhoanThuController {
     @FXML
     private void initialize() {
         for (Node n : List.of(thongBaoLoi, nutTongQuan, khungKhoan, khungHo,
-                khoiConThieu, moTaBang)) {
+                khoiConThieu, moTaBang, khoiTong,
+                nhanTongPhu, hangThe)) {
             n.managedProperty().bind(n.visibleProperty());
         }
         hangThe.getChildren().forEach(
@@ -198,21 +210,16 @@ public class ThongKeKhoanThuController {
                 SoTien.dinhDangDong(d.getValue().conThieu())));
         cotTyLe.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().tyLe() + "%"));
-        // Xếp cột nào thì dòng tổng vẫn ở cuối.
-        bangKhoan.setSortPolicy(bang -> {
-            Comparator<TongQuanKhoanThu> theoCot = bang.getComparator();
-            FXCollections.sort(bang.getItems(), theoCot == null
-                    ? Comparator.comparing(TongQuanKhoanThu::laTong)
-                    : tongOCuoi(theoCot));
-            return true;
-        });
-        bangKhoan.setRowFactory(bang -> {
-            TableRow<TongQuanKhoanThu> dong = new TableRow<>();
-            dong.itemProperty().addListener((o, cu, moi) ->
-                    dong.pseudoClassStateChanged(DONG_TONG,
-                            moi != null && moi.laTong()));
-            return dong;
-        });
+        for (TableColumn<TongQuanKhoanThu, ?> cot : bangKhoan.getColumns()) {
+            Label so = new Label();
+            so.visibleProperty().bind(cot.visibleProperty());
+            so.managedProperty().bind(cot.visibleProperty());
+            so.minWidthProperty().bind(cot.widthProperty());
+            so.maxWidthProperty().bind(cot.widthProperty());
+            so.setAlignment(cot == cotKhoan
+                    ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+            dongTong.getChildren().add(so);
+        }
         GiaoDienChung.khiNhapDupDong(bangKhoan, () -> xemKhoan(
                 bangKhoan.getSelectionModel().getSelectedItem()));
         bangKhoan.getSelectionModel().selectedItemProperty().addListener(
@@ -226,33 +233,53 @@ public class ThongKeKhoanThuController {
                                 cuonTrang, khungHo));
                     }
                 });
-        // Danh sách cạnh chi tiết: chỉ giữ số còn thiếu và tỷ lệ.
+        // Danh sách cạnh chi tiết: chỉ giữ số còn thiếu và tỷ lệ; các số
+        // kia ghi ở đầu phần chi tiết.
         bangKhoan.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
             cotPhaiThu.setVisible(rong);
             cotDaThu.setVisible(rong);
+            cotTyLe.setVisible(moi.doubleValue() >= BANG_NHO);
+            hienDongTong();
         });
     }
 
-    /**
-     * Cách xếp giữ dòng tổng ở cuối bảng.
-     *
-     * @param theoCot cách xếp của cột người dùng bấm
-     * @return cách xếp cho cả bảng
-     */
-    static Comparator<TongQuanKhoanThu> tongOCuoi(
-            Comparator<TongQuanKhoanThu> theoCot) {
-        return Comparator.comparing(TongQuanKhoanThu::laTong)
-                .thenComparing(theoCot);
+    /** Ghi số cộng dưới bảng, mỗi số thẳng cột của nó. */
+    private void hienDongTong() {
+        khoiTong.setVisible(tong != null);
+        // Cửa sổ nhỏ nhất: dòng tổng ghi đủ bốn số thay cho dải số ở trên,
+        // nhường chiều cao cho danh sách hộ.
+        boolean nho = tong != null && !cotTyLe.isVisible();
+        hangThe.setVisible(!nho);
+        nhanTongPhu.setVisible(nho);
+        if (tong == null) {
+            return;
+        }
+        nhanTongPhu.setText("Phải thu " + SoTien.dinhDangDong(tong.phaiThu())
+                + ", đã thu " + SoTien.dinhDangDong(tong.daThu()) + " ("
+                + tong.tyLe() + "%)");
+        List<TableColumn<TongQuanKhoanThu, ?>> hien =
+                bangKhoan.getVisibleLeafColumns();
+        for (int i = 0; i < bangKhoan.getColumns().size(); i++) {
+            TableColumn<TongQuanKhoanThu, ?> cot =
+                    bangKhoan.getColumns().get(i);
+            Label so = (Label) dongTong.getChildren().get(i);
+            so.setText(String.valueOf(
+                    cot.getCellObservableValue(tong).getValue()));
+            so.setPadding(new Insets(0,
+                    LE_O + (hien.indexOf(cot) == hien.size() - 1
+                            ? CotBang.LE_MEP : 0), 0,
+                    LE_O + (i == 0 ? CotBang.LE_MEP : 0)));
+        }
     }
 
     /**
      * Phần chi tiết ở màn tổng quan: từng hộ của khoản đang chọn.
      *
-     * @param dong dòng đang chọn; dòng tổng hoặc {@code null} thì ẩn
+     * @param dong dòng đang chọn; {@code null} thì ẩn
      */
     private void xemCacHo(TongQuanKhoanThu dong) {
-        boolean co = dong != null && !dong.laTong();
+        boolean co = dong != null;
         khungHo.setVisible(co);
         ketQua = null;
         if (!co) {
@@ -267,7 +294,10 @@ public class ThongKeKhoanThuController {
                     chonThang.getValue());
             CotBang.daTai(bangHo);
             moTaBang.setText(ketQua.soHoDaDong() + "/"
-                    + ketQua.cacHo().size() + " hộ đã đóng");
+                    + ketQua.cacHo().size() + " hộ đã đóng. Phải thu "
+                    + SoTien.dinhDangDong(dong.phaiThu()) + ", đã thu "
+                    + SoTien.dinhDangDong(dong.daThu()) + " ("
+                    + dong.tyLe() + "%).");
             hienCacHo();
         } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException loi) {
             thongBaoLoi.setText(loi.getMessage());
@@ -282,11 +312,12 @@ public class ThongKeKhoanThuController {
     private void hienCot() {
         boolean batBuoc =
                 chonKhoan.getValue().loai() == LoaiKhoanPhi.BAT_BUOC;
-        boolean rong = bangHo.getWidth() >= BANG_HEP;
+        boolean rong = bangHo.getWidth() >= BANG_HO_HEP;
         cotPhaiNop.setVisible(batBuoc);
-        cotTrangThai.setVisible(batBuoc);
+        cotTrangThai.setVisible(batBuoc && bangHo.getWidth() >= BANG_NHO);
         cotDaNop.setVisible(!batBuoc || rong);
         cotNgayNop.setVisible(!batBuoc || rong);
+        bangHo.refresh();
         locTrangThai.setVisible(batBuoc);
     }
 
@@ -295,8 +326,14 @@ public class ThongKeKhoanThuController {
         bangHo.widthProperty().addListener((o, cu, moi) -> hienCot());
         cotCanHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().maCanHo()));
+        // Ngày nộp, "Chưa đóng" ghi dưới tên khi cột của nó đang ẩn.
         cotChuHo.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().tenChuHo()));
+                d.getValue().tenChuHo() + (cotNgayNop.isVisible()
+                        || !d.getValue().daDong() ? ""
+                        : "\nNộp " + ngay(d.getValue()))));
+        CotBang.hienDuNoiDung(cotChuHo, ho -> cotNgayNop.isVisible()
+                || cotTrangThai.isVisible() || ho.daDong() ? null
+                : CHUA_DONG);
         cotPhaiNop.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().phaiNop() == null ? ""
                         : SoTien.dinhDangDong(d.getValue().phaiNop())));
@@ -321,7 +358,7 @@ public class ThongKeKhoanThuController {
     }
 
     private void xemKhoan(TongQuanKhoanThu dong) {
-        if (dong != null && !dong.laTong()) {
+        if (dong != null) {
             cacKhoan.stream().filter(k -> k.id() == dong.khoanPhiId())
                     .findFirst().ifPresent(chonKhoan::setValue);
         }
@@ -356,6 +393,7 @@ public class ThongKeKhoanThuController {
             }
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             chonThang.getItems().clear();
+            cacThe(khoan == MOI_KHOAN, theoThang);
             hienLoi(loi);
             return;
         } finally {
@@ -406,6 +444,8 @@ public class ThongKeKhoanThuController {
                         + khoan.ten())
                 + (thang == null ? "" : ", tháng " + THANG.format(thang))
                 + ".");
+        tong = null;
+        hienDongTong();
         bangKhoan.getItems().clear();
         bangHo.getItems().clear();
         nutXuat.setDisable(true);
@@ -468,10 +508,9 @@ public class ThongKeKhoanThuController {
         if (cacDong.isEmpty()) {
             return;
         }
-        TongQuanKhoanThu tong = TongQuanKhoanThu.tong(cacDong);
-        List<TongQuanKhoanThu> dong = new ArrayList<>(cacDong);
-        dong.add(tong);
-        bangKhoan.getItems().setAll(dong);
+        tong = TongQuanKhoanThu.tong(cacDong);
+        hienDongTong();
+        bangKhoan.getItems().setAll(cacDong);
         bangKhoan.sort();
         CotBang.chonDongDau(bangKhoan);
         the(0, "Phải thu", SoTien.dinhDangDong(tong.phaiThu()), "");
@@ -549,7 +588,11 @@ public class ThongKeKhoanThuController {
         KhoanPhi khoan = chonKhoan.getValue();
         boolean tongQuan = khoan == MOI_KHOAN;
         YearMonth thang = chonThang.getValue();
-        List<TongQuanKhoanThu> cacDong = List.copyOf(bangKhoan.getItems());
+        List<TongQuanKhoanThu> cacDong =
+                new ArrayList<>(bangKhoan.getItems());
+        if (tongQuan && tong != null) {
+            cacDong.add(tong);
+        }
         List<HoThuKhoan> cacHo = List.copyOf(bangHo.getItems());
         List<String> thongTin = new ArrayList<>(List.of(
                 "Thống kê theo khoản thu: " + khoan.ten(),

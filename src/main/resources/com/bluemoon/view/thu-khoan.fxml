@@ -55,7 +55,7 @@
                         </HBox>
                         <Button fx:id="nutBoChon" text="Bỏ chọn"
                                 onAction="#boChon" minWidth="-Infinity"/>
-                        <Button text="Thu tất cả" onAction="#thuTatCa"
+                        <Button fx:id="nutThuTatCa" text="Thu tất cả" onAction="#thuTatCa"
                                 minWidth="-Infinity"/>
                     </HBox>
                     <HBox fx:id="hangDaChon" styleClass="phan, thap">
@@ -119,15 +119,18 @@
                 <Label fx:id="nhanHoThu" text="Chưa chọn hộ"
                        styleClass="ten-chi-tiet" wrapText="true"
                        minHeight="-Infinity"/>
-                <Label fx:id="nhanNgayThu" text="Ngày thu dự kiến"
-                       styleClass="chu-goi-y"/>
+                <FlowPane hgap="12" prefWrapLength="480">
+                    <Label fx:id="nhanCanLam" styleClass="viec-can-lam"/>
+                    <Label fx:id="nhanNgayThu" text="Ngày thu dự kiến"
+                           styleClass="chu-goi-y"/>
+                </FlowPane>
             </VBox>
             <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
                 <Label text="Tổng phiếu" styleClass="nhan-truong"/>
                 <Label fx:id="nhanTongPhieu" text="0 đ"
                        styleClass="so-quan-trong"/>
             </VBox>
-            <Button text="Xác nhận thu" minWidth="-Infinity"
+            <Button fx:id="nutXacNhan" text="Xác nhận thu" minWidth="-Infinity"
                     onAction="#xacNhanThu" styleClass="nut-chinh"/>
         </HBox>
     </VBox>

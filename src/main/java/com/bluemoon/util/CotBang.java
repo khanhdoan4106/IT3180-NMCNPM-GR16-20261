@@ -32,13 +32,14 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
 /**
  * Bề rộng cột bảng theo ui.md (quy tắc cột bảng): cột nội dung cố định
  * (mã, ngày, số tiền...) giữ độ rộng khai báo trong FXML; các cột chữ dài
  * chia nhau phần còn lại của bảng nên không phải cuộn ngang. Bảng hẹp hơn
  * tổng độ rộng tối thiểu thì vẫn có thanh cuộn ngang, không cột nào bị che.
- * Cột chữ tự do rút gọn kèm chú thích; Nhật ký cho chữ xuống dòng. Mọi
+ * Cột chữ tự do xuống dòng tối đa năm dòng, kèm chú thích đủ chữ. Mọi
  * bảng nạp qua {@link DieuHuong} còn được {@link #chuanHoa}: tiêu đề cột
  * không bị rút gọn "…" và bảng ít dòng không để lại khoảng trống lớn.
  */
@@ -59,10 +60,14 @@ public final class CotBang {
     /** Khoảng trên, dưới chữ trong ô xuống dòng. */
     private static final double LE_DOC_O = 6;
 
+    /** Số dòng nhiều nhất của một ô chữ tự do, để dòng không quá cao. */
+    private static final int SO_DONG_CHU = 5;
+
     /**
      * Lớp CSS đặt trên {@code TableColumn} trong FXML: cột chữ tự do giãn
-     * theo bề rộng bảng ({@link #gianTheoBang}); hẹp thì rút gọn "…" và
-     * rê chuột vào ô để xem đủ ({@link #rutGonCoChuThich}).
+     * theo bề rộng bảng ({@link #gianTheoBang}); hẹp thì xuống dòng, quá
+     * năm dòng mới rút gọn "…" và rê chuột vào ô để xem đủ
+     * ({@link #rutGonCoChuThich}).
      */
     public static final String LOP_COT_GIAN = "cot-gian";
 
@@ -299,14 +304,30 @@ public final class CotBang {
     }
 
     /**
-     * Cột chữ tự do: ô hẹp thì rút gọn "…", rê chuột vào ô hiện chú thích
-     * đủ chữ; ô trống ghi "–", không có chú thích.
+     * Cột chữ tự do: ô hẹp thì xuống dòng, tối đa {@link #SO_DONG_CHU}
+     * dòng rồi mới rút gọn "…"; rê chuột vào ô hiện chú thích đủ chữ; ô
+     * trống ghi "–", không có chú thích.
      *
      * @param cot cột chữ tự do
      * @param <S> kiểu dòng của bảng
      */
     public static <S> void rutGonCoChuThich(TableColumn<S, String> cot) {
         cot.setCellFactory(c -> new TableCell<>() {
+            {
+                getStyleClass().add("o-xuong-dong");
+                setWrapText(true);
+            }
+
+            @Override
+            protected double computePrefHeight(double rong) {
+                double motDong = super.computePrefHeight(Double.MAX_VALUE);
+                double dong = motDong - snappedTopInset()
+                        - snappedBottomInset();
+                return Math.min(super.computePrefHeight(
+                                rong > 0 ? rong : cot.getWidth()),
+                        motDong + (SO_DONG_CHU - 1) * dong) + 2 * LE_DOC_O;
+            }
+
             @Override
             protected void updateItem(String chu, boolean rong) {
                 super.updateItem(chu, rong);
@@ -366,6 +387,21 @@ public final class CotBang {
                 // chữ là một dòng: hỏi lại theo bề rộng cột.
                 return super.computePrefHeight(
                         rong > 0 ? rong : cot.getWidth()) + 2 * LE_DOC_O;
+            }
+
+            @Override
+            protected void layoutChildren() {
+                super.layoutChildren();
+                // JavaFX căn chữ vào giữa nhãn bên dưới; đưa về mép trái.
+                if (getGraphic() == null) {
+                    return;
+                }
+                for (Node n : getChildren()) {
+                    if (n instanceof Text chu) {
+                        chu.setLayoutX(hangNhan.getLayoutX()
+                                - chu.getLayoutBounds().getMinX());
+                    }
+                }
             }
 
             @Override
@@ -539,8 +575,8 @@ public final class CotBang {
     /**
      * Cột có lớp {@link #LOP_COT_GIAN} hoặc {@link #LOP_COT_NHAN_DIEN} giãn
      * theo bảng (nếu controller chưa tự chia). Nếu cột chưa có cách vẽ ô
-     * riêng: cột nhận diện xuống dòng khi hẹp, cột chữ tự do rút gọn kèm
-     * chú thích.
+     * riêng: cột nhận diện xuống dòng khi hẹp, cột chữ tự do xuống dòng
+     * tối đa {@link #SO_DONG_CHU} dòng, kèm chú thích.
      */
     @SuppressWarnings("unchecked")
     private static void cotGianTheoLop(TableView<?> bang) {

@@ -36,6 +36,9 @@ public class NhatKyController {
     /** Bảng hẹp hơn mức này thì bớt cột nội dung thay đổi. */
     private static final double BANG_HEP = 760;
 
+    /** Cửa sổ nhỏ nhất: người thực hiện đọc ở phần chi tiết. */
+    private static final double BANG_NHO = 500;
+
     private static final DateTimeFormatter DINH_DANG_THOI_DIEM =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
     private static final String MOI_NGUOI = "Mọi người";
@@ -145,8 +148,10 @@ public class NhatKyController {
         khungChiTiet.managedProperty().bind(
                 khungChiTiet.visibleProperty());
         // Chi tiết đã ở ngay bên cạnh thì bảng không cần cột nội dung.
-        bangNhatKy.widthProperty().addListener((o, cu, moi) ->
-                cotNoiDung.setVisible(moi.doubleValue() >= BANG_HEP));
+        bangNhatKy.widthProperty().addListener((o, cu, moi) -> {
+            cotNoiDung.setVisible(moi.doubleValue() >= BANG_HEP);
+            cotNguoiDung.setVisible(moi.doubleValue() >= BANG_NHO);
+        });
     }
 
     private void hienChiTiet(NhatKy dong) {

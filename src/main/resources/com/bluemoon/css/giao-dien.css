@@ -467,13 +467,15 @@
     -fx-font-weight: bold;
 }
 
-.button.nut-menu:focused {
+/* Viền tiêu điểm của nút, ô chọn chỉ hiện khi đi bằng phím
+   (:focus-visible); bấm chuột hay mở màn từ chỗ khác thì không vẽ. */
+.button.nut-menu:focus-visible {
     -fx-background-color: white, -mau-menu-chon;
     -fx-background-insets: 0, 2;
     -fx-background-radius: 8, 6;
 }
 
-.button.nut-menu.dang-mo:focused {
+.button.nut-menu.dang-mo:focus-visible {
     -fx-background-color: white, -mau-chinh;
     -fx-background-insets: 0, 2;
     -fx-background-radius: 8, 6;
@@ -574,7 +576,7 @@
     -fx-background-color: -mau-chu-menu, -mau-menu-re;
 }
 
-.button.nut-tren-nen-dam:focused {
+.button.nut-tren-nen-dam:focus-visible {
     -fx-background-color: white, -mau-menu-chon;
     -fx-background-insets: 0, 2;
 }
@@ -741,7 +743,7 @@
     -fx-background-color: -mau-chinh, -mau-be-mat;
 }
 
-.the-so-lieu.bam-duoc:focused {
+.the-so-lieu.bam-duoc:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
 }
@@ -827,8 +829,8 @@
 }
 
 .tieu-de-hop-thoai {
+    -fx-font-family: "Be Vietnam Pro SemiBold";
     -fx-font-size: 18px;
-    -fx-font-weight: bold;
 }
 
 .dialog-pane.hop-bao > .content {
@@ -908,7 +910,7 @@
     -fx-background-color: -mau-vien, -mau-nen;
 }
 
-.button:focused {
+.button:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
 }
@@ -931,7 +933,7 @@
 }
 
 /* Tiêu điểm nút chính, nút nguy hiểm: vòng ngoài cách nút 2 px. */
-.button.nut-chinh:focused {
+.button.nut-chinh:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat, -mau-chinh;
     -fx-background-insets: -4, -2, 0;
     -fx-background-radius: 12, 10, 8;
@@ -952,7 +954,7 @@
     -fx-background-color: -mau-loi, -mau-nen-loi;
 }
 
-.button.nut-nguy-hiem:focused {
+.button.nut-nguy-hiem:focus-visible {
     -fx-background-color: -mau-loi, -mau-be-mat, -mau-loi, -mau-be-mat;
     -fx-background-insets: -4, -2, 0, 1;
     -fx-background-radius: 12, 10, 8, 7;
@@ -1219,6 +1221,11 @@
     -fx-effect: dropshadow(gaussian, -mau-bong, 14, 0, 0, 2);
 }
 
+/* Khung ở trang nhiều khối: bớt lề để thấy được khối cuối. */
+.khung.thap {
+    -fx-padding: 12 20 12 20;
+}
+
 /* Khung nằm trong tab, cửa sổ nhỏ nhất vẫn đủ chỗ cho bảng, nút và thông
    báo mà không phải cuộn. */
 .khung.gon {
@@ -1279,7 +1286,7 @@
     -fx-background-color: -mau-chu-phu, -mau-be-mat;
 }
 
-.check-box:focused > .box {
+.check-box:focus-visible > .box {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
 }
@@ -1293,7 +1300,7 @@
     -fx-background-color: white;
 }
 
-.check-box:selected:focused > .box {
+.check-box:selected:focus-visible > .box {
     -fx-background-color: -mau-chinh-dam, -mau-be-mat, -mau-chinh;
     -fx-background-insets: -3, -1, 0;
     -fx-background-radius: 6, 5, 4;
@@ -1301,6 +1308,12 @@
 
 .chu-goi-y {
     -fx-text-fill: -mau-chu-phu;
+    -fx-font-size: 14px;
+}
+
+/* Nút thu đang tắt: việc cần làm ghi ở chân khung. */
+.viec-can-lam {
+    -fx-font-family: "Be Vietnam Pro Medium";
     -fx-font-size: 14px;
 }
 
@@ -1485,9 +1498,19 @@
     -fx-font-family: "Be Vietnam Pro SemiBold";
 }
 
-/* Dòng cộng cuối bảng. */
-.table-row-cell:tong .table-cell {
+/* Dòng tổng cộng đứng yên dưới bảng, số thẳng cột với bảng. */
+.dong-tong {
+    -fx-padding: 9 0 9 0;
+    -fx-background-color: -mau-vien-mo, -mau-dong-xen-ke;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+
+.dong-tong > HBox > .label {
     -fx-font-weight: bold;
+}
+
+.dong-tong > .chu-goi-y {
+    -fx-padding: 0 20 0 20;
 }
 
 /* Bảng bấm một dòng là mở chi tiết. */
@@ -1495,11 +1518,9 @@
     -fx-cursor: hand;
 }
 
-.bam-duoc .table-row-cell:filled:tong {
-    -fx-cursor: default;
-}
-
 .table-view .placeholder .label {
+    -fx-padding: 0 20 0 20;
+    -fx-text-alignment: center;
     -fx-text-fill: -mau-chu-phu;
 }
 
@@ -1591,6 +1612,10 @@
     -fx-padding: 8 20 8 20;
 }
 
+.dau-chi-tiet.ngang {
+    -fx-spacing: 12;
+}
+
 .dau-chi-tiet.ngang,
 .phan.ngang {
     -fx-alignment: center-left;
@@ -1668,6 +1693,10 @@
     -fx-font-size: 18px;
 }
 
+.so-quan-trong:nho {
+    -fx-font-size: 18px;
+}
+
 /* Ô nhiều dòng chỉ để đọc, chép: liền với phần chi tiết. */
 .text-area.chi-doc,
 .text-area.chi-doc .content {
@@ -1684,6 +1713,39 @@
     -fx-hgap: 12;
     -fx-vgap: 8;
     -fx-row-valignment: center;
+}
+
+/* ---- Form trong khung liền ---- */
+
+.phan-form {
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 16 20 18 20;
+    -fx-spacing: 16;
+}
+
+.phan-danh-sach.phan-form,
+.phan-chi-tiet.phan-form {
+    -fx-background-color: transparent;
+}
+
+.chia-doi > .phan-chi-tiet.phan-form,
+.chia-doi:hai-cot > .phan-chi-tiet.phan-form {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-padding: 16 20 18 21;
+    -fx-spacing: 16;
+}
+
+.nhom-o {
+    -fx-spacing: 8;
+}
+
+.khoi-viec {
+    -fx-spacing: 10;
+}
+
+.hang-nut-phai {
+    -fx-alignment: center-right;
 }
 
 /* ---- Dải số tổng: các số cùng một dải, ngăn nhau bằng đường kẻ ---- */
@@ -1704,6 +1766,14 @@
 .muc-so.cuoi-dai {
     -fx-background-insets: 0;
     -fx-background-color: -mau-be-mat;
+}
+
+.dai-so:gon .muc-so {
+    -fx-padding: 10 12 10 14;
+}
+
+.dai-so:gon .so-quan-trong {
+    -fx-font-size: 20px;
 }
 
 /* ---- Nút giải thích (?) và lưu ý (!) ---- */
@@ -1741,7 +1811,7 @@
     -fx-background-color: -mau-nen-canh-bao;
 }
 
-.button.nut-giai-thich:focused {
+.button.nut-giai-thich:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
     -fx-background-radius: 16, 14;
@@ -1895,12 +1965,12 @@
     -fx-text-fill: -mau-chinh-dam;
 }
 
-.toggle-button.nhan-loc:focused {
+.toggle-button.nhan-loc:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
 }
 
-.toggle-button.nhan-loc:selected:focused {
+.toggle-button.nhan-loc:selected:focus-visible {
     -fx-background-color: -mau-chinh, -mau-nen-thong-tin;
 }
 

@@ -18,6 +18,7 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.DinhDangTien;
+import com.bluemoon.util.DongLuuY;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
@@ -77,6 +78,8 @@ public class ChotCongNoController {
     private Label loiThang;
     @FXML
     private Label lblTrangThaiThang;
+    @FXML
+    private DongLuuY luuYChot;
     @FXML
     private Label nhanTrangThaiThang;
     @FXML
@@ -139,6 +142,9 @@ public class ChotCongNoController {
                 thongBaoThanhCong, lblCanhBao}) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
+        // Tháng chưa chốt: câu lưu ý thế chỗ dòng "Lúc ..., người chốt".
+        lblTrangThaiThang.managedProperty().bind(
+                luuYChot.visibleProperty().not());
 
         YearMonth hienTai = service.thangHienTai();
         List<YearMonth> cacThang = new ArrayList<>();
@@ -413,6 +419,7 @@ public class ChotCongNoController {
 
     private void taiThang() {
         YearMonth thang = cboThang.getValue();
+        luuYChot.setCau("");
         if (thang == null) {
             lblTrangThaiThang.setText("");
             nhanTrangThaiThang.setVisible(false);
@@ -439,6 +446,7 @@ public class ChotCongNoController {
             } else {
                 hienNhanThang(false);
                 lblTrangThaiThang.setText("");
+                luuYChot.setCau("Chốt rồi không bỏ khoản ra được.");
                 lblTongBang.setText("–");
                 lblBangTrong.setText("Tháng " + ten + " chưa chốt. Bấm "
                         + "“Chốt công nợ” để tạo khoản phải nộp.");
