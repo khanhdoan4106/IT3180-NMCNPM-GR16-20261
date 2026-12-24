@@ -18,7 +18,6 @@
 <?import com.bluemoon.util.DinhDangSoTruc?>
 <?import com.bluemoon.util.HinhBieuTuong?>
 <?import com.bluemoon.util.NutGiaiThich?>
-<?import com.bluemoon.util.ThanhTyLe?>
 
 <!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -41,20 +40,15 @@
                 <StackPane styleClass="o-bieu-tuong">
                     <HinhBieuTuong ten="CANH_BAO" canh="24"/>
                 </StackPane>
-                <VBox HBox.hgrow="ALWAYS" spacing="2"
-                      alignment="CENTER_LEFT">
-                    <Label fx:id="cauNhacChot" styleClass="tieu-de-nhac"
-                           wrapText="true" minHeight="-Infinity"/>
-                    <Label fx:id="ghiChuNhacChot"
-                           text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
-                           wrapText="true" minHeight="-Infinity"/>
-                </VBox>
+                <Label fx:id="cauNhacChot" styleClass="tieu-de-nhac"
+                       wrapText="true" minHeight="-Infinity"
+                       maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="nutChot" text="Mở Chốt công nợ" onAction="#moChotCongNo"
                         styleClass="nut-chinh" minWidth="-Infinity"/>
             </HBox>
             <!-- Thẻ mở được màn liên quan khi vai trò được mở màn đó. -->
             <GridPane fx:id="luoiThe" styleClass="luoi-the">
-                <VBox fx:id="theToiThu" styleClass="the-so-lieu, y-tot">
+                <VBox fx:id="theToiThu" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="PHIEU_THU" canh="24"/>
@@ -69,7 +63,7 @@
                     <Label fx:id="toiThuTheoHinhThuc" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theHo" styleClass="the-so-lieu, y-thong-tin">
+                <VBox fx:id="theHo" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="TOA_NHA" canh="24"/>
@@ -80,7 +74,7 @@
                     <Label fx:id="soHo" styleClass="so-lon"
                            minWidth="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theNhanKhau" styleClass="the-so-lieu, y-thong-tin">
+                <VBox fx:id="theNhanKhau" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="NHOM_NGUOI" canh="24"/>
@@ -97,7 +91,7 @@
                                    minWidth="-Infinity"/>
                     </FlowPane>
                 </VBox>
-                <VBox fx:id="theDaThu" styleClass="the-so-lieu, y-tot">
+                <VBox fx:id="theDaThu" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="DA_THU" canh="24"/>
@@ -110,7 +104,7 @@
                     <Label fx:id="thuHoThang" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theConNo" styleClass="the-so-lieu, y-trung-tinh">
+                <VBox fx:id="theConNo" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="NO_DONG" canh="24"/>
@@ -120,10 +114,10 @@
                     </HBox>
                     <Label fx:id="tongConNo" styleClass="so-lon"
                            minWidth="-Infinity"/>
-                    <Label fx:id="soHoNoLau" styleClass="chu-phu, du"
+                    <Label fx:id="soHoNoLau" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
-                <VBox fx:id="theHoChuaDu" styleClass="the-so-lieu, y-trung-tinh">
+                <VBox fx:id="theHoChuaDu" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
                             <HinhBieuTuong ten="CANH_BAO" canh="24"/>
@@ -133,11 +127,18 @@
                     </HBox>
                     <Label fx:id="soHoChuaDu" styleClass="so-lon"
                            minWidth="-Infinity"/>
-                    <ThanhTyLe fx:id="thanhHoChuaDu"/>
                     <Label fx:id="thangHoChuaDu" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
             </GridPane>
+            <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
+            <HBox fx:id="khungTacVuNhanh" styleClass="khung, tac-vu"
+                  spacing="16" alignment="CENTER_LEFT">
+                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"
+                       minWidth="-Infinity"/>
+                <FlowPane fx:id="hangTacVuNhanh" hgap="8" vgap="8"
+                          HBox.hgrow="ALWAYS"/>
+            </HBox>
             <!-- Bảng công việc, chỉ Thủ quỹ thấy. -->
             <GridPane fx:id="khungCongViec" hgap="12" vgap="12"
                       visible="false">
@@ -195,14 +196,6 @@
                     </TableView>
                 </VBox>
             </GridPane>
-            <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
-            <HBox fx:id="khungTacVuNhanh" styleClass="khung, thap"
-                  spacing="16" alignment="CENTER_LEFT">
-                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"
-                       minWidth="-Infinity"/>
-                <FlowPane fx:id="hangTacVuNhanh" hgap="8" vgap="8"
-                          HBox.hgrow="ALWAYS"/>
-            </HBox>
             <VBox styleClass="khung, thap" spacing="4" VBox.vgrow="ALWAYS">
                 <HBox styleClass="hang-nhan">
                     <Label text="Thu phí 6 tháng gần nhất"
@@ -225,8 +218,8 @@
                 <VBox fx:id="vungBieuDo" VBox.vgrow="ALWAYS">
                     <Label text="Triệu đồng" styleClass="don-vi-truc"/>
                     <BieuDoCotCoNhan fx:id="bieuDoCongNo" styleClass="bieu-do-cong-no" animated="false"
-                                     legendVisible="false" prefHeight="240.0"
-                                     minHeight="240.0" VBox.vgrow="ALWAYS">
+                                     legendVisible="false" prefHeight="216.0"
+                                     minHeight="216.0" VBox.vgrow="ALWAYS">
                         <xAxis>
                             <CategoryAxis label="Tháng"/>
                         </xAxis>

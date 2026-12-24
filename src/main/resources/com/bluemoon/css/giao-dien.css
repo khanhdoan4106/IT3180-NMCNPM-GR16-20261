@@ -12,14 +12,10 @@
     -mau-be-mat: #FFFFFF;
     -mau-chu: #0F172A;
     -mau-chu-phu: #526077;
-    /* Màu có nghĩa (ui.md, "Ý nghĩa của màu"): cột biểu đồ, thanh tiến
-       độ, vạch của thẻ. Đã thu dùng màu thành công, quá hạn dùng màu lỗi,
-       thông tin dùng màu chính. */
-    -mau-y: transparent;
-    -mau-net-y: -mau-chu;
-    -mau-cam: #CC6B02;
-    -mau-soc-qua-han: #F3B9B9;
-    -mau-chuyen-khoan: #A9DDBC;
+    /* Phần của biểu đồ, thanh tỷ lệ: đã thu là màu chính, phần thứ hai
+       cùng tông nhạt hơn có viền màu chính, phần còn thiếu cam dịu. */
+    -mau-chinh-nhat: #B4C6FA;
+    -mau-cam-diu: #C97A2B;
     -mau-vien: #CBD5E1;
     -mau-vien-mo: #E3E8F0;
     -mau-dong-xen-ke: #F8FAFC;
@@ -57,8 +53,7 @@
     /* Nút đang nhấn: đậm hơn khi rê một bậc. */
     -mau-chinh-nhan: #1B3798;
     -mau-nen-loi-nhan: #F8D2D2;
-    /* Phủ lên mốc biểu đồ: ngoài phần lọc, khi rê chuột. */
-    -mau-che: rgba(255, 255, 255, 0.68);
+    /* Phủ lên mốc biểu đồ khi rê chuột. */
     -mau-phu-re: rgba(49, 92, 235, 0.10);
     /* Dòng bảng khi rê chuột. */
     -mau-dong-re: #EEF3FF;
@@ -157,7 +152,7 @@
 
 /* Màn nhiều khối trên một trang: khối sát nhau để thấy được bảng. */
 .noi-dung.gon {
-    -fx-spacing: 12;
+    -fx-spacing: 10;
 }
 
 /* Thông báo: đặt managed theo visible để chỉ chiếm chỗ khi có chữ. */
@@ -201,9 +196,12 @@
     -fx-fill: -mau-loi;
 }
 
+/* Trạng thái bình thường: chữ phụ, không nền, để mắt dừng ở trạng thái
+   cần chú ý. */
 .nhan-trang-thai.tot {
-    -fx-background-color: -mau-nen-thanh-cong;
-    -fx-text-fill: -mau-thanh-cong;
+    -fx-background-color: transparent;
+    -fx-text-fill: -mau-chu-phu;
+    -fx-font-weight: normal;
 }
 
 .nhan-trang-thai.canh-bao {
@@ -742,7 +740,7 @@
 }
 
 .luoi-the.gon .the-so-lieu {
-    -fx-padding: 12 16 12 16;
+    -fx-padding: 10 16 10 16;
     -fx-spacing: 2;
 }
 
@@ -757,8 +755,7 @@
 }
 
 .the-so-lieu.bam-duoc:hover {
-    -fx-background-color: linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, -mau-chinh 100%), -mau-be-mat;
+    -fx-background-color: -mau-chinh, -mau-be-mat;
 }
 
 .the-so-lieu.bam-duoc:focus-visible {
@@ -864,25 +861,16 @@
     -fx-padding: 16 24 24 24;
 }
 
-/* Băng nhắc chốt công nợ (theo phương án Gemini): nền cảnh báo nhạt,
-   vạch màu cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải
-   thích và nút chính bên phải. */
+/* Băng nhắc chốt công nợ: một dòng, nền cảnh báo nhạt, nút chính bên
+   phải. */
 .khung.the-nhac {
-    /* Một lớp nền, vạch 5 px ở mép trái: hai lớp chồng nhau thì lớp dưới
-       lộ thành đường mảnh ở hai góc phải. */
-    -fx-background-color: linear-gradient(from 0px 0px to 5px 0px,
-            -mau-canh-bao 0%, -mau-canh-bao 99.9%, -mau-nen-canh-bao 100%);
+    -fx-background-color: -mau-nen-canh-bao;
     -fx-background-insets: 0;
     -fx-background-radius: 12;
-    -fx-padding: 18 24 18 24;
+    -fx-padding: 4 16 4 16;
 }
 
-/* Băng nhắc một dòng, khi bên dưới còn bảng công việc. */
-.khung.the-nhac.gon {
-    -fx-padding: 4 16 4 20;
-}
-
-.the-nhac.gon .o-bieu-tuong {
+.the-nhac .o-bieu-tuong {
     -fx-min-width: 36;
     -fx-min-height: 36;
     -fx-max-width: 36;
@@ -904,7 +892,8 @@
 
 /* Tác vụ nhanh ở Trang chính: nút phụ có biểu tượng, chữ thường đậm. */
 .nut-tac-vu {
-    -fx-graphic-text-gap: 10;
+    -fx-graphic-text-gap: 8;
+    -fx-padding: 0 14;
 }
 
 .nut-tac-vu .bieu-tuong {
@@ -922,94 +911,31 @@
     -fx-text-fill: -mau-chu;
 }
 
-/* ---- Ý nghĩa của màu: thẻ, ô số, thanh tiến độ (util/MucDo) ---- */
+/* ---- Tỷ lệ, chữ cần chú ý ---- */
 
-.y-tot {
-    -mau-y: -mau-thanh-cong;
-    -mau-net-y: -mau-thanh-cong;
-    -mau-nen-y: -mau-nen-thanh-cong;
-}
-
-.y-canh-bao {
-    -mau-y: -mau-cam;
-    -mau-net-y: -mau-canh-bao;
-    -mau-nen-y: -mau-nen-canh-bao;
-}
-
-.y-xau {
-    -mau-y: -mau-loi;
-    -mau-net-y: -mau-loi;
-    -mau-nen-y: -mau-nen-loi;
-}
-
-.y-thong-tin {
-    -mau-y: -mau-chinh;
-    -mau-net-y: -mau-chinh-dam;
-    -mau-nen-y: -mau-nen-thong-tin;
-}
-
-.y-trung-tinh {
-    -mau-y: -mau-thanh-cuon;
-    -mau-net-y: -mau-chu-phu;
-    -mau-nen-y: -mau-nen-trung-tinh;
-}
-
-.so-ty-le {
+.o-ty-le .hang-ty-le {
     -fx-alignment: center-right;
+    -fx-spacing: 8;
 }
 
-/* Hạn nộp trong bảng: "Quá hạn" đỏ đậm, "Hạn ..." theo số ngày còn lại. */
-.han-nop,
-.table-row-cell .table-cell.han-nop {
-    -fx-text-fill: -mau-net-y;
-}
-
+/* Hạn nộp dưới tên khoản khi bảng hẹp. */
 .label.han-nop {
     -fx-font-size: 14px;
-}
-
-.han-nop.y-xau,
-.table-row-cell .table-cell.han-nop.y-xau {
-    -fx-font-weight: bold;
+    -fx-text-fill: -mau-chu-phu;
 }
 
 .so-quan-trong.y-xau {
     -fx-text-fill: -mau-loi;
 }
 
-/* Vạch 4 px ở mép trái thẻ, cùng lớp với viền. */
-.the-so-lieu {
-    -fx-background-color: linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, -mau-vien-mo 100%), -mau-be-mat;
-    -fx-background-insets: 0, 1 1 1 4;
-    -fx-background-radius: 12, 11 11 11 8;
-}
-
-.the-so-lieu > .dau-the .o-bieu-tuong {
-    -fx-background-color: -mau-nen-y;
-}
-
-.the-so-lieu > .dau-the .o-bieu-tuong .bieu-tuong {
-    -fx-fill: -mau-net-y;
-}
-
-/* Điểm nhấn mạnh nhất của màn: số nợ khi có hộ nợ lâu. */
-.the-so-lieu.y-xau .so-lon,
-.the-so-lieu.y-xau > .chu-phu,
-.muc-so.y-xau .so-quan-trong {
+/* Hộ nợ lâu: chỗ đỏ duy nhất của Trang chính. */
+.label.no-lau {
     -fx-text-fill: -mau-loi;
-}
-
-.the-so-lieu.y-xau > .chu-phu {
     -fx-font-weight: bold;
 }
 
-.the-so-lieu.y-xau > .chu-phu .bieu-tuong {
+.label.no-lau .bieu-tuong {
     -fx-fill: -mau-loi;
-}
-
-.the-so-lieu.y-tot > .chu-phu.du {
-    -fx-text-fill: -mau-thanh-cong;
 }
 
 .thanh-ty-le {
@@ -1018,7 +944,7 @@
 }
 
 .thanh-ty-le > .phan-da-dat {
-    -fx-background-color: -mau-y;
+    -fx-background-color: -mau-chinh;
     -fx-background-radius: 3;
 }
 
@@ -1356,6 +1282,10 @@
     -fx-padding: 12 20 12 20;
 }
 
+.khung.tac-vu {
+    -fx-padding: 6 20 6 20;
+}
+
 /* Khung nằm trong tab, cửa sổ nhỏ nhất vẫn đủ chỗ cho bảng, nút và thông
    báo mà không phải cuộn. */
 .khung.gon {
@@ -1593,12 +1523,22 @@
     -fx-cell-size: 31;
 }
 
-/* Chừa góc bo dưới của khung khi bảng là phần cuối. */
+/* Chừa viền và góc bo của khung: đầu khung ở trên, bảng ở cuối. */
 .khung-lien.cong-viec {
-    -fx-padding: 0 0 4 0;
+    -fx-padding: 1 1 4 1;
+}
+
+/* Bảng là phần cuối của khung: chừa góc bo dưới. */
+.chua-goc {
+    -fx-padding: 0 0 8 0;
+}
+
+.khung-lien.chua-goc {
+    -fx-padding: 1 1 8 1;
 }
 
 .cong-viec .phan {
+    -fx-background-radius: 11 11 0 0;
     -fx-padding: 6 20 6 20;
 }
 
@@ -1729,45 +1669,29 @@
     -fx-background-radius: 0;
 }
 
-/* Các phần của biểu đồ. Phần nợ có sọc, phần chưa tới hạn rỗng ruột nên
-   in đen trắng vẫn phân biệt được. */
+/* Các phần của biểu đồ: viền trắng 1 px mỗi phần nên giữa hai phần cạnh
+   nhau có đường ngăn; ba màu khác độ sáng nên in đen trắng vẫn phân biệt
+   được. */
 .phan-da-thu,
 .bieu-do-cong-no .chart-bar.default-color0,
 .bieu-do-khoan .chart-bar.default-color0,
 .bieu-do-ngay .chart-bar.default-color0 {
-    -fx-background-color: -mau-be-mat, -mau-thanh-cong;
+    -fx-background-color: -mau-be-mat, -mau-chinh;
     -fx-background-insets: 0, 1;
 }
 
-.phan-tre-han,
+.phan-nhat,
 .bieu-do-cong-no .chart-bar.default-color1,
-.bieu-do-no .chart-bar.default-color0 {
-    -fx-background-color: -mau-be-mat, -mau-cam;
-    -fx-background-insets: 0, 1;
-}
-
-.phan-qua-han,
-.bieu-do-cong-no .chart-bar.default-color2,
-.bieu-do-khoan .chart-bar.default-color1,
-.bieu-do-no .chart-bar.default-color1 {
-    -fx-background-color: -mau-be-mat, -mau-loi,
-            linear-gradient(from 0px 0px to 6px 6px, repeat,
-                    -mau-loi 0%, -mau-loi 70%,
-                    -mau-soc-qua-han 70%, -mau-soc-qua-han 100%);
-    -fx-background-insets: 0, 1, 3;
-}
-
-.phan-chua-toi-han,
-.bieu-do-cong-no .chart-bar.default-color3,
-.bieu-do-khoan .chart-bar.default-color2 {
-    -fx-background-color: -mau-be-mat, -mau-chinh, -mau-dong-chon;
-    -fx-background-insets: 0, 1, 2.5;
-}
-
-.phan-chuyen-khoan,
 .bieu-do-ngay .chart-bar.default-color1 {
-    -fx-background-color: -mau-be-mat, -mau-thanh-cong, -mau-chuyen-khoan;
-    -fx-background-insets: 0, 1, 2.5;
+    -fx-background-color: -mau-be-mat, -mau-chinh, -mau-chinh-nhat;
+    -fx-background-insets: 0, 1, 2;
+}
+
+.phan-con-thieu,
+.bieu-do-cong-no .chart-bar.default-color2,
+.bieu-do-khoan .chart-bar.default-color1 {
+    -fx-background-color: -mau-be-mat, -mau-cam-diu;
+    -fx-background-insets: 0, 1;
 }
 
 .chu-giai {
@@ -1790,21 +1714,10 @@
     -fx-max-height: 16;
 }
 
-/* Mốc cần nhìn trước, mốc chưa có số liệu, mốc ngoài phần đang lọc. */
+/* Mốc đang chọn. */
 .nen-moc.noi-bat {
     -fx-background-color: -mau-nen-thong-tin;
     -fx-background-radius: 6 6 0 0;
-}
-
-.nen-moc.chua-co {
-    -fx-border-color: -mau-thanh-cuon;
-    -fx-border-style: segments(5, 4);
-    -fx-border-insets: 4 4 0 4;
-    -fx-border-width: 1;
-}
-
-.vung-moc.mo {
-    -fx-background-color: -mau-che;
 }
 
 .vung-moc.bam-duoc {
@@ -1834,7 +1747,13 @@
 }
 
 .dai-so:gap .muc-so {
-    -fx-background-insets: 0, 0 0 1 1, 12 0 12 1;
+    -fx-background-insets: 0, 0 0 1 1;
+}
+
+/* Hàng dưới: đường kẻ dưới đã có của cả phần tổng hợp. */
+.dai-so:gap .muc-so.hang-duoi {
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 0 0 1;
 }
 
 .table-row-cell .table-cell.cot-tien:khong-dong {
@@ -1867,7 +1786,8 @@
     -fx-effect: dropshadow(gaussian, -mau-bong, 14, 0, 0, 2);
 }
 
-.khung-lien > .cuon-form {
+.khung-lien > .cuon-form,
+.chia-doi > .cuon-form {
     -fx-padding: 0;
 }
 
@@ -2020,6 +1940,14 @@
     -fx-spacing: 16;
 }
 
+/* Form là phần đầu của khung: bo góc trên theo khung, đường ngăn đã có ở
+   thanh kết. */
+.phan-form.phan-dau-khung {
+    -fx-background-color: -mau-be-mat;
+    -fx-background-insets: 0;
+    -fx-background-radius: 11 11 0 0;
+}
+
 .phan-danh-sach.phan-form,
 .phan-chi-tiet.phan-form {
     -fx-background-color: transparent;
@@ -2030,6 +1958,10 @@
     -fx-background-color: -mau-vien, -mau-be-mat;
     -fx-padding: 16 20 18 21;
     -fx-spacing: 16;
+}
+
+.chia-doi:hai-cot > .phan-chi-tiet.phan-form {
+    -fx-background-radius: 0 11 11 0;
 }
 
 .nhom-o {
@@ -2052,20 +1984,21 @@
     -fx-padding: 0 0 1 0;
 }
 
-/* Vạch mảnh ở mép trái theo ý nghĩa của ô; ô không mang nghĩa nào thì
-   vạch trong suốt (-mau-y ở .root). */
 .muc-so {
-    -fx-background-color: -mau-vien-mo, -mau-be-mat, linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, transparent 100%);
-    -fx-background-insets: 0, 0 1 0 0, 12 0 12 0;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 1 0 0;
     -fx-padding: 10 20 10 20;
     -fx-spacing: 0;
 }
 
 .muc-so.cuoi-dai {
-    -fx-background-insets: 0, 12 0 12 0;
-    -fx-background-color: -mau-be-mat, linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, transparent 100%);
+    -fx-background-color: -mau-be-mat;
+    -fx-background-insets: 0;
+}
+
+/* Số cần chú ý nhất của màn, mỗi màn một chỗ. */
+.muc-so.y-xau .so-quan-trong {
+    -fx-text-fill: -mau-loi;
 }
 
 /* Một dòng số liệu của phần tổng hợp bên phải. */
@@ -2084,11 +2017,15 @@
     -fx-padding: 8 20 9 20;
 }
 
+.dai-so .hang-so {
+    -fx-alignment: baseline-left;
+    -fx-spacing: 10;
+}
+
 /* Ô của dải số bấm được để lọc: ô đang chọn có gạch dưới màu chính. */
 .toggle-button.o-so-loc {
-    -fx-background-color: -mau-vien-mo, -mau-be-mat, linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, transparent 100%);
-    -fx-background-insets: 0, 0 1 0 0, 12 0 12 0;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 1 0 0;
     -fx-background-radius: 0;
     -fx-border-width: 0;
     -fx-alignment: center-left;
@@ -2097,14 +2034,12 @@
 }
 
 .toggle-button.o-so-loc:hover {
-    -fx-background-color: -mau-vien-mo, -mau-dong-re, linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, transparent 100%);
+    -fx-background-color: -mau-vien-mo, -mau-dong-re;
 }
 
 .toggle-button.o-so-loc:selected {
-    -fx-background-color: -mau-chinh, -mau-nen-thong-tin, linear-gradient(from 0px 0px to 4px 0px,
-            -mau-y 0%, -mau-y 99.9%, transparent 100%);
-    -fx-background-insets: 0, 0 0 3 0, 12 0 12 0;
+    -fx-background-color: -mau-chinh, -mau-nen-thong-tin;
+    -fx-background-insets: 0, 0 0 3 0;
 }
 
 .toggle-button.o-so-loc:focus-visible {
@@ -2125,6 +2060,20 @@
 .hang-nhan {
     -fx-alignment: center-left;
     -fx-spacing: 2;
+}
+
+/* Nút (?) cao hơn chữ: giữ hàng cao bằng chữ để ô nhập, tiêu đề ở cột bên
+   cạnh thẳng hàng. */
+.o-form > .hang-nhan {
+    -fx-min-height: 19;
+    -fx-pref-height: 19;
+    -fx-max-height: 19;
+}
+
+.hang-nhan.hang-tieu-de {
+    -fx-min-height: 24;
+    -fx-pref-height: 24;
+    -fx-max-height: 24;
 }
 
 /* Vùng bấm 32×32, vòng tròn vẽ 24. */

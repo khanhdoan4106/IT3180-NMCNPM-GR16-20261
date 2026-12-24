@@ -1,23 +1,25 @@
 package com.bluemoon.util;
 
-import com.bluemoon.util.NhanTrangThai.Kieu;
-import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import javafx.geometry.Pos;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.VBox;
 
 /**
- * Thanh tiến độ mảnh, luôn đi kèm số phần trăm viết bằng chữ. Màu theo
- * {@link MucDo#tyLe}.
+ * Thanh tiến độ mảnh, luôn đi kèm số phần trăm viết bằng chữ. Một
+ * màu cho mọi tỷ lệ; lớp "con-thieu" dùng khi thanh vẽ phần còn thiếu.
  */
 public class ThanhTyLe extends Region {
 
     private static final double CAO = 6;
     private static final int DU = 100;
+    /** Đủ cho "100%", nên mọi thanh trong cột dài bằng nhau. */
+    private static final double RONG_SO = 46;
     /** Đã thu chút ít thì vẫn phải nhìn thấy. */
     private static final double IT_NHAT = 3;
 
@@ -32,18 +34,16 @@ public class ThanhTyLe extends Region {
         setMinHeight(CAO);
         setPrefHeight(CAO);
         setMaxHeight(CAO);
-        dat(0, Kieu.THONG_TIN);
+        dat(0);
     }
 
     /**
-     * Đặt tỷ lệ và màu.
+     * Đặt tỷ lệ.
      *
      * @param tyLe phần trăm, từ 0 đến 100
-     * @param kieu ý nghĩa của tỷ lệ
      */
-    public final void dat(int tyLe, Kieu kieu) {
+    public final void dat(int tyLe) {
         phanTram = Math.max(0, Math.min(DU, tyLe));
-        MucDo.dat(this, kieu);
         requestLayout();
     }
 
@@ -60,25 +60,35 @@ public class ThanhTyLe extends Region {
     }
 
     /**
-     * Vẽ cột tỷ lệ: số phần trăm, bên dưới là thanh tiến độ.
+     * Vẽ cột tỷ lệ: thanh tiến độ rồi số phần trăm trên cùng một hàng,
+     * số nằm sát phải như các cột số khác.
      *
      * @param cot cột chữ "78%"
      * @param tyLe phần trăm của một dòng
-     * @param kieu ý nghĩa của một dòng
      * @param <S> kiểu dòng của bảng
      */
     public static <S> void gan(TableColumn<S, String> cot,
-            ToIntFunction<S> tyLe, Function<S, Kieu> kieu) {
+            ToIntFunction<S> tyLe) {
         cot.setCellFactory(c -> new TableCell<>() {
             private final ThanhTyLe thanh = new ThanhTyLe();
             private final Label so = new Label();
-            private final VBox khoi = new VBox(so, thanh);
+            private final HBox khoi = new HBox(thanh, so);
 
             {
                 setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-                so.setMaxWidth(Double.MAX_VALUE);
-                so.getStyleClass().add("so-ty-le");
+                HBox.setHgrow(thanh, Priority.ALWAYS);
+                thanh.setMaxWidth(Double.MAX_VALUE);
+                so.setMinWidth(RONG_SO);
+                so.setAlignment(Pos.CENTER_RIGHT);
+                khoi.getStyleClass().add("hang-ty-le");
                 getStyleClass().add("o-ty-le");
+            }
+
+            @Override
+            protected void layoutChildren() {
+                khoi.setPrefWidth(getWidth() - snappedLeftInset()
+                        - snappedRightInset());
+                super.layoutChildren();
             }
 
             @Override
@@ -89,7 +99,7 @@ public class ThanhTyLe extends Region {
                 setGraphic(dong == null ? null : khoi);
                 if (dong != null) {
                     so.setText(chu);
-                    thanh.dat(tyLe.applyAsInt(dong), kieu.apply(dong));
+                    thanh.dat(tyLe.applyAsInt(dong));
                 }
             }
         });

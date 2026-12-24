@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.CongNoConLai;
+import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.VaiTro;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -57,14 +59,17 @@ class TrangChinhControllerTest {
         Map<String, String> chu = TrangChinhController.tyLeTrenDauCot(
                 List.of(thang10, thang11, thang12), GIUA_THANG_12);
 
-        assertEquals(List.of("10/2026", "11/2026",
-                "12/2026\nTháng này"), List.copyOf(chu.keySet()));
+        // Tháng chưa chốt không có cột, chỉ ghi dưới nhãn tháng.
+        assertEquals(List.of("10/2026", "11/2026"),
+                List.copyOf(chu.keySet()));
+        assertEquals("12/2026\nChưa chốt", TrangChinhController.nhanMoc(
+                thang12, GIUA_THANG_12));
+        assertEquals("12/2026\nTháng này", TrangChinhController.nhanMoc(
+                thang(12, "1", "1", "0", "0", true), GIUA_THANG_12));
         assertEquals(thang10.tyLeThu() + "%", chu.get("10/2026"));
         assertEquals("70%", chu.get("10/2026"));
         // Giả định 46: làm tròn xuống (66,66...% thành 66%).
         assertEquals("66%", chu.get("11/2026"));
-        assertEquals("Chưa chốt", chu.get(TrangChinhController.nhanMoc(
-                thang12, GIUA_THANG_12)));
     }
 
     @Test
@@ -105,9 +110,28 @@ class TrangChinhControllerTest {
     @Test
     void theConNoGhiHoNoLauHoacDaThuDu() {
         assertEquals("2 hộ nợ từ 3 tháng", TrangChinhController.cauNoLau(
-                new CongNoConLai(new BigDecimal("5000"), 2)));
+                new CongNoConLai(new BigDecimal("5000"), 2), true));
         assertEquals("Đã thu đủ", TrangChinhController.cauNoLau(
-                new CongNoConLai(BigDecimal.ZERO, 0)));
+                new CongNoConLai(BigDecimal.ZERO, 0), true));
+        assertEquals("Chưa chốt tháng nào", TrangChinhController.cauNoLau(
+                new CongNoConLai(BigDecimal.ZERO, 0), false));
+    }
+
+    @Test
+    void cungSoThangNoThiHoNoNhieuTienDungTruoc() {
+        HoTraCuuPhi it = ho("A0101", 2, "100");
+        HoTraCuuPhi nhieu = ho("B0101", 2, "900");
+        HoTraCuuPhi bang = ho("C0101", 2, "900");
+        HoTraCuuPhi lau = ho("D0101", 3, "50");
+
+        assertEquals(List.of(lau, nhieu, bang, it),
+                Stream.of(it, bang, nhieu, lau)
+                        .sorted(HoTraCuuPhi.NO_LAU_TRUOC).toList());
+    }
+
+    private static HoTraCuuPhi ho(String ma, int soThang, String no) {
+        return new HoTraCuuPhi(1, ma, "Chủ hộ", true, soThang, 1,
+                new BigDecimal(no));
     }
 
     @Test

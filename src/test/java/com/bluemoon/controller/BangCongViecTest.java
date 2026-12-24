@@ -81,6 +81,8 @@ class BangCongViecTest {
             assertEquals("700.000 đ", chu("toiThuHomNay"));
             assertEquals("6/14 hộ", chu("soHoChuaDu"));
             assertEquals("Tháng 11/2026", chu("thangHoChuaDu"));
+            assertTrue(hien("thuHoThang"));
+            assertEquals("Chưa gồm thu hộ 90.000 đ", chu("thuHoThang"));
 
             // Nợ lâu nhất trước, tối đa tám dòng, không có hộ hết nợ.
             TableView<HoTraCuuPhi> bang =
@@ -116,6 +118,7 @@ class BangCongViecTest {
             mo(VaiTro.THU_QUY, 0);
             assertEquals("0 đ", chu("toiThuHomNay"));
             assertEquals("Chưa lập phiếu nào", chu("toiThuTheoHinhThuc"));
+            assertFalse(hien("thuHoThang"), "0 đ thì không ghi");
             assertEquals("–", chu("soHoChuaDu"));
             assertEquals("Chưa chốt tháng nào", chu("thangHoChuaDu"));
             return null;
@@ -131,7 +134,7 @@ class BangCongViecTest {
             assertFalse(hien("theToiThu"));
             Hyperlink vang = (Hyperlink) o.get("soTamVang");
             Hyperlink tru = (Hyperlink) o.get("soTamTru");
-            assertEquals("Đang tạm vắng 1,", vang.getText());
+            assertEquals("Tạm vắng 1,", vang.getText());
             assertEquals("tạm trú 1", tru.getText());
             tru.fire();
             assertEquals(ManHinh.TAM_TRU_TAM_VANG, daMo);
@@ -155,6 +158,7 @@ class BangCongViecTest {
             case "hoChuaDongDu" -> co ? Optional.of(new HoChuaDongDu(
                     YearMonth.of(2026, 11), 6, 14)) : Optional.empty();
             case "congNoTheoThang" -> List.of();
+            case "tongThuHo" -> new BigDecimal(co ? "90000" : "0");
             default -> BigDecimal.ZERO;
         });
         List<HoTraCuuPhi> cacHo = IntStream.rangeClosed(0, soHoNo)

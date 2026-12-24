@@ -44,7 +44,6 @@ import com.bluemoon.util.MucDo;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.NhanTrangThai.Kieu;
 import com.bluemoon.util.SoTien;
-import com.bluemoon.util.ThanhTyLe;
 import com.bluemoon.util.VungMoc;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
@@ -134,14 +133,15 @@ public class TrangChinhController {
     /** Cạnh biểu tượng cảnh báo trước dòng phụ của thẻ. */
     private static final double CANH_CANH_BAO = 16;
 
-    private static final int TRAM = 100;
     private static final double MOT_TRIEU = 1_000_000d;
 
     /** Thay chữ số khi chưa đọc được dữ liệu. */
     private static final String CHUA_CO_SO = "–";
 
-    /** Chữ ở chỗ cột của tháng chưa chốt. */
+    /** Chữ dưới nhãn của tháng chưa chốt. */
     static final String CHUA_CHOT = "Chưa chốt";
+
+    static final String CHUA_CHOT_THANG_NAO = "Chưa chốt tháng nào";
 
     /** Chữ trên đầu cột của tháng đã chốt mà không ai phải nộp gì. */
     static final String KHONG_PHAI_NOP = "Không có\nkhoản\nphải nộp";
@@ -234,8 +234,6 @@ public class TrangChinhController {
     @FXML
     private Label cauNhacChot;
     @FXML
-    private Label ghiChuNhacChot;
-    @FXML
     private Button nutChot;
     @FXML
     private BieuDoCotCoNhan bieuDoCongNo;
@@ -245,8 +243,6 @@ public class TrangChinhController {
     private FlowPane chuGiai;
     @FXML
     private Label bieuDoTrong;
-    @FXML
-    private ThanhTyLe thanhHoChuaDu;
     @FXML
     private HBox khungTacVuNhanh;
     @FXML
@@ -304,12 +300,6 @@ public class TrangChinhController {
         theHo.setVisible(!laThuQuy());
         theNhanKhau.setVisible(!laThuQuy());
         hangCuTru.setVisible(ManHinh.TAM_TRU_TAM_VANG.duocMo(vaiTro));
-        if (laThuQuy()) {
-            // Nhường chỗ cho hai bảng: băng nhắc còn một dòng.
-            hangNhacChot.getStyleClass().add(KIEU_GON);
-            ghiChuNhacChot.setVisible(false);
-            ghiChuNhacChot.setManaged(false);
-        }
         cauHinhBang();
         luoiThe.widthProperty().addListener((o, cu, moi) -> xepThe(
                 moi.doubleValue()));
@@ -320,8 +310,7 @@ public class TrangChinhController {
         khungTacVuNhanh.managedProperty().bind(
                 khungTacVuNhanh.visibleProperty());
         bieuDoCongNo.tuChinhBeRongCot();
-        for (Node nut : List.of(vungBieuDo, bieuDoTrong,
-                thanhHoChuaDu)) {
+        for (Node nut : List.of(vungBieuDo, bieuDoTrong, thuHoThang)) {
             nut.managedProperty().bind(nut.visibleProperty());
         }
         taoTacVuNhanh();
@@ -337,11 +326,10 @@ public class TrangChinhController {
         cotCanHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().tenChuHo()));
+                d.getValue().tenChuHo() + (d.getValue().dangO() ? ""
+                        : "\nĐã chuyển đi")));
         cotSoThangNo.setCellValueFactory(d -> new SimpleStringProperty(
                 Integer.toString(d.getValue().soThangNo())));
-        NhanTrangThai.gan(cotSoThangNo,
-                so -> MucDo.noThang(Integer.parseInt(so)));
         cotTongNo.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().tongNo())));
         GiaoDienChung.khiChonDong(bangCanThu,
@@ -529,7 +517,7 @@ public class TrangChinhController {
         if (duocXem) {
             LocalDate homNay = HomNay.ngay().get();
             List<DotCuTru> cacDot = cuTruService.layTatCa(homNay);
-            soTamVang.setText("Đang tạm vắng " + cacDot.stream().filter(
+            soTamVang.setText("Tạm vắng " + cacDot.stream().filter(
                     d -> LocDotCuTru.DANG_TAM_VANG.khop(d, homNay)).count()
                     + ",");
             soTamTru.setText("tạm trú " + cacDot.stream().filter(
@@ -550,19 +538,9 @@ public class TrangChinhController {
             Optional<HoChuaDongDu> chuaDu = thongKeService.hoChuaDongDu();
             soHoChuaDu.setText(chuaDu.map(h -> h.chuaDu() + "/" + h.tongHo()
                     + " hộ").orElse(CHUA_CO_SO));
-            int tyLe = chuaDu.filter(h -> h.tongHo() > 0)
-                    .map(h -> TRAM * h.chuaDu() / h.tongHo()).orElse(0);
-            Kieu kieu = chuaDu.isEmpty() ? Kieu.TRUNG_TINH
-                    : chuaDu.get().chuaDu() == 0 ? Kieu.TOT
-                    : MucDo.quaHan(chuaDu.get().thang(),
-                            HomNay.ngay().get())
-                            ? Kieu.CANH_BAO : Kieu.THONG_TIN;
-            MucDo.dat(theHoChuaDu, kieu);
-            thanhHoChuaDu.dat(tyLe, kieu);
-            thanhHoChuaDu.setVisible(chuaDu.isPresent());
             thangHoChuaDu.setText(chuaDu.map(h -> "Tháng "
                     + ChotCongNoService.DINH_DANG_THANG.format(h.thang()))
-                    .orElse("Chưa chốt tháng nào"));
+                    .orElse(CHUA_CHOT_THANG_NAO));
             if (chuaDu.isPresent()
                     && !theHoChuaDu.getStyleClass().contains("bam-duoc")) {
                 ganThe(theHoChuaDu, ManHinh.THONG_KE_KHOAN_THU,
@@ -614,9 +592,10 @@ public class TrangChinhController {
         try {
             tongThuThang.setText(dinhDangSo.format(
                     thongKeService.tongThuThangHienTai()) + " đ");
-            thuHoThang.setText("Theo ngày thu, chưa gồm thu hộ "
-                    + dinhDangSo.format(thongKeService.thuHoThangHienTai())
-                    + " đ");
+            BigDecimal thuHo = thongKeService.thuHoThangHienTai();
+            thuHoThang.setVisible(thuHo.signum() > 0);
+            thuHoThang.setText("Chưa gồm thu hộ "
+                    + SoTien.dinhDangDong(thuHo));
             CongNoConLai conNo = thongKeService.congNoConLai();
             tongConNo.setText(dinhDangSo.format(conNo.tongNo()) + " đ");
             hienConNo(conNo);
@@ -625,10 +604,9 @@ public class TrangChinhController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             tongThuThang.setText(CHUA_CO_SO);
             tongConNo.setText(CHUA_CO_SO);
-            thuHoThang.setText("");
+            thuHoThang.setVisible(false);
             soHoNoLau.setText("");
             soHoNoLau.setGraphic(null);
-            MucDo.dat(theConNo, Kieu.TRUNG_TINH);
             congNoThangNay.setText("");
             vungBieuDo.setVisible(false);
             bieuDoTrong.setText("Chưa đọc được số liệu.");
@@ -637,12 +615,15 @@ public class TrangChinhController {
         }
     }
 
-    /** Thẻ "Còn nợ": có hộ nợ lâu thì dòng phụ đỏ kèm biểu tượng. */
+    /** Có hộ nợ lâu thì dòng phụ đỏ, chỗ đỏ duy nhất của màn. */
     private void hienConNo(CongNoConLai conNo) {
-        Kieu kieu = MucDo.conNo(conNo.tongNo(), conNo.soHoNoLau());
-        MucDo.dat(theConNo, kieu);
-        soHoNoLau.setText(cauNoLau(conNo));
-        soHoNoLau.setGraphic(kieu != Kieu.XAU ? null : BieuTuong.tao(
+        boolean noLau = conNo.soHoNoLau() > 0;
+        boolean daChot = conNo.tongNo().signum() > 0
+                || thongKeService.hoChuaDongDu().isPresent();
+        soHoNoLau.setText(cauNoLau(conNo, daChot));
+        soHoNoLau.getStyleClass().setAll("label",
+                noLau ? "no-lau" : "chu-phu");
+        soHoNoLau.setGraphic(!noLau ? null : BieuTuong.tao(
                 BieuTuong.CANH_BAO, CANH_CANH_BAO));
     }
 
@@ -650,10 +631,12 @@ public class TrangChinhController {
      * Dòng phụ ở thẻ "Còn nợ".
      *
      * @param conNo số còn nợ của cả tòa nhà
-     * @return "Đã thu đủ" khi không còn nợ
+     * @param daChot đã có tháng nào được chốt chưa
+     * @return "Đã thu đủ" khi đã chốt mà không còn nợ
      */
-    static String cauNoLau(CongNoConLai conNo) {
-        return conNo.tongNo().signum() <= 0 ? "Đã thu đủ"
+    static String cauNoLau(CongNoConLai conNo, boolean daChot) {
+        return !daChot ? CHUA_CHOT_THANG_NAO
+                : conNo.tongNo().signum() <= 0 ? "Đã thu đủ"
                 : conNo.soHoNoLau() + " hộ nợ từ "
                 + NoDongService.SO_THANG_NO_TOI_THIEU + " tháng";
     }
@@ -674,33 +657,20 @@ public class TrangChinhController {
                         ThongKeCongNoThang::thuDungHan),
                 chuoi("Thu trễ hạn", cacThang, homNay,
                         ThongKeCongNoThang::thuTreHan),
-                chuoi("Còn nợ", cacThang, homNay, t ->
-                        MucDo.quaHan(t.thang(), homNay) ? t.conNo()
-                                : BigDecimal.ZERO),
-                chuoi("Chưa tới hạn", cacThang, homNay, t ->
-                        MucDo.quaHan(t.thang(), homNay) ? BigDecimal.ZERO
-                                : t.conNo())));
-        List<MucChuGiai> muc = new ArrayList<>(List.of(
-                new MucChuGiai("Thu đúng hạn", "phan-da-thu"),
-                new MucChuGiai("Thu trễ hạn", "phan-tre-han"),
-                new MucChuGiai("Còn nợ", "phan-qua-han")));
-        if (cacThang.stream().anyMatch(t -> t.conNo().signum() > 0
-                && !MucDo.quaHan(t.thang(), homNay))) {
-            muc.add(new MucChuGiai("Chưa tới hạn", "phan-chua-toi-han"));
-        }
+                chuoi("Còn nợ", cacThang, homNay,
+                        ThongKeCongNoThang::conNo)));
         chuGiai.getChildren().setAll(KhungBieuDo.taoChuGiai(
-                muc.toArray(MucChuGiai[]::new)));
+                new MucChuGiai("Thu đúng hạn", "phan-da-thu"),
+                new MucChuGiai("Thu trễ hạn", "phan-nhat"),
+                new MucChuGiai("Còn nợ", "phan-con-thieu")));
         bieuDoCongNo.datChuDauCot(tyLeTrenDauCot(cacThang, homNay));
         Map<String, VungMoc> vung = new LinkedHashMap<>();
         for (ThongKeCongNoThang t : cacThang) {
-            boolean thangNay = !MucDo.quaHan(t.thang(), homNay);
             vung.put(nhanMoc(t, homNay), new VungMoc(cauReChuot(t),
                     t.daChot() && ManHinh.THONG_KE_KHOAN_THU.duocMo(vaiTro)
                             ? () -> DieuHuong.yeuCauMo(
                                     ManHinh.THONG_KE_KHOAN_THU, t.thang())
-                            : null,
-                    (thangNay ? VungMoc.NOI_BAT : "")
-                            + (t.daChot() ? "" : " " + VungMoc.CHUA_CO)));
+                            : null, ""));
         }
         bieuDoCongNo.datVung(vung);
     }
@@ -740,7 +710,8 @@ public class TrangChinhController {
     }
 
     /**
-     * Nhãn mốc trên trục X: "MM/yyyy", tháng này thêm dòng "Tháng này".
+     * Nhãn mốc trên trục X: "MM/yyyy"; tháng chưa chốt thêm dòng "Chưa
+     * chốt", tháng này đã chốt thêm dòng "Tháng này".
      *
      * @param thang số liệu của tháng
      * @param homNay ngày đang xem
@@ -749,14 +720,15 @@ public class TrangChinhController {
     static String nhanMoc(ThongKeCongNoThang thang, LocalDate homNay) {
         String nhan = ChotCongNoService.DINH_DANG_THANG.format(
                 thang.thang());
-        return MucDo.quaHan(thang.thang(), homNay) ? nhan
+        return !thang.daChot() ? nhan + "\n" + CHUA_CHOT
+                : MucDo.quaHan(thang.thang(), homNay) ? nhan
                 : nhan + "\nTháng này";
     }
 
     /**
      * Chữ trên đầu cột: tỷ lệ thu của tháng đã chốt, lấy từ
      * {@link ThongKeCongNoThang#tyLeThu()} (giả định 46); tháng chưa chốt
-     * thì ghi rõ để không thành khoảng trống khó hiểu.
+     * không có cột nên không ghi ở đây.
      *
      * @param cacThang số liệu sáu tháng, theo thứ tự trên trục X
      * @param homNay ngày đang xem
@@ -766,9 +738,11 @@ public class TrangChinhController {
             List<ThongKeCongNoThang> cacThang, LocalDate homNay) {
         Map<String, String> ketQua = new LinkedHashMap<>();
         for (ThongKeCongNoThang thang : cacThang) {
-            ketQua.put(nhanMoc(thang, homNay), !thang.daChot() ? CHUA_CHOT
-                    : thang.tongPhaiNop().signum() == 0 ? KHONG_PHAI_NOP
-                    : thang.tyLeThu() + "%");
+            if (thang.daChot()) {
+                ketQua.put(nhanMoc(thang, homNay),
+                        thang.tongPhaiNop().signum() == 0 ? KHONG_PHAI_NOP
+                                : thang.tyLeThu() + "%");
+            }
         }
         return ketQua;
     }

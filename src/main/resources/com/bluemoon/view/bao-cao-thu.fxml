@@ -63,25 +63,25 @@
                 </BieuDoCotCoNhan>
             </KhungBieuDo>
             <DaiSo fx:id="doiChieuQuy">
-                <VBox styleClass="muc-so, y-tot">
+                <VBox styleClass="muc-so">
                     <Label text="Tiền mặt" styleClass="nhan-truong"
                            minWidth="-Infinity"/>
                     <Label fx:id="quyTienMat" styleClass="so-quan-trong"
                            minWidth="-Infinity"/>
                 </VBox>
-                <VBox styleClass="muc-so, y-tot">
+                <VBox styleClass="muc-so">
                     <Label text="Chuyển khoản" styleClass="nhan-truong"
                            minWidth="-Infinity"/>
                     <Label fx:id="quyChuyenKhoan" styleClass="so-quan-trong"
                            minWidth="-Infinity"/>
                 </VBox>
-                <VBox styleClass="muc-so, y-tot">
+                <VBox styleClass="muc-so, hang-duoi">
                     <Label text="Tổng đã nhận" styleClass="nhan-truong"
                            minWidth="-Infinity"/>
                     <Label fx:id="quyTong" styleClass="so-quan-trong"
                            minWidth="-Infinity"/>
                 </VBox>
-                <VBox styleClass="muc-so, cuoi-dai, y-trung-tinh">
+                <VBox styleClass="muc-so, cuoi-dai, hang-duoi">
                     <Label text="Trong đó thu hộ" styleClass="nhan-truong"
                            minWidth="-Infinity"/>
                     <Label fx:id="quyThuHo" styleClass="so-quan-trong"

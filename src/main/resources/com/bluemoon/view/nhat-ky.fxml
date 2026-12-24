@@ -26,7 +26,7 @@
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" minHeight="-Infinity" visible="false"/>
-    <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
+    <VBox styleClass="khung-lien, chua-goc" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <HBox styleClass="phan, dau, nhat" alignment="TOP_LEFT">
             <VBox styleClass="o-form">
                 <Label text="Từ ngày" styleClass="nhan-truong"/>

@@ -33,6 +33,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 
 /**
@@ -49,6 +50,15 @@ public final class CotBang {
     /** Khoảng đệm hai bên chữ trong một ô, tính bằng điểm ảnh. */
     private static final double LE_NGANG_O = 24;
 
+    /** Mã căn hộ, số biên lai, số CCCD: luôn hiện đủ, không cắt "…". */
+    private static final Set<String> COT_DU_CHU =
+            Set.of("cot-ma", "cot-du-chu");
+    /** Phông, cỡ chữ của ô mã, như trong CSS. */
+    private static final String PHONG_MA = "Be Vietnam Pro SemiBold";
+    private static final double CO_CHU_O = 16;
+    /** Đệm trái, phải của một ô. */
+    private static final double LE_O_MA = 12;
+
     /** Chừa thêm để làm tròn điểm ảnh không đẩy ra thanh cuộn ngang. */
     private static final double CHUA_LE = 2;
 
@@ -60,6 +70,12 @@ public final class CotBang {
 
     /** Khoảng trên, dưới chữ trong ô xuống dòng. */
     private static final double LE_DOC_O = 6;
+
+    /** Như trên, cho bảng dòng thấp (lớp {@link #DONG_THAP}). */
+    private static final double LE_DOC_THAP = 4;
+
+    /** Bảng dòng thấp ở Trang chính của Thủ quỹ. */
+    private static final String DONG_THAP = "dong-thap";
 
     /** Số dòng nhiều nhất của một ô chữ tự do, để dòng không quá cao. */
     private static final int SO_DONG_CHU = 5;
@@ -330,7 +346,7 @@ public final class CotBang {
                         - snappedBottomInset();
                 return Math.min(super.computePrefHeight(
                                 rong > 0 ? rong : cot.getWidth()),
-                        motDong + (SO_DONG_CHU - 1) * dong) + 2 * LE_DOC_O;
+                        motDong + (SO_DONG_CHU - 1) * dong) + 2 * leDoc(cot);
             }
 
             @Override
@@ -406,7 +422,7 @@ public final class CotBang {
                 // TableRow hỏi chiều cao với bề rộng -1, khi đó nhãn coi
                 // chữ là một dòng: hỏi lại theo bề rộng cột.
                 return super.computePrefHeight(
-                        rong > 0 ? rong : cot.getWidth()) + 2 * LE_DOC_O;
+                        rong > 0 ? rong : cot.getWidth()) + 2 * leDoc(cot);
             }
 
             @Override
@@ -462,7 +478,10 @@ public final class CotBang {
         }
         cotGianTheoLop(bang);
         gachOTrong(bang);
-        Runnable giuTieuDe = () -> giuDuTieuDe(bang);
+        Runnable giuTieuDe = () -> {
+            giuDuTieuDe(bang);
+            giuDuMa(bang);
+        };
         if (bang.getSkin() != null) {
             Platform.runLater(giuTieuDe);
         }
@@ -596,6 +615,12 @@ public final class CotBang {
         };
         dat.run();
         bang.placeholderProperty().addListener(o -> dat.run());
+    }
+
+    private static double leDoc(TableColumn<?, ?> cot) {
+        return cot.getTableView() != null && cot.getTableView()
+                .getStyleClass().contains(DONG_THAP) ? LE_DOC_THAP
+                : LE_DOC_O;
     }
 
     /**
@@ -741,10 +766,36 @@ public final class CotBang {
         }
     }
 
+    /** Nâng bề rộng các cột {@link #COT_DU_CHU} theo dữ liệu đang có. */
+    private static void giuDuMa(TableView<?> bang) {
+        Text chu = new Text();
+        chu.setFont(Font.font(PHONG_MA, CO_CHU_O));
+        for (TableColumn<?, ?> cot : bang.getColumns()) {
+            if (Collections.disjoint(cot.getStyleClass(), COT_DU_CHU)) {
+                continue;
+            }
+            double rong = 0;
+            for (int i = 0; i < bang.getItems().size(); i++) {
+                chu.setText(String.valueOf(cot.getCellData(i)));
+                rong = Math.max(rong, chu.getLayoutBounds().getWidth());
+            }
+            double can = Math.ceil(rong) + LE_O_MA + CHUA_LE
+                    + (cot.getStyleClass().contains(LOP_COT_DAU)
+                            ? LE_MEP : 0)
+                    + (cot.getStyleClass().contains(LOP_COT_CUOI)
+                            ? LE_MEP : 0);
+            if (cot.getMinWidth() < can) {
+                cot.setMaxWidth(Math.max(cot.getMaxWidth(), can));
+                cot.setMinWidth(can);
+            }
+        }
+    }
+
     private static void datChieuCao(TableView<?> bang) {
         if (bang.getSkin() == null || bang.getScene() == null) {
             return;
         }
+        giuDuMa(bang);
         int soDong = bang.getItems() == null ? 0 : bang.getItems().size();
         double tongDong = 0;
         int dongDangHien = 0;

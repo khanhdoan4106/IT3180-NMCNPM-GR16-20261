@@ -89,7 +89,7 @@
                         <columns>
                             <TableColumn fx:id="cotKhoan" text="Khoản thu"
                                          styleClass="cot-nhan-dien"
-                                         prefWidth="240" minWidth="140"/>
+                                         prefWidth="240" minWidth="124"/>
                             <TableColumn fx:id="cotPhaiThu" text="Phải thu"
                                          prefWidth="142"
                                          styleClass="cot-so, cot-tien"/>
@@ -101,7 +101,7 @@
                                          styleClass="cot-so, cot-tien"/>
                             <TableColumn fx:id="cotTyLe"
                                          text="Tỷ lệ&#10;đã thu"
-                                         prefWidth="76" styleClass="cot-so"/>
+                                         prefWidth="116" styleClass="cot-so"/>
                         </columns>
                     </TableView>
                     <KhungBieuDo fx:id="khungBieuDo" tieuDe="Theo khoản">
@@ -151,7 +151,7 @@
                     </HBox>
                     <TableView fx:id="bangHo" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
+                            <TableColumn fx:id="cotCanHo" text="Căn hộ"
                                          prefWidth="72" styleClass="cot-ma"/>
                             <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                          styleClass="cot-nhan-dien"

@@ -250,7 +250,7 @@ public class BaoCaoThuController {
             muc.add(new MucChuGiai("Tiền mặt", "phan-da-thu"));
         }
         if (loc != HinhThucThanhToan.TIEN_MAT) {
-            muc.add(new MucChuGiai("Chuyển khoản", "phan-chuyen-khoan"));
+            muc.add(new MucChuGiai("Chuyển khoản", "phan-nhat"));
         }
         khungBieuDo.datChuGiai(muc.toArray(MucChuGiai[]::new));
         khungBieuDo.coSoLieu();

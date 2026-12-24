@@ -235,8 +235,7 @@ public class ThongKeKhoanThuController {
                 SoTien.dinhDangDong(d.getValue().conThieu())));
         cotTyLe.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().tyLe() + "%"));
-        ThanhTyLe.gan(cotTyLe, TongQuanKhoanThu::tyLe,
-                d -> MucDo.tyLe(d.tyLe(), quaHan()));
+        ThanhTyLe.gan(cotTyLe, TongQuanKhoanThu::tyLe);
         for (TableColumn<TongQuanKhoanThu, ?> cot : bangKhoan.getColumns()) {
             Label so = new Label();
             so.visibleProperty().bind(cot.visibleProperty());
@@ -374,7 +373,7 @@ public class ThongKeKhoanThuController {
                 gopTrangThai() && !d.getValue().daDong() ? CHUA_DONG
                         : ngay(d.getValue())));
         NhanTrangThai.gan(cotNgayNop, chu -> !gopTrangThai() ? null
-                : CHUA_DONG.equals(chu) ? Kieu.CANH_BAO : Kieu.TOT);
+                : CHUA_DONG.equals(chu) ? Kieu.CANH_BAO : null);
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
                 trangThai(d.getValue())));
         // "Đã đóng" ở Danh mục khoản thu là khoản đã ngừng thu, ở đây là
@@ -526,9 +525,7 @@ public class ThongKeKhoanThuController {
             the(2, "Trung bình mỗi hộ đã đóng", "–", "");
         }
         hangThe.getChildren().get(3).setVisible(batBuoc);
-        for (Node o : hangThe.getChildren()) {
-            MucDo.dat(o, Kieu.THONG_TIN);
-        }
+        MucDo.dat(hangThe.getChildren().get(2), Kieu.THONG_TIN);
         thanhTyLe.setVisible(false);
         khungBieuDo.khongCoSoLieu("");
     }
@@ -539,22 +536,15 @@ public class ThongKeKhoanThuController {
         return thang != null && MucDo.quaHan(thang, HomNay.ngay().get());
     }
 
-    /** Tô dải số của khoản bắt buộc: đã thu, còn thiếu, tỷ lệ. */
+    /** Số còn thiếu của tháng quá hạn là chỗ đỏ duy nhất của màn. */
     private void toMau(BigDecimal conThieu, int tyLe) {
-        List<Node> cacO = hangThe.getChildren();
-        MucDo.dat(cacO.get(1), Kieu.TOT);
-        MucDo.dat(cacO.get(2), conThieu.signum() == 0 ? Kieu.TOT
-                : quaHan() ? Kieu.XAU : Kieu.THONG_TIN);
-        Kieu kieu = MucDo.tyLe(tyLe, quaHan());
-        MucDo.dat(cacO.get(3), kieu);
-        thanhTyLe.dat(tyLe, kieu);
+        MucDo.dat(hangThe.getChildren().get(2), conThieu.signum() > 0
+                && quaHan() ? Kieu.XAU : Kieu.THONG_TIN);
+        thanhTyLe.dat(tyLe);
         thanhTyLe.setVisible(true);
     }
 
-    /**
-     * Mỗi khoản một thanh: đã thu và còn thiếu. Còn thiếu của tháng quá
-     * hạn và của tháng chưa tới hạn là hai màu khác nhau.
-     */
+    /** Mỗi khoản một thanh: đã thu và còn thiếu. */
     private void veBieuDo(List<TongQuanKhoanThu> cacDong) {
         cacThanh.clear();
         for (TongQuanKhoanThu d : cacDong) {
@@ -569,18 +559,11 @@ public class ThongKeKhoanThuController {
             khungBieuDo.khongCoSoLieu("Không có khoản phải thu.");
             return;
         }
-        boolean qua = quaHan();
-        List<XYChart.Series<Number, String>> chuoi = List.of(
+        bieuDo.hien(List.copyOf(cacThanh.keySet()), List.of(
                 chuoi(TongQuanKhoanThu::daThu),
-                chuoi(d -> qua ? d.conThieu() : BigDecimal.ZERO),
-                chuoi(d -> qua ? BigDecimal.ZERO : d.conThieu()));
-        Map<String, String> chu = new LinkedHashMap<>();
-        cacThanh.forEach((ten, d) -> chu.put(ten, d.tyLe() + "%"));
-        bieuDo.hien(List.copyOf(cacThanh.keySet()), chuoi, chu);
+                chuoi(TongQuanKhoanThu::conThieu)));
         khungBieuDo.datChuGiai(new MucChuGiai("Đã thu", "phan-da-thu"),
-                qua ? new MucChuGiai("Còn thiếu, quá hạn", "phan-qua-han")
-                        : new MucChuGiai("Còn thiếu, chưa tới hạn",
-                                "phan-chua-toi-han"));
+                new MucChuGiai("Còn thiếu", "phan-con-thieu"));
         datVung();
         khungBieuDo.coSoLieu();
     }
@@ -658,7 +641,6 @@ public class ThongKeKhoanThuController {
                     ketQua.tyLeHo() + "%");
             toMau(ketQua.conThieu(), ketQua.tyLeHo());
         } else {
-            MucDo.dat(hangThe.getChildren().get(0), Kieu.TOT);
             the(0, "Đã thu", daThu, "");
             the(1, "Số hộ đã đóng góp", ketQua.soHoDaDong() + " hộ", "");
             the(2, "Trung bình mỗi hộ đã đóng",

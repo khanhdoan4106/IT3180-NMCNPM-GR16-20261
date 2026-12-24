@@ -1,11 +1,9 @@
 package com.bluemoon.util;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import javafx.application.Platform;
 import javafx.beans.NamedArg;
 import javafx.geometry.BoundingBox;
@@ -39,8 +37,6 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
 
     private final Map<String, Label> cacNhan = new LinkedHashMap<>();
     private final CacVungMoc cacVung = new CacVungMoc();
-    /** Các mốc chưa có số liệu, chữ nằm giữa chỗ của cột. */
-    private final Set<String> chuaCo = new HashSet<>();
     private final Map<String, Label> nhanTruc = new LinkedHashMap<>();
 
     /**
@@ -101,12 +97,6 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
      */
     public void datVung(Map<String, VungMoc> theoMoc) {
         cacVung.dat(getPlotChildren(), theoMoc);
-        chuaCo.clear();
-        theoMoc.forEach((moc, vung) -> {
-            if (vung.lop().contains(VungMoc.CHUA_CO)) {
-                chuaCo.add(moc);
-            }
-        });
         requestChartLayout();
     }
 
@@ -212,10 +202,8 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
             }
             nhan.applyCss();
             nhan.autosize();
-            double day = getYAxis().getHeight();
-            nhan.relocate(giua - nhan.getWidth() / 2, chuaCo.contains(moc)
-                    ? (day - nhan.getHeight()) / 2
-                    : Math.max(0, tren - CACH_DAU_COT - nhan.getHeight()));
+            nhan.relocate(giua - nhan.getWidth() / 2, Math.max(0,
+                    tren - CACH_DAU_COT - nhan.getHeight()));
         });
     }
 

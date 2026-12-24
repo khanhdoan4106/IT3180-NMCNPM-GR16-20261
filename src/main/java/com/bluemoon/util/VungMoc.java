@@ -5,17 +5,10 @@ package com.bluemoon.util;
  *
  * @param chuThich chữ hiện khi rê chuột, đủ mọi số của mốc
  * @param khiBam việc làm khi bấm, {@code null} khi mốc chỉ để xem
- * @param lop các lớp CSS cách nhau bằng dấu cách: {@link #NOI_BAT},
- *        {@link #MO}, {@link #CHUA_CO}; rỗng khi mốc bình thường
+ * @param lop {@link #NOI_BAT} hoặc rỗng khi mốc bình thường
  */
 public record VungMoc(String chuThich, Runnable khiBam, String lop) {
 
-    /** Mốc cần nhìn trước: tháng này, mục đang chọn. */
+    /** Mục đang chọn. */
     public static final String NOI_BAT = "noi-bat";
-
-    /** Mốc nằm ngoài phần đang lọc. */
-    public static final String MO = "mo";
-
-    /** Mốc chưa có số liệu, vẽ khung nét đứt. */
-    public static final String CHUA_CO = "chua-co";
 }

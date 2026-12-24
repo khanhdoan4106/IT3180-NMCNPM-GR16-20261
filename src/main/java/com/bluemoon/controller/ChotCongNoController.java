@@ -251,9 +251,7 @@ public class ChotCongNoController {
                 SoTien.dinhDangDong(d.getValue().conNo())));
         cotTyLe.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().tyLeThu() + "%"));
-        ThanhTyLe.gan(cotTyLe, ThongKeCongNoThang::tyLeThu,
-                t -> MucDo.tyLe(t.tyLeThu(), MucDo.quaHan(t.thang(),
-                        HomNay.ngay().get())));
+        ThanhTyLe.gan(cotTyLe, ThongKeCongNoThang::tyLeThu);
         khungThang.managedProperty().bind(khungThang.visibleProperty());
         khungKhoan.managedProperty().bind(khungKhoan.visibleProperty());
         khungKhoan.visibleProperty().bind(
