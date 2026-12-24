@@ -3,9 +3,14 @@ package com.bluemoon.util;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javafx.beans.binding.Bindings;
+import javafx.beans.value.ChangeListener;
+import javafx.beans.value.ObservableBooleanValue;
+import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -13,11 +18,15 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.effect.Blend;
+import javafx.scene.effect.BlendMode;
+import javafx.scene.effect.ColorInput;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
 import javafx.stage.Window;
 
 /**
@@ -39,6 +48,11 @@ public final class HopThoai {
     /** Cạnh biểu tượng trước tiêu đề, tính bằng điểm ảnh. */
     private static final double CANH_BIEU_TUONG = 28;
 
+    /** Lớp phủ sau hộp thoại: màu chữ (-mau-chu) đậm 28%. */
+    static final Color MAU_TOI = Color.rgb(15, 23, 42, 0.28);
+
+    private static final String KHOA_SO_HOP = "bluemoon.soHopDangMo";
+
     private HopThoai() {
     }
 
@@ -57,11 +71,60 @@ public final class HopThoai {
             khung.contentProperty().addListener((o, cu, moi) ->
                     GiaoDienChung.apDungHopThoai(moi));
             GiaoDienChung.apDungHopThoai(khung.getContent());
+            hopThoai.showingProperty().addListener((o, cu, moi) -> {
+                Window chu = hopThoai.getOwner();
+                if (moi && chu != null && chu.getScene() != null) {
+                    lamToiNen(chu.getScene().getRoot(),
+                            hopThoai.showingProperty());
+                }
+            });
         }
         // Hộp thoại đứng giữa cửa sổ đang dùng, không giữa màn hình.
         if (hopThoai.getOwner() == null) {
             Window.getWindows().stream().filter(Window::isFocused)
                     .findFirst().ifPresent(hopThoai::initOwner);
+        }
+    }
+
+    /**
+     * Làm tối nhẹ nội dung phía sau hộp thoại cho tới khi hộp không còn
+     * hiện nữa, dù đóng bằng nút, Esc hay bị đóng từ mã. Vẽ bằng hiệu ứng
+     * trên nút gốc nên không đổi bố cục; hộp mở chồng hộp thì mỗi hộp làm
+     * tối cửa sổ chủ của nó.
+     *
+     * @param nen nút gốc của cửa sổ chủ
+     * @param dangHien trạng thái đang hiện của hộp thoại
+     */
+    static void lamToiNen(Parent nen, ObservableBooleanValue dangHien) {
+        doiSoHop(nen, 1);
+        dangHien.addListener(new ChangeListener<Boolean>() {
+            @Override
+            public void changed(ObservableValue<? extends Boolean> o,
+                    Boolean cu, Boolean moi) {
+                if (!moi) {
+                    dangHien.removeListener(this);
+                    doiSoHop(nen, -1);
+                }
+            }
+        });
+    }
+
+    /** Đếm hộp đang mở trên một nền; hộp cuối cùng đóng thì hết tối. */
+    private static void doiSoHop(Parent nen, int them) {
+        int so = (int) nen.getProperties().getOrDefault(KHOA_SO_HOP, 0)
+                + them;
+        nen.getProperties().put(KHOA_SO_HOP, so);
+        if (so == 0) {
+            nen.setEffect(null);
+        } else if (so == 1 && them > 0) {
+            ColorInput lop = new ColorInput(0, 0, 0, 0, MAU_TOI);
+            lop.widthProperty().bind(Bindings.createDoubleBinding(
+                    () -> nen.getLayoutBounds().getWidth(),
+                    nen.layoutBoundsProperty()));
+            lop.heightProperty().bind(Bindings.createDoubleBinding(
+                    () -> nen.getLayoutBounds().getHeight(),
+                    nen.layoutBoundsProperty()));
+            nen.setEffect(new Blend(BlendMode.SRC_ATOP, null, lop));
         }
     }
 

@@ -42,6 +42,13 @@
 
     /* Màu bóng đổ rất nhẹ cho khung và thẻ, tạo chiều sâu. */
     -mau-bong: rgba(15, 23, 42, 0.07);
+    /* Bóng của danh sách xổ, danh sách hộ, lịch. */
+    -mau-bong-noi: rgba(15, 23, 42, 0.12);
+    /* Bóng của nút chính khi rê chuột, tông màu chính. */
+    -mau-bong-nut: rgba(49, 92, 235, 0.18);
+    /* Nút đang nhấn: đậm hơn khi rê một bậc. */
+    -mau-chinh-nhan: #1B3798;
+    -mau-nen-loi-nhan: #F8D2D2;
     /* Dòng bảng khi rê chuột. */
     -mau-dong-re: #EEF3FF;
     /* Hình trang trí mờ trên nền màu menu (màn đăng nhập). */
@@ -54,6 +61,12 @@
     /* Bỏ quầng sáng mặc định của JavaFX, tiêu điểm vẽ riêng bên dưới. */
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
+    /* Dòng đang chọn trong danh sách xổ, ngày đang chọn, chữ bôi đen:
+       thay màu xanh mặc định của JavaFX (chữ trắng chỉ 3,38:1). */
+    -fx-accent: -mau-dong-chon;
+    -fx-selection-bar: -mau-dong-chon;
+    -fx-selection-bar-non-focused: -mau-dong-chon;
+    -fx-selection-bar-text: -mau-chu;
 }
 
 .label {
@@ -349,7 +362,7 @@
 }
 
 .scroll-pane > .corner,
-.table-view > .corner {
+.table-view .corner {
     -fx-background-color: transparent;
 }
 
@@ -401,6 +414,11 @@
 
 .button.nut-menu:hover {
     -fx-background-color: -mau-menu-re;
+}
+
+.button.nut-menu:pressed {
+    -fx-background-color: -mau-menu-chon;
+    -fx-background-insets: 0;
 }
 
 /* Mục đang mở: nền sáng hơn, vạch màu chính bên trái. */
@@ -498,6 +516,10 @@
 .button.nut-tren-nen-dam:focused {
     -fx-background-color: white, -mau-menu-chon;
     -fx-background-insets: 0, 2;
+}
+
+.button.nut-tren-nen-dam:pressed {
+    -fx-background-color: white, -mau-menu-the;
 }
 
 .vung-than {
@@ -778,6 +800,11 @@
     -fx-background-insets: 0, 2;
 }
 
+/* Đang nhấn: sau luật tiêu điểm vì nhấn chuột cũng đưa tiêu điểm vào nút. */
+.button:pressed {
+    -fx-background-color: -mau-chu-phu, -mau-vien-mo;
+}
+
 .button.nut-chinh {
     -fx-background-color: -mau-chinh;
     -fx-background-insets: 0;
@@ -787,6 +814,7 @@
 
 .button.nut-chinh:hover {
     -fx-background-color: -mau-chinh-dam;
+    -fx-effect: dropshadow(gaussian, -mau-bong-nut, 8, 0, 0, 2);
 }
 
 /* Tiêu điểm nút chính, nút nguy hiểm: vòng ngoài cách nút 2 px. */
@@ -794,6 +822,12 @@
     -fx-background-color: -mau-chinh, -mau-be-mat, -mau-chinh;
     -fx-background-insets: -4, -2, 0;
     -fx-background-radius: 12, 10, 8;
+    -fx-effect: null;
+}
+
+.button.nut-chinh:pressed {
+    -fx-background-color: -mau-chinh, -mau-be-mat, -mau-chinh-nhan;
+    -fx-effect: null;
 }
 
 .button.nut-nguy-hiem {
@@ -801,10 +835,19 @@
     -fx-text-fill: -mau-loi;
 }
 
+.button.nut-nguy-hiem:hover {
+    -fx-background-color: -mau-loi, -mau-nen-loi;
+}
+
 .button.nut-nguy-hiem:focused {
     -fx-background-color: -mau-loi, -mau-be-mat, -mau-loi, -mau-be-mat;
     -fx-background-insets: -4, -2, 0, 1;
     -fx-background-radius: 12, 10, 8, 7;
+}
+
+.button.nut-nguy-hiem:pressed {
+    -fx-background-color: -mau-loi, -mau-be-mat, -mau-loi,
+            -mau-nen-loi-nhan;
 }
 
 /* Nút đã tắt: nền xám phẳng không viền, chữ phụ (5,62:1) vẫn đọc được;
@@ -910,6 +953,70 @@
 .date-picker:disabled .text-field {
     -fx-opacity: 1;
     -fx-text-fill: -mau-chu-phu;
+}
+
+/* Giá trị đã chọn dùng màu chữ, chữ gợi ý dùng màu chữ phụ. */
+.combo-box > .list-cell {
+    -fx-text-fill: -mau-chu;
+}
+
+.combo-box > .list-cell:goi-y {
+    -fx-text-fill: -mau-chu-phu;
+}
+
+/* Danh sách xổ của ô chọn. */
+.combo-box-popup > .list-view {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 5;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell {
+    -fx-background-color: -mau-be-mat;
+    -fx-text-fill: -mau-chu;
+    -fx-padding: 6 12;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:hover {
+    -fx-background-color: -mau-dong-re;
+    -fx-text-fill: -mau-chu;
+}
+
+.combo-box-popup > .list-view > .virtual-flow > .clipped-container > .sheet > .list-cell:filled:selected {
+    -fx-background-color: -mau-dong-chon;
+    -fx-text-fill: -mau-chu;
+}
+
+/* Lịch của ô ngày. */
+.date-picker-popup {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-padding: 5;
+}
+
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: -mau-be-mat;
+}
+
+.date-picker-popup > .calendar-grid > .day-cell:hover {
+    -fx-background-color: -mau-dong-re;
+    -fx-text-fill: -mau-chu;
+}
+
+.date-picker-popup > .calendar-grid > .selected,
+.date-picker-popup > .calendar-grid > .selected:hover {
+    -fx-background-color: -mau-dong-chon;
+    -fx-text-fill: -mau-chu;
+    -fx-font-weight: bold;
+}
+
+/* Lớp nổi lên trên màn: một kiểu bóng. */
+.combo-box-popup > .list-view,
+.danh-sach-ho,
+.date-picker-popup {
+    -fx-effect: dropshadow(gaussian, -mau-bong-noi, 18, 0, 0, 4);
 }
 
 /* Nút lịch của ô ngày: phẳng, biểu tượng cùng màu chữ phụ. */
@@ -1037,6 +1144,10 @@
 /* Nhãn ô nhập in đậm (theo phương án 2) để tách khỏi chữ người dùng gõ. */
 .nhan-truong {
     -fx-font-weight: bold;
+}
+
+.check-box {
+    -fx-text-fill: -mau-chu;
 }
 
 /* Ô đánh dấu: tiêu điểm là viền màu chính quanh ô vuông. */
