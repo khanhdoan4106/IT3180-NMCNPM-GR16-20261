@@ -115,7 +115,8 @@
             <Label fx:id="thongBao" styleClass="chu-goi-y" wrapText="true"
                    minHeight="-Infinity" maxWidth="Infinity"
                    HBox.hgrow="ALWAYS"/>
-            <Button text="Xuất Excel" onAction="#xuatBaoCao"
+            <Button fx:id="nutXuat" text="Xuất Excel"
+                    onAction="#xuatBaoCao" disable="true"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
     </VBox>

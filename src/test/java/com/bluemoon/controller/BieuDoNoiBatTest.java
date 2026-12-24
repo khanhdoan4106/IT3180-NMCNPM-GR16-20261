@@ -36,6 +36,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import javafx.scene.Node;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
@@ -189,6 +190,53 @@ class BieuDoNoiBatTest {
                     .filter(n -> "Hiện biểu đồ".equals(n.getText()))
                     .forEach(javafx.scene.control.Hyperlink::fire);
             assertTrue(khung.isDangVe());
+            return null;
+        });
+    }
+
+    @Test
+    void baoCaoThu_KhongCoPhieuThiTatXuatExcel() throws Exception {
+        GiaoDienThu.chay(() -> {
+            moBaoCaoThu(List.of());
+            assertTrue(((Button) o.get("nutXuat")).isDisabled());
+            assertTrue(chu("thongBao").endsWith(
+                    "không có dữ liệu thu. Chưa có gì để xuất."));
+            return null;
+        });
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void baoCaoThu_LocHetPhieuThiTatXuatExcel() throws Exception {
+        GiaoDienThu.chay(() -> {
+            moBaoCaoThu(List.of(thu(1, 3, 100_000,
+                    HinhThucThanhToan.TIEN_MAT)));
+            Button nut = (Button) o.get("nutXuat");
+            ComboBox<HinhThucThanhToan> loc =
+                    (ComboBox<HinhThucThanhToan>) o.get("chonHinhThuc");
+            assertFalse(nut.isDisabled());
+            String coPhieu = chu("thongBao");
+
+            loc.setValue(HinhThucThanhToan.CHUYEN_KHOAN);
+            assertTrue(nut.isDisabled());
+            assertTrue(chu("thongBao").contains(
+                    "Không có phiếu chuyển khoản để xuất."));
+
+            loc.setValue(HinhThucThanhToan.TIEN_MAT);
+            assertFalse(nut.isDisabled());
+            loc.setValue(null);
+            assertEquals(coPhieu, chu("thongBao"));
+            return null;
+        });
+    }
+
+    @Test
+    void hoNoDong_ThongKe_KhongCoSoLieuThiTatXuatExcel() throws Exception {
+        GiaoDienThu.chay(() -> {
+            moHoNoDong(List.of());
+            assertTrue(((Button) o.get("nutXuat")).isDisabled());
+            moThongKe(List.of(khoan(1, "Phí dịch vụ", 100_000, 0)));
+            assertFalse(((Button) o.get("nutXuat")).isDisabled());
             return null;
         });
     }
