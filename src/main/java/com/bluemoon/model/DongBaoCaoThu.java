@@ -22,5 +22,6 @@ public record DongBaoCaoThu(
         String tenChuHo,
         Map<Integer, BigDecimal> tienTheoKhoan,
         BigDecimal tongTien,
-        LocalDateTime thoiDiem) {
+        LocalDateTime thoiDiem,
+        HinhThucThanhToan hinhThuc) {
 }

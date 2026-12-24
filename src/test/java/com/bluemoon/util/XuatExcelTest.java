@@ -6,9 +6,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.BaoCaoThu;
-import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.model.DoiChieuQuy;
+import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.model.DongBaoCaoThu;
+import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.KhoanBaoCaoThu;
 import com.bluemoon.model.MucThuHoBaoCao;
 import java.math.BigDecimal;
@@ -112,10 +113,12 @@ class XuatExcelTest {
                 List.of(new DongBaoCaoThu(1, "PT-2026-00001", "A0601",
                                 "Nguyễn Văn An",
                                 Map.of(1, tien("100000"), 2, tien("50000")),
-                                tien("150000"), ngay),
+                                tien("150000"), ngay,
+                                HinhThucThanhToan.TIEN_MAT),
                         new DongBaoCaoThu(2, "PT-2026-00002", "A0602",
                                 "Trần Thị Bình", Map.of(1, tien("1234567")),
-                                tien("1234567"), ngay.plusDays(1))),
+                                tien("1234567"), ngay.plusDays(1),
+                                HinhThucThanhToan.CHUYEN_KHOAN)),
                 Map.of(1, tien("1334567"), 2, tien("50000")),
                 tien("1384567"),
                 new MucThuHoBaoCao(
@@ -125,7 +128,8 @@ class XuatExcelTest {
                                 "A0601", "Nguyễn Văn An",
                                 Map.of(10, tien("400000"),
                                         11, tien("120000")),
-                                tien("520000"), ngay)),
+                                tien("520000"), ngay,
+                                HinhThucThanhToan.TIEN_MAT)),
                         Map.of(10, tien("400000"), 11, tien("120000")),
                         tien("520000")),
                 new DoiChieuQuy(tien("670000"), tien("1234567"),
@@ -138,7 +142,7 @@ class XuatExcelTest {
             assertEquals("Báo cáo thu tháng 12/2026", chu(sheet, 0, 0));
             assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
                     "Phí quản lý", "Quỹ khuyến học", "Tổng", "Ngày thu",
-                    "Số biên lai"), hang(sheet, 1));
+                    "Số biên lai", "Hình thức"), hang(sheet, 1));
 
             // Dòng phiếu: STT và tiền là số, mã căn hộ và biên lai là chữ.
             assertEquals(1, so(sheet, 2, 0));
@@ -148,6 +152,10 @@ class XuatExcelTest {
             assertEquals(150000, tienO(sheet, 2, 5));
             assertEquals("10/12/2026 09:30", chu(sheet, 2, 6));
             assertEquals("PT-2026-00001", chu(sheet, 2, 7));
+            // Hình thức thêm ở cuối, các cột theo mẫu sổ cũ không đổi chỗ.
+            assertEquals("Tiền mặt", chu(sheet, 2, 8));
+            assertEquals("Chuyển khoản", chu(sheet, 3, 8));
+            assertEquals("Tiền mặt", chu(sheet, 8, 8));
             assertEquals(2, so(sheet, 3, 0));
             assertEquals(1234567, tienO(sheet, 3, 3));
             assertEquals(0, tienO(sheet, 3, 4));

@@ -2,12 +2,17 @@ package com.bluemoon.service;
 
 import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.TrangDuLieu;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
+import java.time.YearMonth;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.TreeSet;
 
 /**
  * Nghiệp vụ xem và in biên lai (US-013). Mọi hàm chỉ cho vai trò mở được
@@ -25,11 +30,33 @@ public class BienLaiService {
     }
 
     /**
-     * @return tối đa 500 phiếu mới nhất
+     * Các phiếu khớp bộ lọc, mới nhất trước.
+     *
+     * @param loc bộ lọc
+     * @param sauId lấy tiếp sau phiếu này, {@code null} thì lấy từ đầu
+     * @param soDong số phiếu cần lấy
+     * @return các phiếu kèm tổng số phiếu khớp
      */
-    public List<BienLai> danhSachMoiNhat() {
+    public TrangDuLieu<BienLai> tim(LocPhieuThu loc, Integer sauId,
+            int soDong) {
         PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
-        return bienLaiDao.danhSachMoiNhat();
+        return new TrangDuLieu<>(bienLaiDao.tim(loc, sauId, soDong),
+                bienLaiDao.dem(loc));
+    }
+
+    /**
+     * Các tháng chọn được: mọi tháng đã có phiếu và luôn có tháng này.
+     *
+     * @param hienTai tháng hiện tại
+     * @return các tháng, mới nhất trước
+     */
+    public List<YearMonth> cacThangChonDuoc(YearMonth hienTai) {
+        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
+        TreeSet<YearMonth> cacThang =
+                new TreeSet<>(Comparator.reverseOrder());
+        cacThang.add(hienTai);
+        cacThang.addAll(bienLaiDao.cacThangCoPhieu());
+        return List.copyOf(cacThang);
     }
 
     /**

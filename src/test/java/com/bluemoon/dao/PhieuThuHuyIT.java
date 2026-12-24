@@ -9,6 +9,7 @@ import com.bluemoon.model.BienLai;
 import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhatKy;
 import com.bluemoon.model.PhieuThu;
@@ -144,14 +145,19 @@ class PhieuThuHuyIT {
     void danhSachChoBietNguoiThuVaPhieuCoTrongNgayKhong()
             throws SQLException {
         lap(thuQuy);
-        BienLai homNay = new BienLaiDaoJdbc(nguon).danhSachMoiNhat().get(0);
+        BienLai homNay = moiNhat();
         sua("UPDATE phieu_thu SET thoi_diem = thoi_diem - INTERVAL 1 DAY, "
                 + "nam = YEAR(thoi_diem)");
-        BienLai homQua = new BienLaiDaoJdbc(nguon).danhSachMoiNhat().get(0);
+        BienLai homQua = moiNhat();
 
         assertEquals(thuQuy.id(), homNay.nguoiThuId());
         assertTrue(homNay.trongNgay());
         assertTrue(!homQua.trongNgay());
+    }
+
+    private BienLai moiNhat() {
+        return new BienLaiDaoJdbc(nguon).tim(
+                new LocPhieuThu(null, null, null, null), null, 1).get(0);
     }
 
     @Test

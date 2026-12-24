@@ -1,80 +1,98 @@
 package com.bluemoon.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import com.bluemoon.dao.NhatKyDao;
+import com.bluemoon.dao.TraCuuNhatKyDao;
+import com.bluemoon.model.LocNhatKy;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhatKy;
-import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.VaiTro;
-import java.sql.Connection;
-import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
-/** Kiểm thử quyền xem nhật ký, không cần MySQL. */
+/** Kiểm thử quyền và bộ lọc nhật ký, không cần MySQL. */
 class NhatKyServiceTest {
 
-    private static final NguoiDung QUAN_TRI = new NguoiDung(1, "admin",
-            "Quản trị viên", VaiTro.QUAN_TRI);
-    private static final NguoiDung THU_QUY = new NguoiDung(2, "thuquy",
-            "Thủ quỹ", VaiTro.THU_QUY);
+    private static final LocNhatKy LOC =
+            LocNhatKy.macDinh(LocalDate.of(2027, 1, 5));
+
+    private final NhatKyDaoGia dao = new NhatKyDaoGia();
+    private final NhatKyService service = new NhatKyService(dao);
 
     @AfterEach
     void dangXuat() {
         PhienDangNhap.ketThuc();
     }
 
-    /** DAO giả lưu danh sách và nhớ giới hạn được yêu cầu. */
-    private static final class NhatKyDaoGia implements NhatKyDao {
-        private final List<NhatKy> danhSach;
-        private int gioiHan;
+    /** DAO giả nhớ bộ lọc được yêu cầu. */
+    private static final class NhatKyDaoGia implements TraCuuNhatKyDao {
+        private LocNhatKy loc;
 
-        NhatKyDaoGia(List<NhatKy> danhSach) {
-            this.danhSach = danhSach;
+        @Override
+        public List<NhatKy> tim(LocNhatKy loc, Integer sauId, int gioiHan) {
+            this.loc = loc;
+            return List.of();
         }
 
         @Override
-        public void ghi(Connection ketNoi, int taiKhoanId, ThaoTac thaoTac,
-                String doiTuong, String noiDung) throws SQLException {
-            throw new UnsupportedOperationException("Không dùng trong test.");
+        public int dem(LocNhatKy loc) {
+            return 1350;
         }
 
         @Override
-        public List<NhatKy> danhSachMoiNhat(int gioiHan) {
-            this.gioiHan = gioiHan;
-            return danhSach;
+        public List<String> cacNguoiThucHien() {
+            return List.of("admin");
         }
     }
 
     @Test
-    void quanTriVienXemDuocNhatKyMoiNhat() {
-        PhienDangNhap.batDau(QUAN_TRI);
-        List<NhatKy> duLieu = List.of();
-        NhatKyDaoGia dao = new NhatKyDaoGia(duLieu);
+    void macDinhLaBaMuoiNgayGanNhatQuaCaNamMoi() {
+        assertEquals(LocalDate.of(2026, 12, 7), LOC.tuNgay());
+        assertEquals(LocalDate.of(2027, 1, 5), LOC.denNgay());
+    }
 
-        assertEquals(duLieu, new NhatKyService(dao).xemMoiNhat());
-        assertEquals(NhatKyService.GIOI_HAN_MAC_DINH, dao.gioiHan);
+    @Test
+    void quanTriVienXemDuocKemTongSoDong() {
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị viên",
+                VaiTro.QUAN_TRI));
+
+        assertEquals(1350, service.tim(LOC, null, 200).tong());
+        assertEquals(LOC, dao.loc);
+        assertEquals(List.of("admin"), service.cacNguoiThucHien());
+    }
+
+    @Test
+    void khoangNgayNguocBiTuChoi() {
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị viên",
+                VaiTro.QUAN_TRI));
+        LocalDate ngay = LocalDate.of(2026, 12, 24);
+
+        assertEquals(NhatKyService.LOI_KHOANG_NGAY, assertThrows(
+                IllegalArgumentException.class, () -> service.tim(
+                        new LocNhatKy(ngay, ngay.minusDays(1), null, null,
+                                null), null, 200)).getMessage());
+        assertNull(dao.loc);
     }
 
     @Test
     void thuQuyKhongDuocXemNhatKy() {
-        PhienDangNhap.batDau(THU_QUY);
-        NhatKyDaoGia dao = new NhatKyDaoGia(List.of());
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
 
         assertThrows(LoiKhongCoQuyen.class,
-                () -> new NhatKyService(dao).xemMoiNhat());
-        assertEquals(0, dao.gioiHan);
+                () -> service.tim(LOC, null, 200));
+        assertThrows(LoiKhongCoQuyen.class, service::cacNguoiThucHien);
+        assertNull(dao.loc);
     }
 
     @Test
     void chuaDangNhapKhongDuocXemNhatKy() {
-        NhatKyDaoGia dao = new NhatKyDaoGia(List.of());
-
         assertThrows(LoiKhongCoQuyen.class,
-                () -> new NhatKyService(dao).xemMoiNhat());
-        assertEquals(0, dao.gioiHan);
+                () -> service.tim(LOC, null, 200));
+        assertNull(dao.loc);
     }
 }

@@ -1,6 +1,9 @@
 package com.bluemoon.util;
 
+import java.util.Locale;
+import java.util.function.Consumer;
 import java.util.function.Function;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
@@ -13,6 +16,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.ListView;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tab;
@@ -28,6 +32,8 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
+import javafx.util.Callback;
+import javafx.util.Duration;
 
 /**
  * Quy tắc giao diện dùng chung (ui.md) áp cho cả một màn hình vừa nạp,
@@ -45,6 +51,9 @@ public final class GiaoDienChung {
     /** Đuôi câu gợi ý khi dòng đang chọn sửa được. */
     public static final String CACH_SUA =
             ". Nhấp đúp hoặc nhấn Enter để sửa.";
+
+    /** Ngừng gõ bao lâu thì tìm trong CSDL, tính bằng mili giây. */
+    static final int CHO_NGUNG_GO = 300;
 
     /** Khoảng cách thêm trước nút nguy hiểm, tính bằng điểm ảnh. */
     private static final double TACH_NUT_NGUY_HIEM = 16;
@@ -88,6 +97,34 @@ public final class GiaoDienChung {
     }
 
     /**
+     * Chạy {@code viec} khi bấm chuột vào một dòng có dữ liệu, hoặc nhấn
+     * Enter ở dòng đang chọn. Phím mũi tên chỉ đổi dòng, chưa chạy.
+     *
+     * @param bang bảng
+     * @param viec việc cần làm với dòng được chọn
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void khiChonDong(TableView<S> bang, Consumer<S> viec) {
+        bang.setOnMouseClicked(suKien -> {
+            Node nut = suKien.getPickResult().getIntersectedNode();
+            while (nut != null && !(nut instanceof TableRow<?>)) {
+                nut = nut.getParent();
+            }
+            if (suKien.getButton() == MouseButton.PRIMARY
+                    && nut instanceof TableRow<?> dong && !dong.isEmpty()) {
+                viec.accept(bang.getItems().get(dong.getIndex()));
+            }
+        });
+        bang.addEventHandler(KeyEvent.KEY_PRESSED, suKien -> {
+            S dong = bang.getSelectionModel().getSelectedItem();
+            if (suKien.getCode() == KeyCode.ENTER && dong != null) {
+                suKien.consume();
+                viec.accept(dong);
+            }
+        });
+    }
+
+    /**
      * Số dòng ghi cạnh ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ".
      *
      * @param soKhop số dòng đang hiện
@@ -96,8 +133,53 @@ public final class GiaoDienChung {
      * @return chữ hiện cho người dùng
      */
     public static String soDong(int soKhop, int tong, String donVi) {
-        return (soKhop == tong ? "" : soKhop + " trong ") + tong + " "
-                + donVi;
+        return (soKhop == tong ? "" : soNguyen(soKhop) + " trong ")
+                + soNguyen(tong) + " " + donVi;
+    }
+
+    private static String soNguyen(int so) {
+        return String.format(Locale.forLanguageTag("vi-VN"), "%,d", so);
+    }
+
+    /**
+     * Chạy {@code viec} khi người dùng ngừng gõ một nhịp hoặc nhấn Enter,
+     * dùng cho ô tìm đọc CSDL: không đọc lại sau từng chữ.
+     *
+     * @param o ô tìm kiếm
+     * @param viec việc cần làm
+     */
+    public static void khiNgungGo(TextField o, Runnable viec) {
+        PauseTransition cho = new PauseTransition(
+                Duration.millis(CHO_NGUNG_GO));
+        cho.setOnFinished(e -> viec.run());
+        o.textProperty().addListener((ob, cu, moi) -> cho.playFromStart());
+        o.setOnAction(e -> {
+            cho.stop();
+            viec.run();
+        });
+    }
+
+    /**
+     * Ô chọn dùng để lọc, có mục {@code null} mang nghĩa "tất cả".
+     *
+     * @param o ô chọn đã có mục {@code null}
+     * @param nhanTatCa chữ của mục {@code null}
+     * @param nhan chữ của một mục
+     * @param <T> kiểu của mục
+     */
+    public static <T> void mucTatCa(ComboBox<T> o, String nhanTatCa,
+            Function<T, String> nhan) {
+        Callback<ListView<T>, ListCell<T>> o1 = ds -> new ListCell<>() {
+            @Override
+            protected void updateItem(T muc, boolean trong) {
+                super.updateItem(muc, trong);
+                // Mục "tất cả" cũng là null nên không xét "trong" ở nút.
+                setText(muc != null ? nhan.apply(muc)
+                        : trong && ds != null ? null : nhanTatCa);
+            }
+        };
+        o.setCellFactory(o1);
+        o.setButtonCell(o1.call(null));
     }
 
     /**

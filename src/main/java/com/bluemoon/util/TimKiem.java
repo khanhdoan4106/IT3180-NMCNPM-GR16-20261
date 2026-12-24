@@ -15,6 +15,14 @@ public final class TimKiem {
 
     private static final Pattern KHOANG_TRANG = Pattern.compile("\\s+");
 
+    /**
+     * Đặt sau tên cột chữ để so với {@link #mauLike}, không phân biệt hoa
+     * thường và dấu. Bảng so chữ {@code utf8mb4_unicode_ci} của các cột coi
+     * "đ" khác "d" nên phải đổi sang bảng của MySQL 8.
+     */
+    public static final String LIKE_KHONG_DAU =
+            " COLLATE utf8mb4_0900_ai_ci LIKE ? ESCAPE '!'";
+
     private TimKiem() {
     }
 
@@ -50,6 +58,21 @@ public final class TimKiem {
             return true;
         }
         return gon(boDau(giaTri)).contains(khoa);
+    }
+
+    /**
+     * Mẫu {@code LIKE} để tìm trong CSDL, dùng kèm {@code ESCAPE '!'} (xem
+     * {@link #LIKE_KHONG_DAU}); ký tự {@code %}, {@code _} người dùng gõ
+     * được tìm như chữ thường.
+     *
+     * @param tuKhoa chữ người dùng gõ vào ô tìm kiếm
+     * @return mẫu, {@code null} khi không tìm gì
+     */
+    public static String mauLike(String tuKhoa) {
+        String khoa = tuKhoa == null ? "" : gon(
+                Normalizer.normalize(tuKhoa, Normalizer.Form.NFC));
+        return khoa.isEmpty() ? null : "%" + khoa.replace("!", "!!")
+                .replace("%", "!%").replace("_", "!_") + "%";
     }
 
     private static String gon(String chuoi) {

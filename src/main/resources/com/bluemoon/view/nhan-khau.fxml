@@ -41,6 +41,26 @@
     <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
                 hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
         <VBox styleClass="noi-dung">
+            <!-- Biết tên mà không biết căn hộ: tìm trong cả tòa nhà. -->
+            <VBox styleClass="khung, gon">
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <Label text="Tìm người trong cả tòa nhà"
+                           styleClass="nhan-truong" minWidth="-Infinity"/>
+                    <TextField fx:id="oTimNguoi" HBox.hgrow="ALWAYS"
+                               promptText="Họ tên hoặc số CCCD..."/>
+                </HBox>
+                <Label fx:id="moTaTimNguoi" styleClass="chu-goi-y"
+                       wrapText="true" minHeight="-Infinity"/>
+                <TableView fx:id="bangTimNguoi" prefHeight="200"
+                           styleClass="bam-duoc">
+                    <columns>
+                        <TableColumn fx:id="cotTimHoTen" text="Họ và tên" prefWidth="320" minWidth="166" styleClass="cot-nhan-dien"/>
+                        <TableColumn fx:id="cotTimNgaySinh" text="Ngày sinh" prefWidth="118"/>
+                        <TableColumn fx:id="cotTimCanHo" text="Mã căn hộ" prefWidth="96"/>
+                        <TableColumn fx:id="cotTimTrangThai" text="Trạng thái" prefWidth="144"/>
+                    </columns>
+                </TableView>
+            </VBox>
             <FlowPane styleClass="khung, hang-thao-tac, gon" alignment="CENTER_LEFT">
                 <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
                 <!-- Khối riêng để câu báo lỗi nằm ngay dưới ô chọn hộ. -->

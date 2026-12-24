@@ -6,12 +6,14 @@ import com.bluemoon.model.LoaiBienDong;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.TimKiem;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -25,6 +27,14 @@ import java.util.Optional;
 
 /** Bản JDBC của {@link NhanKhauDao}. */
 public class NhanKhauDaoJdbc implements NhanKhauDao {
+
+    private static final String SQL_TIM_TRONG_TOA_NHA =
+            "SELECT nk.id, nk.ho_ten, nk.ngay_sinh, nk.ho_id, h.ma_can_ho, "
+            + "nk.trang_thai = 'DANG_O' AS dang_o FROM nhan_khau nk "
+            + "JOIN ho_gia_dinh h ON h.id = nk.ho_id "
+            + "WHERE nk.ho_ten" + TimKiem.LIKE_KHONG_DAU
+            + " OR nk.so_cccd LIKE ? ESCAPE '!' "
+            + "ORDER BY dang_o DESC, nk.ho_ten, h.ma_can_ho, nk.id LIMIT ?";
 
     private static final String SQL_LAY_THEO_HO =
             "SELECT id, ho_id, ho_ten, ngay_sinh, gioi_tinh, so_cccd, "
@@ -124,6 +134,31 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
         this.nguonKetNoi = nguonKetNoi;
         this.nhatKyDao = nhatKyDao;
         this.bienDongDao = bienDongDao;
+    }
+
+    @Override
+    public List<NguoiTimThay> timTrongToaNha(String tuKhoa, int gioiHan) {
+        String mau = TimKiem.mauLike(tuKhoa);
+        try (Connection kn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps =
+                        kn.prepareStatement(SQL_TIM_TRONG_TOA_NHA)) {
+            ps.setString(1, mau);
+            ps.setString(2, mau);
+            ps.setInt(3, gioiHan);
+            List<NguoiTimThay> ketQua = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ketQua.add(new NguoiTimThay(rs.getInt("id"),
+                            rs.getString("ho_ten"),
+                            rs.getDate("ngay_sinh").toLocalDate(),
+                            rs.getInt("ho_id"), rs.getString("ma_can_ho"),
+                            rs.getBoolean("dang_o")));
+                }
+            }
+            return ketQua;
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
     }
 
     @Override

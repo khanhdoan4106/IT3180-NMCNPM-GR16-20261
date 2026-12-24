@@ -265,8 +265,8 @@ class ThuHoTachSoThuIT {
             Sheet trang = workbook.getSheetAt(0);
             // Mục chung cư: hai phiếu còn hiệu lực rồi tới dòng tổng.
             assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
-                    "Phí quản lý", "Tổng", "Ngày thu", "Số biên lai"),
-                    chuCuaDong(trang, 1));
+                    "Phí quản lý", "Tổng", "Ngày thu", "Số biên lai",
+                    "Hình thức"), chuCuaDong(trang, 1));
             assertEquals("PT-2026-00001", chu(trang, 2, 6));
             assertEquals(525000, tien(trang, 2, 3));
             assertEquals(525000, tien(trang, 2, 4));
@@ -280,8 +280,8 @@ class ThuHoTachSoThuIT {
             // Mục "Thu hộ" riêng: chỉ có tiền điện của phiếu 1.
             assertEquals("Thu hộ", chu(trang, 6, 0));
             assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
-                    "Tiền điện", "Tổng", "Ngày thu", "Số biên lai"),
-                    chuCuaDong(trang, 7));
+                    "Tiền điện", "Tổng", "Ngày thu", "Số biên lai",
+                    "Hình thức"), chuCuaDong(trang, 7));
             assertEquals("PT-2026-00001", chu(trang, 8, 6));
             assertEquals(400000, tien(trang, 8, 3));
             assertEquals("Tổng cộng", chu(trang, 9, 2));

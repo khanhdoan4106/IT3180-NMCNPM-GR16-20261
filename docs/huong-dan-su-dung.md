@@ -120,6 +120,10 @@ diện tích mới.
 3. Sửa: chọn người trong danh sách, bấm **Sửa**, đổi thông tin rồi bấm **Lưu
    thay đổi**. Không sửa nữa thì bấm **Hủy sửa**.
 
+Không nhớ người đó ở căn nào thì gõ họ tên hoặc số CCCD (ít nhất 2 ký tự, không
+cần dấu) vào ô **Tìm người trong cả tòa nhà** ở đầu màn, rồi bấm vào tên: phần
+mềm mở đúng hộ và chọn sẵn người đó, kể cả người đã chuyển đi.
+
 ![Màn Nhân khẩu](anh/huong-dan-su-dung/nhan-khau.png)
 
 ### Đổi chủ hộ
@@ -319,7 +323,11 @@ Một hộ đóng nhiều lần cho cùng một quỹ được; phần mềm c�
 
 ## 12. In biên lai, hủy phiếu
 
-Mở **Phiếu thu**, tìm theo số biên lai hoặc mã căn hộ.
+Mở **Phiếu thu**: màn hiện phiếu của tháng này. Chọn tháng khác hoặc **Tất cả các
+tháng**, lọc theo trạng thái, hình thức thanh toán, hoặc gõ mã căn hộ. Gõ số
+biên lai thì phần mềm tìm trong mọi tháng. Danh sách dài thì bấm **Xem thêm**.
+Chọn một phiếu để thấy người nộp, từng khoản đã thu; phiếu đã hủy còn ghi ai
+hủy, lúc nào, vì sao.
 
 ![Màn Phiếu thu](anh/huong-dan-su-dung/phieu-thu.png)
 
@@ -357,7 +365,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 - **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
   Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp; xong thì bấm
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
-  tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai.
+  tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai. Ô **Hình thức** chỉ lọc
+  danh sách trên màn; Đối chiếu quỹ và tệp Excel luôn tính cả tháng.
 - **Đối chiếu quỹ** (dòng dưới ô chọn tháng của Báo cáo thu): so **Tiền mặt**
   với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.
   **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ngay bên cạnh.
@@ -388,7 +397,9 @@ Quản trị viên có thêm hai tab:
 Bạn không tự khóa hay tự đổi vai trò của chính mình được.
 
 **Nhật ký thao tác** cho biết ai sửa gì, lúc nào, giá trị cũ và mới. Nhật ký chỉ
-để xem, hiện 200 thao tác gần nhất.
+để xem. Mở màn là thấy 30 ngày gần nhất; đổi ngày, chọn người thực hiện, chọn
+loại thao tác hoặc gõ mã căn hộ, số biên lai, tên người để tìm. Mỗi lần hiện 200
+dòng, bấm **Xem thêm** để xem tiếp. Chọn một dòng để đọc đủ nội dung.
 
 ## 15. Lỗi thường gặp
 

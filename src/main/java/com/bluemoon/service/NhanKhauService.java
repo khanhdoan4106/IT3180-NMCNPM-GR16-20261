@@ -4,6 +4,7 @@ import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauDoiChuHo;
@@ -21,6 +22,12 @@ import java.util.Map;
  * cư trú, chặn trùng lặp.
  */
 public class NhanKhauService {
+
+    /** Gõ ít hơn mức này thì chưa tìm người trong cả tòa nhà. */
+    public static final int SO_KY_TU_TOI_THIEU = 2;
+
+    /** Số người tối đa hiện khi tìm trong cả tòa nhà. */
+    public static final int SO_NGUOI_TIM_TOI_DA = 50;
 
     /** Ô của form nhân khẩu có câu báo riêng. */
     public enum O {
@@ -84,6 +91,24 @@ public class NhanKhauService {
     public List<NhanKhau> layDanhSachTheoHo(int hoId) {
         PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
         return nhanKhauDao.layDanhSachTheoHo(hoId);
+    }
+
+    /**
+     * Tìm người trong cả tòa nhà, kể cả người đã chuyển đi.
+     *
+     * @param tuKhoa họ tên hoặc số CCCD, ít nhất
+     *        {@link #SO_KY_TU_TOI_THIEU} ký tự
+     * @return tối đa {@link #SO_NGUOI_TIM_TOI_DA} người; rỗng khi từ khóa
+     *         ngắn hơn
+     */
+    public List<NguoiTimThay> timTrongToaNha(String tuKhoa) {
+        PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        if (tuKhoa == null
+                || tuKhoa.strip().length() < SO_KY_TU_TOI_THIEU) {
+            return List.of();
+        }
+        return nhanKhauDao.timTrongToaNha(tuKhoa.strip(),
+                SO_NGUOI_TIM_TOI_DA);
     }
 
     /**

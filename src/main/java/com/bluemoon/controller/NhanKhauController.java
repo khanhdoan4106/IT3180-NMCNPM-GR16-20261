@@ -9,6 +9,7 @@ import com.bluemoon.model.BienDongNhanKhau;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.LyLichBoSung;
+import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauDoiChuHo;
@@ -17,8 +18,8 @@ import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.service.NhanKhauService.O;
+import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
@@ -38,6 +39,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
@@ -85,6 +87,14 @@ public class NhanKhauController {
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
     @FXML private ComboBox<HoGiaDinh> oHoGiaDinh;
+
+    @FXML private TextField oTimNguoi;
+    @FXML private Label moTaTimNguoi;
+    @FXML private TableView<NguoiTimThay> bangTimNguoi;
+    @FXML private TableColumn<NguoiTimThay, String> cotTimHoTen;
+    @FXML private TableColumn<NguoiTimThay, String> cotTimNgaySinh;
+    @FXML private TableColumn<NguoiTimThay, String> cotTimCanHo;
+    @FXML private TableColumn<NguoiTimThay, String> cotTimTrangThai;
 
     @FXML private TextField oHoTen;
     @FXML private DatePicker oNgaySinh;
@@ -185,6 +195,7 @@ public class NhanKhauController {
         form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
         cauHinhBang();
         cauHinhChonHo();
+        cauHinhTimNguoi();
         BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
                 bang.getSelectionModel().selectedItemProperty());
@@ -283,6 +294,110 @@ public class NhanKhauController {
                 d -> new SimpleStringProperty(
                         d.getValue().noiThuongTru() != null
                                 ? d.getValue().noiThuongTru() : ""));
+    }
+
+    private void cauHinhTimNguoi() {
+        cotTimHoTen.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().hoTen()));
+        cotTimNgaySinh.setCellValueFactory(d -> new SimpleStringProperty(
+                Ngay.dinhDang(d.getValue().ngaySinh())));
+        cotTimCanHo.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().maCanHo()));
+        cotTimTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
+        NhanTrangThai.gan(cotTimTrangThai);
+        for (Node nut : List.of(moTaTimNguoi, bangTimNguoi)) {
+            nut.managedProperty().bind(nut.visibleProperty());
+            nut.setVisible(false);
+        }
+        GiaoDienChung.khiNgungGo(oTimNguoi, this::timNguoi);
+        GiaoDienChung.khiChonDong(bangTimNguoi, this::moNguoi);
+    }
+
+    /** Tìm trong cả tòa nhà; gõ chưa đủ 2 ký tự thì ẩn kết quả. */
+    private void timNguoi() {
+        String tuKhoa = oTimNguoi.getText().strip();
+        boolean du = tuKhoa.length() >= NhanKhauService.SO_KY_TU_TOI_THIEU;
+        moTaTimNguoi.setVisible(!tuKhoa.isEmpty());
+        if (!du) {
+            bangTimNguoi.setVisible(false);
+            moTaTimNguoi.setText("Gõ ít nhất "
+                    + NhanKhauService.SO_KY_TU_TOI_THIEU + " ký tự.");
+            return;
+        }
+        try {
+            List<NguoiTimThay> ketQua = nkService.timTrongToaNha(tuKhoa);
+            bangTimNguoi.getItems().setAll(ketQua);
+            bangTimNguoi.setVisible(!ketQua.isEmpty());
+            moTaTimNguoi.setText(cauTimNguoi(ketQua.size()));
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bangTimNguoi.setVisible(false);
+            moTaTimNguoi.setVisible(false);
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /**
+     * Câu ghi trên bảng kết quả tìm người.
+     *
+     * @param so số người tìm thấy
+     * @return câu hiện cho người dùng
+     */
+    static String cauTimNguoi(int so) {
+        if (so == 0) {
+            return "Không tìm thấy ai có họ tên hoặc số CCCD như vậy.";
+        }
+        return (so < NhanKhauService.SO_NGUOI_TIM_TOI_DA
+                ? "Tìm thấy " + so + " người. "
+                : "Hiện " + so + " người đầu tiên, gõ thêm để thu hẹp. ")
+                + "Bấm một người để mở hộ của người đó.";
+    }
+
+    /** Mở hộ và chọn đúng dòng của người vừa tìm thấy. */
+    private void moNguoi(NguoiTimThay nguoi) {
+        if (!FormNhapDo.dongYBo()) {
+            return;
+        }
+        anThongBao();
+        try {
+            HoGiaDinh ho = timHo(nguoi.hoId());
+            if (ho == null) {
+                hienLoi("Không tìm thấy hộ " + nguoi.maCanHo()
+                        + ". Hãy bấm “Tải lại” rồi tìm lại.");
+                return;
+            }
+            xoaTrangForm();
+            if (!nguoi.dangO()) {
+                oHienDaChuyenDi.setSelected(true);
+            }
+            if (ho.equals(oHoGiaDinh.getValue())) {
+                napBangNhanKhau(ho);
+            } else {
+                oHoGiaDinh.setValue(ho);
+            }
+            oTimNguoi.clear();
+            timNguoi();
+            CotBang.chonDong(bang, nk -> nk.id() == nguoi.id());
+            bang.requestFocus();
+            Platform.runLater(() -> GiaoDienChung.cuonToi(cuonTrang, bang));
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    /** Hộ trong ô chọn; hộ đã chuyển đi thì thêm vào để xem được. */
+    private HoGiaDinh timHo(int hoId) {
+        for (HoGiaDinh ho : oHoGiaDinh.getItems()) {
+            if (ho.id() == hoId) {
+                return ho;
+            }
+        }
+        HoGiaDinh ho = hoService.timKiem("", true).stream()
+                .filter(h -> h.id() == hoId).findFirst().orElse(null);
+        if (ho != null) {
+            oHoGiaDinh.getItems().add(ho);
+        }
+        return ho;
     }
 
     private void cauHinhChonHo() {

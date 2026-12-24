@@ -1,0 +1,208 @@
+package com.bluemoon.dao;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.BienLai;
+import com.bluemoon.model.HinhThucThanhToan;
+import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LocNhatKy;
+import com.bluemoon.model.LocPhieuThu;
+import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.NguoiTimThay;
+import com.bluemoon.model.NhatKy;
+import com.bluemoon.model.ThaoTac;
+import com.bluemoon.model.YeuCauThemHo;
+import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Lọc và tải từng phần trên MySQL thật: Nhật ký, Phiếu thu, Nhân khẩu. */
+class TraCuuDayDuIT {
+
+    private static final LocPhieuThu MOI_PHIEU =
+            new LocPhieuThu(null, null, null, null);
+
+    private final NguonKetNoi nguon = CsdlKiemThu.nguonUngDung();
+    private final TraCuuNhatKyDaoJdbc nhatKy =
+            new TraCuuNhatKyDaoJdbc(nguon);
+    private final BienLaiDaoJdbc bienLai = new BienLaiDaoJdbc(nguon);
+    private NguoiDung quanTri;
+    private int hoA;
+
+    @BeforeEach
+    void datLai() throws Exception {
+        CsdlKiemThu.dungLaiBang();
+        quanTri = CsdlKiemThu.taoQuanTriVien(nguon);
+        hoA = themHo("A0601", "Nguyễn Văn Đức", "001090000001");
+    }
+
+    private int themHo(String ma, String chuHo, String cccd) {
+        return new HoGiaDinhDaoJdbc(nguon).themHoGiaDinh(new YeuCauThemHo(
+                ma, LoaiCanHo.CAN_HO, 6, new BigDecimal("70.00"),
+                "0912345678", LocalDate.now(), chuHo,
+                LocalDate.of(1980, 1, 1), "NAM", cccd), quanTri);
+    }
+
+    private void chay(String... cacLenh) throws SQLException {
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            for (String sql : cacLenh) {
+                lenh.executeUpdate(sql);
+            }
+        }
+    }
+
+    private void ghi(String luc, String thaoTac, String doiTuong,
+            String noiDung) throws SQLException {
+        chay("INSERT INTO nhat_ky (thoi_diem, tai_khoan_id, thao_tac, "
+                + "doi_tuong, noi_dung) VALUES ('" + luc + "', "
+                + quanTri.id() + ", '" + thaoTac + "', '" + doiTuong
+                + "', '" + noiDung + "')");
+    }
+
+    private static LocNhatKy nam2020(String tuKhoa) {
+        return new LocNhatKy(LocalDate.of(2020, 1, 1),
+                LocalDate.of(2020, 12, 31), null, null, tuKhoa);
+    }
+
+    @Test
+    void nhatKyLocTheoNgayNguoiThaoTacVaChu() throws SQLException {
+        ghi("2019-12-31 23:59:59", "SUA_HO", "Hộ A0601", "năm trước");
+        ghi("2020-01-01 00:00:00", "SUA_HO", "Hộ A0601", "Đổi tên Đức");
+        ghi("2020-12-31 23:59:59", "THEM_HO", "Hộ B_02", "giảm 10%");
+        ghi("2021-01-01 00:00:00", "SUA_HO", "Hộ A0601", "năm sau");
+
+        assertEquals(2, nhatKy.dem(nam2020(null)));
+        assertEquals(List.of("giảm 10%", "Đổi tên Đức"),
+                nhatKy.tim(nam2020(" "), null, 200).stream()
+                        .map(NhatKy::noiDung).toList());
+        assertEquals(1, nhatKy.dem(nam2020("doi ten duc")));
+        assertEquals(1, nhatKy.dem(nam2020("a0601")));
+        assertEquals(1, nhatKy.dem(nam2020("%")));
+        assertEquals(1, nhatKy.dem(nam2020("b_")));
+        assertEquals(0, nhatKy.dem(nam2020("A_601")));
+        assertEquals(1, nhatKy.dem(new LocNhatKy(LocalDate.of(2020, 1, 1),
+                LocalDate.of(2020, 12, 31), quanTri.tenDangNhap(),
+                ThaoTac.THEM_HO, null)));
+        assertEquals(0, nhatKy.dem(new LocNhatKy(null, null, "khac", null,
+                null)));
+        assertEquals(List.of(quanTri.tenDangNhap()),
+                nhatKy.cacNguoiThucHien());
+    }
+
+    /** Có dòng ghi thêm giữa hai lần tải thì phần sau không lặp dòng. */
+    @Test
+    void nhatKyTaiTungPhanKhongLapKhongSot() throws SQLException {
+        for (int i = 0; i < 5; i++) {
+            ghi("2020-06-01 08:00:00", "SUA_HO", "Hộ", "dòng " + i);
+        }
+        List<NhatKy> dau = nhatKy.tim(nam2020(null), null, 2);
+        ghi("2020-06-01 09:00:00", "SUA_HO", "Hộ", "dòng mới");
+        List<String> ketQua = new ArrayList<>(dau.stream()
+                .map(NhatKy::noiDung).toList());
+        nhatKy.tim(nam2020(null), dau.get(1).id(), 200)
+                .forEach(n -> ketQua.add(n.noiDung()));
+
+        assertEquals(List.of("dòng 4", "dòng 3", "dòng 2", "dòng 1",
+                "dòng 0"), ketQua);
+    }
+
+    private void phieu(int nam, int so, int hoId, String luc, String cach,
+            boolean daHuy) throws SQLException {
+        chay("INSERT INTO phieu_thu (nam, so, ho_id, tong_tien, hinh_thuc, "
+                + "nguoi_thu, thoi_diem, da_huy, nguoi_huy, thoi_diem_huy, "
+                + "ly_do_huy) VALUES (" + nam + ", " + so + ", " + hoId
+                + ", 1000, '" + cach + "', " + quanTri.id() + ", '" + luc
+                + "', " + daHuy + (daHuy ? ", " + quanTri.id() + ", '" + luc
+                        + "', 'Nhầm')" : ", NULL, NULL, NULL)"));
+    }
+
+    private List<String> soPhieu(LocPhieuThu loc) {
+        List<String> ketQua = bienLai.tim(loc, null, 200).stream()
+                .map(BienLai::soBienLai).toList();
+        assertEquals(ketQua.size(), bienLai.dem(loc));
+        return ketQua;
+    }
+
+    @Test
+    void phieuThuLocTheoThangTrangThaiHinhThucVaSoBienLai()
+            throws SQLException {
+        int hoB = themHo("B0601", "Trần Thị Lan", "001090000002");
+        phieu(2025, 7, hoA, "2025-11-30 23:59:59", "TIEN_MAT", false);
+        phieu(2025, 8, hoA, "2025-12-01 00:00:00", "TIEN_MAT", true);
+        phieu(2025, 9, hoB, "2025-12-31 23:59:59", "CHUYEN_KHOAN", false);
+        phieu(2026, 1, hoA, "2026-01-01 00:00:00", "TIEN_MAT", false);
+        YearMonth t12 = YearMonth.of(2025, 12);
+
+        assertEquals(4, soPhieu(MOI_PHIEU).size());
+        assertEquals(List.of("PT-2025-00009", "PT-2025-00008"),
+                soPhieu(new LocPhieuThu(t12, null, null, "")));
+        assertEquals(List.of("PT-2025-00008"),
+                soPhieu(new LocPhieuThu(t12, true, null, null)));
+        assertEquals(List.of("PT-2025-00009"), soPhieu(new LocPhieuThu(t12,
+                null, HinhThucThanhToan.CHUYEN_KHOAN, null)));
+        // Mã căn hộ tìm trong tháng, số biên lai tìm trong mọi tháng.
+        assertEquals(List.of("PT-2025-00008"),
+                soPhieu(new LocPhieuThu(t12, null, null, "a0601")));
+        assertEquals(List.of("PT-2025-00007"),
+                soPhieu(new LocPhieuThu(t12, null, null, "pt-2025-00007")));
+        assertEquals(List.of(),
+                soPhieu(new LocPhieuThu(t12, true, null, "00007")));
+        assertEquals(List.of(),
+                soPhieu(new LocPhieuThu(null, null, null, "%_")));
+        assertEquals(List.of(YearMonth.of(2026, 1), t12,
+                YearMonth.of(2025, 11)), bienLai.cacThangCoPhieu());
+    }
+
+    @Test
+    void phieuThuTaiTungPhanQuaMocNamTramPhieu() throws SQLException {
+        StringBuilder sql = new StringBuilder("INSERT INTO phieu_thu (nam, "
+                + "so, ho_id, tong_tien, hinh_thuc, nguoi_thu, thoi_diem) "
+                + "VALUES ");
+        for (int so = 1; so <= 520; so++) {
+            sql.append(so == 1 ? "" : ", ").append("(2025, ").append(so)
+                    .append(", ").append(hoA).append(", 1000, 'TIEN_MAT', ")
+                    .append(quanTri.id()).append(", '2025-12-05 08:00:00')");
+        }
+        chay(sql.toString());
+
+        List<BienLai> daCo = new ArrayList<>(
+                bienLai.tim(MOI_PHIEU, null, 200));
+        while (daCo.size() < bienLai.dem(MOI_PHIEU)) {
+            daCo.addAll(bienLai.tim(MOI_PHIEU,
+                    daCo.get(daCo.size() - 1).id(), 200));
+        }
+        assertEquals(520, daCo.stream().map(BienLai::id).distinct().count());
+        assertEquals("PT-2025-00001", daCo.get(519).soBienLai());
+    }
+
+    @Test
+    void timNguoiTrongToaNhaGomCaNguoiDaChuyenDi() throws SQLException {
+        int hoB = themHo("B0601", "Đinh Thị Đục", "001090000002");
+        chay("UPDATE nhan_khau SET trang_thai = 'DA_CHUYEN_DI' "
+                + "WHERE ho_id = " + hoB);
+        NhanKhauDaoJdbc dao = new NhanKhauDaoJdbc(nguon);
+
+        List<NguoiTimThay> duc = dao.timTrongToaNha("duc", 50);
+        assertEquals(List.of("Nguyễn Văn Đức", "Đinh Thị Đục"),
+                duc.stream().map(NguoiTimThay::hoTen).toList());
+        assertTrue(duc.get(0).dangO());
+        assertFalse(duc.get(1).dangO());
+        assertEquals("B0601", duc.get(1).maCanHo());
+        assertEquals(hoB, duc.get(1).hoId());
+        assertEquals(1, dao.timTrongToaNha("0000001", 50).size());
+        assertEquals(1, dao.timTrongToaNha("duc", 1).size());
+        assertEquals(0, dao.timTrongToaNha("%%", 50).size());
+        assertEquals(0, dao.timTrongToaNha("__", 50).size());
+    }
+}

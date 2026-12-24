@@ -117,3 +117,10 @@ Giả định 77–78 bổ sung ngày 24/12/2026, khi làm đủ các màn thố
 
 77. **Thống kê theo khoản thu (bổ sung cho giả định 45):** tính theo tháng của khoản, không theo ngày thu tiền, nên có thể khác Báo cáo thu. Phải thu lấy số tiền hiện tại của khoản, kể cả khoản đã sửa và hộ đã chuyển đi; khoản 0 đ không tính vào số hộ. Phải thu = Đã thu + Còn thiếu; tỷ lệ phần trăm làm tròn xuống. Khoản tự nguyện không có "còn thiếu"; trung bình chỉ chia cho hộ có tổng đóng góp lớn hơn 0 đ, tròn đến đồng.
 78. **Mức nợ ở Hộ nợ đọng (bổ sung cho giả định 25):** mặc định từ 3 tháng, có thể xem từ 1 hoặc 2 tháng. "Nợ từ tháng" là tháng cũ nhất còn khoản chưa đóng. Số điện thoại là số của hộ, hộ chưa ghi thì để "–".
+
+Giả định 79–82 bổ sung ngày 24/12/2026, khi làm đủ các màn tra cứu.
+
+79. **Tra cứu nhật ký (bổ sung cho giả định 44):** mở màn hiện 30 ngày gần nhất, tính cả hôm nay; hai đầu khoảng ngày đều được tính. Tìm không phân biệt hoa thường, dấu, và coi "đ" như "d"; ký tự % và _ tìm như chữ thường. Mỗi lần tải 200 dòng, mới nhất trước.
+80. **Danh sách phiếu thu:** tháng là tháng của ngày lập phiếu. Chữ gõ khớp mã căn hộ thì theo tháng đang chọn, khớp số biên lai thì tìm trong mọi tháng; bộ lọc trạng thái, hình thức luôn được áp dụng.
+81. **Tìm người trong cả tòa nhà:** cần ít nhất 2 ký tự, hiện tối đa 50 người, người đang ở xếp trước, gồm cả người đã chuyển đi. Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
+82. **Hình thức ở Báo cáo thu (bổ sung cho AC-050):** bộ lọc chỉ đổi danh sách trên màn. Đối chiếu quỹ và tệp Excel luôn tính cả tháng. Cột Hình thức nằm cuối tệp để các cột theo mẫu sổ cũ không đổi chỗ.

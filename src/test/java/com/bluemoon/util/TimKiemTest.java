@@ -2,6 +2,7 @@ package com.bluemoon.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,15 @@ class TimKiemTest {
         assertFalse(TimKiem.khop("Nguyễn Đức", "nguyen van"));
         assertFalse(TimKiem.khop(null, "nguyen"));
         assertFalse(TimKiem.khop("", "a"));
+    }
+
+    @Test
+    void mauLikeTimKyTuDacBietNhuChuThuong() {
+        assertEquals("%A0601%", TimKiem.mauLike(" A0601 "));
+        assertEquals("%10!%%", TimKiem.mauLike("10%"));
+        assertEquals("%a!_b!!%", TimKiem.mauLike("a_b!"));
+        assertNull(TimKiem.mauLike("  "));
+        assertNull(TimKiem.mauLike(null));
     }
 
     @Test

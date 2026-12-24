@@ -1,29 +1,53 @@
 package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.LocPhieuThu;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class BienLaiControllerTest {
 
-    @Test
-    void locTheoSoBienLaiHoacCanHo() {
-        BienLai phieu = new BienLai(1, "PT-2026-00012", "A0601", "Lê Văn C",
-                "TIEN_MAT", null, "Trần Thị B", 2, true,
-                LocalDateTime.of(2026, 12, 15, 9, 0), BigDecimal.ONE, 0,
-                false, null, null, null, List.of());
+    private static final YearMonth THANG_12 = YearMonth.of(2026, 12);
 
-        assertTrue(BienLaiController.khop(phieu, ""));
-        assertTrue(BienLaiController.khop(phieu, "00012"));
-        assertTrue(BienLaiController.khop(phieu, " a0601 "));
-        assertFalse(BienLaiController.khop(phieu, "A0602"));
-        assertFalse(BienLaiController.khop(phieu, "Trần"));
+    @Test
+    void cauBangTrongNoiViSaoKhongCoPhieu() {
+        assertEquals("Chưa có phiếu thu nào. Phiếu lập ở màn Thu phí sẽ "
+                + "hiện ở đây.", BienLaiController.cauBangTrong(
+                new LocPhieuThu(null, null, null, " ")));
+        assertEquals("Tháng 12/2026 chưa có phiếu thu nào. Phiếu lập ở màn "
+                + "Thu phí sẽ hiện ở đây.", BienLaiController.cauBangTrong(
+                new LocPhieuThu(THANG_12, null, null, "")));
+        String locKhongRa = "Không có phiếu nào khớp bộ lọc. Chọn “Tất cả "
+                + "các tháng” hoặc bỏ bớt điều kiện.";
+        assertEquals(locKhongRa, BienLaiController.cauBangTrong(
+                new LocPhieuThu(THANG_12, true, null, "")));
+        assertEquals(locKhongRa, BienLaiController.cauBangTrong(
+                new LocPhieuThu(null, null, null, "A0601")));
+    }
+
+    @Test
+    void chiTietGhiNguoiNopHinhThucVaTong() {
+        assertEquals("Căn hộ A0601, chủ hộ Lê Văn C. Người nộp: không ghi. "
+                + "Người thu: Trần Thị B. Tiền mặt, tổng 1 đ. Đã in 0 lần.",
+                BienLaiController.moTaChiTiet(phieu("TIEN_MAT", null,
+                        BigDecimal.ONE)));
+        assertEquals("Căn hộ A0601, chủ hộ Lê Văn C. Người nộp: Lê Văn D. "
+                + "Người thu: Trần Thị B. Phiếu không thu tiền.",
+                BienLaiController.moTaChiTiet(phieu(null, "Lê Văn D",
+                        BigDecimal.ZERO)));
+    }
+
+    private static BienLai phieu(String hinhThuc, String nguoiNop,
+            BigDecimal tong) {
+        return new BienLai(1, "PT-2026-00012", "A0601", "Lê Văn C",
+                hinhThuc, nguoiNop, "Trần Thị B", 2, true,
+                LocalDateTime.of(2026, 12, 15, 9, 0), tong, 0,
+                false, null, null, null, List.of());
     }
 
     @Test
