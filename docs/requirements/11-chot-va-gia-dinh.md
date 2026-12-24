@@ -112,3 +112,8 @@ Giả định 74–75 bổ sung ngày 23/12/2026, sau lượt kiểm tra theo va
 Giả định 76 bổ sung ngày 23/12/2026, sau lượt rà soát ba vai.
 
 76. **Mất kết nối đúng lúc lưu phiếu thu:** lỗi xảy ra trước khi gửi lệnh lưu thì chắc chắn chưa lưu. Lỗi ở chính lệnh lưu thì chưa biết, nên phần mềm mở kết nối mới, khóa dòng hộ để chờ giao dịch cũ kết thúc rồi tìm phiếu theo số biên lai, hộ, người thu, thời điểm và tổng tiền. Tìm thấy là đã lưu; không thấy là chưa lưu và thu lại được. Chưa kiểm được thì phần mềm giữ thông tin phiếu tới khi tắt ứng dụng, và không lập phiếu nào khác trước khi kiểm xong.
+
+Giả định 77–78 bổ sung ngày 24/12/2026, khi làm đủ các màn thống kê.
+
+77. **Thống kê theo khoản thu (bổ sung cho giả định 45):** tính theo tháng của khoản, không theo ngày thu tiền, nên có thể khác Báo cáo thu. Phải thu lấy số tiền hiện tại của khoản, kể cả khoản đã sửa và hộ đã chuyển đi; khoản 0 đ không tính vào số hộ. Phải thu = Đã thu + Còn thiếu; tỷ lệ phần trăm làm tròn xuống. Khoản tự nguyện không có "còn thiếu"; trung bình chỉ chia cho hộ có tổng đóng góp lớn hơn 0 đ, tròn đến đồng.
+78. **Mức nợ ở Hộ nợ đọng (bổ sung cho giả định 25):** mặc định từ 3 tháng, có thể xem từ 1 hoặc 2 tháng. "Nợ từ tháng" là tháng cũ nhất còn khoản chưa đóng. Số điện thoại là số của hộ, hộ chưa ghi thì để "–".

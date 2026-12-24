@@ -344,9 +344,16 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 ## 13. Nợ đọng, thống kê, báo cáo Excel
 
 - **Hộ nợ đọng:** các hộ còn nợ từ 3 tháng đã chốt trở lên, kể cả hộ đã chuyển
-  đi. Cột "Trong đó thu hộ" là phần tiền điện, nước, internet.
-- **Thống kê theo khoản thu:** chọn khoản, chọn tháng đã chốt (khoản tự nguyện
-  thì không cần chọn tháng), bấm **Xem thống kê** để xem tổng đã thu.
+  đi. Chọn **Nợ từ 1 tháng** hoặc **Nợ từ 2 tháng** để xem rộng hơn. Bảng có
+  số điện thoại và tháng nợ cũ nhất; "thu hộ" là phần tiền điện, nước,
+  internet. Bấm một hộ để xem từng khoản còn nợ ở bảng dưới. **Xuất Excel**
+  lưu danh sách đang xem để gọi điện nhắc nợ.
+- **Thống kê theo khoản thu:** mở màn là thấy mọi khoản bắt buộc của tháng chốt
+  gần nhất: phải thu, đã thu, còn thiếu. Bấm một dòng, hoặc chọn ở ô **Khoản
+  thu**, để xem hộ nào đã đóng, chưa đóng. Khoản tự nguyện tính cả đợt, chỉ
+  liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
+  của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể
+  khác Báo cáo thu.
 - **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
   Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp; xong thì bấm
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
