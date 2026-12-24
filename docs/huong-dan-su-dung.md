@@ -313,7 +313,8 @@ Thu tiền ở tab **Thu khoản bắt buộc**:
 5. Đối chiếu hộ và **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận
    thu**. Hộ nộp hết thì bấm **Thu tất cả**, đọc lại hộ, số khoản, tổng tiền,
    hình thức trong hộp hỏi rồi bấm nút **Thu …**; công nợ của hộ về 0. Bấm
-   **Hủy** thì chưa lưu gì.
+   **Hủy** thì chưa lưu gì. Lần nào bấm **Thu tất cả** phần mềm cũng hỏi như
+   vậy, kể cả khi lần trước mất mạng lúc lưu.
 
 ![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
 

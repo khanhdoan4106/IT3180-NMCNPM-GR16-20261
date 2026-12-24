@@ -105,11 +105,22 @@ public class ThuTienController {
             new BienLaiService(new BienLaiDaoJdbc()),
             this::chuaInDuoc, this::hienThanhCong);
 
+    /** Dùng các DAO JDBC mặc định. */
     public ThuTienController() {
-        PhieuThuDaoJdbc dao = new PhieuThuDaoJdbc();
-        traCuu = new TraCuuPhiService(new TraCuuPhiDaoJdbc());
-        dongGop = new DongGopService(new HoGiaDinhDaoJdbc(),
-                new KhoanPhiDaoJdbc(), dao);
+        this(new TraCuuPhiService(new TraCuuPhiDaoJdbc()),
+                new DongGopService(new HoGiaDinhDaoJdbc(),
+                        new KhoanPhiDaoJdbc(), new PhieuThuDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (test).
+     *
+     * @param traCuu đọc hộ và công nợ
+     * @param dongGop lập phiếu thu
+     */
+    ThuTienController(TraCuuPhiService traCuu, DongGopService dongGop) {
+        this.traCuu = traCuu;
+        this.dongGop = dongGop;
     }
 
     @FXML
@@ -340,8 +351,7 @@ public class ThuTienController {
         }
         Map<String, BigDecimal> cacQuy = new LinkedHashMap<>();
         phieu.tienQuy().forEach((ma, so) -> cacQuy.put(tenQuy.get(ma), so));
-        // Phiếu này đã đồng ý thu nhưng đứt mạng lúc lưu: chỉ kiểm lại.
-        if (phieuCuaForm != null || HopThoai.xacNhan("Thu tất cả của hộ "
+        if (HopThoai.xacNhan("Thu tất cả của hộ "
                 + oHo.getValue().maCanHo() + "?",
                 noiDungThuTatCa(oHo.getValue(), phieu.khoan().size(),
                         phieu.tongKhoan(), cacQuy,
@@ -445,6 +455,7 @@ public class ThuTienController {
             PhieuThu p = dongGop.thuTien(ho.hoId(), phieu.khoan(),
                     phieu.tienQuy(), oHinhThuc.getValue(), oNguoiNop.getText(),
                     oGhiChu.getText());
+            phieuCuaForm = null;
             xoaFormDaLuu();
             taiCongNo(ho);
             nhanNgayThu.textProperty().unbind();

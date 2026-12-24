@@ -70,6 +70,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
+- "Thu tất cả" lần nào cũng hỏi trước khi lập phiếu. Trước đây sau một lần đứt
+  mạng lúc lưu, các lần bấm sau lập phiếu ngay không hỏi, kể cả với hộ khác.
 Các lỗi chọn từ lượt kiểm tra toàn ứng dụng sau v2.0.1; không đổi cấu trúc
 CSDL.
 

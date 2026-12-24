@@ -611,6 +611,7 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-07 | Thu tất cả | Hộ nợ nhiều khoản, có gõ tiền quỹ | Chọn hình thức, bấm "Thu tất cả"; bấm Hủy, rồi làm lại và đồng ý | Hủy thì không lưu gì; đồng ý thì một phiếu đủ khoản và quỹ, công nợ về 0 | AC-033, AC-072 | `ThuTienControllerTest`, `PhieuThuDaoJdbcIT` |
 | TC-08 | Ba tab cùng dữ liệu | Phiếu nhập dở ở một tab | Lập phiếu ở tab này, chuyển sang tab kia | Tab kia đúng ngay; phiếu nhập dở còn nguyên | – | Chạy tay |
 | TC-09 | Thu tiền hộ này | Hộ còn nợ, hộ hết nợ | Chọn ở Tra cứu phí, bấm nút | Mở tab thu với hộ đã chọn; hết nợ thì nút mờ, có câu nói vì sao | – | `TraCuuPhiControllerTest` |
+| TC-10 | Thu tất cả sau khi đứt mạng | Phiếu hộ A đứt mạng lúc lưu | (a) Lưu lại được rồi Thu tất cả hộ B; (b) chuyển ngay sang hộ B rồi Thu tất cả; bấm Hủy ở hộp hỏi | Luôn hỏi trước; bấm Hủy thì không có phiếu nào của hộ B; phiếu hộ A đã lưu rồi thì không lập thêm | Giả định 85 | `ThuTatCaTest`, `DongGopDutMangTest` |
 
 ### 3.13. Nút và ô nhập có tác dụng
 
