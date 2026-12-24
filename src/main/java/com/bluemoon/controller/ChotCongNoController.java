@@ -61,6 +61,9 @@ public class ChotCongNoController {
     private static final DateTimeFormatter GIO_CHOT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final String KHONG_CO = "–";
+    /** Bảng hẹp hơn mức này thì bớt cột tiền gốc và ghi chú. */
+    private static final double BANG_HEP = 900;
+
     private static final String KIEU_O_SAI = "o-sai";
 
     private static final String NHAN_GHI_CHU = "Ghi chú / lý do";
@@ -82,8 +85,6 @@ public class ChotCongNoController {
     private Label thongBaoThanhCong;
     @FXML
     private Label lblCanhBao;
-    @FXML
-    private Label lblTieuDeBang;
     @FXML
     private Label lblTongBang;
     @FXML
@@ -183,6 +184,13 @@ public class ChotCongNoController {
         CotBang.hienDuNoiDung(cotKhoan, ChotCongNoController::nhanDaSua);
         CotBang.rutGonCoChuThich(cotGhiChu);
         CotBang.gianTheoBang(bangPhaiNop, cotChuHo, cotKhoan, cotGhiChu);
+        // Bảng hẹp: tiền gốc, ghi chú của khoản đã sửa đọc ở thanh kết khi
+        // chọn dòng.
+        bangPhaiNop.widthProperty().addListener((o, cu, moi) -> {
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            cotSoTienGoc.setVisible(rong);
+            cotGhiChu.setVisible(rong);
+        });
 
         nutSuaSoTien.disableProperty().bind(
                 bangPhaiNop.getSelectionModel().selectedItemProperty()
@@ -255,7 +263,9 @@ public class ChotCongNoController {
                                 + SoTien.dinhDangDong(pn.soTienGoc())
                         : ", từ " + SoTien.dinhDangDong(pn.soTienGoc())
                                 + " thành "
-                                + SoTien.dinhDangDong(pn.soTien()));
+                                + SoTien.dinhDangDong(pn.soTien()))
+                + (pn.ghiChu() == null || pn.ghiChu().isBlank() ? ""
+                        : ", ghi chú: " + pn.ghiChu().strip());
     }
 
     private static boolean laPhiXe(CachTinhPhi cachTinh) {
@@ -411,7 +421,6 @@ public class ChotCongNoController {
             return;
         }
         String ten = tenThang(thang);
-        lblTieuDeBang.setText("KHOẢN PHẢI NỘP THÁNG " + ten);
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
             danhSachThang = service.danhSachPhaiNop(thang);
@@ -419,20 +428,19 @@ public class ChotCongNoController {
             apDungLoc();
             if (dot.isPresent()) {
                 hienNhanThang(true);
-                lblTrangThaiThang.setText("Chốt lúc "
+                lblTrangThaiThang.setText("Lúc "
                         + dot.get().ngayChot().format(GIO_CHOT)
-                        + ", người chốt " + dot.get().tenNguoiChot() + ".");
+                        + ", " + dot.get().tenNguoiChot());
                 BigDecimal tong = BigDecimal.ZERO;
                 for (PhaiNop pn : danhSachThang) {
                     tong = tong.add(pn.soTien());
                 }
-                lblTongBang.setText(danhSachThang.size() + " khoản, tổng "
-                        + SoTien.dinhDangDong(tong) + ".");
+                lblTongBang.setText(SoTien.dinhDangDong(tong));
             } else {
                 hienNhanThang(false);
                 lblTrangThaiThang.setText("");
-                lblTongBang.setText("Tháng " + ten + " chưa chốt.");
-                lblBangTrong.setText("Tháng này chưa chốt công nợ. Bấm "
+                lblTongBang.setText("–");
+                lblBangTrong.setText("Tháng " + ten + " chưa chốt. Bấm "
                         + "“Chốt công nợ” để tạo khoản phải nộp.");
             }
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
@@ -442,7 +450,7 @@ public class ChotCongNoController {
             nhanTrangThaiThang.setVisible(false);
             lblTrangThaiThang.setText("");
             nhanSoDong.setText("");
-            lblTongBang.setText("");
+            lblTongBang.setText("–");
             hienLoi(e.getMessage());
         }
     }
@@ -493,7 +501,7 @@ public class ChotCongNoController {
                 + ")";
         VBox dau = HopThoai.phanDau("Sửa số tiền phải nộp",
                 "Hộ " + pn.maCanHo() + " – " + pn.tenKhoanPhi() + tenThang
-                        + ". Các ô có dấu * là bắt buộc.");
+                        + ".");
 
         Label giaTriChuHo = chiXem(pn.tenChuHo());
         Label giaTriGoc = chiXem(SoTien.dinhDangDong(pn.soTienGoc()));
