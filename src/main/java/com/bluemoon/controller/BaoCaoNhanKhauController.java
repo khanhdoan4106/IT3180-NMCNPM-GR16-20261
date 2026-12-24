@@ -88,9 +88,18 @@ public class BaoCaoNhanKhauController {
     private final BaoCaoNhanKhauService service =
             new BaoCaoNhanKhauService(new BaoCaoNhanKhauDaoJdbc());
 
+    /** Bề rộng bảng đủ mọi cột, theo loại báo cáo. */
+    private static final double DU_COT_TAM_VANG = 1000;
+    private static final double DU_COT_TAM_TRU = 1180;
+
+    /** Dưới mức này bảng tạm trú bớt cả cột số giấy. */
+    private static final double DU_COT_SO_GIAY = 920;
+
     @FXML private ComboBox<String> oLoai;
     @FXML private DatePicker oNgayBaoCao;
-    @FXML private Label tieuDeBang;
+    @FXML private Label soNguoi;
+    @FXML private Label soCanHo;
+    @FXML private Label cauKet;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotThuongTru;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotSoGiay;
     @FXML private Label thongBaoLoi;
@@ -116,6 +125,7 @@ public class BaoCaoNhanKhauController {
     /** Khởi tạo bộ điều khiển và mặc định báo cáo hôm nay. */
     @FXML
     private void initialize() {
+        bang.widthProperty().addListener((o, cu, moi) -> botCotTheoCo());
         thongBaoLoi.managedProperty().bind(
                 thongBaoLoi.visibleProperty());
         thongBaoThanhCong.managedProperty().bind(
@@ -154,10 +164,6 @@ public class BaoCaoNhanKhauController {
                 giaTri(d.getValue().soGiay())));
         CotBang.hienDuNoiDung(cotHoTen);
         CotBang.rutGonCoChuThich(cotThuongTru);
-        CotBang.rutGonCoChuThich(cotLyDo);
-        CotBang.rutGonCoChuThich(cotNoiDen);
-        CotBang.gianTheoBang(bang, cotHoTen, cotThuongTru, cotLyDo,
-                cotNoiDen);
     }
 
     private boolean tamTru() {
@@ -172,11 +178,25 @@ public class BaoCaoNhanKhauController {
     /** Đổi cột theo loại rồi lập lại, để bảng không lẫn hai loại. */
     private void doiLoai() {
         cotThuongTru.setVisible(tamTru());
-        cotSoGiay.setVisible(tamTru());
         cotNoiDen.setVisible(!tamTru());
-        tieuDeBang.setText("DANH SÁCH NHÂN KHẨU "
-                + tenLoai().toUpperCase(Locale.ROOT));
+        botCotTheoCo();
         taiBaoCao();
+    }
+
+    /** Cửa sổ hẹp bớt cột trên màn; bản in và tệp Excel vẫn đủ cột. */
+    private void botCotTheoCo() {
+        double rong = bang.getWidth();
+        boolean du = rong <= 0 || rong >= (tamTru() ? DU_COT_TAM_TRU
+                : DU_COT_TAM_VANG);
+        cotNgaySinh.setVisible(du);
+        cotCccd.setVisible(du);
+        cotSoGiay.setVisible(tamTru() && (du || rong >= DU_COT_SO_GIAY));
+    }
+
+    /** Cột có trong bản in, không phụ thuộc cửa sổ đang rộng hay hẹp. */
+    private boolean coTrongBanIn(TableColumn<DongBaoCaoNhanKhau, ?> cot) {
+        return cot.isVisible() || cot == cotNgaySinh || cot == cotCccd
+                || cot == cotSoGiay && tamTru();
     }
 
     private static String giaTri(String giaTri) {
@@ -204,7 +224,7 @@ public class BaoCaoNhanKhauController {
                     ? service.lapDanhSachTamTru(ngay)
                     : service.lapBaoCao(ngay);
             bang.setItems(FXCollections.observableArrayList(duLieu));
-            ngayBaoCaoIn.setText("Ngày báo cáo: " + ngay.format(NGAY));
+            ngayBaoCaoIn.setText(ngay.format(NGAY));
             ngayDaLap = ngay;
             CotBang.daTai(bang);
             if (duLieu.isEmpty()) {
@@ -228,6 +248,16 @@ public class BaoCaoNhanKhauController {
         boolean duocDung = ngayDaLap != null
                 && ngayDaLap.equals(oNgayBaoCao.getValue())
                 && !bang.getItems().isEmpty();
+        soNguoi.setText(ngayDaLap == null ? "–"
+                : String.valueOf(bang.getItems().size()));
+        soCanHo.setText(ngayDaLap == null ? "–" : String.valueOf(
+                bang.getItems().stream().map(DongBaoCaoNhanKhau::maCanHo)
+                        .distinct().count()));
+        cauKet.setText(duocDung ? "Bản in và tệp Excel có đủ ngày sinh, "
+                + "số CCCD." : ngayDaLap != null
+                        && !ngayDaLap.equals(oNgayBaoCao.getValue())
+                ? "Ngày đã đổi, bấm “Lập báo cáo” để in hoặc xuất."
+                : "Chưa có dữ liệu để in hoặc xuất.");
         nutXuatExcel.setDisable(!duocDung);
         nutIn.setDisable(!duocDung);
         // Mỗi lúc một nút chính: có báo cáo thì việc tiếp theo là in.
@@ -398,7 +428,7 @@ public class BaoCaoNhanKhauController {
      */
     private List<VBox> taoCacTrangIn(double rong, double cao) {
         List<TableColumn<DongBaoCaoNhanKhau, ?>> cot = bang.getColumns()
-                .stream().filter(TableColumn::isVisible).toList();
+                .stream().filter(this::coTrongBanIn).toList();
         List<List<String>> chu = new ArrayList<>();
         for (DongBaoCaoNhanKhau dong : bang.getItems()) {
             chu.add(cot.stream().map(c -> chuIn(c.getCellData(dong)))
@@ -443,7 +473,8 @@ public class BaoCaoNhanKhauController {
             List<TableColumn<DongBaoCaoNhanKhau, ?>> cot, int coChu,
             List<GridPane> cacDong, String soTrang) {
         VBox trang = new VBox(KHOANG_IN,
-                nhanIn(tieuDeBang.getText(), 18, true),
+                nhanIn("DANH SÁCH NHÂN KHẨU "
+                        + tenLoai().toUpperCase(Locale.ROOT), 18, true),
                 nhanIn("Ngày báo cáo: " + ngayDaLap.format(NGAY), 14, false),
                 dongIn(rongCot, cot.stream().map(TableColumn::getText)
                         .toList(), coChu, true));
