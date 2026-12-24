@@ -35,7 +35,7 @@
                      styleClass="nhan-ngang-o"/>
             <VBox spacing="4" HBox.hgrow="ALWAYS">
                 <ComboBox fx:id="oHo" prefWidth="360"
-                          promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
+                          promptText="Mã căn hộ, chủ hộ"/>
             </VBox>
             <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
         </HBox>
