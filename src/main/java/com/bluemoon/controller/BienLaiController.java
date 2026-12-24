@@ -54,11 +54,14 @@ public class BienLaiController {
     /** Bảng hẹp hơn mức này thì bớt cột, xem {@link #cauHinhBang}. */
     private static final double BANG_HEP = 1000;
 
+    /** Danh sách cạnh chi tiết: hình thức, ngày thu đọc ở chi tiết. */
+    private static final double BANG_RAT_HEP = 700;
+
     /**
      * Bề rộng khi bảng hẹp: số biên lai, tổng tiền, hình thức, ngày, trạng
      * thái.
      */
-    private static final double[] RONG_HEP = {156, 132, 74, 112, 142};
+    private static final double[] RONG_HEP = {170, 134, 74, 112, 158};
 
     private final BienLaiService bienLai;
     private final InBienLai inBienLai;
@@ -93,6 +96,7 @@ public class BienLaiController {
     @FXML private VBox khungChiTiet;
     @FXML private Label tieuDeChiTiet;
     @FXML private Label moTaPhieu;
+    @FXML private Label tongPhieu;
     @FXML private Label moTaPhieuDaHuy;
     @FXML private TableView<DongBienLai> bangKhoan;
     @FXML private TableColumn<DongBienLai, String> cotKhoan;
@@ -180,14 +184,19 @@ public class BienLaiController {
         CotBang.hienDuNoiDung(cotHinhThuc);
         List<TableColumn<BienLai, String>> cacCot = List.of(cotSo,
                 cotTong, cotHinhThuc, cotNgay, cotTrangThai);
-        List<Double> rong = cacCot.stream().map(TableColumn::getPrefWidth)
-                .toList();
+        // Cột đầu, cột cuối chừa thêm lề ở mép khung như CotBang.
+        double[] rong = cacCot.stream().mapToDouble(cot ->
+                cot.getPrefWidth() + (cot == cotSo || cot == cotTrangThai
+                        ? CotBang.LE_MEP : 0)).toArray();
         bangPhieu.widthProperty().addListener((o, cu, moi) -> {
             boolean hep = moi.doubleValue() < BANG_HEP;
             cotNguoiThu.setVisible(!hep);
             cotSoLanIn.setVisible(!hep);
+            boolean ratHep = moi.doubleValue() < BANG_RAT_HEP;
+            cotHinhThuc.setVisible(!ratHep);
+            cotNgay.setVisible(!ratHep);
             for (int i = 0; i < cacCot.size(); i++) {
-                cacCot.get(i).setPrefWidth(hep ? RONG_HEP[i] : rong.get(i));
+                cacCot.get(i).setPrefWidth(hep ? RONG_HEP[i] : rong[i]);
             }
         });
         bangPhieu.getSelectionModel().selectedItemProperty()
@@ -241,6 +250,7 @@ public class BienLaiController {
             CotBang.daTai(bangPhieu);
             bangTrong.setText(cauBangTrong(boLoc()));
             CotBang.napGiuCho(bangPhieu, trang.cacDong(), BienLai::id);
+            CotBang.chonDongDau(bangPhieu);
             hienSoDong(trang.tong());
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
             khongTaiDuoc(e.getMessage());
@@ -313,8 +323,10 @@ public class BienLaiController {
         if (phieu == null) {
             return;
         }
-        tieuDeChiTiet.setText("CHI TIẾT PHIẾU " + phieu.soBienLai());
-        moTaPhieu.setText(moTaChiTiet(phieu));
+        tieuDeChiTiet.setText("Phiếu " + phieu.soBienLai());
+        tongPhieu.setText(tien(phieu.tongTien()));
+        moTaPhieu.setText("Thu lúc " + NGAY_GIO.format(phieu.thoiDiem())
+                + ". " + moTaChiTiet(phieu));
         moTaPhieuDaHuy.setVisible(phieu.daHuy());
         moTaPhieuDaHuy.setText(phieu.daHuy()
                 ? "Phiếu đã hủy. " + moTaHuy(phieu) : "");
@@ -444,7 +456,7 @@ public class BienLaiController {
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
         VBox noiDung = new VBox(8, HopThoai.phanDau("Hủy phiếu thu",
-                moTaPhieuHuy(phieu) + "\nÔ có dấu * là bắt buộc."),
+                moTaPhieuHuy(phieu)),
                 nhanLyDo, oLyDo, loi);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
