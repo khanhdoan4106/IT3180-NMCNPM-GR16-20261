@@ -25,15 +25,18 @@ import com.bluemoon.util.GiaoDienThu;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -159,6 +162,57 @@ class NhanKhauControllerTest {
                     cot.getWidth() + " < " + canCo);
             return null;
         });
+    }
+
+    /** Đủ 12 chữ số CCCD ở ba cỡ cửa sổ, lúc mở màn và khi đang lọc. */
+    @Test
+    void soCccdLuonHienDu() throws Exception {
+        cacNguoi = IntStream.range(0, 60).mapToObj(i -> new CuDan(
+                new NhanKhau(i, 1, i < 40 ? "Nguyễn Văn Bình" : "Lê Hoa",
+                        LocalDate.of(1990, 1, 1), "NU",
+                        i % 9 == 0 ? null : "0382970007" + (10 + i % 80),
+                        "CON", LoaiCuTru.THUONG_TRU, null),
+                "PH-W0" + i, true, false, true)).toList();
+        for (int rong : new int[] {1120, 1366, 1920}) {
+            GiaoDienThu.chay(() -> {
+                moMan();
+                bang().getScene().getWindow().setWidth(rong);
+                return null;
+            });
+            for (String chuTim : new String[] {"", "binh", "038297000711"}) {
+                GiaoDienThu.chay(() -> {
+                    ((TextField) o.get("oTim")).setText(chuTim);
+                    bang().getScene().getRoot().layout();
+                    return null;
+                });
+                GiaoDienThu.chay(() -> {
+                    bang().getScene().getRoot().layout();
+                    assertEquals(List.of(), cccdBiCat(),
+                            rong + " “" + chuTim + "”");
+                    return null;
+                });
+            }
+        }
+    }
+
+    /** Chữ đang vẽ trong ô Số CCCD khác với số thật, tức là bị cắt. */
+    private List<String> cccdBiCat() {
+        List<String> biCat = new ArrayList<>();
+        int daXem = 0;
+        for (Node n : bang().lookupAll(".table-cell")) {
+            if (n instanceof TableCell<?, ?> oBang
+                    && oBang.getTableColumn() == o.get("cotCccd")
+                    && oBang.getText() != null
+                    && oBang.getText().length() == 12
+                    && oBang.lookup(".text") instanceof Text chu) {
+                daXem++;
+                if (!chu.getText().equals(oBang.getText())) {
+                    biCat.add(chu.getText());
+                }
+            }
+        }
+        assertTrue(daXem > 0, "Chưa thấy ô CCCD nào.");
+        return biCat;
     }
 
     @Test
