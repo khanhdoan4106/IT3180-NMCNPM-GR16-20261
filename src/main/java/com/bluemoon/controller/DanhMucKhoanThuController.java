@@ -6,6 +6,7 @@ import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.TrangThaiKhoanPhi;
+import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauTaoKhoanTuNguyen;
 import com.bluemoon.service.KhoanPhiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
@@ -61,6 +62,9 @@ public class DanhMucKhoanThuController {
     /** Danh sách cạnh chi tiết: chỉ giữ tên, mức thu, trạng thái. */
     private static final double BANG_HEP = 700;
 
+    /** Cửa sổ nhỏ nhất: "Đã đóng" ghi dưới tên khoản. */
+    private static final double BANG_NHO = 500;
+
     /** Dưới mức này bớt cột loại. */
     private static final double DU_COT_LOAI = 800;
 
@@ -81,7 +85,7 @@ public class DanhMucKhoanThuController {
     private Label thongBaoThanhCong;
 
     @FXML
-    private VBox khungChiTiet;
+    private ScrollPane khungChiTiet;
     @FXML
     private Label tenChiTiet;
     @FXML
@@ -268,7 +272,15 @@ public class DanhMucKhoanThuController {
             cotLoai.setVisible(moi.doubleValue() >= DU_COT_LOAI);
             cotTuNgay.setVisible(!hep);
             cotDenNgay.setVisible(!hep);
+            boolean nho = moi.doubleValue() < BANG_NHO;
+            if (nho == cotTrangThai.isVisible()) {
+                cotTrangThai.setVisible(!nho);
+                bangKhoanThu.refresh();
+            }
         });
+        CotBang.hienDuNoiDung(cotTen, kp -> cotTrangThai.isVisible()
+                || kp.trangThai() != TrangThaiKhoanPhi.DA_DONG ? null
+                : kp.trangThai().getTen());
 
         cauHinhBang();
         bangKhoanThu.getSelectionModel().selectedItemProperty()
@@ -320,7 +332,8 @@ public class DanhMucKhoanThuController {
                 : ". Từ " + Ngay.dinhDang(kp.tuNgay()) + (kp.denNgay() == null
                         ? "" : " đến " + Ngay.dinhDang(kp.denNgay()));
         return kp.loai().getTen() + ", " + kp.cachTinh().getTen()
-                .toLowerCase(VI_VN) + thoiGian + "."
+                .toLowerCase(VI_VN) + thoiGian + ". "
+                + kp.trangThai().getTen() + "."
                 + (kp.ghiChu() == null || kp.ghiChu().isBlank() ? ""
                         : " Ghi chú: " + kp.ghiChu().strip());
     }

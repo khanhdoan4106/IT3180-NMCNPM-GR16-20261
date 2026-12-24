@@ -17,6 +17,9 @@ final class HanNopTheoBang {
     /** Bảng hẹp hơn mức này thì ghi hạn nộp dưới tên khoản. */
     private static final double BANG_HEP = 600;
 
+    /** Hẹp hơn mức này thì ghi cả tháng sau tên khoản. */
+    private static final double BANG_NHO = 450;
+
     private HanNopTheoBang() {
     }
 
@@ -24,25 +27,32 @@ final class HanNopTheoBang {
      * Gắn cách hiện hạn nộp theo bề rộng bảng.
      *
      * @param bang bảng các khoản còn nợ
+     * @param cotThang cột tháng của khoản
      * @param cotKhoan cột tên khoản thu
      * @param cotHan cột hạn nộp
      * @param ten tên khoản thu của một dòng
      * @param han hạn nộp của một dòng
      * @param <S> kiểu dòng của bảng
      */
-    static <S> void gan(TableView<S> bang, TableColumn<S, String> cotKhoan,
-            TableColumn<S, String> cotHan, Function<S, String> ten,
+    static <S> void gan(TableView<S> bang, TableColumn<S, String> cotThang,
+            TableColumn<S, String> cotKhoan, TableColumn<S, String> cotHan,
+            Function<S, String> ten,
             Function<S, LocalDate> han) {
         cotKhoan.setCellValueFactory(d -> {
             S dong = d.getValue();
+            String nhan = ten.apply(dong) + (cotThang.isVisible() ? ""
+                    : " " + cotThang.getCellObservableValue(dong)
+                            .getValue());
             return new SimpleStringProperty(cotHan.isVisible()
-                    ? ten.apply(dong) : ten.apply(dong) + "\n"
+                    ? nhan : nhan + "\n"
                             + hanDuoiTen(han.apply(dong), LocalDate.now()));
         });
         bang.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
-            if (rong != cotHan.isVisible()) {
+            boolean nho = moi.doubleValue() < BANG_NHO;
+            if (rong != cotHan.isVisible() || nho == cotThang.isVisible()) {
                 cotHan.setVisible(rong);
+                cotThang.setVisible(!nho);
                 bang.refresh();
             }
         });

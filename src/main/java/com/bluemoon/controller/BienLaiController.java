@@ -39,6 +39,8 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -60,11 +62,17 @@ public class BienLaiController {
     /** Danh sách cạnh chi tiết: hình thức, ngày thu đọc ở chi tiết. */
     private static final double BANG_RAT_HEP = 700;
 
+    /** Cửa sổ nhỏ nhất: "Đã hủy" ghi dưới số biên lai. */
+    private static final double BANG_NHO = 500;
+
     /**
      * Bề rộng khi bảng hẹp: số biên lai, tổng tiền, hình thức, ngày, trạng
      * thái.
      */
     private static final double[] RONG_HEP = {170, 134, 74, 112, 158};
+
+    /** Như trên, cửa sổ nhỏ nhất: chỉ còn số biên lai, tổng tiền. */
+    private static final double[] RONG_NHO = {168, 156, 74, 112, 158};
 
     /** Như trên, khi hình thức và ngày thu vừa đủ một dòng. */
     private static final double[] RONG_VUA = {166, 136, 128, 164, 150};
@@ -99,7 +107,9 @@ public class BienLaiController {
     @FXML private TableColumn<BienLai, String> cotSoLanIn;
     @FXML private TableColumn<BienLai, String> cotTrangThai;
     @FXML private ScrollPane cuonTrang;
-    @FXML private VBox khungChiTiet;
+    @FXML private ScrollPane khungChiTiet;
+    @FXML private VBox dauPhieu;
+    @FXML private HBox hangTenPhieu;
     @FXML private Label tieuDeChiTiet;
     @FXML private Label moTaPhieu;
     @FXML private Label tongPhieu;
@@ -186,6 +196,9 @@ public class BienLaiController {
                 tien(c.getValue().soTien())));
         // Bảng hẹp: ngày giờ, hình thức xếp hai dòng; người thu và số lần
         // in xem ở khung chi tiết.
+        bangKhoan.minHeightProperty().bind(bangKhoan.prefHeightProperty());
+        CotBang.hienDuNoiDung(cotSo, phieu -> phieu.daHuy()
+                && !cotTrangThai.isVisible() ? DA_HUY : null);
         CotBang.hienDuNoiDung(cotNgay);
         CotBang.hienDuNoiDung(cotHinhThuc);
         List<TableColumn<BienLai, String>> cacCot = List.of(cotSo,
@@ -201,8 +214,21 @@ public class BienLaiController {
             boolean ratHep = moi.doubleValue() < BANG_RAT_HEP;
             cotHinhThuc.setVisible(!ratHep);
             cotNgay.setVisible(!ratHep);
-            double[] gon = moi.doubleValue() < BANG_VUA
-                    ? RONG_HEP : RONG_VUA;
+            boolean nho = moi.doubleValue() < BANG_NHO;
+            if (nho == cotTrangThai.isVisible()) {
+                cotTrangThai.setVisible(!nho);
+                bangPhieu.refresh();
+                // Số phiếu và tổng tiền không vừa một dòng thì xếp dọc.
+                ((Pane) tongPhieu.getParent()).getChildren()
+                        .remove(tongPhieu);
+                if (nho) {
+                    dauPhieu.getChildren().add(1, tongPhieu);
+                } else {
+                    hangTenPhieu.getChildren().add(tongPhieu);
+                }
+            }
+            double[] gon = nho ? RONG_NHO
+                    : moi.doubleValue() < BANG_VUA ? RONG_HEP : RONG_VUA;
             for (int i = 0; i < cacCot.size(); i++) {
                 cacCot.get(i).setPrefWidth(hep ? gon[i] : rong[i]);
             }

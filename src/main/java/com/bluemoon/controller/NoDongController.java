@@ -46,6 +46,9 @@ public class NoDongController {
     /** Danh sách cạnh chi tiết: điện thoại, nợ từ chỉ ghi ở chi tiết. */
     private static final double BANG_RAT_HEP = 700;
 
+    /** Cửa sổ nhỏ nhất: số tháng nợ, tiền thu hộ đọc ở chi tiết. */
+    private static final double BANG_NHO = 500;
+
     /** Bề rộng cột Tổng tiền nợ khi có thêm dòng tiền thu hộ. */
     private static final double RONG_KEM_THU_HO = 206;
 
@@ -150,6 +153,8 @@ public class NoDongController {
                 trangThai(d.getValue())));
         NhanTrangThai.gan(cotTrangThai);
         double rongTong = cotTongTienNo.getPrefWidth();
+        // Cột cuối chừa thêm lề ở mép khung như CotBang.
+        double rongNho = rongTong + CotBang.LE_MEP;
         cotTongTienNo.setCellFactory(c -> new TableCell<>() {
             @Override
             protected double computePrefHeight(double rongO) {
@@ -164,6 +169,7 @@ public class NoDongController {
                 HoNoDong ho = trong ? null : getTableRow().getItem();
                 setText(trong ? null : ho == null
                         || cotTienThuHo.isVisible()
+                        || !cotSoThangNo.isVisible()
                         || ho.tienThuHo().signum() == 0 ? tien
                         : tien + "\nthu hộ "
                                 + SoTien.dinhDangDong(ho.tienThuHo()));
@@ -176,6 +182,13 @@ public class NoDongController {
                 cotTienThuHo.setVisible(rong);
                 cotTongTienNo.setPrefWidth(
                         rong ? rongTong : RONG_KEM_THU_HO);
+                bang.refresh();
+            }
+            boolean nho = moi.doubleValue() < BANG_NHO;
+            if (nho == cotSoThangNo.isVisible()) {
+                cotSoThangNo.setVisible(!nho);
+                cotTongTienNo.setPrefWidth(nho ? rongNho
+                        : rong ? rongTong : RONG_KEM_THU_HO);
                 bang.refresh();
             }
             boolean vua = moi.doubleValue() >= BANG_RAT_HEP;
@@ -200,7 +213,7 @@ public class NoDongController {
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
                 Ngay.hanNopMotDong(d.getValue().hanNop(),
                         LocalDate.now())));
-        HanNopTheoBang.gan(bangKhoan, cotKhoan, cotHanNop,
+        HanNopTheoBang.gan(bangKhoan, cotThang, cotKhoan, cotHanNop,
                 KhoanNo::nhanKhoanPhi, KhoanNo::hanNop);
     }
 
@@ -302,6 +315,8 @@ public class NoDongController {
                 + " tháng)" + (ho.soDienThoai() == null
                         || ho.soDienThoai().isBlank() ? ""
                         : ", điện thoại " + ho.soDienThoai())
+                + (ho.tienThuHo().signum() == 0 ? "" : ", trong đó thu hộ "
+                        + SoTien.dinhDangDong(ho.tienThuHo()))
                 + (ho.dangO() ? "" : ". " + CHUYEN_DI);
     }
 

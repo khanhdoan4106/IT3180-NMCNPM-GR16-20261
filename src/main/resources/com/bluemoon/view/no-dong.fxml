@@ -42,7 +42,7 @@
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-            <ChiaDoi>
+            <ChiaDoi nguong="740" tyLeHep="0.5">
                 <VBox styleClass="phan-danh-sach">
                     <TableView fx:id="bang" VBox.vgrow="ALWAYS">
                         <placeholder>

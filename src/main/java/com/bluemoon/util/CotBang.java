@@ -32,6 +32,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
 /**
  * Bề rộng cột bảng theo ui.md (quy tắc cột bảng): cột nội dung cố định
@@ -386,6 +387,21 @@ public final class CotBang {
                 // chữ là một dòng: hỏi lại theo bề rộng cột.
                 return super.computePrefHeight(
                         rong > 0 ? rong : cot.getWidth()) + 2 * LE_DOC_O;
+            }
+
+            @Override
+            protected void layoutChildren() {
+                super.layoutChildren();
+                // JavaFX căn chữ vào giữa nhãn bên dưới; đưa về mép trái.
+                if (getGraphic() == null) {
+                    return;
+                }
+                for (Node n : getChildren()) {
+                    if (n instanceof Text chu) {
+                        chu.setLayoutX(hangNhan.getLayoutX()
+                                - chu.getLayoutBounds().getMinX());
+                    }
+                }
             }
 
             @Override

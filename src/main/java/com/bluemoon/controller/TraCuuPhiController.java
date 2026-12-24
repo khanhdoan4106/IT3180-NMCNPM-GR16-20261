@@ -40,11 +40,14 @@ public class TraCuuPhiController {
     /** Danh sách hẹp hơn mức này thì bớt cột trạng thái. */
     private static final double BANG_HEP = 700;
 
+    /** Cửa sổ nhỏ nhất: số khoản nợ đọc ở chi tiết. */
+    private static final double BANG_NHO = 500;
+
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final NumberFormat DINH_DANG_TIEN =
             NumberFormat.getNumberInstance(VI_VN);
     private static final String CHUA_CHON_HO =
-            "Chọn một hộ ở bảng trên để xem công nợ.";
+            "Chọn một hộ trong danh sách để xem công nợ.";
     private static final String HET_NO =
             "Hộ không còn khoản thu bắt buộc nào chưa đóng.";
 
@@ -73,6 +76,7 @@ public class TraCuuPhiController {
     @FXML private TableColumn<KhoanNo, String> cotTenKhoanPhi;
     @FXML private TableColumn<KhoanNo, String> cotHanNop;
     @FXML private TableColumn<KhoanNo, String> cotSoTien;
+    @FXML private Label nhanConNo;
     @FXML private Label nhanTongCongNo;
     @FXML private Button nutThu;
     @FXML private Label nhanVaoThu;
@@ -223,6 +227,7 @@ public class TraCuuPhiController {
                 cotTrangThaiHo.setVisible(rong);
                 bangHo.refresh();
             }
+            cotSoKhoanNo.setVisible(moi.doubleValue() >= BANG_NHO);
         });
         cotTrangThaiHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
@@ -240,7 +245,7 @@ public class TraCuuPhiController {
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
                 Ngay.hanNopMotDong(d.getValue().hanNop(),
                         LocalDate.now())));
-        HanNopTheoBang.gan(bangKhoanNo, cotTenKhoanPhi, cotHanNop,
+        HanNopTheoBang.gan(bangKhoanNo, cotDotThu, cotTenKhoanPhi, cotHanNop,
                 KhoanNo::nhanKhoanPhi, KhoanNo::hanNop);
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangTien(d.getValue().soTien())));
@@ -308,6 +313,8 @@ public class TraCuuPhiController {
             bangKhoanNo.setPlaceholder(new Label(HET_NO));
             bangKhoanNo.getItems().setAll(kq.cacKhoanNo());
             nhanTongCongNo.setText(dinhDangTien(kq.tongNo()));
+            nhanConNo.setText(kq.cacKhoanNo().isEmpty() ? "Còn nợ"
+                    : "Còn nợ " + kq.cacKhoanNo().size() + " khoản");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             bangKhoanNo.getItems().clear();
             nhanTongCongNo.setText("–");
@@ -323,6 +330,7 @@ public class TraCuuPhiController {
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         bangKhoanNo.getItems().clear();
         nhanTongCongNo.setText(dinhDangTien(BigDecimal.ZERO));
+        nhanConNo.setText("Còn nợ");
     }
 
     /**

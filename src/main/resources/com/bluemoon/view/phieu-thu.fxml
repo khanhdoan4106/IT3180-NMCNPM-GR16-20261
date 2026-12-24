@@ -48,7 +48,7 @@
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-            <ChiaDoi>
+            <ChiaDoi nguong="740">
                 <VBox styleClass="phan-danh-sach">
                     <TableView fx:id="bangPhieu" VBox.vgrow="ALWAYS">
                         <placeholder>
@@ -78,33 +78,38 @@
                         </columns>
                     </TableView>
                 </VBox>
-                <VBox fx:id="khungChiTiet" styleClass="phan-chi-tiet">
-                    <VBox styleClass="dau-chi-tiet">
-                        <HBox alignment="CENTER_LEFT">
-                            <Label fx:id="tieuDeChiTiet"
-                                   styleClass="ten-chi-tiet"
-                                   maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
-                            <Label fx:id="tongPhieu" minWidth="-Infinity"
-                                   styleClass="so-quan-trong"/>
-                        </HBox>
-                        <Label fx:id="moTaPhieu" styleClass="chu-goi-y"
-                               wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="moTaPhieuDaHuy"
-                               styleClass="thong-bao-canh-bao"
-                               wrapText="true" minHeight="-Infinity"
-                               visible="false"/>
+                <!-- Phần chi tiết cuộn cả khối, bảng khoản không cuộn riêng. -->
+                <ScrollPane fx:id="khungChiTiet" styleClass="cuon-form"
+                            fitToWidth="true" fitToHeight="true"
+                            hbarPolicy="NEVER">
+                    <VBox styleClass="phan-chi-tiet">
+                        <VBox fx:id="dauPhieu" styleClass="dau-chi-tiet">
+                            <HBox fx:id="hangTenPhieu" alignment="CENTER_LEFT">
+                                <Label fx:id="tieuDeChiTiet"
+                                       styleClass="ten-chi-tiet"
+                                       maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="tongPhieu" minWidth="-Infinity"
+                                       styleClass="so-quan-trong"/>
+                            </HBox>
+                            <Label fx:id="moTaPhieu" styleClass="chu-goi-y"
+                                   wrapText="true" minHeight="-Infinity"/>
+                            <Label fx:id="moTaPhieuDaHuy"
+                                   styleClass="thong-bao-canh-bao"
+                                   wrapText="true" minHeight="-Infinity"
+                                   visible="false"/>
+                        </VBox>
+                        <TableView fx:id="bangKhoan" VBox.vgrow="ALWAYS">
+                            <columns>
+                                <TableColumn fx:id="cotKhoan" text="Khoản thu"
+                                             styleClass="cot-nhan-dien"
+                                             prefWidth="420" minWidth="130"/>
+                                <TableColumn fx:id="cotSoTien" text="Số tiền"
+                                             styleClass="cot-so, cot-tien"
+                                             prefWidth="142"/>
+                            </columns>
+                        </TableView>
                     </VBox>
-                    <TableView fx:id="bangKhoan" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="cotKhoan" text="Khoản thu"
-                                         styleClass="cot-nhan-dien"
-                                         prefWidth="420" minWidth="160"/>
-                            <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                         styleClass="cot-so, cot-tien"
-                                         prefWidth="142"/>
-                        </columns>
-                    </TableView>
-                </VBox>
+                </ScrollPane>
             </ChiaDoi>
         </ScrollPane>
         <HBox styleClass="thanh-ket">

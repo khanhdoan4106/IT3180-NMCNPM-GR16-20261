@@ -41,6 +41,9 @@ public class QuanLyTaiKhoanController {
     /** Danh sách hẹp hơn mức này thì bớt cột số điện thoại. */
     private static final double BANG_HEP = 760;
 
+    /** Cửa sổ nhỏ nhất: "Đã khóa" ghi dưới họ tên. */
+    private static final double BANG_NHO = 500;
+
     private static final String KIEU_LOI = "thong-bao-loi";
     private static final String KIEU_THANH_CONG = "thong-bao-thanh-cong";
 
@@ -93,8 +96,16 @@ public class QuanLyTaiKhoanController {
         moTaBang.textProperty().bind(Bindings.createStringBinding(
                 () -> bangTaiKhoan.getItems().size() + " tài khoản",
                 bangTaiKhoan.getItems()));
-        bangTaiKhoan.widthProperty().addListener((o, cu, moi) ->
-                cotSoDienThoai.setVisible(moi.doubleValue() >= BANG_HEP));
+        bangTaiKhoan.widthProperty().addListener((o, cu, moi) -> {
+            cotSoDienThoai.setVisible(moi.doubleValue() >= BANG_HEP);
+            boolean nho = moi.doubleValue() < BANG_NHO;
+            if (nho == cotTrangThai.isVisible()) {
+                cotTrangThai.setVisible(!nho);
+                bangTaiKhoan.refresh();
+            }
+        });
+        CotBang.hienDuNoiDung(cotHoTen, tk -> cotTrangThai.isVisible()
+                || tk.hoatDong() ? null : trangThai(tk));
         khungChiTiet.managedProperty().bind(
                 khungChiTiet.visibleProperty());
         bangTaiKhoan.setPlaceholder(new Label("Chưa có tài khoản nào."));

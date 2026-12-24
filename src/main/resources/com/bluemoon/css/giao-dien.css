@@ -1498,9 +1498,19 @@
     -fx-font-family: "Be Vietnam Pro SemiBold";
 }
 
-/* Dòng cộng cuối bảng. */
-.table-row-cell:tong .table-cell {
+/* Dòng tổng cộng đứng yên dưới bảng, số thẳng cột với bảng. */
+.dong-tong {
+    -fx-padding: 9 0 9 0;
+    -fx-background-color: -mau-vien-mo, -mau-dong-xen-ke;
+    -fx-background-insets: 0, 1 0 0 0;
+}
+
+.dong-tong > HBox > .label {
     -fx-font-weight: bold;
+}
+
+.dong-tong > .chu-goi-y {
+    -fx-padding: 0 20 0 20;
 }
 
 /* Bảng bấm một dòng là mở chi tiết. */
@@ -1508,11 +1518,9 @@
     -fx-cursor: hand;
 }
 
-.bam-duoc .table-row-cell:filled:tong {
-    -fx-cursor: default;
-}
-
 .table-view .placeholder .label {
+    -fx-padding: 0 20 0 20;
+    -fx-text-alignment: center;
     -fx-text-fill: -mau-chu-phu;
 }
 
@@ -1602,6 +1610,10 @@
 /* Hàng nhãn lọc: thấp để nhường chỗ cho bảng. */
 .phan.thap {
     -fx-padding: 8 20 8 20;
+}
+
+.dau-chi-tiet.ngang {
+    -fx-spacing: 12;
 }
 
 .dau-chi-tiet.ngang,

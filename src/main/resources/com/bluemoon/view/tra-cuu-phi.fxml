@@ -38,15 +38,15 @@
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-            <ChiaDoi>
+            <ChiaDoi nguong="740" tyLeHep="0.5">
                 <VBox styleClass="phan-danh-sach">
                     <TableView fx:id="bangHo" VBox.vgrow="ALWAYS">
                         <columns>
-                            <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ"
-                                         prefWidth="96" styleClass="cot-ma"/>
+                            <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ"
+                                         prefWidth="72" styleClass="cot-ma"/>
                             <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                          styleClass="cot-nhan-dien"
-                                         prefWidth="240" minWidth="150"/>
+                                         prefWidth="240" minWidth="110"/>
                             <TableColumn fx:id="cotSoKhoanNo"
                                          text="Số&#10;khoản nợ"
                                          prefWidth="90" styleClass="cot-so"/>
@@ -70,7 +70,8 @@
                                    visible="false"/>
                         </VBox>
                         <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
-                            <Label text="Còn nợ" styleClass="nhan-truong"/>
+                            <Label fx:id="nhanConNo" text="Còn nợ"
+                                   styleClass="nhan-truong"/>
                             <Label fx:id="nhanTongCongNo" text="0 đ"
                                    styleClass="so-quan-trong"/>
                         </VBox>
