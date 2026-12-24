@@ -356,6 +356,7 @@ public class ThongKeKhoanThuController {
             }
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             chonThang.getItems().clear();
+            cacThe(khoan == MOI_KHOAN, theoThang);
             hienLoi(loi);
             return;
         } finally {

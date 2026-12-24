@@ -241,6 +241,7 @@ public class ThongBaoPhiController {
             bangHo.getItems().clear();
             CotBang.chuaTaiDuoc(bangHo);
             nhanSoDong.setText("");
+            lblTongBang.setText("–");
             nutInTatCa.setDisable(true);
             hienLoi(e.getMessage());
         }

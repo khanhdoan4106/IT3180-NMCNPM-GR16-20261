@@ -224,7 +224,6 @@ public class BaoCaoNhanKhauController {
                     ? service.lapDanhSachTamTru(ngay)
                     : service.lapBaoCao(ngay);
             bang.setItems(FXCollections.observableArrayList(duLieu));
-            ngayBaoCaoIn.setText(ngay.format(NGAY));
             ngayDaLap = ngay;
             CotBang.daTai(bang);
             if (duLieu.isEmpty()) {
@@ -248,6 +247,8 @@ public class BaoCaoNhanKhauController {
         boolean duocDung = ngayDaLap != null
                 && ngayDaLap.equals(oNgayBaoCao.getValue())
                 && !bang.getItems().isEmpty();
+        ngayBaoCaoIn.setText(ngayDaLap == null ? "–"
+                : ngayDaLap.format(NGAY));
         soNguoi.setText(ngayDaLap == null ? "–"
                 : String.valueOf(bang.getItems().size()));
         soCanHo.setText(ngayDaLap == null ? "–" : String.valueOf(
