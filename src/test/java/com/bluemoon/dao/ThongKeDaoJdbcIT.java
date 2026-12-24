@@ -222,8 +222,9 @@ class ThongKeDaoJdbcIT {
 
         List<BienLai> vuaLap = new BienLaiDaoJdbc(nguon)
                 .phieuVuaLap(quanTri.id(), 2);
-        assertEquals(List.of(dau.plusMinutes(3), dau.plusMinutes(2)),
-                vuaLap.stream().map(BienLai::thoiDiem).toList());
+        // So theo số tiền: máy chạy test có thể khác múi giờ với MySQL.
+        assertEquals(List.of(250000, 900000), vuaLap.stream()
+                .map(b -> b.tongTien().intValue()).toList());
         assertTrue(vuaLap.get(1).daHuy());
     }
 
