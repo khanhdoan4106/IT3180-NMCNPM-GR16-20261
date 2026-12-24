@@ -44,8 +44,10 @@ Bấm một thẻ (hoặc Tab tới thẻ rồi nhấn Enter) để mở màn li
 dùng màn đó.
 
 Bên dưới là biểu đồ thu phí 6 tháng gần nhất, tính theo tháng của khoản, không
-gồm quỹ và thu hộ. Con số trên đầu mỗi cột là tỷ lệ đã thu của tháng đó; rê
-chuột vào cột để thấy số tiền đủ. Tháng nào quên chốt thì có dòng nhắc ở trên
+gồm quỹ và thu hộ. Xanh lá là thu đúng hạn, cam là thu trễ hạn, đỏ có sọc là còn
+nợ. Con số trên đầu mỗi cột là tỷ lệ đã thu của tháng đó; rê chuột vào cột để
+thấy phải thu, đã thu, còn nợ. Bấm một cột để xem từng khoản của tháng đó.
+Tháng chưa chốt là khung nét đứt. Tháng nào quên chốt thì có dòng nhắc ở trên
 cùng, bấm nút cạnh đó để mở đúng tháng.
 
 ![Trang chính của Quản trị viên](anh/huong-dan-su-dung/trang-chinh.png)
@@ -414,22 +416,27 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   đi. Chọn **Nợ từ 1 tháng** hoặc **Nợ từ 2 tháng** để xem rộng hơn; không hộ nào
   nợ từ 3 tháng thì có sẵn nút xem mức 1 tháng. Bảng có
   số điện thoại và tháng nợ cũ nhất; "thu hộ" là phần tiền điện, nước,
-  internet. Bấm một hộ để xem từng khoản còn nợ ở bên cạnh. **Xuất Excel**
+  internet. Biểu đồ đếm số hộ theo số tháng nợ (cam 1–2 tháng, đỏ từ 3 tháng);
+  bấm một cột để chỉ xem các hộ đó, bấm **Bỏ lọc** để xem lại tất cả. Bấm một hộ
+  để xem từng khoản còn nợ ở bên cạnh. **Xuất Excel**
   lưu danh sách đang xem để gọi điện nhắc nợ.
 - **Thống kê theo khoản thu:** mở màn là thấy mọi khoản bắt buộc của tháng chốt
   gần nhất: phải thu, đã thu, còn thiếu; dòng **Tổng cộng** luôn nằm dưới
   bảng. Bấm một dòng, hoặc chọn ở ô **Khoản
-  thu**, để xem hộ nào đã đóng, chưa đóng. Khoản tự nguyện tính cả đợt, chỉ
+  thu**, để xem hộ nào đã đóng, chưa đóng. Biểu đồ dưới bảng so sánh phần đã thu
+  và còn thiếu của các khoản, bấm một thanh để chọn khoản đó. Khoản tự nguyện tính cả đợt, chỉ
   liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
   của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể
   khác Báo cáo thu.
 - **Báo cáo thu:** mở ở tháng này, chưa có phiếu thì mở tháng gần nhất có phiếu.
-  Chọn tháng khác thì danh sách đổi ngay.
+  Chọn tháng khác thì danh sách đổi ngay. Biểu đồ cho biết mỗi ngày thu bao nhiêu
+  tiền mặt, chuyển khoản.
   Bấm **Xuất Excel** ở góc dưới bên phải, chọn nơi lưu tệp; xong thì bấm
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
   tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai. Ô **Hình thức** chỉ lọc
-  danh sách trên màn; dải số tổng và tệp Excel luôn tính cả tháng.
-- **Đối chiếu quỹ:** dùng dải số ngay dưới ô chọn tháng của Báo cáo thu. So **Tiền mặt**
+  danh sách và biểu đồ trên màn; dải số tổng và tệp Excel luôn tính cả tháng.
+- Cửa sổ thấp thì biểu đồ tự thu lại, bấm **Hiện biểu đồ** để mở.
+- **Đối chiếu quỹ:** dùng dải số cạnh biểu đồ của Báo cáo thu. So **Tiền mặt**
   với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.
   **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ở ô bên cạnh.
 
