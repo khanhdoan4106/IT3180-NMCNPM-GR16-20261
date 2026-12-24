@@ -13,6 +13,7 @@
 <?import com.bluemoon.util.BieuDoCotCoNhan?>
 <?import com.bluemoon.util.DinhDangSoTruc?>
 <?import com.bluemoon.util.HinhBieuTuong?>
+<?import com.bluemoon.util.NutGiaiThich?>
 
 <!-- Trang chính: số liệu cư dân, thu tháng và công nợ sáu tháng. -->
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -20,12 +21,8 @@
       fx:controller="com.bluemoon.controller.TrangChinhController"
       styleClass="trang">
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
-            <Label text="Trang chính" styleClass="tieu-de-trang"/>
-            <Label text="Số liệu cư dân và tình hình thu phí."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
+        <Label text="Trang chính" styleClass="tieu-de-trang"
+               maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity"
@@ -101,21 +98,16 @@
             </GridPane>
             <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
             <VBox fx:id="khungTacVuNhanh" styleClass="khung">
-                <VBox styleClass="dau-khung">
-                    <Label text="TÁC VỤ NHANH" styleClass="tieu-de-khung"/>
-                    <Label text="Mở nhanh các việc làm hằng ngày."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                </VBox>
+                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"/>
                 <FlowPane fx:id="hangTacVuNhanh" styleClass="hang-thao-tac"/>
             </VBox>
             <VBox styleClass="khung" spacing="8" VBox.vgrow="ALWAYS">
-                <VBox styleClass="dau-khung">
-                    <Label text="THU PHÍ 6 THÁNG GẦN NHẤT" styleClass="tieu-de-khung"/>
-                    <Label text="Tính theo tháng của khoản, không gồm quỹ tự nguyện và thu hộ."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                </VBox>
+                <HBox styleClass="hang-nhan">
+                    <Label text="Thu phí 6 tháng gần nhất"
+                           styleClass="tieu-de-khung"/>
+                    <NutGiaiThich tieuDe="Số liệu biểu đồ"
+                                  noiDung="Tính theo tháng của khoản, không theo tháng thu tiền.&#10;Không gồm quỹ tự nguyện và thu hộ.&#10;Số trên đầu cột là tỷ lệ đã thu của tháng đã chốt."/>
+                </HBox>
                 <Label fx:id="congNoThangNay" styleClass="gia-tri-chi-xem"
                        wrapText="true" minHeight="-Infinity"/>
                 <!-- ui.md "Quy tắc biểu đồ": đơn vị trục Y nằm ngang ở đầu
