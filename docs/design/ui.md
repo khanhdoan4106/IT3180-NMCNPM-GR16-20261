@@ -58,8 +58,8 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   (`HopThoai.chonSanNutAnToan`), nên nhấn Enter là không làm gì.
 - Bấm một nút hai lần liên tiếp trong 400 ms chỉ tính một lần
   (`GiaoDienChung.chongLapLai`).
-- Màn đăng nhập và tab Tạo tài khoản chia đôi: trái nền màu menu có logo
-  và câu giới thiệu, phải là form.
+- Màn đăng nhập chia đôi: trái nền màu menu có logo và câu giới thiệu, phải
+  là form.
 - Kích thước theo Bộ bài tập: màn hình chính 1440×1024; đăng nhập và các
   màn hình chức năng 1120×645. Mọi màn phải dùng được ở 1120×645, không mất
   nút hay bị cắt chữ.
@@ -95,14 +95,17 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   dưới ô.
   Không dùng `Alert` trực tiếp vì sẽ hiện biểu tượng và nền mặc định của
   JavaFX.
-- Phím Enter trong ô chữ chỉ chạy nút của khung chứa ô đó (nút lưu ở hàng
-  tiêu đề nếu khung là form chính), không chạy nút của khung khác trên cùng
-  màn. Ô ngày và danh sách chọn dùng Enter để nhận giá trị.
-- Nút lưu của form ở hàng tiêu đề ghi "Lưu …" (vd "Lưu hộ gia đình").
-- Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thì form thu gọn, danh
-  sách nằm ngay dưới hàng tiêu đề. Nút chính là "Thêm hộ gia đình", "Thêm
-  thành viên", "Tạo khoản thu"; bấm nút đó hoặc bấm Sửa thì form mở, nút chính
-  đổi thành nút "Lưu …". Lưu lỗi thì form vẫn mở; lưu xong hoặc bấm "Hủy thêm",
+- Phím Enter trong ô chữ chỉ chạy nút của phần chứa ô đó (nút lưu ở thanh kết
+  nếu là form chính, nút riêng nếu là `khoi-viec`), không chạy nút của phần
+  khác trên cùng màn. Ô ngày và danh sách chọn dùng Enter để nhận giá trị.
+- Nút lưu của form ở thanh kết ghi "Lưu …" (vd "Lưu hộ gia đình").
+- Màn có form (Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, Phương tiện, Danh mục
+  khoản thu): mở màn thì form thu gọn, thấy danh sách ngay. Nút chính là "Thêm
+  hộ gia đình", "Đăng ký phương tiện"…; bấm nút đó hoặc bấm Sửa thì form mở
+  (`phan-form`) phía trên danh sách, trong cùng khung. Hai thanh kết thay nhau:
+  `ketDanhSach` (nút của dòng đang chọn, nút mở form) và `ketForm` (nút hủy,
+  nút "Lưu …"). Form dài chia nhóm ô (`nhom-o`) có tiêu đề nhỏ: Thông tin
+  chính, Giấy tờ, Cư trú, Khác. Lưu lỗi thì form vẫn mở; lưu xong hoặc bấm "Hủy thêm",
   "Hủy sửa" thì thu lại. Dùng `FormThuGon`.
 - Bảng: ô không có giá trị hiện "–" (`CotBang.O_TRONG`), ô trống luôn xếp ở
   cuối. Cột đang xếp chừa thêm chỗ cho mũi tên, thôi xếp thì về bề rộng cũ.
@@ -126,7 +129,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   Trước khi lưu, Controller gọi `Ngay.hopLe(...)` với mọi ô ngày của form;
   đặt ngày từ mã thì dùng `Ngay.dat(...)`.
 - Form dài: phần ô nhập cuộn được, thông báo và hàng nút luôn nhìn thấy ở
-  cuối khung, hoặc nút chính ở hàng tiêu đề trang.
+  thanh kết.
 
 ## Khung liền
 
@@ -143,6 +146,9 @@ mảnh và nền nhạt. Từ trên xuống:
 | Thanh kết | `thanh-ket` | Trái: tổng tiền hoặc tình trạng; phải: nút chính. Nằm ngoài vùng cuộn nên luôn thấy |
 
 - Danh sách cạnh chi tiết thì bớt cột đã có ở chi tiết, không cuộn ngang.
+  Bảng hẹp thì bớt cột theo `widthProperty` của bảng; bản in, tệp Excel vẫn đủ
+  cột.
+- Dải số bốn ô tiền ở chỗ hẹp dùng chữ số 20 (`GiaoDienChung.gonKhiHep`).
   Danh sách tự chọn dòng đầu (`CotBang.chonDongDau`), trừ Tra cứu phí: nhiều
   hộ khớp thì người dùng tự chọn.
 - **Nút (?)** (`NutGiaiThich`): quy tắc nghiệp vụ, định dạng, cách tính; đứng

@@ -69,7 +69,16 @@ Menu bên trái chỉ hiện những việc bạn được làm:
 
 Cách dùng chung cho mọi màn:
 
-- Ô có dấu `*` màu đỏ là bắt buộc. Nhập sai thì phần mềm nêu lỗi và không lưu.
+- Ô có dấu `*` màu đỏ là bắt buộc, đúng với mọi màn và hộp thoại. Nhập sai thì
+  phần mềm nêu lỗi dưới ô đó và không lưu.
+- Nút **(?)** cạnh tiêu đề hoặc cạnh một ô: bấm để đọc quy tắc, cách tính. Bấm
+  lại, bấm ra ngoài hoặc nhấn Esc để đóng.
+- Nút **(!)** màu hổ phách: điều cần lưu ý, bấm để đọc thêm.
+- Nút chính màu xanh luôn ở góc dưới bên phải khung, cuộn trang vẫn thấy. Bên
+  trái nút là tổng tiền hoặc câu cho biết cần làm gì. Riêng **Chốt công nợ**
+  nằm ở đầu khung, cạnh ô chọn tháng.
+- Cửa sổ nhỏ thì bảng bớt vài cột cho khỏi cuộn ngang. Chọn dòng để xem đủ, hoặc
+  phóng to cửa sổ. Bản in và tệp Excel luôn đủ cột.
 - Muốn sửa một dòng trong bảng: nhấp đúp vào dòng đó, hoặc chọn dòng rồi
   nhấn Enter hay bấm **Sửa**. Sửa xong bấm **Lưu thay đổi**, không muốn sửa
   nữa thì bấm **Hủy sửa**.
@@ -127,7 +136,7 @@ diện tích mới.
 
 ### Thêm, sửa người trong hộ
 
-1. Mở **Nhân khẩu**, chọn hộ ở ô đầu trang.
+1. Mở **Nhân khẩu**, chọn hộ ở ô **Hộ gia đình** đầu khung.
 2. Bấm **Thêm thành viên**, điền thông tin rồi bấm **Lưu thành viên**. Người từ
    đủ 14 tuổi phải có số CCCD 12 chữ số.
 3. Sửa: chọn người trong danh sách, bấm **Sửa**, đổi thông tin rồi bấm **Lưu
@@ -136,7 +145,7 @@ diện tích mới.
    người, bấm **Xem chi tiết**. Dùng được cả với người đã chuyển đi.
 
 Không nhớ người đó ở căn nào thì gõ họ tên hoặc số CCCD (ít nhất 2 ký tự, không
-cần dấu) vào ô **Tìm người trong cả tòa nhà** ở đầu màn, rồi bấm vào tên: phần
+cần dấu) vào ô **Hoặc tìm người trong cả tòa nhà** cạnh đó, rồi bấm vào tên: phần
 mềm mở đúng hộ và chọn sẵn người đó, kể cả người đã chuyển đi.
 
 ![Màn Nhân khẩu](anh/huong-dan-su-dung/nhan-khau.png)
@@ -164,13 +173,13 @@ chủ hộ khi nào.
 
 ## 4. Tạm trú, tạm vắng
 
-1. Mở **Tạm trú, tạm vắng**, chọn hộ và người cần khai báo.
-2. Chọn loại, nhập từ ngày, đến ngày, lý do. Nơi đến chỉ ghi khi tạm vắng.
-3. Bấm **Lưu khai báo**.
+1. Mở **Tạm trú, tạm vắng**, chọn hộ, bấm **Thêm khai báo**.
+2. Chọn người, chọn loại, nhập từ ngày, đến ngày, lý do. Nơi đến chỉ ghi khi tạm vắng.
+3. Bấm **Lưu khai báo**. Không khai nữa thì bấm **Hủy thêm**.
 
 ![Màn Tạm trú, tạm vắng](anh/huong-dan-su-dung/tam-tru.png)
 
-Về sớm hoặc gia hạn thì chọn đợt trong **Lịch sử khai báo của hộ**, bấm
+Về sớm hoặc gia hạn thì chọn đợt trong danh sách, bấm
 **Sửa** rồi đổi ngày. Khai nhầm người thì không đổi người được: sửa đến ngày
 bằng từ ngày, ghi lý do "nhập nhầm", rồi khai đợt mới cho đúng người.
 
@@ -183,9 +192,10 @@ Lập danh sách gửi công an phường:
 
 ## 5. Phương tiện
 
-1. Mở **Phương tiện**, chọn hộ, loại xe, nhập biển số và ngày bắt đầu gửi.
-2. Bấm **Lưu phương tiện**. Biển số viết có dấu chấm, dấu gạch hay không đều
-   được.
+1. Mở **Phương tiện**, bấm **Đăng ký phương tiện**.
+2. Chọn hộ, loại xe, nhập biển số và ngày bắt đầu gửi. Biển số viết có dấu
+   chấm, dấu gạch hay không đều được.
+3. Bấm **Lưu phương tiện**.
 
 ![Màn Phương tiện](anh/huong-dan-su-dung/phuong-tien.png)
 
@@ -204,8 +214,8 @@ Mở **Danh mục khoản thu**.
 
 ![Màn Danh mục khoản thu](anh/huong-dan-su-dung/danh-muc-khoan-thu.png)
 
-**Đổi đơn giá khoản bắt buộc:** chọn khoản ở khung "Cập nhật đơn giá phí bắt
-buộc", nhập đơn giá mới, bấm **Cập nhật đơn giá**.
+**Đổi đơn giá khoản bắt buộc:** chọn khoản trong danh sách. Ở phần chi
+tiết của khoản đó, nhập **Đơn giá mới**, bấm **Cập nhật đơn giá**.
 
 | Khoản | Cách tính | Đơn giá |
 |---|---|---|
@@ -216,8 +226,8 @@ buộc", nhập đơn giá mới, bấm **Cập nhật đơn giá**.
 | Thu hộ điện, nước, internet | Theo tệp nhập hằng tháng | Không có đơn giá |
 
 Đơn giá mới chỉ dùng cho các lần chốt sau, tháng đã chốt giữ nguyên. Muốn xem
-trước phí của một căn hộ thì nhập diện tích ở khung "Tính thử phí theo diện
-tích" rồi bấm **Tính phí**.
+trước phí của một căn hộ thì chọn Phí dịch vụ hoặc Phí quản lý, nhập diện tích
+ở mục **Tính thử phí theo diện tích** rồi bấm **Tính phí**.
 
 **Mở một quỹ tự nguyện:** bấm **Tạo khoản thu**, nhập tên, ngày bắt đầu, ngày kết thúc. Hình thức chọn
 "Tùy tâm đóng góp" hoặc "Cố định theo hộ" (nhập thêm số tiền). Bấm **Lưu khoản
@@ -385,13 +395,13 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể
   khác Báo cáo thu.
 - **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
-  Bấm **Xuất Excel** ở góc trên bên phải, chọn nơi lưu tệp; xong thì bấm
+  Bấm **Xuất Excel** ở góc dưới bên phải, chọn nơi lưu tệp; xong thì bấm
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
   tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai. Ô **Hình thức** chỉ lọc
-  danh sách trên màn; Đối chiếu quỹ và tệp Excel luôn tính cả tháng.
-- **Đối chiếu quỹ** (dòng dưới ô chọn tháng của Báo cáo thu): so **Tiền mặt**
+  danh sách trên màn; dải số tổng và tệp Excel luôn tính cả tháng.
+- **Đối chiếu quỹ:** dùng dải số ngay dưới ô chọn tháng của Báo cáo thu. So **Tiền mặt**
   với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.
-  **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ngay bên cạnh.
+  **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ở ô bên cạnh.
 
 ![Báo cáo thu](anh/huong-dan-su-dung/bao-cao-thu.png)
 
