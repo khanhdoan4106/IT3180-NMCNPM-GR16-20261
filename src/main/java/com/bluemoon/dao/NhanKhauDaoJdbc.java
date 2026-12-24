@@ -2,11 +2,11 @@ package com.bluemoon.dao;
 
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.CuDan;
 import com.bluemoon.model.LoaiBienDong;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
-import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.ThaoTac;
@@ -28,13 +28,17 @@ import java.util.Optional;
 /** Bản JDBC của {@link NhanKhauDao}. */
 public class NhanKhauDaoJdbc implements NhanKhauDao {
 
-    private static final String SQL_TIM_TRONG_TOA_NHA =
-            "SELECT nk.id, nk.ho_ten, nk.ngay_sinh, nk.ho_id, h.ma_can_ho, "
-            + "nk.trang_thai = 'DANG_O' AS dang_o FROM nhan_khau nk "
+    private static final String SQL_LAY_TAT_CA =
+            "SELECT nk.id, nk.ho_id, nk.ho_ten, nk.ngay_sinh, nk.gioi_tinh, "
+            + "nk.so_cccd, nk.quan_he, nk.loai_cu_tru, nk.noi_thuong_tru, "
+            + "h.ma_can_ho, nk.trang_thai = 'DANG_O' AS dang_o, "
+            + "h.trang_thai = 'DANG_O' AND EXISTS (SELECT 1 "
+            + "FROM tam_tru_tam_vang t WHERE t.nhan_khau_id = nk.id "
+            + "AND t.loai = 'TAM_VANG' AND t.tu_ngay <= ? "
+            + "AND t.den_ngay >= ?) AS tam_vang FROM nhan_khau nk "
             + "JOIN ho_gia_dinh h ON h.id = nk.ho_id "
-            + "WHERE nk.ho_ten" + TimKiem.LIKE_KHONG_DAU
-            + " OR nk.so_cccd LIKE ? ESCAPE '!' "
-            + "ORDER BY dang_o DESC, nk.ho_ten, h.ma_can_ho, nk.id LIMIT ?";
+            + "ORDER BY h.ma_can_ho, h.id, dang_o DESC, "
+            + "nk.quan_he = 'CHU_HO' DESC, nk.ngay_sinh, nk.id";
 
     private static final String SQL_LAY_THEO_HO =
             "SELECT id, ho_id, ho_ten, ngay_sinh, gioi_tinh, so_cccd, "
@@ -137,28 +141,35 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
     }
 
     @Override
-    public List<NguoiTimThay> timTrongToaNha(String tuKhoa, int gioiHan) {
-        String mau = TimKiem.mauLike(tuKhoa);
+    public List<CuDan> layTatCa(LocalDate homNay) {
+        List<CuDan> ketQua = new ArrayList<>();
         try (Connection kn = nguonKetNoi.moKetNoi();
                 PreparedStatement ps =
-                        kn.prepareStatement(SQL_TIM_TRONG_TOA_NHA)) {
-            ps.setString(1, mau);
-            ps.setString(2, mau);
-            ps.setInt(3, gioiHan);
-            List<NguoiTimThay> ketQua = new ArrayList<>();
+                        kn.prepareStatement(SQL_LAY_TAT_CA)) {
+            ps.setObject(1, homNay);
+            ps.setObject(2, homNay);
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    ketQua.add(new NguoiTimThay(rs.getInt("id"),
-                            rs.getString("ho_ten"),
-                            rs.getDate("ngay_sinh").toLocalDate(),
-                            rs.getInt("ho_id"), rs.getString("ma_can_ho"),
-                            rs.getBoolean("dang_o")));
+                    ketQua.add(new CuDan(docDong(rs),
+                            rs.getString("ma_can_ho"),
+                            rs.getBoolean("dang_o"),
+                            rs.getBoolean("tam_vang")));
                 }
             }
             return ketQua;
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    private static NhanKhau docDong(ResultSet kq) throws SQLException {
+        return new NhanKhau(kq.getInt("id"), kq.getInt("ho_id"),
+                kq.getString("ho_ten"),
+                kq.getDate("ngay_sinh").toLocalDate(),
+                kq.getString("gioi_tinh"), kq.getString("so_cccd"),
+                kq.getString("quan_he"),
+                LoaiCuTru.valueOf(kq.getString("loai_cu_tru")),
+                kq.getString("noi_thuong_tru"));
     }
 
     @Override
@@ -178,16 +189,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             ps.setInt(1, hoId);
             try (ResultSet kq = ps.executeQuery()) {
                 while (kq.next()) {
-                    danhSach.add(new NhanKhau(
-                            kq.getInt("id"),
-                            kq.getInt("ho_id"),
-                            kq.getString("ho_ten"),
-                            kq.getDate("ngay_sinh").toLocalDate(),
-                            kq.getString("gioi_tinh"),
-                            kq.getString("so_cccd"),
-                            kq.getString("quan_he"),
-                            LoaiCuTru.valueOf(kq.getString("loai_cu_tru")),
-                            kq.getString("noi_thuong_tru")));
+                    danhSach.add(docDong(kq));
                 }
             }
             return danhSach;

@@ -29,6 +29,7 @@ import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -208,6 +209,11 @@ class ThuHoThongKeVaBaoCaoTest {
             @Override
             public List<YearMonth> cacThangCoPhieuThu() {
                 return List.of();
+            }
+
+            @Override
+            public Optional<YearMonth> thangGanNhatCoThu(YearMonth den) {
+                return Optional.empty();
             }
         };
     }

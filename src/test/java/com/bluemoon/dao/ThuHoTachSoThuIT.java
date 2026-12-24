@@ -28,6 +28,7 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
@@ -212,6 +213,13 @@ class ThuHoTachSoThuIT {
 
         assertEquals(List.of(YearMonth.of(2026, 12), YearMonth.of(2026, 1),
                 YearMonth.of(2025, 12)), dao.cacThangCoPhieuThu());
+        assertEquals(Optional.of(YearMonth.of(2026, 12)),
+                dao.thangGanNhatCoThu(YearMonth.of(2027, 1)));
+        assertEquals(Optional.of(YearMonth.of(2026, 1)),
+                dao.thangGanNhatCoThu(YearMonth.of(2026, 11)));
+        // Tháng chỉ còn phiếu đã hủy thì báo cáo trống, không mở sẵn.
+        assertEquals(Optional.empty(),
+                dao.thangGanNhatCoThu(YearMonth.of(2025, 12)));
     }
 
     /**

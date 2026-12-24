@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 /** Bản JDBC truy vấn dữ liệu báo cáo thu theo tháng (US-018, AC-118). */
 public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
@@ -37,6 +38,10 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
             "SELECT DISTINCT YEAR(thoi_diem) AS nam, "
             + "MONTH(thoi_diem) AS thang FROM phieu_thu "
             + "ORDER BY nam DESC, thang DESC";
+
+    private static final String SQL_THANG_GAN_NHAT =
+            "SELECT MAX(thoi_diem) FROM phieu_thu "
+            + "WHERE da_huy = FALSE AND thoi_diem < ?";
 
     private final NguonKetNoi nguon;
 
@@ -92,6 +97,23 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
 
     private static HinhThucThanhToan hinhThuc(String ma) {
         return ma == null ? null : HinhThucThanhToan.valueOf(ma);
+    }
+
+    @Override
+    public Optional<YearMonth> thangGanNhatCoThu(YearMonth denThang) {
+        try (Connection ketNoi = nguon.moKetNoi();
+                PreparedStatement lenh = ketNoi.prepareStatement(
+                        SQL_THANG_GAN_NHAT)) {
+            lenh.setObject(1, denThang.plusMonths(1).atDay(1)
+                    .atStartOfDay());
+            try (ResultSet rs = lenh.executeQuery()) {
+                rs.next();
+                return Optional.ofNullable(rs.getObject(1,
+                        LocalDateTime.class)).map(YearMonth::from);
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
     }
 
     @Override

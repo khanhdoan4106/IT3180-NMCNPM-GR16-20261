@@ -36,16 +36,6 @@ class TraCuuDayDuTest {
     }
 
     @Test
-    void cauTimNguoiNoiRoKhiConNhieuKetQua() {
-        assertEquals("Không tìm thấy ai có họ tên hoặc số CCCD như vậy.",
-                NhanKhauController.cauTimNguoi(0));
-        assertEquals("Tìm thấy 3 người. Bấm một người để mở hộ của người "
-                + "đó.", NhanKhauController.cauTimNguoi(3));
-        assertTrue(NhanKhauController.cauTimNguoi(50)
-                .startsWith("Hiện 50 người đầu tiên, gõ thêm"));
-    }
-
-    @Test
     void baoCaoThuLocTheoHinhThucGiuSoThuTu() {
         List<DongBaoCaoThu> cacPhieu = List.of(
                 phieu(1, HinhThucThanhToan.TIEN_MAT), phieu(2, null),

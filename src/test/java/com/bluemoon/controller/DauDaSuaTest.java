@@ -8,12 +8,14 @@ import com.bluemoon.dao.HoGiaDinhDao;
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.PhaiNopDao;
 import com.bluemoon.dao.PhuongTienDao;
+import com.bluemoon.dao.ThongKeDao;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.PhienKiemThu;
+import com.bluemoon.service.ThongKeService;
 import com.bluemoon.util.GiaoDienThu;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -35,7 +37,10 @@ class DauDaSuaTest {
                 VaiTro.QUAN_TRI));
         GiaoDienThu.chay(() -> {
             TableView<?> bang = (TableView<?>) GiaoDienThu.moMan(
-                    "chot-cong-no.fxml", new ChotCongNoController(service()))
+                    "chot-cong-no.fxml", new ChotCongNoController(service(),
+                            new ThongKeService(DaoThuPhiGia.giaDao(
+                                    ThongKeDao.class, "congNoTheoThang",
+                                    List.of()))))
                     .get("bangPhaiNop");
             List<Label> dau = bang.lookupAll(".nhan-trang-thai").stream()
                     .filter(Node::isVisible).map(n -> (Label) n)

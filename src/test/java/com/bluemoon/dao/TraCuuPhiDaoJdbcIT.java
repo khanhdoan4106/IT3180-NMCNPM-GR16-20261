@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.CongNoConLai;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.LoaiCanHo;
@@ -83,6 +84,7 @@ class TraCuuPhiDaoJdbcIT {
         assertEquals("A101", ho1.maCanHo());
         assertTrue(ho1.dangO());
         assertEquals(1, ho1.soKhoanNo());
+        assertEquals(1, ho1.soThangNo());
         assertEquals(0, BigDecimal.valueOf(560000).compareTo(ho1.tongNo()));
 
         HoTraCuuPhi ho2 = dsHo.get(1);
@@ -91,13 +93,25 @@ class TraCuuPhiDaoJdbcIT {
         assertFalse(ho2.dangO());
         assertEquals(0, BigDecimal.valueOf(480000).compareTo(ho2.tongNo()));
 
+        // Tổng của tab Tra cứu phí bằng thẻ "Còn nợ" ở Trang chính.
+        chenPhaiNop(chenDotThu(LocalDate.of(2026, 10, 1)), hoDangO, phiDvId,
+                new BigDecimal("70.00"), 8000L, 100000L, 100000L);
+        List<HoTraCuuPhi> cacHo = dao.layDanhSachHoTraCuu();
+        assertEquals(2, cacHo.get(0).soThangNo());
+        CongNoConLai trangChinh = new ThongKeDaoJdbc(nguon).congNoConLai(2);
+        assertEquals(0, trangChinh.tongNo().compareTo(cacHo.stream()
+                .map(HoTraCuuPhi::tongNo)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        assertEquals(trangChinh.soHoNoLau(), cacHo.stream()
+                .filter(h -> h.soThangNo() >= 2).count());
+
         List<KhoanNo> noHo1 = dao.layKhoanNoTheoHo(hoDangO);
-        assertEquals(1, noHo1.size());
-        assertEquals("Phí dịch vụ", noHo1.get(0).tenKhoanPhi());
-        assertEquals(2026, noHo1.get(0).nam());
-        assertEquals(11, noHo1.get(0).thang());
+        assertEquals(2, noHo1.size());
+        assertEquals("Phí dịch vụ", noHo1.get(1).tenKhoanPhi());
+        assertEquals(2026, noHo1.get(1).nam());
+        assertEquals(11, noHo1.get(1).thang());
         assertEquals(0, BigDecimal.valueOf(560000)
-                .compareTo(noHo1.get(0).soTien()));
+                .compareTo(noHo1.get(1).soTien()));
     }
 
     private int chenDotThu(LocalDate thang) throws Exception {

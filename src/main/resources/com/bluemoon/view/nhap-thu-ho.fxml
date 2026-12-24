@@ -36,7 +36,7 @@
         <VBox fx:id="vungChonTep" styleClass="vung-chon-tep"
               VBox.vgrow="ALWAYS">
             <VBox fx:id="khungTha" styleClass="khung-tha">
-                <StackPane styleClass="o-bieu-tuong">
+                <StackPane fx:id="hinhTaiTep" styleClass="o-bieu-tuong">
                     <HinhBieuTuong ten="TAI_TEP" canh="32"/>
                 </StackPane>
                 <Label text="Kéo tệp CSV thả vào đây, hoặc bấm nút để chọn"
@@ -60,6 +60,30 @@
                             minWidth="-Infinity"/>
                 </HBox>
             </VBox>
+        </VBox>
+        <VBox fx:id="vungDaNhap" VBox.vgrow="ALWAYS">
+            <HBox styleClass="phan, thap, ngang">
+                <Label text="Các kỳ đã nhập" styleClass="tieu-de-khung"/>
+                <Label fx:id="nhanSoKy" styleClass="so-dong"/>
+            </HBox>
+            <TableView fx:id="bangDaNhap" minHeight="132"
+                       VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="cotKy" text="Kỳ"
+                                 prefWidth="96" styleClass="cot-ma"/>
+                    <TableColumn fx:id="cotDichVu" text="Dịch vụ"
+                                 prefWidth="200" minWidth="150"
+                                 styleClass="cot-nhan-dien"/>
+                    <TableColumn fx:id="cotSoHo" text="Số hộ"
+                                 prefWidth="84" styleClass="cot-so"/>
+                    <TableColumn fx:id="cotTong" text="Tổng tiền"
+                                 prefWidth="142" minWidth="142"
+                                 styleClass="cot-so, cot-tien"/>
+                    <TableColumn fx:id="cotDaThu" text="Đã thu"
+                                 prefWidth="142" minWidth="142"
+                                 styleClass="cot-so, cot-tien"/>
+                </columns>
+            </TableView>
         </VBox>
         <VBox fx:id="vungKiemTra" visible="false" VBox.vgrow="ALWAYS">
             <HBox styleClass="phan, ngang, dong-tep">

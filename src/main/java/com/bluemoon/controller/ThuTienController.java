@@ -90,6 +90,13 @@ public class ThuTienController {
     @FXML private MotBuoc buocHinhThuc;
     @FXML private HBox hangDaChon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
+    @FXML private TableView<HoTraCuuPhi> bangHoNo;
+    @FXML private TableColumn<HoTraCuuPhi, String> cotNoCanHo;
+    @FXML private TableColumn<HoTraCuuPhi, String> cotNoChuHo;
+    @FXML private TableColumn<HoTraCuuPhi, String> cotNoSoThang;
+    @FXML private TableColumn<HoTraCuuPhi, String> cotNoSoKhoan;
+    @FXML private TableColumn<HoTraCuuPhi, String> cotNoTong;
+    @FXML private Label nhanCongNo;
     @FXML private TableView<DongNo> bangNo;
     @FXML private TableColumn<DongNo, Boolean> cotChon;
     @FXML private TableColumn<DongNo, String> cotThang;
@@ -159,8 +166,8 @@ public class ThuTienController {
         });
         oHinhThuc.setValue(null);
         oHinhThuc.valueProperty().addListener((o, cu, moi) -> hienBuoc());
+        cauHinhBangHoNo();
         bangNo.setEditable(true);
-        bangNo.setPlaceholder(new Label("Chọn hộ để xem khoản chưa đóng."));
         cotChon.setCellValueFactory(c -> c.getValue().chon);
         cotChon.setCellFactory(CheckBoxTableCell.forTableColumn(cotChon));
         cotThang.setCellValueFactory(c -> new SimpleStringProperty(
@@ -181,6 +188,9 @@ public class ThuTienController {
             }
             nhanHoThu.setText(moi == null ? CauBaoThuPhi.nhanHo(null, null)
                     : CauBaoThuPhi.nhanHo(moi.maCanHo(), moi.tenChuHo()));
+            if (moi == null && cu != null) {
+                docHoNo();
+            }
             taiCongNo(moi);
             nhacPhieuChuaRo();
         });
@@ -189,6 +199,48 @@ public class ThuTienController {
         taiLai();
         FormNhapDo.theoDoi(this::duLieuNhap);
         FormNhapDo.nhacKhiRoi(CauBaoThuPhi::nhacPhieuChuaRo);
+    }
+
+    /**
+     * Chưa chọn hộ thì hiện các hộ còn nợ để bấm chọn. Không tự chọn sẵn
+     * hộ nào, tránh thu nhầm.
+     */
+    private void cauHinhBangHoNo() {
+        cotNoCanHo.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().maCanHo()));
+        cotNoChuHo.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().tenChuHo()));
+        cotNoSoThang.setCellValueFactory(c -> new SimpleStringProperty(
+                c.getValue().soThangNo() + " tháng"));
+        cotNoSoKhoan.setCellValueFactory(c -> new SimpleStringProperty(
+                String.valueOf(c.getValue().soKhoanNo())));
+        cotNoTong.setCellValueFactory(c -> new SimpleStringProperty(
+                tien(c.getValue().tongNo())));
+        bangHoNo.setPlaceholder(new Label(
+                "Không còn hộ nào nợ khoản bắt buộc."));
+        bangHoNo.visibleProperty().bind(oHo.valueProperty().isNull());
+        bangNo.visibleProperty().bind(bangHoNo.visibleProperty().not());
+        for (TableView<?> bang : List.of(bangHoNo, bangNo)) {
+            bang.managedProperty().bind(bang.visibleProperty());
+        }
+        GiaoDienChung.khiChonDong(bangHoNo, oHo::setValue);
+    }
+
+    /** Đọc lại các hộ còn nợ khi vừa bỏ chọn một hộ. */
+    private void docHoNo() {
+        try {
+            hienHoNo(traCuu.timHo(""));
+        } catch (LoiKhongCoQuyen | LoiCsdl e) {
+            bangHoNo.getItems().clear();
+            CotBang.chuaTaiDuoc(bangHoNo);
+            hienLoi(CauBaoThuPhi.khiDoc(e));
+        }
+    }
+
+    private void hienHoNo(List<HoTraCuuPhi> ds) {
+        CotBang.daTai(bangHoNo);
+        bangHoNo.getItems().setAll(ds.stream().filter(HoTraCuuPhi::conNo)
+                .sorted(HoTraCuuPhi.NO_LAU_TRUOC).toList());
     }
 
     /** Ngày đổi theo {@link HomNay} khi phần mềm mở qua đêm. */
@@ -268,6 +320,7 @@ public class ThuTienController {
                     .filter(h -> h.hoId() == cu.hoId())
                     .findFirst()
                     .orElse(null);
+            hienHoNo(ds);
             dangCapNhat = giu != null;
             oHo.getItems().setAll(ds);
             oHo.setValue(giu);
@@ -280,6 +333,7 @@ public class ThuTienController {
             nhacPhieuChuaRo();
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             CotBang.chuaTaiDuoc(bangNo);
+            CotBang.chuaTaiDuoc(bangHoNo);
             hienNut();
             hienLoi(CauBaoThuPhi.khiDoc(e));
         } finally {
@@ -290,13 +344,19 @@ public class ThuTienController {
     private void taiCongNo(HoTraCuuPhi ho) {
         bangNo.getItems().clear();
         nhanDaChon.setText("");
-        nhanTongNo.setText(tien(0));
+        nhanCongNo.setText(ho == null ? "Tổng còn nợ" : "Còn nợ");
+        nhanTongNo.setText(tien(ho != null ? BigDecimal.ZERO
+                : bangHoNo.getItems().stream().map(HoTraCuuPhi::tongNo)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        buocKhoan.setTen(ho == null ? "Chọn hộ còn nợ" : "Khoản thu");
         capNhatQuyChuyenDi(ho != null && !ho.dangO());
         CotBang.daTai(bangNo);
-        bangNo.setPlaceholder(new Label(ho == null
-                ? "Chọn hộ để xem khoản chưa đóng."
-                : "Hộ không còn khoản bắt buộc nào chưa đóng."));
-        if (ho == null) { capNhatTong(); return; }
+        bangNo.setPlaceholder(new Label(
+                "Hộ không còn khoản bắt buộc nào chưa đóng."));
+        if (ho == null) {
+            capNhatTong();
+            return;
+        }
         try {
             KetQuaCongNo kq = traCuu.layCongNoCuaHo(ho.hoId());
             List<DongNo> ds = new ArrayList<>();
@@ -620,9 +680,6 @@ public class ThuTienController {
         nutInBienLai.setVisible(false);
         LoiDuoiO.an(oHo);
         LoiDuoiO.an(oHinhThuc);
-    }
-    private static String tien(long n) {
-        return NumberFormat.getIntegerInstance(VI).format(n) + " đ";
     }
     private static String tien(BigDecimal n) {
         return NumberFormat.getIntegerInstance(VI).format(n) + " đ";

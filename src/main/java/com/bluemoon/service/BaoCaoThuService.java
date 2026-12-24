@@ -72,6 +72,19 @@ public class BaoCaoThuService {
     }
 
     /**
+     * Tháng mở sẵn: tháng này, tháng này chưa thu gì thì tháng gần nhất có
+     * phiếu còn hiệu lực (giả định 91).
+     *
+     * @param hienTai tháng hiện tại
+     * @return tháng nên xem trước
+     * @throws LoiKhongCoQuyen khi người dùng không được xem báo cáo thu
+     */
+    public YearMonth thangMoSan(YearMonth hienTai) {
+        PhanQuyen.yeuCau(ManHinh.BAO_CAO_THU);
+        return baoCaoThuDao.thangGanNhatCoThu(hienTai).orElse(hienTai);
+    }
+
+    /**
      * Các tháng chọn được trên màn Báo cáo thu: mọi tháng đã có phiếu thu
      * và luôn có tháng hiện tại, kể cả khi chưa có phiếu nào.
      *

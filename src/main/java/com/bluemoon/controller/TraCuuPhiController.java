@@ -5,6 +5,7 @@ import com.bluemoon.dao.TraCuuPhiDaoJdbc;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.service.NoDongService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.CotBang;
@@ -14,6 +15,7 @@ import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -68,6 +70,11 @@ public class TraCuuPhiController {
 
     @FXML private ScrollPane cuonTrang;
     @FXML private VBox khungCongNo;
+    @FXML private VBox khungMotHo;
+    @FXML private VBox khungTongHop;
+    @FXML private Label nhanSoHoNo;
+    @FXML private Label nhanTongNo;
+    @FXML private Label nhanSoHoNoLau;
     @FXML private Label nhanHoDangChon;
     @FXML private Label nhanCanhBaoChuyenDi;
 
@@ -105,6 +112,14 @@ public class TraCuuPhiController {
         lblKhongThay.managedProperty().bind(lblKhongThay.visibleProperty());
         nhanCanhBaoChuyenDi.managedProperty().bind(
                 nhanCanhBaoChuyenDi.visibleProperty());
+
+        for (VBox khung : List.of(khungMotHo, khungTongHop)) {
+            khung.managedProperty().bind(khung.visibleProperty());
+        }
+        khungMotHo.visibleProperty().bind(bangHo.getSelectionModel()
+                .selectedItemProperty().isNotNull());
+        khungTongHop.visibleProperty().bind(
+                khungMotHo.visibleProperty().not());
 
         cauHinhBangHo();
         cauHinhBangKhoanNo();
@@ -253,12 +268,16 @@ public class TraCuuPhiController {
 
     private void taiDanhSachHo(String tuKhoa) {
         try {
-            List<HoTraCuuPhi> ds = service.timHo(tuKhoa);
+            List<HoTraCuuPhi> ds = service.timHo(tuKhoa).stream()
+                    .sorted(Comparator.comparing(ho -> !ho.conNo()))
+                    .toList();
+            boolean coTuKhoa = tuKhoa != null && !tuKhoa.isBlank();
+            List<HoTraCuuPhi> tatCa = coTuKhoa ? service.timHo("") : ds;
             CotBang.daTai(bangHo);
             bangHo.getItems().setAll(ds);
-            boolean coTuKhoa = tuKhoa != null && !tuKhoa.isBlank();
-            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(), coTuKhoa
-                    ? service.timHo("").size() : ds.size(), "hộ"));
+            nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
+                    tatCa.size(), "hộ"));
+            hienTongHop(tatCa);
             if (ds.isEmpty() && coTuKhoa) {
                 String cau = cauKhongThay(tuKhoa);
                 lblKhongThay.setText(cau);
@@ -286,10 +305,25 @@ public class TraCuuPhiController {
             xoaChiTietCongNo();
             lblKhongThay.setVisible(false);
             nhanSoDong.setText("");
+            for (Label so : List.of(nhanSoHoNo, nhanTongNo,
+                    nhanSoHoNoLau)) {
+                so.setText("–");
+            }
             CotBang.chuaTaiDuoc(bangHo);
             CotBang.chuaTaiDuoc(bangKhoanNo);
             hienLoi(CauBaoThuPhi.khiDoc(loi));
         }
+    }
+
+    /** Chưa chọn hộ thì bên phải là số liệu cả tòa nhà, không theo ô tìm. */
+    private void hienTongHop(List<HoTraCuuPhi> tatCa) {
+        nhanSoHoNo.setText(tatCa.stream().filter(HoTraCuuPhi::conNo).count()
+                + " hộ");
+        nhanTongNo.setText(dinhDangTien(tatCa.stream()
+                .map(HoTraCuuPhi::tongNo)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        nhanSoHoNoLau.setText(tatCa.stream().filter(ho -> ho.soThangNo()
+                >= NoDongService.SO_THANG_NO_TOI_THIEU).count() + " hộ");
     }
 
     private void hienThiCongNo(HoTraCuuPhi ho) {
@@ -324,13 +358,10 @@ public class TraCuuPhiController {
     }
 
     private void xoaChiTietCongNo() {
-        nhanHoDangChon.setText("Chưa chọn hộ");
         nhanCanhBaoChuyenDi.setVisible(false);
         CotBang.daTai(bangKhoanNo);
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         bangKhoanNo.getItems().clear();
-        nhanTongCongNo.setText(dinhDangTien(BigDecimal.ZERO));
-        nhanConNo.setText("Còn nợ");
     }
 
     /**

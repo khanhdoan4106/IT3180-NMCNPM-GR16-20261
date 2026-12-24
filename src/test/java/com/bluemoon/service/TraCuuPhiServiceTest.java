@@ -23,9 +23,9 @@ class TraCuuPhiServiceTest {
             2, "thuquy", "Thủ quỹ", VaiTro.THU_QUY);
 
     private static final List<HoTraCuuPhi> DS_HO_MAU = List.of(
-            new HoTraCuuPhi(1, "A101", "Nguyễn Văn An", true, 2,
+            new HoTraCuuPhi(1, "A101", "Nguyễn Văn An", true, 2, 2,
                     BigDecimal.valueOf(1050000)),
-            new HoTraCuuPhi(2, "B205", "Đoàn Thị Bình", false, 1,
+            new HoTraCuuPhi(2, "B205", "Đoàn Thị Bình", false, 1, 1,
                     BigDecimal.valueOf(500000)));
 
     private static final TraCuuPhiDao DAO_GIA = new TraCuuPhiDao() {

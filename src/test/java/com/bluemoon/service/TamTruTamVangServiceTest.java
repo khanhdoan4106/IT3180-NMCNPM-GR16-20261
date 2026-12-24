@@ -39,6 +39,11 @@ class TamTruTamVangServiceTest {
         }
 
         @Override
+        public List<com.bluemoon.model.DotCuTru> layTatCa() {
+            return List.of();
+        }
+
+        @Override
         public LoaiCuTru layLoaiCuTru(int nhanKhauId) {
             return loaiCuTru;
         }
@@ -229,6 +234,8 @@ class TamTruTamVangServiceTest {
                 () -> service.layNguoiTrongHo(1));
         assertThrows(LoiKhongCoQuyen.class,
                 () -> service.layDanhSachTheoHo(1));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.layTatCa(LocalDate.now()));
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.model.KetQuaNhapThuHo;
 import com.bluemoon.model.KhoanThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import java.time.YearMonth;
@@ -33,6 +34,13 @@ public interface ThuHoDao {
      * @return khóa hộ, dịch vụ đã có
      */
     Set<KhoaThuHo> daNhap(YearMonth ky);
+
+    /**
+     * Các kỳ đã nhập, mỗi dịch vụ một dòng, đọc bằng một câu truy vấn.
+     *
+     * @return kỳ mới nhất trước, trong kỳ theo thứ tự danh mục khoản thu
+     */
+    List<KyThuHo> cacKyDaNhap();
 
     /**
      * Ghi mọi khoản trong một giao dịch (AC-113): dòng {@code phai_nop} vào

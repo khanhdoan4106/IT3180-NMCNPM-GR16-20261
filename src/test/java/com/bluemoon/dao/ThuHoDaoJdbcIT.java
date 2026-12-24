@@ -9,6 +9,7 @@ import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.KetQuaNhapThuHo;
 import com.bluemoon.model.KhoanThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.NhatKy;
@@ -94,6 +95,15 @@ class ThuHoDaoJdbcIT {
                 new ThuHoDao.KhoaThuHo(hoK01, LoaiDichVuThuHo.DIEN)));
         assertTrue(daCo.contains(
                 new ThuHoDao.KhoaThuHo(hoA0601, LoaiDichVuThuHo.INTERNET)));
+
+        List<KyThuHo> cacKy = service.cacKyDaNhap();
+        assertEquals("Thu hộ tiền điện", cacKy.get(0).tenKhoan());
+        assertEquals(KY_12, cacKy.get(0).ky());
+        assertEquals(6, cacKy.stream().mapToInt(KyThuHo::soHo).sum());
+        assertEquals(0, kq.tongTien().compareTo(cacKy.stream()
+                .map(KyThuHo::tongTien)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        assertEquals(0, cacKy.get(0).daThu().signum());
 
         List<NhatKy> nk = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(5);
         assertEquals(ThaoTac.NHAP_THU_HO, nk.get(0).thaoTac());

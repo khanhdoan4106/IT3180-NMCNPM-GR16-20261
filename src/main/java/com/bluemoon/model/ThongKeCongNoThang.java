@@ -22,6 +22,11 @@ public record ThongKeCongNoThang(
         BigDecimal conNo,
         boolean daChot) {
 
+    /** @return tiền đã thu, cả đúng hạn lẫn trễ hạn */
+    public BigDecimal daThu() {
+        return thuDungHan.add(thuTreHan);
+    }
+
     /**
      * Tỷ lệ thu trên tổng công nợ, làm tròn xuống theo giả định 46.
      *
@@ -31,8 +36,7 @@ public record ThongKeCongNoThang(
         if (!daChot || tongPhaiNop.signum() <= 0) {
             return 0;
         }
-        return thuDungHan.add(thuTreHan)
-                .multiply(BigDecimal.valueOf(100))
+        return daThu().multiply(BigDecimal.valueOf(100))
                 .divide(tongPhaiNop, 0, RoundingMode.DOWN)
                 .intValue();
     }

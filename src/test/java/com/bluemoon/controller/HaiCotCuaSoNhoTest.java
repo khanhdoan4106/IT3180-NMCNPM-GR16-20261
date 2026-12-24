@@ -11,6 +11,7 @@ import com.bluemoon.dao.PhieuThuDao;
 import com.bluemoon.dao.ThongKeKhoanThuDao;
 import com.bluemoon.dao.TraCuuNhatKyDao;
 import com.bluemoon.dao.TraCuuPhiDao;
+import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TongQuanKhoanThu;
 import com.bluemoon.model.VaiTro;
@@ -152,6 +153,11 @@ class HaiCotCuaSoNhoTest {
             // Chưa có dòng nào thì phần chi tiết ẩn; hiện ra để đo.
             khung.getChildren().forEach(n -> n.setVisible(true));
             khung.setMaxWidth(RONG);
+            // Tra cứu phí: chọn hộ thì mới có bảng từng khoản.
+            if (o.containsKey("khungMotHo")) {
+                ((TableView<?>) o.get("bangHo")).getSelectionModel()
+                        .select(0);
+            }
             return khung;
         });
         for (int i = 0; i < SO_LUOT; i++) {
@@ -221,6 +227,9 @@ class HaiCotCuaSoNhoTest {
                             case "cacThangDaChot" -> List.of(THANG);
                             case "tongQuan" -> KHOAN;
                             case "dem" -> 0;
+                            case "layDanhSachHoTraCuu" -> List.of(
+                                    new HoTraCuuPhi(1, "A0101", "Chủ hộ",
+                                            true, 1, 1, BigDecimal.TEN));
                             default -> List.of();
                         }));
     }

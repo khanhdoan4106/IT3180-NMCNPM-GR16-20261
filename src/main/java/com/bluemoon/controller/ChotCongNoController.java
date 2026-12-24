@@ -6,14 +6,17 @@ import com.bluemoon.dao.KhoanPhiDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.PhaiNopDaoJdbc;
 import com.bluemoon.dao.PhuongTienDaoJdbc;
+import com.bluemoon.dao.ThongKeDaoJdbc;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DotThu;
 import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.service.ChotCongNoService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.service.ThongKeService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.DieuHuong;
@@ -70,6 +73,7 @@ public class ChotCongNoController {
     private static final String NHAN_GHI_CHU = "Ghi chú / lý do";
 
     private final ChotCongNoService service;
+    private final ThongKeService thongKe;
     private List<PhaiNop> danhSachThang = List.of();
 
     @FXML
@@ -101,6 +105,22 @@ public class ChotCongNoController {
     @FXML
     private Label goiYChon;
     @FXML
+    private VBox khungThang;
+    @FXML
+    private VBox khungKhoan;
+    @FXML
+    private TableView<ThongKeCongNoThang> bangThang;
+    @FXML
+    private TableColumn<ThongKeCongNoThang, String> cotThang;
+    @FXML
+    private TableColumn<ThongKeCongNoThang, String> cotPhaiThu;
+    @FXML
+    private TableColumn<ThongKeCongNoThang, String> cotDaThu;
+    @FXML
+    private TableColumn<ThongKeCongNoThang, String> cotConThieu;
+    @FXML
+    private TableColumn<ThongKeCongNoThang, String> cotTyLe;
+    @FXML
     private TableView<PhaiNop> bangPhaiNop;
     @FXML
     private TableColumn<PhaiNop, String> cotMaCanHo;
@@ -123,17 +143,20 @@ public class ChotCongNoController {
     public ChotCongNoController() {
         this(new ChotCongNoService(new HoGiaDinhDaoJdbc(),
                 new KhoanPhiDaoJdbc(), new PhuongTienDaoJdbc(),
-                new DotThuDaoJdbc(),
-                new PhaiNopDaoJdbc()));
+                new DotThuDaoJdbc(), new PhaiNopDaoJdbc()),
+                new ThongKeService(new ThongKeDaoJdbc()));
     }
 
     /**
      * Dùng Service chỉ định (test).
      *
      * @param service nghiệp vụ chốt công nợ
+     * @param thongKe số liệu các tháng đã chốt
      */
-    public ChotCongNoController(ChotCongNoService service) {
+    public ChotCongNoController(ChotCongNoService service,
+            ThongKeService thongKe) {
         this.service = service;
+        this.thongKe = thongKe;
     }
 
     @FXML
@@ -198,6 +221,7 @@ public class ChotCongNoController {
             cotGhiChu.setVisible(rong);
         });
 
+        cauHinhBangThang();
         nutSuaSoTien.disableProperty().bind(
                 bangPhaiNop.getSelectionModel().selectedItemProperty()
                         .isNull());
@@ -210,6 +234,37 @@ public class ChotCongNoController {
                         + GiaoDienChung.CACH_SUA);
 
         taiThang();
+    }
+
+    /** Bảng các tháng đã chốt; bấm một tháng thì mở tháng đó. */
+    private void cauHinhBangThang() {
+        cotThang.setCellValueFactory(d -> new SimpleStringProperty(
+                tenThang(d.getValue().thang())));
+        cotPhaiThu.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().tongPhaiNop())));
+        cotDaThu.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().daThu())));
+        cotConThieu.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().conNo())));
+        cotTyLe.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().tyLeThu() + "%"));
+        khungThang.managedProperty().bind(khungThang.visibleProperty());
+        khungKhoan.managedProperty().bind(khungKhoan.visibleProperty());
+        khungKhoan.visibleProperty().bind(
+                khungThang.visibleProperty().not());
+        GiaoDienChung.khiChonDong(bangThang,
+                dong -> cboThang.setValue(dong.thang()));
+    }
+
+    /**
+     * Tháng đang chọn chưa chốt mà đã có tháng khác chốt thì hiện các tháng
+     * đó thay cho bảng khoản trống.
+     */
+    private void hienCacThang(boolean chuaChot) {
+        List<ThongKeCongNoThang> cacThang = chuaChot
+                ? thongKe.thangDaChotGanDay() : List.of();
+        bangThang.getItems().setAll(cacThang);
+        khungThang.setVisible(!cacThang.isEmpty());
     }
 
     /**
@@ -431,6 +486,7 @@ public class ChotCongNoController {
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
             danhSachThang = service.danhSachPhaiNop(thang);
+            hienCacThang(dot.isEmpty());
             CotBang.daTai(bangPhaiNop);
             apDungLoc();
             if (dot.isPresent()) {
@@ -453,6 +509,7 @@ public class ChotCongNoController {
             }
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             danhSachThang = List.of();
+            khungThang.setVisible(false);
             bangPhaiNop.getItems().clear();
             CotBang.chuaTaiDuoc(bangPhaiNop);
             nhanTrangThaiThang.setVisible(false);

@@ -1,10 +1,11 @@
 package com.bluemoon.dao;
 
+import com.bluemoon.model.CuDan;
 import com.bluemoon.model.NguoiDung;
-import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -22,14 +23,13 @@ public interface NhanKhauDao {
     List<NhanKhau> layDanhSachTheoHo(int hoId);
 
     /**
-     * Tìm người trong cả tòa nhà theo họ tên hoặc số CCCD, kể cả người đã
-     * chuyển đi, không phân biệt hoa thường và dấu.
+     * Mọi người của cả tòa nhà, kể cả người đã chuyển đi, bằng một câu truy
+     * vấn. Xếp theo mã căn hộ, trong hộ thì chủ hộ đứng trước.
      *
-     * @param tuKhoa chữ cần tìm
-     * @param gioiHan số người tối đa
-     * @return người đang ở trước, rồi theo họ tên
+     * @param homNay ngày để biết ai đang tạm vắng
+     * @return danh sách nhân khẩu kèm mã căn hộ
      */
-    List<NguoiTimThay> timTrongToaNha(String tuKhoa, int gioiHan);
+    List<CuDan> layTatCa(LocalDate homNay);
 
     /**
      * Kiểm tra số CCCD đã được người đang ở nào dùng chưa.

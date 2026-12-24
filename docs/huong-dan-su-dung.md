@@ -136,7 +136,10 @@ diện tích mới.
 
 ### Thêm, sửa người trong hộ
 
-1. Mở **Nhân khẩu**, chọn hộ ở ô **Hộ gia đình** đầu khung.
+Mở **Nhân khẩu** là thấy mọi người đang ở, xếp theo căn hộ, chủ hộ đứng đầu.
+Bấm một ô ở dải số để chỉ xem người thường trú, tạm trú hoặc đang tạm vắng.
+
+1. Chọn hộ ở ô **Mọi hộ**, hoặc chọn một người trong hộ.
 2. Bấm **Thêm thành viên**, điền thông tin rồi bấm **Lưu thành viên**. Người từ
    đủ 14 tuổi phải có số CCCD 12 chữ số.
 3. Sửa: chọn người trong danh sách, bấm **Sửa**, đổi thông tin rồi bấm **Lưu
@@ -144,9 +147,9 @@ diện tích mới.
 4. Chỉ muốn xem lý lịch (nơi sinh, quê quán, nghề nghiệp, ngày cấp CCCD…): chọn
    người, bấm **Xem chi tiết**. Dùng được cả với người đã chuyển đi.
 
-Không nhớ người đó ở căn nào thì gõ họ tên hoặc số CCCD (ít nhất 2 ký tự, không
-cần dấu) vào ô **Hoặc tìm người trong cả tòa nhà** cạnh đó, rồi bấm vào tên: phần
-mềm mở đúng hộ và chọn sẵn người đó, kể cả người đã chuyển đi.
+Không nhớ người đó ở căn nào thì gõ họ tên, số CCCD hoặc mã căn hộ (không cần
+dấu) vào ô tìm, danh sách lọc ngay. Tìm người đã chuyển đi thì đánh dấu thêm
+**Cả người đã chuyển đi**.
 
 ![Màn Nhân khẩu](anh/huong-dan-su-dung/nhan-khau.png)
 
@@ -173,7 +176,12 @@ chủ hộ khi nào.
 
 ## 4. Tạm trú, tạm vắng
 
-1. Mở **Tạm trú, tạm vắng**, chọn hộ, bấm **Thêm khai báo**.
+Mở **Tạm trú, tạm vắng** là thấy các đợt của cả tòa nhà, đợt sắp hết hạn đứng
+đầu. Bấm một ô ở dải số (Đang tạm vắng, Đang tạm trú, Sắp hết hạn, Đã hết hạn)
+để lọc; "Sắp hết hạn" là còn từ 0 đến 7 ngày. Gõ mã căn hộ, tên hoặc số CCCD để
+tìm, hoặc chọn một hộ ở ô **Mọi hộ**.
+
+1. Bấm **Thêm khai báo**. Chưa lọc theo hộ thì chọn hộ ngay trong form.
 2. Chọn người, chọn loại, nhập từ ngày, đến ngày, lý do. Nơi đến chỉ ghi khi tạm vắng.
 3. Bấm **Lưu khai báo**. Không khai nữa thì bấm **Hủy thêm**.
 
@@ -242,7 +250,8 @@ khoản**.
 Chốt công nợ là tính tiền phải nộp của mọi hộ cho một tháng. Phải chốt xong mới
 nhập thu hộ, in thông báo và thu phí của tháng đó.
 
-1. Mở **Chốt công nợ**, chọn tháng.
+1. Mở **Chốt công nợ**, chọn tháng. Tháng chưa chốt thì bên dưới là các tháng đã
+   chốt gần đây; bấm một tháng để mở tháng đó.
 2. Bấm **Chốt công nợ**, đọc lại tháng trong hộp hỏi rồi bấm **Chốt công nợ**
    lần nữa. Chốt rồi thì không bỏ chốt được. Phần mềm báo số khoản, số hộ và
    tổng tiền.
@@ -279,7 +288,7 @@ chọn Save As (Lưu thành) với kiểu **CSV UTF-8 (Comma delimited)**:
 
 Cách nhập:
 
-1. Mở **Nhập thu hộ**, bấm **Chọn tệp CSV...**.
+1. Mở **Nhập thu hộ**, bấm **Chọn tệp CSV...**. Các kỳ đã nhập hiện ngay bên dưới.
 2. Xem cột **Kết quả**. Có dòng lỗi thì sửa trong tệp, lưu lại rồi bấm **Kiểm
    tra lại**.
 3. Mọi dòng đều hợp lệ thì bấm **Nhập vào công nợ**.
@@ -308,13 +317,14 @@ trách cài đặt điền tệp `thong-tin-thu-phi.properties` trong thư mục
 
 ## 10. Thu tiền
 
-Mở **Thu phí**. Tab **Tra cứu phí** cho biết hộ nào còn nợ gì: gõ mã căn hộ hoặc
-tên chủ hộ (không cần dấu), danh sách lọc ngay khi gõ. Chọn hộ rồi bấm **Thu
+Mở **Thu phí**. Tab **Tra cứu phí** cho biết cả tòa nhà còn nợ bao nhiêu, hộ còn
+nợ đứng trước. Gõ mã căn hộ hoặc tên chủ hộ (không cần dấu) để tìm. Chọn hộ rồi bấm **Thu
 tiền hộ này** để sang tab thu tiền với hộ đã chọn sẵn.
 
 Thu tiền ở tab **Thu khoản bắt buộc**:
 
-1. Gõ mã căn hộ hoặc tên chủ hộ rồi nhấn Enter để chọn hộ.
+1. Bấm một hộ trong danh sách hộ còn nợ, hoặc gõ mã căn hộ, tên chủ hộ rồi nhấn
+   Enter.
 2. Đánh dấu các khoản hộ nộp. Hộ nộp hết thì bỏ qua bước này.
 3. Hộ đóng thêm quỹ thì nhập số tiền ở khung "Đóng góp tự nguyện cùng phiếu".
 4. Chọn **Hình thức thanh toán**: Tiền mặt hoặc Chuyển khoản. Người nộp không
@@ -357,7 +367,8 @@ Một hộ đóng nhiều lần cho cùng một quỹ được; phần mềm c�
 
 ## 12. In biên lai, hủy phiếu
 
-Mở **Phiếu thu**: màn hiện phiếu của tháng này. Chọn tháng khác hoặc **Tất cả các
+Mở **Phiếu thu**: màn hiện phiếu của tháng này; tháng này chưa có phiếu thì hiện
+tháng gần nhất có phiếu và ghi rõ. Chọn tháng khác hoặc **Tất cả các
 tháng**, lọc theo trạng thái, hình thức thanh toán, hoặc gõ mã căn hộ. Gõ số
 biên lai thì phần mềm tìm trong mọi tháng. Danh sách dài thì bấm **Xem thêm**.
 Chọn một phiếu để thấy người nộp, ghi chú, từng khoản đã thu; phiếu đã hủy còn ghi ai
@@ -386,7 +397,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 ## 13. Nợ đọng, thống kê, báo cáo Excel
 
 - **Hộ nợ đọng:** các hộ còn nợ từ 3 tháng đã chốt trở lên, kể cả hộ đã chuyển
-  đi. Chọn **Nợ từ 1 tháng** hoặc **Nợ từ 2 tháng** để xem rộng hơn. Bảng có
+  đi. Chọn **Nợ từ 1 tháng** hoặc **Nợ từ 2 tháng** để xem rộng hơn; không hộ nào
+  nợ từ 3 tháng thì có sẵn nút xem mức 1 tháng. Bảng có
   số điện thoại và tháng nợ cũ nhất; "thu hộ" là phần tiền điện, nước,
   internet. Bấm một hộ để xem từng khoản còn nợ ở bên cạnh. **Xuất Excel**
   lưu danh sách đang xem để gọi điện nhắc nợ.
@@ -397,7 +409,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
   của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể
   khác Báo cáo thu.
-- **Báo cáo thu:** chọn tháng cần lấy, danh sách phiếu của tháng hiện ngay.
+- **Báo cáo thu:** mở ở tháng này, chưa có phiếu thì mở tháng gần nhất có phiếu.
+  Chọn tháng khác thì danh sách đổi ngay.
   Bấm **Xuất Excel** ở góc dưới bên phải, chọn nơi lưu tệp; xong thì bấm
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
   tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai. Ô **Hình thức** chỉ lọc

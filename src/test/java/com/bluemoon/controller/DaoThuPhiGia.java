@@ -124,8 +124,8 @@ final class DaoThuPhiGia implements PhieuThuDao, TraCuuPhiDao {
     @Override
     public List<HoTraCuuPhi> layDanhSachHoTraCuu() {
         return List.of(new HoTraCuuPhi(1, "A0101", "Chủ hộ A0101", true, 1,
-                TIEN), new HoTraCuuPhi(2, "B0202", "Chủ hộ B0202", true, 1,
-                        TIEN));
+                1, TIEN), new HoTraCuuPhi(2, "B0202", "Chủ hộ B0202", true,
+                        2, 1, TIEN));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.bluemoon.util;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.function.Function;
@@ -42,11 +43,14 @@ public final class OChonHo<T> {
     private final Function<T, String> ten;
     private final Popup cua = new Popup();
     private final ListView<T> danhSach = new ListView<>();
+    /** Mục đầu danh sách để thôi lọc theo hộ; null khi phải chọn hộ. */
+    private final String mucTatCa;
     private boolean dangDat;
     private long dongLuc;
 
     private OChonHo(ComboBox<T> o, Function<T, String> ma,
-            Function<T, String> ten) {
+            Function<T, String> ten, String mucTatCa) {
+        this.mucTatCa = mucTatCa;
         this.o = o;
         this.oGo = o.getEditor();
         this.ma = ma;
@@ -64,7 +68,23 @@ public final class OChonHo<T> {
      */
     public static <T> void gan(ComboBox<T> o, Function<T, String> ma,
             Function<T, String> ten) {
-        new OChonHo<>(o, ma, ten).batDau();
+        new OChonHo<>(o, ma, ten, null).batDau();
+    }
+
+    /**
+     * Như {@link #gan}, dùng làm bộ lọc không bắt buộc: danh sách có thêm
+     * mục đầu để thôi lọc, ô trống nghĩa là mọi hộ.
+     *
+     * @param o ô chọn hộ
+     * @param ma cách lấy mã căn hộ
+     * @param ten cách lấy tên chủ hộ
+     * @param mucTatCa tên mục đầu, vd "Mọi hộ"
+     * @param <T> kiểu của hộ
+     */
+    public static <T> void ganBoLoc(ComboBox<T> o, Function<T, String> ma,
+            Function<T, String> ten, String mucTatCa) {
+        o.setPromptText(mucTatCa);
+        new OChonHo<>(o, ma, ten, mucTatCa).batDau();
     }
 
     private void batDau() {
@@ -88,7 +108,8 @@ public final class OChonHo<T> {
             @Override
             protected void updateItem(T ho, boolean trong) {
                 super.updateItem(ho, trong);
-                setText(trong || ho == null ? null : hien(ho, ma, ten));
+                setText(trong ? null
+                        : ho == null ? mucTatCa : hien(ho, ma, ten));
             }
         });
         // Bấm chuột chọn hộ mà ô gõ vẫn giữ con trỏ.
@@ -208,7 +229,8 @@ public final class OChonHo<T> {
         } else if (phim == KeyCode.ENTER && cua.isShowing()) {
             e.consume();
             T ho = danhSach.getSelectionModel().getSelectedItem();
-            if (ho != null) {
+            if (ho != null || danhSach.getSelectionModel()
+                    .getSelectedIndex() >= 0) {
                 chon(ho);
             }
         } else if (phim == KeyCode.ESCAPE && cua.isShowing()) {
@@ -236,7 +258,10 @@ public final class OChonHo<T> {
         if (o.getScene() == null) {
             return;
         }
-        List<T> khop = loc(o.getItems(), chu, ma, ten);
+        List<T> khop = new ArrayList<>(loc(o.getItems(), chu, ma, ten));
+        if (mucTatCa != null && chu.isBlank()) {
+            khop.add(0, null);
+        }
         danhSach.getItems().setAll(khop);
         double rong = o.getWidth();
         double cao = Math.max(1, Math.min(SO_DONG_HIEN, khop.size()))

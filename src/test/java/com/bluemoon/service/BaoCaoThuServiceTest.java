@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -112,7 +113,24 @@ class BaoCaoThuServiceTest {
     }
 
     @Test
+    void moSanThangGanNhatCoPhieu() {
+        PhienDangNhap.batDau(new NguoiDung(1, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        YearMonth thang12 = YearMonth.of(2026, 12);
+        DaoGia dao = new DaoGia(List.of());
+        BaoCaoThuService service = new BaoCaoThuService(dao);
+        assertEquals(thang12, service.thangMoSan(thang12));
+        dao.cacThang = List.of(YearMonth.of(2026, 11));
+        assertEquals(YearMonth.of(2026, 11), service.thangMoSan(thang12));
+        dao.cacThang = List.of(thang12, YearMonth.of(2026, 11));
+        assertEquals(thang12, service.thangMoSan(thang12));
+    }
+
+    @Test
     void chuaDangNhapKhongXemDuocCacThang() {
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> new BaoCaoThuService(new DaoGia(List.of()))
+                        .thangMoSan(YearMonth.of(2026, 12)));
         assertThrows(LoiKhongCoQuyen.class,
                 () -> new BaoCaoThuService(new DaoGia(List.of()))
                         .cacThangChonDuoc(YearMonth.of(2026, 12)));
@@ -188,6 +206,12 @@ class BaoCaoThuServiceTest {
         @Override
         public List<YearMonth> cacThangCoPhieuThu() {
             return cacThang;
+        }
+
+        @Override
+        public Optional<YearMonth> thangGanNhatCoThu(YearMonth den) {
+            return cacThang.stream().filter(t -> !t.isAfter(den))
+                    .findFirst();
         }
     }
 }

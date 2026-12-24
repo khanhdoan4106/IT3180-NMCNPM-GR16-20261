@@ -1768,8 +1768,49 @@
     -fx-background-color: -mau-be-mat;
 }
 
+/* Một dòng số liệu của phần tổng hợp bên phải. */
+.dong-tong-hop {
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 10 20 11 20;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+/* Câu ghi ngắn ngay dưới hàng lọc. */
+.phan.cau-ghi-chu {
+    -fx-background-color: -mau-vien-mo, -mau-nen-thong-tin;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 8 20 9 20;
+}
+
+/* Ô của dải số bấm được để lọc: ô đang chọn có gạch dưới màu chính. */
+.toggle-button.o-so-loc {
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 1 0 0;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-alignment: center-left;
+    -fx-padding: 8 12 9 20;
+    -fx-cursor: hand;
+}
+
+.toggle-button.o-so-loc:hover {
+    -fx-background-color: -mau-vien-mo, -mau-dong-re;
+}
+
+.toggle-button.o-so-loc:selected {
+    -fx-background-color: -mau-chinh, -mau-nen-thong-tin;
+    -fx-background-insets: 0, 0 0 3 0;
+}
+
+.toggle-button.o-so-loc:focus-visible {
+    -fx-background-color: -mau-chinh, -mau-be-mat;
+    -fx-background-insets: 0, 2;
+}
+
 .dai-so:gon .muc-so {
-    -fx-padding: 10 12 10 14;
+    -fx-padding: 6 12 6 14;
 }
 
 .dai-so:gon .so-quan-trong {
@@ -1990,6 +2031,16 @@
     -fx-max-width: 64;
     -fx-max-height: 64;
     -fx-background-radius: 32;
+}
+
+/* Có bảng các kỳ đã nhập ở dưới thì vùng chọn tệp thu gọn. */
+.vung-chon-tep:gon {
+    -fx-padding: 16 24 16 24;
+    -fx-background-radius: 0;
+}
+
+.vung-chon-tep:gon .khung-tha {
+    -fx-padding: 14 24 14 24;
 }
 
 /* Viền nét đứt báo thả được tệp vào đây; đang kéo tới thì nổi màu chính. */

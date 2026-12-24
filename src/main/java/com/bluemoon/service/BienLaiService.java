@@ -45,6 +45,20 @@ public class BienLaiService {
     }
 
     /**
+     * Tháng mở sẵn: tháng này, tháng này chưa có phiếu thì tháng gần nhất
+     * có phiếu, kể cả phiếu đã hủy (giả định 91).
+     *
+     * @param hienTai tháng hiện tại
+     * @return tháng nên xem trước
+     */
+    public YearMonth thangMoSan(YearMonth hienTai) {
+        PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
+        return bienLaiDao.cacThangCoPhieu().stream()
+                .filter(t -> !t.isAfter(hienTai))
+                .max(Comparator.naturalOrder()).orElse(hienTai);
+    }
+
+    /**
      * Các tháng chọn được: mọi tháng đã có phiếu và luôn có tháng này.
      *
      * @param hienTai tháng hiện tại

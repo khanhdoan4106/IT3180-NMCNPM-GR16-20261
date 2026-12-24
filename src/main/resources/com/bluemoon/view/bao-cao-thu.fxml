@@ -69,7 +69,7 @@
         </HBox>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS">
             <placeholder>
-                <Label text="Không có phiếu thu nào để hiện."/>
+                <Label text="Không có phiếu thu nào. Chọn tháng hoặc hình thức khác."/>
             </placeholder>
             <columns>
                 <TableColumn fx:id="cotStt" text="STT" prefWidth="47"

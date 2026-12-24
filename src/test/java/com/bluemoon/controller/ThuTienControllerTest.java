@@ -21,7 +21,7 @@ class ThuTienControllerTest {
     @Test
     void hopThuTatCaGhiHoSoKhoanTongVaHinhThuc() {
         HoTraCuuPhi ho = new HoTraCuuPhi(1, "A0203", "Vương Đức Long", true,
-                3, new BigDecimal("1078000"));
+                3, 3, new BigDecimal("1078000"));
 
         assertEquals("Hộ A0203 – Vương Đức Long\n"
                 + "3 khoản bắt buộc: 1.078.000 đ\n"
@@ -32,7 +32,7 @@ class ThuTienControllerTest {
 
     @Test
     void hopThuTatCaGhiRoTienQuyTinhCung() {
-        HoTraCuuPhi ho = new HoTraCuuPhi(1, "A0203", null, true, 3,
+        HoTraCuuPhi ho = new HoTraCuuPhi(1, "A0203", null, true, 3, 3,
                 new BigDecimal("1078000"));
 
         assertEquals("Hộ A0203\n3 khoản bắt buộc: 1.078.000 đ\n"

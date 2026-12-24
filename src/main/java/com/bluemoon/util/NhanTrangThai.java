@@ -58,10 +58,11 @@ public final class NhanTrangThai {
         }
         return switch (trangThai) {
             case "Đang ở", "Hoạt động", "Đang hoạt động", "Đang thu",
-                    "Còn hiệu lực", "Chuyển đến", "Đang gửi", "Hợp lệ" ->
+                    "Còn hiệu lực", "Chuyển đến", "Đang gửi", "Hợp lệ",
+                    "Đang tạm trú", "Đang tạm vắng" ->
                     Kieu.TOT;
             case "Bị khóa", "Đã khóa", "Đã hủy", "Lỗi" -> Kieu.XAU;
-            case "Tạm vắng" -> Kieu.CANH_BAO;
+            case "Tạm vắng", "Sắp hết hạn" -> Kieu.CANH_BAO;
             default -> Kieu.TRUNG_TINH;
         };
     }

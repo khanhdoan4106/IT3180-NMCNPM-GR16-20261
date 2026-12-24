@@ -32,8 +32,9 @@ public class BaoCaoThuController {
             DateTimeFormatter.ofPattern("MM/yyyy");
     private static final DateTimeFormatter DINH_DANG_NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-    private final BaoCaoThuService service =
-            new BaoCaoThuService(new BaoCaoThuDaoJdbc());
+    private final BaoCaoThuService service;
+    /** Câu nói vì sao màn mở ở tháng khác; rỗng khi người dùng tự chọn. */
+    private String cauMoSan = "";
 
     @FXML private ComboBox<YearMonth> oThang;
     @FXML private Label thongBao;
@@ -65,6 +66,16 @@ public class BaoCaoThuController {
 
     /** Bề rộng cột Hình thức khi "Chuyển khoản" xếp hai dòng. */
     private static final double HINH_THUC_HAI_DONG = 96;
+
+    /** Dùng DAO JDBC mặc định. */
+    public BaoCaoThuController() {
+        this(new BaoCaoThuService(new BaoCaoThuDaoJdbc()));
+    }
+
+    /** Cho phép thay Service khi kiểm thử. */
+    BaoCaoThuController(BaoCaoThuService service) {
+        this.service = service;
+    }
 
     @FXML
     private void initialize() {
@@ -122,7 +133,9 @@ public class BaoCaoThuController {
         });
         try {
             oThang.getItems().setAll(service.cacThangChonDuoc(hienTai));
-            oThang.setValue(hienTai);
+            YearMonth moSan = service.thangMoSan(hienTai);
+            cauMoSan = BienLaiController.cauThangMoSan(hienTai, moSan);
+            oThang.setValue(moSan);
             xemThang();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             oThang.getItems().setAll(hienTai);
@@ -130,7 +143,10 @@ public class BaoCaoThuController {
             CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             hienLoi(loi.getMessage());
         }
-        oThang.valueProperty().addListener((o, cu, moi) -> xemThang());
+        oThang.valueProperty().addListener((o, cu, moi) -> {
+            cauMoSan = "";
+            xemThang();
+        });
     }
 
     /** Hiện các phiếu thu của tháng đang chọn. */
@@ -142,8 +158,9 @@ public class BaoCaoThuController {
             cacPhieu = baoCao.cacPhieu();
             hienTheoHinhThuc();
             hienDoiChieuQuy(baoCao.doiChieuQuy());
-            hienThongBao(baoCao.coDuLieu() ? moTaKetQua(baoCao)
-                    : cauKhongCoDuLieu(thang));
+            hienThongBao((cauMoSan + " " + (baoCao.coDuLieu()
+                    ? moTaKetQua(baoCao) : cauKhongCoDuLieu(thang)))
+                    .strip());
             return baoCao;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             cacPhieu = List.of();

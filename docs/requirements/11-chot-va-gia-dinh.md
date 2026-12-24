@@ -122,7 +122,7 @@ Giả định 79–82 bổ sung ngày 24/12/2026, khi làm đủ các màn tra c
 
 79. **Tra cứu nhật ký (bổ sung cho giả định 44):** mở màn hiện 30 ngày gần nhất, tính cả hôm nay; hai đầu khoảng ngày đều được tính. Tìm không phân biệt hoa thường, dấu, và coi "đ" như "d"; ký tự % và _ tìm như chữ thường. Mỗi lần tải 200 dòng, mới nhất trước.
 80. **Danh sách phiếu thu:** tháng là tháng của ngày lập phiếu. Chữ gõ khớp mã căn hộ thì theo tháng đang chọn, khớp số biên lai thì tìm trong mọi tháng; bộ lọc trạng thái, hình thức luôn được áp dụng.
-81. **Tìm người trong cả tòa nhà:** cần ít nhất 2 ký tự, hiện tối đa 50 người, người đang ở xếp trước, gồm cả người đã chuyển đi. Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
+81. **Tìm người trong cả tòa nhà:** gõ họ tên, số CCCD hoặc mã căn hộ thì danh sách ở màn Nhân khẩu thu hẹp ngay, xóa chữ thì về đủ. Mặc định chỉ hiện người đang ở; đánh dấu "Cả người đã chuyển đi" thì hiện cả hai. Danh sách không hiện dân tộc, tôn giáo (giả định 48). Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
 82. **Hình thức ở Báo cáo thu (bổ sung cho AC-050):** bộ lọc chỉ đổi danh sách trên màn. Đối chiếu quỹ và tệp Excel luôn tính cả tháng. Cột Hình thức nằm cuối tệp để các cột theo mẫu sổ cũ không đổi chỗ.
 
 Giả định 83–86 bổ sung ngày 24/12/2026, khi làm chắc Trang chính và Thu phí.
@@ -137,3 +137,8 @@ Giả định 87–89 bổ sung ngày 24/12/2026, khi kiểm từng nút, từng
 87. **Ghi chú phiếu thu:** xem lại ở chi tiết phiếu (màn Phiếu thu) và cột cuối tệp Excel Báo cáo thu, sau Hình thức. Không in lên biên lai vì mẫu biên lai đã chốt.
 88. **Xem chi tiết nhân khẩu:** chỉ xem, dùng được cả với người đã chuyển đi; ai mở được màn Nhân khẩu thì xem được, như quyền sửa.
 89. **"Cập nhật lúc":** là giờ trên máy người dùng của lần đọc dữ liệu thành công gần nhất. Đọc lỗi thì giữ giờ cũ.
+
+Giả định 90–91 bổ sung ngày 24/12/2026 khi soát lỗi, để mở màn là thấy số liệu, căn cứ [03-visionary-scenario.md](03-visionary-scenario.md) mục 8.
+
+90. **Tạm trú, tạm vắng của cả tòa nhà:** "đang" tạm trú, tạm vắng tính như Báo cáo nhân khẩu: hôm nay nằm trong đợt, người và hộ còn đang ở. "Sắp hết hạn" là đợt đang hiệu lực còn từ 0 đến 7 ngày, tính cả ngày cuối. Danh sách xếp đợt đang hiệu lực trước (sắp hết hạn lên đầu), rồi đợt sắp tới, rồi đợt đã hết hạn mới nhất trước. Người hoặc hộ đã chuyển đi không tính vào "đang", vẫn thấy ở "Tất cả" và ghi "Đã chuyển đi".
+91. **Tháng mở sẵn (bổ sung cho giả định 80):** Phiếu thu, Báo cáo thu mở ở tháng này; tháng này chưa có phiếu thì mở tháng gần nhất trước đó có phiếu và ghi rõ. Phiếu thu tính cả phiếu đã hủy, Báo cáo thu chỉ tính phiếu còn hiệu lực. Người dùng tự chọn tháng trống thì giữ đúng tháng đó.

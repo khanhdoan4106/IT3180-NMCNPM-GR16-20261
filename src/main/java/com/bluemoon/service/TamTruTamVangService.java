@@ -1,12 +1,14 @@
 package com.bluemoon.service;
 
 import com.bluemoon.dao.TamTruTamVangDao;
+import com.bluemoon.model.DotCuTru;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.util.ManHinh;
+import java.time.LocalDate;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -49,6 +51,17 @@ public class TamTruTamVangService {
     public List<TamTruTamVang> layDanhSachTheoHo(int hoId) {
         PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
         return dao.layDanhSachTheoHo(hoId);
+    }
+
+    /**
+     * Mọi đợt của tòa nhà, việc cần để ý đứng trước.
+     *
+     * @param homNay ngày xét tình trạng của đợt
+     */
+    public List<DotCuTru> layTatCa(LocalDate homNay) {
+        PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
+        return dao.layTatCa().stream().sorted(DotCuTru.thuTu(homNay))
+                .toList();
     }
 
     /** Kiểm tra hợp lệ và thêm khai báo mới. */

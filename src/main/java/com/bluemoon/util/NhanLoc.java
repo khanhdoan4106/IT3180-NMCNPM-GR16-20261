@@ -46,9 +46,7 @@ public class NhanLoc extends HBox {
         cacNut.clear();
         getChildren().clear();
         for (String t : ten) {
-            ToggleButton nut = new ToggleButton(t);
-            nut.getStyleClass().add("nhan-loc");
-            nut.setMinWidth(Region.USE_PREF_SIZE);
+            ToggleButton nut = taoNut(t);
             nut.setToggleGroup(nhom);
             cacNut.add(nut);
         }
@@ -63,8 +61,38 @@ public class NhanLoc extends HBox {
      */
     public void datSo(int... soLuong) {
         for (int i = 0; i < soLuong.length; i++) {
-            cacNut.get(i).setText(ten.get(i) + "  " + soLuong[i]);
+            datSo(cacNut.get(i), ten.get(i), String.valueOf(soLuong[i]));
         }
+    }
+
+    /** Chưa đọc được số thì ghi "–", không để số cũ. */
+    public void chuaCoSo() {
+        for (int i = 0; i < cacNut.size(); i++) {
+            datSo(cacNut.get(i), ten.get(i), "–");
+        }
+    }
+
+    /**
+     * Tạo nút của một nhãn.
+     *
+     * @param tenNhan tên nhãn
+     */
+    protected ToggleButton taoNut(String tenNhan) {
+        ToggleButton nut = new ToggleButton(tenNhan);
+        nut.getStyleClass().add("nhan-loc");
+        nut.setMinWidth(Region.USE_PREF_SIZE);
+        return nut;
+    }
+
+    /**
+     * Ghi số của một nhãn.
+     *
+     * @param nut nút của nhãn
+     * @param tenNhan tên nhãn
+     * @param so chữ số lượng
+     */
+    protected void datSo(ToggleButton nut, String tenNhan, String so) {
+        nut.setText(tenNhan + "  " + so);
     }
 
     /** @return vị trí nhãn đang chọn, từ 0 */

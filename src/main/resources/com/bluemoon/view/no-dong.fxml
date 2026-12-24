@@ -46,7 +46,12 @@
                 <VBox styleClass="phan-danh-sach">
                     <TableView fx:id="bang" VBox.vgrow="ALWAYS">
                         <placeholder>
-                            <Label fx:id="bangTrong"/>
+                            <VBox alignment="CENTER" spacing="8">
+                                <Label fx:id="bangTrong"/>
+                                <Label fx:id="nhanMucThap" visible="false"/>
+                                <Button fx:id="nutMucThap" text="Xem"
+                                        onAction="#xemMucThap"/>
+                            </VBox>
                         </placeholder>
                         <columns>
                             <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ"

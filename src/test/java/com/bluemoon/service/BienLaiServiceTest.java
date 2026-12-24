@@ -44,6 +44,8 @@ class BienLaiServiceTest {
                 new LocPhieuThu(null, null, null, null), null, 200));
         assertThrows(LoiKhongCoQuyen.class,
                 () -> service.cacThangChonDuoc(YearMonth.of(2026, 12)));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.thangMoSan(YearMonth.of(2026, 12)));
         assertThrows(LoiKhongCoQuyen.class, () -> service.tim(1));
         assertThrows(LoiKhongCoQuyen.class, () -> service.ghiNhanDaIn(1));
         assertThrows(LoiKhongCoQuyen.class, service::kiemTraNguoiIn);
@@ -59,6 +61,17 @@ class BienLaiServiceTest {
         assertEquals(List.of(YearMonth.of(2027, 1), YearMonth.of(2026, 11),
                 YearMonth.of(2025, 12)), new BienLaiService(
                 new BienLaiDaoGia()).cacThangChonDuoc(YearMonth.of(2027, 1)));
+    }
+
+    @Test
+    void moSanThangGanNhatCoPhieu() {
+        BienLaiService service = new BienLaiService(new BienLaiDaoGia());
+        assertEquals(YearMonth.of(2026, 11),
+                service.thangMoSan(YearMonth.of(2027, 1)));
+        assertEquals(YearMonth.of(2025, 12),
+                service.thangMoSan(YearMonth.of(2026, 10)));
+        assertEquals(YearMonth.of(2025, 1),
+                service.thangMoSan(YearMonth.of(2025, 1)));
     }
 
     /** Phiếu 0 đ không có biên lai nên không hiện nút "In biên lai". */

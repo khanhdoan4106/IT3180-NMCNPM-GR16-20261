@@ -7,6 +7,19 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Tạm trú, tạm vắng: mở màn là thấy các đợt của cả tòa nhà, đợt sắp hết hạn lên
+  đầu, có cột Còn lại; dải số bấm được để lọc, chọn hộ không bắt buộc (giả định
+  90).
+- Nhân khẩu: mở màn là thấy mọi người đang ở; ô tìm lọc thẳng danh sách, dải số
+  Đang ở, Thường trú, Tạm trú, Đang tạm vắng (giả định 81).
+- Phiếu thu, Báo cáo thu: tháng này chưa có phiếu thì mở tháng gần nhất có phiếu
+  và ghi rõ (giả định 91).
+- Thu phí: tab Thu khoản bắt buộc có sẵn danh sách hộ còn nợ để bấm chọn; tab Tra
+  cứu phí xếp hộ còn nợ trước, chưa chọn hộ thì hiện công nợ cả tòa nhà.
+- Chốt công nợ: tháng chưa chốt thì hiện các tháng đã chốt gần đây, bấm để mở.
+- Nhập thu hộ: hiện các kỳ đã nhập (số hộ, tổng tiền, đã thu) ở bước chọn tệp.
+- Hộ nợ đọng: không hộ nào nợ từ 3 tháng thì ghi số hộ nợ từ 1 tháng kèm nút
+  xem.
 - Thống kê theo khoản thu: mở màn là thấy mọi khoản bắt buộc của tháng (phải
   thu, đã thu, còn thiếu, tỷ lệ); bấm một dòng để xem hộ nào đã đóng, chưa
   đóng. Khoản tự nguyện có số hộ đã đóng góp, trung bình mỗi hộ. Xuất được
@@ -37,8 +50,6 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, số biên lai tìm
   trong mọi tháng; có cột Hình thức và khung chi tiết phiếu. Bỏ mức chặn 500
   phiếu, danh sách tải từng phần (giả định 80).
-- Nhân khẩu: ô "Tìm người trong cả tòa nhà" theo họ tên hoặc số CCCD, chọn một
-  người thì mở đúng hộ của người đó (giả định 81).
 - Báo cáo thu: cột và bộ lọc Hình thức trên màn; tệp Excel thêm cột Hình thức ở
   cuối (giả định 82).
 - Báo cáo thu: dòng "Đối chiếu quỹ" của tháng đang chọn gồm Tiền mặt, Chuyển

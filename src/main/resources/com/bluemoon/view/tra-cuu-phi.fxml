@@ -59,6 +59,34 @@
                     </TableView>
                 </VBox>
                 <VBox fx:id="khungCongNo" styleClass="phan-chi-tiet">
+                    <VBox fx:id="khungTongHop">
+                        <VBox styleClass="dau-chi-tiet">
+                            <Label text="Công nợ cả tòa nhà"
+                                   styleClass="ten-chi-tiet"/>
+                        </VBox>
+                        <HBox styleClass="dong-tong-hop">
+                            <Label text="Tổng còn nợ" maxWidth="Infinity"
+                                   styleClass="nhan-truong"
+                                   HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="nhanTongNo" text="–"
+                                   styleClass="so-quan-trong"/>
+                        </HBox>
+                        <HBox styleClass="dong-tong-hop">
+                            <Label text="Số hộ còn nợ" maxWidth="Infinity"
+                                   styleClass="nhan-truong"
+                                   HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="nhanSoHoNo" text="–"
+                                   styleClass="so-quan-trong"/>
+                        </HBox>
+                        <HBox styleClass="dong-tong-hop">
+                            <Label text="Nợ từ 3 tháng" maxWidth="Infinity"
+                                   styleClass="nhan-truong"
+                                   HBox.hgrow="ALWAYS"/>
+                            <Label fx:id="nhanSoHoNoLau" text="–"
+                                   styleClass="so-quan-trong"/>
+                        </HBox>
+                    </VBox>
+                    <VBox fx:id="khungMotHo" VBox.vgrow="ALWAYS">
                     <HBox styleClass="dau-chi-tiet, ngang">
                         <VBox HBox.hgrow="ALWAYS">
                             <Label fx:id="nhanHoDangChon" text="Chưa chọn hộ"
@@ -91,6 +119,7 @@
                                          styleClass="cot-so, cot-tien"/>
                         </columns>
                     </TableView>
+                    </VBox>
                 </VBox>
             </ChiaDoi>
         </ScrollPane>
