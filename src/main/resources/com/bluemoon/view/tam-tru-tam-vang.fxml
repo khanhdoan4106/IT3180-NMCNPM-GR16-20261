@@ -125,7 +125,7 @@
                             </placeholder>
                             <columns>
                                 <TableColumn fx:id="cotHoTen" text="Họ và tên"
-                                             prefWidth="170" minWidth="150"
+                                             prefWidth="170" minWidth="110"
                                              styleClass="cot-nhan-dien"/>
                                 <TableColumn fx:id="cotCccd" text="Số CCCD"
                                              prefWidth="140"/>
@@ -136,7 +136,7 @@
                                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotSoGiay" text="Số giấy"
-                                             prefWidth="150" minWidth="130"
+                                             prefWidth="150" minWidth="100"
                                              styleClass="cot-nhan-dien"/>
                                 <TableColumn fx:id="cotDiaChi" text="Nơi đến"
                                              prefWidth="130" minWidth="84"

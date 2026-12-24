@@ -89,7 +89,7 @@ public class BaoCaoNhanKhauController {
             new BaoCaoNhanKhauService(new BaoCaoNhanKhauDaoJdbc());
 
     /** Bề rộng bảng đủ mọi cột, theo loại báo cáo. */
-    private static final double DU_COT_TAM_VANG = 1000;
+    private static final double DU_COT_TAM_VANG = 1100;
     private static final double DU_COT_TAM_TRU = 1180;
 
     /** Dưới mức này bảng tạm trú bớt cả cột số giấy. */

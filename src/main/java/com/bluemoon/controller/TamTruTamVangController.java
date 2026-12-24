@@ -53,7 +53,8 @@ public class TamTruTamVangController {
             "Người của đợt không đổi được.";
 
     /** Bảng hẹp thì số CCCD, lý do đọc ở thanh kết khi chọn dòng. */
-    private static final double BANG_HEP = 1000;
+    private static final double BANG_HEP = 900;
+    private static final double DU_COT_CCCD = 1100;
 
     private static final String CHUA_CHON_HO =
             "Chọn một hộ gia đình ở trên để xem lịch sử khai báo.";
@@ -166,7 +167,7 @@ public class TamTruTamVangController {
                 () -> bang.getItems().size() + " đợt", bang.getItems()));
         bang.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
-            cotCccd.setVisible(rong);
+            cotCccd.setVisible(moi.doubleValue() >= DU_COT_CCCD);
             cotLyDo.setVisible(rong);
         });
         nhapDo = FormNhapDo.theoDoi(
@@ -212,7 +213,6 @@ public class TamTruTamVangController {
                         d.getValue().denNgay().format(NGAY)));
         cotSoGiay.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().soGiay()));
-        CotBang.rutGonCoChuThich(cotSoGiay);
         cotDiaChi.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().diaChiTamVang()));

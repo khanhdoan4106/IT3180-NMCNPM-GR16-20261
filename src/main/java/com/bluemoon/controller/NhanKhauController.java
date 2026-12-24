@@ -81,6 +81,8 @@ public class NhanKhauController {
 
     /** Bảng hẹp hơn mức này thì bớt cột cư trú (có ở "Xem chi tiết"). */
     private static final double BANG_HEP = 1000;
+    /** Bảng hẹp hơn mức này (đang mở form) thì ẩn cả cột Giới tính. */
+    private static final double BANG_VUA = 760;
     /** Hộp chi tiết: số cột và bề rộng, vừa cửa sổ 1120×645. */
     private static final int SO_COT_CHI_TIET = 3;
     private static final double RONG_CHI_TIET = 720;
@@ -230,6 +232,7 @@ public class NhanKhauController {
             boolean rong = moi.doubleValue() >= BANG_HEP;
             cotLoaiCuTru.setVisible(rong);
             cotNoiThuongTru.setVisible(rong);
+            cotGioiTinh.setVisible(moi.doubleValue() >= BANG_VUA);
         });
         // Ô chọn hộ dùng để xem danh sách, không phải dữ liệu nhập.
         nhapDo = FormNhapDo.theoDoi(cacO.values().stream()
