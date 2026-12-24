@@ -19,6 +19,7 @@ import com.bluemoon.util.DienTich;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.TimKiem;
 import java.math.BigDecimal;
@@ -447,16 +448,9 @@ public class ChotCongNoController {
         YearMonth thang = cboThang.getValue();
         String tenThang = thang == null ? "" : " (tháng " + tenThang(thang)
                 + ")";
-        Label tieuDe = new Label("SỬA SỐ TIỀN PHẢI NỘP");
-        tieuDe.getStyleClass().add("tieu-de-khung");
-        Label moTa = new Label("Hộ " + pn.maCanHo() + " – "
-                + pn.tenKhoanPhi() + tenThang
-                + ". Các ô có dấu * là bắt buộc.");
-        moTa.getStyleClass().add("mo-ta-khung");
-        moTa.setWrapText(true);
-        moTa.setMinHeight(Region.USE_PREF_SIZE);
-        VBox dau = new VBox(tieuDe, moTa);
-        dau.getStyleClass().add("dau-khung");
+        VBox dau = HopThoai.phanDau("Sửa số tiền phải nộp",
+                "Hộ " + pn.maCanHo() + " – " + pn.tenKhoanPhi() + tenThang
+                        + ". Các ô có dấu * là bắt buộc.");
 
         Label giaTriChuHo = chiXem(pn.tenChuHo());
         Label giaTriGoc = chiXem(SoTien.dinhDangDong(pn.soTienGoc()));
@@ -609,6 +603,9 @@ public class ChotCongNoController {
 
     /** Nhãn bo tròn "Đã chốt" hoặc "Chưa chốt" cạnh ô chọn tháng. */
     private void hienNhanThang(boolean daChot) {
+        if (nhanTrangThaiThang.getGraphic() == null) {
+            nhanTrangThaiThang.setGraphic(NhanTrangThai.cham());
+        }
         nhanTrangThaiThang.setText(daChot ? "Đã chốt" : "Chưa chốt");
         nhanTrangThaiThang.getStyleClass().removeAll("tot", "canh-bao");
         nhanTrangThaiThang.getStyleClass().add(daChot ? "tot" : "canh-bao");

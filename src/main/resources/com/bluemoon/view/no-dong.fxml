@@ -47,13 +47,15 @@
                              prefWidth="96"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                              styleClass="cot-nhan-dien"
-                             prefWidth="240" minWidth="166"/>
-                <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
-                             prefWidth="120" styleClass="cot-so"/>
+                             prefWidth="240" minWidth="90"/>
+                <TableColumn fx:id="cotSoThangNo" text="Số tháng&#10;nợ"
+                             prefWidth="84" styleClass="cot-so"/>
                 <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
-                             prefWidth="145" styleClass="cot-so"/>
+                             prefWidth="142" styleClass="cot-so"/>
                 <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"
-                             prefWidth="145" styleClass="cot-so"/>
+                             prefWidth="142" styleClass="cot-so"/>
+                <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                             prefWidth="144"/>
             </columns>
         </TableView>
     </VBox>

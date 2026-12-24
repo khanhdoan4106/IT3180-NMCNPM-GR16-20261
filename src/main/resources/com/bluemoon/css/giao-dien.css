@@ -733,9 +733,12 @@
    vạch màu cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải
    thích và nút chính bên phải. */
 .khung.the-nhac {
-    -fx-background-color: -mau-canh-bao, -mau-nen-canh-bao;
-    -fx-background-insets: 0, 0 0 0 5;
-    -fx-background-radius: 12, 0 12 12 0;
+    /* Một lớp nền, vạch 5 px ở mép trái: hai lớp chồng nhau thì lớp dưới
+       lộ thành đường mảnh ở hai góc phải. */
+    -fx-background-color: linear-gradient(from 0px 0px to 5px 0px,
+            -mau-canh-bao 0%, -mau-canh-bao 99.9%, -mau-nen-canh-bao 100%);
+    -fx-background-insets: 0;
+    -fx-background-radius: 12;
     -fx-padding: 18 24 18 24;
 }
 
@@ -1238,7 +1241,7 @@
 /* ---- Tab (ui.md): tab đang chọn chữ màu chính đậm, gạch dưới 3 px ---- */
 
 .tab-pane > .tab-header-area {
-    -fx-padding: 0 0 16 0;
+    -fx-padding: 0;
 }
 
 .tab-pane > .tab-header-area > .tab-header-background {
@@ -1280,7 +1283,7 @@
 
 .tab-pane > .tab-content-area {
     -fx-background-color: transparent;
-    -fx-padding: 0;
+    -fx-padding: 16 0 0 0;
 }
 
 /* ---- Bảng ---- */

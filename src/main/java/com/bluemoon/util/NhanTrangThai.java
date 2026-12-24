@@ -67,6 +67,17 @@ public final class NhanTrangThai {
     }
 
     /**
+     * Chấm tròn đứng trước chữ của nhãn trạng thái.
+     *
+     * @return chấm, màu theo chữ của nhãn (CSS lớp "cham")
+     */
+    public static Circle cham() {
+        Circle cham = new Circle(BAN_KINH_CHAM);
+        cham.getStyleClass().add("cham");
+        return cham;
+    }
+
+    /**
      * Hiện một cột trạng thái dạng nhãn bo tròn.
      *
      * @param <S> kiểu dòng của bảng
@@ -85,9 +96,7 @@ public final class NhanTrangThai {
                 setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
                 // Chấm tròn trước chữ, cùng màu chữ của nhãn (CSS lớp
                 // "cham"); màu chỉ hỗ trợ, chữ vẫn ghi đủ trạng thái.
-                Circle cham = new Circle(BAN_KINH_CHAM);
-                cham.getStyleClass().add("cham");
-                nhan.setGraphic(cham);
+                nhan.setGraphic(cham());
             }
 
             @Override

@@ -107,6 +107,7 @@ public class BaoCaoNhanKhauController {
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotLyDo;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotNoiDen;
     @FXML private Button nutXuatExcel;
+    @FXML private Button nutLap;
     @FXML private Button nutIn;
 
     /** Ngày của lần lập báo cáo gần nhất thành công; null khi chưa lập. */
@@ -229,6 +230,10 @@ public class BaoCaoNhanKhauController {
                 && !bang.getItems().isEmpty();
         nutXuatExcel.setDisable(!duocDung);
         nutIn.setDisable(!duocDung);
+        // Mỗi lúc một nút chính: có báo cáo thì việc tiếp theo là in.
+        nutLap.getStyleClass().remove("nut-chinh");
+        nutIn.getStyleClass().remove("nut-chinh");
+        (duocDung ? nutIn : nutLap).getStyleClass().add("nut-chinh");
     }
 
     private boolean baoCaoConDung() {

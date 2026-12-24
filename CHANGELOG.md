@@ -139,6 +139,14 @@ CSDL.
 
 - Dùng một tên "Khoản thu" ở mọi màn, giấy in và nhật ký mới; dòng nhật ký cũ
   giữ nguyên. Nút in trong ba hộp xem trước cùng tên "In".
+- Báo cáo nhân khẩu: lập xong có dữ liệu thì "In báo cáo" là nút chính.
+- Hộ nợ đọng: có cột Trạng thái thay cho chữ "(Đã chuyển đi)" sau tên chủ hộ.
+- Biên lai: "BẢN IN LẠI" nằm cạnh tiêu đề nên bản in lại 7 khoản vẫn một trang;
+  số tiền tổng cộng thẳng cột tiền.
+- Tiêu đề mọi hộp thoại một kiểu (`HopThoai.phanDau`); nhãn "Đã chốt", "Chưa
+  chốt" có chấm màu; gạch dưới tab nằm trên đường xám.
+- Thống kê theo khoản thu, Quản lý tài khoản: phóng to thì khung rộng tối đa
+  1080. Báo cáo thu ở cửa sổ nhỏ: cột Chủ hộ rộng hơn.
 - Tra cứu phí: bỏ nút "Tra cứu" vì danh sách lọc ngay khi gõ; Enter vẫn chạy.
 - Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thấy ngay danh sách, form
   thêm thu gọn sau nút "Thêm hộ gia đình", "Thêm thành viên", "Tạo khoản thu".

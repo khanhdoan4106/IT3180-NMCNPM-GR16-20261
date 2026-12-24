@@ -333,7 +333,9 @@ public final class GiaoDienChung {
             return;
         }
         trangTri(goc);
-        if (goc instanceof Parent cha) {
+        if (goc instanceof ComboBox<?> oChon) {
+            giuGoiY(oChon);
+        } else if (goc instanceof Parent cha) {
             cha.getChildrenUnmodifiable()
                     .forEach(GiaoDienChung::apDungHopThoai);
         }

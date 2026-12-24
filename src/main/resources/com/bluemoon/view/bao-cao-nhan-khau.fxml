@@ -40,7 +40,7 @@
         <VBox spacing="4">
             <DatePicker fx:id="oNgayBaoCao" promptText="ngày/tháng/năm"/>
         </VBox>
-        <Button text="Lập báo cáo" onAction="#taiBaoCao"
+        <Button fx:id="nutLap" text="Lập báo cáo" onAction="#taiBaoCao"
                 styleClass="nut-chinh" minWidth="-Infinity">
                 <HBox.margin><Insets top="-2" bottom="-2"/></HBox.margin>
             </Button>

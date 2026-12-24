@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -18,7 +19,8 @@
                    styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
         </VBox>
     </HBox>
-    <VBox styleClass="khung" spacing="16" VBox.vgrow="ALWAYS">
+    <VBox styleClass="khung" spacing="16" maxWidth="1080"
+          VBox.vgrow="ALWAYS">
         <VBox styleClass="dau-khung">
             <Label text="CHỌN KHOẢN VÀ ĐỢT THU"
                    styleClass="tieu-de-khung"/>
@@ -40,7 +42,9 @@
             <VBox spacing="6">
                 <Label styleClass="nhan-truong" text=" "/>
                 <Button text="Xem thống kê" onAction="#thongKe"
-                        styleClass="nut-chinh"/>
+                        styleClass="nut-chinh">
+                    <VBox.margin><Insets top="-2" bottom="-2"/></VBox.margin>
+                </Button>
             </VBox>
         </HBox>
         <Label fx:id="nhanDot" styleClass="mo-ta-khung"/>

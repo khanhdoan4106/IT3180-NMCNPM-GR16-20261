@@ -58,7 +58,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -589,7 +588,7 @@ public class NhanKhauController {
             LoiDuoiO.an(chonQuanHeCu);
         });
         VBox noiDung = new VBox(
-                dauKhung("ĐỔI CHỦ HỘ", "Hộ " + ho.maCanHo()
+                HopThoai.phanDau("Đổi chủ hộ", "Hộ " + ho.maCanHo()
                         + ": chọn thành viên đang ở làm chủ hộ mới. Các ô có "
                         + "dấu * là bắt buộc."),
                 oForm("Chủ hộ hiện tại", chuHoHienTai),
@@ -780,25 +779,12 @@ public class NhanKhauController {
         CotBang.gachOTrong(bangLs);
         bangLs.getItems().setAll(ds);
 
-        VBox noiDung = new VBox(dauKhung("LỊCH SỬ BIẾN ĐỘNG",
+        VBox noiDung = new VBox(HopThoai.phanDau("Lịch sử biến động",
                 "Hộ " + ho.maCanHo() + ", mới nhất ở trên; chỉ xem."),
                 bangLs);
         noiDung.getStyleClass().add("noi-dung");
         hopThoai.getDialogPane().setContent(noiDung);
         hopThoai.showAndWait();
-    }
-
-    /** Tiêu đề khung in hoa và dòng phụ, như đầu khung trong FXML. */
-    private static VBox dauKhung(String tieuDe, String moTa) {
-        Label td = new Label(tieuDe);
-        td.getStyleClass().add("tieu-de-khung");
-        Label mt = new Label(moTa);
-        mt.getStyleClass().add("mo-ta-khung");
-        mt.setWrapText(true);
-        mt.setMinHeight(Region.USE_PREF_SIZE);
-        VBox dau = new VBox(td, mt);
-        dau.getStyleClass().add("dau-khung");
-        return dau;
     }
 
     /** Nhãn đứng trên ô nhập (o-form trong ui.md). */

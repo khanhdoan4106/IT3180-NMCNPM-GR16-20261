@@ -232,11 +232,9 @@ public class BienLaiController {
         loi.managedProperty().bind(loi.textProperty().isNotEmpty());
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
-        Label moTaPhieu = new Label(moTaPhieuHuy(phieu)
-                + "\nÔ có dấu * là bắt buộc.");
-        moTaPhieu.setWrapText(true);
-        moTaPhieu.setMinHeight(Region.USE_PREF_SIZE);
-        VBox noiDung = new VBox(8, moTaPhieu, nhanLyDo, oLyDo, loi);
+        VBox noiDung = new VBox(8, HopThoai.phanDau("Hủy phiếu thu",
+                moTaPhieuHuy(phieu) + "\nÔ có dấu * là bắt buộc."),
+                nhanLyDo, oLyDo, loi);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
         HopThoai.ganKieu(hopThoai);

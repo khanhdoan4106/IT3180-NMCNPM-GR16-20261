@@ -129,6 +129,24 @@ public final class HopThoai {
     }
 
     /**
+     * Phần đầu của hộp có form hoặc danh sách: tiêu đề cùng kiểu với hộp
+     * báo, hộp hỏi, và một dòng phụ.
+     *
+     * @param tieuDe tên việc, viết như câu (vd "Đổi chủ hộ")
+     * @param moTa dòng phụ dưới tiêu đề
+     * @return phần đầu, đặt làm phần tử đầu tiên của nội dung hộp
+     */
+    public static VBox phanDau(String tieuDe, String moTa) {
+        Label chuTieuDe = doanVan(tieuDe);
+        chuTieuDe.getStyleClass().add("tieu-de-hop-thoai");
+        Label chuMoTa = doanVan(moTa);
+        chuMoTa.getStyleClass().add("mo-ta-khung");
+        VBox dau = new VBox(chuTieuDe, chuMoTa);
+        dau.getStyleClass().add("dau-khung");
+        return dau;
+    }
+
+    /**
      * Hiện hộp thoại báo lỗi và chờ người dùng bấm "Đóng".
      *
      * @param tieuDe câu ngắn nói việc gì không làm được

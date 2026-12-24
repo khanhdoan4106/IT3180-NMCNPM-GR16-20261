@@ -42,7 +42,8 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   thích và nút chính "Mở Chốt công nợ" bên phải. Phần dưới hàng tiêu đề
   cuộn được như các màn khác.
 - **Mỗi màn tối đa một nút chính**; các nút khác là nút phụ. Màn Tài khoản
-  tính theo từng tab, nút chính nằm trong khung của tab.
+  tính theo từng tab, nút chính nằm trong khung của tab. Báo cáo nhân khẩu: chưa
+  có dữ liệu thì "Lập báo cáo" là nút chính, lập xong thì là "In báo cáo".
 - Thứ tự nút phụ: "Tải lại", "Sửa", rồi nút nguy hiểm đứng cuối và cách xa
   hơn các nút khác. Tên nút là động từ kèm đối tượng ("Lưu phương tiện",
   "Hủy phiếu"); cùng một việc thì cùng một tên ở mọi màn.
@@ -86,7 +87,9 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   `HopThoai.MAU_TOI`), cùng kiểu với màn hình. Hộp đóng bằng cách nào thì lớp
   tối cũng mất. Mọi hộp thoại đi qua `HopThoai`: hộp báo, hỏi có biểu tượng
   phẳng trong ô màu (thành công, cảnh báo, lỗi) và tiêu đề 18 đậm; hộp có
-  form gọi `HopThoai.ganKieu`, đệm 24, nhãn `nhan-truong`, lỗi hiện dưới ô.
+  form gọi `HopThoai.ganKieu`, mở đầu bằng `HopThoai.phanDau` (tiêu đề cùng
+  kiểu, viết như câu, và một dòng phụ), đệm 24, nhãn `nhan-truong`, lỗi hiện
+  dưới ô.
   Không dùng `Alert` trực tiếp vì sẽ hiện biểu tượng và nền mặc định của
   JavaFX.
 - Phím Enter trong ô chữ chỉ chạy nút của khung chứa ô đó (nút lưu ở hàng
@@ -253,12 +256,13 @@ cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |
 | Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai, Nhân khẩu bằng họ tên |
-| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–" |
+| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu xếp hai dòng, nhường chỗ cho tên chủ hộ |
 | Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |
 | Bảng trong trang cuộn | Bảng không cao hơn vùng nhìn thấy, tiêu đề cột luôn hiện. Lăn chuột: trang cuộn trước cho tới khi thấy hết bảng, rồi bảng mới cuộn (`CotBang`) |
 | Sửa, tải lại | Nhấp đúp hoặc Enter để sửa ở mọi bảng sửa được. Sau khi lưu hoặc tải lại vẫn giữ dòng đang chọn và chỗ đang cuộn (`CotBang.napGiuCho`) |
 | Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng (ít nhất 3 dòng), khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc |
-| Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px; tab thường chữ phụ |
+| Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px nằm trên đường xám của hàng tab; tab thường chữ phụ; nội dung cách đường xám 16 |
+| Bề rộng tối đa | Khung ít nội dung (Thống kê theo khoản thu, Quản lý tài khoản, Tạo tài khoản) rộng tối đa 1080 khi phóng to, đứng sát lề trái |
 
 ## Quy tắc biểu đồ
 
