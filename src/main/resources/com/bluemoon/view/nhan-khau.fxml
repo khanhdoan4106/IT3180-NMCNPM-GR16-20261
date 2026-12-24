@@ -238,7 +238,8 @@
                         <TableView fx:id="bang" VBox.vgrow="ALWAYS"
                                    minHeight="180">
                             <placeholder>
-                                <Label fx:id="bangTrong" wrapText="true"/>
+                                <Label fx:id="bangTrong" wrapText="true"
+                                       minHeight="-Infinity"/>
                             </placeholder>
                             <columns>
                                 <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
