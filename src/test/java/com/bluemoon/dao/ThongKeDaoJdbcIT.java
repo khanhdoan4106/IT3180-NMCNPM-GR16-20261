@@ -3,6 +3,8 @@ package com.bluemoon.dao;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.bluemoon.config.NguonKetNoi;
+import com.bluemoon.model.CongNoConLai;
+import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
@@ -122,6 +124,71 @@ class ThongKeDaoJdbcIT {
         assertEquals(57, duLieu.tyLeThu());
     }
 
+    /** Thẻ "Còn nợ" = tổng cột ở Tra cứu phí; số hộ = màn Hộ nợ đọng. */
+    @Test
+    void conNoKhopTraCuuPhiVaHoNoDong() throws SQLException {
+        YearMonth nay = YearMonth.now();
+        int thuHoId = themKhoanPhi("Thu hộ điện", "THU_HO");
+        for (int i = 0; i < 3; i++) {
+            int dot = themDotThu(nay.minusMonths(i));
+            themKhoanPhaiNop(dot, "Phí " + i, "100000");
+            themNo(dot, thuHoId, "30000");
+            themKhoanPhaiNop(dot, "Miễn " + i, "0");
+        }
+        int daThu = themKhoanPhaiNop(themDotThu(nay.minusMonths(3)), "Phí 3",
+                "500000");
+        themPhieuChoKhoan(nay.atDay(1).atStartOfDay(), daThu,
+                new BigDecimal("500000"), false);
+
+        soVoiCacMan("390000", 1);
+
+        // Hộ đã chuyển đi vẫn tính; phiếu bị hủy thì khoản trở lại nợ.
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE ho_gia_dinh SET trang_thai = "
+                    + "'DA_CHUYEN_DI'");
+        }
+        soVoiCacMan("390000", 1);
+        assertEquals(0, dao.congNoConLai(4).soHoNoLau());
+    }
+
+    private void soVoiCacMan(String tong, int soHo) {
+        CongNoConLai conNo = dao.congNoConLai(3);
+        assertEquals(0, new BigDecimal(tong).compareTo(conNo.tongNo()));
+        assertEquals(soHo, conNo.soHoNoLau());
+        assertEquals(0, conNo.tongNo().compareTo(new TraCuuPhiDaoJdbc(nguon)
+                .layDanhSachHoTraCuu().stream().map(HoTraCuuPhi::tongNo)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        assertEquals(new NoDongDaoJdbc(nguon).danhSachNoTu(3).size(),
+                conNo.soHoNoLau());
+    }
+
+    @Test
+    void csdlTrongThiConNoVaThuHoBangKhong() {
+        YearMonth thang = YearMonth.now();
+        assertEquals(0, BigDecimal.ZERO.compareTo(
+                dao.congNoConLai(3).tongNo()));
+        assertEquals(0, dao.congNoConLai(3).soHoNoLau());
+        assertEquals(0, BigDecimal.ZERO.compareTo(dao.tongThuHo(
+                thang.atDay(1).atStartOfDay(),
+                thang.plusMonths(1).atDay(1).atStartOfDay())));
+        assertEquals(List.of(),
+                new DotThuDaoJdbc(nguon).danhSachThangDaChot());
+    }
+
+    @Test
+    void cacThangDaChotMoiTruocVaCoTenNguoiChot() throws SQLException {
+        YearMonth thang = YearMonth.of(2026, 1);
+        themDotThu(thang.minusMonths(1));
+        themDotThu(thang);
+        DotThuDaoJdbc dotThu = new DotThuDaoJdbc(nguon);
+
+        assertEquals(List.of(thang, thang.minusMonths(1)),
+                dotThu.danhSachThangDaChot());
+        assertEquals(quanTri.hoTen(), dotThu.timTheoThang(thang.atDay(1))
+                .orElseThrow().tenNguoiChot());
+    }
+
     private int themDotThu(YearMonth thang) throws SQLException {
         String sql = "INSERT INTO dot_thu (thang, nguoi_chot) VALUES (?, ?)";
         try (Connection kn = nguon.moKetNoi();
@@ -138,14 +205,22 @@ class ThongKeDaoJdbcIT {
     }
 
     private int themKhoanPhiChungCu(String ten) throws SQLException {
+        return themKhoanPhi(ten, "THEO_DIEN_TICH");
+    }
+
+    private int themKhoanPhi(String ten, String cachTinh)
+            throws SQLException {
         String sqlKhoan = "INSERT INTO khoan_phi (ten, loai, cach_tinh, "
                 + "don_gia, tu_ngay, trang_thai) VALUES (?, 'BAT_BUOC', "
-                + "'THEO_DIEN_TICH', 1, ?, 'DANG_THU')";
+                + "?, ?, ?, 'DANG_THU')";
         try (Connection kn = nguon.moKetNoi();
                 PreparedStatement ps = kn.prepareStatement(sqlKhoan,
                         Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, ten);
-            ps.setDate(2, java.sql.Date.valueOf(
+            ps.setString(2, cachTinh);
+            ps.setBigDecimal(3, "THU_HO".equals(cachTinh) ? null
+                    : BigDecimal.ONE);
+            ps.setDate(4, java.sql.Date.valueOf(
                     YearMonth.now().minusMonths(1).atDay(1)));
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
@@ -157,8 +232,11 @@ class ThongKeDaoJdbcIT {
 
     private int themKhoanPhaiNop(int dotThuId, String ten, String soTien)
             throws SQLException {
-        int khoanPhiId = themKhoanPhiChungCu(ten);
+        return themNo(dotThuId, themKhoanPhiChungCu(ten), soTien);
+    }
 
+    private int themNo(int dotThuId, int khoanPhiId, String soTien)
+            throws SQLException {
         String sqlPhaiNop = "INSERT INTO phai_nop (dot_thu_id, ho_id, "
                 + "khoan_phi_id, dien_tich, don_gia, so_tien_goc, so_tien) "
                 + "VALUES (?, ?, ?, 70, 1, ?, ?)";

@@ -685,6 +685,40 @@
     -fx-spacing: 20;
 }
 
+/* Bốn thẻ ở Trang chính; cửa sổ hẹp thì hai hàng, thẻ thấp lại. */
+.luoi-the {
+    -fx-hgap: 20;
+    -fx-vgap: 12;
+}
+
+.luoi-the.gon {
+    -fx-hgap: 12;
+}
+
+.luoi-the.gon .the-so-lieu {
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 2;
+}
+
+/* Bốn số cùng cỡ; vừa cả số tiền hàng tỷ. */
+.luoi-the .so-lon {
+    -fx-font-size: 26px;
+}
+
+/* Thẻ mở được màn liên quan: con trỏ tay, viền màu chính khi rê, khi Tab. */
+.the-so-lieu.bam-duoc {
+    -fx-cursor: hand;
+}
+
+.the-so-lieu.bam-duoc:hover {
+    -fx-background-color: -mau-chinh, -mau-be-mat;
+}
+
+.the-so-lieu.bam-duoc:focused {
+    -fx-background-color: -mau-chinh, -mau-be-mat;
+    -fx-background-insets: 0, 2;
+}
+
 /* Bốn thẻ trên màn có bảng bên dưới: thấp hơn thẻ ở Trang chính. */
 .hang-the.gon {
     -fx-spacing: 12;
@@ -827,11 +861,6 @@
     -fx-font-size: 34px;
     -fx-font-weight: bold;
     -fx-text-fill: -mau-chu;
-}
-
-/* Số tiền từ trăm triệu: nhỏ lại để ba thẻ vẫn vừa cửa sổ nhỏ. */
-.so-lon.dai {
-    -fx-font-size: 26px;
 }
 
 /* ---- Nút: nút không có kiểu riêng là nút phụ ---- */
@@ -1468,6 +1497,7 @@
 }
 /* Tỷ lệ thu (%) trên đầu cột tháng đã chốt (util/BieuDoCotCoNhan). */
 .chu-dau-cot {
+    -fx-text-alignment: center;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
     -fx-text-fill: -mau-chu;

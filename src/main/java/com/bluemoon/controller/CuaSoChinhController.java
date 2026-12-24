@@ -10,15 +10,16 @@ import com.bluemoon.util.BieuTuong;
 import com.bluemoon.util.CuaSoUngDung;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.FormNhapDo;
+import com.bluemoon.util.HomNay;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.NhomMenu;
 import com.bluemoon.util.VietTat;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
 import java.util.Locale;
 import java.util.Map;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
@@ -84,7 +85,10 @@ public class CuaSoChinhController {
             taoMenu();
         });
         taoMenu();
-        ngayHomNay.setText(NGAY_HIEN_THI.format(LocalDate.now()));
+        HomNay.batDau();
+        ngayHomNay.textProperty().bind(Bindings.createStringBinding(
+                () -> NGAY_HIEN_THI.format(HomNay.ngay().get()),
+                HomNay.ngay()));
         mo(ManHinh.TRANG_CHINH);
         // Tiêu điểm đầu tiên ở menu, không rơi vào nút Đăng xuất.
         Platform.runLater(nutMenu.get(ManHinh.TRANG_CHINH)::requestFocus);

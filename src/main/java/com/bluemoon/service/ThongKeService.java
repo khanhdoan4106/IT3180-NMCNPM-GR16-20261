@@ -1,11 +1,11 @@
 package com.bluemoon.service;
 
 import com.bluemoon.dao.ThongKeDao;
+import com.bluemoon.model.CongNoConLai;
 import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.Clock;
-import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,10 +53,38 @@ public class ThongKeService {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
                 "Chỉ Quản trị viên và Thủ quỹ được xem tổng thu tháng.");
         YearMonth thang = YearMonth.now(dongHo);
-        LocalDateTime tu = thang.atDay(1).atStartOfDay();
-        LocalDateTime den = thang.plusMonths(1).atDay(1).atStartOfDay();
-        BigDecimal tong = thongKeDao.tongThu(tu, den);
+        BigDecimal tong = thongKeDao.tongThu(thang.atDay(1).atStartOfDay(),
+                thang.plusMonths(1).atDay(1).atStartOfDay());
         return tong == null ? BigDecimal.ZERO : tong;
+    }
+
+    /**
+     * Tiền thu hộ đã nhận trong tháng hiện tại. Cộng với
+     * {@link #tongThuThangHienTai()} bằng "Tổng đã nhận" ở Báo cáo thu.
+     *
+     * @return tổng tiền, bằng 0 nếu tháng chưa thu hộ khoản nào
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đúng vai trò
+     */
+    public BigDecimal thuHoThangHienTai() {
+        PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
+                "Chỉ Quản trị viên và Thủ quỹ được xem tổng thu tháng.");
+        YearMonth thang = YearMonth.now(dongHo);
+        return thongKeDao.tongThuHo(thang.atDay(1).atStartOfDay(),
+                thang.plusMonths(1).atDay(1).atStartOfDay());
+    }
+
+    /**
+     * Tổng công nợ chưa đóng của mọi tháng đã chốt và số hộ nợ lâu. Chỉ là
+     * số tổng nên Thủ quỹ cũng xem được; danh sách hộ vẫn chỉ Quản trị viên
+     * xem ở màn Hộ nợ đọng (giả định 83).
+     *
+     * @return tổng nợ, số hộ nợ từ ba tháng
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đúng vai trò
+     */
+    public CongNoConLai congNoConLai() {
+        PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
+                "Chỉ Quản trị viên và Thủ quỹ được xem công nợ thống kê.");
+        return thongKeDao.congNoConLai(NoDongService.SO_THANG_NO_TOI_THIEU);
     }
 
     /**

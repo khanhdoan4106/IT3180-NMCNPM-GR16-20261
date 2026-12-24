@@ -4,6 +4,7 @@ import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.PhienDangNhap;
 import java.io.IOException;
 import java.net.URL;
+import java.util.Optional;
 import java.util.function.Consumer;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
@@ -30,6 +31,8 @@ public final class DieuHuong {
 
     /** Cách cửa sổ chính mở màn hình, để màn này mở được màn khác. */
     private static Consumer<ManHinh> cachMo = manHinh -> { };
+
+    private static Object thuMoSan;
 
     private final Pane vungThan;
     private final Runnable khiChuaDangNhap;
@@ -62,7 +65,34 @@ public final class DieuHuong {
      * @param manHinh màn hình cần mở
      */
     public static void yeuCauMo(ManHinh manHinh) {
-        cachMo.accept(manHinh);
+        yeuCauMo(manHinh, null);
+    }
+
+    /**
+     * Như {@link #yeuCauMo(ManHinh)}, kèm thứ cần mở sẵn ở màn đó.
+     *
+     * @param manHinh màn hình cần mở
+     * @param moSan vd tháng cần chốt; {@code null} khi mở như bấm menu
+     */
+    public static void yeuCauMo(ManHinh manHinh, Object moSan) {
+        thuMoSan = moSan;
+        try {
+            cachMo.accept(manHinh);
+        } finally {
+            thuMoSan = null;
+        }
+    }
+
+    /**
+     * Thứ màn trước nhờ mở sẵn; màn hình gọi trong {@code initialize}.
+     *
+     * @param <T> kiểu màn hình nhận được
+     * @param kieu lớp của kiểu đó
+     * @return thứ cần mở sẵn, rỗng khi mở từ menu
+     */
+    public static <T> Optional<T> moSan(Class<T> kieu) {
+        return Optional.ofNullable(thuMoSan).filter(kieu::isInstance)
+                .map(kieu::cast);
     }
 
     /**

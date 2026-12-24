@@ -7,6 +7,7 @@ import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NoDongService;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -120,7 +121,8 @@ public class NoDongController {
                 return null;
             }
         });
-        chonMucNo.setValue(NoDongService.SO_THANG_NO_TOI_THIEU);
+        chonMucNo.setValue(DieuHuong.moSan(Integer.class)
+                .orElse(NoDongService.SO_THANG_NO_TOI_THIEU));
         chonMucNo.valueProperty().addListener((o, cu, moi) -> taiLai());
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         taiLai();

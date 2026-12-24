@@ -63,11 +63,51 @@ class TrangChinhControllerTest {
     }
 
     @Test
-    void tyLeTrenDauCot_ThangChotKhongCoKhoanNaoGhiKhongPhanTram() {
+    void tyLeTrenDauCot_ThangChotKhongCoKhoanNaoThiGhiRoBangChu() {
         Map<String, String> chu = TrangChinhController.tyLeTrenDauCot(
                 List.of(thang(9, "0", "0", "0", "0", true)));
 
-        assertEquals(Map.of("09/2026", "0%"), chu);
+        assertEquals(Map.of("09/2026",
+                TrangChinhController.KHONG_PHAI_NOP), chu);
+    }
+
+    @Test
+    void dongCongNoGhiTenThangVaTyLe() {
+        assertEquals("Công nợ tháng 12/2026: đã thu 3.376.000 / "
+                + "70.590.000 đ (4%)", TrangChinhController.cauCongNoThang(
+                thang(12, "70590000", "3000000", "376000", "67214000",
+                        true)));
+        assertEquals("Công nợ tháng 09/2026: không có khoản phải nộp",
+                TrangChinhController.cauCongNoThang(
+                        thang(9, "0", "0", "0", "0", true)));
+        assertEquals("Công nợ tháng 09/2026: chưa chốt",
+                TrangChinhController.cauCongNoThang(
+                        thang(9, "0", "0", "0", "0", false)));
+    }
+
+    @Test
+    void reChuotVaoCotThayThangTenPhanVaSoTienDu() {
+        assertEquals("Tháng 12/2026, Còn nợ: 1.234.567.891 đ",
+                TrangChinhController.chuThichCot("12/2026", "Còn nợ",
+                        new BigDecimal("1234567891")));
+    }
+
+    @Test
+    void tacVuNhanhTheoViecCuaTungVaiTro() {
+        assertEquals(List.of(ManHinh.THU_PHI, ManHinh.HO_GIA_DINH,
+                ManHinh.NHAN_KHAU, ManHinh.NO_DONG, ManHinh.BAO_CAO_THU),
+                TrangChinhController.tacVuNhanh(VaiTro.QUAN_TRI));
+        assertEquals(List.of(ManHinh.THU_PHI, ManHinh.PHIEU_THU,
+                ManHinh.CHOT_CONG_NO, ManHinh.BAO_CAO_THU),
+                TrangChinhController.tacVuNhanh(VaiTro.THU_QUY));
+    }
+
+    @Test
+    void theConNoMoManVaiTroDuocMo() {
+        assertEquals(ManHinh.NO_DONG,
+                TrangChinhController.manCuaTheConNo(VaiTro.QUAN_TRI));
+        assertEquals(ManHinh.THU_PHI,
+                TrangChinhController.manCuaTheConNo(VaiTro.THU_QUY));
     }
 
     private static ThongKeCongNoThang thang(int thang, String phaiNop,

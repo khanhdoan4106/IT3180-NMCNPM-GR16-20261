@@ -311,13 +311,13 @@ class ChotCongNoServiceTest {
 
     @Test
     void giaDinh15_nhacChotKhiThangHienTaiChuaChot() {
-        assertEquals(Optional.of("Công nợ tháng 11/2026 chưa được chốt."),
-                service.cauNhacChot());
+        assertEquals(List.of(THANG_11), service.cacThangChuaChot());
 
         PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
                 VaiTro.THU_QUY));
-        assertEquals(Optional.of("Công nợ tháng 11/2026 chưa được chốt."),
-                service.cauNhacChot());
+        assertEquals(List.of(THANG_11), service.cacThangChuaChot());
+        assertEquals("Công nợ tháng 11/2026 chưa được chốt.",
+                ChotCongNoService.cauNhacChot(service.cacThangChuaChot()));
     }
 
     @Test
@@ -325,22 +325,34 @@ class ChotCongNoServiceTest {
         hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
         service.chot(THANG_11);
 
-        assertTrue(service.cauNhacChot().isEmpty());
+        assertTrue(service.cacThangChuaChot().isEmpty());
     }
 
     @Test
-    void giaDinh15_chotThangCuKhongTatNhacThangHienTai() {
-        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
-        service.chot(YearMonth.of(2026, 10));
+    void giaDinh84_nhacCaThangBiBoQuenSauLanChotDauTien() {
+        phaiNopDao.daChot = List.of(YearMonth.of(2026, 10),
+                YearMonth.of(2026, 8));
 
-        assertTrue(service.cauNhacChot().isPresent());
+        assertEquals(List.of(YearMonth.of(2026, 9), THANG_11),
+                service.cacThangChuaChot());
+        assertEquals("Công nợ tháng 09/2026, 11/2026 chưa được chốt.",
+                ChotCongNoService.cauNhacChot(service.cacThangChuaChot()));
+    }
+
+    @Test
+    void giaDinh84_chiNhacSauThangGanNhat() {
+        phaiNopDao.daChot = List.of(THANG_11, YearMonth.of(2025, 1));
+
+        assertEquals(List.of(YearMonth.of(2026, 6), YearMonth.of(2026, 7),
+                YearMonth.of(2026, 8), YearMonth.of(2026, 9),
+                YearMonth.of(2026, 10)), service.cacThangChuaChot());
     }
 
     @Test
     void giaDinh15_khongCoQuyenThiKhongNhacVaKhongDoc() {
         PhienDangNhap.ketThuc();
 
-        assertTrue(service.cauNhacChot().isEmpty());
+        assertTrue(service.cacThangChuaChot().isEmpty());
         assertEquals(0, phaiNopDao.soLanDocDot);
     }
 
@@ -348,7 +360,7 @@ class ChotCongNoServiceTest {
     void giaDinh15_loiCsdlThiAnNhacKhongNemLoi() {
         phaiNopDao.loiDoc = true;
 
-        assertTrue(service.cauNhacChot().isEmpty());
+        assertTrue(service.cacThangChuaChot().isEmpty());
         assertEquals(1, phaiNopDao.soLanDocDot);
     }
 
@@ -718,6 +730,7 @@ class ChotCongNoServiceTest {
         private int nguoiChot;
         private int soLanDocDot;
         private boolean loiDoc;
+        private List<YearMonth> daChot;
 
         BigDecimal tien(int hoId, int khoanId) {
             return luu.stream().filter(p -> p.hoId() == hoId
@@ -736,13 +749,24 @@ class ChotCongNoServiceTest {
         }
 
         @Override
+        public List<YearMonth> danhSachThangDaChot() {
+            soLanDocDot++;
+            if (loiDoc) {
+                throw new LoiCsdl(LoaiLoiCsdl.KHONG_TOI_MAY_CHU, null);
+            }
+            return daChot != null ? daChot : dot == null ? List.of()
+                    : List.of(YearMonth.from(dot.thang()));
+        }
+
+        @Override
         public KetQuaGhi ghiChot(LocalDate thang, List<PhaiNop> canTao,
                 NguoiDung nguoi, String doiTuong,
                 Function<KetQuaGhi, String> noiDung) {
             soLanGhi++;
             nguoiChot = nguoi.id();
             if (dot == null) {
-                dot = new DotThu(1, thang, nguoi.id(), LocalDateTime.now());
+                dot = new DotThu(1, thang, nguoi.id(), nguoi.hoTen(),
+                        LocalDateTime.now());
             }
             Set<String> daCo = new HashSet<>();
             luu.forEach(p -> daCo.add(p.hoId() + ":" + p.khoanPhiId()));

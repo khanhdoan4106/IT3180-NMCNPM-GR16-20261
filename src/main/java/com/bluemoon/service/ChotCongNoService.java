@@ -12,9 +12,9 @@ import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
+import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
-import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.PhuongTien;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
@@ -30,6 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Chốt công nợ theo tháng (US-009, UC014, US-024): tính các khoản bắt buộc
@@ -50,6 +51,7 @@ public class ChotCongNoService {
     public static final BigDecimal SO_TIEN_TOI_DA =
             new BigDecimal("999999999999");
 
+    private static final int SO_THANG_NHAC = 6;
     private static final int DOI_TUONG_TOI_DA = 150;
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
 
@@ -136,29 +138,50 @@ public class ChotCongNoService {
     }
 
     /**
-     * Câu nhắc chốt công nợ trên Trang chính (giả định 15): chỉ người được
-     * dùng màn Chốt công nợ và chỉ khi tháng hiện tại chưa có đợt thu. Lỗi
-     * CSDL khi kiểm tra thì không nhắc, để Trang chính vẫn mở được.
+     * Các tháng cần nhắc chốt trên Trang chính (giả định 15, 84): tháng này
+     * nếu chưa chốt, và các tháng bị bỏ quên trong sáu tháng gần nhất kể từ
+     * lần chốt đầu tiên. Lỗi CSDL khi kiểm tra thì không nhắc, để Trang
+     * chính vẫn mở được.
      *
-     * @return câu nhắc, vd "Công nợ tháng 12/2026 chưa được chốt."; rỗng
-     *         khi không cần nhắc
+     * @return các tháng, cũ nhất trước; rỗng khi không cần nhắc hoặc người
+     *         đăng nhập không được dùng màn Chốt công nợ
      */
-    public Optional<String> cauNhacChot() {
+    public List<YearMonth> cacThangChuaChot() {
         Optional<NguoiDung> nguoiDung = PhienDangNhap.nguoiDung();
         if (nguoiDung.isEmpty()
                 || !ManHinh.CHOT_CONG_NO.duocMo(nguoiDung.get().vaiTro())) {
-            return Optional.empty();
+            return List.of();
         }
-        YearMonth thang = thangHienTai();
+        List<YearMonth> daChot;
         try {
-            if (xemDotThu(thang).isPresent()) {
-                return Optional.empty();
-            }
-        } catch (LoiCsdl | LoiKhongCoQuyen e) {
-            return Optional.empty();
+            daChot = dotThuDao.danhSachThangDaChot();
+        } catch (LoiCsdl e) {
+            return List.of();
         }
-        return Optional.of("Công nợ tháng " + thang.format(DINH_DANG_THANG)
-                + " chưa được chốt.");
+        YearMonth hienTai = thangHienTai();
+        YearMonth dauTien = daChot.stream().min(YearMonth::compareTo)
+                .orElse(hienTai);
+        List<YearMonth> ketQua = new ArrayList<>();
+        for (int i = SO_THANG_NHAC - 1; i >= 0; i--) {
+            YearMonth thang = hienTai.minusMonths(i);
+            if (!daChot.contains(thang)
+                    && (i == 0 || thang.isAfter(dauTien))) {
+                ketQua.add(thang);
+            }
+        }
+        return ketQua;
+    }
+
+    /**
+     * Câu nhắc của các tháng chưa chốt.
+     *
+     * @param cacThang các tháng ở {@link #cacThangChuaChot()}
+     * @return vd "Công nợ tháng 10/2026, 12/2026 chưa được chốt."
+     */
+    public static String cauNhacChot(List<YearMonth> cacThang) {
+        return "Công nợ tháng " + cacThang.stream()
+                .map(DINH_DANG_THANG::format)
+                .collect(Collectors.joining(", ")) + " chưa được chốt.";
     }
 
     /**

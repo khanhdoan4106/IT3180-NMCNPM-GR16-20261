@@ -303,7 +303,13 @@ class ThuHoServiceTest {
             if (!cacThang.contains(thang)) {
                 return Optional.empty();
             }
-            return Optional.of(new DotThu(1, thang, 1, LocalDateTime.now()));
+            return Optional.of(new DotThu(1, thang, 1, "Quản trị",
+                    LocalDateTime.now()));
+        }
+
+        @Override
+        public List<YearMonth> danhSachThangDaChot() {
+            return cacThang.stream().map(YearMonth::from).toList();
         }
     }
 
