@@ -98,6 +98,12 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
+- Danh mục khoản thu: khoản đang thu đứng trước khoản đã đóng, mở màn chọn sẵn
+  khoản đang thu đầu tiên.
+- Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt, chân khung
+  ghi lý do.
+- Nhân khẩu: số CCCD luôn hiện đủ 12 chữ số.
+- Thu khoản bắt buộc, Thống kê theo khoản thu: gợi ý trong ô vừa ô ở cửa sổ nhỏ.
 - Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai
   mục khi mở màn từ thẻ hoặc tác vụ nhanh.
 - Thu phí: hộ không còn nợ thì không báo đỏ; "Thu tất cả", "Xác nhận thu", "Lưu

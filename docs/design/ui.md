@@ -66,6 +66,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Menu chỉ hiện mục mà vai trò được dùng (US-022).
 - Bấm logo để về Trang chính.
 - Chọn hộ: nhãn "Hộ gia đình *", gợi ý "Gõ mã căn hộ hoặc tên chủ hộ...",
+  ô hẹp ở Thu khoản bắt buộc ghi "Mã căn hộ, chủ hộ",
   mỗi mục ghi "A0601 – Nguyễn Thị Lan". Cột mã căn hộ luôn có tiêu đề "Mã căn
   hộ". Mọi ô chọn hộ gắn `OChonHo`: gõ là lọc, không phân biệt hoa thường và
   dấu (giả định 40); mũi tên lên xuống, Enter chọn, Esc đóng. Chữ trong ô
@@ -150,6 +151,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 | Trang chính, Thủ quỹ | Tôi thu hôm nay, đã thu, còn nợ, hộ chưa đóng đủ; bảng Hộ cần thu, Phiếu tôi vừa lập; 1366×768 thấy đủ không cuộn, biểu đồ nằm dưới |
 | Nhân khẩu | Mọi người đang ở, theo căn hộ, chủ hộ đứng trước; số người loại Tạm trú chưa có đợt còn hạn, bấm để lọc |
 | Tạm trú, tạm vắng | Các đợt của cả tòa nhà, sắp hết hạn lên đầu |
+| Danh mục khoản thu | Khoản đang thu trước khoản đã đóng, khoản có đơn giá đứng đầu; chọn sẵn dòng đầu |
 | Tra cứu phí | Hộ còn nợ trước, công nợ cả tòa nhà ở bên phải |
 | Thu khoản bắt buộc | Hộ còn nợ, nợ nhiều tháng trước; bấm để chọn hộ |
 | Phiếu thu, Báo cáo thu | Tháng này, hoặc tháng gần nhất có phiếu |
