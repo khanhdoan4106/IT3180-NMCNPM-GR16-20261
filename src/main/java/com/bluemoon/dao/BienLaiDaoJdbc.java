@@ -5,7 +5,9 @@ import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongBienLai;
+import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.util.TimKiem;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -27,32 +29,26 @@ public class BienLaiDaoJdbc implements BienLaiDao {
     private static final String NGUOI_HUY =
             "LEFT JOIN tai_khoan th ON th.id = p.nguoi_huy ";
 
-    private static final String SQL_DANH_SACH = "SELECT p.id, p.nam, p.so, "
-            + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
-            + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
-            + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
-            + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
-            + "p.nguoi_thu AS nguoi_thu_id, "
-            + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
-            + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
+    private static final String TU_BANG =
+            "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
             + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
             + CHU_HO
-            + NGUOI_HUY
-            + ""
-            + "ORDER BY p.thoi_diem DESC, p.id DESC LIMIT 500";
+            + NGUOI_HUY;
 
-    private static final String SQL_PHIEU = "SELECT p.id, p.nam, p.so, "
+    private static final String SQL_CHON = "SELECT p.id, p.nam, p.so, "
             + "h.ma_can_ho, ch.ho_ten AS ten_chu_ho, p.hinh_thuc, "
             + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
             + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
             + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
             + "p.nguoi_thu AS nguoi_thu_id, "
             + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
-            + "FROM phieu_thu p JOIN ho_gia_dinh h ON h.id = p.ho_id "
-            + "JOIN tai_khoan t ON t.id = p.nguoi_thu "
-            + CHU_HO
-            + NGUOI_HUY
-            + "WHERE p.id = ?";
+            + TU_BANG;
+
+    private static final String SQL_PHIEU = SQL_CHON + "WHERE p.id = ?";
+
+    /** Số biên lai như trên giấy, xem {@code PhieuThu.soBienLai}. */
+    private static final String SO_BIEN_LAI = "CONCAT('PT-', p.nam, '-', "
+            + "LPAD(p.so, GREATEST(5, LENGTH(p.so)), '0'))";
 
     private static final String SQL_CAC_KHOAN = "SELECT kp.ten, d.thang, "
             + "ct.so_tien, COALESCE(pn.so_luong, 1) AS so_luong, "
@@ -84,18 +80,83 @@ public class BienLaiDaoJdbc implements BienLaiDao {
     }
 
     @Override
-    public List<BienLai> danhSachMoiNhat() {
+    public List<BienLai> tim(LocPhieuThu loc, Integer sauId, int gioiHan) {
+        List<Object> thamSo = new ArrayList<>();
+        String sql = SQL_CHON + dieuKien(loc, thamSo);
+        if (sauId != null) {
+            // Phiếu lập thêm trong lúc xem không làm lặp dòng đã hiện.
+            sql += " AND (p.thoi_diem, p.id) < (SELECT m.thoi_diem, m.id "
+                    + "FROM phieu_thu m WHERE m.id = ?)";
+            thamSo.add(sauId);
+        }
+        sql += " ORDER BY p.thoi_diem DESC, p.id DESC LIMIT ?";
+        thamSo.add(gioiHan);
         List<BienLai> ketQua = new ArrayList<>();
         try (Connection kn = nguonKetNoi.moKetNoi();
-                PreparedStatement ps = kn.prepareStatement(SQL_DANH_SACH);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                ketQua.add(docPhieu(rs, List.of()));
+                PreparedStatement ps = kn.prepareStatement(sql)) {
+            TraCuuNhatKyDaoJdbc.dat(ps, thamSo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ketQua.add(docPhieu(rs, List.of()));
+                }
             }
             return ketQua;
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }
+    }
+
+    @Override
+    public int dem(LocPhieuThu loc) {
+        List<Object> thamSo = new ArrayList<>();
+        String sql = "SELECT COUNT(*) FROM phieu_thu p "
+                + "JOIN ho_gia_dinh h ON h.id = p.ho_id "
+                + dieuKien(loc, thamSo);
+        try (Connection kn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(sql)) {
+            TraCuuNhatKyDaoJdbc.dat(ps, thamSo);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public List<YearMonth> cacThangCoPhieu() {
+        return new BaoCaoThuDaoJdbc(nguonKetNoi).cacThangCoPhieuThu();
+    }
+
+    /**
+     * Số biên lai khớp thì lấy phiếu ở mọi tháng, để phiếu cũ luôn tìm ra
+     * mà in lại; mã căn hộ chỉ tìm trong tháng đang chọn.
+     */
+    private static String dieuKien(LocPhieuThu loc, List<Object> thamSo) {
+        StringBuilder sql = new StringBuilder("WHERE (TRUE");
+        if (loc.thang() != null) {
+            sql.append(" AND p.thoi_diem >= ? AND p.thoi_diem < ?");
+            thamSo.add(loc.thang().atDay(1).atStartOfDay());
+            thamSo.add(loc.thang().plusMonths(1).atDay(1).atStartOfDay());
+        }
+        String mau = TimKiem.mauLike(loc.tuKhoa());
+        if (mau != null) {
+            sql.append(" AND h.ma_can_ho LIKE ? ESCAPE '!' OR ")
+                    .append(SO_BIEN_LAI).append(" LIKE ? ESCAPE '!'");
+            thamSo.add(mau);
+            thamSo.add(mau);
+        }
+        sql.append(")");
+        if (loc.daHuy() != null) {
+            sql.append(" AND p.da_huy = ?");
+            thamSo.add(loc.daHuy());
+        }
+        if (loc.hinhThuc() != null) {
+            sql.append(" AND p.hinh_thuc = ?");
+            thamSo.add(loc.hinhThuc().name());
+        }
+        return sql.toString();
     }
 
     @Override

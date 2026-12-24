@@ -1,7 +1,9 @@
 package com.bluemoon.dao;
 
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 
@@ -9,11 +11,30 @@ import java.util.Optional;
 public interface BienLaiDao {
 
     /**
-     * Danh sách phiếu thu mới nhất.
+     * Các phiếu khớp bộ lọc, mới nhất trước, chưa kèm các khoản.
      *
-     * @return tối đa 500 phiếu thu
+     * @param loc bộ lọc
+     * @param sauId lấy tiếp các phiếu cũ hơn phiếu này, {@code null} thì
+     *        lấy từ phiếu mới nhất
+     * @param gioiHan số phiếu tối đa
+     * @return danh sách phiếu thu
      */
-    List<BienLai> danhSachMoiNhat();
+    List<BienLai> tim(LocPhieuThu loc, Integer sauId, int gioiHan);
+
+    /**
+     * Đếm số phiếu khớp bộ lọc.
+     *
+     * @param loc bộ lọc
+     * @return số phiếu
+     */
+    int dem(LocPhieuThu loc);
+
+    /**
+     * Các tháng đã lập phiếu, kể cả tháng chỉ có phiếu đã hủy.
+     *
+     * @return danh sách tháng, mới nhất trước
+     */
+    List<YearMonth> cacThangCoPhieu();
 
     /**
      * Đọc một phiếu thu kèm các khoản.

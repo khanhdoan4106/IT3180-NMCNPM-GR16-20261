@@ -9,6 +9,7 @@ import com.bluemoon.dao.BienLaiDao;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongBienLai;
+import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
@@ -39,7 +40,10 @@ class BienLaiServiceTest {
         BienLaiDaoGia dao = new BienLaiDaoGia();
         BienLaiService service = new BienLaiService(dao);
 
-        assertThrows(LoiKhongCoQuyen.class, service::danhSachMoiNhat);
+        assertThrows(LoiKhongCoQuyen.class, () -> service.tim(
+                new LocPhieuThu(null, null, null, null), null, 200));
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.cacThangChonDuoc(YearMonth.of(2026, 12)));
         assertThrows(LoiKhongCoQuyen.class, () -> service.tim(1));
         assertThrows(LoiKhongCoQuyen.class, () -> service.ghiNhanDaIn(1));
         assertThrows(LoiKhongCoQuyen.class, service::kiemTraNguoiIn);
@@ -48,6 +52,13 @@ class BienLaiServiceTest {
         assertThrows(LoiKhongCoQuyen.class, () -> BienLaiService
                 .kiemTraDuocIn(bienLai(BigDecimal.ONE, 0, false)));
         assertEquals(0, dao.soLanIn);
+    }
+
+    @Test
+    void thangNayLuonChonDuocDuChuaCoPhieu() {
+        assertEquals(List.of(YearMonth.of(2027, 1), YearMonth.of(2026, 11),
+                YearMonth.of(2025, 12)), new BienLaiService(
+                new BienLaiDaoGia()).cacThangChonDuoc(YearMonth.of(2027, 1)));
     }
 
     /** Phiếu 0 đ không có biên lai nên không hiện nút "In biên lai". */
@@ -61,8 +72,19 @@ class BienLaiServiceTest {
         private int soLanIn;
 
         @Override
-        public List<BienLai> danhSachMoiNhat() {
+        public List<BienLai> tim(LocPhieuThu loc, Integer sauId,
+                int gioiHan) {
             return List.of();
+        }
+
+        @Override
+        public int dem(LocPhieuThu loc) {
+            return 0;
+        }
+
+        @Override
+        public List<YearMonth> cacThangCoPhieu() {
+            return List.of(YearMonth.of(2026, 11), YearMonth.of(2025, 12));
         }
 
         @Override
