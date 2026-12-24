@@ -1,106 +1,122 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.HinhBieuTuong?>
+<?import com.bluemoon.util.NhanLoc?>
+<?import com.bluemoon.util.NutGiaiThich?>
+<?import com.bluemoon.util.ThanhBuoc?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- Màn hình Nhập thu hộ từ tệp CSV (US-025 phần 1: AC-110 – AC-113, AC-116). -->
+<!-- Màn hình Nhập thu hộ từ tệp CSV (US-025 phần 1: AC-110 – AC-113, AC-116).
+     Một khung: thanh bước, rồi vùng chọn tệp hoặc bảng kiểm tra, thanh kết. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.NhapThuHoController"
       styleClass="trang">
-
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
+        <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Nhập thu hộ" styleClass="tieu-de-trang"/>
-            <Label text="Nhập tiền điện, nước, internet từ tệp CSV vào công nợ."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
-        <Button fx:id="nutNhap" text="Nhập vào công nợ"
-                onAction="#nhapThuHo" styleClass="nut-chinh"
-                disable="true" minWidth="-Infinity"/>
+            <NutGiaiThich tieuDe="Tệp CSV thu hộ"
+                          noiDung="Dòng đầu ghi bốn tên cột: ma_can_ho, loai_dich_vu, ky, so_tien. Mỗi dòng sau là tiền một dịch vụ của một hộ.&#10;loai_dich_vu ghi DIEN, NUOC hoặc INTERNET. ky là tháng đã chốt công nợ.&#10;so_tien viết liền, không dấu chấm, tối đa 100.000.000 đ.&#10;Ví dụ dòng A0601,DIEN,12/2026,452000 là căn hộ A0601 phải nộp 452.000 đ tiền điện tháng 12/2026."/>
+        </HBox>
     </HBox>
-
-    <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
-           wrapText="true" minHeight="-Infinity" visible="false"/>
-    <Label fx:id="thongBaoCanhBao" styleClass="thong-bao-canh-bao"
-           wrapText="true" minHeight="-Infinity" visible="false"/>
-    <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
-           wrapText="true" minHeight="-Infinity" visible="false"/>
-
-    <ScrollPane styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
-                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-        <VBox styleClass="noi-dung">
-            <VBox styleClass="khung">
-                <VBox styleClass="dau-khung">
-                    <Label text="CHỌN TỆP CSV THU HỘ"
-                           styleClass="tieu-de-khung"/>
-                    <Label text="Dòng đầu của tệp ghi bốn tên cột: ma_can_ho, loai_dich_vu, ky, so_tien. Mỗi dòng sau là tiền một dịch vụ của một hộ."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                    <Label text="Ví dụ dòng A0601,DIEN,12/2026,452000 là căn hộ A0601 phải nộp 452.000 đ tiền điện trong tháng 12/2026."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                    <Label text="loai_dich_vu ghi DIEN, NUOC hoặc INTERNET. ky là tháng đã chốt công nợ. so_tien viết liền, không dấu chấm, tối đa 100.000.000 đ."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                </VBox>
-                <FlowPane styleClass="hang-thao-tac" alignment="CENTER_LEFT">
+    <VBox fx:id="khung" styleClass="khung-lien"
+          VBox.vgrow="ALWAYS">
+        <HBox styleClass="phan, dau, nhat">
+            <ThanhBuoc fx:id="thanhBuoc" HBox.hgrow="ALWAYS"
+                       cacBuoc="Chọn tệp|Kiểm tra|Nhập vào công nợ"/>
+        </HBox>
+        <VBox fx:id="vungChonTep" styleClass="vung-chon-tep"
+              VBox.vgrow="ALWAYS">
+            <VBox fx:id="khungTha" styleClass="khung-tha">
+                <StackPane styleClass="o-bieu-tuong">
+                    <HinhBieuTuong ten="TAI_TEP" canh="32"/>
+                </StackPane>
+                <Label text="Kéo tệp CSV thả vào đây, hoặc bấm nút để chọn"
+                       styleClass="tieu-de-khung" wrapText="true"
+                       minHeight="-Infinity" textAlignment="CENTER"/>
+                <Label text="Phần mềm kiểm tra trước; có một dòng sai thì chưa nhập dòng nào."
+                       styleClass="chu-goi-y" wrapText="true"
+                       minHeight="-Infinity" textAlignment="CENTER"/>
+                <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
+                       wrapText="true" minHeight="-Infinity" visible="false"
+                       textAlignment="CENTER"/>
+                <HBox spacing="12" alignment="CENTER">
                     <Button fx:id="nutChonTep" text="Chọn tệp CSV..."
-                            onAction="#chonTep" minWidth="-Infinity"/>
-                    <Button fx:id="nutKiemTraLai" text="Kiểm tra lại"
-                            onAction="#kiemTraLai" disable="true"
+                            onAction="#chonTep" styleClass="nut-chinh"
                             minWidth="-Infinity"/>
-                    <Button fx:id="nutXoaXemTruoc" text="Xóa danh sách"
-                            onAction="#xoaXemTruoc" disable="true"
+                    <Button fx:id="nutDocLai" text="Đọc lại tệp"
+                            onAction="#kiemTraLai" visible="false"
                             minWidth="-Infinity"/>
-                    <Label fx:id="lblTenTep" text="Chưa chọn tệp nào."
-                           styleClass="chu-phu" wrapText="true" minHeight="-Infinity"/>
-                </FlowPane>
-            </VBox>
-
-            <VBox styleClass="khung" VBox.vgrow="ALWAYS">
-                <VBox styleClass="dau-khung">
-                    <Label text="XEM TRƯỚC VÀ KẾT QUẢ KIỂM TRA"
-                           styleClass="tieu-de-khung"/>
-                    <Label fx:id="lblTomTat"
-                           text="Phần mềm kiểm tra mọi dòng trước khi nhập. Có một dòng sai thì chưa nhập dòng nào."
-                           styleClass="mo-ta-khung" wrapText="true"
-                           minHeight="-Infinity"/>
-                </VBox>
-                <TableView fx:id="bangXemTruoc" VBox.vgrow="ALWAYS"
-                           minHeight="260" prefHeight="320">
-                    <placeholder>
-                        <Label text="Chưa có dòng nào. Bấm “Chọn tệp CSV...” để xem trước."/>
-                    </placeholder>
-                    <columns>
-                        <TableColumn fx:id="cotDong" text="Dòng"
-                                     prefWidth="60" minWidth="60" maxWidth="64"
-                                     styleClass="cot-so"/>
-                        <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
-                                     prefWidth="96" minWidth="96"
-                                     maxWidth="104"/>
-                        <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, kỳ"
-                                     prefWidth="170" minWidth="100"
-                                     styleClass="cot-gian"/>
-                        <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="142" minWidth="142"
-                                     maxWidth="150" styleClass="cot-so"/>
-                        <TableColumn fx:id="cotKetQua" text="Kết quả"
-                                     prefWidth="94" minWidth="94"
-                                     maxWidth="124"/>
-                        <TableColumn fx:id="cotChiTietLoi" text="Chi tiết lỗi"
-                                     prefWidth="400" minWidth="180"
-                                     styleClass="cot-nhan-dien"/>
-                    </columns>
-                </TableView>
+                    <Button text="Lưu tệp mẫu" onAction="#luuTepMau"
+                            minWidth="-Infinity"/>
+                </HBox>
             </VBox>
         </VBox>
-    </ScrollPane>
+        <VBox fx:id="vungKiemTra" visible="false" VBox.vgrow="ALWAYS">
+            <HBox styleClass="phan, ngang, dong-tep">
+                <HinhBieuTuong ten="NHAP_THU_HO" canh="28"/>
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label fx:id="lblTenTep" styleClass="ten-tep"/>
+                    <Label fx:id="lblTomTat" styleClass="chu-goi-y"/>
+                </VBox>
+                <Button fx:id="nutKiemTraLai" text="Kiểm tra lại"
+                        onAction="#kiemTraLai" minWidth="-Infinity"/>
+                <Button text="Chọn tệp khác" onAction="#chonTep"
+                        minWidth="-Infinity"/>
+                <Button text="Bỏ tệp" onAction="#boTep"
+                        minWidth="-Infinity"/>
+            </HBox>
+            <HBox styleClass="phan, ngang, thap">
+                <NhanLoc fx:id="nhanLoc" cacNhan="Tất cả|Hợp lệ|Có lỗi"/>
+            </HBox>
+            <TableView fx:id="bangXemTruoc" VBox.vgrow="ALWAYS">
+                <placeholder>
+                    <Label text="Không có dòng nào thuộc nhóm đang chọn."/>
+                </placeholder>
+                <columns>
+                    <TableColumn fx:id="cotDong" text="Dòng"
+                                 prefWidth="60" minWidth="60" maxWidth="64"
+                                 styleClass="cot-so"/>
+                    <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
+                                 prefWidth="96" minWidth="96"
+                                 maxWidth="104" styleClass="cot-ma"/>
+                    <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, kỳ"
+                                 prefWidth="170" minWidth="152"
+                                 styleClass="cot-gian"/>
+                    <TableColumn fx:id="cotSoTien" text="Số tiền"
+                                 prefWidth="142" minWidth="142"
+                                 maxWidth="150" styleClass="cot-so, cot-tien"/>
+                    <TableColumn fx:id="cotKetQua" text="Kết quả"
+                                 prefWidth="104" minWidth="104"
+                                 maxWidth="124"/>
+                    <TableColumn fx:id="cotChiTietLoi" text="Chi tiết lỗi"
+                                 prefWidth="330" minWidth="156"
+                                 styleClass="cot-nhan-dien"/>
+                </columns>
+            </TableView>
+        </VBox>
+        <HBox fx:id="thanhKet" styleClass="thanh-ket" visible="false">
+            <VBox fx:id="khoiTong" minWidth="-Infinity">
+                <Label text="Tổng tiền" styleClass="nhan-truong"/>
+                <Label fx:id="lblTongTien" styleClass="so-quan-trong"/>
+            </VBox>
+            <Label fx:id="thongBaoCanhBao" styleClass="thong-bao-canh-bao"
+                   wrapText="true" minHeight="-Infinity" visible="false"/>
+            <Label fx:id="thongBaoLoiNhap" styleClass="thong-bao-loi"
+                   wrapText="true" minHeight="-Infinity" visible="false"/>
+            <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
+                   wrapText="true" minHeight="-Infinity" visible="false"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutNhap" text="Nhập vào công nợ"
+                    onAction="#nhapThuHo" styleClass="nut-chinh"
+                    minWidth="-Infinity"/>
+        </HBox>
+    </VBox>
 </VBox>
