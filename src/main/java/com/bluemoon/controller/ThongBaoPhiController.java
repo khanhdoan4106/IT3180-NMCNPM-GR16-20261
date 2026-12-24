@@ -67,6 +67,9 @@ import javafx.util.StringConverter;
  * {@code thong-bao-phi.fxml}).
  */
 public class ThongBaoPhiController {
+
+    /** Bảng hẹp hơn mức này thì bớt cột trạng thái. */
+    private static final double BANG_HEP = 900;
     private static final DateTimeFormatter GIO_CHOT =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     /** Khoảng cách giữa các dòng của trang thông báo. */
@@ -99,8 +102,6 @@ public class ThongBaoPhiController {
     private Label thongBaoLoi;
     @FXML
     private Label thongBaoThanhCong;
-    @FXML
-    private Label lblTieuDeBang;
     @FXML
     private Label lblTongBang;
     @FXML
@@ -175,9 +176,17 @@ public class ThongBaoPhiController {
                 bangHo.getSelectionModel().selectedItemProperty().isNull());
         GiaoDienChung.khiNhapDupDong(bangHo, this::xemTruocHo);
         GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
-                ? "Chọn một hộ trong danh sách để xem trước hoặc in."
+                ? "Chọn hộ để xem trước, in."
                 : "Đang chọn hộ " + ho.maCanHo()
-                        + ". Nhấp đúp hoặc nhấn Enter để xem trước.");
+                        + ".");
+        // Bảng hẹp: chỉ ghi "Đã chuyển đi" dưới tên hộ đã chuyển đi.
+        bangHo.widthProperty().addListener((o, cu, moi) -> {
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            if (rong != cotTrangThai.isVisible()) {
+                cotTrangThai.setVisible(rong);
+                bangHo.refresh();
+            }
+        });
 
         taiLai();
     }
@@ -186,7 +195,9 @@ public class ThongBaoPhiController {
         cotMaCanHo.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(d ->
-                new SimpleStringProperty(d.getValue().tenChuHo()));
+                new SimpleStringProperty(cotTrangThai.isVisible()
+                        || d.getValue().dangO() ? d.getValue().tenChuHo()
+                        : d.getValue().tenChuHo() + "\nĐã chuyển đi"));
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
         NhanTrangThai.gan(cotTrangThai);
@@ -211,8 +222,7 @@ public class ThongBaoPhiController {
                 cboThang.setValue(null);
                 nutInTatCa.setDisable(true);
                 lblTrangThaiThang.setText("Chưa có tháng nào được chốt.");
-                lblTieuDeBang.setText("DANH SÁCH HỘ");
-                lblTongBang.setText("");
+                lblTongBang.setText("–");
                 lblBangTrong.setText("Chưa có tháng nào được chốt. Vào "
                         + "màn Chốt công nợ để chốt trước.");
                 bangHo.getItems().clear();
@@ -293,12 +303,10 @@ public class ThongBaoPhiController {
             nhanSoDong.setText("");
             return;
         }
-        String ten = tenThang(thang);
-        lblTieuDeBang.setText("CÔNG NỢ THÁNG " + ten);
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
             lblTrangThaiThang.setText(dot.map(d -> "Chốt lúc "
-                    + d.ngayChot().format(GIO_CHOT) + ".").orElse(""));
+                    + d.ngayChot().format(GIO_CHOT)).orElse(""));
             List<HoThongBaoPhi> ds = service.danhSachHo(thang,
                     oTimKiem.getText(), oHienDaChuyenDi.isSelected());
             CotBang.daTai(bangHo);
@@ -308,22 +316,18 @@ public class ThongBaoPhiController {
                             : service.danhSachHo(thang, "",
                                     oHienDaChuyenDi.isSelected()).size(),
                     "hộ"));
-            long soHoConNo = ds.stream()
-                    .filter(h -> h.tongCanDong().signum() > 0).count();
             BigDecimal tong = BigDecimal.ZERO;
             for (HoThongBaoPhi h : ds) {
                 tong = tong.add(h.tongCanDong());
             }
-            lblTongBang.setText(ds.size() + " hộ (" + soHoConNo
-                    + " hộ còn khoản cần đóng), tổng "
-                    + SoTien.dinhDangDong(tong) + ".");
+            lblTongBang.setText(SoTien.dinhDangDong(tong));
             lblBangTrong.setText(GiaoDienChung.cauBangTrong(
                     oTimKiem.getText(), "Tháng này không có hộ nào.", "hộ"));
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
             CotBang.chuaTaiDuoc(bangHo);
             nhanSoDong.setText("");
-            lblTongBang.setText("");
+            lblTongBang.setText("–");
             hienLoi(e.getMessage());
         }
     }
