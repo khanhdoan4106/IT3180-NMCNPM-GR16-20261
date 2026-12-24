@@ -203,7 +203,7 @@ public class ChotCongNoService {
                 dauThang, cuoiThang);
         if (khoanBatBuoc.isEmpty()) {
             // UC014 6a: không tạo đợt thu.
-            throw new LoiNghiepVu("Chưa có khoản phí bắt buộc cho tháng "
+            throw new LoiNghiepVu("Chưa có khoản thu bắt buộc cho tháng "
                     + tenThang + ".");
         }
 

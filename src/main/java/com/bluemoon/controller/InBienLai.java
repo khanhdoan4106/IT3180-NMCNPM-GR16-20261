@@ -106,7 +106,7 @@ final class InBienLai {
     }
 
     /**
-     * Mở hộp xem trước; bấm "Chọn máy in và in" thì in.
+     * Mở hộp xem trước; bấm "In" thì chọn máy in và in.
      *
      * @param phieuId mã phiếu thu
      * @param cuaSo cửa sổ đang mở
@@ -118,7 +118,7 @@ final class InBienLai {
                             "Không tìm thấy phiếu thu."));
             BienLaiService.kiemTraDuocIn(dayDu);
             boolean inLai = dayDu.soLanIn() > 0;
-            ButtonType nutChonMayIn = new ButtonType("Chọn máy in và in",
+            ButtonType nutChonMayIn = new ButtonType("In",
                     ButtonBar.ButtonData.OK_DONE);
             ButtonType nutDong = new ButtonType("Đóng",
                     ButtonBar.ButtonData.CANCEL_CLOSE);

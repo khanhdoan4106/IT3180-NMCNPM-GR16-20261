@@ -254,7 +254,9 @@ public class KhoanPhiService {
             return;
         }
         if (cachTinh == CachTinhPhi.CO_DINH_THEO_HO) {
-            if (donGia == null || donGia.compareTo(BigDecimal.ZERO) <= 0) {
+            if (donGia == null) {
+                loi.put(O.DON_GIA, "Vui lòng nhập số tiền cố định.");
+            } else if (donGia.compareTo(BigDecimal.ZERO) <= 0) {
                 loi.put(O.DON_GIA, "Số tiền cố định phải lớn hơn 0 đ.");
             } else {
                 kiemTraMucTien("Số tiền cố định", donGia)
@@ -288,7 +290,7 @@ public class KhoanPhiService {
         }
         if (denNgay == null) {
             loi.put(O.DEN_NGAY,
-                    "Khoản thu tự nguyện bắt buộc có ngày kết thúc.");
+                    "Vui lòng chọn ngày kết thúc.");
         }
         if (tuNgay != null && denNgay != null && denNgay.isBefore(tuNgay)) {
             loi.put(O.DEN_NGAY,
@@ -367,17 +369,17 @@ public class KhoanPhiService {
         }
 
         KhoanPhi kp = khoanPhiDao.timTheoId(khoanPhiId).orElseThrow(
-                () -> new LoiNghiepVu("Khoản phí không tồn tại."));
+                () -> new LoiNghiepVu("Khoản thu không tồn tại."));
 
         if (kp.loai() != LoaiKhoanPhi.BAT_BUOC) {
             throw new LoiNghiepVu(
-                    "Chỉ được sửa đơn giá cho khoản phí bắt buộc.");
+                    "Chỉ được sửa đơn giá cho khoản thu bắt buộc.");
         }
         if (kp.cachTinh() == CachTinhPhi.THU_HO
                 || kp.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
                 || kp.cachTinh() == CachTinhPhi.KHONG_CO_DINH) {
             throw new LoiNghiepVu(
-                    "Khoản phí này không áp dụng cập nhật đơn giá.");
+                    "Khoản thu này không áp dụng cập nhật đơn giá.");
         }
 
         String donVi = donVi(kp.cachTinh());

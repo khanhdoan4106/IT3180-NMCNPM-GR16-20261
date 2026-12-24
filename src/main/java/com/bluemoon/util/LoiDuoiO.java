@@ -67,7 +67,7 @@ public final class LoiDuoiO {
      *
      * @param cacO ô nhập theo tên ô, đúng thứ tự trên form
      * @param cauCua câu báo của một tên ô, {@code null} khi ô đó đúng
-     * @param cuon vùng cuộn chứa form
+     * @param cuon vùng cuộn chứa form, {@code null} khi màn không cuộn
      * @return {@code false} khi không ô nào có câu báo
      */
     public static boolean hienCacO(Map<?, ? extends Control> cacO,
@@ -84,7 +84,9 @@ public final class LoiDuoiO {
             return false;
         }
         dauTien.requestFocus();
-        GiaoDienChung.cuonToi(cuon, dauTien.getParent());
+        if (cuon != null) {
+            GiaoDienChung.cuonToi(cuon, dauTien.getParent());
+        }
         return true;
     }
 

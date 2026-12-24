@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -21,10 +22,14 @@
         <Label fx:id="thanhCong" styleClass="thong-bao-thanh-cong" wrapText="true" minHeight="-Infinity" visible="false"/>
         <Button fx:id="nutInBienLai" text="In biên lai" visible="false"/>
     </HBox>
-    <HBox styleClass="khung" spacing="8" alignment="CENTER_LEFT">
-        <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
-        <ComboBox fx:id="oHo" promptText="Gõ mã căn hộ hoặc tên chủ hộ..." prefWidth="360"/>
-        <Button text="Tải lại" onAction="#taiLai"/>
+    <HBox styleClass="khung" spacing="8" alignment="TOP_LEFT">
+        <Label text="Hộ gia đình *" styleClass="nhan-truong, nhan-ngang-o" minWidth="-Infinity"/>
+        <VBox spacing="4">
+            <ComboBox fx:id="oHo" promptText="Gõ mã căn hộ hoặc tên chủ hộ..." prefWidth="360"/>
+        </VBox>
+        <Button text="Tải lại" onAction="#taiLai">
+                <HBox.margin><Insets top="-2" bottom="-2"/></HBox.margin>
+            </Button>
     </HBox>
     <VBox styleClass="khung" spacing="8">
         <Label text="CÁC KHOẢN BẮT BUỘC CHƯA ĐÓNG" styleClass="tieu-de-khung"/>
@@ -37,7 +42,7 @@
             <columns>
                 <TableColumn fx:id="cotChon" text="Chọn" prefWidth="70"/>
                 <TableColumn fx:id="cotThang" text="Tháng" prefWidth="120"/>
-                <TableColumn fx:id="cotKhoan" text="Khoản phí" styleClass="cot-nhan-dien" prefWidth="300"/>
+                <TableColumn fx:id="cotKhoan" text="Khoản thu" styleClass="cot-nhan-dien" prefWidth="300"/>
                 <TableColumn fx:id="cotTien" text="Số tiền" styleClass="cot-so" prefWidth="142"/>
             </columns>
         </TableView>

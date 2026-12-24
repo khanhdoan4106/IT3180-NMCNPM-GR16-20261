@@ -101,10 +101,10 @@ public class TamTruTamVangService {
             loi.put(O.NHAN_KHAU, "Vui lòng chọn nhân khẩu.");
         }
         if (yc.tuNgay() == null) {
-            loi.put(O.TU_NGAY, "Vui lòng nhập ngày bắt đầu.");
+            loi.put(O.TU_NGAY, "Vui lòng chọn ngày bắt đầu.");
         }
         if (yc.denNgay() == null) {
-            loi.put(O.DEN_NGAY, "Vui lòng nhập ngày kết thúc.");
+            loi.put(O.DEN_NGAY, "Vui lòng chọn ngày kết thúc.");
         }
         if (yc.tuNgay() != null && yc.denNgay() != null
                 && yc.tuNgay().isAfter(yc.denNgay())) {

@@ -1,10 +1,5 @@
 package com.bluemoon.controller;
 
-import javafx.scene.control.CheckBox;
-import java.util.Set;
-import java.util.Locale;
-import java.util.HashSet;
-import com.bluemoon.util.HopThoai;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.model.HoGiaDinh;
@@ -21,6 +16,7 @@ import com.bluemoon.util.DienTich;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -29,10 +25,13 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Predicate;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
@@ -42,6 +41,7 @@ import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
+import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
@@ -300,6 +300,7 @@ public class HoGiaDinhController {
                     ? hoGiaDinhService.maHoDaChuyenDi() : new HashSet<>();
             List<HoGiaDinh> danhSach =
                     hoGiaDinhService.timKiem(tuKhoa, caDaChuyenDi);
+            CotBang.daTai(bangHo);
             bangHoTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
                     "Chưa có hộ nào đang ở. Bấm “Thêm hộ gia đình” "
                     + "để nhập.", "hộ"));
@@ -309,6 +310,7 @@ public class HoGiaDinhController {
                             .timKiem("", caDaChuyenDi).size(), "hộ"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
+            CotBang.chuaTaiDuoc(bangHo);
             nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }

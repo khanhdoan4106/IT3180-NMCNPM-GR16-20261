@@ -4,8 +4,8 @@ import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.TamTruTamVangDaoJdbc;
 import com.bluemoon.model.HoGiaDinh;
-import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.TamTruTamVang;
+import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
@@ -244,6 +244,8 @@ public class TamTruTamVangController {
             napBangKhaiBao(giu);
             taiDanhSachNhanKhau(giu);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }
@@ -264,16 +266,19 @@ public class TamTruTamVangController {
     private void napBangKhaiBao(HoGiaDinh ho) {
         if (ho == null) {
             bang.getItems().clear();
+            CotBang.daTai(bang);
             bangTrong.setText(CHUA_CHON_HO);
             return;
         }
         try {
             List<TamTruTamVang> ds = ttvService.layDanhSachTheoHo(ho.id());
+            CotBang.daTai(bang);
             CotBang.napGiuCho(bang, ds, TamTruTamVang::id);
             bangTrong.setText(
                     "Hộ này chưa có đợt tạm trú, tạm vắng nào.");
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }

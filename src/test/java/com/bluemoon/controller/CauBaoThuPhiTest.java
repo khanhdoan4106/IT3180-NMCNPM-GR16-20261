@@ -2,18 +2,31 @@ package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.dao.LoaiLoiCsdl;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.LoiPhieuChuaRo;
+import com.bluemoon.dao.PhieuThuDao;
+import com.bluemoon.model.DongPhieuThu;
 import com.bluemoon.model.HinhThucThanhToan;
+import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
+import com.bluemoon.model.VaiTro;
+import com.bluemoon.model.YeuCauLapPhieu;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiPhieuDaLuuTruoc;
+import com.bluemoon.service.PhienKiemThu;
+import com.bluemoon.service.PhieuThuService;
+import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /** Câu báo khi đang thu tiền: nói tình trạng phiếu trước tiên. */
@@ -63,7 +76,51 @@ class CauBaoThuPhiTest {
     @Test
     void nhacMoManPhieuThuKemSoBienLai() {
         assertEquals("Phiếu PT-2026-00051 (hộ A0101, 350.000 đ) chưa rõ đã "
-                + "lưu hay chưa. Mở màn Phiếu thu, tìm số PT-2026-00051 để "
-                + "kiểm trước khi thu lại.", CauBaoThuPhi.nhac(PHIEU));
+                + "lưu hay chưa. Đừng thu tiền lần nữa. Mở màn Phiếu thu, tìm số PT-2026-00051 để "
+                + "kiểm trước.", CauBaoThuPhi.nhac(PHIEU));
+    }
+
+    @Test
+    void conPhieuChuaRoThiDocHongVanDanDungThuLai() {
+        PhienKiemThu.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        boolean[] kiemDuoc = {false};
+        PhieuThuService service = new PhieuThuService(
+                (PhieuThuDao) Proxy.newProxyInstance(
+                        PhieuThuDao.class.getClassLoader(),
+                        new Class<?>[] {PhieuThuDao.class},
+                        (o, ham, thamSo) -> {
+                            if (ham.getName().equals("timPhieu")
+                                    && kiemDuoc[0]) {
+                                return Optional.of(PHIEU.phieu());
+                            }
+                            throw new LoiPhieuChuaRo(PHIEU, null);
+                        }));
+        YeuCauLapPhieu yeuCau = new YeuCauLapPhieu(1,
+                List.of(DongPhieuThu.khoanPhaiNop(1, 1,
+                        new BigDecimal("350000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null);
+        assertThrows(LoiPhieuChuaRo.class, () -> service.lapPhieu(yeuCau));
+
+        // Tải lại không được: vẫn dặn, và nói cả lỗi đọc.
+        String docHong = CauBaoThuPhi.khiDoc(
+                new LoiCsdl(LoaiLoiCsdl.values()[0], null));
+        assertTrue(docHong.contains("Đừng thu tiền lần nữa"), docHong);
+        assertTrue(docHong.contains("Không đọc được dữ liệu"), docHong);
+        // Tải lại được: câu nhắc còn tới khi phần mềm kiểm xong phiếu.
+        assertTrue(CauBaoThuPhi.nhacPhieuChuaRo()
+                .contains("Đừng thu tiền lần nữa"));
+        kiemDuoc[0] = true;
+        assertThrows(LoiPhieuDaLuuTruoc.class,
+                () -> service.lapPhieu(yeuCau));
+        assertNull(CauBaoThuPhi.nhacPhieuChuaRo());
+        assertFalse(CauBaoThuPhi.khiDoc(
+                new LoiCsdl(LoaiLoiCsdl.values()[0], null))
+                .contains("Đừng thu tiền"));
+    }
+
+    @AfterEach
+    void quenPhieu() {
+        PhienKiemThu.quenPhieuChuaRo();
     }
 }

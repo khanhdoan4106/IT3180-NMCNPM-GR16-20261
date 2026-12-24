@@ -36,7 +36,9 @@
                 <ComboBox fx:id="chonThang" prefWidth="180"
                           promptText="Chọn tháng" disable="true"/>
             </VBox>
-            <VBox alignment="BOTTOM_LEFT">
+            <!-- Nhãn trống giữ nút thẳng hàng ô, kể cả khi có câu lỗi. -->
+            <VBox spacing="6">
+                <Label styleClass="nhan-truong" text=" "/>
                 <Button text="Xem thống kê" onAction="#thongKe"
                         styleClass="nut-chinh"/>
             </VBox>

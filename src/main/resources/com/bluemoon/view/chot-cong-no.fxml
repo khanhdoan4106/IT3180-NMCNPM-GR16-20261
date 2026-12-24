@@ -52,7 +52,7 @@
                                wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
                     <Label fx:id="nhanTrangThaiThang"
-                           styleClass="nhan-trang-thai, canh-bao"
+                           styleClass="nhan-trang-thai, canh-bao" visible="false"
                            minWidth="-Infinity"/>
                     <Label fx:id="lblTrangThaiThang" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>

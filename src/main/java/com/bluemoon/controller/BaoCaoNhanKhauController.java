@@ -9,6 +9,7 @@ import com.bluemoon.util.ChiaTrang;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.InAn;
+import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.XuatExcel;
 import java.io.IOException;
@@ -81,7 +82,6 @@ public class BaoCaoNhanKhauController {
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotSoGiay;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
-    @FXML private Label thongBaoRong;
     @FXML private Label ngayBaoCaoIn;
     @FXML private Label bangTrong;
     @FXML private TableView<DongBaoCaoNhanKhau> bang;
@@ -106,8 +106,6 @@ public class BaoCaoNhanKhauController {
                 thongBaoLoi.visibleProperty());
         thongBaoThanhCong.managedProperty().bind(
                 thongBaoThanhCong.visibleProperty());
-        thongBaoRong.managedProperty().bind(
-                thongBaoRong.visibleProperty());
         Ngay.ganDinhDang(oNgayBaoCao);
         Ngay.dat(oNgayBaoCao, LocalDate.now());
         oNgayBaoCao.valueProperty().addListener(
@@ -181,7 +179,8 @@ public class BaoCaoNhanKhauController {
         }
         LocalDate ngay = oNgayBaoCao.getValue();
         if (ngay == null) {
-            hienLoi("Vui lòng chọn ngày báo cáo.");
+            LoiDuoiO.hien(oNgayBaoCao, "Vui lòng chọn ngày báo cáo.");
+            oNgayBaoCao.requestFocus();
             return;
         }
         ngayDaLap = null;
@@ -193,16 +192,15 @@ public class BaoCaoNhanKhauController {
             bang.setItems(FXCollections.observableArrayList(duLieu));
             ngayBaoCaoIn.setText("Ngày báo cáo: " + ngay.format(NGAY));
             ngayDaLap = ngay;
-            boolean rong = duLieu.isEmpty();
-            thongBaoRong.setVisible(rong);
-            if (rong) {
-                String cau = "Không có dữ liệu nhân khẩu " + tenLoai()
-                        + " tại ngày " + ngay.format(NGAY) + ".";
-                thongBaoRong.setText(cau);
-                bangTrong.setText(cau);
+            CotBang.daTai(bang);
+            if (duLieu.isEmpty()) {
+                bangTrong.setText("Không có nhân khẩu " + tenLoai()
+                        + " ngày " + ngay.format(NGAY) + ".");
             }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang, "Chưa tải được dữ liệu. Bấm “Lập báo "
+                    + "cáo” để thử lại.");
             hienLoi(loi.getMessage());
         }
         capNhatNut();
@@ -456,7 +454,6 @@ public class BaoCaoNhanKhauController {
     private void anThongBao() {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
-        thongBaoRong.setVisible(false);
     }
 
     private void hienLoi(String noiDung) {

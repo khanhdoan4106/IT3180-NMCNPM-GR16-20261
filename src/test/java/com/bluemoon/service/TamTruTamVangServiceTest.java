@@ -107,7 +107,7 @@ class TamTruTamVangServiceTest {
     void ac095_thieuNgaySaiThuTuHoacGhiNoiDenChoTamTru() {
         LocalDate ngay = LocalDate.of(2026, 12, 1);
         org.junit.jupiter.api.Assertions.assertEquals(
-                "Vui lòng nhập ngày bắt đầu.",
+                "Vui lòng chọn ngày bắt đầu.",
                 loiKhiSua(dot("TAM_TRU", null, null, ngay, null)));
         org.junit.jupiter.api.Assertions.assertEquals(
                 "Ngày kết thúc không được trước ngày bắt đầu.",
@@ -176,13 +176,13 @@ class TamTruTamVangServiceTest {
     @Test
     void thieuNgayBatDau_BaoLoi() {
         baoLoi(new YeuCauKhaiBao(1, "TAM_TRU", null, null,
-                LocalDate.now(), null, null), "Vui lòng nhập ngày bắt đầu.");
+                LocalDate.now(), null, null), "Vui lòng chọn ngày bắt đầu.");
     }
 
     @Test
     void thieuNgayKetThuc_BaoLoi() {
         baoLoi(new YeuCauKhaiBao(1, "TAM_TRU", null, LocalDate.now(),
-                null, null, null), "Vui lòng nhập ngày kết thúc.");
+                null, null, null), "Vui lòng chọn ngày kết thúc.");
     }
 
     @Test
@@ -236,9 +236,9 @@ class TamTruTamVangServiceTest {
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.themKhaiBao(new YeuCauKhaiBao(1, "TAM_TRU",
                         null, null, null, null, null)));
-        assertEquals("Vui lòng nhập ngày bắt đầu.",
+        assertEquals("Vui lòng chọn ngày bắt đầu.",
                 loi.loiCua(TamTruTamVangService.O.TU_NGAY));
-        assertEquals("Vui lòng nhập ngày kết thúc.",
+        assertEquals("Vui lòng chọn ngày kết thúc.",
                 loi.loiCua(TamTruTamVangService.O.DEN_NGAY));
         assertNull(daLuu);
     }

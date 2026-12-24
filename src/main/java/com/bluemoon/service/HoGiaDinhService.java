@@ -278,16 +278,16 @@ public class HoGiaDinhService {
             Integer tang, BigDecimal dienTich, LocalDate ngayChuyenDen) {
         Map<O, String> thieu = new LinkedHashMap<>();
         if (loaiCanHo == null) {
-            thieu.put(O.LOAI_CAN_HO, "loại căn hộ");
+            thieu.put(O.LOAI_CAN_HO, "chọn loại căn hộ");
         }
         if (tang == null) {
-            thieu.put(O.TANG, "tầng");
+            thieu.put(O.TANG, "nhập tầng");
         }
         if (dienTich == null) {
-            thieu.put(O.DIEN_TICH, "diện tích");
+            thieu.put(O.DIEN_TICH, "nhập diện tích");
         }
         if (ngayChuyenDen == null) {
-            thieu.put(O.NGAY_CHUYEN_DEN, "ngày chuyển đến");
+            thieu.put(O.NGAY_CHUYEN_DEN, "chọn ngày chuyển đến");
         }
         return thieu;
     }
@@ -331,21 +331,21 @@ public class HoGiaDinhService {
         }
         Map<O, String> thieu = new LinkedHashMap<>();
         if (trong(yc.maCanHo())) {
-            thieu.put(O.MA_CAN_HO, "mã căn hộ");
+            thieu.put(O.MA_CAN_HO, "nhập mã căn hộ");
         }
         thieu.putAll(truongHoConThieu(yc.loaiCanHo(), yc.tang(),
                 yc.dienTich(), yc.ngayChuyenDen()));
         if (trong(yc.tenChuHo())) {
-            thieu.put(O.TEN_CHU_HO, "tên chủ hộ");
+            thieu.put(O.TEN_CHU_HO, "nhập tên chủ hộ");
         }
         if (yc.ngaySinhChuHo() == null) {
-            thieu.put(O.NGAY_SINH, "ngày sinh chủ hộ");
+            thieu.put(O.NGAY_SINH, "chọn ngày sinh chủ hộ");
         }
         if (trong(yc.gioiTinhChuHo())) {
-            thieu.put(O.GIOI_TINH, "giới tính chủ hộ");
+            thieu.put(O.GIOI_TINH, "chọn giới tính chủ hộ");
         }
         if (yc.loaiCuTruChuHo() == null) {
-            thieu.put(O.LOAI_CU_TRU, "loại cư trú chủ hộ");
+            thieu.put(O.LOAI_CU_TRU, "chọn loại cư trú chủ hộ");
         }
         LoiNhapLieu.baoThieu(thieu);
     }

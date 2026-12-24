@@ -1,6 +1,5 @@
 package com.bluemoon.controller;
 
-
 import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
@@ -308,12 +307,15 @@ public class NhanKhauController {
             HoGiaDinh dangChon = oHoGiaDinh.getValue();
             napLaiHo(dangChon == null ? 0 : dangChon.id());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }
 
     private void napBangNhanKhau(HoGiaDinh ho) {
         if (ho == null) {
+            CotBang.daTai(bang);
             bang.getItems().clear();
             return;
         }
@@ -328,9 +330,11 @@ public class NhanKhauController {
                     ds.add(nk);
                 }
             }
+            CotBang.daTai(bang);
             CotBang.napGiuCho(bang, ds, NhanKhau::id);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }

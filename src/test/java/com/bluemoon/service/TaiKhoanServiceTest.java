@@ -429,8 +429,8 @@ class TaiKhoanServiceTest {
         dangNhapThuQuy();
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.doiMatKhau("", null, ""));
-        assertEquals("Nhập mật khẩu hiện tại.", loi.loiCua(O.MAT_KHAU_CU));
-        assertEquals("Nhập mật khẩu mới.", loi.loiCua(O.MAT_KHAU));
+        assertEquals("Vui lòng nhập mật khẩu hiện tại.", loi.loiCua(O.MAT_KHAU_CU));
+        assertEquals("Vui lòng nhập mật khẩu mới.", loi.loiCua(O.MAT_KHAU));
         assertEquals(0, dao.soLanGhi);
     }
 

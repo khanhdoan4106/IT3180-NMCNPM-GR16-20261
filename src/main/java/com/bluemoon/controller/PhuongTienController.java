@@ -186,6 +186,9 @@ public class PhuongTienController {
             }
             napBang(oTimKiem.getText());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
+            nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
     }
@@ -201,12 +204,14 @@ public class PhuongTienController {
                     "Chưa có phương tiện nào. Nhập thông tin ở trên rồi bấm "
                     + "“Lưu phương tiện”.", "phương tiện"));
             List<PhuongTien> ds = ptService.timKiem(tuKhoa);
+            CotBang.daTai(bang);
             CotBang.napGiuCho(bang, ds, PhuongTien::id);
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
                     tuKhoa.isBlank() ? ds.size()
                             : ptService.timKiem("").size(), "xe"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }

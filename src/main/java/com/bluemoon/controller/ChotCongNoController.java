@@ -15,8 +15,8 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
-import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.SoTien;
@@ -372,6 +372,7 @@ public class ChotCongNoController {
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
             danhSachThang = service.danhSachPhaiNop(thang);
+            CotBang.daTai(bangPhaiNop);
             apDungLoc();
             if (dot.isPresent()) {
                 hienNhanThang(true);
@@ -393,6 +394,9 @@ public class ChotCongNoController {
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             danhSachThang = List.of();
             bangPhaiNop.getItems().clear();
+            CotBang.chuaTaiDuoc(bangPhaiNop);
+            nhanTrangThaiThang.setVisible(false);
+            lblTrangThaiThang.setText("");
             nhanSoDong.setText("");
             lblTongBang.setText("");
             hienLoi(e.getMessage());
@@ -400,6 +404,9 @@ public class ChotCongNoController {
     }
 
     private void apDungLoc() {
+        if (CotBang.chuaTai(bangPhaiNop)) {
+            return;
+        }
         String tuKhoa = oTimKiem.getText();
         if (tuKhoa == null || tuKhoa.isBlank()) {
             CotBang.napGiuCho(bangPhaiNop, danhSachThang, PhaiNop::id);

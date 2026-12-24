@@ -173,8 +173,8 @@ public class DongGopService {
             throw new LoiNghiepVu("Vui lòng chọn hộ gia đình.");
         }
         if (soTienTheoQuy == null || soTienTheoQuy.isEmpty()) {
-            throw new LoiNghiepVu("Nhập số tiền cho ít nhất một quỹ; ghi 0 "
-                    + "nếu hộ không đóng.");
+            throw new LoiNghiepVu("Vui lòng nhập số tiền cho ít nhất một "
+                    + "quỹ; ghi 0 nếu hộ không đóng.");
         }
         Map<Integer, KhoanPhi> dangMo = new LinkedHashMap<>();
         for (KhoanPhi kp : quyDangMo()) {

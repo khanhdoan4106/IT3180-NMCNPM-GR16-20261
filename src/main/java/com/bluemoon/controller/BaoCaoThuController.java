@@ -7,6 +7,7 @@ import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.XuatExcel;
 import java.io.File;
@@ -89,6 +90,7 @@ public class BaoCaoThuController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             oThang.getItems().setAll(hienTai);
             oThang.setValue(hienTai);
+            CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             hienLoi(loi.getMessage());
         }
         oThang.valueProperty().addListener((o, cu, moi) -> xemThang());
@@ -99,6 +101,7 @@ public class BaoCaoThuController {
         try {
             YearMonth thang = oThang.getValue();
             BaoCaoThu baoCao = service.taoBaoCao(thang);
+            CotBang.daTai(bang);
             bang.getItems().setAll(baoCao.cacPhieu());
             hienDoiChieuQuy(baoCao.doiChieuQuy());
             hienThongBao(baoCao.coDuLieu() ? moTaKetQua(baoCao)
@@ -106,6 +109,7 @@ public class BaoCaoThuController {
             return baoCao;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             doiChieuQuy.setVisible(false);
             hienLoi(loi.getMessage());
             return null;

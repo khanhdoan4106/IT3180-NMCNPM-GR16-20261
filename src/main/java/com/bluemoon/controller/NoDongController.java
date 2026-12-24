@@ -77,10 +77,12 @@ public class NoDongController {
         thongBaoLoi.setVisible(false);
         try {
             danhSach = service.danhSachNoDong();
+            CotBang.daTai(bang);
             apDungLoc();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             danhSach = List.of();
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             nhanSoDong.setText("");
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
@@ -88,6 +90,9 @@ public class NoDongController {
     }
 
     private void apDungLoc() {
+        if (CotBang.chuaTai(bang)) {
+            return;
+        }
         String tuKhoa = oTimKiem.getText();
         List<HoNoDong> ketQua = danhSach.stream()
                 .filter(ho -> TimKiem.khop(ho.maCanHo(), tuKhoa)

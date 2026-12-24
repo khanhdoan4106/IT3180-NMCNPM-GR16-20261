@@ -1146,6 +1146,11 @@
     -fx-font-weight: bold;
 }
 
+/* Nhãn cùng hàng với ô: cao bằng ô, để câu lỗi dưới ô không kéo lệch hàng. */
+.nhan-ngang-o {
+    -fx-min-height: 40px;
+}
+
 .check-box {
     -fx-text-fill: -mau-chu;
 }

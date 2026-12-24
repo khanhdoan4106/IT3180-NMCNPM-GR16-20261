@@ -20,8 +20,9 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiPhieuDaLuuTruoc;
 import com.bluemoon.service.PhieuThuService;
-import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
+import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
@@ -63,6 +64,8 @@ public class ThuTienController {
     private static final Locale VI = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final String HET_NO =
+            "Hộ không còn khoản thu bắt buộc nào chưa đóng.";
     private final TraCuuPhiService traCuu;
     private final DongGopService dongGop;
     private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
@@ -157,6 +160,7 @@ public class ThuTienController {
     }
 
     @FXML public void taiLai() {
+        anThongBao();
         try {
             HoTraCuuPhi cu = oHo.getValue();
             List<HoTraCuuPhi> ds = traCuu.timHo("");
@@ -168,7 +172,9 @@ public class ThuTienController {
             oHo.setValue(giu);
             taoDanhSachQuy(dongGop.quyDangMo());
             taiCongNo(giu);
+            nhacPhieuChuaRo();
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
+            CotBang.chuaTaiDuoc(bangNo);
             hienLoi(CauBaoThuPhi.khiDoc(e));
         }
     }
@@ -178,16 +184,18 @@ public class ThuTienController {
         nhanDaChon.setText("");
         nhanTongNo.setText(tien(0));
         capNhatQuyChuyenDi(ho != null && !ho.dangO());
+        CotBang.daTai(bangNo);
+        bangNo.setPlaceholder(new Label(ho == null
+                ? "Chọn hộ để xem khoản chưa đóng."
+                : "Hộ không còn khoản bắt buộc nào chưa đóng."));
         if (ho == null) { capNhatTong(); return; }
-        bangNo.setPlaceholder(
-                new Label("Hộ không còn khoản bắt buộc nào chưa đóng."));
         try {
             KetQuaCongNo kq = traCuu.layCongNoCuaHo(ho.hoId());
             List<DongNo> ds = new ArrayList<>();
             for (KhoanNo n : kq.cacKhoanNo()) {
                 DongNo dong = new DongNo(n);
                 dong.chon.addListener((obs, cu, moi) -> {
-                    loi.setVisible(false);
+                    anLoi();
                     nhanDaChon.setText("");
                     capNhatTong();
                 });
@@ -197,8 +205,8 @@ public class ThuTienController {
             nhanTongNo.setText(tien(kq.tongNo()));
             capNhatTong();
         } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException e) {
-            bangNo.setPlaceholder(new Label("Chưa tải được khoản nợ của hộ. "
-                    + "Bấm Tải lại để thử lần nữa."));
+            CotBang.chuaTaiDuoc(bangNo);
+            nhanTongNo.setText("–");
             hienLoi(CauBaoThuPhi.khiDoc(e));
         }
     }
@@ -232,13 +240,17 @@ public class ThuTienController {
     }
 
     @FXML public void thuTatCa() {
-        String cauLoi = loiThuTatCa(oHo.getValue() != null,
-                !bangNo.getItems().isEmpty());
-        if (!cauLoi.isEmpty()) {
-            hienLoi(cauLoi);
+        anThongBao();
+        if (CauBaoThuPhi.baoOSai(oHo, Map.of(), oHinhThuc, BigDecimal.ZERO,
+                cuon)) {
             return;
         }
-        loi.setVisible(false);
+        if (bangNo.getItems().isEmpty()) {
+            if (!CotBang.chuaTai(bangNo)) {
+                hienLoi(HET_NO);
+            }
+            return;
+        }
         bangNo.getItems().forEach(d -> d.chon.set(true));
         BigDecimal tong = bangNo.getItems().stream().map(d -> d.no.soTien())
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -251,21 +263,6 @@ public class ThuTienController {
                 + ". Bấm Xác nhận thu để lập phiếu.";
     }
 
-    /**
-     * Vì sao chưa "Thu tất cả" được.
-     *
-     * @param daChonHo đã chọn hộ hay chưa
-     * @param conNo hộ còn khoản bắt buộc chưa đóng hay không
-     * @return câu báo, rỗng khi thu được
-     */
-    static String loiThuTatCa(boolean daChonHo, boolean conNo) {
-        if (!daChonHo) {
-            return "Vui lòng chọn hộ gia đình trước.";
-        }
-        return conNo ? ""
-                : "Hộ không còn khoản phí bắt buộc nào chưa đóng.";
-    }
-
     @FXML public void boChon() {
         bangNo.getItems().forEach(d -> d.chon.set(false));
     }
@@ -273,7 +270,6 @@ public class ThuTienController {
     @FXML public void xacNhanThu() {
         anThongBao();
         HoTraCuuPhi ho = oHo.getValue();
-        if (ho == null) { hienLoi("Vui lòng chọn hộ gia đình."); return; }
         List<DongPhieuThu> dong = new ArrayList<>();
         for (DongNo d : bangNo.getItems()) {
             if (d.chon.get()) {
@@ -282,25 +278,24 @@ public class ThuTienController {
             }
         }
         Map<Integer, BigDecimal> tienQuy = new LinkedHashMap<>();
+        Map<TextField, String> oQuySai = new LinkedHashMap<>();
         for (var muc : oQuy.entrySet()) {
             String text = muc.getValue().getText();
             if (text == null || text.isBlank()) continue;
             BigDecimal so = SoTien.doc(text);
             if (so == null) {
-                TextField o = muc.getValue();
-                LoiDuoiO.hien(o, cauSaiTienQuy(tenQuy.get(muc.getKey())));
-                o.requestFocus();
-                GiaoDienChung.cuonToi(cuon, o.getParent());
-                return;
+                oQuySai.put(muc.getValue(),
+                        cauSaiTienQuy(tenQuy.get(muc.getKey())));
+            } else {
+                tienQuy.put(muc.getKey(), so);
             }
-            tienQuy.put(muc.getKey(), so);
         }
         BigDecimal tong = dong.stream().map(DongPhieuThu::soTien)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
         for (BigDecimal so : tienQuy.values()) {
             tong = tong.add(so);
         }
-        if (CauBaoThuPhi.baoThieuHinhThuc(oHinhThuc, tong, cuon)) {
+        if (CauBaoThuPhi.baoOSai(oHo, oQuySai, oHinhThuc, tong, cuon)) {
             return;
         }
         boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
@@ -412,10 +407,17 @@ public class ThuTienController {
     private void cuonToiThongBao() {
         GiaoDienChung.cuonToiDau(cuon);
     }
+    /** Bỏ câu lỗi; còn phiếu chưa rõ thì thay bằng câu nhắc phiếu đó. */
+    private void anLoi() {
+        String nhac = CauBaoThuPhi.nhacPhieuChuaRo();
+        loi.setText(nhac);
+        loi.setVisible(nhac != null);
+    }
     private void anThongBao() {
-        loi.setVisible(false);
+        anLoi();
         thanhCong.setVisible(false);
         nutInBienLai.setVisible(false);
+        LoiDuoiO.an(oHo);
         LoiDuoiO.an(oHinhThuc);
     }
     private static String tien(long n) {

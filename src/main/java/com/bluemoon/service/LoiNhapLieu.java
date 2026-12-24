@@ -3,6 +3,7 @@ package com.bluemoon.service;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * Dữ liệu người dùng nhập chưa đúng. Mỗi ô sai có một câu báo riêng để
@@ -40,7 +41,8 @@ public class LoiNhapLieu extends IllegalArgumentException {
      * Báo thiếu: một câu gộp "Vui lòng nhập đầy đủ: …" và câu riêng dưới
      * từng ô.
      *
-     * @param thieu tên trường còn thiếu theo từng ô; rỗng thì không báo
+     * @param thieu việc còn thiếu theo từng ô, mở đầu bằng "nhập" hoặc
+     *        "chọn", vd "nhập tầng"; rỗng thì không báo
      * @throws LoiNhapLieu khi có ô còn thiếu
      */
     public static void baoThieu(Map<?, String> thieu) {
@@ -48,10 +50,11 @@ public class LoiNhapLieu extends IllegalArgumentException {
             return;
         }
         Map<Object, String> cau = new LinkedHashMap<>();
-        thieu.forEach((o, ten) -> cau.put(o,
-                "Không được để trống " + ten + "."));
+        thieu.forEach((o, viec) -> cau.put(o, "Vui lòng " + viec + "."));
         throw new LoiNhapLieu("Vui lòng nhập đầy đủ: "
-                + String.join(", ", thieu.values()) + ".", cau);
+                + thieu.values().stream()
+                        .map(viec -> viec.substring(viec.indexOf(' ') + 1))
+                        .collect(Collectors.joining(", ")) + ".", cau);
     }
 
     /**

@@ -64,7 +64,6 @@
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label fx:id="lblNhanDonGia" styleClass="nhan-truong" text="Số tiền cố định (đ)"/>
                         <TextField onAction="#taoKhoan" fx:id="oDonGia" styleClass="o-tien" promptText="VD: 200.000"/>
-                        <Label fx:id="loiDonGia" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Ghi chú"/>
@@ -140,7 +139,7 @@
                    minHeight="-Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label styleClass="nhan-truong" text="Khoản phí *"/>
+                        <Label styleClass="nhan-truong" text="Khoản thu *"/>
                         <ComboBox fx:id="cboKhoanPhiBatBuoc"
                                   maxWidth="Infinity"/>
                     </VBox>
