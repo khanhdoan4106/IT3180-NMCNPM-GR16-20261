@@ -244,7 +244,6 @@ public class ChotCongNoService {
                         .merge(xe.loai(), 1, Integer::sum);
             }
         }
-        int soHo = 0;
         List<String> chuaDen = new ArrayList<>();
         for (HoGiaDinh ho : hoGiaDinhDao.layDanhSachDangO()) {
             // Giả định 32: hộ chuyển đến sau tháng chốt chưa tính.
@@ -259,7 +258,6 @@ public class ChotCongNoService {
                         + " chưa có diện tích, đã bỏ qua.");
                 continue;
             }
-            soHo++;
             for (KhoanPhi kp : khoanBatBuoc) {
                 int soLuong = switch (kp.cachTinh()) {
                     case THEO_DIEN_TICH -> 1;
@@ -300,8 +298,9 @@ public class ChotCongNoService {
         PhaiNopDao.KetQuaGhi ghi = phaiNopDao.ghiChot(dauThang, canTao,
                 nguoiChot, "Công nợ tháng " + tenThang,
                 kq -> noiDungNhatKy(kq, thieuDienTich, chuaDen));
-        return new KetQuaChotCongNo(ghi.dotThuId(), dauThang, soHo,
-                ghi.soKhoanTaoMoi(), ghi.soKhoanDaCo(), ghi.tongTienDot(),
+        return new KetQuaChotCongNo(ghi.dotThuId(), dauThang,
+                ghi.soHoCoKhoanMoi(), ghi.soKhoanTaoMoi(),
+                ghi.soKhoanDaCo(), ghi.tongTienDot(),
                 canhBao);
     }
 

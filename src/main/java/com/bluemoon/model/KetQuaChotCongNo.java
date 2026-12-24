@@ -9,7 +9,7 @@ import java.util.List;
  *
  * @param dotThuId mã đợt thu được tạo hoặc đã có
  * @param thang tháng chốt công nợ
- * @param soHoDuocChot số hộ gia đình có khoản công nợ
+ * @param soHoCoKhoanMoi số hộ có ít nhất một khoản mới trong lần chốt này
  * @param soKhoanTaoMoi số khoản phải nộp mới được tạo
  * @param soKhoanBoQua số khoản đã tồn tại từ trước (khi chốt lại)
  * @param tongTien tổng số tiền công nợ của đợt thu
@@ -18,7 +18,7 @@ import java.util.List;
 public record KetQuaChotCongNo(
         int dotThuId,
         LocalDate thang,
-        int soHoDuocChot,
+        int soHoCoKhoanMoi,
         int soKhoanTaoMoi,
         int soKhoanBoQua,
         BigDecimal tongTien,

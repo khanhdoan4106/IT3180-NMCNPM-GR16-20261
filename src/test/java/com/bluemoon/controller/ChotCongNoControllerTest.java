@@ -6,11 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -18,6 +21,16 @@ import org.junit.jupiter.api.Test;
  * ô tiền khác ({@link SoTien}). Không mở cửa sổ JavaFX.
  */
 class ChotCongNoControllerTest {
+
+    @Test
+    void cauChotLaiGhiSoHoCoKhoanMoi() {
+        assertEquals("Đã chốt công nợ tháng 12/2026: tạo 3 khoản phải nộp "
+                + "cho 1 hộ, giữ nguyên 150 khoản đã có. Tổng phải nộp của "
+                + "tháng 50.000.000 đ.", ChotCongNoController.cauDaChot(
+                        new KetQuaChotCongNo(7, LocalDate.of(2026, 12, 1), 1,
+                                3, 150, new BigDecimal("50000000"),
+                                List.of())));
+    }
 
     @Test
     void soHopLeKhongBaoLoi() {

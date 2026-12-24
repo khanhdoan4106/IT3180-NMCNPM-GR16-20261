@@ -371,17 +371,28 @@ public class ChotCongNoController {
                 + "được, chỉ sửa được số tiền từng khoản.";
     }
 
+    /**
+     * Câu báo khi lần chốt có khoản mới; số hộ là số hộ thật sự có khoản
+     * mới, không phải mọi hộ đang ở.
+     *
+     * @param kq kết quả chốt
+     * @return câu hiện trên màn hình
+     */
+    static String cauDaChot(KetQuaChotCongNo kq) {
+        return "Đã chốt công nợ tháng "
+                + tenThang(YearMonth.from(kq.thang())) + ": tạo "
+                + kq.soKhoanTaoMoi() + " khoản phải nộp cho "
+                + kq.soHoCoKhoanMoi() + " hộ"
+                + (kq.soKhoanBoQua() > 0 ? ", giữ nguyên "
+                        + kq.soKhoanBoQua() + " khoản đã có" : "")
+                + ". Tổng phải nộp của tháng "
+                + SoTien.dinhDangDong(kq.tongTien()) + ".";
+    }
+
     private void hienKetQua(KetQuaChotCongNo kq) {
         String thang = tenThang(YearMonth.from(kq.thang()));
         if (kq.soKhoanTaoMoi() > 0) {
-            String cau = "Đã chốt công nợ tháng " + thang + ": tạo "
-                    + kq.soKhoanTaoMoi() + " khoản phải nộp cho "
-                    + kq.soHoDuocChot() + " hộ";
-            if (kq.soKhoanBoQua() > 0) {
-                cau += ", giữ nguyên " + kq.soKhoanBoQua() + " khoản đã có";
-            }
-            hienThanhCong(cau + ". Tổng phải nộp của tháng "
-                    + SoTien.dinhDangDong(kq.tongTien()) + ".");
+            hienThanhCong(cauDaChot(kq));
         } else if (kq.dotThuId() > 0) {
             hienThanhCong("Tháng " + thang + " đã chốt đủ, không có khoản "
                     + "mới. Tổng phải nộp của tháng "

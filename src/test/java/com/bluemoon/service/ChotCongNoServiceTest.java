@@ -90,7 +90,7 @@ class ChotCongNoServiceTest {
 
         KetQuaChotCongNo kq = service.chot(THANG_11);
 
-        assertEquals(2, kq.soHoDuocChot());
+        assertEquals(2, kq.soHoCoKhoanMoi());
         assertEquals(4, kq.soKhoanTaoMoi());
         assertEquals(0, kq.soKhoanBoQua());
         assertEquals(LocalDate.of(2026, 11, 1), kq.thang());
@@ -188,6 +188,23 @@ class ChotCongNoServiceTest {
     }
 
     @Test
+    void chotLaiChiDemHoCoKhoanMoi() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        hoDao.them(2, "A-102", "72.50", LocalDate.of(2025, 1, 1));
+        service.chot(THANG_11);
+        hoDao.them(3, "A-103", "72.50", LocalDate.of(2025, 1, 1));
+
+        KetQuaChotCongNo kq = service.chot(THANG_11);
+
+        assertEquals(2, kq.soKhoanTaoMoi());
+        assertEquals(1, kq.soHoCoKhoanMoi());
+        assertEquals(4, kq.soKhoanBoQua());
+
+        KetQuaChotCongNo lan3 = service.chot(THANG_11);
+        assertEquals(0, lan3.soHoCoKhoanMoi());
+    }
+
+    @Test
     void ac029_hoChuaCoDienTichBiBoQuaVaCanhBao() {
         hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
         hoDao.ds.add(new HoGiaDinh(2, "A-102", LoaiCanHo.CAN_HO, 1, null,
@@ -195,7 +212,7 @@ class ChotCongNoServiceTest {
 
         KetQuaChotCongNo kq = service.chot(THANG_11);
 
-        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(1, kq.soHoCoKhoanMoi());
         assertEquals(2, kq.soKhoanTaoMoi());
         assertEquals(List.of("Hộ A-102 chưa có diện tích, đã bỏ qua."),
                 kq.danhSachCanhBao());
@@ -217,7 +234,7 @@ class ChotCongNoServiceTest {
 
         KetQuaChotCongNo kq = service.chot(YearMonth.of(2026, 8));
 
-        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(1, kq.soHoCoKhoanMoi());
         assertEquals(2, kq.soKhoanTaoMoi());
         assertTrue(phaiNopDao.luu.stream().allMatch(p -> p.hoId() == 1
                 && (p.khoanPhiId() == 10 || p.khoanPhiId() == 11)));
@@ -454,7 +471,7 @@ class ChotCongNoServiceTest {
 
         KetQuaChotCongNo kq = service.chot(THANG_11);
 
-        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(1, kq.soHoCoKhoanMoi());
         assertEquals(List.of("Bỏ qua 2 hộ có ngày chuyển đến sau tháng "
                 + "11/2026: A-102, A-103."), kq.danhSachCanhBao());
         assertTrue(phaiNopDao.nhatKy.get(0).endsWith(

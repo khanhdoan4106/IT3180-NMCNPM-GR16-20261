@@ -94,7 +94,7 @@ class ChotCongNoIT {
         KetQuaChotCongNo kq = service(new PhaiNopDaoJdbc(nguon))
                 .chot(THANG_11);
 
-        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(1, kq.soHoCoKhoanMoi());
         assertEquals(2, kq.soKhoanTaoMoi());
         assertEquals(0, new BigDecimal("870000").compareTo(kq.tongTien()));
         assertEquals(0, dem("SELECT COUNT(*) FROM phai_nop WHERE ho_id = "
@@ -126,6 +126,22 @@ class ChotCongNoIT {
         assertEquals(1, service.danhSachPhaiNop(THANG_11).stream()
                 .filter(p -> p.maCanHo().equals("A-101")
                         && p.tenKhoanPhi().equals("Phí dịch vụ")).count());
+    }
+
+    @Test
+    void chotLaiChiDemHoCoKhoanMoi() throws SQLException {
+        chay("UPDATE ho_gia_dinh SET trang_thai = 'DA_CHUYEN_DI' WHERE id = "
+                + hoB);
+        ChotCongNoService service = service(new PhaiNopDaoJdbc(nguon));
+        service.chot(THANG_11);
+        chay("UPDATE ho_gia_dinh SET trang_thai = 'DANG_O' WHERE id = "
+                + hoB);
+
+        KetQuaChotCongNo lan2 = service.chot(THANG_11);
+
+        assertEquals(2, lan2.soKhoanTaoMoi());
+        assertEquals(1, lan2.soHoCoKhoanMoi());
+        assertEquals(2, lan2.soKhoanBoQua());
     }
 
     @Test
