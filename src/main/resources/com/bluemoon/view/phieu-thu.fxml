@@ -45,6 +45,9 @@
             <Button fx:id="nutXemThem" text="Xem thêm" onAction="#xemThem"
                     minWidth="-Infinity" visible="false"/>
         </FlowPane>
+        <Label fx:id="nhanThangMoSan" styleClass="phan, cau-ghi-chu"
+               wrapText="true" minHeight="-Infinity" maxWidth="Infinity"
+               visible="false"/>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">

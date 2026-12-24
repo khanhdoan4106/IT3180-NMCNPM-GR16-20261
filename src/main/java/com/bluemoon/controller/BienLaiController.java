@@ -122,6 +122,10 @@ public class BienLaiController {
     @FXML private Label ghiChuPhieu;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
+    @FXML private Label nhanThangMoSan;
+
+    /** Tháng do phần mềm mở sẵn; người dùng đã chọn tháng thì thôi. */
+    private boolean tuMoThang = true;
 
     /** Đang đổi nhiều ô lọc cùng lúc thì chưa tải lại. */
     private boolean dangDat;
@@ -147,7 +151,7 @@ public class BienLaiController {
     @FXML
     private void initialize() {
         for (Label nhan : List.of(thongBaoLoi, thongBaoThanhCong,
-                moTaPhieuDaHuy)) {
+                moTaPhieuDaHuy, nhanThangMoSan)) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
         nutXemThem.managedProperty().bind(nutXemThem.visibleProperty());
@@ -165,7 +169,13 @@ public class BienLaiController {
         GiaoDienChung.mucTatCa(chonHinhThuc, "Mọi hình thức",
                 HinhThucThanhToan::getNhan);
         chonPhieu(null);
-        chonThang.valueProperty().addListener((o, cu, moi) -> loc());
+        chonThang.valueProperty().addListener((o, cu, moi) -> {
+            if (!dangDat) {
+                tuMoThang = false;
+                nhanThangMoSan.setVisible(false);
+            }
+            loc();
+        });
         chonTrangThai.valueProperty().addListener((o, cu, moi) -> loc());
         chonHinhThuc.valueProperty().addListener((o, cu, moi) -> loc());
         GiaoDienChung.khiNgungGo(oTim, this::loc);
@@ -258,9 +268,13 @@ public class BienLaiController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         try {
-            YearMonth dangChon = chonThang.getValue();
-            List<YearMonth> cacThang =
-                    bienLai.cacThangChonDuoc(YearMonth.now());
+            YearMonth hienTai = YearMonth.now();
+            YearMonth dangChon = tuMoThang ? bienLai.thangMoSan(hienTai)
+                    : chonThang.getValue();
+            List<YearMonth> cacThang = bienLai.cacThangChonDuoc(hienTai);
+            String cau = tuMoThang ? cauThangMoSan(hienTai, dangChon) : "";
+            nhanThangMoSan.setText(cau);
+            nhanThangMoSan.setVisible(!cau.isEmpty());
             dangDat = true;
             GiaoDienChung.napMuc(chonThang, null, cacThang, dangChon);
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
@@ -333,6 +347,19 @@ public class BienLaiController {
         int dangHien = bangPhieu.getItems().size();
         nhanSoDong.setText(GiaoDienChung.soDong(dangHien, tong, "phiếu"));
         nutXemThem.setVisible(dangHien < tong);
+    }
+
+    /**
+     * Câu nói vì sao màn không mở ở tháng này.
+     *
+     * @param hienTai tháng hiện tại
+     * @param dangXem tháng được mở sẵn
+     * @return câu báo, rỗng khi đang xem đúng tháng này
+     */
+    static String cauThangMoSan(YearMonth hienTai, YearMonth dangXem) {
+        return hienTai.equals(dangXem) ? "" : "Tháng "
+                + THANG.format(hienTai) + " chưa có phiếu, đang xem tháng "
+                + THANG.format(dangXem) + ".";
     }
 
     /**

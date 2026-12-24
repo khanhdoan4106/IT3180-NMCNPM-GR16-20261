@@ -3,6 +3,7 @@ package com.bluemoon.dao;
 import com.bluemoon.model.ChiTietBaoCaoThu;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Optional;
 
 /** Truy vấn dữ liệu phiếu thu cho báo cáo Excel (US-018). */
 public interface BaoCaoThuDao {
@@ -21,4 +22,12 @@ public interface BaoCaoThuDao {
      * @return các tháng, mới nhất trước; rỗng khi chưa có phiếu nào
      */
     List<YearMonth> cacThangCoPhieuThu();
+
+    /**
+     * Tháng gần nhất có phiếu thu chưa hủy.
+     *
+     * @param denThang không lấy tháng sau tháng này
+     * @return rỗng khi chưa có phiếu nào còn hiệu lực
+     */
+    Optional<YearMonth> thangGanNhatCoThu(YearMonth denThang);
 }
