@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.KetQuaNhapThuHo;
 import com.bluemoon.model.KhoanThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThaoTac;
@@ -16,6 +17,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,6 +42,23 @@ public class ThuHoDaoJdbc implements ThuHoDao {
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
             + "WHERE dt.thang = ? AND kp.cach_tinh = 'THU_HO'";
+
+    /** Tiền đã thu chỉ tính phiếu chưa hủy, như màn Thống kê. */
+    private static final String SQL_CAC_KY =
+            "SELECT kp.ten, dt.thang, COUNT(DISTINCT pn.ho_id) AS so_ho, "
+            + "SUM(pn.so_tien) AS tong, "
+            + "COALESCE(SUM(thu.da_thu), 0) AS da_thu "
+            + "FROM phai_nop pn "
+            + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
+            + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
+            + "LEFT JOIN (SELECT ct.phai_nop_id, SUM(ct.so_tien) AS da_thu "
+            + "FROM phieu_thu_chi_tiet ct "
+            + "JOIN phieu_thu p ON p.id = ct.phieu_thu_id "
+            + "WHERE p.da_huy = FALSE AND ct.phai_nop_id IS NOT NULL "
+            + "GROUP BY ct.phai_nop_id) thu ON thu.phai_nop_id = pn.id "
+            + "WHERE kp.cach_tinh = 'THU_HO' "
+            + "GROUP BY kp.id, kp.ten, dt.thang "
+            + "ORDER BY dt.thang DESC, kp.id";
 
     private static final String SQL_KHOAN_THU_HO =
             "SELECT id, ten FROM khoan_phi WHERE cach_tinh = 'THU_HO'";
@@ -102,6 +121,24 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 }
             }
             return ketQua;
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public List<KyThuHo> cacKyDaNhap() {
+        try (Connection kn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(SQL_CAC_KY);
+                ResultSet kq = ps.executeQuery()) {
+            List<KyThuHo> ketQua = new ArrayList<>();
+            while (kq.next()) {
+                ketQua.add(new KyThuHo(kq.getString("ten"),
+                        YearMonth.from(kq.getDate("thang").toLocalDate()),
+                        kq.getInt("so_ho"), kq.getBigDecimal("tong"),
+                        kq.getBigDecimal("da_thu")));
+            }
+            return List.copyOf(ketQua);
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }

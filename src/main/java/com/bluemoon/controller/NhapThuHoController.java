@@ -6,12 +6,14 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.ThuHoDaoJdbc;
 import com.bluemoon.model.DongTepThuHo;
 import com.bluemoon.model.KetQuaNhapThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
 import com.bluemoon.service.ThuHoService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DocCsvThuHo;
+import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanLoc;
 import com.bluemoon.util.NhanTrangThai;
@@ -23,6 +25,7 @@ import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -39,7 +42,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 
@@ -51,6 +56,12 @@ public class NhapThuHoController {
 
     private static final PseudoClass DANG_KEO =
             PseudoClass.getPseudoClass("dang-keo");
+
+    private static final DateTimeFormatter KY =
+            DateTimeFormatter.ofPattern("MM/yyyy");
+
+    private static final PseudoClass GON =
+            PseudoClass.getPseudoClass("gon");
 
     /** Bước đang làm trên thanh bước. */
     private static final int BUOC_CHON_TEP = 1;
@@ -68,9 +79,19 @@ public class NhapThuHoController {
     @FXML private ThanhBuoc thanhBuoc;
     @FXML private VBox vungChonTep;
     @FXML private VBox khungTha;
+    @FXML private StackPane hinhTaiTep;
     @FXML private Button nutChonTep;
     @FXML private Button nutDocLai;
     @FXML private Label thongBaoLoi;
+
+    @FXML private VBox vungDaNhap;
+    @FXML private Label nhanSoKy;
+    @FXML private TableView<KyThuHo> bangDaNhap;
+    @FXML private TableColumn<KyThuHo, String> cotKy;
+    @FXML private TableColumn<KyThuHo, String> cotDichVu;
+    @FXML private TableColumn<KyThuHo, String> cotSoHo;
+    @FXML private TableColumn<KyThuHo, String> cotTong;
+    @FXML private TableColumn<KyThuHo, String> cotDaThu;
 
     @FXML private VBox vungKiemTra;
     @FXML private Label lblTenTep;
@@ -125,11 +146,51 @@ public class NhapThuHoController {
         thanhKet.visibleProperty().bind(vungKiemTra.visibleProperty());
         // Chưa có tệp thì khung cao hết cỡ để thả tệp vào đâu cũng được.
         khung.maxHeightProperty().bind(Bindings
-                .when(vungKiemTra.visibleProperty())
+                .when(vungKiemTra.visibleProperty()
+                        .or(vungDaNhap.visibleProperty()))
                 .then(Region.USE_PREF_SIZE).otherwise(Double.MAX_VALUE));
         nhanLoc.dangChonProperty().addListener((o, cu, moi) -> loc());
         cauHinhBang();
+        cauHinhBangDaNhap();
         nhanTepTha();
+        docCacKy();
+    }
+
+    private void cauHinhBangDaNhap() {
+        cotKy.setCellValueFactory(d -> new SimpleStringProperty(
+                KY.format(d.getValue().ky())));
+        cotDichVu.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().tenKhoan()));
+        cotSoHo.setCellValueFactory(d -> new SimpleStringProperty(
+                String.valueOf(d.getValue().soHo())));
+        cotTong.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().tongTien())));
+        cotDaThu.setCellValueFactory(d -> new SimpleStringProperty(
+                SoTien.dinhDangDong(d.getValue().daThu())));
+        vungDaNhap.managedProperty().bind(vungDaNhap.visibleProperty());
+        vungDaNhap.visibleProperty().bind(vungKiemTra.visibleProperty().not()
+                .and(Bindings.isNotEmpty(bangDaNhap.getItems())));
+        hinhTaiTep.managedProperty().bind(hinhTaiTep.visibleProperty());
+        hinhTaiTep.visibleProperty().bind(
+                Bindings.isEmpty(bangDaNhap.getItems()));
+        hinhTaiTep.visibleProperty().addListener((o, cu, trong) -> {
+            vungChonTep.pseudoClassStateChanged(GON, !trong);
+            VBox.setVgrow(vungChonTep,
+                    trong ? Priority.ALWAYS : Priority.NEVER);
+        });
+    }
+
+    /** Đọc các kỳ đã nhập; chưa có kỳ nào thì bảng tự ẩn. */
+    private void docCacKy() {
+        try {
+            bangDaNhap.getItems().setAll(service.cacKyDaNhap());
+            nhanSoKy.setText(GiaoDienChung.soDong(
+                    bangDaNhap.getItems().size(),
+                    bangDaNhap.getItems().size(), "dòng"));
+        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bangDaNhap.getItems().clear();
+            hien(thongBaoLoi, loi.getMessage());
+        }
     }
 
     /** Kéo một tệp CSV thả vào khung cũng như bấm nút chọn tệp. */
@@ -222,6 +283,7 @@ public class NhapThuHoController {
     private void boTep() {
         tepDaChon = null;
         veChonTep();
+        docCacKy();
     }
 
     private void veChonTep() {

@@ -2033,6 +2033,16 @@
     -fx-background-radius: 32;
 }
 
+/* Có bảng các kỳ đã nhập ở dưới thì vùng chọn tệp thu gọn. */
+.vung-chon-tep:gon {
+    -fx-padding: 16 24 16 24;
+    -fx-background-radius: 0;
+}
+
+.vung-chon-tep:gon .khung-tha {
+    -fx-padding: 14 24 14 24;
+}
+
 /* Viền nét đứt báo thả được tệp vào đây; đang kéo tới thì nổi màu chính. */
 .khung-tha {
     -fx-border-color: -mau-vien;

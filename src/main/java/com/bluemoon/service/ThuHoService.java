@@ -8,6 +8,7 @@ import com.bluemoon.model.DongTepThuHo;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KetQuaNhapThuHo;
 import com.bluemoon.model.KhoanThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.util.DocCsvThuHo;
@@ -112,6 +113,17 @@ public class ThuHoService {
         this.hoGiaDinhDao = hoGiaDinhDao;
         this.dotThuDao = dotThuDao;
         this.thuHoDao = thuHoDao;
+    }
+
+    /**
+     * Các kỳ thu hộ đã nhập, hiện ở bước chọn tệp.
+     *
+     * @return mỗi dịch vụ của mỗi kỳ một dòng, kỳ mới nhất trước
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     */
+    public List<KyThuHo> cacKyDaNhap() {
+        PhanQuyen.yeuCau(ManHinh.NHAP_THU_HO);
+        return thuHoDao.cacKyDaNhap();
     }
 
     /**

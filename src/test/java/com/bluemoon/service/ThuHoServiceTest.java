@@ -17,6 +17,7 @@ import com.bluemoon.model.DotThu;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.KetQuaNhapThuHo;
 import com.bluemoon.model.KhoanThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
@@ -90,8 +91,10 @@ class ThuHoServiceTest {
     void ac116ChuaDangNhapHoacThuQuy_BiTuChoiKhongGoiDao() {
         assertThrows(LoiKhongCoQuyen.class, () -> service.xemTruoc(TEP_MAU));
         assertThrows(LoiKhongCoQuyen.class, () -> service.nhap(null));
+        assertThrows(LoiKhongCoQuyen.class, service::cacKyDaNhap);
 
         PhienDangNhap.batDau(THU_QUY);
+        assertThrows(LoiKhongCoQuyen.class, service::cacKyDaNhap);
         assertThrows(LoiKhongCoQuyen.class, () -> service.xemTruoc(TEP_MAU));
         assertThrows(LoiKhongCoQuyen.class,
                 () -> service.xemTruoc("a.csv", new StringReader(
@@ -323,6 +326,11 @@ class ThuHoServiceTest {
         @Override
         public Set<KhoaThuHo> daNhap(YearMonth ky) {
             return daCo.getOrDefault(ky, Set.of());
+        }
+
+        @Override
+        public List<KyThuHo> cacKyDaNhap() {
+            return List.of();
         }
 
         @Override
