@@ -5,16 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.bluemoon.dao.ThongKeDao;
 import com.bluemoon.model.CongNoConLai;
+import com.bluemoon.model.HoChuaDongDu;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -114,11 +118,32 @@ class ThongKeServiceTest {
         assertThrows(LoiKhongCoQuyen.class, service::congNoConLai);
     }
 
+    /** Giả định 92: đúng người đang đăng nhập, trọn ngày hôm nay. */
+    @Test
+    void toiThuHomNayTheoNguoiDangNhapTrongNgay() {
+        DaoGiaLap dao = new DaoGiaLap(BigDecimal.ZERO);
+        ThongKeService service = new ThongKeService(dao, DONG_HO);
+        PhienDangNhap.batDau(new NguoiDung(7, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+
+        assertEquals(new BigDecimal("30"), service.toiThuHomNay().tong());
+        assertEquals(7, dao.nguoiThuId);
+        LocalDate homNay = LocalDate.now(DONG_HO);
+        assertEquals(homNay.atStartOfDay(), dao.tu);
+        assertEquals(homNay.plusDays(1).atStartOfDay(), dao.den);
+        assertEquals(6, service.hoChuaDongDu().orElseThrow().chuaDu());
+
+        PhienDangNhap.batDau(new NguoiDung(3, "khac", "Người dùng", null));
+        assertThrows(LoiKhongCoQuyen.class, service::toiThuHomNay);
+        assertThrows(LoiKhongCoQuyen.class, service::hoChuaDongDu);
+    }
+
     private static final class DaoGiaLap implements ThongKeDao {
 
         private final BigDecimal tong;
         private LocalDateTime tu;
         private LocalDateTime den;
+        private int nguoiThuId;
         private YearMonth thangTu;
         private YearMonth thangDen;
         private List<ThongKeCongNoThang> cacThang = List.of();
@@ -139,6 +164,22 @@ class ThongKeServiceTest {
             this.tu = tu;
             this.den = den;
             return new BigDecimal("7000");
+        }
+
+        @Override
+        public ThuTrongNgay thuCuaNguoi(int nguoiThuId, LocalDateTime tu,
+                LocalDateTime den) {
+            this.nguoiThuId = nguoiThuId;
+            this.tu = tu;
+            this.den = den;
+            return new ThuTrongNgay(2, BigDecimal.TEN,
+                    new BigDecimal("20"));
+        }
+
+        @Override
+        public Optional<HoChuaDongDu> hoChuaDongDu() {
+            return Optional.of(new HoChuaDongDu(
+                    YearMonth.of(2026, 11), 6, 14));
         }
 
         @Override

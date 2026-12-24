@@ -45,6 +45,17 @@ public class BienLaiService {
     }
 
     /**
+     * Các phiếu người đang đăng nhập vừa lập, kể cả phiếu đã hủy.
+     *
+     * @param soPhieu số phiếu nhiều nhất
+     * @return phiếu mới nhất trước
+     */
+    public List<BienLai> phieuToiVuaLap(int soPhieu) {
+        NguoiDung toi = PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
+        return bienLaiDao.phieuVuaLap(toi.id(), soPhieu);
+    }
+
+    /**
      * Tháng mở sẵn: tháng này, tháng này chưa có phiếu thì tháng gần nhất
      * có phiếu, kể cả phiếu đã hủy (giả định 91).
      *

@@ -2,16 +2,21 @@ package com.bluemoon.service;
 
 import com.bluemoon.dao.ThongKeDao;
 import com.bluemoon.model.CongNoConLai;
+import com.bluemoon.model.HoChuaDongDu;
+import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 /** Nghiệp vụ số liệu tổng hợp trên Trang chính (US-016). */
@@ -75,9 +80,8 @@ public class ThongKeService {
     }
 
     /**
-     * Tổng công nợ chưa đóng của mọi tháng đã chốt và số hộ nợ lâu. Chỉ là
-     * số tổng nên Thủ quỹ cũng xem được; danh sách hộ vẫn chỉ Quản trị viên
-     * xem ở màn Hộ nợ đọng (giả định 83).
+     * Tổng công nợ chưa đóng của mọi tháng đã chốt và số hộ nợ lâu, bằng
+     * tổng ở màn Hộ nợ đọng từ 1 tháng (giả định 83).
      *
      * @return tổng nợ, số hộ nợ từ ba tháng
      * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đúng vai trò
@@ -86,6 +90,33 @@ public class ThongKeService {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
                 "Chỉ Quản trị viên và Thủ quỹ được xem công nợ thống kê.");
         return thongKeDao.congNoConLai(NoDongService.SO_THANG_NO_TOI_THIEU);
+    }
+
+    /**
+     * Tiền người đang đăng nhập đã thu hôm nay, để đối chiếu tiền đang giữ:
+     * chỉ phiếu còn hiệu lực, gồm mọi khoản kể cả thu hộ (giả định 92).
+     *
+     * @return số phiếu, tiền mặt, chuyển khoản
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đúng vai trò
+     */
+    public ThuTrongNgay toiThuHomNay() {
+        NguoiDung toi = PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
+                "Chỉ Quản trị viên và Thủ quỹ được xem tiền đã thu.");
+        LocalDate homNay = LocalDate.now(dongHo);
+        return thongKeDao.thuCuaNguoi(toi.id(), homNay.atStartOfDay(),
+                homNay.plusDays(1).atStartOfDay());
+    }
+
+    /**
+     * Số hộ chưa đóng đủ của tháng đã chốt gần nhất.
+     *
+     * @return rỗng khi chưa chốt tháng nào
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đúng vai trò
+     */
+    public Optional<HoChuaDongDu> hoChuaDongDu() {
+        PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
+                "Chỉ Quản trị viên và Thủ quỹ được xem công nợ thống kê.");
+        return thongKeDao.hoChuaDongDu();
     }
 
     /**

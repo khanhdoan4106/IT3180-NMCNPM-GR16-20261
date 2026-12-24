@@ -1,5 +1,7 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.model.HoTraCuuPhi;
+import com.bluemoon.util.DieuHuong;
 import javafx.fxml.FXML;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -36,5 +38,10 @@ public class ThuPhiController {
                         dongGopController.capNhat();
                     }
                 });
+        // Bảng "Hộ cần thu" ở Trang chính: vào thẳng tab thu với hộ đó.
+        DieuHuong.moSan(HoTraCuuPhi.class).ifPresent(ho -> {
+            thuKhoanController.moHo(ho);
+            cacTab.getSelectionModel().select(tabThuKhoan);
+        });
     }
 }

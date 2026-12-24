@@ -4,7 +4,10 @@
 <?import javafx.scene.chart.NumberAxis?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Hyperlink?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -37,10 +40,12 @@
                 <StackPane styleClass="o-bieu-tuong">
                     <HinhBieuTuong ten="CANH_BAO" canh="24"/>
                 </StackPane>
-                <VBox HBox.hgrow="ALWAYS" spacing="2">
+                <VBox HBox.hgrow="ALWAYS" spacing="2"
+                      alignment="CENTER_LEFT">
                     <Label fx:id="cauNhacChot" styleClass="tieu-de-nhac"
                            wrapText="true" minHeight="-Infinity"/>
-                    <Label text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
+                    <Label fx:id="ghiChuNhacChot"
+                           text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <Button fx:id="nutChot" text="Mở Chốt công nợ" onAction="#moChotCongNo"
@@ -48,6 +53,21 @@
             </HBox>
             <!-- Thẻ mở được màn liên quan khi vai trò được mở màn đó. -->
             <GridPane fx:id="luoiThe" styleClass="luoi-the">
+                <VBox fx:id="theToiThu" styleClass="the-so-lieu">
+                    <HBox styleClass="dau-the">
+                        <StackPane styleClass="o-bieu-tuong">
+                            <HinhBieuTuong ten="PHIEU_THU" canh="24"/>
+                        </StackPane>
+                        <Label text="Tôi thu hôm nay" styleClass="chu-phu"
+                               wrapText="true" minHeight="-Infinity"/>
+                        <NutGiaiThich tieuDe="Tôi thu hôm nay"
+                                      noiDung="Cộng các phiếu bạn lập hôm nay, trừ phiếu đã hủy.&#10;Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và thu hộ.&#10;Dùng để đối chiếu với tiền bạn đang giữ."/>
+                    </HBox>
+                    <Label fx:id="toiThuHomNay" styleClass="so-lon"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="toiThuTheoHinhThuc" styleClass="chu-phu"
+                           wrapText="true" minHeight="-Infinity"/>
+                </VBox>
                 <VBox fx:id="theHo" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
                         <StackPane styleClass="o-bieu-tuong">
@@ -69,6 +89,12 @@
                     </HBox>
                     <Label fx:id="soNhanKhau" styleClass="so-lon"
                            minWidth="-Infinity"/>
+                    <FlowPane fx:id="hangCuTru" hgap="4">
+                        <Hyperlink fx:id="soTamVang" styleClass="so-bam"
+                                   minWidth="-Infinity"/>
+                        <Hyperlink fx:id="soTamTru" styleClass="so-bam"
+                                   minWidth="-Infinity"/>
+                    </FlowPane>
                 </VBox>
                 <VBox fx:id="theDaThu" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
@@ -95,6 +121,76 @@
                            minWidth="-Infinity"/>
                     <Label fx:id="soHoNoLau" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
+                </VBox>
+                <VBox fx:id="theHoChuaDu" styleClass="the-so-lieu">
+                    <HBox styleClass="dau-the">
+                        <StackPane styleClass="o-bieu-tuong">
+                            <HinhBieuTuong ten="CANH_BAO" canh="24"/>
+                        </StackPane>
+                        <Label text="Hộ chưa đóng đủ" styleClass="chu-phu"
+                               wrapText="true" minHeight="-Infinity"/>
+                    </HBox>
+                    <Label fx:id="soHoChuaDu" styleClass="so-lon"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="thangHoChuaDu" styleClass="chu-phu"
+                           wrapText="true" minHeight="-Infinity"/>
+                </VBox>
+            </GridPane>
+            <!-- Bảng công việc, chỉ Thủ quỹ thấy. -->
+            <GridPane fx:id="khungCongViec" hgap="12" vgap="12"
+                      visible="false">
+                <VBox styleClass="khung-lien, cong-viec" minWidth="0">
+                    <HBox styleClass="phan, thap, ngang">
+                        <Label text="Hộ cần thu" styleClass="tieu-de-khung"
+                               maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="soHoCanThu" styleClass="so-dong"
+                               minWidth="-Infinity"/>
+                    </HBox>
+                    <TableView fx:id="bangCanThu" styleClass="bam-duoc, dong-thap">
+                        <placeholder>
+                            <Label text="Không hộ nào còn nợ khoản đã chốt."
+                                   wrapText="true" minHeight="-Infinity"/>
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="cotCanHo" text="Căn hộ"
+                                         prefWidth="70" styleClass="cot-ma"/>
+                            <TableColumn fx:id="cotChuHo" text="Chủ hộ"
+                                         prefWidth="140" minWidth="110"
+                                         styleClass="cot-gian"/>
+                            <TableColumn fx:id="cotSoThangNo" text="Số tháng"
+                                         prefWidth="70" styleClass="cot-so"/>
+                            <TableColumn fx:id="cotTongNo" text="Tổng nợ"
+                                         prefWidth="118"
+                                         styleClass="cot-so, cot-tien"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+                <VBox fx:id="khungPhieu" styleClass="khung-lien, cong-viec"
+                      minWidth="0">
+                    <HBox styleClass="phan, thap, ngang">
+                        <Label text="Phiếu tôi vừa lập"
+                               styleClass="tieu-de-khung"/>
+                    </HBox>
+                    <TableView fx:id="bangPhieu" styleClass="bam-duoc, dong-thap">
+                        <placeholder>
+                            <Label text="Bạn chưa lập phiếu nào. Mở Thu phí để thu khoản đầu tiên."
+                                   wrapText="true" minHeight="-Infinity"/>
+                        </placeholder>
+                        <columns>
+                            <TableColumn fx:id="cotSoPhieu" text="Số biên lai"
+                                         prefWidth="154" styleClass="cot-ma"/>
+                            <TableColumn fx:id="cotPhieuCanHo" text="Căn hộ"
+                                         prefWidth="72" styleClass="cot-ma"/>
+                            <TableColumn fx:id="cotPhieuLuc" text="Lập lúc"
+                                         prefWidth="160"
+                                         styleClass="cot-gian"/>
+                            <TableColumn fx:id="cotPhieuTien" text="Tổng tiền"
+                                         prefWidth="114"
+                                         styleClass="cot-so, cot-tien"/>
+                            <TableColumn fx:id="cotPhieuTrangThai"
+                                         text="Trạng thái" prefWidth="134"/>
+                        </columns>
+                    </TableView>
                 </VBox>
             </GridPane>
             <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->

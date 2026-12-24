@@ -859,6 +859,18 @@
     -fx-padding: 18 24 18 24;
 }
 
+/* Băng nhắc một dòng, khi bên dưới còn bảng công việc. */
+.khung.the-nhac.gon {
+    -fx-padding: 4 16 4 20;
+}
+
+.the-nhac.gon .o-bieu-tuong {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+}
+
 .the-nhac .o-bieu-tuong {
     -fx-background-color: -mau-be-mat;
 }
@@ -1444,6 +1456,39 @@
 .table-row-cell {
     -fx-cell-size: 40;
     -fx-background-color: -mau-be-mat;
+}
+
+/* Số bấm được nằm trong thẻ. */
+.so-bam {
+    -fx-text-fill: -mau-chinh-dam;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+
+.so-bam:hover,
+.so-bam:focus-visible {
+    -fx-underline: true;
+}
+
+/* Bảng ngắn ở Trang chính: dòng thấp để thấy đủ mà không cuộn. */
+.dong-thap .table-row-cell {
+    -fx-cell-size: 31;
+}
+
+/* Chừa góc bo dưới của khung khi bảng là phần cuối. */
+.khung-lien.cong-viec {
+    -fx-padding: 0 0 4 0;
+}
+
+.cong-viec .phan {
+    -fx-padding: 6 20 6 20;
+}
+
+.luoi-the.gon .o-bieu-tuong {
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-max-width: 40;
+    -fx-max-height: 40;
 }
 
 .table-row-cell:odd {

@@ -108,6 +108,26 @@ public class BienLaiDaoJdbc implements BienLaiDao {
     }
 
     @Override
+    public List<BienLai> phieuVuaLap(int nguoiThuId, int gioiHan) {
+        try (Connection kn = nguonKetNoi.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(SQL_CHON
+                        + "WHERE p.nguoi_thu = ? "
+                        + "ORDER BY p.thoi_diem DESC, p.id DESC LIMIT ?")) {
+            ps.setInt(1, nguoiThuId);
+            ps.setInt(2, gioiHan);
+            List<BienLai> ketQua = new ArrayList<>();
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    ketQua.add(docPhieu(rs, List.of()));
+                }
+            }
+            return ketQua;
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
     public int dem(LocPhieuThu loc) {
         List<Object> thamSo = new ArrayList<>();
         String sql = "SELECT COUNT(*) FROM phieu_thu p "

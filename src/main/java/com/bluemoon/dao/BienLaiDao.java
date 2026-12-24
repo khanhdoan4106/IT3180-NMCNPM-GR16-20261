@@ -22,6 +22,15 @@ public interface BienLaiDao {
     List<BienLai> tim(LocPhieuThu loc, Integer sauId, int gioiHan);
 
     /**
+     * Các phiếu một người vừa lập, kể cả phiếu đã hủy, chưa kèm các khoản.
+     *
+     * @param nguoiThuId tài khoản lập phiếu
+     * @param gioiHan số phiếu nhiều nhất
+     * @return phiếu mới nhất trước
+     */
+    List<BienLai> phieuVuaLap(int nguoiThuId, int gioiHan);
+
+    /**
      * Đếm số phiếu khớp bộ lọc.
      *
      * @param loc bộ lọc

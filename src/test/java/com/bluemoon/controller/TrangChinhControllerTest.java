@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.ThongKeCongNoThang;
+import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
@@ -98,16 +99,18 @@ class TrangChinhControllerTest {
                 ManHinh.NHAN_KHAU, ManHinh.NO_DONG, ManHinh.BAO_CAO_THU),
                 TrangChinhController.tacVuNhanh(VaiTro.QUAN_TRI));
         assertEquals(List.of(ManHinh.THU_PHI, ManHinh.PHIEU_THU,
-                ManHinh.CHOT_CONG_NO, ManHinh.BAO_CAO_THU),
+                ManHinh.NO_DONG, ManHinh.CHOT_CONG_NO,
+                ManHinh.BAO_CAO_THU),
                 TrangChinhController.tacVuNhanh(VaiTro.THU_QUY));
     }
 
     @Test
-    void theConNoMoManVaiTroDuocMo() {
-        assertEquals(ManHinh.NO_DONG,
-                TrangChinhController.manCuaTheConNo(VaiTro.QUAN_TRI));
-        assertEquals(ManHinh.THU_PHI,
-                TrangChinhController.manCuaTheConNo(VaiTro.THU_QUY));
+    void cauToiThuTachTienMatVaChuyenKhoan() {
+        assertEquals("Chưa lập phiếu nào", TrangChinhController.cauToiThu(
+                new ThuTrongNgay(0, BigDecimal.ZERO, BigDecimal.ZERO)));
+        assertEquals("2 phiếu: tiền mặt 450.000 đ,\nchuyển khoản 0 đ",
+                TrangChinhController.cauToiThu(new ThuTrongNgay(2,
+                        new BigDecimal("450000"), BigDecimal.ZERO)));
     }
 
     private static ThongKeCongNoThang thang(int thang, String phaiNop,

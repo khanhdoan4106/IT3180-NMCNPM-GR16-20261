@@ -13,6 +13,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
@@ -85,8 +86,8 @@ public class BienLaiController {
 
     private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
             + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
-    private static final String DA_HUY = "Đã hủy";
-    private static final String CON_HIEU_LUC = "Còn hiệu lực";
+    static final String DA_HUY = "Đã hủy";
+    static final String CON_HIEU_LUC = "Còn hiệu lực";
 
     /** Thứ tự lập phiếu, cũ trước; bảng có thể đang xếp theo cột khác. */
     private static final Comparator<BienLai> CU_TRUOC = Comparator
@@ -179,7 +180,22 @@ public class BienLaiController {
         chonTrangThai.valueProperty().addListener((o, cu, moi) -> loc());
         chonHinhThuc.valueProperty().addListener((o, cu, moi) -> loc());
         GiaoDienChung.khiNgungGo(oTim, this::loc);
+        Optional<BienLai> moSan = DieuHuong.moSan(BienLai.class);
+        moSan.ifPresent(phieu -> {
+            dangDat = true;
+            tuMoThang = false;
+            chonThang.setValue(YearMonth.from(phieu.thoiDiem()));
+            dangDat = false;
+        });
         taiLai();
+        moSan.ifPresent(this::moPhieu);
+    }
+
+    /** Chọn đúng phiếu bấm ở Trang chính, kể cả khi chưa tải tới. */
+    private void moPhieu(BienLai phieu) {
+        if (!CotBang.chonDong(bangPhieu, p -> p.id() == phieu.id())) {
+            oTim.setText(phieu.soBienLai());
+        }
     }
 
     private void cauHinhBang() {
