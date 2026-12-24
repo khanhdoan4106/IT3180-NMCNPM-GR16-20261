@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -112,6 +113,20 @@ public class ThongKeService {
             ketQua.add(duLieu == null ? chuaChot(thang) : duLieu);
         }
         return List.copyOf(ketQua);
+    }
+
+    /**
+     * Các tháng đã chốt trong sáu tháng gần nhất, đúng số liệu của biểu đồ
+     * ở Trang chính; màn Chốt công nợ hiện khi tháng đang chọn chưa chốt.
+     *
+     * @return các tháng đã chốt, mới nhất trước
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không đúng vai trò
+     */
+    public List<ThongKeCongNoThang> thangDaChotGanDay() {
+        return congNoSauThangGanNhat().stream()
+                .filter(ThongKeCongNoThang::daChot)
+                .sorted(Comparator.comparing(ThongKeCongNoThang::thang)
+                        .reversed()).toList();
     }
 
     private static ThongKeCongNoThang chuaChot(YearMonth thang) {
