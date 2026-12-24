@@ -11,6 +11,7 @@ import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
+import javafx.css.PseudoClass;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
@@ -101,6 +102,10 @@ public final class CotBang {
 
     /** Chữ trong ô không có dữ liệu. */
     static final String O_TRONG = "–";
+
+    /** Ô tiền bằng 0: chữ nhạt để mắt đi thẳng tới số còn nợ. */
+    private static final PseudoClass KHONG_DONG =
+            PseudoClass.getPseudoClass("khong-dong");
 
     /** Chỗ cho mũi tên xếp cạnh chữ tiêu đề, tính bằng điểm ảnh. */
     private static final double CHO_MUI_TEN = 22;
@@ -363,6 +368,23 @@ public final class CotBang {
      */
     public static <S> void hienDuNoiDung(TableColumn<S, String> cot,
             Function<S, String> nhanDuoi) {
+        hienDuNoiDung(cot, nhanDuoi, dong -> "nhan-trang-thai canh-bao");
+    }
+
+    /** Lớp nhãn dưới chữ cho dòng đã đóng, đã hủy, đã khóa. */
+    public static final String NHAN_XAM = "nhan-trang-thai trung-tinh";
+
+    /**
+     * Như {@link #hienDuNoiDung(TableColumn, Function)}, kiểu của nhãn đổi
+     * theo dòng.
+     *
+     * @param cot cột chữ cần hiện đủ nội dung
+     * @param nhanDuoi chữ của nhãn theo dòng, {@code null} khi không cần
+     * @param lopNhan các lớp CSS của nhãn theo dòng, cách nhau dấu cách
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void hienDuNoiDung(TableColumn<S, String> cot,
+            Function<S, String> nhanDuoi, Function<S, String> lopNhan) {
         cot.setCellFactory(c -> new TableCell<>() {
             private final Label nhan = new Label();
             private final HBox hangNhan = new HBox(nhan);
@@ -372,8 +394,6 @@ public final class CotBang {
                 // Rộng bằng ô để nhãn thẳng mép trái với chữ.
                 hangNhan.prefWidthProperty().bind(
                         cot.widthProperty().subtract(LE_NGANG_O));
-                nhan.getStyleClass().addAll("nhan-trang-thai",
-                        NhanTrangThai.Kieu.CANH_BAO.getLop());
                 nhan.setMinWidth(Region.USE_PREF_SIZE);
                 getStyleClass().add("o-xuong-dong");
                 // Chữ nằm trong nhãn của chính ô, như ô một dòng bên cạnh,
@@ -408,10 +428,14 @@ public final class CotBang {
             protected void updateItem(String chu, boolean rong) {
                 super.updateItem(chu, rong);
                 int dong = getIndex();
-                nhan.setText(rong || dong < 0
+                S cua = rong || dong < 0
                         || dong >= getTableView().getItems().size() ? null
-                        : nhanDuoi.apply(getTableView().getItems()
-                                .get(dong)));
+                        : getTableView().getItems().get(dong);
+                nhan.setText(cua == null ? null : nhanDuoi.apply(cua));
+                if (nhan.getText() != null) {
+                    nhan.getStyleClass().setAll(
+                            ("label " + lopNhan.apply(cua)).split(" "));
+                }
                 setGraphic(nhan.getText() == null ? null : hangNhan);
                 if (rong || chu == null || chu.isBlank()) {
                     setText(rong ? null : O_TRONG);
@@ -522,6 +546,8 @@ public final class CotBang {
             protected void updateItem(T giaTri, boolean rong) {
                 super.updateItem(giaTri, rong);
                 setText(rong ? null : chuTrongO(giaTri));
+                pseudoClassStateChanged(KHONG_DONG,
+                        !rong && "0 đ".equals(giaTri));
             }
         });
     }

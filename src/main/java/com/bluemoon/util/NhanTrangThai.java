@@ -18,13 +18,15 @@ public final class NhanTrangThai {
 
     /** Kiểu nhãn, ứng với lớp CSS cùng tên. */
     public enum Kieu {
-        /** Đang hoạt động, đang ở, đang thu. */
+        /** Đã đóng, đang hoạt động, đang ở, đang thu. */
         TOT("tot"),
-        /** Cần chú ý. */
+        /** Trễ hạn, sắp hết hạn, chưa đủ. */
         CANH_BAO("canh-bao"),
-        /** Bị khóa, lỗi. */
+        /** Quá hạn, nợ từ 3 tháng, dòng có lỗi. */
         XAU("xau"),
-        /** Đã đóng, đã chuyển đi. */
+        /** Thông tin chung, chưa tới hạn. */
+        THONG_TIN("thong-tin"),
+        /** Đã khóa, đã hủy, đã ngừng, đã chuyển đi. */
         TRUNG_TINH("trung-tinh");
 
         private final String lop;
@@ -58,11 +60,11 @@ public final class NhanTrangThai {
         }
         return switch (trangThai) {
             case "Đang ở", "Hoạt động", "Đang hoạt động", "Đang thu",
-                    "Còn hiệu lực", "Chuyển đến", "Đang gửi", "Hợp lệ",
-                    "Đang tạm trú", "Đang tạm vắng" ->
+                    "Còn hiệu lực", "Chuyển đến", "Đang gửi", "Hợp lệ" ->
                     Kieu.TOT;
-            case "Bị khóa", "Đã khóa", "Đã hủy", "Lỗi" -> Kieu.XAU;
-            case "Tạm vắng", "Sắp hết hạn" -> Kieu.CANH_BAO;
+            case "Lỗi" -> Kieu.XAU;
+            case "Tạm vắng", "Đang tạm trú", "Đang tạm vắng" -> Kieu.THONG_TIN;
+            case "Sắp hết hạn" -> Kieu.CANH_BAO;
             default -> Kieu.TRUNG_TINH;
         };
     }
@@ -94,7 +96,8 @@ public final class NhanTrangThai {
      *
      * @param <S> kiểu dòng của bảng
      * @param cot cột chữ trạng thái
-     * @param kieu kiểu nhãn theo chữ trạng thái
+     * @param kieu kiểu nhãn theo chữ trạng thái; {@code null} thì ghi chữ
+     *        thường, không có nhãn
      */
     public static <S> void gan(TableColumn<S, String> cot,
             Function<String, Kieu> kieu) {
@@ -111,13 +114,17 @@ public final class NhanTrangThai {
             @Override
             protected void updateItem(String chu, boolean trong) {
                 super.updateItem(chu, trong);
-                if (trong || chu == null) {
+                Kieu loai = trong || chu == null ? null : kieu.apply(chu);
+                setContentDisplay(loai == null ? ContentDisplay.TEXT_ONLY
+                        : ContentDisplay.GRAPHIC_ONLY);
+                setText(trong ? null : CotBang.chuTrongO(chu));
+                if (loai == null) {
                     setGraphic(null);
                     return;
                 }
                 nhan.setText(chu);
                 nhan.getStyleClass().setAll("label", "nhan-trang-thai",
-                        kieu.apply(chu).getLop());
+                        loai.getLop());
                 setGraphic(nhan);
             }
         });

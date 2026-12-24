@@ -1,16 +1,20 @@
 package com.bluemoon.util;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javafx.application.Platform;
 import javafx.beans.NamedArg;
+import javafx.geometry.BoundingBox;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
 import javafx.scene.chart.Axis;
 import javafx.scene.chart.StackedBarChart;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 
 /**
  * Biểu đồ cột chồng có ghi chữ trên đầu cột (ui.md, "Quy tắc biểu đồ":
@@ -24,6 +28,9 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
     /** Khoảng cách giữa chữ và đầu cột, điểm ảnh. */
     private static final double CACH_DAU_COT = 4;
 
+    /** Từ trục X xuống chữ ghi mốc, qua vạch chia. */
+    private static final double CACH_TRUC = 8;
+
     /** Chỗ cho một dòng chữ 14 đậm và khoảng cách tới cột, điểm ảnh. */
     private static final double CHO_CHU = 26;
 
@@ -31,6 +38,10 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
     private static final double TY_LE_DU_PHONG = 0.25;
 
     private final Map<String, Label> cacNhan = new LinkedHashMap<>();
+    private final CacVungMoc cacVung = new CacVungMoc();
+    /** Các mốc chưa có số liệu, chữ nằm giữa chỗ của cột. */
+    private final Set<String> chuaCo = new HashSet<>();
+    private final Map<String, Label> nhanTruc = new LinkedHashMap<>();
 
     /**
      * Tạo biểu đồ, dùng được trong FXML như {@code StackedBarChart}.
@@ -75,11 +86,70 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
             Label nhan = new Label(chu);
             nhan.getStyleClass().add("chu-dau-cot");
             nhan.setManaged(false);
+            nhan.setMouseTransparent(true);
             cacNhan.put(moc, nhan);
         });
         getPlotChildren().addAll(cacNhan.values());
         updateAxisRange();
         requestChartLayout();
+    }
+
+    /**
+     * Đặt vùng rê chuột, bấm của từng mốc, thay toàn bộ vùng cũ.
+     *
+     * @param theoMoc vùng theo tên mốc
+     */
+    public void datVung(Map<String, VungMoc> theoMoc) {
+        cacVung.dat(getPlotChildren(), theoMoc);
+        chuaCo.clear();
+        theoMoc.forEach((moc, vung) -> {
+            if (vung.lop().contains(VungMoc.CHUA_CO)) {
+                chuaCo.add(moc);
+            }
+        });
+        requestChartLayout();
+    }
+
+    /**
+     * Chỉ ghi tên vài mốc dưới trục X. Trục của JavaFX xoay đứng mọi chữ
+     * khi có nhiều mốc, nên chữ của trục được tắt và thay bằng nhãn.
+     *
+     * @param cacMoc các mốc cần ghi tên
+     */
+    public void chiGhiMoc(List<String> cacMoc) {
+        getXAxis().setTickLabelsVisible(false);
+        getChartChildren().removeAll(nhanTruc.values());
+        nhanTruc.clear();
+        for (String moc : cacMoc) {
+            Label nhan = new Label(moc);
+            nhan.getStyleClass().add("nhan-truc");
+            nhan.setManaged(false);
+            nhanTruc.put(moc, nhan);
+        }
+        getChartChildren().addAll(nhanTruc.values());
+        requestChartLayout();
+    }
+
+    /**
+     * Vùng của một mốc.
+     *
+     * @param moc tên mốc
+     * @return vùng, {@code null} khi không có
+     */
+    public Region vung(String moc) {
+        return cacVung.vung(moc);
+    }
+
+    /**
+     * Cột rộng 45% khoảng mốc, tối đa 72 px, tính lại khi trục X đổi cỡ
+     * ({@link BeRongCot}).
+     */
+    public void tuChinhBeRongCot() {
+        Runnable chinh = () -> setCategoryGap(BeRongCot.khoangGiuaCot(
+                getXAxis().getWidth(), getData().isEmpty() ? 0
+                        : getData().get(0).getData().size()));
+        getXAxis().widthProperty().addListener(o -> chinh.run());
+        dataProperty().addListener(o -> chinh.run());
     }
 
     /**
@@ -113,6 +183,20 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
     @Override
     protected void layoutPlotChildren() {
         super.layoutPlotChildren();
+        int soMoc = getData().isEmpty() ? 0
+                : getData().get(0).getData().size();
+        double rongMoc = soMoc == 0 ? 0 : getXAxis().getWidth() / soMoc;
+        cacVung.xep(moc -> new BoundingBox(
+                getXAxis().getDisplayPosition(moc) - rongMoc / 2, 0,
+                rongMoc, getYAxis().getHeight()));
+        nhanTruc.forEach((moc, nhan) -> {
+            nhan.applyCss();
+            nhan.autosize();
+            nhan.relocate(getXAxis().getLayoutX()
+                    + getXAxis().getDisplayPosition(moc)
+                    - nhan.getWidth() / 2,
+                    getXAxis().getLayoutY() + CACH_TRUC);
+        });
         cacNhan.forEach((moc, nhan) -> {
             List<Node> cacPhan = cacPhanCuaMoc(moc);
             nhan.setVisible(!cacPhan.isEmpty());
@@ -128,8 +212,10 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
             }
             nhan.applyCss();
             nhan.autosize();
-            nhan.relocate(giua - nhan.getWidth() / 2,
-                    Math.max(0, tren - CACH_DAU_COT - nhan.getHeight()));
+            double day = getYAxis().getHeight();
+            nhan.relocate(giua - nhan.getWidth() / 2, chuaCo.contains(moc)
+                    ? (day - nhan.getHeight()) / 2
+                    : Math.max(0, tren - CACH_DAU_COT - nhan.getHeight()));
         });
     }
 

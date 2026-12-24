@@ -1,5 +1,9 @@
 package com.bluemoon.util;
 
+import com.bluemoon.util.NhanTrangThai.Kieu;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
@@ -12,6 +16,8 @@ import javafx.scene.layout.VBox;
  * Luôn có đúng một ô đang chọn.
  */
 public class DaiSoLoc extends NhanLoc {
+
+    private List<Kieu> cacKieu = List.of();
 
     /** Tạo dải trống; FXML gán tên các ô sau. */
     public DaiSoLoc() {
@@ -36,9 +42,31 @@ public class DaiSoLoc extends NhanLoc {
         return nut;
     }
 
+    /** @return ý nghĩa của các ô, cách nhau bằng dấu gạch đứng */
+    public String getCacKieu() {
+        return cacKieu.stream().map(Enum::name)
+                .collect(Collectors.joining("|"));
+    }
+
+    /** @param chu ý nghĩa từng ô, vd {@code "THONG_TIN|CANH_BAO"} */
+    public void setCacKieu(String chu) {
+        cacKieu = Arrays.stream(chu.split("\\|")).map(Kieu::valueOf)
+                .toList();
+    }
+
+    /** Vạch màu theo ý nghĩa của ô; không có gì để xem thì xám. */
+    private void toMau(ToggleButton nut, String so) {
+        int i = getChildren().indexOf(nut);
+        if (i >= 0 && i < cacKieu.size()) {
+            MucDo.dat(nut, "0".equals(so) ? Kieu.TRUNG_TINH
+                    : cacKieu.get(i));
+        }
+    }
+
     @Override
     protected void datSo(ToggleButton nut, String ten, String so) {
         ((Label) ((VBox) nut.getGraphic()).getChildren().get(1)).setText(so);
+        toMau(nut, so);
         nut.setAccessibleText(ten + ": " + so);
     }
 }
