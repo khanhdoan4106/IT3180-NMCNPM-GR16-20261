@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.DongLuuY?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -46,6 +47,9 @@
             <Label fx:id="lblTrangThaiThang" styleClass="chu-goi-y"
                    wrapText="true" minHeight="-Infinity"
                    maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <DongLuuY fx:id="luuYChot" HBox.hgrow="ALWAYS"
+                      tieuDe="Trước khi chốt"
+                      noiDung="Mỗi hộ đang ở có thêm khoản phải nộp của tháng.&#10;Khoản hộ chưa đóng vẫn sửa được số tiền.&#10;Chốt lại chỉ thêm khoản còn thiếu, không xóa khoản đã có."/>
             <Button text="Chốt công nợ" onAction="#chot"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>

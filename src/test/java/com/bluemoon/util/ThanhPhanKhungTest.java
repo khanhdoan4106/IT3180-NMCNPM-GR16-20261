@@ -104,16 +104,18 @@ class ThanhPhanKhungTest {
         }
     }
 
-    /** Mỗi (?) trong FXML có tiêu đề ngắn và không quá bốn ý. */
+    /** Mỗi (?), (!) trong FXML có tiêu đề ngắn và không quá bốn ý. */
     @Test
     void moiHopCoTieuDeVaToiDaBonY() throws IOException {
-        Pattern the = Pattern.compile("<NutGiaiThich[^>]*>");
+        Pattern the = Pattern.compile("<(NutGiaiThich|DongLuuY)[^>]*>");
         int so = 0;
+        int luuY = 0;
         try (Stream<Path> cacTep = Files.list(VIEW)) {
             for (Path tep : cacTep.toList()) {
                 Matcher m = the.matcher(Files.readString(tep));
                 while (m.find()) {
                     so++;
+                    luuY += "DongLuuY".equals(m.group(1)) ? 1 : 0;
                     String nut = m.group();
                     String ten = tep.getFileName() + ": " + nut;
                     assertTrue(nut.matches(
@@ -123,7 +125,7 @@ class ThanhPhanKhungTest {
                 }
             }
         }
-        assertTrue(so > 0);
+        assertTrue(so > luuY && luuY > 0);
     }
 
     @Test

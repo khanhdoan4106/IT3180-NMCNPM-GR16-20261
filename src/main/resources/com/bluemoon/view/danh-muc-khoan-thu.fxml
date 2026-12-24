@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.bluemoon.util.ChiaDoi?>
+<?import com.bluemoon.util.DongLuuY?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -163,12 +164,15 @@
                                 <Label text="Đổi đơn giá"
                                        styleClass="tieu-de-nhom"/>
                                 <NutGiaiThich tieuDe="Mức đơn giá"
-                                              noiDung="Phí dịch vụ từ 2.500 đến 16.500 đ/m².&#10;Phí quản lý từ 7.000 đ/m² trở lên.&#10;Phí gửi xe tính theo xe, mỗi tháng.&#10;Tháng đã chốt giữ nguyên số tiền."/>
+                                              noiDung="Phí dịch vụ từ 2.500 đến 16.500 đ/m².&#10;Phí quản lý từ 7.000 đ/m² trở lên.&#10;Phí gửi xe tính theo xe, mỗi tháng."/>
                             </HBox>
                             <VBox styleClass="o-form">
                                 <Label fx:id="lblNhanDonGiaMoi"
                                        styleClass="nhan-truong"
                                        text="Đơn giá mới *"/>
+                                <DongLuuY cau="Chỉ áp dụng cho lần chốt sau."
+                                          tieuDe="Khi đổi đơn giá"
+                                          noiDung="Khoản của tháng đã chốt giữ nguyên số tiền.&#10;Chốt lại tháng cũ thì khoản thêm mới tính theo đơn giá mới."/>
                                 <HBox spacing="12">
                                     <TextField fx:id="oDonGiaMoi"
                                                onAction="#capNhatDonGia"
