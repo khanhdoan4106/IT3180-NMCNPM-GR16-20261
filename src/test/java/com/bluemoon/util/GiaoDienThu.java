@@ -29,6 +29,10 @@ public final class GiaoDienThu {
 
     private static final int CHO_GIAY = 60;
 
+    /** Cửa sổ 1120×645 trừ menu trái và thanh trên cùng. */
+    private static final double RONG = 820;
+    private static final double CAO = 580;
+
     private static boolean daMo;
 
     private GiaoDienThu() {
@@ -67,7 +71,7 @@ public final class GiaoDienThu {
     }
 
     /**
-     * Mở một màn hình trong cửa sổ có kiểu chữ của ứng dụng.
+     * Mở một màn hình, rộng như vùng nội dung của cửa sổ nhỏ nhất.
      *
      * @param tep tên tệp FXML, vd {@code nhat-ky.fxml}
      * @param dieuKhien Controller đã gắn Service của test
@@ -79,11 +83,12 @@ public final class GiaoDienThu {
         nap.setControllerFactory(lop -> dieuKhien);
         try {
             Parent goc = nap.load();
-            Scene canh = new Scene(goc, 1120, 645);
+            Scene canh = new Scene(goc, RONG, CAO);
             canh.getStylesheets().add(HopThoai.duongDanCss());
             Stage cuaSo = new Stage();
             cuaSo.setScene(canh);
             cuaSo.show();
+            GiaoDienChung.apDung(goc);
             goc.applyCss();
             goc.layout();
         } catch (IOException loi) {

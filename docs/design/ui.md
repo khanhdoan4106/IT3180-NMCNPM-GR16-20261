@@ -327,8 +327,8 @@ dùng họ "Be Vietnam Pro Medium".
 - Trước mọi nút "Tải lại" có chữ "Cập nhật lúc HH:mm:ss", giờ của lần đọc
   thành công gần nhất (`CapNhatLuc`, gắn chung ở `GiaoDienChung.apDung`). Đọc
   lỗi thì giữ giờ cũ và hiện câu lỗi.
-- Khoản đã sửa tiền có chữ "Đã sửa: lý do" ở cột Ghi chú; chọn dòng thì câu dưới
-  bảng nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
+- Khoản đã sửa tiền có nhãn "Đã sửa" dưới tên khoản, thấy được ở 1120×645 không
+  cần cuộn ngang; lý do ở cột Ghi chú. Chọn dòng thì câu dưới ô tìm nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
 - Nạp lại mục của ô lọc bằng `GiaoDienChung.napMuc`, không đặt riêng giá trị: ô
   quên vị trí đang chọn thì lần sau bấm mục đầu không đổi gì.
 - Danh sách ghi số dòng ngay sau ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ"

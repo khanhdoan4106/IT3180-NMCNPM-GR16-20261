@@ -169,17 +169,16 @@ class ChotCongNoControllerTest {
     @Test
     void khoanDaSuaGhiAiSuaTuBaoNhieuThanhBaoNhieu() {
         PhaiNop chuaSua = khoan("479500", null);
-        assertEquals("", ChotCongNoController.chuGhiChu(chuaSua));
+        assertNull(ChotCongNoController.nhanDaSua(chuaSua));
         assertEquals("", ChotCongNoController.cauDaSua(chuaSua));
 
         PhaiNop daSua = daSua("411000", "Hộ mới về ở");
-        assertEquals("Đã sửa: Hộ mới về ở",
-                ChotCongNoController.chuGhiChu(daSua));
+        assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(daSua));
         assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, từ 479.500 đ "
                 + "thành 411.000 đ", ChotCongNoController.cauDaSua(daSua));
 
         PhaiNop veGoc = daSua("479500", null);
-        assertEquals("Đã sửa", ChotCongNoController.chuGhiChu(veGoc));
+        assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(veGoc));
         assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, số tiền bằng "
                 + "tiền gốc 479.500 đ", ChotCongNoController.cauDaSua(veGoc));
     }

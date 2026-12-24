@@ -71,7 +71,8 @@ final class DaoThuPhiGia implements PhieuThuDao, TraCuuPhiDao {
                 new BigDecimal("50"), "Chủ hộ " + maCanHo, null, 1, null);
     }
 
-    private static <T> T giaDao(Class<T> lop, String tenHam, Object ketQua) {
+    /** DAO chỉ trả lời một hàm; gọi hàm khác thì báo lỗi. */
+    static <T> T giaDao(Class<T> lop, String tenHam, Object ketQua) {
         return lop.cast(Proxy.newProxyInstance(lop.getClassLoader(),
                 new Class<?>[] {lop}, (o, ham, thamSo) -> {
                     if (ham.getName().equals(tenHam)) {

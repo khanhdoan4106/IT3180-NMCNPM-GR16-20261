@@ -12,6 +12,7 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Orientation;
 import javafx.scene.Node;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.IndexedCell;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollBar;
@@ -25,6 +26,7 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.control.skin.TableColumnHeader;
 import javafx.scene.control.skin.VirtualFlow;
 import javafx.scene.input.ScrollEvent;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -39,6 +41,9 @@ import javafx.scene.layout.VBox;
  * không bị rút gọn "…" và bảng ít dòng không để lại khoảng trống lớn.
  */
 public final class CotBang {
+
+    /** Khoảng đệm hai bên chữ trong một ô, tính bằng điểm ảnh. */
+    private static final double LE_NGANG_O = 24;
 
     /** Chừa thêm để làm tròn điểm ảnh không đẩy ra thanh cuộn ngang. */
     private static final double CHUA_LE = 2;
@@ -310,8 +315,31 @@ public final class CotBang {
      * @param <S> kiểu dòng của bảng
      */
     public static <S> void hienDuNoiDung(TableColumn<S, String> cot) {
+        hienDuNoiDung(cot, dong -> null);
+    }
+
+    /**
+     * Như {@link #hienDuNoiDung(TableColumn)}, thêm một nhãn nhỏ dưới chữ
+     * của ô cho dòng cần chú ý.
+     *
+     * @param cot cột chữ cần hiện đủ nội dung
+     * @param nhanDuoi chữ của nhãn theo dòng, {@code null} khi không cần
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void hienDuNoiDung(TableColumn<S, String> cot,
+            Function<S, String> nhanDuoi) {
         cot.setCellFactory(c -> new TableCell<>() {
+            private final Label nhan = new Label();
+            private final HBox hangNhan = new HBox(nhan);
+
             {
+                setContentDisplay(ContentDisplay.BOTTOM);
+                // Rộng bằng ô để nhãn thẳng mép trái với chữ.
+                hangNhan.prefWidthProperty().bind(
+                        cot.widthProperty().subtract(LE_NGANG_O));
+                nhan.getStyleClass().addAll("nhan-trang-thai",
+                        NhanTrangThai.Kieu.CANH_BAO.getLop());
+                nhan.setMinWidth(Region.USE_PREF_SIZE);
                 getStyleClass().add("o-xuong-dong");
                 // Chữ nằm trong nhãn của chính ô, như ô một dòng bên cạnh,
                 // nên được căn giữa dọc giống nhau.
@@ -329,6 +357,12 @@ public final class CotBang {
             @Override
             protected void updateItem(String chu, boolean rong) {
                 super.updateItem(chu, rong);
+                int dong = getIndex();
+                nhan.setText(rong || dong < 0
+                        || dong >= getTableView().getItems().size() ? null
+                        : nhanDuoi.apply(getTableView().getItems()
+                                .get(dong)));
+                setGraphic(nhan.getText() == null ? null : hangNhan);
                 if (rong || chu == null || chu.isBlank()) {
                     setText(rong ? null : O_TRONG);
                     setTooltip(null);

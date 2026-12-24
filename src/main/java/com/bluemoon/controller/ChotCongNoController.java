@@ -178,9 +178,9 @@ public class ChotCongNoController {
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().soTien())));
         cotGhiChu.setCellValueFactory(d -> new SimpleStringProperty(
-                chuGhiChu(d.getValue())));
+                d.getValue().ghiChu()));
         CotBang.hienDuNoiDung(cotChuHo);
-        CotBang.hienDuNoiDung(cotKhoan);
+        CotBang.hienDuNoiDung(cotKhoan, ChotCongNoController::nhanDaSua);
         CotBang.rutGonCoChuThich(cotGhiChu);
         CotBang.gianTheoBang(bangPhaiNop, cotChuHo, cotKhoan, cotGhiChu);
 
@@ -229,18 +229,13 @@ public class ChotCongNoController {
     }
 
     /**
-     * Chữ ở cột "Ghi chú"; khoản đã sửa tiền thì mở đầu bằng "Đã sửa" để
-     * nhận ra ngay trong bảng.
+     * Dấu dưới tên khoản; cột này luôn thấy, kể cả ở cửa sổ nhỏ nhất.
      *
      * @param pn khoản phải nộp
-     * @return chữ hiện trong ô
+     * @return "Đã sửa", hoặc {@code null} khi khoản chưa sửa tiền
      */
-    static String chuGhiChu(PhaiNop pn) {
-        String ghiChu = pn.ghiChu() == null ? "" : pn.ghiChu();
-        if (pn.ngaySua() == null) {
-            return ghiChu;
-        }
-        return ghiChu.isBlank() ? "Đã sửa" : "Đã sửa: " + ghiChu;
+    static String nhanDaSua(PhaiNop pn) {
+        return pn.ngaySua() == null ? null : "Đã sửa";
     }
 
     /**

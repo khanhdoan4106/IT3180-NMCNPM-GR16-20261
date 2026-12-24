@@ -245,7 +245,7 @@ nhập thu hộ, in thông báo và thu phí của tháng đó.
   khoản thu.
 - Sửa tiền của một hộ, ví dụ miễn giảm: chọn khoản, bấm **Sửa số tiền**, nhập
   số mới và lý do, bấm **Lưu số tiền**. Giảm tiền thì bắt buộc ghi lý do. Nhập 0
-  nếu miễn hẳn. Khoản đã sửa có chữ "Đã sửa" ở cột Ghi chú; chọn khoản đó để
+  nếu miễn hẳn. Khoản đã sửa có dấu "Đã sửa" dưới tên khoản; chọn khoản đó để
   biết ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
 - Khoản đã thu tiền thì phải hủy phiếu thu trước khi sửa.
 

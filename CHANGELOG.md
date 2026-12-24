@@ -30,8 +30,9 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Nhân khẩu: nút "Xem chi tiết" cho xem đủ lý lịch, kể cả người đã chuyển đi (giả
   định 88).
 - "Cập nhật lúc …" cạnh mọi nút "Tải lại" (giả định 89).
-- Chốt công nợ: khoản đã sửa tiền có dấu "Đã sửa", chọn dòng thì thấy ai sửa,
-  lúc nào, từ bao nhiêu thành bao nhiêu.
+- Chốt công nợ: khoản đã sửa tiền có dấu "Đã sửa" dưới tên khoản, thấy được ở
+  cửa sổ nhỏ nhất; chọn dòng thì thấy ai sửa, lúc nào, từ bao nhiêu thành bao
+  nhiêu.
 - Tạm trú, tạm vắng có cột Số giấy; Quản lý tài khoản có cột Số điện thoại.
 - Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, số biên lai tìm
   trong mọi tháng; có cột Hình thức và khung chi tiết phiếu. Bỏ mức chặn 500
