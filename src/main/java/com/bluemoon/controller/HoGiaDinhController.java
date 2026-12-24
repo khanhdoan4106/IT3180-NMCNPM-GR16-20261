@@ -74,8 +74,16 @@ public class HoGiaDinhController {
 
     /** Khởi tạo controller với dịch vụ hộ gia đình mặc định. */
     public HoGiaDinhController() {
-        HoGiaDinhDaoJdbc dao = new HoGiaDinhDaoJdbc();
-        this.hoGiaDinhService = new HoGiaDinhService(dao);
+        this(new HoGiaDinhService(new HoGiaDinhDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (test).
+     *
+     * @param hoGiaDinhService nghiệp vụ hộ gia đình
+     */
+    HoGiaDinhController(HoGiaDinhService hoGiaDinhService) {
+        this.hoGiaDinhService = hoGiaDinhService;
         this.dinhDangNgay = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     }
     @FXML
@@ -188,6 +196,7 @@ public class HoGiaDinhController {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
         thongBaoThanhCong.managedProperty()
                 .bind(thongBaoThanhCong.visibleProperty());
+        oTimKiem.textProperty().addListener((o, cu, moi) -> napBang());
 
         oLoaiCanHo.setItems(
                 FXCollections.observableArrayList(LoaiCanHo.values()));
@@ -305,6 +314,7 @@ public class HoGiaDinhController {
         napBang();
     }
 
+    /** Bật, tắt "Hiện cả hộ đã chuyển đi". */
     @FXML
     private void timKiem() {
         napBang();
@@ -342,8 +352,8 @@ public class HoGiaDinhController {
         napBang();
         if (!CotBang.chonDong(bangHo, hoVuaLuu)
                 && !oTimKiem.getText().isBlank()) {
+            // Xóa chữ trong ô tìm là bảng tự nạp lại.
             oTimKiem.clear();
-            napBang();
             CotBang.chonDong(bangHo, hoVuaLuu);
         }
     }

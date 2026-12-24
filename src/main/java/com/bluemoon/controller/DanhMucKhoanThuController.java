@@ -210,6 +210,9 @@ public class DanhMucKhoanThuController {
                 thongBaoThanhCong.visibleProperty());
         loiDonGiaMoi.managedProperty().bind(loiDonGiaMoi.visibleProperty());
         loiDienTich.managedProperty().bind(loiDienTich.visibleProperty());
+        oTimKiem.textProperty().addListener((o, cu, moi) -> napBang());
+        oDienTichTinhThu.textProperty().addListener(
+                (o, cu, moi) -> tinhThuKhiGo());
         form = new FormThuGon(khungForm, ketForm, ketDanhSach,
                 cuonTrang);
 
@@ -429,14 +432,6 @@ public class DanhMucKhoanThuController {
         napBang();
     }
 
-    /**
-     * Tìm kiếm khoản thu theo từ khóa gõ vào ô tìm kiếm.
-     */
-    @FXML
-    public void timKiem() {
-        napBang();
-    }
-
     /** Nạp bảng theo ô tìm kiếm; chỉ ảnh hưởng bảng danh sách. */
     private void napBang() {
         try {
@@ -540,8 +535,7 @@ public class DanhMucKhoanThuController {
      * Tính lại trong lúc gõ; chưa hợp lệ thì hiện "–", không báo lỗi giữa
      * chừng.
      */
-    @FXML
-    public void tinhThuKhiGo() {
+    private void tinhThuKhiGo() {
         anLoiO(oDienTichTinhThu, loiDienTich);
         BigDecimal dienTich = docDienTich(oDienTichTinhThu.getText());
         if (dienTich == null) {

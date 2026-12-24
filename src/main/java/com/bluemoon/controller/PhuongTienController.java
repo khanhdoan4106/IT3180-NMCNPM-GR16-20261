@@ -103,8 +103,20 @@ public class PhuongTienController {
 
     /** Khởi tạo controller với các dịch vụ mặc định. */
     public PhuongTienController() {
-        this.hoService = new HoGiaDinhService(new HoGiaDinhDaoJdbc());
-        this.ptService = new PhuongTienService(new PhuongTienDaoJdbc());
+        this(new HoGiaDinhService(new HoGiaDinhDaoJdbc()),
+                new PhuongTienService(new PhuongTienDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (test).
+     *
+     * @param hoService nghiệp vụ hộ gia đình
+     * @param ptService nghiệp vụ phương tiện
+     */
+    PhuongTienController(HoGiaDinhService hoService,
+            PhuongTienService ptService) {
+        this.hoService = hoService;
+        this.ptService = ptService;
     }
 
     /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
@@ -115,6 +127,7 @@ public class PhuongTienController {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
         thongBaoThanhCong.managedProperty().bind(
                 thongBaoThanhCong.visibleProperty());
+        oTimKiem.textProperty().addListener((o, cu, moi) -> napBang(moi));
 
         oLoaiXe.setItems(FXCollections.observableArrayList(
                 LoaiPhuongTien.values()));
@@ -196,11 +209,6 @@ public class PhuongTienController {
             nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
-    }
-
-    @FXML
-    private void timKiem() {
-        napBang(oTimKiem.getText());
     }
 
     private void napBang(String tuKhoa) {
@@ -474,8 +482,8 @@ public class PhuongTienController {
         napBang(oTimKiem.getText());
         if (!CotBang.chonDong(bang, xe -> xe.id() == id)
                 && !oTimKiem.getText().isBlank()) {
+            // Xóa chữ trong ô tìm là bảng tự nạp lại.
             oTimKiem.clear();
-            napBang("");
             CotBang.chonDong(bang, xe -> xe.id() == id);
         }
     }

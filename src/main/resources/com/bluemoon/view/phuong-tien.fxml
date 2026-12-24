@@ -33,8 +33,7 @@
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <FlowPane styleClass="phan, dau, nhat, hang-loc">
             <TextField fx:id="oTimKiem" prefWidth="320"
-                       promptText="Tìm mã căn hộ, biển số..."
-                       onKeyReleased="#timKiem"/>
+                       promptText="Tìm mã căn hộ, biển số..."/>
             <Label fx:id="nhanSoDong" styleClass="so-dong"
                    minWidth="-Infinity"/>
         </FlowPane>

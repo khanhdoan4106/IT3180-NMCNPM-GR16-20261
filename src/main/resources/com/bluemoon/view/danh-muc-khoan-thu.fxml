@@ -38,8 +38,7 @@
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <FlowPane styleClass="phan, dau, nhat, hang-loc">
             <TextField fx:id="oTimKiem" prefWidth="320"
-                       promptText="Tìm theo tên khoản thu..."
-                       onKeyReleased="#timKiem"/>
+                       promptText="Tìm theo tên khoản thu..."/>
             <Label fx:id="nhanSoDong" styleClass="so-dong"
                    minWidth="-Infinity"/>
         </FlowPane>
@@ -201,8 +200,7 @@
                                 <HBox spacing="12">
                                     <TextField fx:id="oDienTichTinhThu"
                                                onAction="#tinhThuPhi"
-                                               promptText="VD: 72,50"
-                                               onKeyReleased="#tinhThuKhiGo"/>
+                                               promptText="VD: 72,50"/>
                                     <Button text="Tính phí"
                                             onAction="#tinhThuPhi"
                                             minWidth="-Infinity"/>

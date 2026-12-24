@@ -34,8 +34,7 @@
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <FlowPane styleClass="phan, dau, nhat, hang-loc">
             <TextField fx:id="oTimKiem" prefWidth="320"
-                       promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
-                       onKeyReleased="#timKiem"/>
+                       promptText="Tìm theo mã căn hộ hoặc chủ hộ..."/>
             <Label fx:id="nhanSoDong" styleClass="so-dong"
                    minWidth="-Infinity"/>
             <CheckBox fx:id="oHienDaChuyenDi" text="Hiện cả hộ đã chuyển đi"
