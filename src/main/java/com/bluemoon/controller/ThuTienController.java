@@ -20,25 +20,30 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiPhieuDaLuuTruoc;
 import com.bluemoon.service.PhieuThuService;
-import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HomNay;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -73,6 +78,8 @@ public class ThuTienController {
     private final Map<Integer, String> tenQuy = new LinkedHashMap<>();
     /** Phiếu chưa rõ do chính form này gửi đi lưu, nội dung còn trên form. */
     private PhieuChuaRo phieuCuaForm;
+    /** Đang nạp lại danh sách hộ, chưa phải người dùng đổi hộ. */
+    private boolean dangCapNhat;
     @FXML private ScrollPane cuon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
     @FXML private TableView<DongNo> bangNo;
@@ -84,6 +91,7 @@ public class ThuTienController {
     @FXML private ComboBox<HinhThucThanhToan> oHinhThuc;
     @FXML private TextField oNguoiNop;
     @FXML private TextField oGhiChu;
+    @FXML private Button nutBoChon;
     @FXML private Label nhanDaChon;
     @FXML private Label nhanTongNo;
     @FXML private Label nhanTongPhieu;
@@ -131,21 +139,70 @@ public class ThuTienController {
         cotTien.setCellValueFactory(c -> new SimpleStringProperty(tien(
                 c.getValue().no.soTien())));
         oHo.valueProperty().addListener((obs, cu, moi) -> {
+            if (dangCapNhat) {
+                return;
+            }
             if (cu != null && (moi == null || cu.hoId() != moi.hoId())) {
                 oQuy.values().forEach(TextField::clear);
                 // Câu báo và nút In biên lai là của hộ trước.
                 anThongBao();
+                hienNgayDuKien();
             }
             nhanHoThu.setText(moi == null ? CauBaoThuPhi.nhanHo(null, null)
                     : CauBaoThuPhi.nhanHo(moi.maCanHo(), moi.tenChuHo()));
             taiCongNo(moi);
             nhacPhieuChuaRo();
         });
-        nhanNgayThu.setText("Ngày thu dự kiến: "
-                + LocalDate.now().format(NGAY));
+        hienNgayDuKien();
+        nutBoChon.setDisable(true);
         taiLai();
         FormNhapDo.theoDoi(this::duLieuNhap);
         FormNhapDo.nhacKhiRoi(CauBaoThuPhi::nhacPhieuChuaRo);
+    }
+
+    /** Ngày đổi theo {@link HomNay} khi phần mềm mở qua đêm. */
+    private void hienNgayDuKien() {
+        nhanNgayThu.textProperty().bind(Bindings.createStringBinding(
+                () -> "Ngày thu dự kiến: "
+                        + HomNay.ngay().get().format(NGAY), HomNay.ngay()));
+    }
+
+    /**
+     * Chọn sẵn hộ từ tab Tra cứu phí. Đang nhập dở phiếu của hộ khác thì
+     * hỏi trước.
+     *
+     * @param ho hộ cần thu
+     * @return {@code false} khi người dùng muốn giữ phiếu đang nhập
+     */
+    boolean moHo(HoTraCuuPhi ho) {
+        HoTraCuuPhi dangChon = oHo.getValue();
+        if (dangChon != null && dangChon.hoId() == ho.hoId()) {
+            return true;
+        }
+        if (dangNhap()) {
+            if (!HopThoai.xacNhan("Bỏ phiếu đang nhập?", "Tab Thu khoản bắt "
+                    + "buộc còn phiếu nhập dở" + (dangChon == null ? ""
+                    : " của hộ " + dangChon.maCanHo()) + ". Thu hộ "
+                    + ho.maCanHo() + " thì phiếu đó phải nhập lại.",
+                    "Bỏ phiếu đó", "Giữ lại")) {
+                return false;
+            }
+            xoaFormDaLuu();
+        }
+        HoTraCuuPhi trongO = oHo.getItems().stream()
+                .filter(h -> h.hoId() == ho.hoId()).findFirst().orElse(ho);
+        oHo.setValue(trongO);
+        cuon.setVvalue(0);
+        return true;
+    }
+
+    private boolean dangNhap() {
+        return bangNo.getItems().stream().anyMatch(d -> d.chon.get())
+                || oQuy.values().stream().anyMatch(
+                        o -> !FormNhapDo.gon(o.getText()).isEmpty())
+                || oHinhThuc.getValue() != null
+                || !FormNhapDo.gon(oNguoiNop.getText()).isEmpty()
+                || !FormNhapDo.gon(oGhiChu.getText()).isEmpty();
     }
 
     /** Dữ liệu chưa lưu; hộ đang chọn chỉ để xem nên không tính. */
@@ -159,23 +216,42 @@ public class ThuTienController {
                 FormNhapDo.gon(oGhiChu.getText()));
     }
 
+    /** Đọc lại danh sách hộ, quỹ và công nợ, giữ mọi thứ đang nhập. */
     @FXML public void taiLai() {
         anThongBao();
+        capNhat();
+    }
+
+    /** Như {@link #taiLai()} nhưng giữ câu báo và nút In biên lai. */
+    void capNhat() {
         try {
             HoTraCuuPhi cu = oHo.getValue();
+            Set<Integer> dangChon = bangNo.getItems().stream()
+                    .filter(d -> d.chon.get()).map(d -> d.no.phaiNopId())
+                    .collect(Collectors.toSet());
+            Map<Integer, String> dangGo = new HashMap<>();
+            oQuy.forEach((ma, o) -> dangGo.put(ma, o.getText()));
             List<HoTraCuuPhi> ds = traCuu.timHo("");
-            oHo.getItems().setAll(ds);
+            List<KhoanPhi> cacQuy = dongGop.quyDangMo();
             HoTraCuuPhi giu = cu == null ? null : ds.stream()
                     .filter(h -> h.hoId() == cu.hoId())
                     .findFirst()
                     .orElse(null);
+            dangCapNhat = giu != null;
+            oHo.getItems().setAll(ds);
             oHo.setValue(giu);
-            taoDanhSachQuy(dongGop.quyDangMo());
+            dangCapNhat = false;
+            taoDanhSachQuy(cacQuy);
+            oQuy.forEach((ma, o) -> o.setText(dangGo.getOrDefault(ma, "")));
             taiCongNo(giu);
+            bangNo.getItems().forEach(d -> d.chon.set(
+                    dangChon.contains(d.no.phaiNopId())));
             nhacPhieuChuaRo();
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             CotBang.chuaTaiDuoc(bangNo);
             hienLoi(CauBaoThuPhi.khiDoc(e));
+        } finally {
+            dangCapNhat = false;
         }
     }
 
@@ -239,37 +315,95 @@ public class ThuTienController {
         }
     }
 
+    /**
+     * Thu mọi khoản hộ đang nợ trong một lần (AC-033): chọn hết, hỏi lại
+     * một lần rồi lập phiếu ngay. Chưa chọn hình thức thì báo ở ô đó, các
+     * khoản vẫn được chọn sẵn.
+     */
     @FXML public void thuTatCa() {
         anThongBao();
-        if (CauBaoThuPhi.baoOSai(oHo, Map.of(), oHinhThuc, BigDecimal.ZERO,
-                cuon)) {
-            return;
-        }
-        if (bangNo.getItems().isEmpty()) {
+        if (oHo.getValue() != null && bangNo.getItems().isEmpty()) {
             if (!CotBang.chuaTai(bangNo)) {
                 hienLoi(HET_NO);
             }
             return;
         }
         bangNo.getItems().forEach(d -> d.chon.set(true));
-        BigDecimal tong = bangNo.getItems().stream().map(d -> d.no.soTien())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        nhanDaChon.setText(cauDaChon(bangNo.getItems().size(), tong));
+        PhieuNhap phieu = docPhieu();
+        if (phieu == null) {
+            if (oHo.getValue() != null) {
+                nhanDaChon.setText(cauDaChon(bangNo.getItems().size(),
+                        bangNo.getItems().stream().map(d -> d.no.soTien())
+                                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+            }
+            return;
+        }
+        Map<String, BigDecimal> cacQuy = new LinkedHashMap<>();
+        phieu.tienQuy().forEach((ma, so) -> cacQuy.put(tenQuy.get(ma), so));
+        if (HopThoai.xacNhan("Thu tất cả của hộ "
+                + oHo.getValue().maCanHo() + "?",
+                noiDungThuTatCa(oHo.getValue(), phieu.khoan().size(),
+                        phieu.tongKhoan(), cacQuy,
+                        oHinhThuc.getValue().getNhan()),
+                "Thu " + tien(phieu.tong()))) {
+            luuPhieu(phieu);
+        }
     }
 
-    /** Câu nhắc bước tiếp theo sau khi bấm "Thu tất cả". */
+    /**
+     * Nội dung hộp hỏi trước khi thu tất cả.
+     *
+     * @param ho hộ đang thu
+     * @param soKhoan số khoản bắt buộc
+     * @param tongKhoan tổng các khoản bắt buộc
+     * @param cacQuy tiền quỹ đã gõ, theo tên quỹ
+     * @param hinhThuc hình thức thanh toán
+     * @return hộ, số khoản, quỹ nếu có, tổng tiền, hình thức
+     */
+    static String noiDungThuTatCa(HoTraCuuPhi ho, int soKhoan,
+            BigDecimal tongKhoan, Map<String, BigDecimal> cacQuy,
+            String hinhThuc) {
+        StringBuilder cau = new StringBuilder(CauBaoThuPhi.nhanHo(
+                ho.maCanHo(), ho.tenChuHo()))
+                .append("\n").append(soKhoan).append(" khoản bắt buộc: ")
+                .append(tien(tongKhoan));
+        BigDecimal tong = tongKhoan;
+        for (var quy : cacQuy.entrySet()) {
+            cau.append("\nĐóng góp ").append(quy.getKey()).append(": ")
+                    .append(tien(quy.getValue()));
+            tong = tong.add(quy.getValue());
+        }
+        return cau.append("\nTổng phiếu: ").append(tien(tong))
+                .append("\nHình thức: ").append(hinhThuc).toString();
+    }
+
+    /** Câu nhắc khi "Thu tất cả" còn thiếu thông tin trên form. */
     static String cauDaChon(int soKhoan, BigDecimal tong) {
         return "Đã chọn " + soKhoan + " khoản, tổng " + tien(tong)
-                + ". Bấm Xác nhận thu để lập phiếu.";
+                + ". Điền ô còn thiếu rồi bấm Xác nhận thu.";
     }
 
     @FXML public void boChon() {
         bangNo.getItems().forEach(d -> d.chon.set(false));
     }
 
-    @FXML public void xacNhanThu() {
-        anThongBao();
-        HoTraCuuPhi ho = oHo.getValue();
+    /** Nội dung phiếu đọc từ form, đã kiểm các ô. */
+    private record PhieuNhap(List<DongPhieuThu> khoan,
+            Map<Integer, BigDecimal> tienQuy) {
+
+        private BigDecimal tongKhoan() {
+            return khoan.stream().map(DongPhieuThu::soTien)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+        }
+
+        private BigDecimal tong() {
+            return tienQuy.values().stream()
+                    .reduce(tongKhoan(), BigDecimal::add);
+        }
+    }
+
+    /** Đọc form; có ô sai thì báo ở ô đó và trả về {@code null}. */
+    private PhieuNhap docPhieu() {
         List<DongPhieuThu> dong = new ArrayList<>();
         for (DongNo d : bangNo.getItems()) {
             if (d.chon.get()) {
@@ -290,21 +424,29 @@ public class ThuTienController {
                 tienQuy.put(muc.getKey(), so);
             }
         }
-        BigDecimal tong = dong.stream().map(DongPhieuThu::soTien)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        for (BigDecimal so : tienQuy.values()) {
-            tong = tong.add(so);
+        PhieuNhap phieu = new PhieuNhap(dong, tienQuy);
+        return CauBaoThuPhi.baoOSai(oHo, oQuySai, oHinhThuc, phieu.tong(),
+                cuon) ? null : phieu;
+    }
+
+    @FXML public void xacNhanThu() {
+        anThongBao();
+        PhieuNhap phieu = docPhieu();
+        if (phieu != null) {
+            luuPhieu(phieu);
         }
-        if (CauBaoThuPhi.baoOSai(oHo, oQuySai, oHinhThuc, tong, cuon)) {
-            return;
-        }
+    }
+
+    private void luuPhieu(PhieuNhap phieu) {
+        HoTraCuuPhi ho = oHo.getValue();
         boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
         try {
-            PhieuThu p = dongGop.thuTien(ho.hoId(), dong, tienQuy,
-                    oHinhThuc.getValue(), oNguoiNop.getText(),
+            PhieuThu p = dongGop.thuTien(ho.hoId(), phieu.khoan(),
+                    phieu.tienQuy(), oHinhThuc.getValue(), oNguoiNop.getText(),
                     oGhiChu.getText());
             xoaFormDaLuu();
             taiCongNo(ho);
+            nhanNgayThu.textProperty().unbind();
             nhanNgayThu.setText("Ngày thu: "
                     + p.thoiDiem().toLocalDate().format(NGAY));
             hienThanhCong("Đã lưu phiếu " + p.soBienLai()
@@ -376,6 +518,8 @@ public class ThuTienController {
             }
         }
         nhanTongPhieu.setText(tien(tong));
+        nutBoChon.setDisable(bangNo.getItems().stream()
+                .noneMatch(d -> d.chon.get()));
     }
 
     private void capNhatQuyChuyenDi(boolean daChuyenDi) {

@@ -29,6 +29,7 @@ import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -105,6 +106,8 @@ public class DongGopController {
     private final List<Node[]> hangQuy = new ArrayList<>();
     /** Phiếu chưa rõ do chính form này gửi đi lưu, nội dung còn trên form. */
     private PhieuChuaRo phieuCuaForm;
+    /** Đang nạp lại danh sách hộ, chưa phải người dùng đổi hộ. */
+    private boolean dangCapNhat;
     /** Đang xếp ô số tiền xuống hàng riêng. */
     private boolean xepDoc;
 
@@ -137,6 +140,9 @@ public class DongGopController {
         nhanTongThu.textProperty().bind(lblTong.textProperty());
         OChonHo.gan(oHo, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHo.valueProperty().addListener((o, cu, moi) -> {
+            if (dangCapNhat) {
+                return;
+            }
             nhanHoThu.setText(moi == null ? CauBaoThuPhi.nhanHo(null, null)
                     : CauBaoThuPhi.nhanHo(moi.maCanHo(), moi.tenChuHo()));
             anThongBao();
@@ -174,24 +180,37 @@ public class DongGopController {
                 FormNhapDo.gon(oGhiChu.getText()));
     }
 
-    /** Đọc lại danh sách hộ và các quỹ đang mở. */
+    /** Đọc lại danh sách hộ và các quỹ đang mở, giữ số tiền đang nhập. */
     @FXML
     public void taiLai() {
         anThongBao();
+        capNhat();
+    }
+
+    /** Như {@link #taiLai()} nhưng giữ câu báo và nút In biên lai. */
+    void capNhat() {
         try {
             HoGiaDinh dangChon = oHo.getValue();
+            Map<Integer, String> dangGo = new HashMap<>();
+            oTheoQuy.forEach((ma, o) -> dangGo.put(ma, o.getText()));
             List<HoGiaDinh> dsHo = service.danhSachHo();
+            List<KhoanPhi> cacQuy = service.quyDangMo();
+            HoGiaDinh giu = dangChon == null ? null : dsHo.stream()
+                    .filter(h -> h.id() == dangChon.id())
+                    .findFirst().orElse(null);
+            dangCapNhat = giu != null;
             oHo.getItems().setAll(dsHo);
-            if (dangChon != null) {
-                oHo.setValue(dsHo.stream()
-                        .filter(h -> h.id() == dangChon.id())
-                        .findFirst().orElse(null));
-            }
-            dungLuoi(service.quyDangMo());
+            oHo.setValue(giu);
+            dangCapNhat = false;
+            dungLuoi(cacQuy);
+            oTheoQuy.forEach((ma, o) ->
+                    o.setText(dangGo.getOrDefault(ma, "")));
             hienTrangThai();
             nhacPhieuChuaRo();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(CauBaoThuPhi.khiDoc(loi));
+        } finally {
+            dangCapNhat = false;
         }
     }
 
