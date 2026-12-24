@@ -9,10 +9,11 @@ import com.bluemoon.model.PhuongTien;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.PhuongTienService;
 import com.bluemoon.service.PhuongTienService.O;
+import com.bluemoon.service.PhuongTienService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.FormNhapDo;
+import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
@@ -43,6 +44,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -51,13 +53,10 @@ import javafx.scene.layout.VBox;
  */
 public class PhuongTienController {
 
-    private static final String TIEU_DE_THEM = "ĐĂNG KÝ PHƯƠNG TIỆN MỚI";
-    private static final String MO_TA_THEM =
-            "Các ô có dấu * là bắt buộc. Biển số viết có dấu chấm, dấu gạch "
-            + "hay không đều được.";
+    private static final String TIEU_DE_THEM = "Đăng ký phương tiện";
+    private static final String MO_TA_THEM = "Đang đăng ký xe mới.";
     private static final String MO_TA_SUA =
-            "Các ô có dấu * là bắt buộc. Các tháng đã chốt giữ nguyên số "
-            + "tiền.";
+            "Các tháng đã chốt giữ nguyên số tiền.";
 
     private final HoGiaDinhService hoService;
     private final PhuongTienService ptService;
@@ -67,6 +66,9 @@ public class PhuongTienController {
     @FXML private ScrollPane cuonTrang;
     @FXML private Label tieuDeForm;
     @FXML private Label moTaForm;
+    @FXML private HBox ketForm;
+    @FXML private HBox ketDanhSach;
+    @FXML private VBox khungForm;
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
@@ -93,6 +95,8 @@ public class PhuongTienController {
 
     /** Ô nhập theo tên ô ở Service, đúng thứ tự trên form. */
     private final Map<O, Control> cacO = new LinkedHashMap<>();
+
+    private FormThuGon form;
 
     /** Phương tiện đang sửa trên form; {@code null} khi đang ở chế độ thêm. */
     private PhuongTien xeDangSua;
@@ -122,6 +126,7 @@ public class PhuongTienController {
         cacO.put(O.LOAI_XE, oLoaiXe);
         cacO.put(O.BIEN_SO, oBienSo);
         cacO.put(O.NGAY_BAT_DAU, oNgayBatDau);
+        form = new FormThuGon(khungForm, ketForm, ketDanhSach, cuonTrang);
         cauHinhChonHo();
         cauHinhBang();
 
@@ -201,8 +206,8 @@ public class PhuongTienController {
     private void napBang(String tuKhoa) {
         try {
             bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
-                    "Chưa có phương tiện nào. Nhập thông tin ở trên rồi bấm "
-                    + "“Lưu phương tiện”.", "phương tiện"));
+                    "Chưa có phương tiện nào. Bấm “Đăng ký phương "
+                    + "tiện” để nhập.", "phương tiện"));
             List<PhuongTien> ds = ptService.timKiem(tuKhoa);
             CotBang.daTai(bang);
             CotBang.napGiuCho(bang, ds, PhuongTien::id);
@@ -215,6 +220,13 @@ public class PhuongTienController {
             nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
+    }
+
+    /** Mở form trống để đăng ký xe. */
+    @FXML
+    private void moFormThem() {
+        anThongBao();
+        form.mo(oHoGiaDinh);
     }
 
     @FXML
@@ -339,8 +351,7 @@ public class PhuongTienController {
         oBienSo.setText(xe.bienSo());
         Ngay.dat(oNgayBatDau, xe.ngayBatDau());
         nhapDo.datMoc();
-        cuonTrang.setVvalue(0);
-        oBienSo.requestFocus();
+        form.mo(oBienSo);
     }
 
     @FXML
@@ -399,7 +410,7 @@ public class PhuongTienController {
                 HopThoai.phanDau("Ngừng gửi phương tiện",
                         "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
                         + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
-                        + "ký lại được. Ô có dấu * là bắt buộc."),
+                        + "ký lại được."),
                 oForm("Phương tiện", thongTin),
                 oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");
@@ -437,15 +448,16 @@ public class PhuongTienController {
         xeDangSua = xe;
         boolean sua = xe != null;
         tieuDeForm.setText(sua
-                ? "SỬA PHƯƠNG TIỆN HỘ " + xe.maCanHo()
+                ? "Sửa phương tiện của hộ " + xe.maCanHo()
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu phương tiện");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Nhập lại");
+        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oHoGiaDinh.setDisable(sua);
     }
 
     private void xoaTrangForm() {
+        form.thu();
         cheDoSua(null);
         oBienSo.clear();
         oLoaiXe.setValue(LoaiPhuongTien.XE_MAY);
