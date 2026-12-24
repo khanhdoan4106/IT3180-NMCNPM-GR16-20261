@@ -186,6 +186,9 @@ public class PhuongTienController {
             }
             napBang(oTimKiem.getText());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
+            nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
     }
@@ -201,12 +204,14 @@ public class PhuongTienController {
                     "Chưa có phương tiện nào. Nhập thông tin ở trên rồi bấm "
                     + "“Lưu phương tiện”.", "phương tiện"));
             List<PhuongTien> ds = ptService.timKiem(tuKhoa);
+            CotBang.daTai(bang);
             CotBang.napGiuCho(bang, ds, PhuongTien::id);
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
                     tuKhoa.isBlank() ? ds.size()
                             : ptService.timKiem("").size(), "xe"));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             nhanSoDong.setText("");
             hienLoi(loi.getMessage());
         }
@@ -391,7 +396,7 @@ public class PhuongTienController {
         loiNgay.managedProperty().bind(loiNgay.visibleProperty());
 
         VBox noiDung = new VBox(
-                dauKhung("NGỪNG GỬI PHƯƠNG TIỆN",
+                HopThoai.phanDau("Ngừng gửi phương tiện",
                         "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
                         + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
                         + "ký lại được. Ô có dấu * là bắt buộc."),
@@ -461,18 +466,6 @@ public class PhuongTienController {
             napBang("");
             CotBang.chonDong(bang, xe -> xe.id() == id);
         }
-    }
-
-    private static VBox dauKhung(String tieuDe, String moTa) {
-        Label td = new Label(tieuDe);
-        td.getStyleClass().add("tieu-de-khung");
-        Label mt = new Label(moTa);
-        mt.getStyleClass().add("mo-ta-khung");
-        mt.setWrapText(true);
-        mt.setMinHeight(Region.USE_PREF_SIZE);
-        VBox dau = new VBox(td, mt);
-        dau.getStyleClass().add("dau-khung");
-        return dau;
     }
 
     private static VBox oForm(String nhan, Node... o) {

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -28,11 +29,15 @@
                     visible="false"/>
         </HBox>
 
-        <HBox styleClass="khung" alignment="CENTER_LEFT">
-            <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
-            <ComboBox fx:id="oHo" prefWidth="320"
-                      promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
-            <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
+        <HBox styleClass="khung" alignment="TOP_LEFT">
+            <Label text="Hộ gia đình *" styleClass="nhan-truong, nhan-ngang-o" minWidth="-Infinity"/>
+            <VBox spacing="4">
+                <ComboBox fx:id="oHo" prefWidth="320"
+                          promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
+            </VBox>
+            <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity">
+                <HBox.margin><Insets top="-2" bottom="-2"/></HBox.margin>
+            </Button>
         </HBox>
 
         <VBox styleClass="khung">

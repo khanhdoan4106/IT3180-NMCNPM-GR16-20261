@@ -26,7 +26,7 @@ class BangDungChungTest {
 
     /** Tiêu đề cột mà mọi màn phải cùng bề rộng khai báo. */
     private static final Set<String> CUNG_RONG = Set.of("Số CCCD",
-            "Số biên lai", "Ngày thu", "Từ ngày", "Đến ngày");
+            "Số biên lai", "Ngày thu", "Từ ngày", "Đến ngày", "Mã căn hộ");
 
     /** Cột tiền: căn phải cả ô lẫn tiêu đề. */
     private static final Set<String> COT_TIEN = Set.of("Số tiền",
@@ -70,6 +70,34 @@ class BangDungChungTest {
             }
         }
         assertEquals(CUNG_RONG, rong.keySet());
+    }
+
+    /** "28/02/2027" dài 99 px, ngày dài nhất 103,5 px, đệm ô 12 px. */
+    @Test
+    void cotNgayDuChoNgayDaiNhat() throws Exception {
+        for (String man : CAC_MAN) {
+            for (Element cot : cacCot(man)) {
+                String ten = cot.getAttribute("text");
+                if ("Từ ngày".equals(ten) || "Đến ngày".equals(ten)) {
+                    assertEquals("122", cot.getAttribute("prefWidth"),
+                            man + ": " + ten);
+                }
+            }
+        }
+    }
+
+    /** "444.444.444 đ" dài 125,7 px, đệm ô 12 px. */
+    @Test
+    void cotTienDuChoHangTramTrieu() throws Exception {
+        for (String man : CAC_MAN) {
+            for (Element cot : cacCot(man)) {
+                String ten = cot.getAttribute("text");
+                if (COT_TIEN.contains(ten) && !ten.contains("ơn giá")) {
+                    assertTrue(Double.parseDouble(cot.getAttribute(
+                            "prefWidth")) >= 142, man + ": " + ten);
+                }
+            }
+        }
     }
 
     @Test

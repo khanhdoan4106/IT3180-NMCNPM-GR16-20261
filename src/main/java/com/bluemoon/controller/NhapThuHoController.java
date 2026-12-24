@@ -10,6 +10,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.ThuHoService;
 import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
 import java.io.File;
@@ -17,6 +18,7 @@ import java.math.BigDecimal;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -51,8 +53,7 @@ public class NhapThuHoController {
     @FXML private TableView<DongTepThuHo> bangXemTruoc;
     @FXML private TableColumn<DongTepThuHo, String> cotDong;
     @FXML private TableColumn<DongTepThuHo, String> cotCanHo;
-    @FXML private TableColumn<DongTepThuHo, String> cotDichVu;
-    @FXML private TableColumn<DongTepThuHo, String> cotKy;
+    @FXML private TableColumn<DongTepThuHo, String> cotDichVuKy;
     @FXML private TableColumn<DongTepThuHo, String> cotSoTien;
     @FXML private TableColumn<DongTepThuHo, String> cotKetQua;
     @FXML private TableColumn<DongTepThuHo, String> cotChiTietLoi;
@@ -172,10 +173,8 @@ public class NhapThuHoController {
                         String.valueOf(d.getValue().soDong())));
         cotCanHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().maCanHo()));
-        cotDichVu.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().loaiDichVu()));
-        cotKy.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().ky()));
+        cotDichVuKy.setCellValueFactory(d -> new SimpleStringProperty(
+                dichVuVaKy(d.getValue().loaiDichVu(), d.getValue().ky())));
         cotSoTien.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         dinhDangSoTienHienThi(d.getValue())));
@@ -186,6 +185,21 @@ public class NhapThuHoController {
         cotChiTietLoi.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         String.join("; ", d.getValue().loi())));
+        // Hẹp thì xuống dòng: dịch vụ ở trên, kỳ ở dưới.
+        CotBang.hienDuNoiDung(cotDichVuKy);
+    }
+
+    /**
+     * Dịch vụ và kỳ ghi chung một cột để cột Chi tiết lỗi đủ rộng ở cửa sổ
+     * nhỏ nhất.
+     *
+     * @param dichVu dịch vụ ghi trong tệp, có thể trống
+     * @param ky kỳ ghi trong tệp, có thể trống
+     * @return vd "DIEN 12/2026"
+     */
+    static String dichVuVaKy(String dichVu, String ky) {
+        return Stream.of(dichVu, ky).filter(s -> s != null && !s.isBlank())
+                .map(String::strip).collect(Collectors.joining(" "));
     }
 
     /**

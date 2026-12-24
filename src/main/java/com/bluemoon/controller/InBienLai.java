@@ -106,7 +106,7 @@ final class InBienLai {
     }
 
     /**
-     * Mở hộp xem trước; bấm "Chọn máy in và in" thì in.
+     * Mở hộp xem trước; bấm "In" thì chọn máy in và in.
      *
      * @param phieuId mã phiếu thu
      * @param cuaSo cửa sổ đang mở
@@ -118,7 +118,7 @@ final class InBienLai {
                             "Không tìm thấy phiếu thu."));
             BienLaiService.kiemTraDuocIn(dayDu);
             boolean inLai = dayDu.soLanIn() > 0;
-            ButtonType nutChonMayIn = new ButtonType("Chọn máy in và in",
+            ButtonType nutChonMayIn = new ButtonType("In",
                     ButtonBar.ButtonData.OK_DONE);
             ButtonType nutDong = new ButtonType("Đóng",
                     ButtonBar.ButtonData.CANCEL_CLOSE);
@@ -254,12 +254,14 @@ final class InBienLai {
     }
 
     private static VBox taoPhanDau(BienLai phieu, boolean inLai) {
-        VBox dau = new VBox(KHOANG_DONG,
-                giua("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 14, true),
-                giua("BIÊN LAI THU TIỀN", 18, true));
+        HBox tieuDe = new HBox(8, nhan("BIÊN LAI THU TIỀN", 18, true));
+        tieuDe.setAlignment(Pos.BASELINE_CENTER);
         if (inLai) {
-            dau.getChildren().add(giua("BẢN IN LẠI", 14, true));
+            // Cùng dòng với tiêu đề: bản in lại không dài hơn bản đầu.
+            tieuDe.getChildren().add(nhan("– BẢN IN LẠI", 14, true));
         }
+        VBox dau = new VBox(KHOANG_DONG,
+                giua("BAN QUẢN TRỊ CHUNG CƯ BLUEMOON", 14, true), tieuDe);
         dau.getChildren().addAll(
                 haiCot(nhan("Số biên lai: " + phieu.soBienLai(), 14, true),
                         nhan("Căn hộ: " + phieu.maCanHo(), 14, false)),
@@ -314,7 +316,8 @@ final class InBienLai {
                 nhan("Người thu", 14, true));
         kyTen.setPadding(new Insets(0, 24, CHO_KY, 24));
         VBox cuoi = new VBox(KHOANG_DONG,
-                nhan("TỔNG CỘNG: " + tien(phieu.tongTien()), 14, true),
+                haiCot(nhan("TỔNG CỘNG", 14, true),
+                        nhan(tien(phieu.tongTien()), 14, true)),
                 nhan("Bằng chữ: " + SoTienBangChu.doc(phieu.tongTien()), 14,
                         false),
                 kyTen);

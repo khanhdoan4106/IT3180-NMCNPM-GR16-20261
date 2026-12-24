@@ -64,7 +64,6 @@
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <Label fx:id="lblNhanDonGia" styleClass="nhan-truong" text="Số tiền cố định (đ)"/>
                         <TextField onAction="#taoKhoan" fx:id="oDonGia" styleClass="o-tien" promptText="VD: 200.000"/>
-                        <Label fx:id="loiDonGia" styleClass="thong-bao-loi" wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
                     <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
                         <Label styleClass="nhan-truong" text="Ghi chú"/>
@@ -117,8 +116,8 @@
                         <TableColumn fx:id="cotLoai" text="Loại" prefWidth="95"/>
                         <TableColumn fx:id="cotCachTinh" text="Cách tính" prefWidth="156"/>
                         <TableColumn fx:id="cotDonGia" text="Mức thu /&#10;Đơn giá" styleClass="cot-so" prefWidth="138"/>
-                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
-                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
+                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="122"/>
+                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="122"/>
                         <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="114"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú" styleClass="cot-gian" prefWidth="160" minWidth="60"/>
                     </columns>
@@ -140,7 +139,7 @@
                    minHeight="-Infinity"/>
                     </VBox>
                     <VBox styleClass="o-form">
-                        <Label styleClass="nhan-truong" text="Khoản phí *"/>
+                        <Label styleClass="nhan-truong" text="Khoản thu *"/>
                         <ComboBox fx:id="cboKhoanPhiBatBuoc"
                                   maxWidth="Infinity"/>
                     </VBox>

@@ -193,8 +193,8 @@ là tài khoản mẫu trong `database/seed.sql`.
 | DN-04 | Sai mật khẩu | `admin` / `admin@123` | Như DN-01 | Ở lại màn Đăng nhập, hiện "Tên đăng nhập hoặc mật khẩu không đúng."; không mở được màn nào khác | T1, M2 | AC-058 | `DangNhapServiceTest.ac058SaiMatKhauBiTuChoiVaKhongCoPhien` |
 | DN-05 | Mật khẩu thừa một dấu cách hoặc chỉ là một dấu cách | `admin` / `"Admin@123 "`; `admin` / `" "` | Như DN-01 | Như DN-04 | T1, M2 (biên) | AC-058 | `DangNhapServiceTest.ac058MatKhauKhongBiCatKhoangTrangVaPhanBietHoaThuong` |
 | DN-06 | Tên không có trong hệ thống | `khongco` / `Admin@123` | Như DN-01 | Như DN-04, cùng một câu báo | T3, M1 | AC-058 | `DangNhapServiceTest.ac058SaiTenBaoCungMotCauVaVanKiemTraMatKhau` |
-| DN-07 | Để trống tên | `"   "` / `Admin@123` | Như DN-01 | Dưới ô Tên đăng nhập hiện "Nhập tên đăng nhập."; ô Mật khẩu không báo gì | T4, M1 | AC-058 | `DangNhapServiceTest.chiTrongTenThiChiBaoOTen` |
-| DN-08 | Để trống mật khẩu | `admin` / (trống) | Như DN-01 | Dưới ô Mật khẩu hiện "Nhập mật khẩu."; ô Tên không báo gì | T1, M3 | AC-058 | `DangNhapServiceTest.chiTrongMatKhauThiChiBaoOMatKhau` |
+| DN-07 | Để trống tên | `"   "` / `Admin@123` | Như DN-01 | Dưới ô Tên đăng nhập hiện "Vui lòng nhập tên đăng nhập."; ô Mật khẩu không báo gì | T4, M1 | AC-058 | `DangNhapServiceTest.chiTrongTenThiChiBaoOTen` |
+| DN-08 | Để trống mật khẩu | `admin` / (trống) | Như DN-01 | Dưới ô Mật khẩu hiện "Vui lòng nhập mật khẩu."; ô Tên không báo gì | T1, M3 | AC-058 | `DangNhapServiceTest.chiTrongMatKhauThiChiBaoOMatKhau` |
 | DN-09 | Để trống cả hai ô | (trống) / (trống) | Bấm "Đăng nhập" ngay | Hai câu báo ở hai ô cùng lúc | T4, M3 | AC-058 | `DangNhapServiceTest.deTrongBaoTheoTungO` |
 | DN-10 | Tài khoản bị khóa, đúng mật khẩu | Tài khoản đã bị khóa ở màn Tài khoản | 1. Quản trị viên khóa tài khoản. 2. Đăng nhập bằng tài khoản đó | Hiện "Tài khoản này đã bị khóa. Liên hệ Quản trị viên để được mở lại."; không vào được | T1, M1, S2 | AC-058 (giả định 18) | `DangNhapServiceTest.taiKhoanBiKhoaKhongDangNhapDuoc` |
 | DN-11 | Tài khoản bị khóa, sai mật khẩu | Như DN-10 nhưng sai mật khẩu | Như DN-10 | Hiện "Tên đăng nhập hoặc mật khẩu không đúng." (không lộ là tài khoản bị khóa) | T1, M2, S2 | AC-058 | `DangNhapServiceTest.taiKhoanBiKhoaSaiMatKhauChiBaoSaiThongTin` |
@@ -248,7 +248,7 @@ Các giá trị biên được thử nằm ngay hai phía của 2.500, 16.500 v�
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
 |---|---|---|---|---|---|---|---|
-| KT-01 | Đổi đơn giá phí dịch vụ hợp lệ | 10.000 | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu. 3. Ở khung "Cập nhật đơn giá phí bắt buộc", chọn khoản phí dịch vụ, nhập "Đơn giá mới". 4. Bấm "Cập nhật đơn giá" | Hiện "Đã cập nhật đơn giá Phí dịch vụ … thành 10.000 đ/m²."; dòng khoản thu trong bảng hiện đơn giá mới | G1, R1 | AC-015 | `KhoanPhiServiceTest.quanTriVienCapNhatDonGiaPhiDichVu`; `KhoanPhiDaoJdbcIT.capNhatDonGiaVaGhiNhatKy` |
+| KT-01 | Đổi đơn giá phí dịch vụ hợp lệ | 10.000 | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu. 3. Ở khung "Cập nhật đơn giá phí bắt buộc", chọn Phí dịch vụ, nhập "Đơn giá mới". 4. Bấm "Cập nhật đơn giá" | Hiện "Đã cập nhật đơn giá Phí dịch vụ … thành 10.000 đ/m²."; dòng khoản thu trong bảng hiện đơn giá mới | G1, R1 | AC-015 | `KhoanPhiServiceTest.quanTriVienCapNhatDonGiaPhiDichVu`; `KhoanPhiDaoJdbcIT.capNhatDonGiaVaGhiNhatKy` |
 | KT-02 | Biên dưới, biên trên phí dịch vụ | 2.499; 2.500; 16.500; 16.501 | Như KT-01, lần lượt từng giá trị | 2.500 và 16.500 lưu được; 2.499 và 16.501 hiện dưới ô "Đơn giá phí dịch vụ phải từ 2.500 đến 16.500 đ/m²." và đơn giá cũ giữ nguyên | G1, G2, G3 | AC-017 | `KhoanPhiServiceTest.ac017_bienDonGiaPhiDichVu`, `ac017_donGiaPhiDichVuDuoi2500BiChan`, `ac017_donGiaPhiDichVuTren16500BiChan` |
 | KT-03 | Đổi đơn giá phí quản lý | 8.000 | Như KT-01 với "Phí quản lý" | Hiện câu báo thành công; nhật ký thao tác có dòng "Đổi đơn giá từ 7.000 đ/m² thành 8.000 đ/m²" | G4 | AC-016, AC-068 | `KhoanPhiServiceTest.ac016_quanTriVienCapNhatDonGiaPhiQuanLy` |
 | KT-04 | Biên phí quản lý | 6.999; 7.000 | Như KT-03 | 7.000 lưu được; 6.999 hiện "Đơn giá phí quản lý phải từ 7.000 đ/m² trở lên." | G4, G5 | AC-016 | `KhoanPhiServiceTest.bienDonGiaPhiQuanLy`, `donGiaPhiQuanLyDuoi7000BiChan` |
@@ -294,7 +294,7 @@ Một khoản thu tự nguyện (quỹ) có tên, hình thức đóng góp, th�
 | KT-09 | Tạo quỹ tùy tâm | "Quỹ vì người nghèo 2026", không cố định, 01/11/2026 – 31/12/2026, ghi chú "Ủng hộ bà con nghèo" | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu, khung "Tạo khoản thu tự nguyện mới". 3. Nhập các ô, bấm "Lưu khoản thu" ở hàng tiêu đề | Hiện "Đã tạo khoản thu Quỹ vì người nghèo 2026."; bảng danh mục có dòng mới, trạng thái "Đang thu"; không cần ô số tiền | N1, H1, D1 | AC-019, AC-021 | `KhoanPhiServiceTest.ac019_taoKhoanTuNguyenThanhCong`, `ac021_khoanTuNguyenKhongNhapSoTienCoDinhVanLuuDuoc`; `KhoanPhiDaoJdbcIT.themVaLayDanhSachKhoanTuNguyen` |
 | KT-10 | Trùng tên trong cùng đợt | Tạo "Quỹ biển đảo" 01/11/2026 hai lần | Như KT-09 hai lần | Lần hai: dưới ô Tên hiện "Tên khoản thu “Quỹ biển đảo” đã tồn tại trong đợt này."; danh mục chỉ có một dòng | N4 | AC-020 | `KhoanPhiServiceTest.ac020_trungTenTrongCungDotBiChan`; `KhoanPhiDaoJdbcIT.tonTaiTenTrongDot` |
 | KT-11 | Trùng tên khác đợt | "Quỹ vì người nghèo" 01/05/2026 và 01/11/2026 | Như KT-09 hai lần | Cả hai lưu được | N5 | AC-020 | `KhoanPhiServiceTest.trungTenKhacDotChoPhepLuu` |
-| KT-12 | Bỏ trống các ô bắt buộc | Mọi ô trống | Bấm "Lưu khoản thu" | Đồng thời hiện "Vui lòng nhập tên khoản thu.", "Vui lòng chọn hình thức đóng góp.", "Vui lòng chọn ngày bắt đầu.", "Khoản thu tự nguyện bắt buộc có ngày kết thúc." dưới từng ô | N2, H4, D2, D3 | AC-019 | `KhoanPhiServiceTest.kiemTraCacTruongBatBuoc` |
+| KT-12 | Bỏ trống các ô bắt buộc | Mọi ô trống | Bấm "Lưu khoản thu" | Đồng thời hiện "Vui lòng nhập tên khoản thu.", "Vui lòng chọn hình thức đóng góp.", "Vui lòng chọn ngày bắt đầu.", "Vui lòng chọn ngày kết thúc." dưới từng ô | N2, H4, D2, D3 | AC-019 | `KhoanPhiServiceTest.kiemTraCacTruongBatBuoc` |
 | KT-13 | Biên độ dài tên | 100 ký tự; 101 ký tự | Như KT-09 | 100 ký tự lưu được; 101 ký tự hiện "Tên khoản thu không được dài quá 100 ký tự." | N1, N3 | AC-019 | `KhoanPhiServiceTest.bienDoDaiTenKhoanThu`, `tenDaiQuaGioiHanBiBaoLoi` |
 | KT-14 | Cố định theo hộ | Số tiền trống; −1; 1 đ | Chọn "Cố định theo hộ" | Trống, âm: "Số tiền cố định phải lớn hơn 0 đ."; 1 đ lưu được | H2, H3 | AC-021 | `KhoanPhiServiceTest.coDinhTheoHoYeuCauDonGiaLonHonKhong`, `coDinhTheoHo1dLaHopLe` |
 | KT-15 | Thời gian thu | 15/08/2026 – 10/08/2026; 01/08/2026 – 01/08/2026 | Như KT-09 | Lần đầu: "Ngày kết thúc không được trước ngày bắt đầu."; lần hai lưu được | D1, D4 | AC-019 | `KhoanPhiServiceTest.ngayKetThucTruocNgayBatDauBiBaoLoi`, `ngayKetThucBangNgayBatDauDuocLuu` |
@@ -329,7 +329,7 @@ chưa chọn hình thức thì không được xác nhận. Đóng góp tự ngu
 | TT-06 | Chuyển khoản và truy vết người thu, thời điểm | Một khoản/quỹ thu 25.000 đ; chọn Chuyển khoản; đăng nhập thủ quỹ | Xác nhận thu | Phiếu lưu `CHUYEN_KHOAN`, đúng tài khoản người thu; thời điểm trong DB trùng thời điểm máy chủ trả về trên phiếu | AC-036, AC-037 | `PhieuThuDaoJdbcIT.ac036_ac037_luuChuyenKhoanNguoiThuVaThoiDiemMayChu` |
 | TT-07 | Có tiền nhưng bỏ trống hình thức | Tổng tiền 1 đ; không chọn hình thức | Xác nhận thu | Báo "Vui lòng chọn hình thức thanh toán."; không lập phiếu | AC-038 | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
 | TT-08 | In biên lai lần đầu | Phiếu còn hiệu lực, tổng lớn hơn 0 | Mở Phiếu thu, chọn phiếu, xem trước, chọn máy in và in | Biên lai có số, căn hộ, khoản, tổng bằng số và chữ, ngày thu, người nộp, người thu, chỗ ký; số lần in tăng lên 1 | AC-039 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; `SoTienBangChuTest` |
-| TT-09 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI"; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
+| TT-09 | In lại biên lai | Phiếu đã in ít nhất một lần | Chọn phiếu và xem trước / in lại | Bản xem trước và bản in ghi "BẢN IN LẠI" cạnh tiêu đề, phiếu 7 khoản vẫn một trang; số lần in tăng thêm 1 | AC-040 | `PhieuThuDaoJdbcIT.ac039_ac040_docDuLieuBienLaiVaDemSoLanIn`; kiểm tra máy in thủ công |
 | TT-10 | Phiếu 0 đồng | Chọn phiếu không thu tiền | Mở danh sách phiếu thu | Không thể chọn nút in; nghiệp vụ cũng từ chối in | Giả định 30 | `BienLaiServiceTest.chiChoInPhieuCoTienKeCaDaHuy`; `PhieuThuDaoJdbcIT.phieuKhongThuTienKhongDuocGhiNhanIn` |
 | TT-11 | In biên lai ngay sau khi lập phiếu | Phiếu 25.000 đ ở tab Thu khoản bắt buộc; phiếu 25.000 đ và phiếu 0 đ ở tab Đóng góp tự nguyện | Lập từng phiếu, xem câu báo; có nút thì bấm "In biên lai" | Phiếu có tiền: nút cạnh câu báo, mở hộp xem trước của đúng phiếu vừa lập. Phiếu 0 đ: không có nút. Lập phiếu lỗi hoặc nhập lại: nút mất | AC-039; giả định 30 | `BienLaiServiceTest.chiPhieuCoThuTienMoiCoBienLai`; bước mở hộp chạy tay |
 | TT-12 | Đối chiếu quỹ theo tháng | Trong tháng: phiếu gộp phí chung cư và thu hộ trả tiền mặt, phiếu chuyển khoản, phiếu 0 đ, phiếu đã hủy; tháng sau có phiếu khác | Báo cáo thu, chọn tháng; xuất Excel | Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; phiếu đã hủy, phiếu tháng khác không tính; tệp có mục "Đối chiếu quỹ" cùng số | AC-050, AC-118 | `BaoCaoThuServiceTest.doiChieuQuyBangTienChungCuCongThuHoKeCaPhieuGopVaPhieu0Dong`, `thangChiCoPhieu0DongThiDoiChieuQuyBang0`; `ThuHoTachSoThuIT.doiChieuQuyKhopTienChungCuCongThuHo`, `ac050_ac118_baoCaoThuTuMySqlRaTepExcelDungTongVaTachThuHo` |
@@ -391,7 +391,7 @@ nhập lý do rồi xác nhận.
 | NT-03 | Hộ không đóng | Quỹ biển đảo 0; không chọn hình thức | Như NT-01 | Hiện "Đã lưu phiếu PT-… cho hộ A0601, không thu tiền."; cột "Đã ghi" hiện "Không đóng", khác quỹ chưa ghi vẫn là "Chưa thu" | S2, P3 | AC-023 | `DongGopServiceTest.ac023_ghi0dLaKhongDongVaKhongCanHinhThuc`; `PhieuThuDaoJdbcIT.ac023_phieuChi0dLaKhongDongVaKhongThuTien`; `PhieuThuServiceTest.k10_phieuToan0dThiBoHinhThucThanhToan` |
 | NT-04 | Ghi 0 cho quỹ đã có lần ghi | Sau NT-01, nhập 0 cho Quỹ vì người nghèo | Như NT-01 | Hiện "Hộ đã có lần ghi cho Quỹ vì người nghèo …, không ghi 0 đ được nữa."; không lập phiếu | S3 | AC-023 | `DongGopServiceTest.giaDinh29_khongGhi0dChoQuyDaCoLanGhi` |
 | NT-05 | Chưa chọn hộ | Không chọn hộ | Bấm "Lưu đóng góp" | Hiện "Vui lòng chọn hộ gia đình." | O2 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi`; `PhieuThuServiceTest.k1_chuaChonHoBiTuChoi` |
-| NT-06 | Không nhập quỹ nào | Mọi ô số tiền trống | Như NT-01 | Hiện "Nhập số tiền cho ít nhất một quỹ; ghi 0 nếu hộ không đóng." | Q3, S4 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi` |
+| NT-06 | Không nhập quỹ nào | Mọi ô số tiền trống | Như NT-01 | Hiện "Vui lòng nhập số tiền cho ít nhất một quỹ; ghi 0 nếu hộ không đóng." | Q3, S4 | AC-022 | `DongGopServiceTest.thieuDuLieuBiTuChoiTruocKhiGhi` |
 | NT-07 | Số tiền sai dạng | `-1`; `50,5`; `50 000`; `10.5`; `1.25.000`; `năm mươi nghìn`; `1.000.000.000.000` | Như NT-01 | Mọi ô sai bị viền đỏ, dưới ô hiện "Số tiền ghi theo đồng, ví dụ 10.500 hoặc 10500."; con trỏ về ô sai đầu tiên; không lập phiếu | S5 | AC-022 | `DongGopControllerTest.soAmChuVaDauPhayBiTuChoi`, `phanLeSauDauChamBiTuChoi`, `bienMuoiHaiChuSo`; `SoTienTest` |
 | NT-08 | Số tiền có dấu chấm hàng nghìn | `50.000`; `999.999.999.999` | Như NT-01 | Lưu đúng 50.000 đ; số 12 chữ số đọc được | S1 (biên) | AC-022 | `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`, `bienMuoiHaiChuSo` |
 | NT-09 | Có tiền mà chưa chọn hình thức | 1 đ; không chọn hình thức | Như NT-01 | Hiện "Vui lòng chọn hình thức thanh toán." | S1, P2 | AC-022 (AC-038) | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
@@ -407,6 +407,7 @@ nhập lý do rồi xác nhận.
 | NT-19 | Hộ cạnh tổng tiền | Hộ A0101 | Chọn hộ ở từng tab | Khung xác nhận ghi "Hộ A0101 – (tên chủ hộ)" cạnh tổng; chưa chọn hộ thì ghi "Chưa chọn hộ" | – | – | `CauBaoThuPhiTest.ghiHoCanhTongTien`; chạy tay |
 | NT-20 | Để trống Người nộp | Ô trống hoặc chỉ có dấu cách; sau đó đổi tên chủ hộ | Lưu phiếu, xem biên lai | Phiếu lưu tên chủ hộ lúc thu, đổi chủ hộ sau đó thì phiếu không đổi | – | Giả định 49 | `PhieuThuDaoJdbcIT.giaDinh49_deTrongNguoiNopThiLuuTenChuHoLucThu` |
 | NT-21 | Cột ngày giờ | Chuỗi ngày giờ dài nhất theo phông của ứng dụng | Mở Phiếu thu, Báo cáo thu, Nhật ký ở hai cỡ cửa sổ | Thấy đủ giờ phút, không có "…" | – | – | `CotNgayGioTest`; chạy tay |
+| NT-22 | Tải lại khi còn phiếu chưa rõ | Đã có câu "Chưa rõ phiếu PT-…" | Bấm "Tải lại" lúc chưa có mạng, rồi khi đã có mạng; đổi hộ | Câu "Đừng thu tiền lần nữa" vẫn còn; chỉ mất khi phiếu đã được kiểm xong | – | Giả định 76 | `CauBaoThuPhiTest.conPhieuChuaRoThiDocHongVanDanDungThuLai`; chạy tay |
 
 Nhận xét: mọi lớp và biên của tab Đóng góp tự nguyện đều có test tự động.
 Cột "Đã ghi" hiện nhãn bo tròn ("Chưa thu", "Không đóng", "Đã đóng") nên
@@ -564,6 +565,9 @@ Các bước chung: đăng nhập Quản trị viên, mở Báo cáo nhân khẩ
 | TT-05 | Xuất Excel | Danh sách có dữ liệu | Bấm "Xuất Excel" | Tệp đủ các cột | AC-100 | Đạt (22/12): [danh sách](anh/bo-sung/tt-05-danh-sach.png), [đã xuất](anh/bo-sung/tt-05-da-xuat.png) |
 | TT-06 | In nhiều trang | Danh sách dài hơn một trang | Bấm "In báo cáo" | Xem trước được từng trang rồi mới gửi máy in | AC-100 | Đạt (22/12): [trang 1](anh/bo-sung/tt-06-xem-truoc-trang-1.png), [trang 2](anh/bo-sung/tt-06-xem-truoc-trang-2.png), [trang 5](anh/bo-sung/tt-06-xem-truoc-trang-5.png), [trang PDF đã in](anh/bo-sung/tt-06-trang-da-in-1.png) |
 | TT-07 | Tạm vắng giữ như cũ | Mở màn lần đầu | Không chọn loại | Loại mặc định là Tạm vắng, kết quả như trước | AC-012 – AC-014 | Đạt (12/12) |
+| TT-08 | Lịch tiếng Việt trên Windows tiếng Anh | Máy đặt ngôn ngữ tiếng Anh (Mỹ) | Mở lịch ở một ô ngày; xem số tiền, diện tích; xuất Excel; nhập tệp CSV | Lịch ghi "Tháng 12", "Th 2" tới "CN", tuần bắt đầu từ Thứ Hai; số tiền "1.250.000 đ", diện tích "75,50 m²"; ô tiền trong Excel vẫn là số | – | `LauncherTest`; chạy tay |
+| TT-09 | Bảng khi không đọc được dữ liệu | Ngắt kết nối MySQL | Mở lần lượt các màn có bảng; nối lại rồi bấm "Tải lại" | Bảng ghi "Chưa tải được dữ liệu. Bấm “Tải lại” để thử lại.", không ghi "Chưa có…"; tải lại được thì câu này mất | – | `BangChuaTaiDuocTest`; chạy tay |
+| TT-10 | In báo cáo nhân khẩu nhiều trang | 47 người tạm trú, 47 người tạm vắng; có tên dài, ô trống, số giấy 16 ký tự | In ra Microsoft Print to PDF, khổ A4 ngang | Chữ từ 12 px; số giấy, CCCD, ngày trên một dòng; ô trống ghi "–"; mỗi trang có lại tiêu đề và "Trang i/n", không dòng nào bị cắt | – | `InBaoCaoNhanKhauTest.cotChuDaiChiaDeuPhanGiayConLai`; bản in kiểm tay |
 
 ## 4. Kiểm thử hộp trắng
 
@@ -590,10 +594,10 @@ rồi mở phiên làm việc. Đoạn mã rút gọn dưới đây có số nú
 String ten = tenDangNhap == null ? "" : tenDangNhap.strip(); // 1, 2, 3
 String mk = matKhau == null ? "" : matKhau;                  // 4, 5, 6
 if (ten.isEmpty()) {                                         // 7
-    loi.put(O.TEN_DANG_NHAP, "Nhập tên đăng nhập.");         // 8
+    loi.put(O.TEN_DANG_NHAP, "Vui lòng nhập tên đăng nhập."); // 8
 }
 if (mk.isEmpty()) {                                          // 9
-    loi.put(O.MAT_KHAU, "Nhập mật khẩu.");                   // 10
+    loi.put(O.MAT_KHAU, "Vui lòng nhập mật khẩu.");      // 10
 }
 if (!loi.isEmpty()) {                                        // 11
     throw new LoiNhapLieu(loi);                              // 12
@@ -850,7 +854,7 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-007 | AC-024 | Nhiều quỹ lưu riêng từng dòng | `DongGopServiceTest.ac024_nhieuQuyLuuRiengTungDongTrongMotPhieu`; `PhieuThuDaoJdbcIT.ac024_nhieuQuyMotPhieuLuuRiengTungDong` | |
 | US-010 | AC-030 | Mã phòng có thì hiện hộ và các khoản chưa đóng | `TraCuuPhiServiceTest.thuQuyTimTheoMaCanHoVaTenKhongDau`, `layCongNoBoQuaKhoanKhongDongVaTinhDungTong`; `TraCuuPhiDaoJdbcIT.traCuuGomHoChuyenDiConNoVaBoQuaKhoanKhongDong`; `TraCuuPhiControllerTest.ac030_motHoKhopThiTuChon`, `ac030_nhieuHoThiChonHoDungMaDaGo` | Thu phí, tab Tra cứu phí: gõ mã căn hộ, Enter; bảng dưới hiện các khoản chưa đóng và tổng còn nợ |
 | US-010 | AC-031 | Mã phòng không có thì báo "Không tìm thấy hộ" | `TraCuuPhiControllerTest.ac031_khongCoHoKhopBaoKhongTimThayPhong` | Gõ mã không có: dưới ô tìm hiện "Không tìm thấy hộ …" |
-| US-010 | AC-032 | Kết quả dưới 3 giây | `HieuNangTraCuuIT.traCuuPhiDuoi3Giay` (500 hộ, 12 tháng đã chốt) | Đo từ lúc bấm "Tra cứu" tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
+| US-010 | AC-032 | Kết quả dưới 3 giây | `HieuNangTraCuuIT.traCuuPhiDuoi3Giay` (500 hộ, 12 tháng đã chốt) | Đo từ lúc gõ xong mã căn hộ tới khi bảng hiện, trên dữ liệu mẫu `seed.sql` (NFR-005) |
 | US-014 | AC-041 | Hủy trong ngày kèm lý do, khôi phục công nợ | `PhieuThuHuyIT.ac041_huyThiCongNoVaSoLieuThuTroLaiNhuChuaThu`; `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy` | HP-01, HP-02 |
 | US-014 | AC-042 | Phiếu ngày trước không hủy được | `PhieuThuHuyIT.ac042_phieuNgayTruocKhongHuyDuocKeCaQuanTri` | HP-03 |
 | US-014 | AC-043 | Giữ phiếu hủy kèm người hủy | `PhieuThuHuyIT.ac043_phieuHuyConNguyenKemNguoiHuyThoiDiemLyDoVaNhatKy` | HP-04, HP-05 |

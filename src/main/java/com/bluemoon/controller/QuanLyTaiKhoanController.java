@@ -9,6 +9,7 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.PhienDangNhap;
 import com.bluemoon.service.TaiKhoanService;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
@@ -94,8 +95,10 @@ public class QuanLyTaiKhoanController {
         try {
             bangTaiKhoan.getItems().setAll(
                     taiKhoanService.danhSachTaiKhoan());
+            CotBang.daTai(bangTaiKhoan);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangTaiKhoan.getItems().clear();
+            CotBang.chuaTaiDuoc(bangTaiKhoan, CotBang.CHUA_TAI_MO_LAI);
             hienThongBao(loi.getMessage(), KIEU_LOI);
             return;
         }

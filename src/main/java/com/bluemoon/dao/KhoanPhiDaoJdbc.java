@@ -450,7 +450,7 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
 
                 if (nguoiDung != null && nhatKyDao != null) {
                     nhatKyDao.ghi(conn, nguoiDung, ThaoTac.SUA_DON_GIA,
-                            "Khoản phí: " + tenKhoan, noiDungNhatKy);
+                            "Khoản thu: " + tenKhoan, noiDungNhatKy);
                 }
                 conn.commit();
             } catch (SQLException | RuntimeException e) {

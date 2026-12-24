@@ -7,6 +7,7 @@ import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.XuatExcel;
 import java.io.File;
@@ -51,6 +52,12 @@ public class BaoCaoThuController {
     @FXML private TableColumn<DongBaoCaoThu, String> cotTong;
     @FXML private TableColumn<DongBaoCaoThu, String> cotNgayThu;
 
+    /** Bảng hẹp hơn mức này thì cột Ngày thu xếp hai dòng. */
+    private static final double BANG_HEP = 800;
+
+    /** Bề rộng cột Ngày thu khi xếp hai dòng: vừa đủ "dd/MM/yyyy". */
+    private static final double NGAY_THU_HAI_DONG = 112;
+
     @FXML
     private void initialize() {
         thongBao.managedProperty().bind(thongBao.visibleProperty());
@@ -68,6 +75,12 @@ public class BaoCaoThuController {
                 soTien(d.getValue().tongTien())));
         cotNgayThu.setCellValueFactory(d -> new SimpleStringProperty(
                 DINH_DANG_NGAY.format(d.getValue().thoiDiem())));
+        // Bảng hẹp: ngày, giờ xếp hai dòng để nhường chỗ cho tên chủ hộ.
+        CotBang.hienDuNoiDung(cotNgayThu);
+        double rongNgayThu = cotNgayThu.getPrefWidth();
+        bang.widthProperty().addListener((o, cu, moi) ->
+                cotNgayThu.setPrefWidth(moi.doubleValue() < BANG_HEP
+                        ? NGAY_THU_HAI_DONG : rongNgayThu));
 
         YearMonth hienTai = YearMonth.now();
         oThang.setConverter(new StringConverter<>() {
@@ -89,6 +102,7 @@ public class BaoCaoThuController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             oThang.getItems().setAll(hienTai);
             oThang.setValue(hienTai);
+            CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             hienLoi(loi.getMessage());
         }
         oThang.valueProperty().addListener((o, cu, moi) -> xemThang());
@@ -99,6 +113,7 @@ public class BaoCaoThuController {
         try {
             YearMonth thang = oThang.getValue();
             BaoCaoThu baoCao = service.taoBaoCao(thang);
+            CotBang.daTai(bang);
             bang.getItems().setAll(baoCao.cacPhieu());
             hienDoiChieuQuy(baoCao.doiChieuQuy());
             hienThongBao(baoCao.coDuLieu() ? moTaKetQua(baoCao)
@@ -106,6 +121,7 @@ public class BaoCaoThuController {
             return baoCao;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             doiChieuQuy.setVisible(false);
             hienLoi(loi.getMessage());
             return null;

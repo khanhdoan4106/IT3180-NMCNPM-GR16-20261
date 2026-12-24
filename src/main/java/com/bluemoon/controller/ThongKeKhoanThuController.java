@@ -9,10 +9,12 @@ import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.ThongKeKhoanThuService;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.LoiDuoiO;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import javafx.beans.property.StringProperty;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.FXCollections;
@@ -96,6 +98,7 @@ public class ThongKeKhoanThuController {
         nhanTong.setText("–");
         nhanDot.setText("");
         thongBao.setText("");
+        LoiDuoiO.an(chonThang);
         if (khoan == null) {
             chonThang.setDisable(true);
             return;
@@ -122,17 +125,21 @@ public class ThongKeKhoanThuController {
         }
     }
 
+    private static void baoThieu(ComboBox<?> o, String cau) {
+        LoiDuoiO.hienCacO(Map.of(o, o), k -> cau, null);
+    }
+
     @FXML
     private void thongKe() {
         KhoanPhi khoan = chonKhoan.getValue();
         if (khoan == null) {
-            thongBao.setText("Vui lòng chọn khoản thu.");
+            baoThieu(chonKhoan, "Vui lòng chọn khoản thu.");
             return;
         }
         YearMonth thang = khoan.loai() == LoaiKhoanPhi.BAT_BUOC
                 ? chonThang.getValue() : null;
         if (khoan.loai() == LoaiKhoanPhi.BAT_BUOC && thang == null) {
-            thongBao.setText("Vui lòng chọn tháng đã chốt công nợ.");
+            baoThieu(chonThang, "Vui lòng chọn tháng đã chốt.");
             return;
         }
         try {

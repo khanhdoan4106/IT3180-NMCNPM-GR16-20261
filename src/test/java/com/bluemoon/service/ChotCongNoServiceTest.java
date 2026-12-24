@@ -248,7 +248,7 @@ class ChotCongNoServiceTest {
 
         LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
                 () -> service.chot(THANG_11));
-        assertEquals("Chưa có khoản phí bắt buộc cho tháng 11/2026.",
+        assertEquals("Chưa có khoản thu bắt buộc cho tháng 11/2026.",
                 loi.getMessage());
         assertEquals(0, phaiNopDao.soLanGhi);
     }

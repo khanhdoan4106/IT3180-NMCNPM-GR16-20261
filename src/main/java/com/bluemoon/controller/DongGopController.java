@@ -97,8 +97,6 @@ public class DongGopController {
 
     /** Ô số tiền theo mã quỹ, đúng thứ tự trên màn hình. */
     private final Map<Integer, TextField> oTheoQuy = new LinkedHashMap<>();
-    /** Dòng báo lỗi dưới từng ô số tiền, theo mã quỹ. */
-    private final Map<Integer, Label> loiTheoQuy = new LinkedHashMap<>();
     private final Map<Integer, KhoanPhi> quyTheoMa = new LinkedHashMap<>();
     /**
      * Các phần của từng hàng quỹ: tên, thời gian, mức đóng, trạng thái, ô
@@ -204,7 +202,6 @@ public class DongGopController {
             return hang != null && hang > 0;
         });
         oTheoQuy.clear();
-        loiTheoQuy.clear();
         quyTheoMa.clear();
         hangQuy.clear();
         for (KhoanPhi quy : cacQuy) {
@@ -217,13 +214,6 @@ public class DongGopController {
             o.setOnAction(e -> luu());
             theoDoi(o.textProperty(), this::capNhatTong);
             oTheoQuy.put(quy.id(), o);
-            Label loi = new Label();
-            loi.getStyleClass().add("thong-bao-loi");
-            loi.setWrapText(true);
-            loi.setMinHeight(Region.USE_PREF_SIZE);
-            loi.setVisible(false);
-            loi.managedProperty().bind(loi.visibleProperty());
-            loiTheoQuy.put(quy.id(), loi);
             Label trangThai = giuRong(new Label());
             trangThai.setId("trangThai" + quy.id());
             Label ten = new Label(quy.ten());
@@ -238,7 +228,7 @@ public class DongGopController {
                 giuRong(new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
                         + Ngay.dinhDang(quy.denNgay()))),
                 giuRong(new Label(mucDong(quy))), trangThai,
-                new VBox(4, o, nhanMucDeNghi(quy, o), loi), nhanO});
+                new VBox(4, o, nhanMucDeNghi(quy, o)), nhanO});
         }
         xepLuoi();
         lblKhongCoQuy.setVisible(cacQuy.isEmpty());
@@ -377,15 +367,8 @@ public class DongGopController {
     public void luu() {
         anThongBao();
         HoGiaDinh ho = oHo.getValue();
-        if (ho == null) {
-            hienLoi("Vui lòng chọn hộ gia đình.");
-            oHo.requestFocus();
-            GiaoDienChung.cuonToiDau(cuon);
-            return;
-        }
-        anLoiCacO();
         Map<Integer, BigDecimal> soTien = new LinkedHashMap<>();
-        TextField oSaiDau = null;
+        Map<TextField, String> oSai = new LinkedHashMap<>();
         for (Map.Entry<Integer, TextField> muc : oTheoQuy.entrySet()) {
             TextField o = muc.getValue();
             String chu = o.getText();
@@ -394,27 +377,14 @@ public class DongGopController {
             }
             BigDecimal so = docSoTien(chu);
             if (so == null) {
-                // Báo dưới mọi ô sai, đưa con trỏ về ô sai đầu tiên.
-                o.getStyleClass().add(KIEU_O_SAI);
-                Label loi = loiTheoQuy.get(muc.getKey());
-                loi.setText(ThuTienController.cauSaiTienQuy(
+                oSai.put(o, ThuTienController.cauSaiTienQuy(
                         quyTheoMa.get(muc.getKey()).ten()));
-                loi.setVisible(true);
-                if (oSaiDau == null) {
-                    oSaiDau = o;
-                }
-                continue;
+            } else {
+                soTien.put(muc.getKey(), so);
             }
-            soTien.put(muc.getKey(), so);
         }
-        if (oSaiDau != null) {
-            oSaiDau.requestFocus();
-            // Ô và câu báo dưới ô nằm chung một khối.
-            GiaoDienChung.cuonToi(cuon, oSaiDau.getParent());
-            return;
-        }
-        if (CauBaoThuPhi.baoThieuHinhThuc(oHinhThuc, soTien.values().stream()
-                .reduce(BigDecimal.ZERO, BigDecimal::add), cuon)) {
+        if (CauBaoThuPhi.baoOSai(oHo, oSai, oHinhThuc, soTien.values()
+                .stream().reduce(BigDecimal.ZERO, BigDecimal::add), cuon)) {
             return;
         }
         boolean coPhieuCho = PhieuThuService.phieuChuaRo().isPresent();
@@ -469,7 +439,7 @@ public class DongGopController {
     @FXML
     public void nhapLai() {
         anThongBao();
-        anLoiCacO();
+        oTheoQuy.values().forEach(LoiDuoiO::an);
         xoaFormDaLuu();
         nhacPhieuChuaRo();
     }
@@ -484,15 +454,6 @@ public class DongGopController {
         capNhatTong();
     }
 
-    private void anLoiCacO() {
-        for (TextField o : oTheoQuy.values()) {
-            o.getStyleClass().remove(KIEU_O_SAI);
-        }
-        for (Label loi : loiTheoQuy.values()) {
-            loi.setVisible(false);
-        }
-    }
-
     /**
      * Đọc số tiền trong ô theo {@link SoTien#doc(String)}.
      *
@@ -502,10 +463,14 @@ public class DongGopController {
         return SoTien.doc(chuoi);
     }
 
+    /** Còn phiếu chưa rõ thì câu nhắc phiếu đó vẫn ở lại. */
     private void anThongBao() {
-        thongBaoLoi.setVisible(false);
+        String nhac = CauBaoThuPhi.nhacPhieuChuaRo();
+        thongBaoLoi.setText(nhac);
+        thongBaoLoi.setVisible(nhac != null);
         thongBaoThanhCong.setVisible(false);
         nutInBienLai.setVisible(false);
+        LoiDuoiO.an(oHo);
         LoiDuoiO.an(oHinhThuc);
     }
 

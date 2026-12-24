@@ -74,9 +74,11 @@ public class NhatKyController {
         try {
             bangNhatKy.setItems(FXCollections.observableArrayList(
                     nhatKyService.xemMoiNhat()));
+            CotBang.daTai(bangNhatKy);
             thongBaoLoi.setVisible(false);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangNhatKy.getItems().clear();
+            CotBang.chuaTaiDuoc(bangNhatKy);
             thongBaoLoi.setText(loi.getMessage());
             thongBaoLoi.setVisible(true);
         }

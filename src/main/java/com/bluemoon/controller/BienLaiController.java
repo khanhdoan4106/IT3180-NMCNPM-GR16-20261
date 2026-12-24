@@ -27,8 +27,8 @@ import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.ButtonBar;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
@@ -123,11 +123,14 @@ public class BienLaiController {
         try {
             BienLai chon = bangPhieu.getSelectionModel().getSelectedItem();
             cacPhieu.setAll(bienLai.danhSachMoiNhat());
+            CotBang.daTai(bangPhieu);
             bangPhieu.getSelectionModel().clearSelection();
             if (chon != null) {
                 CotBang.chonDong(bangPhieu, p -> p.id() == chon.id());
             }
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
+            cacPhieu.clear();
+            CotBang.chuaTaiDuoc(bangPhieu);
             hienLoi(e.getMessage());
         }
     }
@@ -189,7 +192,7 @@ public class BienLaiController {
         if (lyDo.isEmpty() || !HopThoai.xacNhan(
                 "Hủy phiếu " + chon.soBienLai() + "?",
                 "Phiếu của hộ " + chon.maCanHo() + ", số tiền "
-                + tien(chon.tongTien()) + ". Các khoản phí trong phiếu trở "
+                + tien(chon.tongTien()) + ". Các khoản thu trong phiếu trở "
                 + "lại chưa đóng, tiền đóng góp trong phiếu không còn được "
                 + "tính. Phiếu vẫn được lưu và không khôi phục lại được.",
                 "Hủy phiếu", "Không hủy")) {
@@ -229,11 +232,9 @@ public class BienLaiController {
         loi.managedProperty().bind(loi.textProperty().isNotEmpty());
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
-        Label moTaPhieu = new Label(moTaPhieuHuy(phieu)
-                + "\nÔ có dấu * là bắt buộc.");
-        moTaPhieu.setWrapText(true);
-        moTaPhieu.setMinHeight(Region.USE_PREF_SIZE);
-        VBox noiDung = new VBox(8, moTaPhieu, nhanLyDo, oLyDo, loi);
+        VBox noiDung = new VBox(8, HopThoai.phanDau("Hủy phiếu thu",
+                moTaPhieuHuy(phieu) + "\nÔ có dấu * là bắt buộc."),
+                nhanLyDo, oLyDo, loi);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
         HopThoai.ganKieu(hopThoai);

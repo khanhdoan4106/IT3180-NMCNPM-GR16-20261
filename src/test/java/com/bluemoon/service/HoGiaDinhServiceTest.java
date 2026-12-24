@@ -574,9 +574,9 @@ class HoGiaDinhServiceTest {
                 () -> service.suaHoGiaDinh(new YeuCauSuaHo(
                         7, LoaiCanHo.CAN_HO, null, null, null,
                         LocalDate.of(2026, 1, 1))));
-        assertEquals("Không được để trống tầng.",
+        assertEquals("Vui lòng nhập tầng.",
                 thieu.loiCua(HoGiaDinhService.O.TANG));
-        assertEquals("Không được để trống diện tích.",
+        assertEquals("Vui lòng nhập diện tích.",
                 thieu.loiCua(HoGiaDinhService.O.DIEN_TICH));
         assertNull(thieu.loiCua(HoGiaDinhService.O.LOAI_CAN_HO));
 

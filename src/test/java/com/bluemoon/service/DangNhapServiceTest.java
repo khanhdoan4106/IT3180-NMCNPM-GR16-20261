@@ -172,8 +172,9 @@ class DangNhapServiceTest {
     void deTrongBaoTheoTungO() {
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.dangNhap("  ", ""));
-        assertEquals("Nhập tên đăng nhập.", loi.loiCua(O.TEN_DANG_NHAP));
-        assertEquals("Nhập mật khẩu.", loi.loiCua(O.MAT_KHAU));
+        assertEquals("Vui lòng nhập tên đăng nhập.",
+                loi.loiCua(O.TEN_DANG_NHAP));
+        assertEquals("Vui lòng nhập mật khẩu.", loi.loiCua(O.MAT_KHAU));
         assertTrue(daKiemTra.isEmpty());
     }
 
@@ -181,7 +182,8 @@ class DangNhapServiceTest {
     void chiTrongTenThiChiBaoOTen() {
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.dangNhap("   ", "Admin@123"));
-        assertEquals("Nhập tên đăng nhập.", loi.loiCua(O.TEN_DANG_NHAP));
+        assertEquals("Vui lòng nhập tên đăng nhập.",
+                loi.loiCua(O.TEN_DANG_NHAP));
         assertEquals(null, loi.loiCua(O.MAT_KHAU));
         assertTrue(daKiemTra.isEmpty());
     }
@@ -190,7 +192,7 @@ class DangNhapServiceTest {
     void chiTrongMatKhauThiChiBaoOMatKhau() {
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.dangNhap("admin", ""));
-        assertEquals("Nhập mật khẩu.", loi.loiCua(O.MAT_KHAU));
+        assertEquals("Vui lòng nhập mật khẩu.", loi.loiCua(O.MAT_KHAU));
         assertEquals(null, loi.loiCua(O.TEN_DANG_NHAP));
         assertTrue(daKiemTra.isEmpty());
     }
@@ -199,10 +201,11 @@ class DangNhapServiceTest {
     void nullDuocXuLyNhuDeTrong() {
         LoiNhapLieu loiTen = assertThrows(LoiNhapLieu.class,
                 () -> service.dangNhap(null, "Admin@123"));
-        assertEquals("Nhập tên đăng nhập.", loiTen.loiCua(O.TEN_DANG_NHAP));
+        assertEquals("Vui lòng nhập tên đăng nhập.",
+                loiTen.loiCua(O.TEN_DANG_NHAP));
         LoiNhapLieu loiMk = assertThrows(LoiNhapLieu.class,
                 () -> service.dangNhap("admin", null));
-        assertEquals("Nhập mật khẩu.", loiMk.loiCua(O.MAT_KHAU));
+        assertEquals("Vui lòng nhập mật khẩu.", loiMk.loiCua(O.MAT_KHAU));
     }
 
     @Test

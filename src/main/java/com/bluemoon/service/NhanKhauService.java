@@ -241,22 +241,22 @@ public class NhanKhauService {
     private void kiemTraTruongBatBuoc(YeuCauThemNhanKhau yc) {
         Map<O, String> thieu = new LinkedHashMap<>();
         if (yc.hoId() <= 0) {
-            thieu.put(O.HO, "hộ gia đình");
+            thieu.put(O.HO, "chọn hộ gia đình");
         }
         if (yc.hoTen() == null || yc.hoTen().isBlank()) {
-            thieu.put(O.HO_TEN, "họ tên");
+            thieu.put(O.HO_TEN, "nhập họ tên");
         }
         if (yc.ngaySinh() == null) {
-            thieu.put(O.NGAY_SINH, "ngày sinh");
+            thieu.put(O.NGAY_SINH, "chọn ngày sinh");
         }
         if (yc.gioiTinh() == null || yc.gioiTinh().isBlank()) {
-            thieu.put(O.GIOI_TINH, "giới tính");
+            thieu.put(O.GIOI_TINH, "chọn giới tính");
         }
         if (yc.quanHe() == null || yc.quanHe().isBlank()) {
-            thieu.put(O.QUAN_HE, "quan hệ");
+            thieu.put(O.QUAN_HE, "chọn quan hệ");
         }
         if (yc.loaiCuTru() == null) {
-            thieu.put(O.LOAI_CU_TRU, "loại cư trú");
+            thieu.put(O.LOAI_CU_TRU, "chọn loại cư trú");
         }
         LoiNhapLieu.baoThieu(thieu);
     }

@@ -3,6 +3,7 @@ package com.bluemoon.controller;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.PhienDangNhap;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 
@@ -23,6 +24,9 @@ public class ManTaiKhoanController {
     private QuanLyTaiKhoanController quanLyController;
 
     @FXML
+    private Label moTaTrang;
+
+    @FXML
     private void initialize() {
         boolean laQuanTri = PhienDangNhap.nguoiDung()
                 .map(n -> n.vaiTro() == VaiTro.QUAN_TRI).orElse(false);
@@ -30,6 +34,13 @@ public class ManTaiKhoanController {
             cacTab.getTabs().removeAll(tabQuanLy, tabTaoTaiKhoan);
             return;
         }
+        String moTaCuaToi = moTaTrang.getText();
+        moTaTrang.textProperty().bind(cacTab.getSelectionModel()
+                .selectedItemProperty().map(tab -> tab == tabQuanLy
+                        ? "Đổi vai trò, đặt lại mật khẩu, khóa hoặc mở khóa "
+                        + "tài khoản của người dùng."
+                        : tab == tabTaoTaiKhoan
+                        ? "Tạo tài khoản cho người dùng mới." : moTaCuaToi));
         // Mở tab Quản lý thì đọc lại danh sách (vd vừa tạo tài khoản ở
         // tab Tạo tài khoản).
         tabQuanLy.setOnSelectionChanged(e -> {

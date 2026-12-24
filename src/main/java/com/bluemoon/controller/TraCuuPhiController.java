@@ -7,6 +7,7 @@ import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
+import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -39,7 +40,7 @@ public class TraCuuPhiController {
     private static final String CHUA_CHON_HO =
             "Chọn một hộ ở bảng trên để xem công nợ.";
     private static final String HET_NO =
-            "Hộ không còn khoản phí bắt buộc nào chưa đóng.";
+            "Hộ không còn khoản thu bắt buộc nào chưa đóng.";
 
     private final TraCuuPhiService service;
 
@@ -169,6 +170,7 @@ public class TraCuuPhiController {
     private void taiDanhSachHo(String tuKhoa) {
         try {
             List<HoTraCuuPhi> ds = service.timHo(tuKhoa);
+            CotBang.daTai(bangHo);
             bangHo.getItems().setAll(ds);
             boolean coTuKhoa = tuKhoa != null && !tuKhoa.isBlank();
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(), coTuKhoa
@@ -196,6 +198,12 @@ public class TraCuuPhiController {
                 xoaChiTietCongNo();
             }
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            bangHo.getItems().clear();
+            xoaChiTietCongNo();
+            lblKhongThay.setVisible(false);
+            nhanSoDong.setText("");
+            CotBang.chuaTaiDuoc(bangHo);
+            CotBang.chuaTaiDuoc(bangKhoanNo);
             hienLoi(CauBaoThuPhi.khiDoc(loi));
         }
     }
@@ -218,10 +226,14 @@ public class TraCuuPhiController {
         }
         try {
             KetQuaCongNo kq = service.layCongNoCuaHo(ho.hoId());
+            CotBang.daTai(bangKhoanNo);
             bangKhoanNo.setPlaceholder(new Label(HET_NO));
             bangKhoanNo.getItems().setAll(kq.cacKhoanNo());
             nhanTongCongNo.setText(dinhDangTien(kq.tongNo()));
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            bangKhoanNo.getItems().clear();
+            nhanTongCongNo.setText("–");
+            CotBang.chuaTaiDuoc(bangKhoanNo);
             hienLoi(CauBaoThuPhi.khiDoc(loi));
         }
     }
@@ -229,6 +241,7 @@ public class TraCuuPhiController {
     private void xoaChiTietCongNo() {
         nhanHoDangChon.setText("CÔNG NỢ CỦA HỘ");
         nhanCanhBaoChuyenDi.setVisible(false);
+        CotBang.daTai(bangKhoanNo);
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         bangKhoanNo.getItems().clear();
         nhanTongCongNo.setText(dinhDangTien(BigDecimal.ZERO));

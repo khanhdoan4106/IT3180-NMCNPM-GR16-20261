@@ -52,7 +52,7 @@
                                wrapText="true" minHeight="-Infinity" visible="false"/>
                     </VBox>
                     <Label fx:id="nhanTrangThaiThang"
-                           styleClass="nhan-trang-thai, canh-bao"
+                           styleClass="nhan-trang-thai, canh-bao" visible="false"
                            minWidth="-Infinity"/>
                     <Label fx:id="lblTrangThaiThang" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
@@ -98,16 +98,16 @@
                         <TableColumn fx:id="cotKhoan" styleClass="cot-nhan-dien" text="Khoản thu"
                                      prefWidth="105" minWidth="102"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích&#10;/ số xe"
-                                     prefWidth="98" minWidth="98" maxWidth="98"
+                                     prefWidth="108" minWidth="108" maxWidth="108"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotDonGia" text="Đơn giá"
                                      prefWidth="142" minWidth="142" maxWidth="142"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
-                                     prefWidth="130" minWidth="130" maxWidth="130"
+                                     prefWidth="142" minWidth="142" maxWidth="142"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="130" minWidth="130" maxWidth="130"
+                                     prefWidth="142" minWidth="142" maxWidth="142"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotGhiChu" text="Ghi chú"
                                      prefWidth="80" minWidth="75"/>

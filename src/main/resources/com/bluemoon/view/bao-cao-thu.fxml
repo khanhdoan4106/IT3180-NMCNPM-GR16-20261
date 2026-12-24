@@ -54,9 +54,9 @@
                              styleClass="cot-so"/>
                 <TableColumn fx:id="cotBienLai" text="Số biên lai"
                              prefWidth="158"/>
-                <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
-                             prefWidth="72"/>
-                <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="220" minWidth="100"/>
+                <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
+                             prefWidth="96"/>
+                <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="220" minWidth="130"/>
                 <TableColumn fx:id="cotTong" text="Tiền chung cư"
                              prefWidth="142" styleClass="cot-so"/>
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"

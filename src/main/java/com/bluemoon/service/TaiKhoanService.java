@@ -137,16 +137,16 @@ public class TaiKhoanService {
         Map<O, String> loi = new LinkedHashMap<>();
 
         if (ten.isEmpty()) {
-            loi.put(O.TEN_DANG_NHAP, "Nhập tên đăng nhập.");
+            loi.put(O.TEN_DANG_NHAP, "Vui lòng nhập tên đăng nhập.");
         } else if (!MAU_TEN_DANG_NHAP.matcher(ten).matches()) {
             loi.put(O.TEN_DANG_NHAP, "Tên đăng nhập dài 3–50 ký tự, chỉ gồm "
                     + "chữ không dấu, chữ số, dấu chấm hoặc gạch dưới.");
         }
         kiemHoTen(hoTenGon, loi);
         if (vaiTro == null) {
-            loi.put(O.VAI_TRO, "Chọn vai trò.");
+            loi.put(O.VAI_TRO, "Vui lòng chọn vai trò.");
         }
-        kiemMatKhau(mk, "Nhập mật khẩu.", loi);
+        kiemMatKhau(mk, "Vui lòng nhập mật khẩu.", loi);
         if (!loi.containsKey(O.MAT_KHAU) && !mk.equals(nhapLai)) {
             loi.put(O.NHAP_LAI_MAT_KHAU, "Mật khẩu nhập lại chưa khớp.");
         }
@@ -242,9 +242,9 @@ public class TaiKhoanService {
         String moi = matKhauMoi == null ? "" : matKhauMoi;
         Map<O, String> loi = new LinkedHashMap<>();
         if (cu.isEmpty()) {
-            loi.put(O.MAT_KHAU_CU, "Nhập mật khẩu hiện tại.");
+            loi.put(O.MAT_KHAU_CU, "Vui lòng nhập mật khẩu hiện tại.");
         }
-        kiemMatKhau(moi, "Nhập mật khẩu mới.", loi);
+        kiemMatKhau(moi, "Vui lòng nhập mật khẩu mới.", loi);
         if (!loi.containsKey(O.MAT_KHAU) && !cu.isEmpty()
                 && moi.equals(cu)) {
             loi.put(O.MAT_KHAU, "Mật khẩu mới phải khác mật khẩu hiện tại.");
@@ -404,7 +404,7 @@ public class TaiKhoanService {
 
     private static void kiemHoTen(String hoTen, Map<O, String> loi) {
         if (hoTen.isEmpty()) {
-            loi.put(O.HO_TEN, "Nhập họ tên người dùng.");
+            loi.put(O.HO_TEN, "Vui lòng nhập họ tên người dùng.");
         } else if (hoTen.length() > HO_TEN_TOI_DA) {
             loi.put(O.HO_TEN, "Họ tên dài tối đa " + HO_TEN_TOI_DA
                     + " ký tự.");

@@ -3,6 +3,7 @@ package com.bluemoon.util;
 import java.util.function.Function;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
+import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.geometry.Bounds;
 import javafx.geometry.Insets;
@@ -47,6 +48,10 @@ public final class GiaoDienChung {
 
     /** Khoảng cách thêm trước nút nguy hiểm, tính bằng điểm ảnh. */
     private static final double TACH_NUT_NGUY_HIEM = 16;
+
+    /** Ô chọn đang hiện chữ gợi ý: tô màu chữ phụ, khác giá trị đã chọn. */
+    private static final PseudoClass LA_GOI_Y =
+            PseudoClass.getPseudoClass("goi-y");
 
     private GiaoDienChung() {
     }
@@ -280,6 +285,7 @@ public final class GiaoDienChung {
             @Override
             protected void updateItem(T muc, boolean trong) {
                 super.updateItem(muc, trong);
+                pseudoClassStateChanged(LA_GOI_Y, trong || muc == null);
                 if (trong || muc == null) {
                     setText(oChon.getPromptText());
                 } else {
@@ -327,7 +333,9 @@ public final class GiaoDienChung {
             return;
         }
         trangTri(goc);
-        if (goc instanceof Parent cha) {
+        if (goc instanceof ComboBox<?> oChon) {
+            giuGoiY(oChon);
+        } else if (goc instanceof Parent cha) {
             cha.getChildrenUnmodifiable()
                     .forEach(GiaoDienChung::apDungHopThoai);
         }

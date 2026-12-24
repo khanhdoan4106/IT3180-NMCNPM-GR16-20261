@@ -1,8 +1,8 @@
 package com.bluemoon.controller;
 
+import com.bluemoon.config.ThongTinThuPhi;
 import com.bluemoon.dao.DotThuDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
-import com.bluemoon.config.ThongTinThuPhi;
 import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.ThongBaoPhiDaoJdbc;
 import com.bluemoon.model.DongThongBaoPhi;
@@ -206,6 +206,7 @@ public class ThongBaoPhiController {
         try {
             List<YearMonth> cacThang = service.danhSachThangDaChot();
             cboThang.setItems(FXCollections.observableArrayList(cacThang));
+            CotBang.daTai(bangHo);
             if (cacThang.isEmpty()) {
                 cboThang.setValue(null);
                 nutInTatCa.setDisable(true);
@@ -228,6 +229,7 @@ public class ThongBaoPhiController {
             }
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
+            CotBang.chuaTaiDuoc(bangHo);
             nhanSoDong.setText("");
             nutInTatCa.setDisable(true);
             hienLoi(e.getMessage());
@@ -299,6 +301,7 @@ public class ThongBaoPhiController {
                     + d.ngayChot().format(GIO_CHOT) + ".").orElse(""));
             List<HoThongBaoPhi> ds = service.danhSachHo(thang,
                     oTimKiem.getText(), oHienDaChuyenDi.isSelected());
+            CotBang.daTai(bangHo);
             CotBang.napGiuCho(bangHo, ds, HoThongBaoPhi::hoId);
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
                     oTimKiem.getText().isBlank() ? ds.size()
@@ -318,6 +321,7 @@ public class ThongBaoPhiController {
                     oTimKiem.getText(), "Tháng này không có hộ nào.", "hộ"));
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl e) {
             bangHo.getItems().clear();
+            CotBang.chuaTaiDuoc(bangHo);
             nhanSoDong.setText("");
             lblTongBang.setText("");
             hienLoi(e.getMessage());
@@ -328,7 +332,7 @@ public class ThongBaoPhiController {
         Dialog<Void> hopThoai = new Dialog<>();
         hopThoai.setTitle("Xem trước thông báo phí – Hộ " + tb.maCanHo());
         ButtonType loaiIn = new ButtonType(
-                "In thông báo", ButtonBar.ButtonData.OK_DONE);
+                "In", ButtonBar.ButtonData.OK_DONE);
         hopThoai.getDialogPane().getButtonTypes().addAll(loaiIn,
                 new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
 
@@ -511,7 +515,7 @@ public class ThongBaoPhiController {
         String thangStr = tenThang(tb.thang());
         List<DongIn> ds = new ArrayList<>();
         if (!tb.cacKhoanThangNay().isEmpty()) {
-            themMuc(ds, "CÁC KHOẢN PHÍ THÁNG " + thangStr,
+            themMuc(ds, "CÁC KHOẢN THU THÁNG " + thangStr,
                     tb.cacKhoanThangNay(), false, rong);
             ds.add(new DongIn(hangTong("Cộng tháng " + thangStr + ":",
                     SoTien.dinhDangDong(tb.tongThangNay()), false), false));

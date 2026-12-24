@@ -99,10 +99,10 @@ public class DangNhapService {
         String mk = matKhau == null ? "" : matKhau;
         Map<O, String> loi = new LinkedHashMap<>();
         if (ten.isEmpty()) {
-            loi.put(O.TEN_DANG_NHAP, "Nhập tên đăng nhập.");
+            loi.put(O.TEN_DANG_NHAP, "Vui lòng nhập tên đăng nhập.");
         }
         if (mk.isEmpty()) {
-            loi.put(O.MAT_KHAU, "Nhập mật khẩu.");
+            loi.put(O.MAT_KHAU, "Vui lòng nhập mật khẩu.");
         }
         if (!loi.isEmpty()) {
             throw new LoiNhapLieu(loi);

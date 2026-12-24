@@ -228,7 +228,7 @@ class KhoanPhiDaoJdbcIT {
         assertFalse(danhSach.isEmpty());
         NhatKy nk = danhSach.get(0);
         assertEquals(ThaoTac.SUA_DON_GIA, nk.thaoTac());
-        assertEquals("Khoản phí: Phí quản lý chung cư", nk.doiTuong());
+        assertEquals("Khoản thu: Phí quản lý chung cư", nk.doiTuong());
         assertEquals("Đổi đơn giá từ 7.000 đ/m² thành 8.000 đ/m²",
                 nk.noiDung());
     }

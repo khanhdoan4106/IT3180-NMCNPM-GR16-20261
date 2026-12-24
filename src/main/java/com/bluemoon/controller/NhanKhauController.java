@@ -1,6 +1,5 @@
 package com.bluemoon.controller;
 
-
 import com.bluemoon.dao.BienDongNhanKhauDaoJdbc;
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
@@ -59,7 +58,6 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -308,12 +306,15 @@ public class NhanKhauController {
             HoGiaDinh dangChon = oHoGiaDinh.getValue();
             napLaiHo(dangChon == null ? 0 : dangChon.id());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }
 
     private void napBangNhanKhau(HoGiaDinh ho) {
         if (ho == null) {
+            CotBang.daTai(bang);
             bang.getItems().clear();
             return;
         }
@@ -328,9 +329,11 @@ public class NhanKhauController {
                     ds.add(nk);
                 }
             }
+            CotBang.daTai(bang);
             CotBang.napGiuCho(bang, ds, NhanKhau::id);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bang.getItems().clear();
+            CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }
@@ -585,7 +588,7 @@ public class NhanKhauController {
             LoiDuoiO.an(chonQuanHeCu);
         });
         VBox noiDung = new VBox(
-                dauKhung("ĐỔI CHỦ HỘ", "Hộ " + ho.maCanHo()
+                HopThoai.phanDau("Đổi chủ hộ", "Hộ " + ho.maCanHo()
                         + ": chọn thành viên đang ở làm chủ hộ mới. Các ô có "
                         + "dấu * là bắt buộc."),
                 oForm("Chủ hộ hiện tại", chuHoHienTai),
@@ -735,7 +738,8 @@ public class NhanKhauController {
         HopThoai.ganKieu(hopThoai);
 
         TableView<BienDongNhanKhau> bangLs = new TableView<>();
-        bangLs.setPrefSize(840, 420);
+        // Vừa cửa sổ nhỏ nhất 1120×645; hộp thoại kéo rộng được.
+        bangLs.setPrefSize(840, 320);
         bangLs.setPlaceholder(new Label("Chưa có lịch sử biến động."));
 
         TableColumn<BienDongNhanKhau, String> cotNgay =
@@ -775,25 +779,12 @@ public class NhanKhauController {
         CotBang.gachOTrong(bangLs);
         bangLs.getItems().setAll(ds);
 
-        VBox noiDung = new VBox(dauKhung("LỊCH SỬ BIẾN ĐỘNG",
+        VBox noiDung = new VBox(HopThoai.phanDau("Lịch sử biến động",
                 "Hộ " + ho.maCanHo() + ", mới nhất ở trên; chỉ xem."),
                 bangLs);
         noiDung.getStyleClass().add("noi-dung");
         hopThoai.getDialogPane().setContent(noiDung);
         hopThoai.showAndWait();
-    }
-
-    /** Tiêu đề khung in hoa và dòng phụ, như đầu khung trong FXML. */
-    private static VBox dauKhung(String tieuDe, String moTa) {
-        Label td = new Label(tieuDe);
-        td.getStyleClass().add("tieu-de-khung");
-        Label mt = new Label(moTa);
-        mt.getStyleClass().add("mo-ta-khung");
-        mt.setWrapText(true);
-        mt.setMinHeight(Region.USE_PREF_SIZE);
-        VBox dau = new VBox(td, mt);
-        dau.getStyleClass().add("dau-khung");
-        return dau;
     }
 
     /** Nhãn đứng trên ô nhập (o-form trong ui.md). */

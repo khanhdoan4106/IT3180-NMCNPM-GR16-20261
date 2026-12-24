@@ -58,4 +58,12 @@ class NhapThuHoControllerTest {
         assertTrue(tomTatDat.contains("1 dòng hợp lệ"));
         assertTrue(tomTatDat.contains("452.000 đ"));
     }
+
+    @Test
+    void dichVuVaKyGhiChungMotCot() {
+        assertEquals("DIEN 12/2026",
+                NhapThuHoController.dichVuVaKy("DIEN", "12/2026"));
+        assertEquals("DIEN", NhapThuHoController.dichVuVaKy("DIEN", " "));
+        assertEquals("", NhapThuHoController.dichVuVaKy(null, null));
+    }
 }

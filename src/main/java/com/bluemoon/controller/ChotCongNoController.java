@@ -15,10 +15,11 @@ import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
-import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.DienTich;
+import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.TimKiem;
 import java.math.BigDecimal;
@@ -372,6 +373,7 @@ public class ChotCongNoController {
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
             danhSachThang = service.danhSachPhaiNop(thang);
+            CotBang.daTai(bangPhaiNop);
             apDungLoc();
             if (dot.isPresent()) {
                 hienNhanThang(true);
@@ -393,6 +395,9 @@ public class ChotCongNoController {
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             danhSachThang = List.of();
             bangPhaiNop.getItems().clear();
+            CotBang.chuaTaiDuoc(bangPhaiNop);
+            nhanTrangThaiThang.setVisible(false);
+            lblTrangThaiThang.setText("");
             nhanSoDong.setText("");
             lblTongBang.setText("");
             hienLoi(e.getMessage());
@@ -400,6 +405,9 @@ public class ChotCongNoController {
     }
 
     private void apDungLoc() {
+        if (CotBang.chuaTai(bangPhaiNop)) {
+            return;
+        }
         String tuKhoa = oTimKiem.getText();
         if (tuKhoa == null || tuKhoa.isBlank()) {
             CotBang.napGiuCho(bangPhaiNop, danhSachThang, PhaiNop::id);
@@ -440,16 +448,9 @@ public class ChotCongNoController {
         YearMonth thang = cboThang.getValue();
         String tenThang = thang == null ? "" : " (tháng " + tenThang(thang)
                 + ")";
-        Label tieuDe = new Label("SỬA SỐ TIỀN PHẢI NỘP");
-        tieuDe.getStyleClass().add("tieu-de-khung");
-        Label moTa = new Label("Hộ " + pn.maCanHo() + " – "
-                + pn.tenKhoanPhi() + tenThang
-                + ". Các ô có dấu * là bắt buộc.");
-        moTa.getStyleClass().add("mo-ta-khung");
-        moTa.setWrapText(true);
-        moTa.setMinHeight(Region.USE_PREF_SIZE);
-        VBox dau = new VBox(tieuDe, moTa);
-        dau.getStyleClass().add("dau-khung");
+        VBox dau = HopThoai.phanDau("Sửa số tiền phải nộp",
+                "Hộ " + pn.maCanHo() + " – " + pn.tenKhoanPhi() + tenThang
+                        + ". Các ô có dấu * là bắt buộc.");
 
         Label giaTriChuHo = chiXem(pn.tenChuHo());
         Label giaTriGoc = chiXem(SoTien.dinhDangDong(pn.soTienGoc()));
@@ -575,6 +576,8 @@ public class ChotCongNoController {
     private static Label chiXem(String giaTri) {
         Label nhan = new Label(giaTri == null ? "" : giaTri);
         nhan.getStyleClass().add("gia-tri-chi-xem");
+        nhan.setWrapText(true);
+        nhan.setMinHeight(Region.USE_PREF_SIZE);
         return nhan;
     }
 
@@ -600,6 +603,9 @@ public class ChotCongNoController {
 
     /** Nhãn bo tròn "Đã chốt" hoặc "Chưa chốt" cạnh ô chọn tháng. */
     private void hienNhanThang(boolean daChot) {
+        if (nhanTrangThaiThang.getGraphic() == null) {
+            nhanTrangThaiThang.setGraphic(NhanTrangThai.cham());
+        }
         nhanTrangThaiThang.setText(daChot ? "Đã chốt" : "Chưa chốt");
         nhanTrangThaiThang.getStyleClass().removeAll("tot", "canh-bao");
         nhanTrangThaiThang.getStyleClass().add(daChot ? "tot" : "canh-bao");

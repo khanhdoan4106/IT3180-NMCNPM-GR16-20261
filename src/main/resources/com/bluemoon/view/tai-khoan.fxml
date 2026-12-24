@@ -16,7 +16,8 @@
     <HBox styleClass="dau-trang">
         <VBox HBox.hgrow="ALWAYS">
             <Label text="Tài khoản" styleClass="tieu-de-trang"/>
-            <Label text="Cập nhật thông tin cá nhân và mật khẩu đăng nhập."
+            <Label fx:id="moTaTrang"
+                   text="Cập nhật thông tin cá nhân và mật khẩu đăng nhập."
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>

@@ -75,32 +75,29 @@
                            minHeight="-Infinity"/>
                 </VBox>
                 <TableView fx:id="bangXemTruoc" VBox.vgrow="ALWAYS"
-                           minHeight="220" prefHeight="320">
+                           minHeight="260" prefHeight="320">
                     <placeholder>
                         <Label text="Chưa có dòng nào. Bấm “Chọn tệp CSV...” để xem trước."/>
                     </placeholder>
                     <columns>
                         <TableColumn fx:id="cotDong" text="Dòng"
-                                     prefWidth="64" minWidth="64" maxWidth="64"
+                                     prefWidth="60" minWidth="60" maxWidth="64"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
                                      prefWidth="96" minWidth="96"
                                      maxWidth="104"/>
-                        <TableColumn fx:id="cotDichVu" text="Dịch vụ"
-                                     prefWidth="110" minWidth="96"
-                                     maxWidth="124"/>
-                        <TableColumn fx:id="cotKy" text="Kỳ"
-                                     prefWidth="92" minWidth="88"
-                                     maxWidth="104"/>
+                        <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, kỳ"
+                                     prefWidth="170" minWidth="100"
+                                     styleClass="cot-gian"/>
                         <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                     prefWidth="130" minWidth="130"
+                                     prefWidth="142" minWidth="142"
                                      maxWidth="150" styleClass="cot-so"/>
                         <TableColumn fx:id="cotKetQua" text="Kết quả"
-                                     prefWidth="112" minWidth="108"
+                                     prefWidth="94" minWidth="94"
                                      maxWidth="124"/>
                         <TableColumn fx:id="cotChiTietLoi" text="Chi tiết lỗi"
-                                     prefWidth="240" minWidth="150"
-                                     styleClass="cot-gian"/>
+                                     prefWidth="400" minWidth="180"
+                                     styleClass="cot-nhan-dien"/>
                     </columns>
                 </TableView>
             </VBox>

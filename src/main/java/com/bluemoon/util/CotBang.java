@@ -2,6 +2,7 @@ package com.bluemoon.util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javafx.application.Platform;
@@ -75,6 +76,15 @@ public final class CotBang {
     private static final int SO_LAN_DO_LAI = 3;
 
     /** Khóa đánh dấu bảng đã được chia cột giãn. */
+    /** Câu trong bảng khi không đọc được dữ liệu. */
+    public static final String CHUA_TAI_DUOC =
+            "Chưa tải được dữ liệu. Bấm “Tải lại” để thử lại.";
+
+    /** Như trên, cho màn đọc lại dữ liệu mỗi lần mở. */
+    public static final String CHUA_TAI_MO_LAI =
+            "Chưa tải được dữ liệu. Mở lại màn này để thử lại.";
+
+    private static final String CAU_TRONG_CU = "bluemoon.cauTrongCu";
     private static final String DA_GIAN = "CotBang.daGian";
 
     /** Chữ trong ô không có dữ liệu. */
@@ -684,6 +694,52 @@ public final class CotBang {
         trang.setVvalue(Math.min(trang.getVmax(),
                 trang.getVvalue() - suKien.getDeltaY() / an));
         suKien.consume();
+    }
+
+    /**
+     * Không đọc được dữ liệu: bảng ghi {@link #CHUA_TAI_DUOC} thay cho câu
+     * "Chưa có…", tới khi gọi {@link #daTai}. Nơi gọi tự xóa các dòng cũ.
+     *
+     * @param bang bảng vừa đọc hỏng
+     */
+    public static void chuaTaiDuoc(TableView<?> bang) {
+        chuaTaiDuoc(bang, CHUA_TAI_DUOC);
+    }
+
+    /**
+     * Như {@link #chuaTaiDuoc(TableView)}, cho màn không có nút "Tải lại".
+     *
+     * @param bang bảng vừa đọc hỏng
+     * @param cau câu ghi trong bảng, có nói cách thử lại
+     */
+    public static void chuaTaiDuoc(TableView<?> bang, String cau) {
+        if (!chuaTai(bang)) {
+            bang.getProperties().put(CAU_TRONG_CU,
+                    Optional.ofNullable(bang.getPlaceholder()));
+        }
+        bang.setPlaceholder(new Label(cau));
+    }
+
+    /**
+     * Đã đọc được dữ liệu: trả lại câu báo bảng trống của màn hình.
+     *
+     * @param bang bảng vừa đọc xong
+     */
+    public static void daTai(TableView<?> bang) {
+        if (bang.getProperties().remove(CAU_TRONG_CU)
+                instanceof Optional<?> cu) {
+            bang.setPlaceholder((Node) cu.orElse(null));
+        }
+    }
+
+    /**
+     * Lần đọc gần nhất của bảng có hỏng không.
+     *
+     * @param bang bảng cần xem
+     * @return {@code true} khi bảng đang ghi câu chưa tải được
+     */
+    public static boolean chuaTai(TableView<?> bang) {
+        return bang.getProperties().containsKey(CAU_TRONG_CU);
     }
 
     /**
