@@ -14,6 +14,17 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Hộ nợ đọng: chọn mức nợ từ 1, 2, 3 tháng, có số điện thoại, tháng nợ cũ nhất,
   số hộ và tổng nợ, từng khoản còn nợ của hộ đang chọn; xuất được Excel (giả
   định 78).
+- Nhật ký thao tác: lọc theo khoảng ngày (mở màn là 30 ngày gần nhất), người
+  thực hiện, loại thao tác; tìm trong đối tượng và nội dung không cần dấu; mỗi
+  lần hiện 200 dòng, có "Xem thêm"; chọn một dòng để đọc đủ nội dung (giả định
+  79).
+- Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, số biên lai tìm
+  trong mọi tháng; có cột Hình thức và khung chi tiết phiếu. Bỏ mức chặn 500
+  phiếu, danh sách tải từng phần (giả định 80).
+- Nhân khẩu: ô "Tìm người trong cả tòa nhà" theo họ tên hoặc số CCCD, chọn một
+  người thì mở đúng hộ của người đó (giả định 81).
+- Báo cáo thu: cột và bộ lọc Hình thức trên màn; tệp Excel thêm cột Hình thức ở
+  cuối (giả định 82).
 - Báo cáo thu: dòng "Đối chiếu quỹ" của tháng đang chọn gồm Tiền mặt, Chuyển
   khoản, Tổng đã nhận và phần thu hộ trong đó; tệp Excel có mục cùng tên ở
   cuối. Tính từ phiếu chưa hủy, gồm cả thu hộ (`DoiChieuQuy`).

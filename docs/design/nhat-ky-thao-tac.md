@@ -43,8 +43,10 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
   và đọc lại bằng `ThaoTac.tuMa(...)`. Màn hình Nhật ký hiển thị nhãn,
   không hiển thị mã thô. Khi thêm mã mới vào CHECK phải thêm hằng vào
   enum; `ThaoTacTest` đối chiếu hai danh sách và sẽ báo lỗi nếu lệch.
-- DAO: `NhatKyDao`, `NhatKyDaoJdbc`.
-- Service: `NhatKyService`.
+- DAO: `NhatKyDao`, `NhatKyDaoJdbc` (ghi); `TraCuuNhatKyDao`,
+  `TraCuuNhatKyDaoJdbc` (lọc, đếm, tải từng phần cho màn hình).
+- Service: `NhatKyService`: `tim(LocNhatKy, sauId, soDong)` kiểm quyền,
+  kiểm khoảng ngày rồi trả các dòng kèm tổng số dòng khớp.
 - Màn hình: `nhat-ky.fxml`, `NhatKyController`, đã đăng ký trong
   `ManHinh.NHAT_KY` và chỉ cho `VaiTro.QUAN_TRI`.
 - DAO nghiệp vụ ghi nhật ký bằng `NhatKyDao.ghi(ketNoi, ...)` với

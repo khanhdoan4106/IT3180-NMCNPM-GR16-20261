@@ -29,6 +29,7 @@ story và tiêu chí chấp nhận ở
    - 3.8. Sửa đợt tạm trú, tạm vắng (US-031)
    - 3.9. Danh sách tạm trú (US-032)
    - 3.10. Thống kê theo khoản thu, Hộ nợ đọng (US-017, US-019)
+   - 3.11. Tra cứu nhật ký, phiếu thu, nhân khẩu, báo cáo thu
 4. [Kiểm thử hộp trắng](#4-kiểm-thử-hộp-trắng)
    - 4.1. Hàm kiểm tra đăng nhập
    - 4.2. Hàm kiểm tra phiếu thu
@@ -584,6 +585,18 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TH-06 | Chi tiết nợ | Hộ nợ nhiều khoản, hộ không có số điện thoại | Bấm một hộ | Từng khoản có tháng, số tiền, hạn nộp; tổng bằng Tra cứu phí và Thông báo phí; không có số điện thoại thì ghi "–" | AC-049, AC-119 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
 | TH-07 | Xuất Excel hai màn | Danh sách đang lọc | Bấm "Xuất Excel" | Tệp có đúng các dòng đang xem, dòng cộng ở cuối; tiền là số, số điện thoại giữ số 0 đầu | – | `NoDongControllerTest`, `ThongKeKhoanThuControllerTest.excelCoDongCongKhopTungHo`; chạy tay |
 | TH-08 | Thủ quỹ | Đăng nhập Thủ quỹ | Gọi các chức năng của hai màn | Bị từ chối ở Service, menu không có hai màn | AC-060 | `NoDongServiceTest`, `ThongKeKhoanThuServiceTest` |
+
+### 3.11. Tra cứu nhật ký, phiếu thu, nhân khẩu, báo cáo thu
+
+| Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
+|---|---|---|---|---|---|---|
+| TR-01 | Lọc nhật ký | Dòng ở giây cuối năm trước, giây đầu và giây cuối năm nay, giây đầu năm sau | Lọc theo ngày, người, thao tác; tìm "doi ten duc", "%", "_" | Đúng các dòng trong khoảng; "%", "_" tìm như chữ thường | AC-069 | `TraCuuDayDuIT.nhatKyLocTheoNgayNguoiThaoTacVaChu` |
+| TR-02 | Xem thêm nhật ký | Có dòng mới ghi giữa hai lần tải | Bấm "Xem thêm" | Không lặp, không sót dòng | AC-069 | `TraCuuDayDuIT.nhatKyTaiTungPhanKhongLapKhongSot` |
+| TR-03 | Khoảng ngày ngược, sai vai trò | Đến ngày trước Từ ngày; Thủ quỹ | Tìm nhật ký | Báo lỗi; Thủ quỹ bị từ chối ở Service | AC-060, AC-069 | `NhatKyServiceTest` |
+| TR-04 | Lọc phiếu thu | Phiếu ở giây cuối tháng 11, giây đầu và giây cuối tháng 12, giây đầu năm sau; phiếu đã hủy | Chọn tháng, trạng thái, hình thức; tìm mã căn hộ, số biên lai | Đúng tháng; số biên lai cũ ra được dù đang chọn tháng khác | AC-039, AC-040 | `TraCuuDayDuIT.phieuThuLocTheoThangTrangThaiHinhThucVaSoBienLai` |
+| TR-05 | Hơn 500 phiếu | 520 phiếu | Bấm "Xem thêm" tới hết | Đủ 520 phiếu, không lặp | – | `TraCuuDayDuIT.phieuThuTaiTungPhanQuaMocNamTramPhieu` |
+| TR-06 | Tìm người | Người đang ở, người đã chuyển đi | Gõ "a", "duc", số CCCD, "%%" | 1 ký tự thì chưa tìm; "duc" ra "Đức", gồm người đã chuyển đi | – | `TraCuuDayDuIT.timNguoiTrongToaNhaGomCaNguoiDaChuyenDi`, `NhanKhauServiceTest` |
+| TR-07 | Hình thức ở Báo cáo thu | Phiếu tiền mặt, chuyển khoản | Lọc trên màn; xuất Excel | Đối chiếu quỹ không đổi; Hình thức là cột cuối tệp | AC-050 | `TraCuuDayDuTest`, `XuatExcelTest`, `ThuHoTachSoThuIT` |
 
 ## 4. Kiểm thử hộp trắng
 
