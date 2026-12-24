@@ -70,6 +70,9 @@ public class ThuTienController {
     private static final Locale VI = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    /** Bảng nợ cao tới mức này rồi mới cuộn, khoảng năm khoản. */
+    private static final double CAO_BANG_NO = 240;
+
     /** Bề rộng tên quỹ và ô tiền quỹ, tính bằng điểm ảnh. */
     private static final double RONG_O_QUY = 240;
     private final TraCuuPhiService traCuu;
@@ -133,6 +136,9 @@ public class ThuTienController {
 
     @FXML
     private void initialize() {
+        // Vài khoản nợ thì hiện hết, nhiều khoản mới cuộn trong bảng.
+        bangNo.minHeightProperty().bind(Bindings.min(
+                bangNo.prefHeightProperty(), CAO_BANG_NO));
         loi.managedProperty().bind(loi.visibleProperty());
         thanhCong.managedProperty().bind(thanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
