@@ -21,7 +21,7 @@
     <VBox styleClass="khung-lien">
         <ChiaDoi nguong="700" tyLe="0.5">
             <VBox styleClass="phan-danh-sach, phan-form">
-                <HBox styleClass="hang-nhan">
+                <HBox styleClass="hang-nhan, hang-tieu-de">
                     <Label text="Thông tin cá nhân"
                            styleClass="tieu-de-khung"/>
                     <NutGiaiThich tieuDe="Thông tin chỉ xem"

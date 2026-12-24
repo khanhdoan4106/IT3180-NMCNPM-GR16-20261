@@ -105,7 +105,8 @@ public class QuanLyTaiKhoanController {
             }
         });
         CotBang.hienDuNoiDung(cotHoTen, tk -> cotTrangThai.isVisible()
-                || tk.hoatDong() ? null : trangThai(tk));
+                || tk.hoatDong() ? null : trangThai(tk),
+                tk -> CotBang.NHAN_XAM);
         khungChiTiet.managedProperty().bind(
                 khungChiTiet.visibleProperty());
         bangTaiKhoan.setPlaceholder(new Label("Chưa có tài khoản nào."));
@@ -155,10 +156,10 @@ public class QuanLyTaiKhoanController {
         if (tk == null || moi == null || moi == tk.vaiTro()) {
             return;
         }
-        if (!HopThoai.xacNhan("Đổi vai trò của “" + tk.tenDangNhap() + "”?",
+        if (!HopThoai.hoiLai("Đổi vai trò của “" + tk.tenDangNhap() + "”?",
                 tk.hoTen() + " sẽ từ " + tk.vaiTro().getTen() + " thành "
                         + moi.getTen() + ". Menu của người này đổi theo ở "
-                        + "lần mở màn hình kế tiếp.", "Đổi vai trò")) {
+                        + "lần mở màn hình kế tiếp.", "Đổi vai trò", "Hủy")) {
             return;
         }
         lam(() -> {

@@ -23,9 +23,12 @@ import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.DongLuuY;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.MucDo;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
+import com.bluemoon.util.ThanhTyLe;
 import com.bluemoon.util.TimKiem;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -248,6 +251,7 @@ public class ChotCongNoController {
                 SoTien.dinhDangDong(d.getValue().conNo())));
         cotTyLe.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().tyLeThu() + "%"));
+        ThanhTyLe.gan(cotTyLe, ThongKeCongNoThang::tyLeThu);
         khungThang.managedProperty().bind(khungThang.visibleProperty());
         khungKhoan.managedProperty().bind(khungKhoan.visibleProperty());
         khungKhoan.visibleProperty().bind(

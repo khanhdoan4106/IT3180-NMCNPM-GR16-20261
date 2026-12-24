@@ -145,6 +145,7 @@
                                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotConLai" text="Còn lại"
+                                             styleClass="cot-du-chu"
                                              prefWidth="138"/>
                                 <TableColumn fx:id="cotNoiDen"
                                              text="Nơi đến&#10;hoặc số giấy"

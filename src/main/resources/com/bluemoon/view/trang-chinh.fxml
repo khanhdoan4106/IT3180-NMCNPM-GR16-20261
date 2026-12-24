@@ -40,14 +40,9 @@
                 <StackPane styleClass="o-bieu-tuong">
                     <HinhBieuTuong ten="CANH_BAO" canh="24"/>
                 </StackPane>
-                <VBox HBox.hgrow="ALWAYS" spacing="2"
-                      alignment="CENTER_LEFT">
-                    <Label fx:id="cauNhacChot" styleClass="tieu-de-nhac"
-                           wrapText="true" minHeight="-Infinity"/>
-                    <Label fx:id="ghiChuNhacChot"
-                           text="Chốt để có danh sách khoản phải nộp của các hộ trong tháng."
-                           wrapText="true" minHeight="-Infinity"/>
-                </VBox>
+                <Label fx:id="cauNhacChot" styleClass="tieu-de-nhac"
+                       wrapText="true" minHeight="-Infinity"
+                       maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="nutChot" text="Mở Chốt công nợ" onAction="#moChotCongNo"
                         styleClass="nut-chinh" minWidth="-Infinity"/>
             </HBox>
@@ -136,6 +131,14 @@
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
             </GridPane>
+            <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
+            <HBox fx:id="khungTacVuNhanh" styleClass="khung, tac-vu"
+                  spacing="16" alignment="CENTER_LEFT">
+                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"
+                       minWidth="-Infinity"/>
+                <FlowPane fx:id="hangTacVuNhanh" hgap="8" vgap="8"
+                          HBox.hgrow="ALWAYS"/>
+            </HBox>
             <!-- Bảng công việc, chỉ Thủ quỹ thấy. -->
             <GridPane fx:id="khungCongViec" hgap="12" vgap="12"
                       visible="false">
@@ -193,21 +196,14 @@
                     </TableView>
                 </VBox>
             </GridPane>
-            <!-- Tác vụ nhanh: mở màn có sẵn, lọc theo vai trò như menu. -->
-            <HBox fx:id="khungTacVuNhanh" styleClass="khung, thap"
-                  spacing="16" alignment="CENTER_LEFT">
-                <Label text="Tác vụ nhanh" styleClass="tieu-de-khung"
-                       minWidth="-Infinity"/>
-                <FlowPane fx:id="hangTacVuNhanh" hgap="8" vgap="8"
-                          HBox.hgrow="ALWAYS"/>
-            </HBox>
             <VBox styleClass="khung, thap" spacing="4" VBox.vgrow="ALWAYS">
                 <HBox styleClass="hang-nhan">
                     <Label text="Thu phí 6 tháng gần nhất"
                            styleClass="tieu-de-khung" minWidth="-Infinity"/>
                     <NutGiaiThich tieuDe="Số liệu biểu đồ"
-                                  noiDung="Tính theo tháng của khoản, không theo tháng thu tiền.&#10;Không gồm quỹ tự nguyện và thu hộ.&#10;Số trên đầu cột là tỷ lệ đã thu của tháng đã chốt."/>
-                    <Region HBox.hgrow="ALWAYS"/>
+                                  noiDung="Tính theo tháng của khoản, không theo tháng thu tiền.&#10;Không gồm quỹ tự nguyện và thu hộ.&#10;Số trên đầu cột là tỷ lệ đã thu. Bấm một cột để xem từng khoản của tháng đó."/>
+                    <FlowPane fx:id="chuGiai" styleClass="chu-giai" prefWrapLength="320"
+                              HBox.hgrow="ALWAYS"/>
                     <Label fx:id="congNoThangNay"
                            styleClass="gia-tri-chi-xem" wrapText="true"
                            minHeight="-Infinity"/>
@@ -216,21 +212,26 @@
                      trục, không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi
                      xoay). Biểu đồ giãn hết phần còn lại của trang.
                      Tháng đã chốt ghi tỷ lệ thu (%) trên đầu cột. -->
-                <Label text="Triệu đồng" styleClass="don-vi-truc"/>
-                <BieuDoCotCoNhan fx:id="bieuDoCongNo" animated="false"
-                                 legendVisible="true" prefHeight="240.0"
-                                 minHeight="240.0" VBox.vgrow="ALWAYS">
-                    <xAxis>
-                        <CategoryAxis label="Tháng"/>
-                    </xAxis>
-                    <yAxis>
-                        <NumberAxis forceZeroInRange="true">
-                            <tickLabelFormatter>
-                                <DinhDangSoTruc/>
-                            </tickLabelFormatter>
-                        </NumberAxis>
-                    </yAxis>
-                </BieuDoCotCoNhan>
+                <Label fx:id="bieuDoTrong" styleClass="chu-phu"
+                       wrapText="true" minHeight="-Infinity"
+                       visible="false"/>
+                <VBox fx:id="vungBieuDo" VBox.vgrow="ALWAYS">
+                    <Label text="Triệu đồng" styleClass="don-vi-truc"/>
+                    <BieuDoCotCoNhan fx:id="bieuDoCongNo" styleClass="bieu-do-cong-no" animated="false"
+                                     legendVisible="false" prefHeight="216.0"
+                                     minHeight="216.0" VBox.vgrow="ALWAYS">
+                        <xAxis>
+                            <CategoryAxis label="Tháng"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis forceZeroInRange="true">
+                                <tickLabelFormatter>
+                                    <DinhDangSoTruc/>
+                                </tickLabelFormatter>
+                            </NumberAxis>
+                        </yAxis>
+                    </BieuDoCotCoNhan>
+                </VBox>
             </VBox>
         </VBox>
     </ScrollPane>

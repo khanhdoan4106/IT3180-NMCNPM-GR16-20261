@@ -7,6 +7,16 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Màu dịu và cùng một nghĩa ở mọi màn: đỏ chỉ cho việc gấp nhất của màn, cam cho
+  phần còn nợ và việc sắp tới hạn, xanh dương cho phần đã thu; trạng thái bình
+  thường là chữ thường. Cột tỷ lệ có thanh tiến độ, số tháng nợ là nhãn màu.
+- Trang chính: biểu đồ tách thu đúng hạn, thu trễ hạn, còn nợ; tháng chưa chốt ghi
+  rõ; rê chuột thấy đủ phải thu, đã thu, còn nợ; bấm một cột để mở Thống kê theo
+  khoản thu ở tháng đó.
+- Hộ nợ đọng: hai số Nợ từ 3 tháng, Nợ 1–2 tháng, bấm để lọc.
+- Biểu đồ ở Thống kê theo khoản thu (đã thu và còn thiếu từng khoản, bấm để chọn),
+  Báo cáo thu (thu theo ngày). Cửa sổ nhỏ thì thu gọn, có nút "Hiện biểu đồ".
+- Nhân khẩu: số người loại Tạm trú mà chưa có đợt còn hạn, bấm để xem.
 - Thủ quỹ xem và xuất Excel được Hộ nợ đọng (không có số điện thoại của hộ) và
   Thống kê theo khoản thu (giả định 51, 83).
 - Trang chính của Thủ quỹ: Tôi thu hôm nay, Hộ chưa đóng đủ, bảng Hộ cần thu và

@@ -53,7 +53,7 @@
             <Button text="Chốt công nợ" onAction="#chot"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
-        <VBox fx:id="khungThang" visible="false" VBox.vgrow="ALWAYS">
+        <VBox fx:id="khungThang" styleClass="chua-goc" visible="false" VBox.vgrow="ALWAYS">
             <HBox styleClass="phan, thap, ngang">
                 <Label text="Các tháng đã chốt" styleClass="tieu-de-khung"/>
                 <NutGiaiThich tieuDe="Các tháng đã chốt"

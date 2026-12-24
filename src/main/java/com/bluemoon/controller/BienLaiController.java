@@ -224,7 +224,8 @@ public class BienLaiController {
         // in xem ở khung chi tiết.
         bangKhoan.minHeightProperty().bind(bangKhoan.prefHeightProperty());
         CotBang.hienDuNoiDung(cotSo, phieu -> phieu.daHuy()
-                && !cotTrangThai.isVisible() ? DA_HUY : null);
+                && !cotTrangThai.isVisible() ? DA_HUY : null,
+                phieu -> CotBang.NHAN_XAM);
         CotBang.hienDuNoiDung(cotNgay);
         CotBang.hienDuNoiDung(cotHinhThuc);
         List<TableColumn<BienLai, String>> cacCot = List.of(cotSo,
@@ -535,9 +536,10 @@ public class BienLaiController {
         loi.managedProperty().bind(loi.textProperty().isNotEmpty());
         Label nhanLyDo = new Label("Lý do hủy *");
         nhanLyDo.getStyleClass().add("nhan-truong");
-        VBox noiDung = new VBox(8, HopThoai.phanDau("Hủy phiếu thu",
-                moTaPhieuHuy(phieu)),
-                nhanLyDo, oLyDo, loi);
+        VBox khoiLyDo = new VBox(nhanLyDo, oLyDo, loi);
+        khoiLyDo.getStyleClass().add("o-form");
+        VBox noiDung = new VBox(HopThoai.phanDau("Hủy phiếu thu",
+                moTaPhieuHuy(phieu)), khoiLyDo);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(500);
         HopThoai.ganKieu(hopThoai);

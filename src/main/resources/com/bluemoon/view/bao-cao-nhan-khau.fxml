@@ -74,7 +74,8 @@
                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
                              prefWidth="118" minWidth="118" maxWidth="118"/>
                 <TableColumn fx:id="cotCccd" text="Số CCCD"
-                             prefWidth="140" minWidth="140" maxWidth="140"/>
+                             prefWidth="140" minWidth="140" maxWidth="140"
+                             styleClass="cot-du-chu"/>
                 <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
                              prefWidth="96" minWidth="96" maxWidth="96"
                              styleClass="cot-ma"/>

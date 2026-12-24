@@ -280,7 +280,7 @@ public class DanhMucKhoanThuController {
         });
         CotBang.hienDuNoiDung(cotTen, kp -> cotTrangThai.isVisible()
                 || kp.trangThai() != TrangThaiKhoanPhi.DA_DONG ? null
-                : kp.trangThai().getTen());
+                : kp.trangThai().getTen(), kp -> CotBang.NHAN_XAM);
 
         cauHinhBang();
         bangKhoanThu.getSelectionModel().selectedItemProperty()

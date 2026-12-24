@@ -6,23 +6,37 @@ import com.bluemoon.model.BaoCaoThu;
 import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.model.HinhThucThanhToan;
+import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.LoiKhongCoQuyen;
+import com.bluemoon.util.BieuDoCotCoNhan;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DaiSo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HomNay;
+import com.bluemoon.util.KhungBieuDo;
+import com.bluemoon.util.KhungBieuDo.MucChuGiai;
+import com.bluemoon.util.Ngay;
+import com.bluemoon.util.VungMoc;
 import com.bluemoon.util.XuatExcel;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
+import javafx.scene.chart.XYChart;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-import javafx.scene.layout.HBox;
 import javafx.util.StringConverter;
 
 /** Điều khiển màn hình xuất báo cáo thu Excel (US-018, AC-118). */
@@ -39,7 +53,9 @@ public class BaoCaoThuController {
     @FXML private ComboBox<YearMonth> oThang;
     @FXML private Label thongBao;
     @FXML private Label thongBaoLoi;
-    @FXML private HBox doiChieuQuy;
+    @FXML private DaiSo doiChieuQuy;
+    @FXML private KhungBieuDo khungBieuDo;
+    @FXML private BieuDoCotCoNhan bieuDo;
     @FXML private Label quyTienMat;
     @FXML private Label quyChuyenKhoan;
     @FXML private Label quyTong;
@@ -57,6 +73,11 @@ public class BaoCaoThuController {
 
     /** Mọi phiếu thu chung cư của tháng, chưa lọc theo hình thức. */
     private List<DongBaoCaoThu> cacPhieu = List.of();
+
+    private static final double MOT_TRIEU = 1_000_000d;
+
+    /** Trục ngày ghi cách nhau chừng này ngày. */
+    private static final int CACH_NGAY = 5;
 
     /** Bảng hẹp hơn mức này thì cột Ngày thu xếp hai dòng. */
     private static final double BANG_HEP = 800;
@@ -83,6 +104,7 @@ public class BaoCaoThuController {
         doiChieuQuy.managedProperty().bind(doiChieuQuy.visibleProperty());
         doiChieuQuy.setVisible(false);
         GiaoDienChung.gonKhiHep(doiChieuQuy);
+        bieuDo.tuChinhBeRongCot();
         cotStt.setCellValueFactory(d -> new SimpleStringProperty(
                 String.valueOf(d.getValue().stt())));
         cotBienLai.setCellValueFactory(d -> new SimpleStringProperty(
@@ -141,6 +163,7 @@ public class BaoCaoThuController {
             oThang.getItems().setAll(hienTai);
             oThang.setValue(hienTai);
             CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
+            khungBieuDo.khongCoSoLieu("Chưa đọc được số liệu.");
             hienLoi(loi.getMessage());
         }
         oThang.valueProperty().addListener((o, cu, moi) -> {
@@ -168,6 +191,7 @@ public class BaoCaoThuController {
             nhanSoDong.setText("");
             CotBang.chuaTaiDuoc(bang, CotBang.CHUA_TAI_MO_LAI);
             doiChieuQuy.setVisible(false);
+            khungBieuDo.khongCoSoLieu("Chưa đọc được số liệu.");
             hienLoi(loi.getMessage());
             return null;
         }
@@ -183,6 +207,90 @@ public class BaoCaoThuController {
         bang.getItems().setAll(dangXem);
         nhanSoDong.setText(GiaoDienChung.soDong(dangXem.size(),
                 cacPhieu.size(), "phiếu"));
+        veBieuDo(dangXem);
+    }
+
+    /** Vẽ đúng các phiếu đang có trong bảng, nên lọc bảng là lọc cả hai. */
+    private void veBieuDo(List<DongBaoCaoThu> dangXem) {
+        YearMonth thang = oThang.getValue();
+        Map<Integer, ThuTrongNgay> theoNgay = theoNgay(dangXem);
+        if (theoNgay.values().stream().allMatch(
+                t -> t.tong().signum() == 0)) {
+            khungBieuDo.khongCoSoLieu(cacPhieu.isEmpty()
+                    ? "Tháng này chưa có phiếu thu."
+                    : "Không có phiếu nào theo hình thức này.");
+            return;
+        }
+        HinhThucThanhToan loc = chonHinhThuc.getValue();
+        XYChart.Series<String, Number> tienMat = new XYChart.Series<>();
+        XYChart.Series<String, Number> chuyenKhoan = new XYChart.Series<>();
+        Map<String, VungMoc> vung = new LinkedHashMap<>();
+        for (int ngay = 1; ngay <= thang.lengthOfMonth(); ngay++) {
+            ThuTrongNgay thu = theoNgay.getOrDefault(ngay, new ThuTrongNgay(
+                    0, BigDecimal.ZERO, BigDecimal.ZERO));
+            String moc = String.valueOf(ngay);
+            tienMat.getData().add(new XYChart.Data<>(moc,
+                    thu.tienMat().doubleValue() / MOT_TRIEU));
+            chuyenKhoan.getData().add(new XYChart.Data<>(moc,
+                    thu.chuyenKhoan().doubleValue() / MOT_TRIEU));
+            vung.put(moc, new VungMoc(cauReChuot(thang.atDay(ngay), thu),
+                    null, thang.atDay(ngay).equals(HomNay.ngay().get())
+                            ? VungMoc.NOI_BAT : ""));
+        }
+        bieuDo.getXAxis().setLabel("Ngày trong tháng "
+                + DINH_DANG_THANG.format(thang));
+        bieuDo.setData(FXCollections.observableArrayList(
+                tienMat, chuyenKhoan));
+        bieuDo.datVung(vung);
+        bieuDo.chiGhiMoc(vung.keySet().stream().filter(ngay ->
+                "1".equals(ngay) || Integer.parseInt(ngay) % CACH_NGAY == 0)
+                .toList());
+        List<MucChuGiai> muc = new ArrayList<>();
+        if (loc != HinhThucThanhToan.CHUYEN_KHOAN) {
+            muc.add(new MucChuGiai("Tiền mặt", "phan-da-thu"));
+        }
+        if (loc != HinhThucThanhToan.TIEN_MAT) {
+            muc.add(new MucChuGiai("Chuyển khoản", "phan-nhat"));
+        }
+        khungBieuDo.datChuGiai(muc.toArray(MucChuGiai[]::new));
+        khungBieuDo.coSoLieu();
+    }
+
+    /**
+     * Cộng tiền chung cư của các phiếu theo ngày thu.
+     *
+     * @param cacPhieu các phiếu đang có trong bảng
+     * @return số thu theo ngày trong tháng; ngày không thu thì không có
+     */
+    static Map<Integer, ThuTrongNgay> theoNgay(
+            List<DongBaoCaoThu> cacPhieu) {
+        Map<Integer, ThuTrongNgay> ketQua = new TreeMap<>();
+        for (DongBaoCaoThu p : cacPhieu) {
+            boolean ck = p.hinhThuc() == HinhThucThanhToan.CHUYEN_KHOAN;
+            ketQua.merge(p.thoiDiem().getDayOfMonth(), new ThuTrongNgay(1,
+                    ck ? BigDecimal.ZERO : p.tongTien(),
+                    ck ? p.tongTien() : BigDecimal.ZERO),
+                    (a, b) -> new ThuTrongNgay(a.soPhieu() + b.soPhieu(),
+                            a.tienMat().add(b.tienMat()),
+                            a.chuyenKhoan().add(b.chuyenKhoan())));
+        }
+        return ketQua;
+    }
+
+    /**
+     * Chữ hiện khi rê chuột vào một ngày.
+     *
+     * @param ngay ngày thu
+     * @param thu số thu trong ngày
+     * @return đủ số phiếu, từng hình thức và tổng
+     */
+    static String cauReChuot(LocalDate ngay, ThuTrongNgay thu) {
+        String dau = "Ngày " + Ngay.dinhDang(ngay);
+        return thu.soPhieu() == 0 ? dau + "\nKhông thu"
+                : dau + ": " + thu.soPhieu() + " phiếu\nTiền mặt: "
+                + soTien(thu.tienMat()) + "\nChuyển khoản: "
+                + soTien(thu.chuyenKhoan()) + "\nTổng: "
+                + soTien(thu.tong());
     }
 
     /**

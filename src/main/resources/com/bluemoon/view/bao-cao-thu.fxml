@@ -9,6 +9,13 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import com.bluemoon.util.DaiSo?>
+<?import com.bluemoon.util.DinhDangSoTruc?>
+<?import com.bluemoon.util.HangTongHop?>
+<?import com.bluemoon.util.KhungBieuDo?>
+<?import com.bluemoon.util.BieuDoCotCoNhan?>
 
 <!-- US-016: phiếu thu của tháng, đối chiếu quỹ, xuất Excel. -->
 <VBox xmlns="http://javafx.com/javafx/21"
@@ -37,36 +44,51 @@
             <Label fx:id="nhanSoDong" styleClass="so-dong"
                    minWidth="-Infinity"/>
         </HBox>
-        <HBox fx:id="doiChieuQuy" styleClass="dai-so">
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
-                <Label text="Tiền mặt" styleClass="nhan-truong"
-                       minWidth="-Infinity"/>
-                <Label fx:id="quyTienMat" styleClass="so-quan-trong"
-                       minWidth="-Infinity"/>
-            </VBox>
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
-                <Label text="Chuyển khoản" styleClass="nhan-truong"
-                       minWidth="-Infinity"/>
-                <Label fx:id="quyChuyenKhoan" styleClass="so-quan-trong"
-                       minWidth="-Infinity"/>
-            </VBox>
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
-                <Label text="Tổng đã nhận" styleClass="nhan-truong"
-                       minWidth="-Infinity"/>
-                <Label fx:id="quyTong" styleClass="so-quan-trong"
-                       minWidth="-Infinity"/>
-            </VBox>
-            <VBox styleClass="muc-so, cuoi-dai" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
-                <Label text="Trong đó thu hộ" styleClass="nhan-truong"
-                       minWidth="-Infinity"/>
-                <Label fx:id="quyThuHo" styleClass="so-quan-trong"
-                       minWidth="-Infinity"/>
-            </VBox>
-        </HBox>
+        <HangTongHop>
+            <KhungBieuDo fx:id="khungBieuDo" tieuDe="Thu theo ngày"
+                         donVi="Triệu đồng">
+                <BieuDoCotCoNhan fx:id="bieuDo" styleClass="bieu-do-ngay"
+                                 animated="false" legendVisible="false"
+                                 prefHeight="140" minHeight="140">
+                    <xAxis>
+                        <CategoryAxis fx:id="trucNgay" label="Ngày trong tháng"/>
+                    </xAxis>
+                    <yAxis>
+                        <NumberAxis forceZeroInRange="true">
+                            <tickLabelFormatter>
+                                <DinhDangSoTruc/>
+                            </tickLabelFormatter>
+                        </NumberAxis>
+                    </yAxis>
+                </BieuDoCotCoNhan>
+            </KhungBieuDo>
+            <DaiSo fx:id="doiChieuQuy">
+                <VBox styleClass="muc-so">
+                    <Label text="Tiền mặt" styleClass="nhan-truong"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="quyTienMat" styleClass="so-quan-trong"
+                           minWidth="-Infinity"/>
+                </VBox>
+                <VBox styleClass="muc-so">
+                    <Label text="Chuyển khoản" styleClass="nhan-truong"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="quyChuyenKhoan" styleClass="so-quan-trong"
+                           minWidth="-Infinity"/>
+                </VBox>
+                <VBox styleClass="muc-so, hang-duoi">
+                    <Label text="Tổng đã nhận" styleClass="nhan-truong"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="quyTong" styleClass="so-quan-trong"
+                           minWidth="-Infinity"/>
+                </VBox>
+                <VBox styleClass="muc-so, cuoi-dai, hang-duoi">
+                    <Label text="Trong đó thu hộ" styleClass="nhan-truong"
+                           minWidth="-Infinity"/>
+                    <Label fx:id="quyThuHo" styleClass="so-quan-trong"
+                           minWidth="-Infinity"/>
+                </VBox>
+            </DaiSo>
+        </HangTongHop>
         <TableView fx:id="bang" VBox.vgrow="ALWAYS">
             <placeholder>
                 <Label text="Không có phiếu thu nào. Chọn tháng hoặc hình thức khác."/>

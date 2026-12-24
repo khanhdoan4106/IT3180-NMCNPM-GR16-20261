@@ -23,9 +23,11 @@ public record HoTraCuuPhi(
         int soKhoanNo,
         BigDecimal tongNo) {
 
-    /** Hộ nợ nhiều tháng đứng trước, bằng nhau thì theo mã căn hộ. */
+    /** Nợ nhiều tháng trước, rồi nợ nhiều tiền, rồi theo mã căn hộ. */
     public static final Comparator<HoTraCuuPhi> NO_LAU_TRUOC =
             Comparator.comparingInt(HoTraCuuPhi::soThangNo).reversed()
+                    .thenComparing(HoTraCuuPhi::tongNo,
+                            Comparator.reverseOrder())
                     .thenComparing(HoTraCuuPhi::maCanHo);
 
     /** Hộ còn khoản bắt buộc chưa đóng. */

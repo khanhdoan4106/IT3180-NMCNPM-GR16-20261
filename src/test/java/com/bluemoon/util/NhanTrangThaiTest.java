@@ -12,7 +12,7 @@ class NhanTrangThaiTest {
     @Test
     void trangThaiTaiKhoan() {
         assertEquals(Kieu.TOT, NhanTrangThai.kieuCua("Đang hoạt động"));
-        assertEquals(Kieu.XAU, NhanTrangThai.kieuCua("Đã khóa"));
+        assertEquals(Kieu.TRUNG_TINH, NhanTrangThai.kieuCua("Đã khóa"));
     }
 
     @Test

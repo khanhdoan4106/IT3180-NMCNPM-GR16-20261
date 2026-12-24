@@ -9,6 +9,7 @@ import com.bluemoon.service.NoDongService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
@@ -20,6 +21,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -31,6 +33,8 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -58,6 +62,9 @@ public class NoDongController {
     /** Vị trí cột Số điện thoại trong tệp Excel. */
     private static final int COT_DIEN_THOAI = 3;
 
+    /** Mục "Nợ 1–2 tháng" của ô chọn mức nợ. */
+    private static final int NO_MOI = 0;
+
     private static final String CHUYEN_DI = "Đã chuyển đi";
     private static final String CHUA_CHON =
             "Chọn một hộ trong danh sách để xem từng khoản còn nợ.";
@@ -65,6 +72,9 @@ public class NoDongController {
             DateTimeFormatter.ofPattern("MM/yyyy");
 
     private final NoDongService service;
+    /** Mọi hộ còn nợ, từ 1 tháng. */
+    private List<HoNoDong> moiHoNo = List.of();
+    /** Phần của danh sách trên đang được lọc, trước ô tìm kiếm. */
     private List<HoNoDong> danhSach = List.of();
     /** Thủ quỹ không xem số điện thoại, cả trên màn lẫn trong tệp. */
     private boolean coDienThoai;
@@ -72,6 +82,13 @@ public class NoDongController {
     @FXML private Button nutXuat;
     @FXML private Label thongBaoLoi;
     @FXML private ScrollPane cuonTrang;
+    @FXML private HBox daiSo;
+    @FXML private ToggleButton oNoLau;
+    @FXML private ToggleButton oNoMoi;
+    @FXML private Label nhanNoLau;
+    @FXML private Label soNoLau;
+    @FXML private Label nhanNoMoi;
+    @FXML private Label soNoMoi;
     @FXML private Label theSoHo;
     @FXML private Label theTongNo;
     @FXML private TextField oTimKiem;
@@ -124,11 +141,11 @@ public class NoDongController {
         cauHinhBangHo();
         cauHinhBangKhoan();
         chonMucNo.getItems().setAll(1, 2,
-                NoDongService.SO_THANG_NO_TOI_THIEU);
+                NoDongService.SO_THANG_NO_TOI_THIEU, NO_MOI);
         chonMucNo.setConverter(new StringConverter<>() {
             @Override
             public String toString(Integer so) {
-                return so == null ? "" : "Nợ từ " + so + " tháng";
+                return so == null ? "" : tenMuc(so);
             }
 
             @Override
@@ -138,7 +155,13 @@ public class NoDongController {
         });
         chonMucNo.setValue(DieuHuong.moSan(Integer.class)
                 .orElse(NoDongService.SO_THANG_NO_TOI_THIEU));
-        chonMucNo.valueProperty().addListener((o, cu, moi) -> taiLai());
+        chonMucNo.valueProperty().addListener((o, cu, moi) ->
+                locTheoMuc());
+        oNoLau.setOnAction(e -> chonMuc(
+                NoDongService.SO_THANG_NO_TOI_THIEU));
+        oNoMoi.setOnAction(e -> chonMuc(NO_MOI));
+        daiSo.managedProperty().bind(daiSo.visibleProperty());
+        GiaoDienChung.gonKhiHep(daiSo);
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         taiLai();
     }
@@ -156,6 +179,8 @@ public class NoDongController {
                 thang(d.getValue().noTuThang())));
         cotSoThangNo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().soThangNo() + " tháng"));
+        NhanTrangThai.gan(cotSoThangNo, chu -> MucDo.noThang(
+                Integer.parseInt(chu.split(" ")[0])));
         cotTongTienNo.setCellValueFactory(d -> new SimpleStringProperty(
                 SoTien.dinhDangDong(d.getValue().tongTienNo())));
         cotTienThuHo.setCellValueFactory(d -> new SimpleStringProperty(
@@ -244,19 +269,18 @@ public class NoDongController {
     @FXML
     private void taiLai() {
         thongBaoLoi.setVisible(false);
-        int tuSoThang = chonMucNo.getValue();
         try {
             coDienThoai = service.xemDuocSoDienThoai();
-            danhSach = service.danhSachNoDong(tuSoThang);
+            moiHoNo = service.danhSachNoDong(1);
             hienCotTheoBeRong(bang.getWidth());
-            goiYMucThap(tuSoThang);
             CotBang.daTai(bang);
-            theSoHo.setText("của " + danhSach.size() + " hộ");
-            theTongNo.setText(SoTien.dinhDangDong(tongNo(danhSach)));
-            apDungLoc();
+            hienTongHop();
+            locTheoMuc();
             hienChiTiet(bang.getSelectionModel().getSelectedItem());
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            moiHoNo = List.of();
             danhSach = List.of();
+            daiSo.setVisible(false);
             bang.getItems().clear();
             theSoHo.setText("");
             theTongNo.setText("–");
@@ -267,10 +291,63 @@ public class NoDongController {
         }
     }
 
+    /** Lọc theo mức nợ đang chọn, không đọc lại CSDL. */
+    private void locTheoMuc() {
+        if (CotBang.chuaTai(bang)) {
+            return;
+        }
+        int muc = chonMucNo.getValue();
+        danhSach = moiHoNo.stream().filter(ho -> trongMuc(ho, muc))
+                .toList();
+        oNoLau.setSelected(muc == NoDongService.SO_THANG_NO_TOI_THIEU);
+        oNoMoi.setSelected(muc == NO_MOI);
+        goiYMucThap(muc);
+        theSoHo.setText("của " + danhSach.size() + " hộ");
+        theTongNo.setText(SoTien.dinhDangDong(tongNo(danhSach)));
+        apDungLoc();
+    }
+
+    private static boolean trongMuc(HoNoDong ho, int muc) {
+        return muc == NO_MOI ? MucDo.noThang(ho.soThangNo())
+                == NhanTrangThai.Kieu.CANH_BAO : ho.soThangNo() >= muc;
+    }
+
+    /**
+     * Tên một mức nợ, dùng chung cho ô chọn, dải số, câu báo và tệp Excel.
+     *
+     * @param muc số tháng nợ ít nhất, 0 là nhóm nợ chưa lâu
+     * @return vd "Nợ từ 3 tháng", "Nợ 1–2 tháng"
+     */
+    static String tenMuc(int muc) {
+        return muc == NO_MOI ? "Nợ 1–"
+                + (NoDongService.SO_THANG_NO_TOI_THIEU - 1) + " tháng"
+                : "Nợ từ " + muc + " tháng";
+    }
+
+    /** Hai nhóm nợ, tính trên mọi hộ còn nợ; không ai nợ thì ẩn. */
+    private void hienTongHop() {
+        daiSo.setVisible(!moiHoNo.isEmpty());
+        hienNhom(NoDongService.SO_THANG_NO_TOI_THIEU, oNoLau, nhanNoLau,
+                soNoLau);
+        hienNhom(NO_MOI, oNoMoi, nhanNoMoi, soNoMoi);
+    }
+
+    private void hienNhom(int muc, ToggleButton oSo, Label nhan, Label so) {
+        List<HoNoDong> cacHo = moiHoNo.stream()
+                .filter(ho -> trongMuc(ho, muc)).toList();
+        nhan.setText(tenMuc(muc) + ": " + cacHo.size() + " hộ");
+        so.setText(SoTien.dinhDangDong(tongNo(cacHo)));
+        oSo.setAccessibleText(nhan.getText() + ", " + so.getText());
+    }
+
+    /** Bấm một ô thì chỉ xem nhóm đó, bấm lại thì xem mọi hộ còn nợ. */
+    private void chonMuc(int muc) {
+        chonMucNo.setValue(chonMucNo.getValue() == muc ? 1 : muc);
+    }
+
     /** Không hộ nào ở mức đang chọn thì chỉ sang mức thấp nhất. */
-    private void goiYMucThap(int tuSoThang) {
-        int soHo = danhSach.isEmpty() && tuSoThang > 1
-                ? service.danhSachNoDong(1).size() : 0;
+    private void goiYMucThap(int muc) {
+        int soHo = danhSach.isEmpty() && muc != 1 ? moiHoNo.size() : 0;
         nhanMucThap.setVisible(soHo > 0);
         nhanMucThap.setText("Có " + soHo + " hộ nợ từ 1 tháng.");
         khungChiTiet.setVisible(!danhSach.isEmpty());
@@ -302,8 +379,8 @@ public class NoDongController {
                 .toList();
         bangTrong.setText(GiaoDienChung.cauBangTrong(
                 danhSach.isEmpty() ? "" : tuKhoa,
-                "Không có hộ nợ từ " + chonMucNo.getValue()
-                        + " tháng.", "hộ"));
+                "Không có hộ " + tenMuc(chonMucNo.getValue())
+                        .toLowerCase(Locale.ROOT) + ".", "hộ"));
         CotBang.napGiuCho(bang, ketQua, HoNoDong::hoId);
         CotBang.chonDongDau(bang);
         nhanSoDong.setText(GiaoDienChung.soDong(ketQua.size(),
@@ -356,8 +433,9 @@ public class NoDongController {
     private void xuatExcel() {
         List<HoNoDong> cacHo = List.copyOf(bang.getItems());
         List<String> thongTin = new ArrayList<>(List.of(
-                "Các hộ nợ từ " + chonMucNo.getValue()
-                        + " tháng đã chốt trở lên",
+                "Các hộ " + tenMuc(chonMucNo.getValue())
+                        .toLowerCase(Locale.ROOT) + ", tính các tháng "
+                        + "đã chốt",
                 "Ngày lập: " + DateTimeFormatter.ofPattern("dd/MM/yyyy")
                         .format(LocalDate.now())));
         if (cacHo.size() < danhSach.size()) {

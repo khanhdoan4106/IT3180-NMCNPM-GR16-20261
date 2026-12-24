@@ -30,6 +30,8 @@ import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.MotBuoc;
+import com.bluemoon.util.MucDo;
+import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
@@ -195,6 +197,10 @@ public class ThuTienController {
             nhacPhieuChuaRo();
         });
         hienNgayDuKien();
+        for (Button nut : List.of(nutBoChon, nutThuTatCa)) {
+            nut.managedProperty().bind(nut.visibleProperty());
+            nut.visibleProperty().bind(oHo.valueProperty().isNotNull());
+        }
         nutBoChon.setDisable(true);
         taiLai();
         FormNhapDo.theoDoi(this::duLieuNhap);
@@ -212,6 +218,8 @@ public class ThuTienController {
                 c.getValue().tenChuHo()));
         cotNoSoThang.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().soThangNo() + " tháng"));
+        NhanTrangThai.gan(cotNoSoThang, chu -> MucDo.noThang(
+                Integer.parseInt(chu.split(" ")[0])));
         cotNoSoKhoan.setCellValueFactory(c -> new SimpleStringProperty(
                 String.valueOf(c.getValue().soKhoanNo())));
         cotNoTong.setCellValueFactory(c -> new SimpleStringProperty(
@@ -429,12 +437,12 @@ public class ThuTienController {
         }
         Map<String, BigDecimal> cacQuy = new LinkedHashMap<>();
         phieu.tienQuy().forEach((ma, so) -> cacQuy.put(tenQuy.get(ma), so));
-        if (HopThoai.xacNhan("Thu tất cả của hộ "
+        if (HopThoai.hoiLai("Thu tất cả của hộ "
                 + oHo.getValue().maCanHo() + "?",
                 noiDungThuTatCa(oHo.getValue(), phieu.khoan().size(),
                         phieu.tongKhoan(), cacQuy,
                         oHinhThuc.getValue().getNhan()),
-                "Thu " + tien(phieu.tong()))) {
+                "Thu " + tien(phieu.tong()), "Hủy")) {
             luuPhieu(phieu);
         }
     }

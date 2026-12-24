@@ -10,6 +10,7 @@ import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
@@ -322,8 +323,11 @@ public class TraCuuPhiController {
         nhanTongNo.setText(dinhDangTien(tatCa.stream()
                 .map(HoTraCuuPhi::tongNo)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)));
-        nhanSoHoNoLau.setText(tatCa.stream().filter(ho -> ho.soThangNo()
-                >= NoDongService.SO_THANG_NO_TOI_THIEU).count() + " hộ");
+        long noLau = tatCa.stream().filter(ho -> ho.soThangNo()
+                >= NoDongService.SO_THANG_NO_TOI_THIEU).count();
+        nhanSoHoNoLau.setText(noLau + " hộ");
+        MucDo.dat(nhanSoHoNoLau, noLau > 0 ? NhanTrangThai.Kieu.XAU
+                : NhanTrangThai.Kieu.TOT);
     }
 
     private void hienThiCongNo(HoTraCuuPhi ho) {

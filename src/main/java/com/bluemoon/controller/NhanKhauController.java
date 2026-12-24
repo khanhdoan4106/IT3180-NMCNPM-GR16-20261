@@ -56,6 +56,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
+import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
@@ -99,6 +100,9 @@ public class NhanKhauController {
 
     @FXML private TextField oTim;
     @FXML private DaiSoLoc daiSo;
+    /** Phần chênh giữa loại Tạm trú và đợt còn hạn, bấm để lọc. */
+    private final Hyperlink nutThieuDot = new Hyperlink();
+    private boolean chiThieuDot;
 
     @FXML private TextField oHoTen;
     @FXML private DatePicker oNgaySinh;
@@ -408,7 +412,16 @@ public class NhanKhauController {
             loc();
         });
         oTim.textProperty().addListener((o, cu, moi) -> loc());
-        daiSo.dangChonProperty().addListener((o, cu, moi) -> loc());
+        nutThieuDot.getStyleClass().add("so-bam");
+        nutThieuDot.setMinWidth(Region.USE_PREF_SIZE);
+        nutThieuDot.setVisible(false);
+        nutThieuDot.managedProperty().bind(nutThieuDot.visibleProperty());
+        nutThieuDot.setOnAction(e -> doiLocThieuDot());
+        daiSo.themCanhSo(LocCuDan.TAM_TRU.ordinal(), nutThieuDot);
+        daiSo.dangChonProperty().addListener((o, cu, moi) -> {
+            chiThieuDot = false;
+            loc();
+        });
     }
 
     /** Hiện người khớp dải số, ô chọn hộ và ô tìm. */
@@ -424,7 +437,8 @@ public class NhanKhauController {
                 .filter(c -> ho == null || c.nk().hoId() == ho.id())
                 .filter(c -> khopChu(c, oTim.getText())).toList();
         CotBang.napGiuCho(bang, khop.stream()
-                .filter(c -> muc.khop(c) || caDaDi && !c.dangO())
+                .filter(c -> chiThieuDot ? c.thieuDotTamTru()
+                        : muc.khop(c) || caDaDi && !c.dangO())
                 .toList(), c -> c.nk().id());
         bangTrong.setText(tatCa.isEmpty()
                 ? "Chưa có nhân khẩu nào. Thêm hộ ở màn Hộ gia đình trước."
@@ -432,6 +446,18 @@ public class NhanKhauController {
                 ? "Chỉ có người đã chuyển đi khớp. Đánh dấu “Cả người đã "
                         + "chuyển đi” để xem."
                 : "Không có ai khớp. Xóa bớt chữ tìm hoặc bộ lọc.");
+        long thieu = tatCa.stream().filter(CuDan::thieuDotTamTru).count();
+        nutThieuDot.setVisible(thieu > 0);
+        nutThieuDot.setText(chiThieuDot ? "Bỏ lọc, xem mọi người tạm trú"
+                : thieu + " người chưa có đợt còn hạn");
+    }
+
+    /** Bấm phần chênh thì chỉ xem những người đó, bấm lại thì bỏ. */
+    private void doiLocThieuDot() {
+        boolean moi = !chiThieuDot;
+        daiSo.setDangChon(LocCuDan.TAM_TRU.ordinal());
+        chiThieuDot = moi;
+        loc();
     }
 
     private static boolean khopChu(CuDan c, String chu) {
@@ -448,6 +474,7 @@ public class NhanKhauController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             tatCa = List.of();
             daiSo.chuaCoSo();
+            nutThieuDot.setVisible(false);
             bang.getItems().clear();
             CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
@@ -475,6 +502,7 @@ public class NhanKhauController {
                 c -> c.nk().id() == nhanKhauId)) {
             oTim.clear();
             oHoGiaDinh.setValue(null);
+            chiThieuDot = false;
             daiSo.setDangChon(LocCuDan.DANG_O.ordinal());
         }
         CotBang.chonDong(bang, c -> c.nk().id() == nhanKhauId);
@@ -829,7 +857,7 @@ public class NhanKhauController {
             }
             NhanKhau moi = chonMoi.getValue();
             if (moi != null && chuaDu18(moi.ngaySinh(), LocalDate.now())
-                    && !HopThoai.xacNhan("Chủ hộ mới chưa đủ 18 tuổi?",
+                    && !HopThoai.hoiLai("Chủ hộ mới chưa đủ 18 tuổi?",
                             moi.hoTen() + " sinh ngày "
                             + Ngay.dinhDang(moi.ngaySinh()) + ", chưa đủ 18 "
                             + "tuổi. Kiểm tra lại người được chọn; vẫn đúng "

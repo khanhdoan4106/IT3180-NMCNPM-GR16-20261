@@ -254,7 +254,8 @@
                                 <TableColumn fx:id="cotQuanHe" text="Quan hệ"
                                              prefWidth="99"/>
                                 <TableColumn fx:id="cotCccd" text="Số CCCD"
-                                             prefWidth="140"/>
+                                             prefWidth="140"
+                                             styleClass="cot-du-chu"/>
                                 <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
                                              prefWidth="100"/>
                                 <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường&#10;trú"

@@ -9,6 +9,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -39,6 +40,32 @@
             <Label fx:id="nhanSoDong" styleClass="so-dong"
                    minWidth="-Infinity"/>
         </HBox>
+        <HBox fx:id="daiSo" styleClass="dai-so">
+            <ToggleButton fx:id="oNoLau" styleClass="o-so-loc"
+                          contentDisplay="GRAPHIC_ONLY" prefWidth="1"
+                          maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                <graphic>
+                    <VBox>
+                        <Label fx:id="nhanNoLau" styleClass="nhan-truong"
+                               minWidth="-Infinity"/>
+                        <Label fx:id="soNoLau" styleClass="so-quan-trong"
+                               minWidth="-Infinity"/>
+                    </VBox>
+                </graphic>
+            </ToggleButton>
+            <ToggleButton fx:id="oNoMoi" styleClass="o-so-loc"
+                          contentDisplay="GRAPHIC_ONLY" prefWidth="1"
+                          maxWidth="Infinity" HBox.hgrow="ALWAYS">
+                <graphic>
+                    <VBox>
+                        <Label fx:id="nhanNoMoi" styleClass="nhan-truong"
+                               minWidth="-Infinity"/>
+                        <Label fx:id="soNoMoi" styleClass="so-quan-trong"
+                               minWidth="-Infinity"/>
+                    </VBox>
+                </graphic>
+            </ToggleButton>
+        </HBox>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
@@ -64,7 +91,7 @@
                             <TableColumn fx:id="cotNoTu" text="Nợ từ&#10;tháng"
                                          prefWidth="92"/>
                             <TableColumn fx:id="cotSoThangNo" text="Số&#10;tháng nợ"
-                                         prefWidth="84" styleClass="cot-so"/>
+                                         prefWidth="108"/>
                             <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
                                          prefWidth="142" styleClass="cot-so, cot-tien"/>
                             <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"

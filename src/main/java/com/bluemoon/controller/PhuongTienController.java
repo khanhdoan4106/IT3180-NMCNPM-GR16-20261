@@ -331,9 +331,9 @@ public class PhuongTienController {
         if (!ngay.isAfter(LocalDate.now()) || ngay.equals(ngayCu)) {
             return true;
         }
-        return HopThoai.xacNhan("Ngày bắt đầu gửi là "
+        return HopThoai.hoiLai("Ngày bắt đầu gửi là "
                 + Ngay.dinhDang(ngay) + "?", noiDungHoiNgay(ngay),
-                "Lưu ngày này");
+                "Lưu ngày này", "Hủy");
     }
 
     /** Hệ quả của ngày bắt đầu gửi ở tương lai (giả định 62). */
