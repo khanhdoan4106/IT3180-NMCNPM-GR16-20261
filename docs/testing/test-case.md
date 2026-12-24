@@ -598,6 +598,20 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TR-06 | Tìm người | Người đang ở, người đã chuyển đi | Gõ "a", "duc", số CCCD, "%%" | 1 ký tự thì chưa tìm; "duc" ra "Đức", gồm người đã chuyển đi | – | `TraCuuDayDuIT.timNguoiTrongToaNhaGomCaNguoiDaChuyenDi`, `NhanKhauServiceTest` |
 | TR-07 | Hình thức ở Báo cáo thu | Phiếu tiền mặt, chuyển khoản | Lọc trên màn; xuất Excel | Đối chiếu quỹ không đổi; Hình thức là cột cuối tệp | AC-050 | `TraCuuDayDuTest`, `XuatExcelTest`, `ThuHoTachSoThuIT` |
 
+### 3.12. Trang chính và luồng thu phí
+
+| Mã | Tên | Dữ liệu | Các bước | Kết quả mong đợi | AC | Test tự động |
+|---|---|---|---|---|---|---|
+| TC-01 | Thẻ Còn nợ | Khoản thường, thu hộ, khoản 0 đ, hộ đã chuyển đi, khoản đã đóng | So thẻ với Tra cứu phí, Hộ nợ đọng | Ba số bằng nhau; số hộ nợ từ 3 tháng khớp Hộ nợ đọng | – | `ThongKeDaoJdbcIT.conNoKhopTraCuuPhiVaHoNoDong` |
+| TC-02 | Đã thu và thu hộ | Phiếu có cả tiền chung cư và thu hộ, phiếu đã hủy | So thẻ với Báo cáo thu | Đã thu + thu hộ = Tổng đã nhận | AC-046 | `ThongKeDaoJdbcIT.daThuCongThuHoBangTongDaNhan` |
+| TC-03 | Tháng không có khoản phải nộp | Đã chốt, tổng phải nộp 0 đ | Xem biểu đồ | "Không có khoản phải nộp", không ghi 0% | – | `TrangChinhControllerTest` |
+| TC-04 | Nhắc tháng bỏ quên | Chốt 08, 10/2026; nay là 11/2026 | Mở Trang chính, bấm nút nhắc | Nhắc 09 và 11/2026; Chốt công nợ mở ở 09/2026 | – | `ChotCongNoServiceTest.giaDinh84_*` |
+| TC-05 | Sang ngày mới | Phần mềm mở qua đêm, cả đêm 31/12 | Để yên | Ngày trên thanh đầu và Ngày thu dự kiến tự đổi | – | `HomNayTest` |
+| TC-06 | Bấm thẻ | Hai vai trò | Bấm chuột, Tab rồi Enter | Mở đúng màn; Thủ quỹ không bấm được Hộ, Nhân khẩu | AC-061 | `TrangChinhControllerTest`, `DieuHuongTest` |
+| TC-07 | Thu tất cả | Hộ nợ nhiều khoản, có gõ tiền quỹ | Chọn hình thức, bấm "Thu tất cả"; bấm Hủy, rồi làm lại và đồng ý | Hủy thì không lưu gì; đồng ý thì một phiếu đủ khoản và quỹ, công nợ về 0 | AC-033, AC-072 | `ThuTienControllerTest`, `PhieuThuDaoJdbcIT` |
+| TC-08 | Ba tab cùng dữ liệu | Phiếu nhập dở ở một tab | Lập phiếu ở tab này, chuyển sang tab kia | Tab kia đúng ngay; phiếu nhập dở còn nguyên | – | Chạy tay |
+| TC-09 | Thu tiền hộ này | Hộ còn nợ, hộ hết nợ | Chọn ở Tra cứu phí, bấm nút | Mở tab thu với hộ đã chọn; hết nợ thì nút mờ, có câu nói vì sao | – | `TraCuuPhiControllerTest` |
+
 ## 4. Kiểm thử hộp trắng
 
 Kiểm thử hộp trắng nhìn vào mã nguồn để bảo đảm mỗi nhánh rẽ đều được

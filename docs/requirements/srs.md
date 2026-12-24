@@ -173,8 +173,8 @@ xem kết quả thu. Mỗi bước ghi chức năng và trạng thái trên `mai
 5. **In thông báo phí** cho từng hộ (UC015, US-015), có màn xem trước.
    *Đã có.*
 6. **Thu phí khi cư dân đến đóng.** Thủ quỹ gõ mã phòng để xem các khoản
-   chưa đóng (UC016, US-010), bấm "Thu tất cả" hoặc chọn từng khoản, chọn
-   tiền mặt hoặc chuyển khoản (UC017, US-011, US-012). *Đã có.* Cùng
+   chưa đóng (UC016, US-010), chọn tiền mặt hoặc chuyển khoản, bấm "Thu tất
+   cả" hoặc chọn từng khoản rồi xác nhận (UC017, US-011, US-012). *Đã có.* Cùng
    lúc, Thủ quỹ ghi đóng góp tự nguyện cho các
    quỹ đang mở (UC018, US-007), mỗi lần lưu là một phiếu thu có số biên
    lai `PT-2026-00001`. *Đã có.*
@@ -287,7 +287,7 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
 | US-010 | UC016 | Tra cứu phí theo mã phòng | AC-030 – AC-032: hiện hộ và các khoản chưa đóng; mã không có thì báo "Không tìm thấy hộ"; kết quả dưới 3 giây | Đã có trên `main` (màn Thu phí, tab Tra cứu phí); AC-032 kiểm bằng tay, chưa đo |
-| US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172) |
+| US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172). Từ bản sau v2.0.1, "Thu tất cả" hỏi lại một lần rồi lập phiếu ngay (giả định 85) |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã có trên `main` (#173); dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
 | US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); in ra Microsoft Print to PDF đạt (K1); chưa thử máy in giấy. Từ bản sau v2.0.1, phiếu vừa lập ở Thu khoản bắt buộc, Đóng góp tự nguyện có nút "In biên lai" ngay cạnh câu báo; màn Phiếu thu tìm số biên lai trong mọi tháng nên phiếu cũ luôn in lại được (giả định 80) |
@@ -306,7 +306,7 @@ Thủ quỹ xuất báo cáo thu tiền ra Excel theo mẫu sổ thu cũ để l
 
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
-| US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính |
+| US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính. Từ bản sau v2.0.1 có thêm thẻ "Còn nợ" (giả định 83), phần thu hộ ghi riêng dưới số đã thu, nhắc tháng bị bỏ quên (giả định 84) |
 | US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng). Từ bản sau v2.0.1: chọn mức nợ từ 1, 2, 3 tháng (mặc định 3), có số điện thoại, tháng nợ cũ nhất, chi tiết từng khoản, xuất Excel (giả định 78) |
 | US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu). Từ bản sau v2.0.1 có thêm "Đối chiếu quỹ" theo tháng, trên màn và cuối tệp Excel: Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; chỉ tính phiếu chưa hủy; thêm cột Hình thức ở cuối tệp (giả định 82) |
 | US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu). Từ bản sau v2.0.1: tổng quan các khoản bắt buộc của tháng, phải thu, đã thu, còn thiếu, tình hình từng hộ, xuất Excel (giả định 77) |

@@ -9,6 +9,8 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.YeuCauThemHo;
+import com.bluemoon.service.BaoCaoThuService;
+import com.bluemoon.service.PhienKiemThu;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -150,6 +152,32 @@ class ThongKeDaoJdbcIT {
         }
         soVoiCacMan("390000", 1);
         assertEquals(0, dao.congNoConLai(4).soHoNoLau());
+    }
+
+    @Test
+    void daThuCongThuHoBangTongDaNhan() throws SQLException {
+        YearMonth nay = YearMonth.now();
+        LocalDateTime tu = nay.atDay(1).atStartOfDay();
+        LocalDateTime den = nay.plusMonths(1).atDay(1).atStartOfDay();
+        int dot = themDotThu(nay);
+        int thuHo = themNo(dot, themKhoanPhi("Thu hộ nước", "THU_HO"),
+                "118000");
+        int huy = themNo(dot, themKhoanPhi("Thu hộ điện", "THU_HO"),
+                "900000");
+        themPhieu(tu, "960000", false);
+        themPhieuChoKhoan(tu.plusHours(1), thuHo, new BigDecimal("118000"),
+                false);
+        themPhieuChoKhoan(tu.plusHours(2), huy, new BigDecimal("900000"),
+                true);
+
+        assertEquals(0, new BigDecimal("960000").compareTo(
+                dao.tongThu(tu, den)));
+        assertEquals(0, new BigDecimal("118000").compareTo(
+                dao.tongThuHo(tu, den)));
+        PhienKiemThu.batDau(quanTri);
+        assertEquals(0, new BigDecimal("1078000").compareTo(
+                new BaoCaoThuService(new BaoCaoThuDaoJdbc(nguon))
+                        .taoBaoCao(nay).doiChieuQuy().tongDaNhan()));
     }
 
     private void soVoiCacMan(String tong, int soHo) {

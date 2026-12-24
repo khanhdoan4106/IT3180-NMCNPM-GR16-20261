@@ -36,11 +36,14 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   cột khi lưới hẹp hơn 900 px (`LuoiForm`), giữ thứ tự đọc; không cần gọi
   riêng ở controller vì `DieuHuong` áp cho mọi màn vừa nạp
   (`GiaoDienChung`).
-- Trang chính: thẻ số liệu, khung "Tác vụ nhanh" (nút phụ có biểu tượng mở
-  các màn có sẵn, lọc theo vai trò như menu) và biểu đồ giãn hết phần còn
-  lại. Tháng hiện tại chưa chốt thì có băng nhắc ở trên cùng: nền cảnh báo
-  nhạt, vạch cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải
-  thích và nút chính "Mở Chốt công nợ" bên phải. Phần dưới hàng tiêu đề
+- Trang chính: bốn thẻ số liệu, khung "Tác vụ nhanh" (nút phụ có biểu tượng,
+  mỗi vai trò một danh sách) và biểu đồ giãn hết phần còn lại. Phần dành cho
+  thẻ hẹp hơn 1160 px thì thẻ xếp hai hàng (`.luoi-the.gon`). Thẻ mở được màn
+  khác có lớp `.bam-duoc`: con trỏ tay, viền màu chính khi rê chuột và khi
+  Tab tới, nhận Enter và phím cách; thẻ chỉ để đọc thì không có gì khác lạ.
+  Có tháng chưa chốt thì có băng nhắc ở trên cùng: nền cảnh báo nhạt, vạch
+  cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải thích và nút
+  chính "Mở chốt tháng …" bên phải. Phần dưới hàng tiêu đề
   cuộn được như các màn khác.
 - **Mỗi màn tối đa một nút chính**; các nút khác là nút phụ. Màn Tài khoản
   tính theo từng tab, nút chính nằm trong khung của tab. Báo cáo nhân khẩu: chưa

@@ -340,7 +340,8 @@ public class ThuTienController {
         }
         Map<String, BigDecimal> cacQuy = new LinkedHashMap<>();
         phieu.tienQuy().forEach((ma, so) -> cacQuy.put(tenQuy.get(ma), so));
-        if (HopThoai.xacNhan("Thu tất cả của hộ "
+        // Phiếu này đã đồng ý thu nhưng đứt mạng lúc lưu: chỉ kiểm lại.
+        if (phieuCuaForm != null || HopThoai.xacNhan("Thu tất cả của hộ "
                 + oHo.getValue().maCanHo() + "?",
                 noiDungThuTatCa(oHo.getValue(), phieu.khoan().size(),
                         phieu.tongKhoan(), cacQuy,

@@ -14,7 +14,7 @@
 
 ## Quy tắc nghiệp vụ
 
-1. Khoản bắt buộc phải đóng đủ số tiền của khoản; thu tất cả thì công nợ của hộ về 0 (AC-033, giả định 23).
+1. Khoản bắt buộc phải đóng đủ số tiền của khoản; thu tất cả thì công nợ của hộ về 0 (AC-033, giả định 23, 85).
 2. Chỉ ghi nhận các khoản được chọn; tổng tiền tự cộng từ các khoản đó (AC-034, AC-035).
 3. Bắt buộc chọn hình thức thanh toán: tiền mặt hoặc chuyển khoản (AC-036, AC-038).
 4. Người thu là tài khoản đang đăng nhập, thời điểm lấy theo giờ máy chủ dữ liệu (AC-037, giả định 38). Họ tên người nộp và ghi chú là tùy chọn; người nộp để trống thì lưu tên chủ hộ lúc thu (giả định 49).
@@ -27,7 +27,7 @@
 
 | STT | Thực hiện bởi | Hành động |
 |---:|---|---|
-| 1 | Người dùng | Chọn các khoản cần thu trong danh sách khoản chưa đóng, hoặc nhấn "Thu tất cả". |
+| 1 | Người dùng | Chọn các khoản cần thu trong danh sách khoản chưa đóng. |
 | 2 | View | Đánh dấu các khoản được chọn và hiển thị tổng tiền tự cộng. |
 | 3 | Người dùng | Chọn hình thức thanh toán, nhập họ tên người nộp và ghi chú nếu có, nhấn "Xác nhận thu". |
 | 4 | Controller | Kiểm tra đã chọn ít nhất một khoản và hình thức thanh toán, rồi gọi Service. |
@@ -40,6 +40,7 @@
 ## Luồng thay thế và ngoại lệ
 
 - **1a.** Hộ không còn khoản nào chưa đóng: View hiển thị "Hộ không còn khoản cần đóng" và không cho xác nhận. Kết thúc.
+- **3a.** Thu tất cả: người dùng chọn hình thức thanh toán rồi nhấn "Thu tất cả" thay cho bước 1 và "Xác nhận thu". View chọn hết các khoản; Controller kiểm tra như bước 4 rồi hỏi lại, ghi hộ, số khoản, tiền quỹ nếu có, tổng tiền, hình thức. Đồng ý thì sang bước 5. Bấm Hủy thì không lưu gì, các khoản vẫn được chọn; quay lại bước 3.
 - **4a.** Chưa chọn khoản nào: Controller không gọi Service; View yêu cầu chọn khoản. Quay lại bước 1.
 - **4b.** Chưa chọn hình thức thanh toán: Controller không gọi Service; View báo lỗi ở ô hình thức thanh toán (AC-038). Quay lại bước 3.
 - **5a.** Người dùng chưa đăng nhập hoặc vai trò không được dùng màn Thu phí: Service từ chối, không ghi dữ liệu; View hiển thị câu báo. Kết thúc.
@@ -54,7 +55,7 @@
 
 ## Liên hệ Acceptance Criteria
 
-- **AC-033:** "Thu tất cả" ghi nhận toàn bộ khoản, công nợ về 0 (bước 1, 6).
+- **AC-033:** "Thu tất cả" ghi nhận toàn bộ khoản, công nợ về 0 (3a, bước 6).
 - **AC-034:** chỉ ghi nhận các khoản được chọn (bước 1, 6).
 - **AC-035:** tổng tự cộng chính xác và có ngày thu (bước 2, 9).
 - **AC-036:** lưu hình thức thanh toán (bước 3, 6).

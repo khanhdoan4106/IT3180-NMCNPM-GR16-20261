@@ -124,3 +124,10 @@ Giả định 79–82 bổ sung ngày 24/12/2026, khi làm đủ các màn tra c
 80. **Danh sách phiếu thu:** tháng là tháng của ngày lập phiếu. Chữ gõ khớp mã căn hộ thì theo tháng đang chọn, khớp số biên lai thì tìm trong mọi tháng; bộ lọc trạng thái, hình thức luôn được áp dụng.
 81. **Tìm người trong cả tòa nhà:** cần ít nhất 2 ký tự, hiện tối đa 50 người, người đang ở xếp trước, gồm cả người đã chuyển đi. Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
 82. **Hình thức ở Báo cáo thu (bổ sung cho AC-050):** bộ lọc chỉ đổi danh sách trên màn. Đối chiếu quỹ và tệp Excel luôn tính cả tháng. Cột Hình thức nằm cuối tệp để các cột theo mẫu sổ cũ không đổi chỗ.
+
+Giả định 83–86 bổ sung ngày 24/12/2026, khi làm chắc Trang chính và Thu phí.
+
+83. **Thẻ "Còn nợ":** cộng mọi khoản bắt buộc chưa đóng của các tháng đã chốt, gồm thu hộ và hộ đã chuyển đi, nên bằng tổng cột Tổng nợ ở Tra cứu phí. Thủ quỹ xem được số tổng và số hộ nợ từ 3 tháng, không xem danh sách ở màn Hộ nợ đọng. Quản trị viên bấm thẻ thì màn Hộ nợ đọng mở ở mức từ 1 tháng để tổng khớp thẻ.
+84. **Nhắc chốt tháng bị bỏ quên (bổ sung cho giả định 15):** chỉ nhắc các tháng trong 6 tháng gần nhất, tính cả tháng này, và sau lần chốt đầu tiên. Chưa chốt lần nào thì chỉ nhắc tháng này. Nút mở màn Chốt công nợ ở tháng cũ nhất đang bị nhắc.
+85. **"Thu tất cả" (bổ sung cho AC-033):** hỏi lại một lần rồi lập phiếu ngay. Tiền quỹ đã gõ được tính cùng phiếu và ghi rõ trong hộp hỏi. Chưa chọn hình thức thanh toán thì báo ở ô đó, các khoản vẫn được chọn sẵn. Phiếu đứt mạng lúc lưu thì bấm lại chỉ để kiểm phiếu đó, không hỏi lần nữa.
+86. **Tháng đã chốt mà tổng phải nộp bằng 0** (vd mọi khoản được miễn) ghi "Không có khoản phải nộp", không ghi 0%.
