@@ -22,7 +22,7 @@
         <ScrollPane fx:id="cuonForm" styleClass="cuon-form"
                     fitToWidth="true" hbarPolicy="NEVER"
                     VBox.vgrow="ALWAYS">
-            <VBox styleClass="phan-form">
+            <VBox styleClass="phan-form, phan-dau-khung">
                 <Label text="Tạo tài khoản" styleClass="tieu-de-khung"/>
                 <GridPane styleClass="luoi-form">
                     <columnConstraints>
