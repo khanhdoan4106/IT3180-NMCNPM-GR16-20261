@@ -921,6 +921,11 @@
 
 /* Ô đang sai: viền màu lỗi, giữ nguyên kích thước. */
 /* Ô chỉ để xem (không sửa được): nền nhạt để phân biệt với ô nhập. */
+/* Chữ bôi đen: nền nhạt nên chữ phải đậm, mặc định JavaFX là trắng. */
+.text-input:focused {
+    -fx-highlight-text-fill: -mau-chu;
+}
+
 .text-field:readonly {
     -fx-background-color: -mau-vien-mo, -mau-nen;
 }

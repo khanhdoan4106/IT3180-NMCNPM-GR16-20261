@@ -739,7 +739,8 @@ public class NhanKhauController {
         HopThoai.ganKieu(hopThoai);
 
         TableView<BienDongNhanKhau> bangLs = new TableView<>();
-        bangLs.setPrefSize(840, 420);
+        // Vừa cửa sổ nhỏ nhất 1120×645; hộp thoại kéo rộng được.
+        bangLs.setPrefSize(840, 320);
         bangLs.setPlaceholder(new Label("Chưa có lịch sử biến động."));
 
         TableColumn<BienDongNhanKhau, String> cotNgay =

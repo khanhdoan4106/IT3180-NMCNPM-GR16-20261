@@ -582,6 +582,8 @@ public class ChotCongNoController {
     private static Label chiXem(String giaTri) {
         Label nhan = new Label(giaTri == null ? "" : giaTri);
         nhan.getStyleClass().add("gia-tri-chi-xem");
+        nhan.setWrapText(true);
+        nhan.setMinHeight(Region.USE_PREF_SIZE);
         return nhan;
     }
 
