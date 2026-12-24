@@ -213,7 +213,27 @@ public class CuaSoChinhController {
         if (nut != null) {
             nut.getStyleClass().add("dang-mo");
             // Chờ dàn xong mới biết vị trí của mục trong menu.
-            Platform.runLater(() -> cuonToiMuc(nut));
+            Platform.runLater(() -> {
+                roiMucCu(nut);
+                cuonToiMuc(nut);
+            });
+        }
+    }
+
+    /**
+     * Mở màn từ thẻ, tác vụ nhanh hay nút ở màn khác: nút vừa bấm không còn
+     * nên JavaFX trả tiêu điểm về mục đầu menu; đưa sang mục của màn mới.
+     * Màn mới đã tự đặt tiêu điểm vào ô của nó thì giữ nguyên.
+     */
+    private void roiMucCu(Button nut) {
+        Node dangO = nut.getScene() == null ? nut
+                : nut.getScene().getFocusOwner();
+        Node cha = dangO;
+        while (cha != null && cha != vungThan) {
+            cha = cha.getParent();
+        }
+        if (cha == null && dangO != nut) {
+            nut.requestFocus();
         }
     }
 
