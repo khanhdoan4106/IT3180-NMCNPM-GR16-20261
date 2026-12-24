@@ -148,8 +148,7 @@ public class CuaSoChinhController {
             }
             NhomMenu nhom = manHinh.getNhom();
             if (nhom != null && nhom != nhomTruoc) {
-                Label tenNhom = new Label(
-                        nhom.getTen().toUpperCase(Locale.ROOT));
+                Label tenNhom = new Label(nhom.getTen());
                 tenNhom.getStyleClass().add("nhom-menu");
                 menuTrai.getChildren().add(tenNhom);
                 nhomTruoc = nhom;
@@ -157,6 +156,9 @@ public class CuaSoChinhController {
             Button nut = new Button(manHinh.getTen());
             nut.getStyleClass().add("nut-menu");
             nut.setGraphic(hinhMuc(manHinh));
+            if (nhom != null) {
+                nut.getStyleClass().add(nhom.getLopKieu());
+            }
             nut.setMaxWidth(Double.MAX_VALUE);
             nut.setOnAction(e -> mo(manHinh));
             menuTrai.getChildren().add(nut);

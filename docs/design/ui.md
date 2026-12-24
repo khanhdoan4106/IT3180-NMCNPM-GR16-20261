@@ -8,7 +8,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 
 - Toàn ứng dụng dùng bố cục **trái – đầu – thân** theo thiết kế Figma
   (#70). Menu trái nền màu menu: trên cùng là logo trăng lưỡi liềm,
-  "BlueMoon", "QUẢN LÝ CHUNG CƯ"; ở giữa là các mục chia nhóm theo mảng
+  "BlueMoon", "Quản lý chung cư"; ở giữa là các mục chia nhóm theo mảng
   (Hộ gia đình, Khoản thu, Thu phí, Thống kê, Hệ thống), cuộn được khi
   không đủ chỗ; dưới cùng là thẻ người đăng nhập và nút Đăng xuất. Danh
   sách mục theo `ManHinh` và phân quyền, không theo menu minh họa trong
@@ -16,8 +16,9 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 - Mỗi mục menu có biểu tượng 20 px (`BieuTuong`, vẽ bằng `SVGPath`, bộ
   Material Design Icons, giấy phép Apache 2.0). Mọi màn đều có biểu tượng
   riêng (`BieuTuongTest`); thêm màn mới thì thêm biểu tượng, ô viết tắt hai
-  chữ (`VietTat`) chỉ là dự phòng. Mục đang mở nền sáng hơn, chữ đậm, có
-  vạch màu chính bên trái và tự cuộn vào vùng nhìn thấy, kể cả khi mở từ Tác
+  chữ (`VietTat`) chỉ là dự phòng. Biểu tượng nằm trong ô bo góc, mỗi nhóm
+  một màu (`NhomMenu.getLopKieu`); tên nhóm viết như câu. Mục đang mở nền màu
+  chính, chữ đậm và tự cuộn vào vùng nhìn thấy, kể cả khi mở từ Tác
   vụ nhanh. Trong FXML dùng
   `<HinhBieuTuong ten="…"/>` với tên hằng trong `BieuTuong`.
 - Thanh đầu nền trắng, viền dưới mờ: bên trái là đường dẫn "BlueMoon /
@@ -132,10 +133,11 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 
 | Biến | Màu | Dùng cho |
 |---|---|---|
-| màu chính | `#315CEB` | Nút chính, vạch mục đang mở, tiêu điểm, logo |
+| màu chính | `#315CEB` | Nút chính, mục menu đang mở, tiêu điểm, logo |
 | màu chính đậm | `#2448C5` | Rê chuột nút chính, tab đang chọn |
 | màu menu | `#0F1B37` | Menu trái, nửa trái màn đăng nhập |
-| màu menu rê / chọn / thẻ | `#1B2A52` / `#26396B` / `#1D2B4F` | Mục rê chuột, mục đang mở, ô viết tắt |
+| màu menu rê / chọn / thẻ | `#1B2A52` / `#26396B` / `#1D2B4F` | Mục rê chuột, mục có tiêu điểm hoặc đang nhấn, ô viết tắt |
+| biểu tượng menu | `#A9C1FF`/`#26396B`, `#FFC98A`/`#4A3521`, `#8FE3B5`/`#1C4539`, `#CDB9FF`/`#3A2F66`, `#D5DDEE`/`#26396B` | Nét / nền ô của nhóm Hộ gia đình, Khoản thu, Thu phí, Thống kê, còn lại |
 | chữ menu | `#B8C3D9` | Nhãn nhóm, chữ phụ trên nền màu menu |
 | nền | `#F5F7FB` | Nền trang, hàng tiêu đề bảng |
 | bề mặt | `#FFFFFF` | Khung, thanh đầu, ô nhập |
@@ -191,6 +193,7 @@ Màu riêng cho biểu đồ công nợ:
 | Chữ trắng / màu chính; màu chính đậm; màu chính nhấn | 5,44; 7,48; 10,26 |
 | Chữ trắng / màu menu; menu rê; menu chọn | 17,04; 14,00; 11,17 |
 | Chữ menu / màu menu; menu thẻ | 9,61; 7,84 |
+| Biểu tượng menu / nền ô, theo thứ tự ở bảng màu (cần ≥ 3) | 6,25; 7,67; 7,05; 6,74; 8,20 |
 | Chữ / nền; dòng xen kẽ; dòng chọn; dòng rê chuột | 16,65; 17,06; 14,17; 16,07 |
 | Chữ menu / menu chọn (cuối dải màu màn đăng nhập) | 6,30 |
 | Màu chính đậm (biểu tượng) / nền thông tin | 6,55 |
@@ -235,7 +238,8 @@ không đủ rộng.
 | Nút | 16 / Bold | Chữ trên nút |
 
 JavaFX coi Medium và SemiBold là họ phông riêng, nên trong code dùng Bold
-cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold.
+cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold. Riêng menu trái
+dùng họ "Be Vietnam Pro Medium".
 
 ## Nút và ô nhập
 

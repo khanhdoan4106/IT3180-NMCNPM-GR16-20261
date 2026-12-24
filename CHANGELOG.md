@@ -139,6 +139,8 @@ CSDL.
 
 - Dùng một tên "Khoản thu" ở mọi màn, giấy in và nhật ký mới; dòng nhật ký cũ
   giữ nguyên. Nút in trong ba hộp xem trước cùng tên "In".
+- Menu trái: biểu tượng có màu theo nhóm, chữ đậm hơn một nấc, tên nhóm viết
+  như câu, mục đang mở nền xanh.
 - Báo cáo nhân khẩu: lập xong có dữ liệu thì "In báo cáo" là nút chính.
 - Hộ nợ đọng: có cột Trạng thái thay cho chữ "(Đã chuyển đi)" sau tên chủ hộ.
 - Biên lai: "BẢN IN LẠI" nằm cạnh tiêu đề nên bản in lại 7 khoản vẫn một trang;

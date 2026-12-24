@@ -26,6 +26,9 @@
     -mau-menu-chon: #26396B;
     -mau-menu-the: #1D2B4F;
     -mau-chu-menu: #B8C3D9;
+    /* Biểu tượng menu: màu nét và nền ô, mỗi nhóm một màu. */
+    -mau-hinh-menu: #D5DDEE;
+    -mau-o-menu: #26396B;
 
     /* Trạng thái: chữ và nền nhãn. */
     -mau-loi: #B91C1C;
@@ -396,8 +399,9 @@
 
 .nhom-menu {
     -fx-text-fill: -mau-chu-menu;
+    -fx-font-family: "Be Vietnam Pro Medium";
     -fx-font-size: 14px;
-    -fx-padding: 10 8 2 8;
+    -fx-padding: 12 8 4 10;
 }
 
 .button.nut-menu {
@@ -406,9 +410,10 @@
     -fx-background-radius: 8;
     -fx-alignment: center-left;
     -fx-text-fill: white;
+    -fx-font-family: "Be Vietnam Pro Medium";
     -fx-font-size: 16px;
     -fx-font-weight: normal;
-    -fx-graphic-text-gap: 8;
+    -fx-graphic-text-gap: 10;
     -fx-padding: 0 4 0 8;
 }
 
@@ -421,11 +426,12 @@
     -fx-background-insets: 0;
 }
 
-/* Mục đang mở: nền sáng hơn, vạch màu chính bên trái. */
+/* Mục đang mở: nền màu chính, chữ đậm. */
 .button.nut-menu.dang-mo {
-    -fx-background-color: -mau-chinh, -mau-menu-chon;
-    -fx-background-insets: 0, 0 0 0 4;
-    -fx-background-radius: 8, 0 8 8 0;
+    -fx-background-color: -mau-chinh;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+    -fx-font-family: "Be Vietnam Pro";
     -fx-font-weight: bold;
 }
 
@@ -436,9 +442,9 @@
 }
 
 .button.nut-menu.dang-mo:focused {
-    -fx-background-color: white, -mau-chinh, -mau-menu-chon;
-    -fx-background-insets: 0, 2, 2 2 2 6;
-    -fx-background-radius: 8, 6, 0 6 6 0;
+    -fx-background-color: white, -mau-chinh;
+    -fx-background-insets: 0, 2;
+    -fx-background-radius: 8, 6;
 }
 
 /* Ô viết tắt hai chữ trước tên mục. */
@@ -457,21 +463,44 @@
     -fx-text-fill: white;
 }
 
-/* Biểu tượng trước tên mục menu (BieuTuong): khung 34×28 như ô viết tắt
-   để chữ các mục thẳng hàng. */
+/* Biểu tượng trước tên mục menu (BieuTuong): ô bo góc 34×30, nền và nét
+   theo màu của nhóm. */
 .o-bieu-tuong-menu {
     -fx-min-width: 34;
     -fx-pref-width: 34;
     -fx-max-width: 34;
+    -fx-min-height: 30;
+    -fx-background-color: -mau-o-menu;
+    -fx-background-radius: 8;
 }
 
 .nut-menu .bieu-tuong {
-    -fx-fill: -mau-chu-menu;
+    -fx-fill: -mau-hinh-menu;
 }
 
-.nut-menu:hover .bieu-tuong,
-.nut-menu.dang-mo .bieu-tuong {
-    -fx-fill: white;
+.nut-menu.nhom-ho-gia-dinh {
+    -mau-hinh-menu: #A9C1FF;
+    -mau-o-menu: #26396B;
+}
+
+.nut-menu.nhom-khoan-thu {
+    -mau-hinh-menu: #FFC98A;
+    -mau-o-menu: #4A3521;
+}
+
+.nut-menu.nhom-thu-phi {
+    -mau-hinh-menu: #8FE3B5;
+    -mau-o-menu: #1C4539;
+}
+
+.nut-menu.nhom-thong-ke {
+    -mau-hinh-menu: #CDB9FF;
+    -mau-o-menu: #3A2F66;
+}
+
+.nut-menu.dang-mo {
+    -mau-hinh-menu: white;
+    -mau-o-menu: -mau-chinh-dam;
 }
 
 .nut-tren-nen-dam .bieu-tuong {
