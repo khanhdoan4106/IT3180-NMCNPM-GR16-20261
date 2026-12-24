@@ -12,6 +12,13 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import com.bluemoon.util.DaiSo?>
+<?import com.bluemoon.util.DinhDangSoTruc?>
+<?import com.bluemoon.util.KhungBieuDo?>
+<?import com.bluemoon.util.BieuDoThanhNgang?>
+<?import com.bluemoon.util.ThanhTyLe?>
 
 <!-- US-019: các khoản bắt buộc của tháng và từng hộ của khoản đang chọn,
      hoặc chỉ một khoản. Dải số và hai bảng do controller điền. -->
@@ -42,40 +49,37 @@
             <Button fx:id="nutTongQuan" text="Về tất cả khoản"
                     onAction="#veTongQuan" minWidth="-Infinity"/>
         </HBox>
-        <HBox fx:id="hangThe" styleClass="dai-so">
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
+        <DaiSo fx:id="hangThe">
+            <VBox styleClass="muc-so">
                 <Label styleClass="nhan-truong" minWidth="-Infinity"/>
                 <HBox styleClass="so-kem">
                     <Label styleClass="so-quan-trong" minWidth="-Infinity"/>
                     <Label styleClass="chu-phu" minWidth="-Infinity"/>
                 </HBox>
             </VBox>
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
+            <VBox styleClass="muc-so">
                 <Label styleClass="nhan-truong" minWidth="-Infinity"/>
                 <HBox styleClass="so-kem">
                     <Label styleClass="so-quan-trong" minWidth="-Infinity"/>
                     <Label styleClass="chu-phu" minWidth="-Infinity"/>
                 </HBox>
             </VBox>
-            <VBox styleClass="muc-so" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
+            <VBox styleClass="muc-so">
                 <Label styleClass="nhan-truong" minWidth="-Infinity"/>
                 <HBox styleClass="so-kem">
                     <Label styleClass="so-quan-trong" minWidth="-Infinity"/>
                     <Label styleClass="chu-phu" minWidth="-Infinity"/>
                 </HBox>
             </VBox>
-            <VBox styleClass="muc-so, cuoi-dai" HBox.hgrow="ALWAYS"
-                  maxWidth="Infinity">
+            <VBox styleClass="muc-so, cuoi-dai">
                 <Label styleClass="nhan-truong" minWidth="-Infinity"/>
                 <HBox styleClass="so-kem">
                     <Label styleClass="so-quan-trong" minWidth="-Infinity"/>
                     <Label styleClass="chu-phu" minWidth="-Infinity"/>
+                    <ThanhTyLe fx:id="thanhTyLe" HBox.hgrow="ALWAYS"/>
                 </HBox>
             </VBox>
-        </HBox>
+        </DaiSo>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
@@ -100,6 +104,20 @@
                                          prefWidth="76" styleClass="cot-so"/>
                         </columns>
                     </TableView>
+                    <KhungBieuDo fx:id="khungBieuDo" tieuDe="Theo khoản">
+                        <BieuDoThanhNgang fx:id="bieuDo" styleClass="bieu-do-khoan">
+                            <xAxis>
+                                <NumberAxis label="Triệu đồng" forceZeroInRange="true">
+                                    <tickLabelFormatter>
+                                        <DinhDangSoTruc/>
+                                    </tickLabelFormatter>
+                                </NumberAxis>
+                            </xAxis>
+                            <yAxis>
+                                <CategoryAxis/>
+                            </yAxis>
+                        </BieuDoThanhNgang>
+                    </KhungBieuDo>
                     <VBox fx:id="khoiTong" styleClass="dong-tong"
                           minHeight="-Infinity">
                         <HBox fx:id="dongTong"/>
@@ -145,7 +163,7 @@
                                          prefWidth="142"
                                          styleClass="cot-so, cot-tien"/>
                             <TableColumn fx:id="cotNgayNop" text="Ngày nộp"
-                                         prefWidth="112"/>
+                                         prefWidth="136"/>
                             <TableColumn fx:id="cotTrangThai"
                                          text="Trạng thái" prefWidth="126"/>
                         </columns>
