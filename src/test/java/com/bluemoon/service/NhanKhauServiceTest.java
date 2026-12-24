@@ -8,7 +8,7 @@ import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.LyLichBoSung;
 import com.bluemoon.model.NguoiDung;
-import com.bluemoon.model.NguoiTimThay;
+import com.bluemoon.model.CuDan;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.VaiTro;
@@ -32,7 +32,6 @@ class NhanKhauServiceTest {
     private YeuCauDoiChuHo daDoiChuHo;
     private YeuCauThemNhanKhau daSua;
     // Tạo DAO giả để test logic của Service
-    private String tuKhoaDaTim;
 
     private final NhanKhauDao daoGia = new NhanKhauDao() {
         @Override
@@ -41,9 +40,7 @@ class NhanKhauServiceTest {
         }
 
         @Override
-        public List<NguoiTimThay> timTrongToaNha(String tuKhoa,
-                int gioiHan) {
-            tuKhoaDaTim = tuKhoa;
+        public List<CuDan> layTatCa(LocalDate homNay) {
             return List.of();
         }
 
@@ -359,17 +356,12 @@ class NhanKhauServiceTest {
     }
 
     @Test
-    void timTrongToaNha_GoItNhatHaiKyTuVaChiQuanTriVien() {
-        assertEquals(List.of(), service.timTrongToaNha(" a "));
-        assertEquals(List.of(), service.timTrongToaNha(null));
-        assertNull(tuKhoaDaTim);
-        service.timTrongToaNha(" an ");
-        assertEquals("an", tuKhoaDaTim);
-
+    void chiQuanTriVienXemMoiNguoiCuaToaNha() {
+        assertEquals(List.of(), service.layTatCa(LocalDate.now()));
         PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
                 VaiTro.THU_QUY));
         assertThrows(LoiKhongCoQuyen.class,
-                () -> service.timTrongToaNha("an"));
+                () -> service.layTatCa(LocalDate.now()));
     }
 
     @Test

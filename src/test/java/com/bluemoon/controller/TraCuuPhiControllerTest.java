@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class TraCuuPhiControllerTest {
 
     private static HoTraCuuPhi ho(String ma) {
-        return new HoTraCuuPhi(1, ma, "Nguyễn Văn A", true, 0,
+        return new HoTraCuuPhi(1, ma, "Nguyễn Văn A", true, 0, 0,
                 java.math.BigDecimal.ZERO);
     }
 
@@ -22,9 +22,9 @@ class TraCuuPhiControllerTest {
                 TraCuuPhiController.cauVaoThu(null));
         assertEquals("Hộ A0203 không còn khoản bắt buộc nào chưa đóng.",
                 TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1, "A0203",
-                        "Vương Đức Long", true, 0, BigDecimal.ZERO)));
+                        "Vương Đức Long", true, 0, 0, BigDecimal.ZERO)));
         assertEquals("", TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1,
-                "C0901", "Lâm Văn Sơn", false, 2, BigDecimal.TEN)));
+                "C0901", "Lâm Văn Sơn", false, 2, 2, BigDecimal.TEN)));
     }
 
     @Test

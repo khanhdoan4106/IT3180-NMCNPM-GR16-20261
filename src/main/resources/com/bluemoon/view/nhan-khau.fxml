@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.DaiSoLoc?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
@@ -16,7 +17,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<!-- US-002, US-029: thành viên của hộ đang chọn. -->
+<!-- US-002, US-029: mọi người đang ở của cả tòa nhà. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.NhanKhauController"
@@ -32,46 +33,25 @@
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
-        <!-- Biết tên mà không biết căn hộ thì tìm trong cả tòa nhà. -->
-        <HBox styleClass="phan, dau, nhat" alignment="TOP_LEFT">
-            <VBox styleClass="o-form">
-                <Label text="Hộ gia đình *" styleClass="nhan-truong"/>
-                <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
-                          promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
-            </VBox>
-            <VBox styleClass="o-form" HBox.hgrow="ALWAYS">
-                <Label text="Hoặc tìm người trong cả tòa nhà"
-                       styleClass="nhan-truong"/>
-                <TextField fx:id="oTimNguoi"
-                           promptText="Họ tên hoặc số CCCD..."/>
-                <Label fx:id="moTaTimNguoi" styleClass="chu-goi-y"
-                       wrapText="true" minHeight="-Infinity"/>
-            </VBox>
-        </HBox>
-        <TableView fx:id="bangTimNguoi" prefHeight="200" minHeight="-Infinity"
-                   styleClass="bam-duoc">
-            <columns>
-                <TableColumn fx:id="cotTimHoTen" text="Họ và tên"
-                             prefWidth="320" minWidth="166"
-                             styleClass="cot-nhan-dien"/>
-                <TableColumn fx:id="cotTimNgaySinh" text="Ngày sinh"
-                             prefWidth="118"/>
-                <TableColumn fx:id="cotTimCanHo" text="Mã căn hộ"
-                             prefWidth="96" styleClass="cot-ma"/>
-                <TableColumn fx:id="cotTimTrangThai" text="Trạng thái"
-                             prefWidth="144"/>
-            </columns>
-        </TableView>
-        <FlowPane styleClass="phan, thap, hang-loc">
+        <DaiSoLoc fx:id="daiSo"
+                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"/>
+        <FlowPane styleClass="phan, hang-loc">
+            <TextField fx:id="oTim" prefWidth="236"
+                       promptText="Họ tên, CCCD, mã căn hộ..."/>
+            <ComboBox fx:id="oHoGiaDinh" prefWidth="190"/>
+            <CheckBox fx:id="oHienDaChuyenDi"
+                      text="Cả người đã chuyển đi"
+                      onAction="#loc" minWidth="-Infinity"/>
             <Label fx:id="moTaBang" styleClass="so-dong"
                    minWidth="-Infinity"/>
-            <CheckBox fx:id="oHienDaChuyenDi"
-                      text="Hiện cả người đã chuyển đi"
-                      onAction="#taiLaiThanhVien" minWidth="-Infinity"/>
-            <Button text="Đổi chủ hộ" onAction="#moHopThoaiDoiChuHo"
-                    minWidth="-Infinity"/>
-            <Button text="Lịch sử biến động" onAction="#moLichSuBienDong"
-                    minWidth="-Infinity"/>
+            <HBox styleClass="hang-nhan">
+                <Button fx:id="nutDoiChuHo" text="Đổi chủ hộ"
+                        onAction="#moHopThoaiDoiChuHo" minWidth="-Infinity"/>
+                <Button fx:id="nutLichSu" text="Lịch sử biến động"
+                        onAction="#moLichSuBienDong" minWidth="-Infinity"/>
+                <Button fx:id="nutXem" text="Xem chi tiết"
+                        onAction="#xemChiTiet" minWidth="-Infinity"/>
+            </HBox>
         </FlowPane>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
@@ -258,18 +238,20 @@
                         <TableView fx:id="bang" VBox.vgrow="ALWAYS"
                                    minHeight="180">
                             <placeholder>
-                                <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
+                                <Label fx:id="bangTrong" wrapText="true"/>
                             </placeholder>
                             <columns>
+                                <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
+                                             prefWidth="70" styleClass="cot-ma"/>
                                 <TableColumn fx:id="cotHoTen" text="Họ và tên"
-                                             prefWidth="170" minWidth="130"
+                                             prefWidth="170" minWidth="134"
                                              styleClass="cot-nhan-dien"/>
                                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
-                                             prefWidth="118"/>
+                                             prefWidth="112"/>
                                 <TableColumn fx:id="cotGioiTinh" text="Giới tính"
                                              prefWidth="81"/>
                                 <TableColumn fx:id="cotQuanHe" text="Quan hệ"
-                                             prefWidth="97"/>
+                                             prefWidth="95"/>
                                 <TableColumn fx:id="cotCccd" text="Số CCCD"
                                              prefWidth="140"/>
                                 <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
@@ -278,7 +260,7 @@
                                              prefWidth="180" minWidth="70"
                                              styleClass="cot-gian"/>
                                 <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                             prefWidth="144"/>
+                                             prefWidth="156"/>
                             </columns>
                         </TableView>
                     </VBox>
@@ -289,8 +271,6 @@
             <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
                    minHeight="-Infinity" maxWidth="Infinity"
                    HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutXem" text="Xem chi tiết" onAction="#xemChiTiet"
-                    minWidth="-Infinity"/>
             <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
                     minWidth="-Infinity"/>
             <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi" onAction="#chuyenDiNhanKhau"

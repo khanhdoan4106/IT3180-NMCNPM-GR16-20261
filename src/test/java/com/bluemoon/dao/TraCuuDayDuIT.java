@@ -7,12 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.CuDan;
+import com.bluemoon.model.LocCuDan;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LocNhatKy;
 import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
-import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhatKy;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.YeuCauThemHo;
@@ -202,22 +203,34 @@ class TraCuuDayDuIT {
     }
 
     @Test
-    void timNguoiTrongToaNhaGomCaNguoiDaChuyenDi() throws SQLException {
+    void moiNguoiCuaToaNhaXepTheoCanHoRoiChuHo() throws SQLException {
+        LocalDate nay = LocalDate.of(2026, 12, 24);
         int hoB = themHo("B0601", "Đinh Thị Đục", "001090000002");
-        chay("UPDATE nhan_khau SET trang_thai = 'DA_CHUYEN_DI' "
-                + "WHERE ho_id = " + hoB);
+        chay("INSERT INTO nhan_khau (ho_id, ho_ten, ngay_sinh, gioi_tinh, "
+                + "quan_he, trang_thai) VALUES "
+                + "(" + hoB + ", 'Đinh Văn Cha', '1950-01-01', 'NAM', "
+                + "'BO_ME', 'DANG_O'), "
+                + "(" + hoB + ", 'Đinh Văn Đi', '1940-01-01', 'NAM', "
+                + "'BO_ME', 'DA_CHUYEN_DI')");
+        chay("INSERT INTO tam_tru_tam_vang (nhan_khau_id, loai, tu_ngay, "
+                + "den_ngay) SELECT id, 'TAM_VANG', '2026-12-20', "
+                + "'2026-12-24' FROM nhan_khau WHERE ho_ten LIKE 'Đinh %'");
         NhanKhauDaoJdbc dao = new NhanKhauDaoJdbc(nguon);
 
-        List<NguoiTimThay> duc = dao.timTrongToaNha("duc", 50);
-        assertEquals(List.of("Nguyễn Văn Đức", "Đinh Thị Đục"),
-                duc.stream().map(NguoiTimThay::hoTen).toList());
-        assertTrue(duc.get(0).dangO());
-        assertFalse(duc.get(1).dangO());
-        assertEquals("B0601", duc.get(1).maCanHo());
-        assertEquals(hoB, duc.get(1).hoId());
-        assertEquals(1, dao.timTrongToaNha("0000001", 50).size());
-        assertEquals(1, dao.timTrongToaNha("duc", 1).size());
-        assertEquals(0, dao.timTrongToaNha("%%", 50).size());
-        assertEquals(0, dao.timTrongToaNha("__", 50).size());
+        List<CuDan> trongHoB = dao.layTatCa(nay).stream()
+                .filter(c -> c.nk().hoId() == hoB).toList();
+        assertEquals(List.of("Đinh Thị Đục", "Đinh Văn Cha", "Đinh Văn Đi"),
+                trongHoB.stream().map(c -> c.nk().hoTen()).toList());
+        assertEquals("B0601", trongHoB.get(0).maCanHo());
+        assertTrue(trongHoB.get(0).laChuHo());
+        assertEquals(List.of("Đang tạm vắng", "Đang tạm vắng",
+                "Đã chuyển đi"),
+                trongHoB.stream().map(CuDan::trangThai).toList());
+        assertEquals(new BaoCaoNhanKhauDaoJdbc(nguon)
+                .layDanhSachTamVang(nay).size(),
+                trongHoB.stream().filter(LocCuDan.DANG_TAM_VANG::khop)
+                        .count());
+        assertFalse(dao.layTatCa(nay.plusDays(1)).stream()
+                .anyMatch(CuDan::dangTamVang));
     }
 }

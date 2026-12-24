@@ -1,6 +1,8 @@
 package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.HinhThucThanhToan;
@@ -15,6 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableView;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +33,7 @@ class ThuTatCaTest {
 
     private final DaoThuPhiGia dao = new DaoThuPhiGia();
     private ThuTienController man;
+    private Map<String, Object> cacO;
     private ComboBox<HoTraCuuPhi> oHo;
     private ComboBox<HinhThucThanhToan> oHinhThuc;
 
@@ -40,6 +47,7 @@ class ThuTatCaTest {
             man = new ThuTienController(dao.traCuu(), dao.dongGop());
             Map<String, Object> o =
                     GiaoDienThu.moMan("thu-khoan.fxml", man);
+            cacO = o;
             oHo = (ComboBox<HoTraCuuPhi>) o.get("oHo");
             oHinhThuc = (ComboBox<HinhThucThanhToan>) o.get("oHinhThuc");
             return null;
@@ -53,6 +61,30 @@ class ThuTatCaTest {
             return null;
         });
         PhienKiemThu.quenPhieuChuaRo();
+    }
+
+    /** Mở màn: hiện hộ còn nợ, nợ lâu trước, không tự chọn hộ nào. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void chuaChonHoThiHienCacHoConNo() throws Exception {
+        chay(() -> {
+            TableView<HoTraCuuPhi> bang =
+                    (TableView<HoTraCuuPhi>) cacO.get("bangHoNo");
+            assertNull(oHo.getValue());
+            assertTrue(bang.isVisible());
+            assertEquals(List.of("B0202", "A0101"), bang.getItems()
+                    .stream().map(HoTraCuuPhi::maCanHo).toList());
+            assertEquals("700.000 đ",
+                    ((Label) cacO.get("nhanTongNo")).getText());
+
+            bang.getSelectionModel().select(1);
+            bang.fireEvent(new KeyEvent(KeyEvent.KEY_PRESSED, "", "",
+                    KeyCode.ENTER, false, false, false, false));
+            assertEquals("A0101", oHo.getValue().maCanHo());
+            assertFalse(bang.isVisible());
+            assertTrue(((TableView<?>) cacO.get("bangNo")).isVisible());
+            return null;
+        });
     }
 
     /** (a) Đứt mạng, lưu lại thành công, rồi thu hộ khác. */

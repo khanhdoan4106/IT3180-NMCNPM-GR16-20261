@@ -19,13 +19,14 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
             "SELECT h.id, h.ma_can_ho, "
             + "COALESCE(nk.ho_ten, '') AS ten_chu_ho, "
             + "h.trang_thai, "
+            + "COUNT(DISTINCT pn.dot_thu_id) AS so_thang_no, "
             + "COUNT(pn.id) AS so_khoan_no, "
             + "COALESCE(SUM(pn.so_tien), 0) AS tong_no "
             + "FROM ho_gia_dinh h "
             + "LEFT JOIN nhan_khau nk "
             + "ON nk.ho_id = h.id AND nk.quan_he = 'CHU_HO' "
             + "LEFT JOIN ("
-            + "  SELECT p.id, p.ho_id, p.so_tien "
+            + "  SELECT p.id, p.ho_id, p.dot_thu_id, p.so_tien "
             + "  FROM phai_nop p "
             + "  LEFT JOIN phieu_thu_chi_tiet ct "
             + "    ON ct.phai_nop_da_thu = p.id "
@@ -80,6 +81,7 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
                         kq.getString("ma_can_ho"),
                         kq.getString("ten_chu_ho"),
                         dangO,
+                        kq.getInt("so_thang_no"),
                         kq.getInt("so_khoan_no"),
                         kq.getBigDecimal("tong_no")));
             }

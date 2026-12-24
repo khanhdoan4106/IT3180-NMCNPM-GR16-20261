@@ -6,10 +6,11 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.NhanKhauDao;
 import com.bluemoon.dao.NhanKhauDaoJdbc;
 import com.bluemoon.model.BienDongNhanKhau;
+import com.bluemoon.model.CuDan;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCuTru;
+import com.bluemoon.model.LocCuDan;
 import com.bluemoon.model.LyLichBoSung;
-import com.bluemoon.model.NguoiTimThay;
 import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauDoiChuHo;
@@ -21,24 +22,25 @@ import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.service.NhanKhauService.O;
 import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DaiSoLoc;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
+import com.bluemoon.util.TimKiem;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
-import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
@@ -74,15 +76,13 @@ public class NhanKhauController {
     private static final String NAM = "Nam";
     private static final String NU = "Nữ";
     private static final String TIEU_DE_THEM = "Thêm thành viên";
-    private static final String MO_TA_THEM = "Đang thêm thành viên vào hộ "
-            + "đang chọn ở trên.";
     private static final String MO_TA_SUA =
             "Đợt tạm trú, tạm vắng không sửa ở đây.";
 
-    /** Bảng hẹp hơn mức này thì bớt cột cư trú (có ở "Xem chi tiết"). */
-    private static final double BANG_HEP = 1000;
-    /** Bảng hẹp hơn mức này (đang mở form) thì ẩn cả cột Giới tính. */
-    private static final double BANG_VUA = 760;
+    /** Bề rộng bảng đủ cho từng cột phụ; cột ẩn có ở "Xem chi tiết". */
+    private static final double DU_GIOI_TINH = 830;
+    private static final double DU_LOAI_CU_TRU = 930;
+    private static final double DU_NOI_THUONG_TRU = 1080;
     /** Hộp chi tiết: số cột và bề rộng, vừa cửa sổ 1120×645. */
     private static final int SO_COT_CHI_TIET = 3;
     private static final double RONG_CHI_TIET = 720;
@@ -97,13 +97,8 @@ public class NhanKhauController {
     @FXML private Label thongBaoThanhCong;
     @FXML private ComboBox<HoGiaDinh> oHoGiaDinh;
 
-    @FXML private TextField oTimNguoi;
-    @FXML private Label moTaTimNguoi;
-    @FXML private TableView<NguoiTimThay> bangTimNguoi;
-    @FXML private TableColumn<NguoiTimThay, String> cotTimHoTen;
-    @FXML private TableColumn<NguoiTimThay, String> cotTimNgaySinh;
-    @FXML private TableColumn<NguoiTimThay, String> cotTimCanHo;
-    @FXML private TableColumn<NguoiTimThay, String> cotTimTrangThai;
+    @FXML private TextField oTim;
+    @FXML private DaiSoLoc daiSo;
 
     @FXML private TextField oHoTen;
     @FXML private DatePicker oNgaySinh;
@@ -138,6 +133,9 @@ public class NhanKhauController {
     @FXML private Button nutSua;
     @FXML
     private Button nutChuyenDi;
+    @FXML private Button nutMoForm;
+    @FXML private Button nutDoiChuHo;
+    @FXML private Button nutLichSu;
 
     private FormThuGon form;
 
@@ -145,32 +143,44 @@ public class NhanKhauController {
     private final Map<O, Control> cacO = new LinkedHashMap<>();
 
     /** Người đang sửa trên form; {@code null} khi form dùng để thêm. */
-    private NhanKhau nkDangSua;
+    private CuDan nkDangSua;
+
+    /** Hộ sẽ nhận người đang thêm trên form. */
+    private HoGiaDinh hoThem;
+
+    /** Mọi người vừa đọc; bảng chỉ hiện phần khớp bộ lọc. */
+    private List<CuDan> tatCa = List.of();
 
     @FXML
     private Label goiYChon;
     @FXML
     private Label moTaBang;
-    @FXML private TableView<NhanKhau> bang;
-    @FXML private TableColumn<NhanKhau, String> cotHoTen;
-    @FXML private TableColumn<NhanKhau, String> cotNgaySinh;
-    @FXML private TableColumn<NhanKhau, String> cotGioiTinh;
-    @FXML private TableColumn<NhanKhau, String> cotQuanHe;
-    @FXML private TableColumn<NhanKhau, String> cotCccd;
-    @FXML private TableColumn<NhanKhau, String> cotLoaiCuTru;
-    @FXML private TableColumn<NhanKhau, String> cotNoiThuongTru;
-    @FXML private TableColumn<NhanKhau, String> cotTrangThai;
+    @FXML private TableView<CuDan> bang;
+    @FXML private Label bangTrong;
+    @FXML private TableColumn<CuDan, String> cotCanHo;
+    @FXML private TableColumn<CuDan, String> cotHoTen;
+    @FXML private TableColumn<CuDan, String> cotNgaySinh;
+    @FXML private TableColumn<CuDan, String> cotGioiTinh;
+    @FXML private TableColumn<CuDan, String> cotQuanHe;
+    @FXML private TableColumn<CuDan, String> cotCccd;
+    @FXML private TableColumn<CuDan, String> cotLoaiCuTru;
+    @FXML private TableColumn<CuDan, String> cotNoiThuongTru;
+    @FXML private TableColumn<CuDan, String> cotTrangThai;
     @FXML private CheckBox oHienDaChuyenDi;
-
-    /** Mã các nhân khẩu đã chuyển đi trong bảng đang hiện. */
-    private Set<Integer> nkDaChuyenDi = new HashSet<>();
 
     /** Khởi tạo controller. */
     public NhanKhauController() {
-        this.hoService = new HoGiaDinhService(new HoGiaDinhDaoJdbc());
-        this.nkService = new NhanKhauService(new NhanKhauDaoJdbc());
-        this.bienDongService = new BienDongNhanKhauService(
-                new BienDongNhanKhauDaoJdbc());
+        this(new HoGiaDinhService(new HoGiaDinhDaoJdbc()),
+                new NhanKhauService(new NhanKhauDaoJdbc()),
+                new BienDongNhanKhauService(new BienDongNhanKhauDaoJdbc()));
+    }
+
+    /** Cho phép thay Service khi kiểm thử. */
+    NhanKhauController(HoGiaDinhService hoService, NhanKhauService nkService,
+            BienDongNhanKhauService bienDongService) {
+        this.hoService = hoService;
+        this.nkService = nkService;
+        this.bienDongService = bienDongService;
     }
 
     /** Dữ liệu chưa lưu trên form, để nhắc khi rời màn hình. */
@@ -206,8 +216,8 @@ public class NhanKhauController {
         form = new FormThuGon(khungForm, ketForm, ketDanhSach,
                 cuonTrang);
         cauHinhBang();
-        cauHinhChonHo();
-        cauHinhTimNguoi();
+        cauHinhLoc();
+        cauHinhNutTheoHo();
         BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
                 bang.getSelectionModel().selectedItemProperty());
@@ -215,10 +225,6 @@ public class NhanKhauController {
                 .selectedItemProperty().isNull());
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
-        GiaoDienChung.goiYChon(goiYChon, bang, nk -> nk == null
-                ? "Chọn một người."
-                : suaDuoc(nk) ? "Nhấp đúp để sửa."
-                : "Đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bang, () -> {
             if (suaDuoc(bang.getSelectionModel().getSelectedItem())) {
                 suaNhanKhau();
@@ -229,12 +235,12 @@ public class NhanKhauController {
         moTaBang.textProperty().bind(Bindings.createStringBinding(
                 () -> bang.getItems().size() + " người", bang.getItems()));
         bang.widthProperty().addListener((o, cu, moi) -> {
-            boolean rong = moi.doubleValue() >= BANG_HEP;
-            cotLoaiCuTru.setVisible(rong);
-            cotNoiThuongTru.setVisible(rong);
-            cotGioiTinh.setVisible(moi.doubleValue() >= BANG_VUA);
+            double rong = moi.doubleValue();
+            cotGioiTinh.setVisible(rong >= DU_GIOI_TINH);
+            cotLoaiCuTru.setVisible(rong >= DU_LOAI_CU_TRU);
+            cotNoiThuongTru.setVisible(rong >= DU_NOI_THUONG_TRU);
         });
-        // Ô chọn hộ dùng để xem danh sách, không phải dữ liệu nhập.
+        // Ô chọn hộ dùng để lọc danh sách, không phải dữ liệu nhập.
         nhapDo = FormNhapDo.theoDoi(cacO.values().stream()
                 .filter(o -> o != oHoGiaDinh).toArray(Control[]::new));
         taiLai();
@@ -263,16 +269,76 @@ public class NhanKhauController {
         cacO.put(O.GHI_CHU, oGhiChu);
     }
 
-    /** Mở form trống để thêm thành viên. */
+    /** Mở form trống để thêm thành viên vào hộ đang làm việc. */
     @FXML
     private void moFormThem() {
+        HoGiaDinh ho = hoDangLam();
+        if (ho == null) {
+            return;
+        }
         anThongBao();
-        form.mo(oHoGiaDinh.getValue() == null ? oHoGiaDinh : oHoTen);
+        datHoThem(ho);
+        form.mo(oHoTen);
+    }
+
+    private void datHoThem(HoGiaDinh ho) {
+        hoThem = ho;
+        moTaForm.setText("Thêm vào hộ " + ho.maCanHo() + " – "
+                + ho.tenChuHo() + ".");
+    }
+
+    /**
+     * Hộ mà các nút theo hộ sẽ làm việc: hộ đang lọc, không lọc thì hộ của
+     * người đang chọn.
+     *
+     * @return hộ đang ở, {@code null} khi chưa biết hộ nào
+     */
+    private HoGiaDinh hoDangLam() {
+        HoGiaDinh dangLoc = oHoGiaDinh.getValue();
+        CuDan nguoi = bang.getSelectionModel().getSelectedItem();
+        return dangLoc != null || nguoi == null ? dangLoc
+                : timHo(nguoi.nk().hoId());
+    }
+
+    /** Chưa biết hộ nào thì tắt các nút theo hộ, chân khung nói cách chọn. */
+    private void cauHinhNutTheoHo() {
+        BooleanBinding chuaCoHo = Bindings.createBooleanBinding(
+                () -> hoDangLam() == null, oHoGiaDinh.valueProperty(),
+                bang.getSelectionModel().selectedItemProperty());
+        nutMoForm.disableProperty().bind(chuaCoHo);
+        nutDoiChuHo.disableProperty().bind(chuaCoHo);
+        nutLichSu.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> oHoGiaDinh.getValue() == null && bang
+                        .getSelectionModel().getSelectedItem() == null,
+                oHoGiaDinh.valueProperty(),
+                bang.getSelectionModel().selectedItemProperty()));
+        goiYChon.textProperty().bind(Bindings.createStringBinding(
+                () -> goiY(oHoGiaDinh.getValue(),
+                        bang.getSelectionModel().getSelectedItem()),
+                oHoGiaDinh.valueProperty(),
+                bang.getSelectionModel().selectedItemProperty()));
+    }
+
+    /**
+     * Câu ở chân khung.
+     *
+     * @param ho hộ đang lọc, có thể {@code null}
+     * @param c người đang chọn, có thể {@code null}
+     * @return câu hiện cho người dùng
+     */
+    static String goiY(HoGiaDinh ho, CuDan c) {
+        if (c != null) {
+            return c.nk().hoTen() + ", căn hộ " + c.maCanHo()
+                    + (c.dangO() ? ". Nhấp đúp để sửa."
+                            : ". Đã chuyển đi, chỉ xem được.");
+        }
+        return ho == null ? "Chọn hộ hoặc một người để thêm thành "
+                + "viên." : "Đang xem hộ " + ho.maCanHo() + ".";
     }
 
     /** Chỉ sửa được người đang ở (giả định 53). */
-    private boolean suaDuoc(NhanKhau nk) {
-        return nk != null && !nkDaChuyenDi.contains(nk.id());
+    private static boolean suaDuoc(CuDan c) {
+        return c != null && c.dangO();
     }
 
     /**
@@ -292,190 +358,126 @@ public class NhanKhauController {
     }
 
     private void cauHinhBang() {
+        cotCanHo.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().maCanHo()));
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
-                nkDaChuyenDi.contains(d.getValue().id())
-                        ? "Đã chuyển đi" : "Đang ở"));
+                d.getValue().trangThai()));
         NhanTrangThai.gan(cotTrangThai);
         cotHoTen.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().hoTen()));
+                d -> new SimpleStringProperty(d.getValue().nk().hoTen()));
         cotNgaySinh.setCellValueFactory(
                 d -> new SimpleStringProperty(
-                        d.getValue().ngaySinh().format(NGAY)));
+                        d.getValue().nk().ngaySinh().format(NGAY)));
         cotGioiTinh.setCellValueFactory(
                 d -> new SimpleStringProperty(
-                        "NAM".equals(d.getValue().gioiTinh())
+                        "NAM".equals(d.getValue().nk().gioiTinh())
                                 ? NAM : NU));
         cotQuanHe.setCellValueFactory(
                 d -> new SimpleStringProperty(
-                        QuanHe.tuMa(d.getValue().quanHe()).getNhan()));
+                        QuanHe.tuMa(d.getValue().nk().quanHe()).getNhan()));
         cotCccd.setCellValueFactory(
                 d -> new SimpleStringProperty(
-                        d.getValue().soCccd() != null
-                                ? d.getValue().soCccd() : ""));
+                        d.getValue().nk().soCccd() != null
+                                ? d.getValue().nk().soCccd() : ""));
         cotLoaiCuTru.setCellValueFactory(
                 d -> new SimpleStringProperty(
-                        d.getValue().loaiCuTru().getNhan()));
+                        d.getValue().nk().loaiCuTru().getNhan()));
         cotNoiThuongTru.setCellValueFactory(
                 d -> new SimpleStringProperty(
-                        d.getValue().noiThuongTru() != null
-                                ? d.getValue().noiThuongTru() : ""));
+                        d.getValue().nk().noiThuongTru() != null
+                                ? d.getValue().nk().noiThuongTru() : ""));
     }
 
-    private void cauHinhTimNguoi() {
-        cotTimHoTen.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().hoTen()));
-        cotTimNgaySinh.setCellValueFactory(d -> new SimpleStringProperty(
-                Ngay.dinhDang(d.getValue().ngaySinh())));
-        cotTimCanHo.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().maCanHo()));
-        cotTimTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
-        NhanTrangThai.gan(cotTimTrangThai);
-        for (Node nut : List.of(moTaTimNguoi, bangTimNguoi)) {
-            nut.managedProperty().bind(nut.visibleProperty());
-            nut.setVisible(false);
-        }
-        GiaoDienChung.khiNgungGo(oTimNguoi, this::timNguoi);
-        GiaoDienChung.khiChonDong(bangTimNguoi, this::moNguoi);
-    }
-
-    /** Tìm trong cả tòa nhà; gõ chưa đủ 2 ký tự thì ẩn kết quả. */
-    private void timNguoi() {
-        String tuKhoa = oTimNguoi.getText().strip();
-        boolean du = tuKhoa.length() >= NhanKhauService.SO_KY_TU_TOI_THIEU;
-        moTaTimNguoi.setVisible(!tuKhoa.isEmpty());
-        if (!du) {
-            bangTimNguoi.setVisible(false);
-            moTaTimNguoi.setText("Gõ ít nhất "
-                    + NhanKhauService.SO_KY_TU_TOI_THIEU + " ký tự.");
-            return;
-        }
-        try {
-            List<NguoiTimThay> ketQua = nkService.timTrongToaNha(tuKhoa);
-            bangTimNguoi.getItems().setAll(ketQua);
-            bangTimNguoi.setVisible(!ketQua.isEmpty());
-            moTaTimNguoi.setText(cauTimNguoi(ketQua.size()));
-        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-            bangTimNguoi.setVisible(false);
-            moTaTimNguoi.setVisible(false);
-            hienLoi(loi.getMessage());
-        }
-    }
-
-    /**
-     * Câu ghi trên bảng kết quả tìm người.
-     *
-     * @param so số người tìm thấy
-     * @return câu hiện cho người dùng
-     */
-    static String cauTimNguoi(int so) {
-        if (so == 0) {
-            return "Không tìm thấy ai có họ tên hoặc số CCCD như vậy.";
-        }
-        return (so < NhanKhauService.SO_NGUOI_TIM_TOI_DA
-                ? "Tìm thấy " + so + " người. "
-                : "Hiện " + so + " người đầu tiên, gõ thêm để thu hẹp. ")
-                + "Bấm một người để mở hộ của người đó.";
-    }
-
-    /** Mở hộ và chọn đúng dòng của người vừa tìm thấy. */
-    private void moNguoi(NguoiTimThay nguoi) {
-        if (!FormNhapDo.dongYBo()) {
-            return;
-        }
-        anThongBao();
-        try {
-            HoGiaDinh ho = timHo(nguoi.hoId());
-            if (ho == null) {
-                hienLoi("Không tìm thấy hộ " + nguoi.maCanHo()
-                        + ". Hãy bấm “Tải lại” rồi tìm lại.");
-                return;
-            }
-            xoaTrangForm();
-            if (!nguoi.dangO()) {
-                oHienDaChuyenDi.setSelected(true);
-            }
-            if (ho.equals(oHoGiaDinh.getValue())) {
-                napBangNhanKhau(ho);
-            } else {
-                oHoGiaDinh.setValue(ho);
-            }
-            oTimNguoi.clear();
-            timNguoi();
-            CotBang.chonDong(bang, nk -> nk.id() == nguoi.id());
-            bang.requestFocus();
-            Platform.runLater(() -> GiaoDienChung.cuonToi(cuonTrang, bang));
-        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
-        }
-    }
-
-    /** Hộ trong ô chọn; hộ đã chuyển đi thì thêm vào để xem được. */
     private HoGiaDinh timHo(int hoId) {
-        for (HoGiaDinh ho : oHoGiaDinh.getItems()) {
-            if (ho.id() == hoId) {
-                return ho;
-            }
-        }
-        HoGiaDinh ho = hoService.timKiem("", true).stream()
+        return oHoGiaDinh.getItems().stream()
                 .filter(h -> h.id() == hoId).findFirst().orElse(null);
-        if (ho != null) {
-            oHoGiaDinh.getItems().add(ho);
-        }
-        return ho;
     }
 
-    private void cauHinhChonHo() {
-        OChonHo.gan(oHoGiaDinh, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
+    private void cauHinhLoc() {
+        OChonHo.ganBoLoc(oHoGiaDinh, HoGiaDinh::maCanHo,
+                HoGiaDinh::tenChuHo, "Mọi hộ");
+        GiaoDienChung.gonKhiHep(daiSo);
+        oHoGiaDinh.valueProperty().addListener((ob, cu, moi) -> {
+            // Đổi hộ thì bỏ dở việc sửa người của hộ cũ.
+            if (nkDangSua != null
+                    && (moi == null || moi.id() != nkDangSua.nk().hoId())) {
+                xoaTrangForm();
+            } else if (hoThem != null && moi != null) {
+                datHoThem(moi);
+            }
+            loc();
+        });
+        oTim.textProperty().addListener((o, cu, moi) -> loc());
+        daiSo.dangChonProperty().addListener((o, cu, moi) -> loc());
+    }
 
-        oHoGiaDinh.getSelectionModel().selectedItemProperty()
-                .addListener((ob, cu, moi) -> {
-                    // Đổi hộ thì bỏ dở việc sửa người của hộ cũ.
-                    if (nkDangSua != null
-                            && (moi == null || moi.id() != nkDangSua.hoId())) {
-                        xoaTrangForm();
-                    }
-                    napBangNhanKhau(moi);
-                });
+    /** Hiện người khớp dải số, ô chọn hộ và ô tìm. */
+    @FXML
+    private void loc() {
+        LocCuDan muc = LocCuDan.values()[daiSo.getDangChon()];
+        // Người đã chuyển đi chỉ xem kèm ở mục đầu, không thuộc mục nào.
+        boolean caDaDi = muc == LocCuDan.DANG_O
+                && oHienDaChuyenDi.isSelected();
+        oHienDaChuyenDi.setDisable(muc != LocCuDan.DANG_O);
+        HoGiaDinh ho = oHoGiaDinh.getValue();
+        List<CuDan> khop = tatCa.stream()
+                .filter(c -> ho == null || c.nk().hoId() == ho.id())
+                .filter(c -> khopChu(c, oTim.getText())).toList();
+        CotBang.napGiuCho(bang, khop.stream()
+                .filter(c -> muc.khop(c) || caDaDi && !c.dangO())
+                .toList(), c -> c.nk().id());
+        bangTrong.setText(tatCa.isEmpty()
+                ? "Chưa có nhân khẩu nào. Thêm hộ ở màn Hộ gia đình trước."
+                : muc == LocCuDan.DANG_O && !caDaDi && !khop.isEmpty()
+                ? "Chỉ có người đã chuyển đi khớp. Đánh dấu “Cả người đã "
+                        + "chuyển đi” để xem."
+                : "Không có ai khớp. Xóa bớt chữ tìm hoặc bộ lọc.");
+    }
+
+    private static boolean khopChu(CuDan c, String chu) {
+        return TimKiem.khop(c.nk().hoTen(), chu)
+                || TimKiem.khop(c.nk().soCccd(), chu)
+                || TimKiem.khop(c.maCanHo(), chu);
     }
 
     @FXML
     private void taiLai() {
         anThongBao();
         try {
-            HoGiaDinh dangChon = oHoGiaDinh.getValue();
-            napLaiHo(dangChon == null ? 0 : dangChon.id());
+            nap();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            tatCa = List.of();
+            daiSo.chuaCoSo();
             bang.getItems().clear();
             CotBang.chuaTaiDuoc(bang);
             hienLoi(loi.getMessage());
         }
     }
 
-    private void napBangNhanKhau(HoGiaDinh ho) {
-        if (ho == null) {
-            CotBang.daTai(bang);
-            bang.getItems().clear();
-            return;
+    /** Đọc lại hộ và người, giữ hộ đang lọc; đếm dải số cả tòa nhà. */
+    private void nap() {
+        List<HoGiaDinh> dsHo = hoService.layDanhSachDangO();
+        List<CuDan> dsNguoi = nkService.layTatCa(HomNay.ngay().get());
+        HoGiaDinh dangLoc = oHoGiaDinh.getValue();
+        tatCa = dsNguoi;
+        daiSo.datSo(Arrays.stream(LocCuDan.values()).mapToInt(muc -> (int)
+                tatCa.stream().filter(muc::khop).count()).toArray());
+        CotBang.daTai(bang);
+        oHoGiaDinh.getItems().setAll(dsHo);
+        oHoGiaDinh.setValue(dangLoc == null ? null : timHo(dangLoc.id()));
+        loc();
+    }
+
+    /** Sau khi lưu: đọc lại và chọn người vừa lưu, bộ lọc che thì bỏ lọc. */
+    private void napVaChon(int nhanKhauId) {
+        nap();
+        if (bang.getItems().stream().noneMatch(
+                c -> c.nk().id() == nhanKhauId)) {
+            oTim.clear();
+            oHoGiaDinh.setValue(null);
+            daiSo.setDangChon(LocCuDan.DANG_O.ordinal());
         }
-        try {
-            List<NhanKhau> ds = new ArrayList<>(
-                    nkService.layDanhSachTheoHo(ho.id()));
-            nkDaChuyenDi = new HashSet<>();
-            if (oHienDaChuyenDi.isSelected()) {
-                for (NhanKhau nk
-                        : nkService.layDanhSachDaChuyenDiTheoHo(ho.id())) {
-                    nkDaChuyenDi.add(nk.id());
-                    ds.add(nk);
-                }
-            }
-            CotBang.daTai(bang);
-            CotBang.napGiuCho(bang, ds, NhanKhau::id);
-        } catch (LoiKhongCoQuyen | LoiCsdl loi) {
-            bang.getItems().clear();
-            CotBang.chuaTaiDuoc(bang);
-            hienLoi(loi.getMessage());
-        }
+        CotBang.chonDong(bang, c -> c.nk().id() == nhanKhauId);
     }
 
     /** Lưu form: thêm thành viên, hoặc lưu thay đổi của người đang sửa. */
@@ -496,13 +498,13 @@ public class NhanKhauController {
     /** Đưa thành viên đang chọn lên form để sửa (US-029). */
     @FXML
     private void suaNhanKhau() {
-        NhanKhau nk = bang.getSelectionModel().getSelectedItem();
+        CuDan nk = bang.getSelectionModel().getSelectedItem();
         if (!suaDuoc(nk)) {
             return;
         }
         anThongBao();
         try {
-            YeuCauThemNhanKhau tt = nkService.layThongTin(nk.id());
+            YeuCauThemNhanKhau tt = nkService.layThongTin(nk.nk().id());
             xoaTrangForm();
             cheDoSua(nk);
             dienForm(tt);
@@ -516,19 +518,19 @@ public class NhanKhauController {
     /** Xem đủ lý lịch của người đang chọn, kể cả người đã chuyển đi. */
     @FXML
     private void xemChiTiet() {
-        NhanKhau nk = bang.getSelectionModel().getSelectedItem();
+        CuDan nk = bang.getSelectionModel().getSelectedItem();
         if (nk == null) {
             return;
         }
         anThongBao();
         try {
-            hienChiTiet(nk, nkService.layThongTin(nk.id()));
+            hienChiTiet(nk, nkService.layThongTin(nk.nk().id()));
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
     }
 
-    private void hienChiTiet(NhanKhau nk, YeuCauThemNhanKhau tt) {
+    private void hienChiTiet(CuDan nk, YeuCauThemNhanKhau tt) {
         Dialog<Void> hopThoai = new Dialog<>();
         hopThoai.setTitle("Chi tiết nhân khẩu");
         hopThoai.getDialogPane().getButtonTypes().add(
@@ -551,9 +553,10 @@ public class NhanKhauController {
                     o / SO_COT_CHI_TIET);
             o++;
         }
-        VBox noiDung = new VBox(HopThoai.phanDau(nk.hoTen(),
-                suaDuoc(nk) ? "Đang ở, chỉ xem."
-                        : "Đã chuyển đi, chỉ xem."), luoi);
+        VBox noiDung = new VBox(HopThoai.phanDau(nk.nk().hoTen(),
+                "Căn hộ " + nk.maCanHo() + (nk.dangO()
+                        ? ". Đang ở, chỉ xem."
+                        : ". Đã chuyển đi, chỉ xem.")), luoi);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(RONG_CHI_TIET);
         hopThoai.getDialogPane().setContent(noiDung);
@@ -617,14 +620,16 @@ public class NhanKhauController {
      * Đổi form giữa thêm và sửa thành viên. Khi sửa, hai ô thời hạn của đợt
      * tạm trú đầu tiên ẩn đi.
      *
-     * @param nk người cần sửa, {@code null} để về chế độ thêm
+     * @param c người cần sửa, {@code null} để về chế độ thêm
      */
-    private void cheDoSua(NhanKhau nk) {
-        nkDangSua = nk;
+    private void cheDoSua(CuDan c) {
+        nkDangSua = c;
+        hoThem = null;
+        NhanKhau nk = c == null ? null : c.nk();
         boolean sua = nk != null;
         tieuDeForm.setText(sua ? "Sửa thông tin " + nk.hoTen()
                 : TIEU_DE_THEM);
-        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
+        moTaForm.setText(sua ? MO_TA_SUA : "");
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu thành viên");
         nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         chonQuanHe(nk);
@@ -659,7 +664,7 @@ public class NhanKhauController {
 
     private void luuSuaNhanKhau() {
         anThongBao();
-        NhanKhau nk = nkDangSua;
+        NhanKhau nk = nkDangSua.nk();
         try {
             if (!nkService.suaNhanKhau(nk.id(), docForm(nk.hoId()))) {
                 hienLoi("Chưa có thay đổi nào để lưu.");
@@ -667,8 +672,7 @@ public class NhanKhauController {
             }
             String ten = oHoTen.getText().strip();
             xoaTrangForm();
-            napLaiHo(nk.hoId());
-            CotBang.chonDong(bang, n -> n.id() == nk.id());
+            napVaChon(nk.id());
             hienThanhCong("Đã lưu thay đổi của " + ten + ".");
         } catch (LoiNhapLieu loi) {
             hienLoiTheoO(loi);
@@ -677,22 +681,13 @@ public class NhanKhauController {
         }
     }
 
-    /** Đọc lại danh sách hộ (tên chủ hộ có thể vừa đổi) và giữ hộ đó. */
-    private void napLaiHo(int hoId) {
-        List<HoGiaDinh> dsHo = hoService.layDanhSachDangO();
-        oHoGiaDinh.getItems().setAll(dsHo);
-        oHoGiaDinh.setValue(dsHo.stream().filter(h -> h.id() == hoId)
-                .findFirst().orElse(null));
-        napBangNhanKhau(oHoGiaDinh.getValue());
-    }
-
     private void themNhanKhau() {
-        HoGiaDinh ho = oHoGiaDinh.getValue();
+        HoGiaDinh ho = hoThem;
         try {
             var yc = docForm(ho == null ? 0 : ho.id());
-            nkService.themNhanKhau(yc);
+            int id = nkService.themNhanKhau(yc);
             xoaTrangForm();
-            napBangNhanKhau(ho);
+            napVaChon(id);
             hienThanhCong("Đã thêm " + yc.hoTen().strip() + " vào hộ "
                     + ho.maCanHo() + ".");
         } catch (LoiNhapLieu loi) {
@@ -718,18 +713,15 @@ public class NhanKhauController {
     @FXML
     private void moHopThoaiDoiChuHo() {
         anThongBao();
-        HoGiaDinh ho = oHoGiaDinh.getValue();
+        HoGiaDinh ho = hoDangLam();
         if (ho == null) {
-            hienLoi("Vui lòng chọn một hộ gia đình.");
             return;
         }
-        // Chỉ người đang ở: bảng có thể đang hiện cả người đã chuyển đi.
-        List<NhanKhau> tatCa = bang.getItems().stream()
-                .filter(nk -> !nkDaChuyenDi.contains(nk.id())).toList();
-        NhanKhau chuHoCu = tatCa.stream()
+        List<NhanKhau> trongHo = dangOTrongHo(ho.id());
+        NhanKhau chuHoCu = trongHo.stream()
                 .filter(nk -> "CHU_HO".equals(nk.quanHe()))
                 .findFirst().orElse(null);
-        List<NhanKhau> ungVien = tatCa.stream()
+        List<NhanKhau> ungVien = trongHo.stream()
                 .filter(nk -> !"CHU_HO".equals(nk.quanHe()))
                 .toList();
         if (ungVien.isEmpty()) {
@@ -754,6 +746,12 @@ public class NhanKhauController {
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
+    }
+
+    /** Người đang ở của một hộ, không phụ thuộc bộ lọc đang đặt. */
+    private List<NhanKhau> dangOTrongHo(int hoId) {
+        return tatCa.stream().filter(CuDan::dangO).map(CuDan::nk)
+                .filter(nk -> nk.hoId() == hoId).toList();
     }
 
     private Optional<YeuCauDoiChuHo> hienHopThoaiDoiChuHo(
@@ -880,12 +878,6 @@ public class NhanKhauController {
                         + "; hãy xem lại và sửa cho đúng.");
     }
 
-    @FXML
-    private void taiLaiThanhVien() {
-        anThongBao();
-        napBangNhanKhau(oHoGiaDinh.getValue());
-    }
-
     /**
      * Đánh dấu thành viên đang chọn chuyển đi, sau khi hỏi xác nhận. Chủ hộ
      * phải đổi chủ hộ trước (Service từ chối và hướng dẫn).
@@ -893,38 +885,30 @@ public class NhanKhauController {
     @FXML
     private void chuyenDiNhanKhau() {
         anThongBao();
-        HoGiaDinh ho = oHoGiaDinh.getValue();
-        NhanKhau nk = bang.getSelectionModel().getSelectedItem();
-        if (ho == null || nk == null) {
-            hienLoi("Chọn một thành viên trong danh sách để đánh dấu "
-                    + "chuyển đi.");
+        CuDan c = bang.getSelectionModel().getSelectedItem();
+        if (!suaDuoc(c)) {
             return;
         }
-        if (nkDaChuyenDi.contains(nk.id())) {
-            hienLoi(nk.hoTen() + " đã chuyển đi trước đó.");
-            return;
-        }
+        NhanKhau nk = c.nk();
         if ("CHU_HO".equals(nk.quanHe())) {
             // Không làm được thì nói ngay, không hỏi xác nhận trước.
-            boolean conNguoiKhac = bang.getItems().stream()
-                    .anyMatch(n -> n.id() != nk.id()
-                            && !nkDaChuyenDi.contains(n.id()));
+            boolean conNguoiKhac = dangOTrongHo(nk.hoId()).size() > 1;
             hienLoi(conNguoiKhac ? NhanKhauDao.LOI_CHU_HO_CON_THANH_VIEN
                     : NhanKhauDao.LOI_CHU_HO_MOT_MINH);
             return;
         }
         if (!HopThoai.xacNhan("Đánh dấu " + nk.hoTen() + " chuyển đi?",
                 nk.hoTen() + " sẽ chuyển sang Đã chuyển đi khỏi hộ "
-                + ho.maCanHo() + ". Thao tác này không hoàn tác được.",
+                + c.maCanHo() + ". Thao tác này không hoàn tác được.",
                 "Đánh dấu chuyển đi")) {
             return;
         }
         try {
             nkService.chuyenDi(nk.id());
-            if (nkDangSua != null && nkDangSua.id() == nk.id()) {
+            if (nkDangSua != null && nkDangSua.nk().id() == nk.id()) {
                 xoaTrangForm();
             }
-            napBangNhanKhau(ho);
+            nap();
             hienThanhCong("Đã đánh dấu " + nk.hoTen() + " chuyển đi.");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
@@ -934,23 +918,25 @@ public class NhanKhauController {
     @FXML
     private void moLichSuBienDong() {
         anThongBao();
-        HoGiaDinh ho = oHoGiaDinh.getValue();
-        if (ho == null) {
-            hienLoi("Vui lòng chọn một hộ gia đình.");
+        HoGiaDinh dangLoc = oHoGiaDinh.getValue();
+        CuDan c = bang.getSelectionModel().getSelectedItem();
+        if (dangLoc == null && c == null) {
             return;
         }
+        // Người đã chuyển đi cùng cả hộ thì hộ không còn trong ô chọn.
+        int hoId = dangLoc != null ? dangLoc.id() : c.nk().hoId();
+        String maCanHo = dangLoc != null ? dangLoc.maCanHo() : c.maCanHo();
         try {
-            List<BienDongNhanKhau> ds = bienDongService.layTheoHo(ho.id());
-            hienHopThoaiLichSu(ho, ds);
+            hienHopThoaiLichSu(maCanHo, bienDongService.layTheoHo(hoId));
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
     }
 
-    private void hienHopThoaiLichSu(HoGiaDinh ho,
+    private void hienHopThoaiLichSu(String maCanHo,
             List<BienDongNhanKhau> ds) {
         Dialog<Void> hopThoai = new Dialog<>();
-        hopThoai.setTitle("Lịch sử biến động – Hộ " + ho.maCanHo());
+        hopThoai.setTitle("Lịch sử biến động – Hộ " + maCanHo);
         hopThoai.getDialogPane().getButtonTypes().add(
                 new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
         HopThoai.ganKieu(hopThoai);
@@ -998,7 +984,7 @@ public class NhanKhauController {
         bangLs.getItems().setAll(ds);
 
         VBox noiDung = new VBox(HopThoai.phanDau("Lịch sử biến động",
-                "Hộ " + ho.maCanHo() + ", mới nhất ở trên; chỉ xem."),
+                "Hộ " + maCanHo + ", mới nhất ở trên; chỉ xem."),
                 bangLs);
         noiDung.getStyleClass().add("noi-dung");
         hopThoai.getDialogPane().setContent(noiDung);
