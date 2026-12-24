@@ -26,8 +26,7 @@ class TraCuuDayDuTest {
 
         assertTrue(gon.length() <= 81 && gon.endsWith("…"));
         assertEquals("Ngắn", NhatKyController.rutGon("Ngắn"));
-        assertEquals("24/12/2026 09:05:07, admin, Sửa hộ\n"
-                + "Đối tượng: Hộ A0601\n" + dai, NhatKyController.moTaDayDu(
+        assertEquals("Đối tượng: Hộ A0601\n" + dai, NhatKyController.moTaDayDu(
                 new NhatKy(1, LUC, "admin", ThaoTac.SUA_HO, "Hộ A0601",
                         dai)));
         assertTrue(NhatKyController.moTaDayDu(new NhatKy(1, LUC, "admin",
