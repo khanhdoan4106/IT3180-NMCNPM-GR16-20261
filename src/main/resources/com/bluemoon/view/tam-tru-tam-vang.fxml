@@ -114,8 +114,8 @@
                         <TableColumn fx:id="cotHoTen" text="Họ và tên" styleClass="cot-nhan-dien" prefWidth="170" minWidth="166"/>
                         <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="140"/>
                         <TableColumn fx:id="cotLoai" text="Loại" prefWidth="96"/>
-                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="112"/>
-                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="112"/>
+                        <TableColumn fx:id="cotTuNgay" text="Từ ngày" prefWidth="122"/>
+                        <TableColumn fx:id="cotDenNgay" text="Đến ngày" prefWidth="122"/>
                         <TableColumn fx:id="cotDiaChi" text="Nơi đến" prefWidth="130" minWidth="100" styleClass="cot-gian"/>
                         <TableColumn fx:id="cotLyDo" text="Lý do" prefWidth="190" minWidth="100" styleClass="cot-gian"/>
                     </columns>

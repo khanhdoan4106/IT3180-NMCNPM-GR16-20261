@@ -1,6 +1,7 @@
 package com.bluemoon.util;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
@@ -30,5 +31,17 @@ class BeRongCotTest {
         assertEquals(0, BeRongCot.cot(800, 0), SAI_SO);
         assertEquals(0, BeRongCot.khoangGiuaCot(800, 0), SAI_SO);
         assertEquals(0, BeRongCot.khoangGiuaCot(0, 6), SAI_SO);
+    }
+
+    @Test
+    void trucChuaDuChoChuTrenCotCaoNhat() {
+        for (double caoTruc : new double[] {130, 150, 240, 600}) {
+            double dinh = BieuDoCotCoNhan.dinhTruc(17, caoTruc);
+            double phiaTren = (dinh - 17) / dinh * caoTruc;
+            assertTrue(phiaTren >= 25.9, caoTruc + ": " + phiaTren);
+        }
+        // Chưa dàn trang hoặc trục quá thấp: chừa một phần tư.
+        assertEquals(20, BieuDoCotCoNhan.dinhTruc(15, 0), 1e-9);
+        assertEquals(20, BieuDoCotCoNhan.dinhTruc(15, 40), 1e-9);
     }
 }

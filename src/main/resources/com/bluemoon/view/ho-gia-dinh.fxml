@@ -148,13 +148,13 @@
                         <Label fx:id="bangHoTrong" text="Chưa có hộ nào đang ở."/>
                     </placeholder>
                     <columns>
-                        <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ" prefWidth="72"/>
+                        <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ" prefWidth="96"/>
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ" prefWidth="200" minWidth="160" styleClass="cot-nhan-dien"/>
                         <TableColumn fx:id="cotLoaiCanHo" text="Loại" prefWidth="106"/>
                         <TableColumn fx:id="cotTang" text="Tầng"
                                      styleClass="cot-so" prefWidth="57"/>
                         <TableColumn fx:id="cotDienTich" text="Diện tích"
-                                     styleClass="cot-so" prefWidth="98"/>
+                                     styleClass="cot-so" prefWidth="108"/>
                         <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại" prefWidth="126"/>
                         <TableColumn fx:id="cotSoThanhVien" text="Thành&#10;viên"
                                      styleClass="cot-so" prefWidth="65"/>

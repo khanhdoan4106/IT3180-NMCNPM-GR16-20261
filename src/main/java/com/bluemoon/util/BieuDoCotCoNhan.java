@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import javafx.application.Platform;
 import javafx.beans.NamedArg;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
@@ -15,16 +16,19 @@ import javafx.scene.control.Label;
  * Biểu đồ cột chồng có ghi chữ trên đầu cột (ui.md, "Quy tắc biểu đồ":
  * ghi số liệu trên đầu cột khi cần). Chữ đặt giữa cột, ngay trên phần cao
  * nhất của cột chồng, không đè lên cột. Khi có chữ, trục Y chừa thêm
- * {@link #KHOANG_TREN} chiều cao cột cao nhất để chữ của cột đó không bị
- * cắt ở mép trên vùng vẽ; thang vẫn bắt đầu từ 0.
+ * đủ chỗ cho một dòng chữ trên cột cao nhất, tính theo điểm ảnh vì chữ
+ * không co theo biểu đồ; thang vẫn bắt đầu từ 0.
  */
 public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
 
-    /** Phần chiều cao cột cao nhất chừa thêm ở đầu trục Y khi có chữ. */
-    static final double KHOANG_TREN = 0.15;
-
     /** Khoảng cách giữa chữ và đầu cột, điểm ảnh. */
     private static final double CACH_DAU_COT = 4;
+
+    /** Chỗ cho một dòng chữ 14 đậm và khoảng cách tới cột, điểm ảnh. */
+    private static final double CHO_CHU = 26;
+
+    /** Trục chưa có chiều cao hoặc quá thấp: chừa theo tỷ lệ này. */
+    private static final double TY_LE_DU_PHONG = 0.25;
 
     private final Map<String, Label> cacNhan = new LinkedHashMap<>();
 
@@ -37,6 +41,25 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
     public BieuDoCotCoNhan(@NamedArg("xAxis") Axis<String> xAxis,
             @NamedArg("yAxis") Axis<Number> yAxis) {
         super(xAxis, yAxis);
+        // Biểu đồ cao, thấp đi thì phần chừa cho chữ cũng phải tính lại.
+        yAxis.heightProperty().addListener(o -> Platform.runLater(() -> {
+            updateAxisRange();
+            requestChartLayout();
+        }));
+    }
+
+    /**
+     * Giá trị đỉnh trục Y để phía trên cột cao nhất còn đủ chỗ ghi chữ.
+     *
+     * @param caoNhat giá trị cột cao nhất
+     * @param caoTruc chiều cao trục, điểm ảnh; 0 khi chưa dàn trang
+     * @return giá trị nhỏ nhất mà đỉnh trục phải đạt
+     */
+    static double dinhTruc(double caoNhat, double caoTruc) {
+        double phanChua = caoTruc > 0
+                ? Math.min(CHO_CHU / caoTruc, TY_LE_DU_PHONG)
+                : TY_LE_DU_PHONG;
+        return caoNhat / (1 - phanChua);
     }
 
     /**
@@ -82,7 +105,8 @@ public class BieuDoCotCoNhan extends StackedBarChart<String, Number> {
             caoNhat = Math.max(caoNhat, tong);
         }
         if (caoNhat > 0) {
-            truc.invalidateRange(List.of(0, caoNhat * (1 + KHOANG_TREN)));
+            truc.invalidateRange(List.of(0,
+                    dinhTruc(caoNhat, truc.getHeight())));
         }
     }
 

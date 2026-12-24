@@ -1380,7 +1380,11 @@
 .chart-horizontal-grid-lines { -fx-stroke: -mau-vien-mo; }
 .chart-vertical-grid-lines { -fx-stroke: transparent; }
 .chart-alternative-row-fill { -fx-fill: transparent; }
-.axis { -fx-tick-label-font-size: 14px; }
+.axis {
+    -fx-tick-label-font-family: "Be Vietnam Pro";
+    -fx-tick-label-font-size: 14px;
+    -fx-tick-label-fill: -mau-chu-phu;
+}
 /* Tỷ lệ thu (%) trên đầu cột tháng đã chốt (util/BieuDoCotCoNhan). */
 .chu-dau-cot {
     -fx-font-size: 14px;

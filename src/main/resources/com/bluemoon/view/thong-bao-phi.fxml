@@ -94,10 +94,10 @@
                                      prefWidth="96"/>
                         <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="180" minWidth="166"/>
                         <TableColumn fx:id="cotThangNay" text="Khoản tháng"
-                                     prefWidth="130"
+                                     prefWidth="142"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotNoTruoc" text="Nợ tháng trước"
-                                     prefWidth="140"
+                                     prefWidth="142"
                                      styleClass="cot-so"/>
                         <TableColumn fx:id="cotTongCanDong"
                                      text="Tổng cần đóng"

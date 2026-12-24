@@ -95,8 +95,8 @@
                 </VBox>
                 <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem"
-                               promptText="Tìm theo mã căn hộ hoặc biển số..."
-                               prefWidth="300" minWidth="204"
+                               promptText="Tìm mã căn hộ, biển số..."
+                               prefWidth="244" minWidth="204"
                                onKeyReleased="#timKiem"/>
                     <Label fx:id="nhanSoDong" styleClass="so-dong"
                            minWidth="-Infinity"/>

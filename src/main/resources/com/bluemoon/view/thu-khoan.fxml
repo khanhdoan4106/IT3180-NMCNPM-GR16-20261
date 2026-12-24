@@ -38,7 +38,7 @@
                 <TableColumn fx:id="cotChon" text="Chọn" prefWidth="70"/>
                 <TableColumn fx:id="cotThang" text="Tháng" prefWidth="120"/>
                 <TableColumn fx:id="cotKhoan" text="Khoản phí" styleClass="cot-nhan-dien" prefWidth="300"/>
-                <TableColumn fx:id="cotTien" text="Số tiền" styleClass="cot-so" prefWidth="130"/>
+                <TableColumn fx:id="cotTien" text="Số tiền" styleClass="cot-so" prefWidth="142"/>
             </columns>
         </TableView>
         <HBox alignment="CENTER_RIGHT" spacing="10">

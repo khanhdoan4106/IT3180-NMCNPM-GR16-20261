@@ -74,7 +74,7 @@
                                  prefWidth="120"/>
                     <TableColumn fx:id="cotTenKhoanPhi" text="Khoản phí" prefWidth="280" minWidth="130" styleClass="cot-nhan-dien"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"
-                                 prefWidth="130" styleClass="cot-so"/>
+                                 prefWidth="142" styleClass="cot-so"/>
                     <TableColumn fx:id="cotHanNop" text="Hạn nộp"
                                  prefWidth="210" minWidth="210"/>
                 </columns>
