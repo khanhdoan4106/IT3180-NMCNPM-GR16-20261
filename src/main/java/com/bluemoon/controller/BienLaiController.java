@@ -52,7 +52,7 @@ public class BienLaiController {
             DateTimeFormatter.ofPattern("MM/yyyy");
 
     /** Bảng hẹp hơn mức này thì bớt cột, xem {@link #cauHinhBang}. */
-    private static final double BANG_HEP = 1000;
+    private static final double BANG_HEP = 1040;
 
     /** Từ mức này đủ chỗ cho hình thức, ngày thu trên một dòng. */
     private static final double BANG_VUA = 850;
