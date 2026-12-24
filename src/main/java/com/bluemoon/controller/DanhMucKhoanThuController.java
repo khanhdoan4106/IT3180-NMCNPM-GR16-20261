@@ -25,6 +25,7 @@ import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -445,13 +446,29 @@ public class DanhMucKhoanThuController {
         napBang();
     }
 
+    /**
+     * Khoản đang thu trước khoản đã đóng. Trong các khoản đang thu, khoản
+     * có đơn giá sửa được đứng đầu, nên mở màn là phần chi tiết có việc để
+     * làm. Còn lại giữ thứ tự cũ.
+     *
+     * @param ds các khoản theo thứ tự đọc từ CSDL
+     * @return danh sách đã xếp
+     */
+    static List<KhoanPhi> xepDangThuTruoc(List<KhoanPhi> ds) {
+        return ds.stream().sorted(Comparator
+                .comparing((KhoanPhi k) -> k.trangThai()
+                        == TrangThaiKhoanPhi.DA_DONG)
+                .thenComparing(k -> !laBatBuoc(k))).toList();
+    }
+
     /** Nạp bảng theo ô tìm kiếm; chỉ ảnh hưởng bảng danh sách. */
     private void napBang() {
         try {
             String tuKhoa = oTimKiem != null ? oTimKiem.getText() : "";
             bangTrong.setText(GiaoDienChung.cauBangTrong(tuKhoa,
                     "Chưa có khoản thu nào.", "khoản thu"));
-            List<KhoanPhi> ds = khoanPhiService.timKiem(tuKhoa);
+            List<KhoanPhi> ds = xepDangThuTruoc(
+                    khoanPhiService.timKiem(tuKhoa));
             CotBang.daTai(bangKhoanThu);
             CotBang.napGiuCho(bangKhoanThu, ds, KhoanPhi::id);
             CotBang.chonDongDau(bangKhoanThu);
