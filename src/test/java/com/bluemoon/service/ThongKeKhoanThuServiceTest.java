@@ -6,14 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.ThongKeKhoanThuDao;
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.HoThuKhoan;
 import com.bluemoon.model.KetQuaThongKeKhoanThu;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.TongQuanKhoanThu;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
@@ -99,6 +102,56 @@ class ThongKeKhoanThuServiceTest {
                         .danhSachKhoan());
     }
 
+    @Test
+    void thuQuyKhongDuocXemTongQuan() {
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        ThongKeKhoanThuService service = new ThongKeKhoanThuService(
+                new DaoKhoan(null), new DaoThongKe());
+        assertThrows(LoiKhongCoQuyen.class, service::cacThangDaChot);
+        assertThrows(LoiKhongCoQuyen.class,
+                () -> service.tongQuan(YearMonth.of(2026, 11)));
+    }
+
+    @Test
+    void theSoLieuKhopTungHo() {
+        LocalDateTime luc = LocalDateTime.of(2026, 12, 1, 9, 0);
+        KetQuaThongKeKhoanThu kq = new KetQuaThongKeKhoanThu(null, "",
+                new BigDecimal("300"), List.of(
+                        ho("A0101", "100", "100", luc),
+                        ho("A0102", "200", "200", luc),
+                        ho("A0103", "400", "0", null)));
+
+        assertEquals(new BigDecimal("700"), kq.phaiThu());
+        assertEquals(new BigDecimal("400"), kq.conThieu());
+        assertEquals(kq.phaiThu(), kq.tongThu().add(kq.conThieu()));
+        assertEquals(2, kq.soHoDaDong());
+        assertEquals(66, kq.tyLeHo());
+        assertEquals(new BigDecimal("150"), kq.trungBinhMoiHo());
+    }
+
+    @Test
+    void trungBinhTronDenDongVaKhongChiaChoKhong() {
+        LocalDateTime luc = LocalDateTime.of(2026, 12, 1, 9, 0);
+        KetQuaThongKeKhoanThu kq = new KetQuaThongKeKhoanThu(null, "",
+                new BigDecimal("50000"), List.of(ho("A0101", null, "1", luc),
+                        ho("A0102", null, "1", luc),
+                        ho("A0103", null, "1", luc)));
+        assertEquals(new BigDecimal("16667"), kq.trungBinhMoiHo());
+
+        KetQuaThongKeKhoanThu rong = new KetQuaThongKeKhoanThu(null, "",
+                BigDecimal.ZERO, List.of());
+        assertEquals(BigDecimal.ZERO, rong.trungBinhMoiHo());
+        assertEquals(0, rong.tyLeHo());
+    }
+
+    private static HoThuKhoan ho(String ma, String phaiNop, String daNop,
+            LocalDateTime ngay) {
+        return new HoThuKhoan(ma, "Chủ hộ " + ma,
+                phaiNop == null ? null : new BigDecimal(phaiNop),
+                new BigDecimal(daNop), ngay);
+    }
+
     private static final class DaoKhoan implements KhoanPhiDao {
         private final KhoanPhi khoan;
 
@@ -163,6 +216,7 @@ class ThongKeKhoanThuServiceTest {
     private static final class DaoThongKe implements ThongKeKhoanThuDao {
         private List<YearMonth> thangDaChot = List.of();
         private BigDecimal tong = BigDecimal.ZERO;
+        private List<HoThuKhoan> cacHo = List.of();
         private YearMonth thangDuocChon;
 
         @Override
@@ -174,6 +228,26 @@ class ThongKeKhoanThuServiceTest {
         public BigDecimal tongThu(int id, YearMonth thang) {
             thangDuocChon = thang;
             return tong;
+        }
+
+        @Override
+        public List<YearMonth> cacThangDaChot() {
+            return thangDaChot;
+        }
+
+        @Override
+        public List<TongQuanKhoanThu> tongQuan(YearMonth thang) {
+            return List.of();
+        }
+
+        @Override
+        public List<HoThuKhoan> cacHoPhaiNop(int id, YearMonth thang) {
+            return cacHo;
+        }
+
+        @Override
+        public List<HoThuKhoan> cacHoDongGop(int id) {
+            return cacHo;
         }
     }
 }

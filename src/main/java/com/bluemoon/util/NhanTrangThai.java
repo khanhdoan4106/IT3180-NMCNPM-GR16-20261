@@ -87,7 +87,15 @@ public final class NhanTrangThai {
         gan(cot, NhanTrangThai::kieuCua);
     }
 
-    private static <S> void gan(TableColumn<S, String> cot,
+    /**
+     * Như {@link #gan(TableColumn)}, khi cùng một chữ mang nghĩa khác các
+     * bảng còn lại.
+     *
+     * @param <S> kiểu dòng của bảng
+     * @param cot cột chữ trạng thái
+     * @param kieu kiểu nhãn theo chữ trạng thái
+     */
+    public static <S> void gan(TableColumn<S, String> cot,
             Function<String, Kieu> kieu) {
         cot.setCellFactory(c -> new TableCell<>() {
             private final Label nhan = new Label();

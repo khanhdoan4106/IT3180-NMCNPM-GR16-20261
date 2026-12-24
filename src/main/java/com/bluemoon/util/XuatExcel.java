@@ -187,7 +187,8 @@ public final class XuatExcel {
     }
 
     /**
-     * Xuất bảng Excel dùng chung cho các báo cáo khác trong ứng dụng.
+     * Xuất bảng Excel dùng chung cho các báo cáo khác trong ứng dụng. Ô
+     * {@link BigDecimal} là tiền, ô {@link Integer} là số: Excel cộng được.
      *
      * @param duongDan vị trí tệp đích
      * @param tenTrang tên trang tính
@@ -198,14 +199,14 @@ public final class XuatExcel {
      */
     public static void xuatBang(Path duongDan, String tenTrang,
             List<String> tieuDe, List<String> thongTin,
-            List<List<String>> duLieu) throws IOException {
+            List<? extends List<?>> duLieu) throws IOException {
         if (duongDan == null || tenTrang == null || tenTrang.isBlank()
                 || tieuDe == null || tieuDe.isEmpty()
                 || thongTin == null || duLieu == null) {
             throw new IllegalArgumentException(
                     "Dữ liệu xuất Excel không hợp lệ.");
         }
-        for (List<String> dong : duLieu) {
+        for (List<?> dong : duLieu) {
             if (dong == null || dong.size() != tieuDe.size()) {
                 throw new IllegalArgumentException(
                         "Số cột dữ liệu không khớp tiêu đề.");
@@ -213,14 +214,18 @@ public final class XuatExcel {
         }
         try (Workbook wb = new XSSFWorkbook()) {
             Sheet sheet = wb.createSheet(tenTrang);
-            int chiSoDong = 0;
-            for (String thongTinDong : thongTin) {
-                sheet.createRow(chiSoDong++).createCell(0)
-                        .setCellValue(giaTri(thongTinDong));
-            }
-            ghiBang(sheet, chiSoDong, tieuDe, duLieu, null);
+            CellStyle kieuTien = wb.createCellStyle();
+            kieuTien.setDataFormat(
+                    wb.createDataFormat().getFormat(DANG_TIEN));
+            ghiBang(sheet, thongTin.size(), tieuDe, duLieu, kieuTien);
+            // Chỉnh cột trước khi ghi các dòng thông tin, để câu dài không
+            // làm cột đầu rộng theo.
             for (int i = 0; i < tieuDe.size(); i++) {
                 sheet.autoSizeColumn(i);
+            }
+            for (int i = 0; i < thongTin.size(); i++) {
+                sheet.createRow(i).createCell(0)
+                        .setCellValue(giaTri(thongTin.get(i)));
             }
             luuWorkbook(wb, duongDan);
         }

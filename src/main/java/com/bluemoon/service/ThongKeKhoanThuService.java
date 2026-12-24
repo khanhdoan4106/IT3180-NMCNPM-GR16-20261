@@ -3,9 +3,11 @@ package com.bluemoon.service;
 import com.bluemoon.dao.KhoanPhiDao;
 import com.bluemoon.dao.ThongKeKhoanThuDao;
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.HoThuKhoan;
 import com.bluemoon.model.KetQuaThongKeKhoanThu;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
+import com.bluemoon.model.TongQuanKhoanThu;
 import com.bluemoon.util.ManHinh;
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -63,7 +65,28 @@ public class ThongKeKhoanThuService {
     }
 
     /**
-     * Tính tổng thu của khoản theo đợt quy định.
+     * Mọi tháng đã chốt công nợ, cho bảng tổng quan.
+     *
+     * @return các tháng đã chốt
+     */
+    public List<YearMonth> cacThangDaChot() {
+        PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
+        return thongKeDao.cacThangDaChot();
+    }
+
+    /**
+     * Tình hình thu mọi khoản bắt buộc trong một tháng, không gồm thu hộ.
+     *
+     * @param thang tháng đã chốt
+     * @return mỗi khoản một dòng, chưa có dòng tổng
+     */
+    public List<TongQuanKhoanThu> tongQuan(YearMonth thang) {
+        PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
+        return thongKeDao.tongQuan(thang);
+    }
+
+    /**
+     * Tính tổng thu của khoản theo đợt quy định, kèm tình hình từng hộ.
      *
      * @param khoanPhiId mã khoản thu
      * @param thang tháng chốt với khoản bắt buộc, null với khoản tự nguyện
@@ -73,6 +96,7 @@ public class ThongKeKhoanThuService {
         PhanQuyen.yeuCau(ManHinh.THONG_KE_KHOAN_THU);
         KhoanPhi khoan = timKhoan(khoanPhiId);
         String moTa;
+        List<HoThuKhoan> cacHo;
         if (khoan.loai() == LoaiKhoanPhi.BAT_BUOC) {
             if (thang == null || !thongKeDao.cacThangDaChot(khoanPhiId)
                     .contains(thang)) {
@@ -80,14 +104,16 @@ public class ThongKeKhoanThuService {
                         "Vui lòng chọn tháng đã chốt của khoản thu.");
             }
             moTa = thang.format(DINH_DANG_THANG);
+            cacHo = thongKeDao.cacHoPhaiNop(khoanPhiId, thang);
         } else {
             moTa = DINH_DANG_NGAY.format(khoan.tuNgay())
                     + " – " + DINH_DANG_NGAY.format(khoan.denNgay());
             thang = null;
+            cacHo = thongKeDao.cacHoDongGop(khoanPhiId);
         }
         BigDecimal tong = thongKeDao.tongThu(khoanPhiId, thang);
         return new KetQuaThongKeKhoanThu(khoan, moTa,
-                tong == null ? BigDecimal.ZERO : tong);
+                tong == null ? BigDecimal.ZERO : tong, cacHo);
     }
 
     private KhoanPhi timKhoan(int id) {

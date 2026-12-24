@@ -65,6 +65,29 @@ class ThuHoThongKeVaBaoCaoTest {
                 taoKhoanPhiDaoGia(List.of(phiQl, tienDien)),
                 new ThongKeKhoanThuDao() {
                     @Override
+                    public List<YearMonth> cacThangDaChot() {
+                        return List.of();
+                    }
+
+                    @Override
+                    public List<com.bluemoon.model.TongQuanKhoanThu> tongQuan(
+                            YearMonth thang) {
+                        return List.of();
+                    }
+
+                    @Override
+                    public List<com.bluemoon.model.HoThuKhoan> cacHoPhaiNop(
+                            int id, YearMonth thang) {
+                        return List.of();
+                    }
+
+                    @Override
+                    public List<com.bluemoon.model.HoThuKhoan> cacHoDongGop(
+                            int id) {
+                        return List.of();
+                    }
+
+                    @Override
                     public List<YearMonth> cacThangDaChot(int khoanPhiId) {
                         return List.of(YearMonth.of(2026, 12));
                     }

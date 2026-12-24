@@ -120,6 +120,11 @@
     -fx-padding: 0 4 12 0;
 }
 
+/* Màn nhiều khối trên một trang: khối sát nhau để thấy được bảng. */
+.noi-dung.gon {
+    -fx-spacing: 12;
+}
+
 /* Thông báo: đặt managed theo visible để chỉ chiếm chỗ khi có chữ. */
 .thong-bao-loi {
     -fx-text-fill: -mau-loi;
@@ -678,6 +683,26 @@
 
 .hang-the {
     -fx-spacing: 20;
+}
+
+/* Bốn thẻ trên màn có bảng bên dưới: thấp hơn thẻ ở Trang chính. */
+.hang-the.gon {
+    -fx-spacing: 12;
+}
+
+.hang-the.gon .the-so-lieu {
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 2;
+    -fx-min-width: 0;
+}
+
+.hang-the.gon .so-lon {
+    -fx-font-size: 20px;
+}
+
+.so-kem {
+    -fx-spacing: 8;
+    -fx-alignment: baseline-left;
 }
 
 .the-so-lieu {
@@ -1400,6 +1425,20 @@
 .table-view .column-header.cot-so .label {
     -fx-alignment: center-right;
     -fx-text-alignment: right;
+}
+
+/* Dòng cộng cuối bảng. */
+.table-row-cell:tong .table-cell {
+    -fx-font-weight: bold;
+}
+
+/* Bảng bấm một dòng là mở chi tiết. */
+.bam-duoc .table-row-cell:filled {
+    -fx-cursor: hand;
+}
+
+.bam-duoc .table-row-cell:filled:tong {
+    -fx-cursor: default;
 }
 
 .table-view .placeholder .label {
