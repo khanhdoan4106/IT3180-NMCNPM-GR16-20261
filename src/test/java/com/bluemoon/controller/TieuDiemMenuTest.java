@@ -82,6 +82,9 @@ class TieuDiemMenuTest {
                 return null;
             });
             GiaoDienThu.chay(() -> {
+                // Khung cuộn chỉ có nút con sau khi đã dựng giao diện.
+                canh.getRoot().applyCss();
+                canh.getRoot().layout();
                 Button tacVu = canh.getRoot().lookupAll(".nut-tac-vu")
                         .stream().map(Button.class::cast)
                         .filter(n -> man.getTen().equals(n.getText()))

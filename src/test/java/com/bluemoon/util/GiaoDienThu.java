@@ -97,9 +97,8 @@ public final class GiaoDienThu {
         return nap.getNamespace();
     }
 
-    /** Đóng mọi cửa sổ đã mở, quên form nhập dở của test vừa xong. */
+    /** Đóng mọi cửa sổ đã mở. */
     public static void dongHet() {
-        FormNhapDo.boTatCa();
         List.copyOf(Window.getWindows()).forEach(Window::hide);
     }
 
