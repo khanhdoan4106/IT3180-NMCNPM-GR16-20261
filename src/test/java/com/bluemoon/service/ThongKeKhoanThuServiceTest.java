@@ -1,5 +1,6 @@
 package com.bluemoon.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -85,16 +86,6 @@ class ThongKeKhoanThuServiceTest {
     }
 
     @Test
-    void thuQuyKhongDuocXemThongKeTheoKhoan() {
-        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
-                VaiTro.THU_QUY));
-        assertThrows(LoiKhongCoQuyen.class,
-                () -> new ThongKeKhoanThuService(
-                        new DaoKhoan(null), new DaoThongKe())
-                        .danhSachKhoan());
-    }
-
-    @Test
     void chuaDangNhapBiTuChoi() {
         assertThrows(LoiKhongCoQuyen.class,
                 () -> new ThongKeKhoanThuService(
@@ -102,12 +93,16 @@ class ThongKeKhoanThuServiceTest {
                         .danhSachKhoan());
     }
 
+    /** Giả định 51: Thủ quỹ xem được, vai trò khác thì không. */
     @Test
-    void thuQuyKhongDuocXemTongQuan() {
-        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
-                VaiTro.THU_QUY));
+    void thuQuyXemDuocVaiTroKhacThiKhong() {
         ThongKeKhoanThuService service = new ThongKeKhoanThuService(
                 new DaoKhoan(null), new DaoThongKe());
+        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
+                VaiTro.THU_QUY));
+        assertDoesNotThrow(() -> service.cacThangDaChot());
+        PhienDangNhap.batDau(new NguoiDung(3, "khac", "Người dùng", null));
+        assertThrows(LoiKhongCoQuyen.class, service::danhSachKhoan);
         assertThrows(LoiKhongCoQuyen.class, service::cacThangDaChot);
         assertThrows(LoiKhongCoQuyen.class,
                 () -> service.tongQuan(YearMonth.of(2026, 11)));

@@ -1,7 +1,10 @@
 package com.bluemoon.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.dao.NoDongDao;
 import com.bluemoon.model.HoNoDong;
@@ -9,6 +12,7 @@ import com.bluemoon.model.KhoanNo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import java.math.BigDecimal;
+import java.time.YearMonth;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -34,15 +38,27 @@ class NoDongServiceTest {
         assertEquals(3, dao.soThangToiThieu);
     }
 
+    /** Giả định 83: Thủ quỹ xem hộ nợ nhưng không có số điện thoại. */
     @Test
-    void thuQuyKhongDuocXemNoDong() {
+    void thuQuyXemNoDongKhongCoSoDienThoai() {
+        HoNoDong ho = new HoNoDong(1, "A0101", "Nguyễn An", "0912345678",
+                YearMonth.of(2025, 12), 3, new BigDecimal("300"),
+                BigDecimal.ZERO, true);
+        NoDongService service = new NoDongService(new DaoGia(List.of(ho)));
+
         PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
                 VaiTro.THU_QUY));
-        DaoGia dao = new DaoGia(List.of());
+        HoNoDong thay = service.danhSachNoDong(1).get(0);
+        assertNull(thay.soDienThoai());
+        assertEquals(ho.boSoDienThoai(), thay);
+        assertEquals(ho.tongTienNo(), thay.tongTienNo());
+        assertFalse(service.xemDuocSoDienThoai());
 
-        assertThrows(LoiKhongCoQuyen.class,
-                () -> new NoDongService(dao).danhSachNoDong());
-        assertEquals(0, dao.soLanGoi);
+        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
+                VaiTro.QUAN_TRI));
+        assertEquals("0912345678",
+                service.danhSachNoDong(1).get(0).soDienThoai());
+        assertTrue(service.xemDuocSoDienThoai());
     }
 
     @Test
@@ -67,9 +83,8 @@ class NoDongServiceTest {
     }
 
     @Test
-    void thuQuyKhongDuocXemTungKhoanNo() {
-        PhienDangNhap.batDau(new NguoiDung(2, "thuquy", "Thủ quỹ",
-                VaiTro.THU_QUY));
+    void khongDungVaiTroThiKhongXemDuocKhoanNo() {
+        PhienDangNhap.batDau(new NguoiDung(3, "khac", "Người dùng", null));
         NoDongService service = new NoDongService(new DaoGia(List.of()));
 
         assertThrows(LoiKhongCoQuyen.class, () -> service.cacKhoanNo(1));

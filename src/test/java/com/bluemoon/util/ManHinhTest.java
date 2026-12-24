@@ -48,7 +48,8 @@ class ManHinhTest {
     void bangQuyenKhopPhanQuyenMd() {
         Set<ManHinh> thuQuy = EnumSet.of(ManHinh.TRANG_CHINH,
                 ManHinh.CHOT_CONG_NO, ManHinh.THU_PHI, ManHinh.PHIEU_THU,
-                ManHinh.BAO_CAO_THU, ManHinh.TAI_KHOAN);
+                ManHinh.BAO_CAO_THU, ManHinh.TAI_KHOAN, ManHinh.NO_DONG,
+                ManHinh.THONG_KE_KHOAN_THU);
         for (ManHinh manHinh : ManHinh.values()) {
             assertTrue(manHinh.duocMo(VaiTro.QUAN_TRI), manHinh.name());
             assertEquals(thuQuy.contains(manHinh),

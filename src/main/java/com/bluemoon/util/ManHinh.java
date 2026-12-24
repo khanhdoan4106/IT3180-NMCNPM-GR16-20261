@@ -67,13 +67,13 @@ public enum ManHinh {
     PHIEU_THU("Phiếu thu", NhomMenu.THU_PHI, "phieu-thu.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
 
-    // US-017
+    // US-017. Thủ quỹ xem được, trừ số điện thoại của hộ (giả định 51, 83)
     NO_DONG("Hộ nợ đọng", NhomMenu.THONG_KE, "no-dong.fxml",
-            VaiTro.QUAN_TRI),
-    // US-019
+            VaiTro.QUAN_TRI, VaiTro.THU_QUY),
+    // US-019. Thủ quỹ xem và xuất Excel được (giả định 51)
     THONG_KE_KHOAN_THU("Thống kê theo khoản thu", NhomMenu.THONG_KE,
             "thong-ke-khoan-thu.fxml",
-            VaiTro.QUAN_TRI),
+            VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-018. Thủ quỹ được xuất báo cáo thu (giả định 51).
     BAO_CAO_THU("Báo cáo thu", NhomMenu.THONG_KE, "bao-cao-thu.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
