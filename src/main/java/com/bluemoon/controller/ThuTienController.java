@@ -72,8 +72,6 @@ public class ThuTienController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
     /** Bề rộng tên quỹ và ô tiền quỹ, tính bằng điểm ảnh. */
     private static final double RONG_O_QUY = 240;
-    private static final String HET_NO =
-            "Hộ không còn khoản thu bắt buộc nào chưa đóng.";
     private final TraCuuPhiService traCuu;
     private final DongGopService dongGop;
     private final Map<Integer, TextField> oQuy = new LinkedHashMap<>();
@@ -99,6 +97,9 @@ public class ThuTienController {
     @FXML private TextField oNguoiNop;
     @FXML private TextField oGhiChu;
     @FXML private Button nutBoChon;
+    @FXML private Button nutThuTatCa;
+    @FXML private Button nutXacNhan;
+    @FXML private Label nhanCanLam;
     @FXML private Label nhanDaChon;
     @FXML private Label nhanTongNo;
     @FXML private Label nhanTongPhieu;
@@ -135,6 +136,7 @@ public class ThuTienController {
         loi.managedProperty().bind(loi.visibleProperty());
         thanhCong.managedProperty().bind(thanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
+        nhanCanLam.managedProperty().bind(nhanCanLam.visibleProperty());
         hangDaChon.visibleProperty().bind(
                 nhanDaChon.textProperty().isNotEmpty());
         hangDaChon.managedProperty().bind(hangDaChon.visibleProperty());
@@ -272,6 +274,7 @@ public class ThuTienController {
             nhacPhieuChuaRo();
         } catch (LoiKhongCoQuyen | LoiCsdl e) {
             CotBang.chuaTaiDuoc(bangNo);
+            hienNut();
             hienLoi(CauBaoThuPhi.khiDoc(e));
         } finally {
             dangCapNhat = false;
@@ -306,6 +309,7 @@ public class ThuTienController {
         } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException e) {
             CotBang.chuaTaiDuoc(bangNo);
             nhanTongNo.setText("–");
+            capNhatTong();
             hienLoi(CauBaoThuPhi.khiDoc(e));
         }
     }
@@ -345,9 +349,6 @@ public class ThuTienController {
     @FXML public void thuTatCa() {
         anThongBao();
         if (oHo.getValue() != null && bangNo.getItems().isEmpty()) {
-            if (!CotBang.chuaTai(bangNo)) {
-                hienLoi(HET_NO);
-            }
             return;
         }
         bangNo.getItems().forEach(d -> d.chon.set(true));
@@ -476,6 +477,7 @@ public class ThuTienController {
                     + " cho hộ " + ho.maCanHo() + ", tổng "
                     + tien(p.tongTien()) + ".");
             inBienLai.hienNut(nutInBienLai, p);
+            CauBaoThuPhi.roiNutLuu(nutInBienLai, oHo);
         } catch (LoiPhieuDaLuuTruoc e) {
             daLuuTuLanTruoc(e, ho);
         } catch (LoiNghiepVu | IllegalArgumentException
@@ -552,6 +554,23 @@ public class ThuTienController {
                 bangNo.getItems().stream().anyMatch(d -> d.chon.get()),
                 oQuy.values(), oHinhThuc.getValue() != null, buocHo,
                 buocKhoan, buocHinhThuc);
+        hienNut();
+    }
+
+    /**
+     * Hộ hết nợ thì không có gì để "Thu tất cả"; chưa chọn khoản, chưa
+     * nhập quỹ thì chưa thu được. Nút tắt thì chân khung ghi việc cần làm.
+     */
+    private void hienNut() {
+        boolean coNo = !bangNo.getItems().isEmpty();
+        boolean coGi = CauBaoThuPhi.daNhap(oQuy.values())
+                || bangNo.getItems().stream().anyMatch(d -> d.chon.get());
+        nutThuTatCa.setDisable(!coNo);
+        nutXacNhan.setDisable(!coGi);
+        boolean chuaTai = CotBang.chuaTai(bangNo);
+        nhanCanLam.setVisible(!coGi && !chuaTai);
+        nhanCanLam.setText(CauBaoThuPhi.canLam(oHo.getValue() != null, coNo,
+                oQuy.values().stream().anyMatch(o -> !o.isDisabled())));
     }
 
     private void capNhatQuyChuyenDi(boolean daChuyenDi) {

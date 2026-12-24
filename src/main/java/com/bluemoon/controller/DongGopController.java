@@ -85,6 +85,10 @@ public class DongGopController {
     @FXML
     private Label nhanTongThu;
     @FXML
+    private Label nhanCanLam;
+    @FXML
+    private Button nutLuu;
+    @FXML
     private ComboBox<HinhThucThanhToan> oHinhThuc;
     @FXML
     private TextField oNguoiNop;
@@ -124,6 +128,7 @@ public class DongGopController {
         thongBaoThanhCong.managedProperty()
                 .bind(thongBaoThanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
+        nhanCanLam.managedProperty().bind(nhanCanLam.visibleProperty());
         lblKhongCoQuy.managedProperty().bind(lblKhongCoQuy.visibleProperty());
         OChonHo.gan(oHo, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHo.valueProperty().addListener((o, cu, moi) -> {
@@ -331,6 +336,11 @@ public class DongGopController {
         CauBaoThuPhi.hienBuoc(oHo.getValue() != null, false,
                 oTheoQuy.values(), oHinhThuc.getValue() != null, buocHo,
                 buocQuy, buocHinhThuc);
+        boolean coGi = CauBaoThuPhi.daNhap(oTheoQuy.values());
+        nutLuu.setDisable(!coGi);
+        nhanCanLam.setVisible(!coGi && !oTheoQuy.isEmpty());
+        nhanCanLam.setText(oHo.getValue() == null ? "Chọn hộ đóng góp."
+                : "Nhập tiền ít nhất một quỹ, ghi 0 nếu hộ không đóng.");
     }
 
     /** Lưu các quỹ có nhập số tiền thành một phiếu thu. */
@@ -371,6 +381,7 @@ public class DongGopController {
                     ? ", không thu tiền."
                     : ", tổng " + SoTien.dinhDangDong(phieu.tongTien()) + "."));
             inBienLai.hienNut(nutInBienLai, phieu);
+            CauBaoThuPhi.roiNutLuu(nutInBienLai, oHo);
         } catch (LoiPhieuDaLuuTruoc loi) {
             daLuuTuLanTruoc(loi, ho);
         } catch (LoiNghiepVu | IllegalArgumentException | LoiKhongCoQuyen

@@ -14,6 +14,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.ScrollPane;
@@ -140,6 +141,44 @@ final class CauBaoThuPhi {
             return 2;
         }
         return duHinhThuc ? 4 : 3;
+    }
+
+    /**
+     * Việc cần làm ghi ở chân khung khi chưa có gì để lưu, tức là lúc nút
+     * thu đang tắt.
+     *
+     * @param coHo đã chọn hộ
+     * @param coNo hộ còn khoản bắt buộc chưa đóng
+     * @param coQuy có ô tiền quỹ nhập được
+     * @return câu ngắn
+     */
+    static String canLam(boolean coHo, boolean coNo, boolean coQuy) {
+        if (!coHo) {
+            return "Chọn hộ cần thu.";
+        }
+        if (coNo) {
+            return coQuy ? "Chọn khoản hoặc nhập tiền quỹ."
+                    : "Chọn khoản cần thu.";
+        }
+        return coQuy ? "Nhập tiền quỹ nếu hộ đóng góp."
+                : "Hộ này không còn gì để thu.";
+    }
+
+    /**
+     * Lưu xong thì nút lưu tắt; đưa tiêu điểm tới việc kế tiếp thay vì để
+     * JavaFX tự nhảy ra menu.
+     *
+     * @param nutIn nút In biên lai, ẩn khi phiếu không có biên lai
+     * @param oHo ô chọn hộ
+     */
+    static void roiNutLuu(Button nutIn, ComboBox<?> oHo) {
+        (nutIn.isVisible() ? nutIn : oHo).requestFocus();
+    }
+
+    /** Có ô tiền quỹ nào đã nhập, kể cả nhập 0 hay nhập sai. */
+    static boolean daNhap(Collection<TextField> cacO) {
+        return cacO.stream().anyMatch(
+                o -> o.getText() != null && !o.getText().isBlank());
     }
 
     /**

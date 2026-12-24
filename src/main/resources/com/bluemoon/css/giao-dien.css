@@ -1306,6 +1306,12 @@
     -fx-font-size: 14px;
 }
 
+/* Nút thu đang tắt: việc cần làm ghi ở chân khung. */
+.viec-can-lam {
+    -fx-font-family: "Be Vietnam Pro Medium";
+    -fx-font-size: 14px;
+}
+
 .hang-nut {
     -fx-spacing: 8;
 }

@@ -45,6 +45,9 @@ final class DaoThuPhiGia implements PhieuThuDao, TraCuuPhiDao {
     /** Lần lưu kế tiếp đứt mạng. */
     boolean dutMang;
 
+    /** Hộ không còn khoản bắt buộc nào chưa đóng. */
+    boolean hetNo;
+
     /** Khi đứt mạng, phiếu đã kịp vào CSDL. */
     boolean kipLuu;
 
@@ -127,7 +130,7 @@ final class DaoThuPhiGia implements PhieuThuDao, TraCuuPhiDao {
 
     @Override
     public List<KhoanNo> layKhoanNoTheoHo(int hoId) {
-        return List.of(new KhoanNo(hoId, hoId, 2026, 12, 3,
+        return hetNo ? List.of() : List.of(new KhoanNo(hoId, hoId, 2026, 12, 3,
                 "Phí dịch vụ", TIEN));
     }
 }
