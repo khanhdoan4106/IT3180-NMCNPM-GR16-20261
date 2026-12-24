@@ -1,6 +1,7 @@
 package com.bluemoon.model;
 
 import java.math.BigDecimal;
+import java.time.YearMonth;
 
 /**
  * Tổng hợp nợ phí bắt buộc theo hộ, gồm phần thu hộ tách rõ (US-017,
@@ -9,6 +10,8 @@ import java.math.BigDecimal;
  * @param hoId mã hộ gia đình
  * @param maCanHo mã căn hộ
  * @param tenChuHo họ tên chủ hộ
+ * @param soDienThoai số điện thoại của hộ, có thể {@code null}
+ * @param noTuThang tháng cũ nhất còn nợ, có thể {@code null}
  * @param soThangNo số tháng đã chốt còn ít nhất một khoản chưa thu
  * @param tongTienNo tổng số tiền còn nợ (gồm cả khoản thu hộ)
  * @param tienThuHo phần tiền thu hộ trong tổng nợ
@@ -18,6 +21,8 @@ public record HoNoDong(
         int hoId,
         String maCanHo,
         String tenChuHo,
+        String soDienThoai,
+        YearMonth noTuThang,
         int soThangNo,
         BigDecimal tongTienNo,
         BigDecimal tienThuHo,
@@ -31,7 +36,7 @@ public record HoNoDong(
     }
 
     /**
-     * Khởi tạo không có phần thu hộ (tương thích dữ liệu v1.0).
+     * Khởi tạo không có phần thu hộ, số điện thoại.
      *
      * @param hoId mã hộ gia đình
      * @param maCanHo mã căn hộ
@@ -42,7 +47,7 @@ public record HoNoDong(
      */
     public HoNoDong(int hoId, String maCanHo, String tenChuHo,
             int soThangNo, BigDecimal tongTienNo, boolean dangO) {
-        this(hoId, maCanHo, tenChuHo, soThangNo, tongTienNo,
+        this(hoId, maCanHo, tenChuHo, null, null, soThangNo, tongTienNo,
                 BigDecimal.ZERO, dangO);
     }
 }

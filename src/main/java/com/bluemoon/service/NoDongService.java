@@ -2,13 +2,14 @@ package com.bluemoon.service;
 
 import com.bluemoon.dao.NoDongDao;
 import com.bluemoon.model.HoNoDong;
+import com.bluemoon.model.KhoanNo;
 import com.bluemoon.util.ManHinh;
 import java.util.List;
 
 /** Nghiệp vụ lọc các hộ còn nợ phí quá ba tháng (US-017). */
 public class NoDongService {
 
-    /** Số tháng nợ tối thiểu để đưa hộ vào danh sách. */
+    /** Số tháng nợ tối thiểu mặc định (AC-048). */
     public static final int SO_THANG_NO_TOI_THIEU = 3;
 
     private final NoDongDao noDongDao;
@@ -29,7 +30,30 @@ public class NoDongService {
      * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
      */
     public List<HoNoDong> danhSachNoDong() {
+        return danhSachNoDong(SO_THANG_NO_TOI_THIEU);
+    }
+
+    /**
+     * Như {@link #danhSachNoDong()} với mức nợ khác.
+     *
+     * @param tuSoThang số tháng nợ tối thiểu, từ 1
+     * @return danh sách hộ nợ, gồm cả hộ đã chuyển đi
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     */
+    public List<HoNoDong> danhSachNoDong(int tuSoThang) {
         PhanQuyen.yeuCau(ManHinh.NO_DONG);
-        return noDongDao.danhSachNoTu(SO_THANG_NO_TOI_THIEU);
+        return noDongDao.danhSachNoTu(tuSoThang);
+    }
+
+    /**
+     * Từng khoản hộ còn nợ, cũ nhất trước.
+     *
+     * @param hoId mã hộ
+     * @return các khoản bắt buộc chưa thu, gồm cả thu hộ
+     * @throws LoiKhongCoQuyen khi chưa đăng nhập hoặc không phải Quản trị viên
+     */
+    public List<KhoanNo> cacKhoanNo(int hoId) {
+        PhanQuyen.yeuCau(ManHinh.NO_DONG);
+        return noDongDao.cacKhoanNo(hoId);
     }
 }

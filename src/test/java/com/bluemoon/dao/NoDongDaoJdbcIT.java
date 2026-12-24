@@ -72,6 +72,39 @@ class NoDongDaoJdbcIT {
                 ketQua.get(0).tongTienNo()));
     }
 
+    @Test
+    void mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi() throws SQLException {
+        // Qua năm: tháng cũ nhất ở năm trước.
+        YearMonth cu = YearMonth.now().withMonth(1).minusMonths(1);
+        int khoanCu = themKhoan(cu, "Phí cũ", "100000");
+        themKhoan(cu.plusMonths(1), "Phí mới", "250000");
+        themPhieuThu(cu, khoanCu, true);
+
+        assertEquals(List.of(), dao.danhSachNoTu(3));
+        var ho = dao.danhSachNoTu(1).get(0);
+        assertEquals(ho, dao.danhSachNoTu(2).get(0));
+        assertEquals("0912345678", ho.soDienThoai());
+        assertEquals(cu, ho.noTuThang());
+        assertEquals(2, ho.soThangNo());
+
+        var cacKhoan = dao.cacKhoanNo(hoId);
+        assertEquals(List.of("Phí cũ", "Phí mới"), cacKhoan.stream()
+                .map(com.bluemoon.model.KhoanNo::tenKhoanPhi).toList());
+        assertEquals(cu.atEndOfMonth(), cacKhoan.get(0).hanNop());
+        assertEquals(0, ho.tongTienNo().compareTo(cacKhoan.stream()
+                .map(com.bluemoon.model.KhoanNo::soTien)
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        assertEquals(0, ho.tongTienNo().compareTo(new TraCuuPhiDaoJdbc(nguon)
+                .layDanhSachHoTraCuu().get(0).tongNo()));
+
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(
+                        "UPDATE ho_gia_dinh SET so_dien_thoai = NULL")) {
+            ps.executeUpdate();
+        }
+        assertEquals(null, dao.danhSachNoTu(1).get(0).soDienThoai());
+    }
+
     private int themKhoan(YearMonth thang, String ten, String soTien)
             throws SQLException {
         int khoanPhiId;
