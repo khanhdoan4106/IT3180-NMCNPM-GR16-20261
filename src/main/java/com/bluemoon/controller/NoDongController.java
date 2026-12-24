@@ -73,6 +73,8 @@ public class NoDongController {
     @FXML private ComboBox<Integer> chonMucNo;
     @FXML private Label nhanSoDong;
     @FXML private Label bangTrong;
+    @FXML private Label nhanMucThap;
+    @FXML private Button nutMucThap;
     @FXML private TableView<HoNoDong> bang;
     @FXML private TableColumn<HoNoDong, String> cotMaCanHo;
     @FXML private TableColumn<HoNoDong, String> cotChuHo;
@@ -110,6 +112,10 @@ public class NoDongController {
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
+        nhanMucThap.managedProperty().bind(nhanMucThap.visibleProperty());
+        nutMucThap.managedProperty().bind(nutMucThap.visibleProperty());
+        nutMucThap.visibleProperty().bind(nhanMucThap.visibleProperty());
+        khungChiTiet.managedProperty().bind(khungChiTiet.visibleProperty());
         cauHinhBangHo();
         cauHinhBangKhoan();
         chonMucNo.getItems().setAll(1, 2,
@@ -232,6 +238,7 @@ public class NoDongController {
         int tuSoThang = chonMucNo.getValue();
         try {
             danhSach = service.danhSachNoDong(tuSoThang);
+            goiYMucThap(tuSoThang);
             CotBang.daTai(bang);
             theSoHo.setText("của " + danhSach.size() + " hộ");
             theTongNo.setText(SoTien.dinhDangDong(tongNo(danhSach)));
@@ -247,6 +254,20 @@ public class NoDongController {
             CotBang.chuaTaiDuoc(bang);
             hienLoi(loi);
         }
+    }
+
+    /** Không hộ nào ở mức đang chọn thì chỉ sang mức thấp nhất. */
+    private void goiYMucThap(int tuSoThang) {
+        int soHo = danhSach.isEmpty() && tuSoThang > 1
+                ? service.danhSachNoDong(1).size() : 0;
+        nhanMucThap.setVisible(soHo > 0);
+        nhanMucThap.setText("Có " + soHo + " hộ nợ từ 1 tháng.");
+        khungChiTiet.setVisible(!danhSach.isEmpty());
+    }
+
+    @FXML
+    private void xemMucThap() {
+        chonMucNo.setValue(1);
     }
 
     private void hienLoi(RuntimeException loi) {
@@ -270,8 +291,8 @@ public class NoDongController {
                 .toList();
         bangTrong.setText(GiaoDienChung.cauBangTrong(
                 danhSach.isEmpty() ? "" : tuKhoa,
-                "Không có hộ nào nợ từ " + chonMucNo.getValue()
-                        + " tháng trở lên.", "hộ"));
+                "Không có hộ nợ từ " + chonMucNo.getValue()
+                        + " tháng.", "hộ"));
         CotBang.napGiuCho(bang, ketQua, HoNoDong::hoId);
         CotBang.chonDongDau(bang);
         nhanSoDong.setText(GiaoDienChung.soDong(ketQua.size(),
