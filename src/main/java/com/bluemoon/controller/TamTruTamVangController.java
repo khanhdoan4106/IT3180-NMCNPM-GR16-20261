@@ -22,7 +22,6 @@ import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HomNay;
 import com.bluemoon.util.LoiDuoiO;
-import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
@@ -238,26 +237,6 @@ public class TamTruTamVangController {
         cot(cotLyDo, d -> d.dot().lyDo());
         cot(cotTrangThai, d -> d.nhanTrangThai(homNay()));
         NhanTrangThai.gan(cotTrangThai);
-        // Chỉ đợt còn 0–7 ngày có nhãn, đợt khác ghi chữ thường.
-        NhanTrangThai.gan(cotConLai, TamTruTamVangController::kieuConLai);
-    }
-
-    /**
-     * Nhãn của cột "Còn lại".
-     *
-     * @param chu chữ trong ô, vd "Còn 5 ngày"
-     * @return cam khi còn 0–7 ngày, {@code null} khi không cần nhãn
-     */
-    static NhanTrangThai.Kieu kieuConLai(String chu) {
-        if ("Hết hôm nay".equals(chu)) {
-            return MucDo.conNgay(0);
-        }
-        if (!chu.startsWith("Còn ")) {
-            return null;
-        }
-        NhanTrangThai.Kieu kieu =
-                MucDo.conNgay(Long.parseLong(chu.split(" ")[1]));
-        return kieu == NhanTrangThai.Kieu.CANH_BAO ? kieu : null;
     }
 
     private static void cot(TableColumn<DotCuTru, String> cot,

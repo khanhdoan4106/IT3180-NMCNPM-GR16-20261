@@ -33,8 +33,7 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <DaiSoLoc fx:id="daiSo"
-                  cacNhan="Đang tạm vắng|Đang tạm trú|Sắp hết hạn|Đã hết hạn|Tất cả"
-                  cacKieu="THONG_TIN|THONG_TIN|CANH_BAO|TRUNG_TINH|THONG_TIN"/>
+                  cacNhan="Đang tạm vắng|Đang tạm trú|Sắp hết hạn|Đã hết hạn|Tất cả"/>
         <HBox styleClass="phan, nhat, thap, ngang">
             <TextField fx:id="oTim" prefWidth="330"
                        promptText="Tìm theo mã căn hộ, tên, số CCCD..."/>
@@ -146,6 +145,7 @@
                                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotConLai" text="Còn lại"
+                                             styleClass="cot-du-chu"
                                              prefWidth="138"/>
                                 <TableColumn fx:id="cotNoiDen"
                                              text="Nơi đến&#10;hoặc số giấy"
