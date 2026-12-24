@@ -619,11 +619,15 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-13 | Hộ chưa đóng đủ | Hai tháng đã chốt | Xem thẻ; thu đủ rồi xem lại | Tính ở tháng chốt gần nhất; chưa chốt thì ghi "Chưa chốt tháng nào" | Giả định 93 | `ThongKeDaoJdbcIT.hoChuaDongDuCuaThangChotGanNhat`, `BangCongViecTest` |
 | TC-14 | Tạm vắng, tạm trú ở Trang chính | Đợt đang hiệu lực, hết hạn, người đã chuyển đi | Quản trị viên bấm số | Bằng số ở Tạm trú, tạm vắng; mở đúng bộ lọc | Giả định 90 | `BangCongViecTest.quanTriVienThaySoTamVangTamTruBamDuoc` |
 | TC-15 | Bấm cột tháng | Tháng 10/2026 đã chốt, tháng này chưa chốt | Rê chuột, bấm cột 10/2026; bấm tháng chưa chốt | Hiện đủ phải thu, đã thu, còn nợ, tỷ lệ; mở Thống kê theo khoản thu ở 10/2026; tháng chưa chốt không bấm được | – | `TrangChinhControllerTest.reChuotVaoCotDuBonSo`; bấm: chạy tay |
-| TC-16 | Ngưỡng màu | 0, 1, 2, 3 tháng; 0, 7, 8 ngày; 0%, 99%, 100% | Xem nhãn, thanh tiến độ | 1–2 tháng cam, từ 3 đỏ; 0–7 ngày cam; chưa đủ thì cam khi quá hạn, xanh dương khi chưa tới hạn | – | `MucDoTest`, `BieuDoNoiBatTest` |
-| TC-17 | Biểu đồ Hộ nợ đọng | Hộ nợ 1, 2, 3, 4, 7 tháng | Bấm cột, bấm Bỏ lọc, đổi ô "Nợ từ" | Tổng các cột bằng số hộ nợ; bảng và tổng nợ theo cột đang chọn | – | `BieuDoNoiBatTest.hoNoDong_TongCotBangSoHoVaBamCotThiLocBang` |
+| TC-16 | Ngưỡng màu | 0, 1, 2, 3 tháng nợ; tháng này, tháng trước | Xem nhãn số tháng nợ, số Còn thiếu | 1–2 tháng cam, từ 3 tháng đỏ; Còn thiếu chỉ đỏ khi đã quá hạn | – | `MucDoTest`, `BieuDoNoiBatTest` |
+| TC-17 | Hai số ở Hộ nợ đọng | Hộ nợ 1, 2, 3, 4, 7 tháng; không hộ nào nợ | Bấm Nợ 1–2 tháng, bấm lại, đổi ô "Nợ từ" | Bảng và tổng nợ theo số đang bấm; bấm lại thì hiện mọi hộ còn nợ; không ai nợ thì ẩn hai số | – | `BieuDoNoiBatTest.hoNoDong_BamHaiSoDeLoc`, `hoNoDong_KhongAiNoThiAnHaiSo` |
 | TC-18 | Biểu đồ Thống kê theo khoản | Bốn khoản, hai tên dài gần giống nhau | So với dòng Tổng cộng; bấm một thanh | Tổng đã thu, còn thiếu bằng bảng; chọn đúng khoản trong bảng | – | `BieuDoNoiBatTest.thongKe_TongThanhBangTongBangVaBamThanhThiChonKhoan` |
 | TC-19 | Biểu đồ Báo cáo thu | Phiếu tiền mặt, chuyển khoản ở hai ngày | Lọc Hình thức | Tổng các cột bằng tổng cột Tiền chung cư, cả khi đang lọc | – | `BieuDoNoiBatTest.baoCaoThu_TongCotBangTongBangKeCaKhiLocHinhThuc` |
 | TC-20 | Biểu đồ khi không có số liệu, cửa sổ thấp | Không hộ nào nợ; cửa sổ 1120×645 | Mở màn; bấm "Hiện biểu đồ" | Một câu ngắn thay cho biểu đồ; cửa sổ thấp thì thu gọn, bấm nút thì hiện | – | `BieuDoNoiBatTest` |
+| TC-21 | Dòng thu hộ ở thẻ Đã thu | Tháng có thu hộ, tháng không có | Mở Trang chính | Có thì ghi "Chưa gồm thu hộ …"; 0 đ thì không ghi | – | `BangCongViecTest` |
+| TC-22 | Tạm trú theo loại và theo đợt | Ba người loại Tạm trú: đợt còn hạn tới hôm nay, đợt hết hạn hôm qua, chưa khai đợt | Xem số ở Nhân khẩu; bấm dòng chênh; bấm lại | Tạm trú 3, chênh 2; lọc đúng hai người; bấm lại thì bỏ lọc; không ai chênh thì ẩn dòng này | – | `NhanKhauControllerTest.tamTruThieuDotConHan`, `TraCuuDayDuIT.tamTruTheoLoaiTruNguoiHetDotBangSoDotConHan` |
+| TC-23 | Nút ở Thu khoản bắt buộc | Chưa chọn hộ, đã chọn hộ | Mở tab, chọn hộ | Chưa chọn thì không có "Bỏ chọn", "Thu tất cả"; chọn rồi thì hiện | – | `NutThuTest.hoHetNo` |
+| TC-24 | Mã căn hộ hiện đủ | 60 người, cửa sổ rộng 1120 | Mở Nhân khẩu | Mã không bị cắt "…" khi bảng có thanh cuộn | – | `NhanKhauControllerTest.maCanHoKhongBiCat` |
 
 ### 3.13. Nút và ô nhập có tác dụng
 

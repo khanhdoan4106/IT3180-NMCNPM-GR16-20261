@@ -148,14 +148,14 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 |---|---|
 | Trang chính, Quản trị viên | Số hộ, số người (đang tạm vắng, tạm trú bấm được), đã thu, còn nợ, biểu đồ |
 | Trang chính, Thủ quỹ | Tôi thu hôm nay, đã thu, còn nợ, hộ chưa đóng đủ; bảng Hộ cần thu, Phiếu tôi vừa lập; 1366×768 thấy đủ không cuộn, biểu đồ nằm dưới |
-| Nhân khẩu | Mọi người đang ở, theo căn hộ, chủ hộ đứng trước |
+| Nhân khẩu | Mọi người đang ở, theo căn hộ, chủ hộ đứng trước; số người loại Tạm trú chưa có đợt còn hạn, bấm để lọc |
 | Tạm trú, tạm vắng | Các đợt của cả tòa nhà, sắp hết hạn lên đầu |
 | Tra cứu phí | Hộ còn nợ trước, công nợ cả tòa nhà ở bên phải |
 | Thu khoản bắt buộc | Hộ còn nợ, nợ nhiều tháng trước; bấm để chọn hộ |
 | Phiếu thu, Báo cáo thu | Tháng này, hoặc tháng gần nhất có phiếu |
 | Chốt công nợ | Tháng chưa chốt thì hiện các tháng đã chốt gần đây |
 | Nhập thu hộ | Các kỳ đã nhập ở dưới khung chọn tệp |
-| Hộ nợ đọng | Mức 3 tháng, chọn sẵn dòng đầu; trống thì có nút xem mức 1 tháng |
+| Hộ nợ đọng | Mức 3 tháng, chọn sẵn dòng đầu; hai số Nợ từ 3 tháng, Nợ 1–2 tháng bấm để lọc; trống thì có nút xem mức 1 tháng |
 
 ## Khung liền
 
@@ -213,14 +213,13 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 | bề mặt | `#FFFFFF` | Khung, thanh đầu, ô nhập |
 | chữ / chữ phụ | `#0F172A` / `#526077` | |
 | viền / viền mờ | `#CBD5E1` / `#E3E8F0` | Ô nhập, nút phụ, bảng / khung, thanh đầu |
-| lỗi | `#B91C1C` trên `#FDECEC` | Thông báo lỗi, quá hạn, nợ từ 3 tháng |
-| thành công | `#166534` trên `#E6F4EC` | Thông báo, nhãn Đang ở, Đang hoạt động, Đang thu |
+| lỗi | `#B91C1C` trên `#FDECEC` | Thông báo lỗi, nợ từ 3 tháng |
+| thành công | `#166534` trên `#E6F4EC` | Thông báo; chấm của trạng thái bình thường (chữ phụ, không nền) |
 | cảnh báo | `#8A4B08` trên `#FFF3DC` | Thông báo, nhãn trễ hạn, sắp hết hạn, chưa đủ |
 | trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã đóng, Đã khóa, Đã hủy, Đã ngừng, Đã chuyển đi |
-| thanh cuộn | `#71809B` | Tay kéo của thanh cuộn trang, bảng (menu dùng màu chữ menu); vạch của thẻ trung tính |
-| cam | `#CC6B02` | Cột biểu đồ, thanh tiến độ, vạch thẻ; chữ cam dùng màu cảnh báo |
-| sọc quá hạn | `#F3B9B9` | Sọc trên phần quá hạn của biểu đồ |
-| chuyển khoản | `#A9DDBC` | Phần chuyển khoản của Báo cáo thu, viền màu thành công |
+| thanh cuộn | `#71809B` | Tay kéo của thanh cuộn trang, bảng (menu dùng màu chữ menu) |
+| cam dịu | `#C97A2B` | Phần còn nợ, còn thiếu của biểu đồ; chữ cam dùng màu cảnh báo |
+| màu chính nhạt | `#B4C6FA` | Phần thu trễ hạn, chuyển khoản của biểu đồ, luôn có viền màu chính |
 | dòng rê chuột | `#EEF3FF` | Dòng bảng khi rê chuột, dòng có tiêu điểm |
 | nền cảnh báo | `#FFF3DC` | Nền nhãn cảnh báo, băng nhắc chốt công nợ |
 | bóng khung | `rgba(15, 23, 42, 0.07)` | Bóng đổ của khung, thẻ số liệu |
@@ -248,49 +247,51 @@ Chỉ có ba mức, khai báo thành biến ở `.root`; thứ khác không có 
 
 ## Ý nghĩa của màu
 
-Một ý nghĩa một màu ở mọi màn: thẻ, dải số, biểu đồ, nhãn, thanh tiến độ, cột
-tiền. Ngưỡng đổi màu nằm một chỗ ở `util/MucDo`, màn hình không tự so số.
+Một ý nghĩa một màu ở mọi màn. Phân vân giữa thêm và bớt màu thì bớt. Ngưỡng đổi
+màu nằm một chỗ ở `util/MucDo`, màn hình không tự so số.
 
-| Màu | Nghĩa | Lớp |
-|---|---|---|
-| Xanh lá | Đã thu, đã đóng, đủ 100%, đang hoạt động | `y-tot` |
-| Cam | Trễ hạn, sắp hết hạn (còn 0–7 ngày), chưa đủ khi đã quá hạn, nợ 1–2 tháng | `y-canh-bao` |
-| Đỏ | Quá hạn, nợ từ 3 tháng, dòng có lỗi | `y-xau` |
-| Xanh dương | Thông tin chung, chưa tới hạn, đang tạm trú, tạm vắng, mục đang chọn | `y-thong-tin` |
-| Xám | Đã đóng đợt, đã khóa, đã hủy, đã ngừng, không áp dụng | `y-trung-tinh` |
+| Màu | Dùng cho |
+|---|---|
+| Đỏ | Nợ từ 3 tháng, còn thiếu của tháng đã quá hạn, dòng có lỗi |
+| Cam | Nợ 1–2 tháng, sắp hết hạn, trễ hạn, chưa chốt; phần còn nợ, còn thiếu của biểu đồ |
+| Xanh dương | Biểu tượng của thẻ, mục đang chọn, đang tạm trú, đang tạm vắng; phần đã thu của biểu đồ, thanh tỷ lệ |
+| Chữ phụ, chấm xanh lá | Trạng thái bình thường: đang ở, còn hiệu lực, đã đóng tiền |
+| Xám | Đã đóng đợt, đã khóa, đã hủy, đã ngừng, đã chuyển đi |
 
-- Màu không đứng một mình: luôn có chữ, số hoặc biểu tượng bên cạnh.
-- Mỗi màn chỉ một điểm nhấn mạnh nhất. Chữ số đỏ chỉ dùng cho nợ lâu, quá hạn;
-  các số khác giữ màu chữ, ý nghĩa nằm ở vạch và ô biểu tượng.
-- Thu 13% giữa kỳ chưa phải là xấu: tháng chưa hết hạn nộp thì tỷ lệ màu xanh
-  dương, hết tháng mà chưa đủ mới chuyển cam.
+- Màu không đứng một mình: luôn có chữ hoặc số bên cạnh.
+- **Đỏ mỗi màn chỉ ở một chỗ.** Trang chính: dòng số hộ nợ từ 3 tháng ở thẻ Còn
+  nợ. Hộ nợ đọng: nhãn số tháng nợ. Thống kê theo khoản thu: số Còn thiếu ở dải
+  số. Số tiền dùng màu chữ thường, đậm. Dấu `*`, câu lỗi dưới ô nhập và nút nguy
+  hiểm không tính vào quy tắc này.
+- "Quá hạn" ở phần chi tiết là chữ phụ. Riêng thông báo phí giữ mẫu in.
+- Trạng thái bình thường không có nền, chữ phụ; chỉ trạng thái cần chú ý mới có
+  nền màu.
+- Thẻ và ô của dải số không có vạch màu; ô biểu tượng của mọi thẻ cùng màu xanh
+  dương. Không so với tháng trước khi không có số thật.
+- Tỷ lệ phần trăm: chữ và thanh (`ThanhTyLe`) cùng một hàng, thanh luôn xanh
+  dương.
 - Cột tiền: số lớn hơn 0 đậm, "0 đ" nhạt để mắt đi thẳng tới dòng còn nợ. Không
   tô nền cả dòng.
-- Thẻ, ô của dải số: vạch 4 px ở mép trái theo ý nghĩa, số không có gì để xem thì
-  vạch xám. Thẻ có tỷ lệ thì thêm thanh tiến độ (`ThanhTyLe`). Không so với
-  tháng trước khi không có số thật.
 - Bản in, biên lai, tệp Excel không tô màu.
 
-Phần của biểu đồ:
+Phần của biểu đồ, thanh ngang:
 
-| Phần | Màu | Khi in đen trắng |
+| Phần | Màu | Độ xám khi in đen trắng |
 |---|---|---|
-| Thu đúng hạn, đã thu, tiền mặt | xanh lá | đặc, đậm nhất |
-| Thu trễ hạn, nợ 1–2 tháng | cam | đặc, nhạt hơn |
-| Còn nợ, còn thiếu (quá hạn), nợ từ 3 tháng | đỏ, sọc chéo | có sọc |
-| Chưa tới hạn | nền dòng chọn, viền màu chính | rỗng, có viền |
-| Chuyển khoản | xanh lá nhạt, viền xanh lá | nhạt, có viền |
+| Đã thu, thu đúng hạn, tiền mặt | màu chính `#315CEB` | 106, đậm nhất |
+| Còn nợ, còn thiếu | cam dịu `#C97A2B` | 141 |
+| Thu trễ hạn, chuyển khoản | xanh nhạt `#B4C6FA`, viền 1 px màu chính | 199, có viền đậm |
 
-Các phần chồng nhau cách nhau bằng một đường trắng.
+Hai phần cạnh nhau cách nhau bằng đường trắng 1 px ở mỗi bên. Ô chú giải vẽ cùng
+kiểu với phần nó chỉ.
 
 | Phần / nền (cần ≥ 3) | Tỷ lệ |
 |---|---|
-| Xanh lá / bề mặt; nền thanh tiến độ | 7,13; 6,30 |
-| Cam / bề mặt; nền thanh tiến độ | 3,70; 3,27 |
-| Đỏ / bề mặt; sọc | 6,47; 3,84 |
-| Xanh dương / bề mặt; nền thanh tiến độ | 5,44; 4,80 |
-| Xám (vạch) / bề mặt | 3,99 |
-| Viền xanh lá / nền chuyển khoản | 4,67 |
+| Màu chính / bề mặt; nền thanh tỷ lệ | 5,44; 4,80 |
+| Cam dịu / bề mặt | 3,33 |
+| Viền màu chính / bề mặt; xanh nhạt bên trong | 5,44; 3,21 |
+
+Xanh nhạt một mình chỉ đạt 1,69 trên bề mặt nên luôn phải có viền.
 
 | Chữ có nghĩa / nền (cần ≥ 4,5) | Tỷ lệ |
 |---|---|
@@ -301,22 +302,22 @@ Các phần chồng nhau cách nhau bằng một đường trắng.
 
 ### Nhìn vào đâu trước
 
-| Màn, hộp thoại | Điều quan trọng nhất | Mắt nhìn vào đâu trước |
-|---|---|---|
-| Trang chính, hai vai trò | Còn nợ bao nhiêu, có hộ nợ lâu không | Thẻ Còn nợ: số và dòng phụ đỏ |
-| Hộ nợ đọng | Hộ nợ từ 3 tháng | Cột đỏ và ô đỏ cạnh biểu đồ |
-| Thống kê theo khoản thu | Còn thiếu bao nhiêu, ở khoản nào | Ô Còn thiếu; thanh có phần sọc dài nhất |
-| Báo cáo thu | Đã nhận bao nhiêu, ngày nào | Cột theo ngày, bốn ô bên cạnh |
-| Chốt công nợ | Tháng nào chưa chốt, tháng nào thu chưa đủ | Nhãn Chưa chốt; cột Tỷ lệ thu |
-| Tra cứu phí | Hộ còn nợ | Số tiền đậm; ô Nợ từ 3 tháng đỏ |
-| Thu khoản bắt buộc | Hộ nào nợ lâu; tổng phiếu sắp lập | Nhãn số tháng nợ; Tổng phiếu ở chân khung |
-| Đóng góp tự nguyện | Tổng lần này | Số ở chân khung |
-| Phiếu thu, xem trước biên lai | Phiếu còn hiệu lực không, tổng tiền | Nhãn trạng thái, tổng ở đầu chi tiết |
-| Thông báo phí | Hộ cần đóng bao nhiêu | Tổng cần đóng; hạn nộp trên thông báo giữ mẫu in |
-| Nhập thu hộ | Dòng nào lỗi | Nhãn Lỗi đỏ, số dòng lỗi trên nhãn lọc |
-| Tạm trú, tạm vắng | Đợt sắp hết hạn | Ô Sắp hết hạn và nhãn Còn N ngày màu cam |
-| Nhân khẩu, Báo cáo nhân khẩu | Bao nhiêu người | Dải số xanh dương |
-| Hộp hỏi trước khi thu, chốt, hủy | Số tiền, số phiếu sắp ghi | Tiêu đề và số trong câu hỏi; chỉ nút hủy phiếu màu đỏ |
+| Màn, hộp thoại | Điểm nhấn duy nhất |
+|---|---|
+| Trang chính, hai vai trò | Dòng đỏ số hộ nợ từ 3 tháng ở thẻ Còn nợ |
+| Hộ nợ đọng | Nhãn số tháng nợ |
+| Thống kê theo khoản thu | Số Còn thiếu ở dải số |
+| Báo cáo thu | Tổng đã nhận ở dải số |
+| Chốt công nợ | Nhãn Chưa chốt |
+| Tra cứu phí | Số hộ nợ từ 3 tháng ở phần công nợ cả tòa nhà |
+| Thu khoản bắt buộc | Chưa chọn hộ: nhãn số tháng nợ; đã chọn: Tổng phiếu |
+| Đóng góp tự nguyện | Tổng lần này ở thanh kết |
+| Phiếu thu, xem trước biên lai | Tổng tiền của phiếu |
+| Thông báo phí | Tổng cần đóng |
+| Nhập thu hộ | Nhãn Lỗi của dòng sai |
+| Tạm trú, tạm vắng | Nhãn Sắp hết hạn ở cột Trạng thái |
+| Nhân khẩu, Báo cáo nhân khẩu | Số người ở dải số |
+| Hộp hỏi | Câu hỏi ở tiêu đề, có số tiền hoặc tên đối tượng |
 
 ## Tương phản
 
@@ -346,9 +347,9 @@ Các phần chồng nhau cách nhau bằng một đường trắng.
 | Tay kéo thanh cuộn của menu / màu menu (cần ≥ 3) | 9,61 |
 | Biểu tượng hộp thoại: thành công; cảnh báo; lỗi trên nền cùng loại (cần ≥ 3) | 6,29; 6,18; 5,66 |
 
-- Trạng thái trong bảng là nhãn dạng viên thuốc (`NhanTrangThai`, bo tròn
-  hẳn, đệm 4 12 4 10, chữ đậm 14) có chấm tròn cùng màu chữ đứng trước,
-  luôn ghi đủ chữ; màu chỉ hỗ trợ.
+- Trạng thái cần chú ý trong bảng là nhãn dạng viên thuốc (`NhanTrangThai`, bo
+  tròn hẳn, đệm 4 10 4 9, chữ đậm 14) có chấm tròn cùng màu chữ đứng trước;
+  trạng thái bình thường chỉ có chấm và chữ phụ, không nền. Luôn ghi đủ chữ.
 - Thêm màu mới thì đo tương phản trước khi dùng.
 
 ## Chữ
@@ -416,8 +417,7 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
   đầu cột khi cần.
 - **Bề rộng cột** khoảng 45% khoảng cách giữa hai mốc, tối đa 72 px
   (`util/BeRongCot`, tính lại khi trục X đổi cỡ).
-- **Màu** theo mục "Ý nghĩa của màu"; phần quá hạn có sọc để in đen trắng vẫn
-  nhận ra.
+- **Màu** theo mục "Ý nghĩa của màu": tối đa ba phần, khác nhau cả ở thang xám.
 - **Chú giải** khi có từ hai chuỗi dữ liệu, nằm cùng hàng với tên biểu đồ
   (`KhungBieuDo.taoChuGiai`).
 - **Biểu đồ đi cùng bảng** (`KhungBieuDo`): tổng trong biểu đồ bằng tổng trong
@@ -426,15 +426,13 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
 - **Không đẩy bảng ra khỏi màn:** ở 1366×768 còn thấy ít nhất 5 dòng bảng; cửa sổ
   thấp hơn 700 thì biểu đồ tự thu lại, còn nút "Hiện biểu đồ".
 - **Không có số liệu** thì ẩn biểu đồ, hiện một câu ngắn, không vẽ trục trống.
-- **Tháng này** có dải nền xanh nhạt; tháng chưa chốt là khung nét đứt có chữ
-  "Chưa chốt".
-- **Không dùng** biểu đồ tròn, 3D, đồng hồ kim. Báo cáo nhân khẩu, Tạm trú chỉ có
-  dải số.
+- **Tháng chưa chốt** không vẽ cột, dưới tên tháng ghi "Chưa chốt".
+- **Không dùng** biểu đồ tròn, 3D, đồng hồ kim. Báo cáo nhân khẩu, Tạm trú, Hộ
+  nợ đọng chỉ có dải số.
 - **Chỉ vẽ chuỗi có dữ liệu thật:** không thêm chuỗi ứng dụng không lưu (vd
   "Miễn giảm"), không dùng số liệu mẫu.
 - **Kỳ chưa kết thúc** ghi rõ bằng chú thích (vd "Tháng 11 đang thu, tính
-  đến hôm nay"); kỳ chưa có số liệu ghi chữ tại vị trí của kỳ (vd "Chưa
-  chốt"), không vẽ cột 0.
+  đến hôm nay"); kỳ chưa có số liệu không vẽ cột 0.
 - **Chữ của biểu đồ** dùng phông Be Vietnam Pro 14 px, màu chữ phụ; số ghi trên
   cột không đè lên cột.
 - **Di chuột** lên cột hiện tooltip có đủ số liệu của cột.
@@ -446,7 +444,9 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
   Việt có dấu**; dùng đúng tên trong [thuật ngữ](../thuat-ngu.md) (vd "Thủ
   quỹ", không viết "Nhân viên thu phí").
 - Nút hộp thoại: "Đồng ý", "Hủy", "Đóng"; nút làm việc nguy hiểm ghi rõ
-  việc đó ("Hủy phiếu", không chỉ "Đồng ý").
+  việc đó ("Hủy phiếu", không chỉ "Đồng ý"). Việc khó hoặc không hoàn tác được
+  hỏi bằng `HopThoai.xacNhan` (nút nguy hiểm); thu tiền, lưu thay đổi hỏi bằng
+  `HopThoai.hoiLai` (nút chính). Cả hai chọn sẵn nút an toàn.
 - Bỏ trống ô bắt buộc: "Vui lòng nhập …" với ô gõ chữ, "Vui lòng chọn …" với
   danh sách, ngày. Câu lỗi nằm ngay dưới ô, ô viền đỏ, con trỏ về ô sai đầu
   tiên (`LoiDuoiO`).
