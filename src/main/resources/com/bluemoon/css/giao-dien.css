@@ -1693,6 +1693,10 @@
     -fx-font-size: 18px;
 }
 
+.so-quan-trong:nho {
+    -fx-font-size: 18px;
+}
+
 /* Ô nhiều dòng chỉ để đọc, chép: liền với phần chi tiết. */
 .text-area.chi-doc,
 .text-area.chi-doc .content {

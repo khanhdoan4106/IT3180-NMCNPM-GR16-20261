@@ -27,6 +27,7 @@ import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.event.ActionEvent;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -39,8 +40,6 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -70,6 +69,9 @@ public class BienLaiController {
      * thái.
      */
     private static final double[] RONG_HEP = {170, 134, 74, 112, 158};
+
+    private static final PseudoClass NHO =
+            PseudoClass.getPseudoClass("nho");
 
     /** Như trên, cửa sổ nhỏ nhất: chỉ còn số biên lai, tổng tiền. */
     private static final double[] RONG_NHO = {168, 156, 74, 112, 158};
@@ -108,8 +110,6 @@ public class BienLaiController {
     @FXML private TableColumn<BienLai, String> cotTrangThai;
     @FXML private ScrollPane cuonTrang;
     @FXML private ScrollPane khungChiTiet;
-    @FXML private VBox dauPhieu;
-    @FXML private HBox hangTenPhieu;
     @FXML private Label tieuDeChiTiet;
     @FXML private Label moTaPhieu;
     @FXML private Label tongPhieu;
@@ -218,14 +218,10 @@ public class BienLaiController {
             if (nho == cotTrangThai.isVisible()) {
                 cotTrangThai.setVisible(!nho);
                 bangPhieu.refresh();
-                // Số phiếu và tổng tiền không vừa một dòng thì xếp dọc.
-                ((Pane) tongPhieu.getParent()).getChildren()
-                        .remove(tongPhieu);
-                if (nho) {
-                    dauPhieu.getChildren().add(1, tongPhieu);
-                } else {
-                    hangTenPhieu.getChildren().add(tongPhieu);
-                }
+                // Số phiếu và tổng tiền phải vừa một dòng.
+                tongPhieu.pseudoClassStateChanged(NHO, nho);
+                hienSoPhieu(bangPhieu.getSelectionModel()
+                        .getSelectedItem());
             }
             double[] gon = nho ? RONG_NHO
                     : moi.doubleValue() < BANG_VUA ? RONG_HEP : RONG_VUA;
@@ -241,6 +237,13 @@ public class BienLaiController {
                                 cuonTrang, khungChiTiet));
                     }
                 });
+    }
+
+    private void hienSoPhieu(BienLai phieu) {
+        if (phieu != null) {
+            tieuDeChiTiet.setText((cotTrangThai.isVisible() ? "Phiếu " : "")
+                    + phieu.soBienLai());
+        }
     }
 
     private static String hinhThuc(BienLai phieu) {
@@ -357,7 +360,7 @@ public class BienLaiController {
         if (phieu == null) {
             return;
         }
-        tieuDeChiTiet.setText("Phiếu " + phieu.soBienLai());
+        hienSoPhieu(phieu);
         tongPhieu.setText(tien(phieu.tongTien()));
         moTaPhieu.setText("Thu lúc " + NGAY_GIO.format(phieu.thoiDiem())
                 + ". " + moTaChiTiet(phieu));

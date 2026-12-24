@@ -71,10 +71,10 @@ public class TrangChinhController {
     private static final double CANH_BIEU_TUONG_TAC_VU = 20;
 
     /** Hẹp hơn mức này thì thẻ bớt lề để vẫn vừa một hàng. */
-    static final double THE_GON = 1160;
+    private static final double THE_GON = 1160;
 
     /** Hẹp hơn mức này thì bốn thẻ xếp hai hàng. */
-    static final double THE_HAI_HANG = 900;
+    private static final double THE_HAI_HANG = 900;
 
     /** Rê chuột vào cột bao lâu thì hiện số tiền. */
     private static final Duration CHO_HIEN_SO = Duration.millis(200);

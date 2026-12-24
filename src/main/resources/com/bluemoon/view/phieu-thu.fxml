@@ -83,8 +83,8 @@
                             fitToWidth="true" fitToHeight="true"
                             hbarPolicy="NEVER">
                     <VBox styleClass="phan-chi-tiet">
-                        <VBox fx:id="dauPhieu" styleClass="dau-chi-tiet">
-                            <HBox fx:id="hangTenPhieu" alignment="CENTER_LEFT">
+                        <VBox styleClass="dau-chi-tiet">
+                            <HBox alignment="CENTER_LEFT">
                                 <Label fx:id="tieuDeChiTiet"
                                        styleClass="ten-chi-tiet"
                                        maxWidth="Infinity" HBox.hgrow="ALWAYS"/>

@@ -49,7 +49,7 @@ import javafx.util.StringConverter;
 public class ThongKeKhoanThuController {
 
     /** Bảng hẹp hơn mức này thì bớt cột. */
-    private static final double BANG_HEP = 700;
+    private static final double BANG_HEP = 680;
 
     /** Bảng hộ hẹp hơn mức này thì ngày nộp ghi dưới tên chủ hộ. */
     private static final double BANG_HO_HEP = 760;
