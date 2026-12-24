@@ -76,8 +76,9 @@ class CauBaoThuPhiTest {
     @Test
     void nhacMoManPhieuThuKemSoBienLai() {
         assertEquals("Phiếu PT-2026-00051 (hộ A0101, 350.000 đ) chưa rõ đã "
-                + "lưu hay chưa. Đừng thu tiền lần nữa. Mở màn Phiếu thu, tìm số PT-2026-00051 để "
-                + "kiểm trước.", CauBaoThuPhi.nhac(PHIEU));
+                + "lưu hay chưa. Đừng thu tiền lần nữa. Mở màn Phiếu "
+                + "thu, tìm số PT-2026-00051 để kiểm trước.",
+                CauBaoThuPhi.nhac(PHIEU));
     }
 
     @Test
