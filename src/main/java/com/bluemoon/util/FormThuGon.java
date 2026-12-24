@@ -1,7 +1,6 @@
 package com.bluemoon.util;
 
 import javafx.scene.Node;
-import javafx.scene.control.Button;
 import javafx.scene.control.ScrollPane;
 
 /**
@@ -11,31 +10,29 @@ import javafx.scene.control.ScrollPane;
  */
 public final class FormThuGon {
 
-    private static final String NUT_CHINH = "nut-chinh";
-
     private final Node khung;
-    private final Button nutMo;
-    private final Button nutLuu;
+    private final Node ketForm;
+    private final Node ketDanhSach;
     private final ScrollPane cuon;
 
     /**
      * Gắn quy tắc thu gọn cho form, form đang thu gọn.
      *
      * @param khung khung chứa form
-     * @param nutMo nút mở form ở hàng tiêu đề
-     * @param nutLuu nút lưu ở hàng tiêu đề
+     * @param ketForm thanh kết khi form mở: nút hủy, nút lưu
+     * @param ketDanhSach thanh kết khi form thu: nút của dòng đang chọn,
+     *                    nút mở form
      * @param cuon vùng cuộn của màn, form nằm ở đầu
      */
-    public FormThuGon(Node khung, Button nutMo, Button nutLuu,
+    public FormThuGon(Node khung, Node ketForm, Node ketDanhSach,
             ScrollPane cuon) {
         this.khung = khung;
-        this.nutMo = nutMo;
-        this.nutLuu = nutLuu;
+        this.ketForm = ketForm;
+        this.ketDanhSach = ketDanhSach;
         this.cuon = cuon;
-        for (Node n : new Node[] {khung, nutMo, nutLuu}) {
+        for (Node n : new Node[] {khung, ketForm, ketDanhSach}) {
             n.managedProperty().bind(n.visibleProperty());
         }
-        nutMo.getStyleClass().add(NUT_CHINH);
         dat(false);
     }
 
@@ -57,7 +54,7 @@ public final class FormThuGon {
 
     private void dat(boolean mo) {
         khung.setVisible(mo);
-        nutLuu.setVisible(mo);
-        nutMo.setVisible(!mo);
+        ketForm.setVisible(mo);
+        ketDanhSach.setVisible(!mo);
     }
 }

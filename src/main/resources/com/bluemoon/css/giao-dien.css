@@ -827,8 +827,8 @@
 }
 
 .tieu-de-hop-thoai {
+    -fx-font-family: "Be Vietnam Pro SemiBold";
     -fx-font-size: 18px;
-    -fx-font-weight: bold;
 }
 
 .dialog-pane.hop-bao > .content {
@@ -1686,6 +1686,39 @@
     -fx-row-valignment: center;
 }
 
+/* ---- Form trong khung liền ---- */
+
+.phan-form {
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 0 1 0;
+    -fx-padding: 16 20 18 20;
+    -fx-spacing: 16;
+}
+
+.phan-danh-sach.phan-form,
+.phan-chi-tiet.phan-form {
+    -fx-background-color: transparent;
+}
+
+.chia-doi > .phan-chi-tiet.phan-form,
+.chia-doi:hai-cot > .phan-chi-tiet.phan-form {
+    -fx-background-color: -mau-vien, -mau-be-mat;
+    -fx-padding: 16 20 18 21;
+    -fx-spacing: 16;
+}
+
+.nhom-o {
+    -fx-spacing: 8;
+}
+
+.khoi-viec {
+    -fx-spacing: 10;
+}
+
+.hang-nut-phai {
+    -fx-alignment: center-right;
+}
+
 /* ---- Dải số tổng: các số cùng một dải, ngăn nhau bằng đường kẻ ---- */
 
 .dai-so {
@@ -1704,6 +1737,14 @@
 .muc-so.cuoi-dai {
     -fx-background-insets: 0;
     -fx-background-color: -mau-be-mat;
+}
+
+.dai-so:gon .muc-so {
+    -fx-padding: 10 12 10 14;
+}
+
+.dai-so:gon .so-quan-trong {
+    -fx-font-size: 20px;
 }
 
 /* ---- Nút giải thích (?) và lưu ý (!) ---- */

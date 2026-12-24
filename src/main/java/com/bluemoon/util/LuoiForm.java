@@ -3,6 +3,7 @@ package com.bluemoon.util;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -55,6 +56,9 @@ public final class LuoiForm {
             int soCot = soCot(moi.doubleValue());
             if (soCot != luoi.getColumnConstraints().size()) {
                 xep(luoi, cacO, soCot);
+                // Đổi cột ngay giữa lượt xếp chỗ thì khung chứa vẫn giữ
+                // chiều cao cũ, thừa một khoảng trống dưới lưới.
+                Platform.runLater(luoi::requestLayout);
             }
         });
     }

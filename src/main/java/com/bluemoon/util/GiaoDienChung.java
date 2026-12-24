@@ -44,6 +44,9 @@ import javafx.util.Duration;
  */
 public final class GiaoDienChung {
 
+    /** Dải số hẹp hơn mức này thì dùng chữ số nhỏ. */
+    private static final double DAI_SO_HEP = 940;
+
     /** Lớp CSS của lưới form. */
     private static final String LOP_LUOI_FORM = "luoi-form";
 
@@ -486,5 +489,20 @@ public final class GiaoDienChung {
                 apDung(con);
             }
         }
+    }
+
+    /**
+     * Dải số tổng bốn ô: chỗ hẹp thì con số nhỏ lại để tiền tỷ vẫn đủ chữ
+     * (kiểu {@code dai-so:gon} trong giao-dien.css).
+     *
+     * @param dai dải số tổng
+     */
+    public static void gonKhiHep(Region dai) {
+        PseudoClass gon = PseudoClass.getPseudoClass("gon");
+        dai.setMinWidth(0);
+        dai.pseudoClassStateChanged(gon, true);
+        dai.widthProperty().addListener((o, cu, moi) ->
+                dai.pseudoClassStateChanged(gon,
+                        moi.doubleValue() < DAI_SO_HEP));
     }
 }

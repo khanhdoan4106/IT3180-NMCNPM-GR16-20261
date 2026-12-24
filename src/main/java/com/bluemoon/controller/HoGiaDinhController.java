@@ -7,8 +7,8 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
-import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.HoGiaDinhService.O;
+import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
@@ -50,6 +50,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 /**
@@ -59,13 +60,14 @@ public class HoGiaDinhController {
 
     private static final String NHAN_NAM = "Nam";
     private static final String NHAN_NU = "Nữ";
-    private static final String TIEU_DE_THEM = "THÊM HỘ GIA ĐÌNH MỚI";
-    private static final String MO_TA_THEM = "Các ô có dấu * là bắt buộc; "
-            + "ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
-            + "hợp đó.";
-    private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc. "
-            + "Mã căn hộ không sửa được: nhập sai mã thì đánh dấu hộ chuyển "
-            + "đi rồi thêm lại.";
+    private static final String TIEU_DE_THEM = "Thêm hộ gia đình";
+    private static final String MO_TA_THEM = "Đang thêm hộ mới.";
+
+    /** Bảng hẹp hơn mức này thì bớt cột loại, tầng, ngày chuyển đến. */
+    private static final double BANG_HEP = 900;
+
+    /** Dưới mức này chưa đủ chỗ cho cột loại. */
+    private static final double BANG_VUA = 1020;
 
    private final DateTimeFormatter dinhDangNgay;
     private final HoGiaDinhService hoGiaDinhService;
@@ -149,7 +151,15 @@ public class HoGiaDinhController {
     @FXML
     private VBox khungForm;
     @FXML
-    private Button nutMoForm;
+    private HBox ketForm;
+    @FXML
+    private HBox ketDanhSach;
+    @FXML
+    private VBox nhomChuHo;
+    @FXML
+    private VBox nhomGiayTo;
+    @FXML
+    private VBox nhomCuTru;
     @FXML
     private Button nutLuu;
     @FXML
@@ -202,7 +212,8 @@ public class HoGiaDinhController {
         oTamTruDen.disableProperty().bind(khongTamTru);
 
         ghepCacO();
-        form = new FormThuGon(khungForm, nutMoForm, nutLuu, cuonTrang);
+        form = new FormThuGon(khungForm, ketForm, ketDanhSach,
+                cuonTrang);
         cauHinhBang();
         BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bangHo.getSelectionModel().getSelectedItem()),
@@ -210,9 +221,9 @@ public class HoGiaDinhController {
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
         GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
-                ? "Chọn một hộ trong danh sách để sửa hoặc đánh dấu chuyển "
-                        + "đi."
-                : suaDuoc(ho) ? "Đang chọn hộ " + ho.maCanHo()
+                ? "Chọn một hộ để sửa hoặc đánh dấu chuyển đi."
+                : suaDuoc(ho) ? "Đang chọn hộ " + ho.maCanHo() + ": "
+                        + ho.loaiCanHo().getNhan() + ", tầng " + ho.tang()
                         + GiaoDienChung.CACH_SUA
                 : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.");
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
@@ -226,12 +237,12 @@ public class HoGiaDinhController {
         cacO.put(O.LOAI_CAN_HO, oLoaiCanHo);
         cacO.put(O.TANG, oTang);
         cacO.put(O.DIEN_TICH, oDienTich);
+        cacO.put(O.NGAY_CHUYEN_DEN, oNgayChuyenDen);
+        cacO.put(O.SO_DIEN_THOAI, oSoDienThoai);
         cacO.put(O.TEN_CHU_HO, oTenChuHo);
         cacO.put(O.NGAY_SINH, oNgaySinhChuHo);
         cacO.put(O.GIOI_TINH, oGioiTinhChuHo);
         cacO.put(O.CCCD, oCccdChuHo);
-        cacO.put(O.SO_DIEN_THOAI, oSoDienThoai);
-        cacO.put(O.NGAY_CHUYEN_DEN, oNgayChuyenDen);
         cacO.put(O.LOAI_CU_TRU, oLoaiCuTruChuHo);
         cacO.put(O.NOI_THUONG_TRU, oNoiThuongTruChuHo);
         cacO.put(O.TAM_TRU_TU, oTamTruTu);
@@ -251,6 +262,13 @@ public class HoGiaDinhController {
     }
 
     private void cauHinhBang() {
+        bangHo.widthProperty().addListener((o, cu, moi) -> {
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            cotLoaiCanHo.setVisible(
+                    moi.doubleValue() >= BANG_VUA);
+            cotTang.setVisible(rong);
+            cotNgayChuyenDen.setVisible(rong);
+        });
         cotMaCanHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().maCanHo()));
         cotLoaiCanHo.setCellValueFactory(
@@ -376,19 +394,17 @@ public class HoGiaDinhController {
     private void cheDoSua(HoGiaDinh ho) {
         hoDangSua = ho;
         boolean sua = ho != null;
-        tieuDeForm.setText(sua ? "SỬA THÔNG TIN HỘ " + ho.maCanHo()
+        tieuDeForm.setText(sua ? "Sửa hộ " + ho.maCanHo()
                 : TIEU_DE_THEM);
-        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
+        moTaForm.setText(sua ? "Đang sửa hộ " + ho.maCanHo()
+                + ". Mã căn hộ không sửa được." : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");
         nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oMaCanHo.setEditable(!sua);
         oMaCanHo.setFocusTraversable(!sua);
-        for (Node o : List.of(oTenChuHo, oNgaySinhChuHo, oGioiTinhChuHo,
-                oCccdChuHo, oLoaiCuTruChuHo, oNoiThuongTruChuHo, oTamTruTu,
-                oTamTruDen)) {
-            // Ẩn cả ô lẫn nhãn; LuoiForm dồn các ô còn lại.
-            o.getParent().setVisible(!sua);
-            o.getParent().setManaged(!sua);
+        for (Node nhom : List.of(nhomChuHo, nhomGiayTo, nhomCuTru)) {
+            nhom.setVisible(!sua);
+            nhom.setManaged(!sua);
         }
     }
 
