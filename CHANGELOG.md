@@ -103,6 +103,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt, chân khung
   ghi lý do.
 - Nhân khẩu: số CCCD luôn hiện đủ 12 chữ số.
+- Ô chọn tháng ở mọi màn hiện đủ chữ, ví dụ "Tháng 08/2026".
 - Thu khoản bắt buộc, Thống kê theo khoản thu: gợi ý trong ô vừa ô ở cửa sổ nhỏ.
 - Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai
   mục khi mở màn từ thẻ hoặc tác vụ nhanh.

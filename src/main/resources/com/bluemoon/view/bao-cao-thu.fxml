@@ -35,7 +35,7 @@
         <HBox styleClass="phan, dau, nhat, ngang">
             <Label text="Tháng" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
-            <ComboBox fx:id="oThang" prefWidth="180" minWidth="-Infinity"/>
+            <ComboBox fx:id="oThang" prefWidth="184" minWidth="-Infinity"/>
             <Label text="Hình thức" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
             <ComboBox fx:id="chonHinhThuc" prefWidth="196"

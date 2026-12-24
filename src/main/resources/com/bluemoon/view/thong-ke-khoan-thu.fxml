@@ -43,7 +43,7 @@
             <ComboBox fx:id="chonKhoan" prefWidth="280"/>
             <Label text="Tháng" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
-            <ComboBox fx:id="chonThang" prefWidth="180"
+            <ComboBox fx:id="chonThang" prefWidth="184"
                       minWidth="-Infinity"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="nutTongQuan" text="Về tất cả khoản"

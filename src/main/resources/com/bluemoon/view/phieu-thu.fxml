@@ -33,7 +33,7 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <FlowPane styleClass="phan, dau, nhat, hang-loc">
-            <ComboBox fx:id="chonThang" prefWidth="180" minWidth="-Infinity"/>
+            <ComboBox fx:id="chonThang" prefWidth="184" minWidth="-Infinity"/>
             <ComboBox fx:id="chonTrangThai" prefWidth="176"
                       minWidth="-Infinity"/>
             <ComboBox fx:id="chonHinhThuc" prefWidth="164"
