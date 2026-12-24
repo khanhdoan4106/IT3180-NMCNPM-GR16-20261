@@ -141,11 +141,16 @@ mảnh và nền nhạt. Từ trên xuống:
 |---|---|---|
 | Đầu khung | `phan, dau, nhat` | Việc phải chọn trước: tháng, hộ, bộ lọc. Hàng tìm thêm `thap, ngang` |
 | Dải số | `dai-so`, `muc-so` | Bốn số tổng, ngăn nhau bằng đường kẻ, không phải thẻ nổi |
-| Thân | `TableView` hoặc `ChiaDoi` | Bảng sát mép khung (`CotBang` bỏ viền, chừa lề 14 ở cột đầu, cột cuối). `ChiaDoi`: danh sách cạnh chi tiết khi rộng từ 960, hẹp hơn thì chi tiết xuống dưới, vẫn cùng khung |
+| Thân | `TableView` hoặc `ChiaDoi` | Bảng sát mép khung (`CotBang` bỏ viền, chừa lề 14 ở cột đầu, cột cuối). `ChiaDoi`: danh sách cạnh chi tiết khi rộng từ 960, hẹp hơn thì chi tiết xuống dưới, vẫn cùng khung. Màn danh sách và chi tiết đặt `nguong="740"` để cửa sổ 1120×645 vẫn hai cột; `tyLeHep` là tỷ lệ chia riêng khi hẹp hơn 960 |
 | Đầu chi tiết | `dau-chi-tiet` | Nền xanh nhạt, tên hộ hoặc số phiếu, con số lớn bên phải |
 | Thanh kết | `thanh-ket` | Trái: tổng tiền hoặc tình trạng; phải: nút chính. Nằm ngoài vùng cuộn nên luôn thấy |
 
 - Danh sách cạnh chi tiết thì bớt cột đã có ở chi tiết, không cuộn ngang.
+  Cột trạng thái bị ẩn thì dòng cần chú ý ("Đã hủy", "Đã khóa", "Chưa đóng")
+  có nhãn nhỏ dưới chữ (`CotBang.hienDuNoiDung`). Tiền và số biên lai luôn một
+  dòng, cột tiền từ 142.
+- Mỗi phần chỉ một thanh cuộn: hoặc bảng cuộn, hoặc cả phần chi tiết cuộn.
+  Dòng tổng cộng (`dong-tong`) đứng yên dưới bảng, không cuộn theo các dòng.
   Bảng hẹp thì bớt cột theo `widthProperty` của bảng; bản in, tệp Excel vẫn đủ
   cột.
 - Dải số bốn ô tiền ở chỗ hẹp dùng chữ số 20 (`GiaoDienChung.gonKhiHep`).
@@ -286,14 +291,14 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
 | Nút chính | Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm và có bóng, nhấn thì đậm thêm một bậc. Nút mặc định của hộp thoại cùng kiểu |
 | Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ. Nhấn thì nền viền mờ |
 | Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi, rê chuột nền lỗi, nhấn nền lỗi nhấn (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
-| Nút tắt | Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
+| Nút tắt | Nút lưu, thu đang tắt thì chân khung có một câu ngắn nói cần làm gì (`viec-can-lam`), không báo đỏ. Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ, giá trị đã chọn màu chữ; rê chuột viền màu chữ phụ |
 | Ô tiền | Tự thêm dấu chấm hàng nghìn khi gõ, con trỏ không nhảy (`DinhDangTien`). Dán "500 000", "500.000 đ" thì nhận; "500k", số âm, số lẻ giữ nguyên chữ để báo lỗi, không đoán. Ô trong FXML đặt lớp `o-tien`. Không dùng cho diện tích, số điện thoại, CCCD |
 | Ô mật khẩu | Có nút con mắt để xem (`XemMatKhau`, tự gắn), mặc định ẩn; đổi tab hoặc xóa trống ô thì ẩn lại. Tab không dừng ở nút |
 | Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
 | Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên; danh sách dài thì tay kéo vẫn đủ dài để bấm giữ |
-| Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
+| Tiêu điểm | Nút, ô đánh dấu, thẻ, mục menu chỉ vẽ viền khi đi bằng phím (`:focus-visible`), bấm chuột thì không; ô nhập, ô chọn, bảng vẽ cả hai cách (`:focused`). Mở màn từ thẻ, tác vụ nhanh, phím tắt thì tiêu điểm sang mục menu của màn mới. Đi bằng phím luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
 | Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 14 Medium, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì xuống dòng, quá năm dòng mới rút gọn "…"; rê chuột vào ô có chú thích đủ chữ. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |

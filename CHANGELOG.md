@@ -71,6 +71,18 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
+- Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai
+  mục khi mở màn từ thẻ hoặc tác vụ nhanh.
+- Thu phí: hộ không còn nợ thì không báo đỏ; "Thu tất cả", "Xác nhận thu", "Lưu
+  đóng góp" chỉ sáng khi có gì để thu, nút tắt có câu nhắc cần làm gì.
+- Cửa sổ nhỏ nhất: Phiếu thu, Danh mục khoản thu, Thống kê, Tra cứu phí, Hộ nợ
+  đọng, Nhật ký, Quản lý tài khoản thấy danh sách cạnh chi tiết; dòng tổng của
+  Thống kê không bị cắt.
+- Trang chính ở 1366×768: bốn thẻ một hàng, thấy đủ biểu đồ mà không cuộn.
+- Ô tìm ở Hộ gia đình, Phương tiện, Danh mục khoản thu và ô diện tích tính thử
+  lọc, tính ngay cả khi dán bằng chuột.
+- Nhập thu hộ: dòng lỗi vẫn hiện số tiền có dấu chấm khi đọc được.
+
 - Chốt lại công nợ: câu báo ghi đúng số hộ có khoản mới, không ghi mọi hộ đang
   ở.
 - "Thu tất cả" lần nào cũng hỏi trước khi lập phiếu. Trước đây sau một lần đứt

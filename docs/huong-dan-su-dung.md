@@ -323,7 +323,9 @@ Thu tiền ở tab **Thu khoản bắt buộc**:
 5. Đối chiếu hộ và **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận
    thu**. Hộ nộp hết thì bấm **Thu tất cả**, đọc lại hộ, số khoản, tổng tiền,
    hình thức trong hộp hỏi rồi bấm nút **Thu …**; công nợ của hộ về 0. Bấm
-   **Hủy** thì chưa lưu gì. Lần nào bấm **Thu tất cả** phần mềm cũng hỏi như
+   **Hủy** thì chưa lưu gì. Hộ không còn nợ thì nút **Thu tất cả** mờ; nút
+   **Xác nhận thu** chỉ sáng khi đã chọn khoản hoặc nhập tiền quỹ (nhập 0 là
+   ghi hộ không đóng), cạnh đó có câu nhắc việc cần làm. Lần nào bấm **Thu tất cả** phần mềm cũng hỏi như
    vậy, kể cả khi lần trước mất mạng lúc lưu.
 
 ![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
@@ -386,10 +388,11 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 - **Hộ nợ đọng:** các hộ còn nợ từ 3 tháng đã chốt trở lên, kể cả hộ đã chuyển
   đi. Chọn **Nợ từ 1 tháng** hoặc **Nợ từ 2 tháng** để xem rộng hơn. Bảng có
   số điện thoại và tháng nợ cũ nhất; "thu hộ" là phần tiền điện, nước,
-  internet. Bấm một hộ để xem từng khoản còn nợ ở bảng dưới. **Xuất Excel**
+  internet. Bấm một hộ để xem từng khoản còn nợ ở bên cạnh. **Xuất Excel**
   lưu danh sách đang xem để gọi điện nhắc nợ.
 - **Thống kê theo khoản thu:** mở màn là thấy mọi khoản bắt buộc của tháng chốt
-  gần nhất: phải thu, đã thu, còn thiếu. Bấm một dòng, hoặc chọn ở ô **Khoản
+  gần nhất: phải thu, đã thu, còn thiếu; dòng **Tổng cộng** luôn nằm dưới
+  bảng. Bấm một dòng, hoặc chọn ở ô **Khoản
   thu**, để xem hộ nào đã đóng, chưa đóng. Khoản tự nguyện tính cả đợt, chỉ
   liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
   của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể
