@@ -6,6 +6,8 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -45,6 +47,20 @@ public final class DocCsvThuHo {
     }
 
     private DocCsvThuHo() {
+    }
+
+    /**
+     * Nội dung tệp mẫu: dòng tiêu đề và mỗi dịch vụ một dòng ví dụ.
+     *
+     * @param ky tháng ghi trong các dòng ví dụ
+     * @return chữ của tệp CSV
+     */
+    public static String tepMau(YearMonth ky) {
+        String thang = DateTimeFormatter.ofPattern("MM/yyyy").format(ky);
+        return String.join("\r\n", String.join(",", COT_CHUAN),
+                "A0601,DIEN," + thang + ",452000",
+                "A0601,NUOC," + thang + ",120000",
+                "A0601,INTERNET," + thang + ",220000", "");
     }
 
     /**

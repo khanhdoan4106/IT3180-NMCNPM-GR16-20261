@@ -1,8 +1,10 @@
 package com.bluemoon.util;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import javafx.application.Platform;
@@ -100,6 +102,18 @@ public final class CotBang {
 
     /** Khóa giữ bề rộng cột trước khi chừa chỗ cho mũi tên xếp. */
     private static final String TRUOC_XEP = "CotBang.truocXep";
+
+    /** Khung liền và các phần của nó: bảng nằm sát mép khung (ui.md). */
+    private static final Set<String> TRONG_KHUNG_LIEN = Set.of(
+            "khung-lien", "phan-danh-sach", "phan-chi-tiet",
+            "than-cuon");
+
+    /** Lớp của cột đầu, cột cuối khi bảng nằm sát mép khung. */
+    private static final String LOP_COT_DAU = "cot-dau";
+    private static final String LOP_COT_CUOI = "cot-cuoi";
+
+    /** Đệm thêm ở mép khung để chữ trong bảng thẳng hàng với tiêu đề. */
+    public static final double LE_MEP = 14;
 
     private CotBang() {
     }
@@ -383,6 +397,9 @@ public final class CotBang {
     public static void chuanHoa(TableView<?> bang) {
         xepTheoGiaTri(bang);
         cauTrongXuongDong(bang);
+        if (trongKhungLien(bang)) {
+            datLeMep(bang);
+        }
         cotGianTheoLop(bang);
         gachOTrong(bang);
         Runnable giuTieuDe = () -> giuDuTieuDe(bang);
@@ -397,6 +414,56 @@ public final class CotBang {
         bang.getSortOrder().addListener((ListChangeListener<Object>)
                 c -> Platform.runLater(giuTieuDe));
         vuaSoDong(bang);
+    }
+
+    private static boolean trongKhungLien(Node nut) {
+        Node cha = nut.getParent();
+        // Nội dung khung cuộn chưa có nút cha khi màn chưa hiện, nên phần
+        // nằm trong khung cuộn mang lớp riêng.
+        while (cha != null && Collections.disjoint(cha.getStyleClass(),
+                TRONG_KHUNG_LIEN)) {
+            cha = cha.getParent();
+        }
+        return cha != null;
+    }
+
+    /** Cột đầu, cột cuối đang hiện rộng thêm phần đệm ở mép khung. */
+    private static void datLeMep(TableView<?> bang) {
+        TableColumnBase<?, ?>[] mep = new TableColumnBase<?, ?>[2];
+        Runnable dat = () -> {
+            List<? extends TableColumn<?, ?>> hien =
+                    bang.getVisibleLeafColumns();
+            if (hien.isEmpty()) {
+                return;
+            }
+            mep[0] = doiMep(mep[0], hien.get(0), LOP_COT_DAU);
+            mep[1] = doiMep(mep[1], hien.get(hien.size() - 1),
+                    LOP_COT_CUOI);
+        };
+        dat.run();
+        bang.getVisibleLeafColumns().addListener(
+                (ListChangeListener<Object>) c -> dat.run());
+    }
+
+    private static TableColumnBase<?, ?> doiMep(TableColumnBase<?, ?> cu,
+            TableColumnBase<?, ?> moi, String lop) {
+        if (cu != moi) {
+            if (cu != null) {
+                cu.getStyleClass().remove(lop);
+                noiRong(cu, -LE_MEP);
+            }
+            noiRong(moi, LE_MEP);
+            moi.getStyleClass().add(lop);
+        }
+        return moi;
+    }
+
+    private static void noiRong(TableColumnBase<?, ?> cot, double them) {
+        double min = cot.getMinWidth() + them;
+        double pref = cot.getPrefWidth() + them;
+        cot.setMaxWidth(cot.getMaxWidth() + them);
+        cot.setMinWidth(min);
+        cot.setPrefWidth(pref);
     }
 
     /**
@@ -579,7 +646,8 @@ public final class CotBang {
         };
         bang.sceneProperty().addListener((o, cu, moi) -> {
             ScrollPane trang = moi == null ? null : trangChua(bang);
-            if (trang != null && !trang.getProperties().containsKey(bang)) {
+            if (trang != null && !trongKhungLien(bang)
+                    && !trang.getProperties().containsKey(bang)) {
                 trang.getProperties().put(bang, Boolean.TRUE);
                 trang.viewportBoundsProperty().addListener((o2, c, m) -> {
                     if (Math.abs(c.getHeight() - m.getHeight()) > 1) {
@@ -628,8 +696,14 @@ public final class CotBang {
         }
         Node nhanKhung = bang.getParent();
         boolean hienHet = dongDangHien == soDong;
-        ScrollPane trang = trangChua(bang);
-        if (!hienHet && trang == null) {
+        boolean lien = trongKhungLien(bang);
+        ScrollPane trang = lien ? null : trangChua(bang);
+        if (lien) {
+            // Đủ chỗ thì cao vừa các dòng, thiếu chỗ thì khung ép lại và
+            // cuộn trong bảng: khung chứa tự chia, không cần đo trang.
+            hienHet = hienHet && soDong > 0;
+        }
+        if (!hienHet && trang == null && !lien) {
             bang.setPrefHeight(Region.USE_COMPUTED_SIZE);
             bang.setMaxHeight(Double.MAX_VALUE);
             if (nhanKhung instanceof VBox khung) {
@@ -661,6 +735,10 @@ public final class CotBang {
             cao = Math.min(cao, Math.max(min, caoToiDa(bang, trang)));
         }
         cao = Math.max(cao, min);
+        if (lien) {
+            bang.setPrefHeight(cao);
+            return;
+        }
         if (trang != null) {
             bang.setMinHeight(cao);
         }
@@ -798,6 +876,19 @@ public final class CotBang {
         bang.scrollTo(dongDauSauNap(soCu, danhSach.size(), dongDau));
         if (khoaCu != null) {
             chonDong(bang, s -> khoaCu.equals(khoa.apply(s)));
+        }
+    }
+
+    /**
+     * Màn danh sách và chi tiết: chưa chọn dòng nào thì chọn dòng đầu, để
+     * phần chi tiết không để trống khi mở màn.
+     *
+     * @param bang bảng danh sách
+     */
+    public static void chonDongDau(TableView<?> bang) {
+        if (!bang.getItems().isEmpty()
+                && bang.getSelectionModel().getSelectedIndex() < 0) {
+            bang.getSelectionModel().select(0);
         }
     }
 

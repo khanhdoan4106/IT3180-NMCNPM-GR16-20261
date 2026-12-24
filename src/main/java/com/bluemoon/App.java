@@ -71,10 +71,11 @@ public class App extends Application {
         });
     }
 
-    /** Nạp phông Be Vietnam Pro; CSS chỉ dùng ba độ đậm này (ui.md). */
+    /** Nạp phông Be Vietnam Pro; CSS chỉ dùng bốn độ đậm này (ui.md). */
     private static void napPhongChu() {
         for (String tep : new String[] {"BeVietnamPro-Regular.ttf",
-                "BeVietnamPro-Medium.ttf", "BeVietnamPro-Bold.ttf"}) {
+                "BeVietnamPro-Medium.ttf", "BeVietnamPro-SemiBold.ttf",
+                "BeVietnamPro-Bold.ttf"}) {
             Font.loadFont(App.class.getResource("fonts/" + tep)
                     .toExternalForm(), CO_CHU_GOC);
         }

@@ -14,13 +14,7 @@
       fx:controller="com.bluemoon.controller.ManTaiKhoanController"
       styleClass="trang">
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
-            <Label text="Tài khoản" styleClass="tieu-de-trang"/>
-            <Label fx:id="moTaTrang"
-                   text="Cập nhật thông tin cá nhân và mật khẩu đăng nhập."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
+        <Label text="Tài khoản" styleClass="tieu-de-trang"/>
     </HBox>
     <TabPane fx:id="cacTab" tabClosingPolicy="UNAVAILABLE"
              VBox.vgrow="ALWAYS">

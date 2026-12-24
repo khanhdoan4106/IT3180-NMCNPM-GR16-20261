@@ -175,7 +175,8 @@ class ChotCongNoControllerTest {
         PhaiNop daSua = daSua("411000", "Hộ mới về ở");
         assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(daSua));
         assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, từ 479.500 đ "
-                + "thành 411.000 đ", ChotCongNoController.cauDaSua(daSua));
+                + "thành 411.000 đ, ghi chú: Hộ mới về ở",
+                ChotCongNoController.cauDaSua(daSua));
 
         PhaiNop veGoc = daSua("479500", null);
         assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(veGoc));

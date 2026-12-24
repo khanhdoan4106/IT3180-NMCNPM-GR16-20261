@@ -8,25 +8,40 @@ import com.bluemoon.model.DongTepThuHo;
 import com.bluemoon.model.KetQuaNhapThuHo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNghiepVu;
-import com.bluemoon.service.ThuHoService;
 import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
+import com.bluemoon.service.ThuHoService;
 import com.bluemoon.util.CotBang;
+import com.bluemoon.util.DocCsvThuHo;
+import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.NhanLoc;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
+import com.bluemoon.util.ThanhBuoc;
 import java.io.File;
+import java.io.IOException;
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.YearMonth;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
+import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
-import javafx.stage.Window;
 
 /**
  * Điều khiển màn hình Nhập thu hộ từ tệp CSV ({@code nhap-thu-ho.fxml},
@@ -34,21 +49,42 @@ import javafx.stage.Window;
  */
 public class NhapThuHoController {
 
-    private static final String MO_TA_MAC_DINH =
-            "Phần mềm kiểm tra mọi dòng trước khi nhập. Có một dòng sai thì "
-            + "chưa nhập dòng nào.";
+    private static final PseudoClass DANG_KEO =
+            PseudoClass.getPseudoClass("dang-keo");
+
+    /** Bước đang làm trên thanh bước. */
+    private static final int BUOC_CHON_TEP = 1;
+    private static final int BUOC_KIEM_TRA = 2;
+    private static final int BUOC_NHAP = 3;
+    private static final int DA_XONG = 4;
+
+    /** Vị trí nhãn lọc. */
+    private static final int LOC_HOP_LE = 1;
+    private static final int LOC_CO_LOI = 2;
 
     private final ThuHoService service;
 
-    @FXML private Button nutNhap;
+    @FXML private VBox khung;
+    @FXML private ThanhBuoc thanhBuoc;
+    @FXML private VBox vungChonTep;
+    @FXML private VBox khungTha;
     @FXML private Button nutChonTep;
-    @FXML private Button nutKiemTraLai;
-    @FXML private Button nutXoaXemTruoc;
+    @FXML private Button nutDocLai;
+    @FXML private Label thongBaoLoi;
+
+    @FXML private VBox vungKiemTra;
     @FXML private Label lblTenTep;
     @FXML private Label lblTomTat;
-    @FXML private Label thongBaoLoi;
+    @FXML private Button nutKiemTraLai;
+    @FXML private NhanLoc nhanLoc;
+
+    @FXML private HBox thanhKet;
+    @FXML private VBox khoiTong;
+    @FXML private Label lblTongTien;
     @FXML private Label thongBaoCanhBao;
+    @FXML private Label thongBaoLoiNhap;
     @FXML private Label thongBaoThanhCong;
+    @FXML private Button nutNhap;
 
     @FXML private TableView<DongTepThuHo> bangXemTruoc;
     @FXML private TableColumn<DongTepThuHo, String> cotDong;
@@ -60,6 +96,7 @@ public class NhapThuHoController {
 
     private Path tepDaChon;
     private KetQuaXemTruoc xemTruocHienTai;
+    private List<DongTepThuHo> cacDong = List.of();
 
     /** Khởi tạo controller với các DAO mặc định. */
     public NhapThuHoController() {
@@ -78,28 +115,100 @@ public class NhapThuHoController {
 
     @FXML
     private void initialize() {
-        thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
-        thongBaoCanhBao.managedProperty()
-                .bind(thongBaoCanhBao.visibleProperty());
-        thongBaoThanhCong.managedProperty()
-                .bind(thongBaoThanhCong.visibleProperty());
+        for (Node khoi : new Node[] {thongBaoLoi, nutDocLai, vungChonTep,
+            vungKiemTra, thanhKet, khoiTong, thongBaoCanhBao,
+            thongBaoLoiNhap, thongBaoThanhCong}) {
+            khoi.managedProperty().bind(khoi.visibleProperty());
+        }
+        vungChonTep.visibleProperty().bind(
+                vungKiemTra.visibleProperty().not());
+        thanhKet.visibleProperty().bind(vungKiemTra.visibleProperty());
+        // Chưa có tệp thì khung cao hết cỡ để thả tệp vào đâu cũng được.
+        khung.maxHeightProperty().bind(Bindings
+                .when(vungKiemTra.visibleProperty())
+                .then(Region.USE_PREF_SIZE).otherwise(Double.MAX_VALUE));
+        nhanLoc.dangChonProperty().addListener((o, cu, moi) -> loc());
         cauHinhBang();
+        nhanTepTha();
+    }
+
+    /** Kéo một tệp CSV thả vào khung cũng như bấm nút chọn tệp. */
+    private void nhanTepTha() {
+        khung.setOnDragOver(suKien -> {
+            if (tepTha(suKien.getDragboard()) != null) {
+                suKien.acceptTransferModes(TransferMode.COPY);
+                khungTha.pseudoClassStateChanged(DANG_KEO, true);
+            }
+            suKien.consume();
+        });
+        khung.setOnDragExited(suKien ->
+                khungTha.pseudoClassStateChanged(DANG_KEO, false));
+        khung.setOnDragDropped(suKien -> {
+            Path tep = tepTha(suKien.getDragboard());
+            suKien.setDropCompleted(tep != null);
+            suKien.consume();
+            if (tep != null) {
+                nhanTep(tep);
+            }
+        });
+    }
+
+    private static Path tepTha(Dragboard bang) {
+        return bang.hasFiles() ? tepCsv(bang.getFiles()) : null;
+    }
+
+    /**
+     * Tệp nhận được khi kéo thả: đúng một tệp có đuôi .csv.
+     *
+     * @param cacTep các tệp đang kéo
+     * @return tệp CSV, {@code null} khi không nhận
+     */
+    static Path tepCsv(List<File> cacTep) {
+        return cacTep.size() == 1 && cacTep.get(0).getName()
+                .toLowerCase(Locale.ROOT).endsWith(".csv")
+                ? cacTep.get(0).toPath() : null;
     }
 
     @FXML
     private void chonTep() {
-        FileChooser hopChon = new FileChooser();
-        hopChon.setTitle("Chọn tệp CSV thu hộ");
-        hopChon.getExtensionFilters().add(
+        FileChooser hopChon = hopTep("Chọn tệp CSV thu hộ");
+        File tep = hopChon.showOpenDialog(khung.getScene().getWindow());
+        if (tep != null) {
+            nhanTep(tep.toPath());
+        }
+    }
+
+    private void nhanTep(Path tep) {
+        tepDaChon = tep;
+        taiVaKiemTra(tep);
+    }
+
+    private static FileChooser hopTep(String tieuDe) {
+        FileChooser hop = new FileChooser();
+        hop.setTitle(tieuDe);
+        hop.getExtensionFilters().add(
                 new FileChooser.ExtensionFilter("Tệp CSV (*.csv)", "*.csv"));
-        Window cuaSo = nutChonTep.getScene() == null
-                ? null : nutChonTep.getScene().getWindow();
-        File tep = hopChon.showOpenDialog(cuaSo);
+        return hop;
+    }
+
+    /** Lưu một tệp CSV đúng định dạng để người dùng điền tiếp. */
+    @FXML
+    private void luuTepMau() {
+        FileChooser hopLuu = hopTep("Lưu tệp mẫu");
+        hopLuu.setInitialFileName("mau-thu-ho.csv");
+        File tep = hopLuu.showSaveDialog(khung.getScene().getWindow());
         if (tep == null) {
             return;
         }
-        tepDaChon = tep.toPath();
-        taiVaKiemTra(tepDaChon);
+        try {
+            Files.writeString(tep.toPath(),
+                    DocCsvThuHo.tepMau(YearMonth.now()));
+            HopThoai.baoDaLuuTep("Đã lưu tệp mẫu", tep.toPath());
+        } catch (IOException loi) {
+            HopThoai.baoLoi("Không thể lưu tệp",
+                    "Không lưu được tệp mẫu. Hãy đóng tệp nếu đang mở rồi "
+                            + "thử lại.");
+        }
     }
 
     @FXML
@@ -110,61 +219,77 @@ public class NhapThuHoController {
     }
 
     @FXML
-    private void xoaXemTruoc() {
+    private void boTep() {
         tepDaChon = null;
+        veChonTep();
+    }
+
+    private void veChonTep() {
         xemTruocHienTai = null;
+        cacDong = List.of();
         bangXemTruoc.getItems().clear();
-        lblTenTep.setText("Chưa chọn tệp nào.");
-        lblTomTat.setText(MO_TA_MAC_DINH);
-        nutNhap.setDisable(true);
-        nutKiemTraLai.setDisable(true);
-        nutXoaXemTruoc.setDisable(true);
         anThongBao();
+        nutDocLai.setVisible(tepDaChon != null);
+        vungKiemTra.setVisible(false);
+        thanhBuoc.setDangLam(BUOC_CHON_TEP);
     }
 
     @FXML
     private void nhapThuHo() {
         anThongBao();
         if (xemTruocHienTai == null) {
-            hienLoi("Vui lòng chọn tệp CSV hợp lệ trước khi nhập.");
+            hien(thongBaoLoiNhap,
+                    "Vui lòng chọn tệp CSV hợp lệ trước khi nhập.");
             return;
         }
         try {
             KetQuaNhapThuHo kq = service.nhap(xemTruocHienTai);
             xemTruocHienTai = null;
             nutNhap.setDisable(true);
-            lblTomTat.setText("Các dòng dưới đây đã được nhập vào công nợ.");
-            hienThanhCong("Đã nhập " + kq.soKhoan() + " khoản thu hộ, tổng "
-                    + SoTien.dinhDangDong(kq.tongTien()) + ".");
+            nutKiemTraLai.setDisable(true);
+            khoiTong.setVisible(false);
+            thanhBuoc.setDangLam(DA_XONG);
+            hien(thongBaoThanhCong, "Đã nhập " + kq.soKhoan()
+                    + " khoản thu hộ, tổng "
+                    + SoTien.dinhDangDong(kq.tongTien())
+                    + ". Các dòng ở trên đã có trong công nợ.");
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl loi) {
-            hienLoi(loi.getMessage());
+            hien(thongBaoLoiNhap, loi.getMessage());
         }
     }
 
     private void taiVaKiemTra(Path tep) {
         anThongBao();
-        lblTenTep.setText(tep.getFileName() == null
-                ? tep.toString() : tep.getFileName().toString());
-        nutKiemTraLai.setDisable(false);
-        nutXoaXemTruoc.setDisable(false);
         try {
             KetQuaXemTruoc kq = service.xemTruoc(tep);
+            boolean duoc = kq.nhapDuoc();
             xemTruocHienTai = kq;
-            bangXemTruoc.getItems().setAll(kq.cacDong());
-            lblTomTat.setText(tomTatXemTruoc(kq));
-            if (kq.nhapDuoc()) {
-                nutNhap.setDisable(false);
-            } else {
-                nutNhap.setDisable(true);
-                hienCanhBao(cauCanhBaoDongSai(kq.cacDong()));
+            cacDong = kq.cacDong();
+            lblTenTep.setText(tep.getFileName().toString());
+            lblTomTat.setText(tomTat(kq));
+            lblTongTien.setText(SoTien.dinhDangDong(kq.tongTienHopLe()));
+            khoiTong.setVisible(duoc);
+            nhanLoc.datSo(cacDong.size(), kq.soDongHopLe(), kq.soDongLoi());
+            nhanLoc.setDangChon(0);
+            loc();
+            nutNhap.setDisable(!duoc);
+            nutKiemTraLai.setDisable(false);
+            vungKiemTra.setVisible(true);
+            thanhBuoc.setDangLam(duoc ? BUOC_NHAP : BUOC_KIEM_TRA);
+            if (!duoc) {
+                hien(thongBaoCanhBao, cauCanhBaoDongSai(cacDong));
             }
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl loi) {
-            xemTruocHienTai = null;
-            bangXemTruoc.getItems().clear();
-            lblTomTat.setText(MO_TA_MAC_DINH);
-            nutNhap.setDisable(true);
-            hienLoi(loi.getMessage());
+            veChonTep();
+            hien(thongBaoLoi, loi.getMessage());
         }
+    }
+
+    private void loc() {
+        int chon = nhanLoc.getDangChon();
+        bangXemTruoc.getItems().setAll(cacDong.stream()
+                .filter(d -> chon != LOC_HOP_LE || d.hopLe())
+                .filter(d -> chon != LOC_CO_LOI || !d.hopLe()).toList());
     }
 
     private void cauHinhBang() {
@@ -221,20 +346,16 @@ public class NhapThuHoController {
     }
 
     /**
-     * Dòng tóm tắt trên bảng xem trước.
+     * Dòng tóm tắt dưới tên tệp.
      *
      * @param kq kết quả xem trước
-     * @return câu tóm tắt tiếng Việt
+     * @return vd "18 dòng, 14 hợp lệ, 4 có lỗi"
      */
-    static String tomTatXemTruoc(KetQuaXemTruoc kq) {
-        if (kq.nhapDuoc()) {
-            return "Tổng " + kq.cacDong().size() + " dòng hợp lệ, tổng tiền "
-                    + SoTien.dinhDangDong(kq.tongTienHopLe())
-                    + ". Bấm “Nhập vào công nợ” để lưu.";
-        }
-        return "Hợp lệ: " + kq.soDongHopLe() + " dòng · Lỗi: "
-                + kq.soDongLoi()
-                + " dòng. Sửa tệp CSV rồi bấm “Kiểm tra lại”.";
+    static String tomTat(KetQuaXemTruoc kq) {
+        int tong = kq.cacDong().size();
+        return kq.nhapDuoc() ? tong + " dòng, tất cả hợp lệ"
+                : tong + " dòng, " + kq.soDongHopLe() + " hợp lệ, "
+                        + kq.soDongLoi() + " có lỗi";
     }
 
     /**
@@ -250,28 +371,19 @@ public class NhapThuHoController {
         String dsDong = loi.stream()
                 .map(d -> String.valueOf(d.soDong()))
                 .collect(Collectors.joining(", "));
-        return "Tệp có " + loi.size() + " dòng sai (dòng " + dsDong
-                + "). Không nhập dòng nào; vui lòng sửa tệp rồi kiểm tra lại.";
+        return "Chưa nhập được: " + loi.size() + " dòng sai (dòng " + dsDong
+                + "). Sửa tệp CSV rồi bấm “Kiểm tra lại”.";
     }
 
-    private void hienLoi(String noiDung) {
-        thongBaoLoi.setText(noiDung);
-        thongBaoLoi.setVisible(true);
-    }
-
-    private void hienCanhBao(String noiDung) {
-        thongBaoCanhBao.setText(noiDung);
-        thongBaoCanhBao.setVisible(true);
-    }
-
-    private void hienThanhCong(String noiDung) {
-        thongBaoThanhCong.setText(noiDung);
-        thongBaoThanhCong.setVisible(true);
+    private static void hien(Label nhan, String noiDung) {
+        nhan.setText(noiDung);
+        nhan.setVisible(true);
     }
 
     private void anThongBao() {
-        thongBaoLoi.setVisible(false);
-        thongBaoCanhBao.setVisible(false);
-        thongBaoThanhCong.setVisible(false);
+        for (Label nhan : new Label[] {thongBaoLoi, thongBaoLoiNhap,
+            thongBaoCanhBao, thongBaoThanhCong}) {
+            nhan.setVisible(false);
+        }
     }
 }

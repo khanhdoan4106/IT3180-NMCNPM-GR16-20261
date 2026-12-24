@@ -13,14 +13,17 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanTrangThai;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Function;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -34,6 +37,9 @@ import javafx.scene.layout.VBox;
  * lại mật khẩu đều hỏi xác nhận trước.
  */
 public class QuanLyTaiKhoanController {
+
+    /** Danh sách hẹp hơn mức này thì bớt cột số điện thoại. */
+    private static final double BANG_HEP = 760;
 
     private static final String KIEU_LOI = "thong-bao-loi";
     private static final String KIEU_THANH_CONG = "thong-bao-thanh-cong";
@@ -56,6 +62,14 @@ public class QuanLyTaiKhoanController {
     @FXML
     private Label moTaBang;
     @FXML
+    private ScrollPane cuonTrang;
+    @FXML
+    private VBox khungChiTiet;
+    @FXML
+    private Label tenChiTiet;
+    @FXML
+    private Label moTaChiTiet;
+    @FXML
     private Label dangChon;
     @FXML
     private ComboBox<VaiTro> vaiTroMoi;
@@ -76,12 +90,24 @@ public class QuanLyTaiKhoanController {
         cot(cotVaiTro, tk -> tk.vaiTro().getTen());
         cot(cotTrangThai, QuanLyTaiKhoanController::trangThai);
         NhanTrangThai.gan(cotTrangThai);
-        GiaoDienChung.ganSoDong(moTaBang, bangTaiKhoan, "tài khoản");
+        moTaBang.textProperty().bind(Bindings.createStringBinding(
+                () -> bangTaiKhoan.getItems().size() + " tài khoản",
+                bangTaiKhoan.getItems()));
+        bangTaiKhoan.widthProperty().addListener((o, cu, moi) ->
+                cotSoDienThoai.setVisible(moi.doubleValue() >= BANG_HEP));
+        khungChiTiet.managedProperty().bind(
+                khungChiTiet.visibleProperty());
         bangTaiKhoan.setPlaceholder(new Label("Chưa có tài khoản nào."));
         vaiTroMoi.getItems().setAll(VaiTro.values());
         thongBao.managedProperty().bind(thongBao.visibleProperty());
         bangTaiKhoan.getSelectionModel().selectedItemProperty()
-                .addListener((o, cu, moi) -> capNhatThaoTac(moi));
+                .addListener((o, cu, moi) -> {
+                    capNhatThaoTac(moi);
+                    if (moi != null && bangTaiKhoan.isFocused()) {
+                        Platform.runLater(() -> GiaoDienChung.cuonToi(
+                                cuonTrang, khungChiTiet));
+                    }
+                });
         // Chỉ bật "Đổi vai trò" khi đã chọn vai trò khác vai trò hiện tại.
         vaiTroMoi.valueProperty().addListener((o, cu, moi) -> {
             TaiKhoan tk = chon();
@@ -108,6 +134,7 @@ public class QuanLyTaiKhoanController {
         if (idDangChon != null) {
             chonTheoId(idDangChon);
         }
+        CotBang.chonDongDau(bangTaiKhoan);
     }
 
     @FXML
@@ -207,8 +234,16 @@ public class QuanLyTaiKhoanController {
                     + "đang dùng: không tự đổi vai trò hay tự khóa. Đổi mật "
                     + "khẩu ở tab “Tài khoản của tôi”.");
         } else {
-            dangChon.setText("Đang chọn: " + tk.tenDangNhap() + " – "
-                    + tk.hoTen() + ".");
+            dangChon.setText("Đang chọn: " + tk.tenDangNhap() + ".");
+        }
+        khungChiTiet.setVisible(!khongChon);
+        if (!khongChon) {
+            tenChiTiet.setText(tk.hoTen());
+            moTaChiTiet.setText(tk.tenDangNhap() + ", "
+                    + trangThai(tk).toLowerCase(Locale.ROOT)
+                    + (tk.soDienThoai() == null
+                            || tk.soDienThoai().isBlank() ? ""
+                            : ", điện thoại " + tk.soDienThoai()));
         }
         boolean tat = khongChon || laToi;
         vaiTroMoi.setDisable(tat);

@@ -194,6 +194,13 @@ CSDL.
 
 ### Thay đổi
 
+- Bố cục khung liền cho Nhập thu hộ, Hộ nợ đọng, Thu phí, Chốt công nợ, Thông báo
+  phí, Phiếu thu, Thống kê theo khoản thu, Nhật ký thao tác, Quản lý tài khoản:
+  mỗi việc một khung, danh sách cạnh chi tiết, nút chính và tổng tiền ở thanh
+  kết luôn thấy khi cuộn. Quy tắc nghiệp vụ, cách tính gom vào nút (?), điều cần
+  lưu ý ở nút (!); chữ có thứ bậc, bỏ tiêu đề viết HOA.
+- Nhập thu hộ: thanh bước, kéo thả tệp, lưu tệp mẫu, lọc dòng hợp lệ và dòng có
+  lỗi.
 - Thống kê theo khoản thu: bỏ nút "Xem thống kê", chọn khoản hoặc tháng là có
   số ngay.
 - Dùng một tên "Khoản thu" ở mọi màn, giấy in và nhật ký mới; dòng nhật ký cũ

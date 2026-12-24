@@ -227,6 +227,31 @@ public final class BieuTuong {
             + "12 16.41 20 12 20M16.59 7.58L10 14.17L7.41 11.59L6 13L10"
             + " 17L18 9L16.59 7.58Z";
 
+    /** Dấu hỏi trong vòng tròn (mdiHelpCircleOutline): nút giải thích. */
+    public static final String GIAI_THICH =
+            "M11 18H13V16H11V18M12 2A10 10 0 0 0 2 12A10 10 0 0 0 12 22"
+            + "A10 10 0 0 0 22 12A10 10 0 0 0 12 2M12 20C7.59 20 4 16.41"
+            + " 4 12C4 7.59 7.59 4 12 4C16.41 4 20 7.59 20 12C20 16.41 1"
+            + "6.41 20 12 20M12 6A4 4 0 0 0 8 10H10A2 2 0 0 1 12 8A2 2 0"
+            + " 0 1 14 10C14 12 11 11.75 11 15H13C13 12.75 16 12.5 16 10"
+            + "A4 4 0 0 0 12 6Z";
+
+    /** Dấu chấm than trong vòng tròn (mdiAlertCircle): nút lưu ý. */
+    public static final String LUU_Y =
+            "M13 13H11V7H13M13 17H11V15H13M12 2A10 10 0 0 0 2 12A10 10 "
+            + "0 0 0 12 22A10 10 0 0 0 22 12A10 10 0 0 0 12 2Z";
+
+    /** Dấu tích (mdiCheckBold): bước đã xong. */
+    public static final String TICH =
+            "M9 20.42L2.79 14.21L5.62 11.38L9 14.77L18.88 4.88L21.71 7."
+            + "71L9 20.42Z";
+
+    /** Mũi tên lên trong khay (mdiTrayArrowUp): chọn, thả tệp. */
+    public static final String TAI_TEP =
+            "M2 12H4V17H20V12H22V17C22 18.11 21.11 19 20 19H4C2.9 19 2 "
+            + "18.11 2 17V12M12 2L6.46 7.46L7.88 8.88L11 5.75V15H13V5.75"
+            + "L16.13 8.88L17.55 7.45L12 2Z";
+
     /** Biểu tượng mdiLogout. */
     public static final String DANG_XUAT =
             "M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L2"

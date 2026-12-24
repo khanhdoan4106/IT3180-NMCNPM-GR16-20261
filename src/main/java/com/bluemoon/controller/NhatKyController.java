@@ -16,19 +16,25 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
 import java.util.List;
+import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 
 /** Màn hình xem nhật ký thao tác, chỉ Quản trị viên (TS-002). */
 public class NhatKyController {
+
+    /** Bảng hẹp hơn mức này thì bớt cột nội dung thay đổi. */
+    private static final double BANG_HEP = 760;
 
     private static final DateTimeFormatter DINH_DANG_THOI_DIEM =
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
@@ -57,6 +63,10 @@ public class NhatKyController {
     @FXML private TableColumn<NhatKy, String> cotThaoTac;
     @FXML private TableColumn<NhatKy, String> cotDoiTuong;
     @FXML private TableColumn<NhatKy, String> cotNoiDung;
+    @FXML private ScrollPane cuonTrang;
+    @FXML private VBox khungChiTiet;
+    @FXML private Label tieuDeChiTiet;
+    @FXML private Label moTaChiTiet;
     @FXML private TextArea oChiTiet;
     @FXML private Label thongBaoLoi;
 
@@ -125,10 +135,28 @@ public class NhatKyController {
         GiaoDienChung.tabRaKhoiO(oChiTiet);
         bangNhatKy.getSelectionModel().selectedItemProperty().addListener(
                 (o, cu, moi) -> {
-                    oChiTiet.setText(moTaDayDu(moi));
-                    oChiTiet.setVisible(moi != null);
+                    hienChiTiet(moi);
+                    if (moi != null && bangNhatKy.isFocused()) {
+                        Platform.runLater(() -> GiaoDienChung.cuonToi(
+                                cuonTrang, khungChiTiet));
+                    }
                 });
-        oChiTiet.managedProperty().bind(oChiTiet.visibleProperty());
+        hienChiTiet(null);
+        khungChiTiet.managedProperty().bind(
+                khungChiTiet.visibleProperty());
+        // Chi tiết đã ở ngay bên cạnh thì bảng không cần cột nội dung.
+        bangNhatKy.widthProperty().addListener((o, cu, moi) ->
+                cotNoiDung.setVisible(moi.doubleValue() >= BANG_HEP));
+    }
+
+    private void hienChiTiet(NhatKy dong) {
+        khungChiTiet.setVisible(dong != null);
+        if (dong != null) {
+            tieuDeChiTiet.setText(dong.thaoTac().getNhan());
+            moTaChiTiet.setText(DINH_DANG_THOI_DIEM.format(dong.thoiDiem())
+                    + ", " + dong.tenDangNhap());
+        }
+        oChiTiet.setText(moTaDayDu(dong));
     }
 
     /** Đọc lại nhật ký, giữ bộ lọc và số dòng đang xem. */
@@ -169,6 +197,7 @@ public class NhatKyController {
             bangTrong.setText("Không có thao tác nào khớp bộ lọc. Chọn "
                     + "khoảng ngày rộng hơn hoặc bỏ bớt điều kiện.");
             CotBang.napGiuCho(bangNhatKy, trang.cacDong(), NhatKy::id);
+            CotBang.chonDongDau(bangNhatKy);
             hienSoDong(trang.tong());
         } catch (IllegalArgumentException loi) {
             LoiDuoiO.hien(oDenNgay, loi.getMessage());
@@ -235,7 +264,7 @@ public class NhatKyController {
     }
 
     /**
-     * Toàn bộ một dòng nhật ký, đọc và chép được.
+     * Đối tượng và nội dung đầy đủ của một dòng, đọc và chép được.
      *
      * @param dong dòng đang chọn, {@code null} khi chưa chọn
      * @return chữ hiện ở ô chi tiết
@@ -246,8 +275,6 @@ public class NhatKyController {
         }
         String noiDung = dong.noiDung() == null || dong.noiDung().isBlank()
                 ? "Không ghi thêm nội dung." : dong.noiDung();
-        return DINH_DANG_THOI_DIEM.format(dong.thoiDiem()) + ", "
-                + dong.tenDangNhap() + ", " + dong.thaoTac().getNhan()
-                + "\nĐối tượng: " + dong.doiTuong() + "\n" + noiDung;
+        return "Đối tượng: " + dong.doiTuong() + "\n" + noiDung;
     }
 }

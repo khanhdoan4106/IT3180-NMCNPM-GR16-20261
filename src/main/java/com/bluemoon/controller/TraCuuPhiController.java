@@ -37,6 +37,9 @@ import javafx.scene.layout.VBox;
  */
 public class TraCuuPhiController {
 
+    /** Danh sách hẹp hơn mức này thì bớt cột trạng thái. */
+    private static final double BANG_HEP = 700;
+
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final NumberFormat DINH_DANG_TIEN =
             NumberFormat.getNumberInstance(VI_VN);
@@ -120,9 +123,13 @@ public class TraCuuPhiController {
         });
 
         nhanVaoThu.textProperty().bind(Bindings.createStringBinding(
-                () -> cauVaoThu(bangHo.getSelectionModel().getSelectedItem()),
+                () -> cauThanhKet(
+                        bangHo.getSelectionModel().getSelectedItem()),
                 bangHo.getSelectionModel().selectedItemProperty()));
-        nutThu.disableProperty().bind(nhanVaoThu.textProperty().isNotEmpty());
+        nutThu.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> !cauVaoThu(bangHo.getSelectionModel()
+                        .getSelectedItem()).isEmpty(),
+                bangHo.getSelectionModel().selectedItemProperty()));
         oTimKiem.textProperty().addListener((o, cu, moi) -> {
             if (!dangXoaTim) {
                 timKiem();
@@ -144,6 +151,14 @@ public class TraCuuPhiController {
         }
         return ho.soKhoanNo() > 0 ? "" : "Hộ " + ho.maCanHo()
                 + " không còn khoản bắt buộc nào chưa đóng.";
+    }
+
+    /** Câu ở thanh kết: hộ đang chọn còn nợ bao nhiêu, hoặc vì sao mờ. */
+    static String cauThanhKet(HoTraCuuPhi ho) {
+        String vaoThu = cauVaoThu(ho);
+        return vaoThu.isEmpty() ? "Hộ " + ho.maCanHo() + " còn nợ "
+                + dinhDangTien(ho.tongNo()) + ", " + ho.soKhoanNo()
+                + " khoản." : vaoThu;
     }
 
     /**
@@ -194,21 +209,21 @@ public class TraCuuPhiController {
         GiaoDienChung.cuonToi(cuonTrang, khungCongNo);
     }
 
-    /**
-     * Gõ tìm còn đúng một hộ: đưa ô tìm lên đầu vùng cuộn để thấy luôn tên
-     * hộ, câu cảnh báo và công nợ mà ô tìm vẫn còn trên màn.
-     */
-    private void cuonKhiTimThayMotHo() {
-        GiaoDienChung.cuonToi(cuonTrang, khungCongNo);
-        GiaoDienChung.cuonToi(cuonTrang, oTimKiem);
-    }
-
     private void cauHinhBangHo() {
         bangHo.setPlaceholder(new Label("Chưa có hộ nào cần thu phí."));
         cotMaCanHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().tenChuHo()));
+                d -> new SimpleStringProperty(cotTrangThaiHo.isVisible()
+                        || d.getValue().dangO() ? d.getValue().tenChuHo()
+                        : d.getValue().tenChuHo() + "\nĐã chuyển đi"));
+        bangHo.widthProperty().addListener((o, cu, moi) -> {
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            if (rong != cotTrangThaiHo.isVisible()) {
+                cotTrangThaiHo.setVisible(rong);
+                bangHo.refresh();
+            }
+        });
         cotTrangThaiHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
         NhanTrangThai.gan(cotTrangThaiHo);
@@ -222,11 +237,11 @@ public class TraCuuPhiController {
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         cotDotThu.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().nhanDotThu()));
-        cotTenKhoanPhi.setCellValueFactory(
-                d -> new SimpleStringProperty(d.getValue().nhanKhoanPhi()));
         cotHanNop.setCellValueFactory(d -> new SimpleStringProperty(
                 Ngay.hanNopMotDong(d.getValue().hanNop(),
                         LocalDate.now())));
+        HanNopTheoBang.gan(bangKhoanNo, cotTenKhoanPhi, cotHanNop,
+                KhoanNo::nhanKhoanPhi, KhoanNo::hanNop);
         cotSoTien.setCellValueFactory(d -> new SimpleStringProperty(
                 dinhDangTien(d.getValue().soTien())));
     }
@@ -255,7 +270,7 @@ public class TraCuuPhiController {
                 bangHo.getSelectionModel().select(viTri);
                 bangHo.scrollTo(viTri);
                 if (coTuKhoa && ds.size() == 1) {
-                    Platform.runLater(this::cuonKhiTimThayMotHo);
+                    Platform.runLater(this::cuonToiCongNo);
                 }
             } else {
                 bangHo.getSelectionModel().clearSelection();
@@ -278,9 +293,8 @@ public class TraCuuPhiController {
             xoaChiTietCongNo();
             return;
         }
-        nhanHoDangChon.setText(("Công nợ hộ " + ho.maCanHo()
-                + (ho.tenChuHo() == null ? "" : " – " + ho.tenChuHo()))
-                .toUpperCase(VI_VN));
+        nhanHoDangChon.setText(ho.maCanHo()
+                + (ho.tenChuHo() == null ? "" : " – " + ho.tenChuHo()));
         if (!ho.dangO()) {
             nhanCanhBaoChuyenDi.setText(
                     "Hộ đã chuyển đi – chỉ thu các khoản còn nợ.");
@@ -303,7 +317,7 @@ public class TraCuuPhiController {
     }
 
     private void xoaChiTietCongNo() {
-        nhanHoDangChon.setText("CÔNG NỢ CỦA HỘ");
+        nhanHoDangChon.setText("Chưa chọn hộ");
         nhanCanhBaoChuyenDi.setVisible(false);
         CotBang.daTai(bangKhoanNo);
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));

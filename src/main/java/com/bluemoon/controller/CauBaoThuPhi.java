@@ -6,9 +6,14 @@ import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.LoiDuoiO;
+import com.bluemoon.util.MotBuoc;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.ScrollPane;
@@ -92,6 +97,49 @@ final class CauBaoThuPhi {
         Map<Control, Control> cacO = new LinkedHashMap<>();
         cau.keySet().forEach(o -> cacO.put(o, o));
         return LoiDuoiO.hienCacO(cacO, cau::get, cuon);
+    }
+
+    /**
+     * Đặt ba bước Hộ, Khoản thu, Hình thức theo trạng thái thật của form.
+     * Phiếu chỉ ghi 0 đ thì không cần hình thức nên coi như xong bước ba.
+     *
+     * @param coHo đã chọn hộ
+     * @param coKhoan đã chọn khoản bắt buộc nào chưa
+     * @param cacO các ô tiền quỹ
+     * @param coHinhThuc đã chọn hình thức thanh toán
+     * @param cacBuoc ba bước trên màn
+     */
+    static void hienBuoc(boolean coHo, boolean coKhoan,
+            Collection<TextField> cacO, boolean coHinhThuc,
+            MotBuoc... cacBuoc) {
+        List<BigDecimal> quy = cacO.stream()
+                .map(o -> SoTien.doc(o.getText()))
+                .filter(Objects::nonNull).toList();
+        int buoc = buocDangLam(coHo, coKhoan || !quy.isEmpty(),
+                coHinhThuc || !coKhoan
+                        && quy.stream().allMatch(so -> so.signum() == 0));
+        for (MotBuoc b : cacBuoc) {
+            b.setDangLam(buoc);
+        }
+    }
+
+    /**
+     * Bước đang làm của phiếu thu.
+     *
+     * @param coHo đã chọn hộ
+     * @param coKhoan đã có khoản nào trong phiếu
+     * @param duHinhThuc đã đủ hình thức thanh toán
+     * @return 1 tới 3, hoặc 4 khi đã đủ để thu
+     */
+    static int buocDangLam(boolean coHo, boolean coKhoan,
+            boolean duHinhThuc) {
+        if (!coHo) {
+            return 1;
+        }
+        if (!coKhoan) {
+            return 2;
+        }
+        return duHinhThuc ? 4 : 3;
     }
 
     /**

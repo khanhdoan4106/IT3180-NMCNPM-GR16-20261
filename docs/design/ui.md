@@ -26,12 +26,10 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   (vd "Thứ Sáu, 11/12/2026"). Người đăng nhập chỉ hiện một lần, ở thẻ cuối
   menu cạnh nút Đăng xuất, không lặp lại trên thanh đầu. Không có ô tìm
   nhanh và chuông thông báo vì không có trong yêu cầu.
-- Mỗi màn: hàng tiêu đề (`dau-trang`) gồm tiêu đề, một dòng mô tả và nút
-  chính ở góc phải; hàng này và thông báo luôn nhìn thấy, phần dưới cuộn
-  được. Nội dung chia thành khung trắng bo 12 (`khung`), có bóng đổ rất
-  nhẹ (màu `-mau-bong`, xem [Bóng](#bóng)), cách nhau 24, đệm trong 24; đầu khung
-  (`dau-khung`) là tiêu đề in hoa đậm và một dòng phụ. Nhãn đứng trên ô
-  nhập (`o-form` trong `luoi-form`), in đậm bằng lớp `nhan-truong`.
+- Mỗi màn: hàng tiêu đề (`dau-trang`) gồm biểu tượng của màn (tự chèn, cùng
+  hình với menu), tiêu đề, nút (?) nếu có quy tắc cần giải thích, "Tải lại" ở
+  góc phải. Không có dòng phụ nhắc lại tên màn. Phần dưới là **khung liền**,
+  xem [Khung liền](#khung-liền).
 - Lưới form ba cột (`luoi-form` có ba `ColumnConstraints`) tự xếp lại hai
   cột khi lưới hẹp hơn 900 px (`LuoiForm`), giữ thứ tự đọc; không cần gọi
   riêng ở controller vì `DieuHuong` áp cho mọi màn vừa nạp
@@ -45,15 +43,16 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   cảnh báo 5 px bên trái, biểu tượng, tiêu đề, một dòng giải thích và nút
   chính "Mở chốt tháng …" bên phải. Phần dưới hàng tiêu đề
   cuộn được như các màn khác.
-- **Mỗi màn tối đa một nút chính**; các nút khác là nút phụ. Màn Tài khoản
-  tính theo từng tab, nút chính nằm trong khung của tab. Báo cáo nhân khẩu: chưa
-  có dữ liệu thì "Lập báo cáo" là nút chính, lập xong thì là "In báo cáo".
-- Thứ tự nút phụ: "Tải lại", "Sửa", rồi nút nguy hiểm đứng cuối và cách xa
-  hơn các nút khác. Tên nút là động từ kèm đối tượng ("Lưu phương tiện",
-  "Hủy phiếu"); cùng một việc thì cùng một tên ở mọi màn.
-- Nút phụ thuộc dòng đang chọn thì tắt khi chưa chọn, và có dòng gợi ý
-  (`chu-goi-y`) ngay trên bảng nói cần chọn gì hoặc vì sao không bấm được.
-  Không dùng tooltip cho việc này vì JavaFX không hiện tooltip trên nút tắt.
+- **Mỗi màn tối đa một nút chính**, đứng ngoài cùng bên phải của thanh kết;
+  các nút khác là nút phụ. Màn có tab tính theo từng tab. Riêng Chốt công nợ:
+  nút "Chốt công nợ" đứng ở đầu khung, cạnh tháng và trạng thái nó tác động.
+- Thứ tự nút phụ: nút thường trước, nút nguy hiểm liền trước nút chính. Tên
+  nút là động từ kèm đối tượng ("Lưu phương tiện", "Hủy phiếu"); cùng một việc
+  thì cùng một tên ở mọi màn.
+- Nút phụ thuộc dòng đang chọn thì tắt khi chưa chọn, và có câu gợi ý
+  (`chu-goi-y`) ở bên trái thanh kết nói cần chọn gì hoặc vì sao không bấm
+  được. Không dùng tooltip cho việc này vì JavaFX không hiện tooltip trên nút
+  tắt.
 - Việc không hoàn tác được (chuyển đi, ngừng gửi, hủy phiếu, khóa tài khoản):
   hộp hỏi nêu đối tượng, số tiền nếu có, hậu quả; nút an toàn được chọn sẵn
   (`HopThoai.chonSanNutAnToan`), nên nhấn Enter là không làm gì.
@@ -121,13 +120,44 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   một lượt (`LoiDuoiO.hienCacO`), con trỏ và vùng cuộn về ô sai đầu tiên.
 - Ô bắt buộc có dấu * màu lỗi ở nhãn, chữ của nhãn giữ màu cũ; ô chỉ bắt buộc
   trong một trường hợp thì ghi rõ, ví dụ "Số CCCD (từ 14 tuổi *)". `DauBatBuoc`
-  tự tô lúc nạp màn hình và hộp thoại, chỉ cần viết " *" ở cuối nhãn. Màn hoặc
-  hộp thoại có ô như vậy phải có câu "Các ô có dấu * là bắt buộc."
+  tự tô lúc nạp màn hình và hộp thoại, chỉ cần viết " *" ở cuối nhãn. Không
+  ghi câu giải thích dấu * trên màn; quy ước ghi một lần trong hướng dẫn sử dụng.
 - Ngày không có thật (30/02/1985): giữ chữ đã gõ, báo dưới ô, không lưu.
   Trước khi lưu, Controller gọi `Ngay.hopLe(...)` với mọi ô ngày của form;
   đặt ngày từ mã thì dùng `Ngay.dat(...)`.
 - Form dài: phần ô nhập cuộn được, thông báo và hàng nút luôn nhìn thấy ở
   cuối khung, hoặc nút chính ở hàng tiêu đề trang.
+
+## Khung liền
+
+Một việc nằm trong **một** khung (`khung-lien`), không tách thành nhiều khung
+nổi, không có khung trong khung. Các phần (`phan`) ngăn nhau bằng đường kẻ
+mảnh và nền nhạt. Từ trên xuống:
+
+| Phần | Lớp hoặc thành phần | Nội dung |
+|---|---|---|
+| Đầu khung | `phan, dau, nhat` | Việc phải chọn trước: tháng, hộ, bộ lọc. Hàng tìm thêm `thap, ngang` |
+| Dải số | `dai-so`, `muc-so` | Bốn số tổng, ngăn nhau bằng đường kẻ, không phải thẻ nổi |
+| Thân | `TableView` hoặc `ChiaDoi` | Bảng sát mép khung (`CotBang` bỏ viền, chừa lề 14 ở cột đầu, cột cuối). `ChiaDoi`: danh sách cạnh chi tiết khi rộng từ 960, hẹp hơn thì chi tiết xuống dưới, vẫn cùng khung |
+| Đầu chi tiết | `dau-chi-tiet` | Nền xanh nhạt, tên hộ hoặc số phiếu, con số lớn bên phải |
+| Thanh kết | `thanh-ket` | Trái: tổng tiền hoặc tình trạng; phải: nút chính. Nằm ngoài vùng cuộn nên luôn thấy |
+
+- Danh sách cạnh chi tiết thì bớt cột đã có ở chi tiết, không cuộn ngang.
+  Danh sách tự chọn dòng đầu (`CotBang.chonDongDau`), trừ Tra cứu phí: nhiều
+  hộ khớp thì người dùng tự chọn.
+- **Nút (?)** (`NutGiaiThich`): quy tắc nghiệp vụ, định dạng, cách tính; đứng
+  ngay cạnh thứ nó giải thích. Bấm, Enter hoặc phím cách để mở; Esc hoặc bấm ra
+  ngoài để đóng; hộp không tràn khỏi cửa sổ. Tiêu đề ngắn, tối đa bốn ý
+  (`ThanhPhanKhungTest`).
+- **Nút (!)** (`DongLuuY`): màu cảnh báo, cho điều cần lưu ý hoặc hậu quả. Luôn
+  kèm một câu nhìn thấy ngay, bấm mới hiện phần giải thích thêm.
+- **Không giấu vào (?)**: câu lỗi, câu báo thành công, lý do nút đang tắt, hậu
+  quả trước khi chốt, hủy, xóa, câu hướng dẫn khi bảng trống.
+- Mỗi màn tối đa **một** dòng chú thích hiện sẵn.
+- **Bước 1–2–3** (`ThanhBuoc`, `MotBuoc`): xong, đang làm, chưa tới. Bước tính
+  từ dữ liệu đang có trên màn, không chuyển tay.
+- **Nhãn lọc** (`NhanLoc`): "Tất cả 5", "Hợp lệ 3", "Có lỗi 2"; bấm để lọc,
+  luôn có đúng một nhãn được chọn.
 
 ## Bảng màu
 
@@ -229,20 +259,19 @@ không đủ rộng.
 | Kiểu | Cỡ / độ đậm | Dùng cho |
 |---|---|---|
 | Tên ứng dụng | 32 / Bold | "BlueMoon" ở màn đăng nhập |
-| Tiêu đề trang | 24 / Bold | Tiêu đề màn hình |
-| Tiêu đề khung | 16 / Bold, in hoa | Tiêu đề khung, form |
-| Dòng phụ | 16 (trang), 14 (khung) / Regular | Mô tả dưới tiêu đề |
-| Số lớn | 34 / Bold | Thẻ số liệu |
-| Nội dung | 16 / Regular | Dữ liệu trong bảng, ô nhập, nhãn |
-| Nhãn bảng | 15 / Bold | Tiêu đề cột |
-| Nhãn ô nhập | 16 / Bold | Nhãn trên ô nhập (`nhan-truong`) |
+| Tiêu đề trang | 26 / Bold | Tiêu đề màn hình, kèm biểu tượng màn |
+| Tiêu đề khung | 18 / SemiBold, viết hoa chữ đầu | Tiêu đề khung, form, tên ở đầu chi tiết |
+| Số quan trọng | 24 / Bold | Tổng ở thanh kết, đầu chi tiết, dải số (`so-quan-trong`) |
+| Số lớn | 34 / Bold | Thẻ số liệu ở Trang chính |
+| Nội dung | 16 / Regular | Dữ liệu trong bảng, ô nhập |
+| Mã căn hộ, số tiền trong bảng | 16 / SemiBold | Cột `cot-ma`, `cot-tien` |
+| Nhãn ô nhập, tên cột | 14 / Medium, chữ phụ | `nhan-truong`, tiêu đề cột |
 | Tiêu đề băng nhắc | 17 / Bold | Câu nhắc chốt công nợ ở Trang chính |
-| Chú thích | 14–16 / Regular | Ghi chú, gợi ý dưới ô, trục biểu đồ |
+| Chú thích | 14 / Regular, chữ phụ | Ghi chú, gợi ý dưới ô, trục biểu đồ |
 | Nút | 16 / Bold | Chữ trên nút |
 
-JavaFX coi Medium và SemiBold là họ phông riêng, nên trong code dùng Bold
-cùng họ "Be Vietnam Pro" ở chỗ Figma dùng Medium/SemiBold. Riêng menu trái
-dùng họ "Be Vietnam Pro Medium".
+JavaFX coi Medium và SemiBold là họ phông riêng, nên CSS ghi "Be Vietnam Pro
+Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
 
 ## Nút và ô nhập
 
@@ -259,20 +288,18 @@ dùng họ "Be Vietnam Pro Medium".
 | Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
 | Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên; danh sách dài thì tay kéo vẫn đủ dài để bấm giữ |
 | Tiêu điểm | Luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
-| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 15 đậm, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
+| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 14 Medium, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì rút gọn "…" và có chú thích khi rê chuột. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |
 | Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai, Nhân khẩu bằng họ tên |
-| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu, Hình thức xếp hai dòng, bỏ cột STT, nhường chỗ cho tên chủ hộ. Phiếu thu: bảng hẹp hơn 1000 thì bỏ cột Người thu, Số lần in (đã có ở khung chi tiết). Hộ nợ đọng: bảng hẹp hơn 900 thì bỏ cột Trong đó thu hộ, Trạng thái; tiền thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ |
+| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu, Hình thức xếp hai dòng, bỏ cột STT, nhường chỗ cho tên chủ hộ. Phiếu thu: bảng hẹp hơn 1000 thì bỏ cột Người thu, Số lần in, hẹp hơn 700 thì bỏ thêm Hình thức, Ngày thu (đã có ở phần chi tiết). Hộ nợ đọng: bảng hẹp hơn 900 thì bỏ cột Trong đó thu hộ, Trạng thái; tiền thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ |
 | Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |
 | Bảng trong trang cuộn | Bảng không cao hơn vùng nhìn thấy, tiêu đề cột luôn hiện. Lăn chuột: trang cuộn trước cho tới khi thấy hết bảng, rồi bảng mới cuộn (`CotBang`) |
 | Sửa, tải lại | Nhấp đúp hoặc Enter để sửa ở mọi bảng sửa được. Sau khi lưu hoặc tải lại vẫn giữ dòng đang chọn và chỗ đang cuộn (`CotBang.napGiuCho`) |
 | Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng (ít nhất 3 dòng), khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc |
-| Thẻ trên bảng | Màn có bảng bên dưới (Thống kê theo khoản thu, Hộ nợ đọng) dùng hàng thẻ thấp: lớp `hang-the, gon`, số 20 đậm, cách nhau 12; các khối của trang cách nhau 12 (`noi-dung, gon`) |
 | Danh sách dài | Nhật ký, Phiếu thu lọc trong CSDL, mỗi lần tải 200 dòng, có nút "Xem thêm"; ghi "200 trong 1.350 dòng", hết thì ghi "1.350 dòng" (`TrangDuLieu`). Ô tìm chờ ngừng gõ 300 ms rồi mới tìm |
 | Dòng cộng | Chữ đậm, luôn ở cuối bảng dù xếp theo cột nào |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px nằm trên đường xám của hàng tab; tab thường chữ phụ; nội dung cách đường xám 16 |
-| Bề rộng tối đa | Khung ít nội dung (Quản lý tài khoản, Tạo tài khoản) rộng tối đa 1080 khi phóng to, đứng sát lề trái |
 
 ## Quy tắc biểu đồ
 
@@ -328,7 +355,7 @@ dùng họ "Be Vietnam Pro Medium".
   thành công gần nhất (`CapNhatLuc`, gắn chung ở `GiaoDienChung.apDung`). Đọc
   lỗi thì giữ giờ cũ và hiện câu lỗi.
 - Khoản đã sửa tiền có nhãn "Đã sửa" dưới tên khoản, thấy được ở 1120×645 không
-  cần cuộn ngang; lý do ở cột Ghi chú. Chọn dòng thì câu dưới ô tìm nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
+  cần cuộn ngang; lý do ở cột Ghi chú. Chọn dòng thì câu ở thanh kết nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
 - Nạp lại mục của ô lọc bằng `GiaoDienChung.napMuc`, không đặt riêng giá trị: ô
   quên vị trí đang chọn thì lần sau bấm mục đầu không đổi gì.
 - Danh sách ghi số dòng ngay sau ô tìm: "14 hộ", đang lọc thì "3 trong 14 hộ"
