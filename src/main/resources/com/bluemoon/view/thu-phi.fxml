@@ -15,12 +15,7 @@
       fx:controller="com.bluemoon.controller.ThuPhiController"
       styleClass="trang">
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
-            <Label text="Thu phí" styleClass="tieu-de-trang"/>
-            <Label text="Thu tiền và ghi đóng góp của các hộ đang ở. Các ô có dấu * là bắt buộc."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
+        <Label text="Thu phí" styleClass="tieu-de-trang"/>
     </HBox>
     <TabPane fx:id="cacTab" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="tabTraCuu" text="Tra cứu phí">

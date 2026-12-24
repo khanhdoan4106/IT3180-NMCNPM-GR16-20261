@@ -29,6 +29,7 @@ import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.LoiDuoiO;
+import com.bluemoon.util.MotBuoc;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
@@ -69,6 +70,8 @@ public class ThuTienController {
     private static final Locale VI = Locale.forLanguageTag("vi-VN");
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    /** Bề rộng tên quỹ và ô tiền quỹ, tính bằng điểm ảnh. */
+    private static final double RONG_O_QUY = 240;
     private static final String HET_NO =
             "Hộ không còn khoản thu bắt buộc nào chưa đóng.";
     private final TraCuuPhiService traCuu;
@@ -81,6 +84,10 @@ public class ThuTienController {
     /** Đang nạp lại danh sách hộ, chưa phải người dùng đổi hộ. */
     private boolean dangCapNhat;
     @FXML private ScrollPane cuon;
+    @FXML private MotBuoc buocHo;
+    @FXML private MotBuoc buocKhoan;
+    @FXML private MotBuoc buocHinhThuc;
+    @FXML private HBox hangDaChon;
     @FXML private ComboBox<HoTraCuuPhi> oHo;
     @FXML private TableView<DongNo> bangNo;
     @FXML private TableColumn<DongNo, Boolean> cotChon;
@@ -128,6 +135,10 @@ public class ThuTienController {
         loi.managedProperty().bind(loi.visibleProperty());
         thanhCong.managedProperty().bind(thanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
+        hangDaChon.visibleProperty().bind(
+                nhanDaChon.textProperty().isNotEmpty());
+        hangDaChon.managedProperty().bind(hangDaChon.visibleProperty());
+        nhanDaChon.setText("");
         OChonHo.gan(oHo, HoTraCuuPhi::maCanHo, HoTraCuuPhi::tenChuHo);
         oHinhThuc.getItems().setAll(HinhThucThanhToan.values());
         oHinhThuc.setConverter(new StringConverter<>() {
@@ -139,6 +150,7 @@ public class ThuTienController {
             }
         });
         oHinhThuc.setValue(null);
+        oHinhThuc.valueProperty().addListener((o, cu, moi) -> hienBuoc());
         bangNo.setEditable(true);
         bangNo.setPlaceholder(new Label("Chọn hộ để xem khoản chưa đóng."));
         cotChon.setCellValueFactory(c -> c.getValue().chon);
@@ -306,20 +318,19 @@ public class ThuTienController {
             TextField o = new TextField();
             o.setPromptText("VD: 50.000");
             DinhDangTien.gan(o);
-            o.setPrefWidth(300);
+            o.setPrefWidth(RONG_O_QUY);
             o.textProperty().addListener((obs, cu, moi) -> capNhatTong());
             oQuy.put(q.id(), o);
             tenQuy.put(q.id(), q.ten());
             Label ten = new Label(q.ten());
-            ten.getStyleClass().add("nhan-truong");
             ten.setWrapText(true);
             ten.setMinHeight(Region.USE_PREF_SIZE);
             // Câu lỗi dưới ô dài thì xuống dòng, không đẩy lệch cột tên.
-            ten.setMinWidth(300);
-            ten.setMaxWidth(300);
+            ten.setMinWidth(RONG_O_QUY);
+            ten.setMaxWidth(RONG_O_QUY);
             VBox khoiO = new VBox(4, o, DongGopController.nhanMucDeNghi(q, o));
             HBox.setHgrow(khoiO, Priority.ALWAYS);
-            o.setMaxWidth(300);
+            o.setMaxWidth(RONG_O_QUY);
             HBox dong = new HBox(12, ten, khoiO);
             dong.setAlignment(Pos.BASELINE_LEFT);
             danhSachQuy.getChildren().add(dong);
@@ -532,6 +543,15 @@ public class ThuTienController {
         nhanTongPhieu.setText(tien(tong));
         nutBoChon.setDisable(bangNo.getItems().stream()
                 .noneMatch(d -> d.chon.get()));
+        hienBuoc();
+    }
+
+    /** Ba bước trên màn theo đúng những gì đã chọn, đã nhập. */
+    private void hienBuoc() {
+        CauBaoThuPhi.hienBuoc(oHo.getValue() != null,
+                bangNo.getItems().stream().anyMatch(d -> d.chon.get()),
+                oQuy.values(), oHinhThuc.getValue() != null, buocHo,
+                buocKhoan, buocHinhThuc);
     }
 
     private void capNhatQuyChuyenDi(boolean daChuyenDi) {
