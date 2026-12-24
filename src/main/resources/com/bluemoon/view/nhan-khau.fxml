@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
@@ -15,200 +16,296 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
+<!-- US-002, US-029: thành viên của hộ đang chọn. -->
 <VBox xmlns="http://javafx.com/javafx/21"
       xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.bluemoon.controller.NhanKhauController"
       styleClass="trang">
-
     <HBox styleClass="dau-trang">
-        <VBox HBox.hgrow="ALWAYS">
+        <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Nhân khẩu" styleClass="tieu-de-trang"/>
-            <Label text="Khai báo, sửa thông tin thành viên và quan hệ với chủ hộ."
-                   styleClass="mo-ta-trang" wrapText="true"
-                   minHeight="-Infinity"/>
-        </VBox>
-        <Button fx:id="nutMoForm" text="Thêm thành viên" onAction="#moFormThem"
-                minWidth="-Infinity"/>
-        <Button fx:id="nutLuu" text="Lưu thành viên" onAction="#luu"
-                styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
+        <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
-
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <Label fx:id="thongBaoThanhCong" styleClass="thong-bao-thanh-cong"
            wrapText="true" minHeight="-Infinity" visible="false"/>
-
-    <ScrollPane fx:id="cuonTrang" styleClass="cuon-form" fitToWidth="true" fitToHeight="true"
-                hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
-        <VBox styleClass="noi-dung">
-            <!-- Biết tên mà không biết căn hộ: tìm trong cả tòa nhà. -->
-            <VBox styleClass="khung, gon">
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <Label text="Tìm người trong cả tòa nhà"
-                           styleClass="nhan-truong" minWidth="-Infinity"/>
-                    <TextField fx:id="oTimNguoi" HBox.hgrow="ALWAYS"
-                               promptText="Họ tên hoặc số CCCD..."/>
-                </HBox>
+    <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
+        <!-- Biết tên mà không biết căn hộ thì tìm trong cả tòa nhà. -->
+        <HBox styleClass="phan, dau, nhat" alignment="TOP_LEFT">
+            <VBox styleClass="o-form">
+                <Label text="Hộ gia đình *" styleClass="nhan-truong"/>
+                <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
+                          promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
+            </VBox>
+            <VBox styleClass="o-form" HBox.hgrow="ALWAYS">
+                <Label text="Hoặc tìm người trong cả tòa nhà"
+                       styleClass="nhan-truong"/>
+                <TextField fx:id="oTimNguoi"
+                           promptText="Họ tên hoặc số CCCD..."/>
                 <Label fx:id="moTaTimNguoi" styleClass="chu-goi-y"
                        wrapText="true" minHeight="-Infinity"/>
-                <TableView fx:id="bangTimNguoi" prefHeight="200"
-                           styleClass="bam-duoc">
-                    <columns>
-                        <TableColumn fx:id="cotTimHoTen" text="Họ và tên" prefWidth="320" minWidth="166" styleClass="cot-nhan-dien"/>
-                        <TableColumn fx:id="cotTimNgaySinh" text="Ngày sinh" prefWidth="118"/>
-                        <TableColumn fx:id="cotTimCanHo" text="Mã căn hộ" prefWidth="96"/>
-                        <TableColumn fx:id="cotTimTrangThai" text="Trạng thái" prefWidth="144"/>
-                    </columns>
-                </TableView>
             </VBox>
-            <FlowPane styleClass="khung, hang-thao-tac, gon" alignment="CENTER_LEFT">
-                <Label text="Hộ gia đình *" styleClass="nhan-truong" minWidth="-Infinity"/>
-                <!-- Khối riêng để câu báo lỗi nằm ngay dưới ô chọn hộ. -->
-                <VBox styleClass="o-form" alignment="CENTER_LEFT">
-                    <ComboBox fx:id="oHoGiaDinh" prefWidth="320"
-                              promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
+        </HBox>
+        <TableView fx:id="bangTimNguoi" prefHeight="200" minHeight="-Infinity"
+                   styleClass="bam-duoc">
+            <columns>
+                <TableColumn fx:id="cotTimHoTen" text="Họ và tên"
+                             prefWidth="320" minWidth="166"
+                             styleClass="cot-nhan-dien"/>
+                <TableColumn fx:id="cotTimNgaySinh" text="Ngày sinh"
+                             prefWidth="118"/>
+                <TableColumn fx:id="cotTimCanHo" text="Mã căn hộ"
+                             prefWidth="96" styleClass="cot-ma"/>
+                <TableColumn fx:id="cotTimTrangThai" text="Trạng thái"
+                             prefWidth="144"/>
+            </columns>
+        </TableView>
+        <FlowPane styleClass="phan, thap, hang-loc">
+            <Label fx:id="moTaBang" styleClass="so-dong"
+                   minWidth="-Infinity"/>
+            <CheckBox fx:id="oHienDaChuyenDi"
+                      text="Hiện cả người đã chuyển đi"
+                      onAction="#taiLaiThanhVien" minWidth="-Infinity"/>
+            <Button text="Đổi chủ hộ" onAction="#moHopThoaiDoiChuHo"
+                    minWidth="-Infinity"/>
+            <Button text="Lịch sử biến động" onAction="#moLichSuBienDong"
+                    minWidth="-Infinity"/>
+        </FlowPane>
+        <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
+                    fitToWidth="true" fitToHeight="true"
+                    hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+            <VBox>
+                <VBox fx:id="khungForm" styleClass="phan-form" visible="false">
+                    <HBox styleClass="hang-nhan">
+                        <Label fx:id="tieuDeForm" text="Thêm thành viên"
+                               styleClass="tieu-de-khung"/>
+                        <NutGiaiThich tieuDe="Điền thông tin thành viên"
+                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Đợt tạm trú, tạm vắng của người đã lưu sửa ở màn Tạm trú, tạm vắng.&#10;Muốn đổi chủ hộ thì bấm “Đổi chủ hộ”."/>
+                    </HBox>
+                    <VBox styleClass="nhom-o">
+                        <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>
+                        <GridPane styleClass="luoi-form">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Họ và tên *"/>
+                                <TextField fx:id="oHoTen" onAction="#luu"
+                                           promptText="VD: Nguyễn Văn An"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Ngày sinh *"/>
+                                <DatePicker fx:id="oNgaySinh" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Giới tính *"/>
+                                <ComboBox fx:id="oGioiTinh" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Quan hệ với chủ hộ *"/>
+                                <ComboBox fx:id="oQuanHe" maxWidth="Infinity"/>
+                                <Label fx:id="goiYQuanHe"
+                                       text="Đổi chủ hộ: dùng nút “Đổi chủ hộ”"
+                                       styleClass="chu-goi-y" visible="false"
+                                       wrapText="true" minHeight="-Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Bí danh"/>
+                                <TextField fx:id="oBiDanh" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox styleClass="nhom-o">
+                        <Label text="Giấy tờ" styleClass="tieu-de-nhom"/>
+                        <GridPane styleClass="luoi-form">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Số CCCD (từ 14 tuổi *)"/>
+                                <TextField fx:id="oCccd" onAction="#luu"
+                                           promptText="12 chữ số"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Ngày cấp CCCD"/>
+                                <DatePicker fx:id="oNgayCapCccd" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Nơi cấp CCCD"/>
+                                <TextField fx:id="oNoiCapCccd" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox styleClass="nhom-o">
+                        <Label text="Cư trú" styleClass="tieu-de-nhom"/>
+                        <GridPane styleClass="luoi-form">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Loại cư trú *"/>
+                                <ComboBox fx:id="oLoaiCuTru" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Nơi thường trú (tạm trú *)"/>
+                                <TextField fx:id="oNoiThuongTru" onAction="#luu"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Tạm trú từ ngày (tạm trú *)"/>
+                                <DatePicker fx:id="oTamTruTu" maxWidth="Infinity"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Đến ngày (tạm trú *)"/>
+                                <DatePicker fx:id="oTamTruDen" maxWidth="Infinity"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                    <VBox styleClass="nhom-o">
+                        <Label text="Khác" styleClass="tieu-de-nhom"/>
+                        <GridPane styleClass="luoi-form">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                                <ColumnConstraints percentWidth="33.33"/>
+                            </columnConstraints>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Nơi sinh"/>
+                                <TextField fx:id="oNoiSinh" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Quê quán"/>
+                                <TextField fx:id="oQueQuan" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="0" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Dân tộc"/>
+                                <TextField fx:id="oDanToc" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Tôn giáo"/>
+                                <TextField fx:id="oTonGiao" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="1">
+                                <Label styleClass="nhan-truong"
+                                       text="Nghề nghiệp"/>
+                                <TextField fx:id="oNgheNghiep" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="1" GridPane.columnIndex="2">
+                                <Label styleClass="nhan-truong"
+                                       text="Nơi làm việc"/>
+                                <TextField fx:id="oNoiLamViec" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                            <VBox styleClass="o-form"
+                                  GridPane.rowIndex="2" GridPane.columnIndex="0">
+                                <Label styleClass="nhan-truong"
+                                       text="Ghi chú"/>
+                                <TextField fx:id="oGhiChu" onAction="#luu"
+                                           promptText="Tùy chọn"/>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
                 </VBox>
-                <Button text="Tải lại" onAction="#taiLai"
-                        minWidth="-Infinity"/>
-                <Button text="Đổi chủ hộ" onAction="#moHopThoaiDoiChuHo"
-                        minWidth="-Infinity"/>
-                <Button text="Lịch sử biến động"
-                        onAction="#moLichSuBienDong" minWidth="-Infinity"/>
-            </FlowPane>
-
-            <VBox fx:id="khungForm" styleClass="khung" visible="false">
-                <VBox styleClass="dau-khung">
-                    <Label fx:id="tieuDeForm" text="THÊM THÀNH VIÊN MỚI" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaForm" text="Các ô có dấu * là bắt buộc; ô ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường hợp đó."
-                           styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-                </VBox>
-                <GridPane styleClass="luoi-form">
-                    <columnConstraints>
-                        <ColumnConstraints percentWidth="33.33"/>
-                        <ColumnConstraints percentWidth="33.33"/>
-                        <ColumnConstraints percentWidth="33.33"/>
-                    </columnConstraints>
-                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Họ và tên *"/>
-                        <TextField onAction="#luu" fx:id="oHoTen" promptText="VD: Nguyễn Văn An"/>
+                    <VBox styleClass="phan-danh-sach" VBox.vgrow="ALWAYS">
+                        <TableView fx:id="bang" VBox.vgrow="ALWAYS"
+                                   minHeight="180">
+                            <placeholder>
+                                <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
+                            </placeholder>
+                            <columns>
+                                <TableColumn fx:id="cotHoTen" text="Họ và tên"
+                                             prefWidth="170" minWidth="130"
+                                             styleClass="cot-nhan-dien"/>
+                                <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
+                                             prefWidth="118"/>
+                                <TableColumn fx:id="cotGioiTinh" text="Giới tính"
+                                             prefWidth="81"/>
+                                <TableColumn fx:id="cotQuanHe" text="Quan hệ"
+                                             prefWidth="97"/>
+                                <TableColumn fx:id="cotCccd" text="Số CCCD"
+                                             prefWidth="140"/>
+                                <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
+                                             prefWidth="100"/>
+                                <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường&#10;trú"
+                                             prefWidth="180" minWidth="70"
+                                             styleClass="cot-gian"/>
+                                <TableColumn fx:id="cotTrangThai" text="Trạng thái"
+                                             prefWidth="144"/>
+                            </columns>
+                        </TableView>
                     </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Ngày sinh *"/>
-                        <DatePicker fx:id="oNgaySinh" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="0" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Giới tính *"/>
-                        <ComboBox fx:id="oGioiTinh" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Quan hệ với chủ hộ *"/>
-                        <ComboBox fx:id="oQuanHe" maxWidth="Infinity"/>
-                        <Label fx:id="goiYQuanHe" text="Đổi chủ hộ: dùng chức năng Đổi chủ hộ" styleClass="chu-goi-y" visible="false" wrapText="true" minHeight="-Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Bí danh"/>
-                        <TextField onAction="#luu" fx:id="oBiDanh" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="1" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Số CCCD (từ 14 tuổi *)"/>
-                        <TextField onAction="#luu" fx:id="oCccd" promptText="12 chữ số"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Ngày cấp CCCD"/>
-                        <DatePicker fx:id="oNgayCapCccd" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Nơi cấp CCCD"/>
-                        <TextField onAction="#luu" fx:id="oNoiCapCccd" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="2" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Nơi sinh"/>
-                        <TextField onAction="#luu" fx:id="oNoiSinh" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Quê quán"/>
-                        <TextField onAction="#luu" fx:id="oQueQuan" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Dân tộc"/>
-                        <TextField onAction="#luu" fx:id="oDanToc" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="3" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Tôn giáo"/>
-                        <TextField onAction="#luu" fx:id="oTonGiao" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="4" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Nghề nghiệp"/>
-                        <TextField onAction="#luu" fx:id="oNgheNghiep" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="4" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Nơi làm việc"/>
-                        <TextField onAction="#luu" fx:id="oNoiLamViec" promptText="Tùy chọn"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="4" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Loại cư trú *"/>
-                        <ComboBox fx:id="oLoaiCuTru" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="5" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Nơi thường trú (tạm trú *)"/>
-                        <TextField onAction="#luu" fx:id="oNoiThuongTru"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="5" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Tạm trú từ ngày (tạm trú *)"/>
-                        <DatePicker fx:id="oTamTruTu" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="5" GridPane.columnIndex="2">
-                        <Label styleClass="nhan-truong" text="Đến ngày (tạm trú *)"/>
-                        <DatePicker fx:id="oTamTruDen" maxWidth="Infinity"/>
-                    </VBox>
-                    <VBox styleClass="o-form" GridPane.rowIndex="6" GridPane.columnIndex="0">
-                        <Label styleClass="nhan-truong" text="Ghi chú"/>
-                        <TextField onAction="#luu" fx:id="oGhiChu" promptText="Tùy chọn"/>
-                    </VBox>
-                </GridPane>
-                <HBox styleClass="hang-nut">
-                    <Button fx:id="nutNhapLai" text="Hủy thêm" onAction="#nhapLai"/>
-                </HBox>
             </VBox>
-
-            <VBox styleClass="khung, gon" VBox.vgrow="ALWAYS">
-                <VBox styleClass="dau-khung">
-                    <Label text="DANH SÁCH THÀNH VIÊN TRONG HỘ" styleClass="tieu-de-khung"/>
-                    <Label fx:id="moTaBang" text="Theo hộ đang chọn ở trên; mặc định chỉ hiện người đang ở."
-                           styleClass="mo-ta-khung" wrapText="true"
-                   minHeight="-Infinity"/>
-                </VBox>
-                <HBox spacing="12" alignment="CENTER_LEFT">
-                    <CheckBox fx:id="oHienDaChuyenDi"
-                              text="Hiện cả người đã chuyển đi"
-                              onAction="#taiLaiThanhVien" minWidth="-Infinity"/>
-                    <Button fx:id="nutXem" text="Xem chi tiết"
-                            onAction="#xemChiTiet" minWidth="-Infinity"/>
-                    <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
-                            minWidth="-Infinity"/>
-                    <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi"
-                            onAction="#chuyenDiNhanKhau"
-                            styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
-                </HBox>
-                <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
-                       minHeight="-Infinity"/>
-                <TableView fx:id="bang" VBox.vgrow="ALWAYS" minHeight="220">
-                    <placeholder>
-                        <Label text="Chọn một hộ gia đình ở trên để xem thành viên."/>
-                    </placeholder>
-                    <columns>
-                        <TableColumn fx:id="cotHoTen" text="Họ và tên" prefWidth="166" minWidth="166" styleClass="cot-nhan-dien"/>
-                        <TableColumn fx:id="cotNgaySinh" text="Ngày sinh" prefWidth="118"/>
-                        <TableColumn fx:id="cotGioiTinh" text="Giới tính" prefWidth="81"/>
-                        <TableColumn fx:id="cotQuanHe" text="Quan hệ" prefWidth="97"/>
-                        <TableColumn fx:id="cotCccd" text="Số CCCD" prefWidth="140"/>
-                        <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú" prefWidth="100"/>
-                        <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường&#10;trú" prefWidth="180" minWidth="70" styleClass="cot-gian"/>
-                        <TableColumn fx:id="cotTrangThai" text="Trạng thái" prefWidth="144"/>
-                    </columns>
-                </TableView>
-            </VBox>
-        </VBox>
-    </ScrollPane>
+        </ScrollPane>
+        <!-- Đang xem danh sách và đang mở form: mỗi lúc một thanh kết. -->
+        <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
+            <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
+                   minHeight="-Infinity" maxWidth="Infinity"
+                   HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutXem" text="Xem chi tiết" onAction="#xemChiTiet"
+                    minWidth="-Infinity"/>
+            <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
+                    minWidth="-Infinity"/>
+            <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi" onAction="#chuyenDiNhanKhau"
+                    styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
+            <Button fx:id="nutMoForm" text="Thêm thành viên" onAction="#moFormThem"
+                    styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
+        <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
+            <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
+                   minHeight="-Infinity" maxWidth="Infinity"
+                   HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutNhapLai" text="Hủy thêm" onAction="#nhapLai"
+                    minWidth="-Infinity"/>
+            <Button fx:id="nutLuu" text="Lưu thành viên" onAction="#luu"
+                    styleClass="nut-chinh" minWidth="-Infinity"/>
+        </HBox>
+    </VBox>
 </VBox>
