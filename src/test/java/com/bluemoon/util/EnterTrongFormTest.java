@@ -35,7 +35,7 @@ class EnterTrongFormTest {
             int soO = 0;
             for (Element o : cacThe(goc, "TextField")) {
                 String ten = tep + " " + o.getAttribute("fx:id");
-                if (o.getAttribute("fx:id").equals("oTimKiem")) {
+                if (o.getAttribute("fx:id").startsWith("oTim")) {
                     assertEquals("", o.getAttribute("onAction"), ten);
                     continue;
                 }
