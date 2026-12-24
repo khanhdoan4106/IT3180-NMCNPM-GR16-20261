@@ -40,6 +40,7 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             + "p.nguoi_nop, t.ho_ten AS nguoi_thu, "
             + "p.thoi_diem, p.tong_tien, p.so_lan_in, p.da_huy, "
             + "th.ho_ten AS nguoi_huy, p.thoi_diem_huy, p.ly_do_huy, "
+            + "p.ghi_chu, "
             + "p.nguoi_thu AS nguoi_thu_id, "
             + "DATE(p.thoi_diem) = CURDATE() AS trong_ngay "
             + TU_BANG;
@@ -257,6 +258,7 @@ public class BienLaiDaoJdbc implements BienLaiDao {
                 rs.getInt("so_lan_in"), rs.getBoolean("da_huy"),
                 rs.getString("nguoi_huy"),
                 huy == null ? null : huy.toLocalDateTime(),
-                rs.getString("ly_do_huy"), cacKhoan);
+                rs.getString("ly_do_huy"), cacKhoan,
+                rs.getString("ghi_chu"));
     }
 }

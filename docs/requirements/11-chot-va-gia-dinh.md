@@ -129,5 +129,11 @@ Giả định 83–86 bổ sung ngày 24/12/2026, khi làm chắc Trang chính v
 
 83. **Thẻ "Còn nợ":** cộng mọi khoản bắt buộc chưa đóng của các tháng đã chốt, gồm thu hộ và hộ đã chuyển đi, nên bằng tổng cột Tổng nợ ở Tra cứu phí. Thủ quỹ xem được số tổng và số hộ nợ từ 3 tháng, không xem danh sách ở màn Hộ nợ đọng. Quản trị viên bấm thẻ thì màn Hộ nợ đọng mở ở mức từ 1 tháng để tổng khớp thẻ.
 84. **Nhắc chốt tháng bị bỏ quên (bổ sung cho giả định 15):** chỉ nhắc các tháng trong 6 tháng gần nhất, tính cả tháng này, và sau lần chốt đầu tiên. Chưa chốt lần nào thì chỉ nhắc tháng này. Nút mở màn Chốt công nợ ở tháng cũ nhất đang bị nhắc.
-85. **"Thu tất cả" (bổ sung cho AC-033):** hỏi lại một lần rồi lập phiếu ngay. Tiền quỹ đã gõ được tính cùng phiếu và ghi rõ trong hộp hỏi. Chưa chọn hình thức thanh toán thì báo ở ô đó, các khoản vẫn được chọn sẵn. Phiếu đứt mạng lúc lưu thì bấm lại chỉ để kiểm phiếu đó, không hỏi lần nữa.
+85. **"Thu tất cả" (bổ sung cho AC-033):** hỏi lại một lần rồi lập phiếu ngay. Tiền quỹ đã gõ được tính cùng phiếu và ghi rõ trong hộp hỏi. Chưa chọn hình thức thanh toán thì báo ở ô đó, các khoản vẫn được chọn sẵn. Lần nào bấm cũng hỏi, kể cả khi phiếu trước đứt mạng lúc lưu; phần mềm vẫn kiểm phiếu đó trước, đã lưu rồi thì không lập thêm.
 86. **Tháng đã chốt mà tổng phải nộp bằng 0** (vd mọi khoản được miễn) ghi "Không có khoản phải nộp", không ghi 0%.
+
+Giả định 87–89 bổ sung ngày 24/12/2026, khi kiểm từng nút, từng ô nhập.
+
+87. **Ghi chú phiếu thu:** xem lại ở chi tiết phiếu (màn Phiếu thu) và cột cuối tệp Excel Báo cáo thu, sau Hình thức. Không in lên biên lai vì mẫu biên lai đã chốt.
+88. **Xem chi tiết nhân khẩu:** chỉ xem, dùng được cả với người đã chuyển đi; ai mở được màn Nhân khẩu thì xem được, như quyền sửa.
+89. **"Cập nhật lúc":** là giờ trên máy người dùng của lần đọc dữ liệu thành công gần nhất. Đọc lỗi thì giữ giờ cũ.

@@ -90,6 +90,7 @@ public class TamTruTamVangController {
     @FXML private TableColumn<TamTruTamVang, String> cotLoai;
     @FXML private TableColumn<TamTruTamVang, String> cotTuNgay;
     @FXML private TableColumn<TamTruTamVang, String> cotDenNgay;
+    @FXML private TableColumn<TamTruTamVang, String> cotSoGiay;
     @FXML private TableColumn<TamTruTamVang, String> cotDiaChi;
     @FXML private TableColumn<TamTruTamVang, String> cotLyDo;
 
@@ -184,6 +185,9 @@ public class TamTruTamVangController {
         cotDenNgay.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().denNgay().format(NGAY)));
+        cotSoGiay.setCellValueFactory(d ->
+                new SimpleStringProperty(d.getValue().soGiay()));
+        CotBang.rutGonCoChuThich(cotSoGiay);
         cotDiaChi.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().diaChiTamVang()));

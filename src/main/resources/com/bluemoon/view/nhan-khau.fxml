@@ -183,6 +183,8 @@
                     <CheckBox fx:id="oHienDaChuyenDi"
                               text="Hiện cả người đã chuyển đi"
                               onAction="#taiLaiThanhVien" minWidth="-Infinity"/>
+                    <Button fx:id="nutXem" text="Xem chi tiết"
+                            onAction="#xemChiTiet" minWidth="-Infinity"/>
                     <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
                             minWidth="-Infinity"/>
                     <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi"

@@ -202,7 +202,7 @@ class PhieuThuDaoJdbcIT {
                 "Nguyễn Văn A", khoanXeId, "Phí gửi xe máy",
                 CachTinhPhi.THEO_XE_MAY, new BigDecimal("70.00"),
                 BigDecimal.valueOf(70000), 2, BigDecimal.valueOf(140000),
-                BigDecimal.valueOf(140000), null, null, null)), thuNgan,
+                BigDecimal.valueOf(140000), null, null, null, null)), thuNgan,
                 "Công nợ tháng 11/2026", kq -> "Tạo phí gửi xe");
         PhaiNop phiXe = phaiNopDao.danhSachTheoThang(thang).get(0);
         PhieuThu phieu = dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(

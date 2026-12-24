@@ -411,6 +411,7 @@ public class DongGopController {
             PhieuThu phieu = service.ghiDongGop(ho.id(), soTien,
                     oHinhThuc.getValue(), oNguoiNop.getText(),
                     oGhiChu.getText());
+            phieuCuaForm = null;
             xoaFormDaLuu();
             hienTrangThai();
             hienThanhCong("Đã lưu phiếu " + phieu.soBienLai() + " cho hộ "

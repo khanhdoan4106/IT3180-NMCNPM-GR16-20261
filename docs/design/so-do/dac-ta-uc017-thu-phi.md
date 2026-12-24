@@ -40,7 +40,7 @@
 ## Luồng thay thế và ngoại lệ
 
 - **1a.** Hộ không còn khoản nào chưa đóng: View hiển thị "Hộ không còn khoản cần đóng" và không cho xác nhận. Kết thúc.
-- **3a.** Thu tất cả: người dùng chọn hình thức thanh toán rồi nhấn "Thu tất cả" thay cho bước 1 và "Xác nhận thu". View chọn hết các khoản; Controller kiểm tra như bước 4 rồi hỏi lại, ghi hộ, số khoản, tiền quỹ nếu có, tổng tiền, hình thức. Đồng ý thì sang bước 5. Bấm Hủy thì không lưu gì, các khoản vẫn được chọn; quay lại bước 3.
+- **3a.** Thu tất cả: người dùng chọn hình thức thanh toán rồi nhấn "Thu tất cả" thay cho bước 1 và "Xác nhận thu". View chọn hết các khoản; Controller kiểm tra như bước 4 rồi hỏi lại, ghi hộ, số khoản, tiền quỹ nếu có, tổng tiền, hình thức. Lần nào cũng hỏi, kể cả khi phiếu trước đứt mạng lúc lưu. Đồng ý thì sang bước 5. Bấm Hủy thì không lưu gì, các khoản vẫn được chọn; quay lại bước 3.
 - **4a.** Chưa chọn khoản nào: Controller không gọi Service; View yêu cầu chọn khoản. Quay lại bước 1.
 - **4b.** Chưa chọn hình thức thanh toán: Controller không gọi Service; View báo lỗi ở ô hình thức thanh toán (AC-038). Quay lại bước 3.
 - **5a.** Người dùng chưa đăng nhập hoặc vai trò không được dùng màn Thu phí: Service từ chối, không ghi dữ liệu; View hiển thị câu báo. Kết thúc.

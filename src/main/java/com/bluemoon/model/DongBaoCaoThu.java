@@ -14,6 +14,7 @@ import java.util.Map;
  * @param tienTheoKhoan số tiền theo mã khoản thu
  * @param tongTien tổng tiền phiếu
  * @param thoiDiem ngày giờ thu
+ * @param ghiChu ghi chú của phiếu, {@code null} khi để trống
  */
 public record DongBaoCaoThu(
         int stt,
@@ -23,5 +24,6 @@ public record DongBaoCaoThu(
         Map<Integer, BigDecimal> tienTheoKhoan,
         BigDecimal tongTien,
         LocalDateTime thoiDiem,
-        HinhThucThanhToan hinhThuc) {
+        HinhThucThanhToan hinhThuc,
+        String ghiChu) {
 }

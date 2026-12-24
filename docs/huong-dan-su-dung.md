@@ -86,6 +86,7 @@ Cách dùng chung cho mọi màn:
 - Danh sách trống vì từ khóa không khớp thì xóa chữ trong ô tìm kiếm để xem
   lại tất cả.
 - Nhiều người cùng dùng: bấm **Tải lại** để thấy dữ liệu người khác vừa ghi.
+  Chữ **Cập nhật lúc** cạnh nút là giờ của lần tải gần nhất.
 - Ngày ghi dạng `22/12/2026`.
 
 ## 2. Việc cần làm mỗi tháng
@@ -131,6 +132,8 @@ diện tích mới.
    đủ 14 tuổi phải có số CCCD 12 chữ số.
 3. Sửa: chọn người trong danh sách, bấm **Sửa**, đổi thông tin rồi bấm **Lưu
    thay đổi**. Không sửa nữa thì bấm **Hủy sửa**.
+4. Chỉ muốn xem lý lịch (nơi sinh, quê quán, nghề nghiệp, ngày cấp CCCD…): chọn
+   người, bấm **Xem chi tiết**. Dùng được cả với người đã chuyển đi.
 
 Không nhớ người đó ở căn nào thì gõ họ tên hoặc số CCCD (ít nhất 2 ký tự, không
 cần dấu) vào ô **Tìm người trong cả tòa nhà** ở đầu màn, rồi bấm vào tên: phần
@@ -242,7 +245,8 @@ nhập thu hộ, in thông báo và thu phí của tháng đó.
   khoản thu.
 - Sửa tiền của một hộ, ví dụ miễn giảm: chọn khoản, bấm **Sửa số tiền**, nhập
   số mới và lý do, bấm **Lưu số tiền**. Giảm tiền thì bắt buộc ghi lý do. Nhập 0
-  nếu miễn hẳn.
+  nếu miễn hẳn. Khoản đã sửa có dấu "Đã sửa" dưới tên khoản; chọn khoản đó để
+  biết ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
 - Khoản đã thu tiền thì phải hủy phiếu thu trước khi sửa.
 
 ## 8. Nhập thu hộ điện, nước, internet
@@ -309,7 +313,8 @@ Thu tiền ở tab **Thu khoản bắt buộc**:
 5. Đối chiếu hộ và **Tổng phiếu** với số tiền nhận được, rồi bấm **Xác nhận
    thu**. Hộ nộp hết thì bấm **Thu tất cả**, đọc lại hộ, số khoản, tổng tiền,
    hình thức trong hộp hỏi rồi bấm nút **Thu …**; công nợ của hộ về 0. Bấm
-   **Hủy** thì chưa lưu gì.
+   **Hủy** thì chưa lưu gì. Lần nào bấm **Thu tất cả** phần mềm cũng hỏi như
+   vậy, kể cả khi lần trước mất mạng lúc lưu.
 
 ![Thu khoản bắt buộc](anh/huong-dan-su-dung/thu-khoan.png)
 
@@ -343,7 +348,7 @@ Một hộ đóng nhiều lần cho cùng một quỹ được; phần mềm c�
 Mở **Phiếu thu**: màn hiện phiếu của tháng này. Chọn tháng khác hoặc **Tất cả các
 tháng**, lọc theo trạng thái, hình thức thanh toán, hoặc gõ mã căn hộ. Gõ số
 biên lai thì phần mềm tìm trong mọi tháng. Danh sách dài thì bấm **Xem thêm**.
-Chọn một phiếu để thấy người nộp, từng khoản đã thu; phiếu đã hủy còn ghi ai
+Chọn một phiếu để thấy người nộp, ghi chú, từng khoản đã thu; phiếu đã hủy còn ghi ai
 hủy, lúc nào, vì sao.
 
 ![Màn Phiếu thu](anh/huong-dan-su-dung/phieu-thu.png)
@@ -392,7 +397,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 
 Trong tệp Excel, mỗi phiếu thu là một dòng, mỗi khoản thu là một cột, có dòng
 tổng. Phiếu đã hủy không được tính. Tiền thu hộ nằm ở mục "Thu hộ" riêng vì
-không phải tiền của chung cư. Cuối tệp có mục "Đối chiếu quỹ": Tổng đã nhận
+không phải tiền của chung cư. Hai cột cuối là hình thức và ghi chú của phiếu.
+Cuối tệp có mục "Đối chiếu quỹ": Tổng đã nhận
 bằng tổng của hai mục trên cộng lại.
 
 ## 14. Tài khoản và nhật ký

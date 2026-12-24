@@ -1,6 +1,7 @@
 package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.LocPhieuThu;
@@ -42,12 +43,23 @@ class BienLaiControllerTest {
                         BigDecimal.ZERO)));
     }
 
+    /** Ghi chú nhập lúc thu phải đọc lại được ở chi tiết phiếu. */
+    @Test
+    void moTaChiTietGhiCaGhiChu() {
+        BienLai phieu = new BienLai(1, "PT-2026-00012", "A0601", null,
+                "TIEN_MAT", null, "Trần Thị B", 2, true,
+                LocalDateTime.of(2026, 12, 15, 9, 0), BigDecimal.ONE, 0,
+                false, null, null, null, List.of(), "Hẹn nộp nốt 20/12");
+        assertTrue(BienLaiController.moTaChiTiet(phieu)
+                .endsWith("Đã in 0 lần. Ghi chú: Hẹn nộp nốt 20/12"));
+    }
+
     private static BienLai phieu(String hinhThuc, String nguoiNop,
             BigDecimal tong) {
         return new BienLai(1, "PT-2026-00012", "A0601", "Lê Văn C",
                 hinhThuc, nguoiNop, "Trần Thị B", 2, true,
                 LocalDateTime.of(2026, 12, 15, 9, 0), tong, 0,
-                false, null, null, null, List.of());
+                false, null, null, null, List.of(), null);
     }
 
     @Test
@@ -56,7 +68,7 @@ class BienLaiControllerTest {
                 "TIEN_MAT", null, "Trần Thị B", 2, true,
                 LocalDateTime.of(2026, 12, 15, 9, 0),
                 new BigDecimal("864000"), 0, false, null, null, null,
-                List.of());
+                List.of(), null);
 
         assertEquals("Phiếu PT-2026-00012 của căn hộ A0601\nSố tiền: 864.000 đ",
                 BienLaiController.moTaPhieuHuy(phieu));

@@ -19,7 +19,6 @@
                    styleClass="mo-ta-trang" wrapText="true"
                    minHeight="-Infinity"/>
         </VBox>
-        <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
         <Button fx:id="nutIn" text="Xem trước / In biên lai"
                 onAction="#xemTruocVaIn" styleClass="nut-chinh"
                 disable="true" minWidth="-Infinity"/>
@@ -51,6 +50,7 @@
                     <Label fx:id="nhanSoDong" styleClass="so-dong" minWidth="-Infinity"/>
                     <Button fx:id="nutXemThem" text="Xem thêm" onAction="#xemThem"
                             minWidth="-Infinity" visible="false"/>
+                    <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
                 </HBox>
                 <Label fx:id="ghiChuPhieu" styleClass="chu-goi-y" wrapText="true"
                        minHeight="-Infinity"/>

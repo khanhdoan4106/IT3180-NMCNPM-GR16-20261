@@ -6,10 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -17,6 +21,16 @@ import org.junit.jupiter.api.Test;
  * ô tiền khác ({@link SoTien}). Không mở cửa sổ JavaFX.
  */
 class ChotCongNoControllerTest {
+
+    @Test
+    void cauChotLaiGhiSoHoCoKhoanMoi() {
+        assertEquals("Đã chốt công nợ tháng 12/2026: tạo 3 khoản phải nộp "
+                + "cho 1 hộ, giữ nguyên 150 khoản đã có. Tổng phải nộp của "
+                + "tháng 50.000.000 đ.", ChotCongNoController.cauDaChot(
+                        new KetQuaChotCongNo(7, LocalDate.of(2026, 12, 1), 1,
+                                3, 150, new BigDecimal("50000000"),
+                                List.of())));
+    }
 
     @Test
     void soHopLeKhongBaoLoi() {
@@ -99,7 +113,7 @@ class ChotCongNoControllerTest {
         BigDecimal so = new BigDecimal(donGia);
         return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1, "Khoản",
                 cachTinh, new BigDecimal("75.50"), so, soLuong, so, so,
-                null, null, null);
+                null, null, null, null);
     }
 
     /** Hộp hỏi phải nêu tháng và việc không bỏ chốt được. */
@@ -148,6 +162,33 @@ class ChotCongNoControllerTest {
                 "Phí dịch vụ", CachTinhPhi.THEO_DIEN_TICH,
                 new BigDecimal("68.50"), new BigDecimal("7000"), 1,
                 new BigDecimal("479500"), new BigDecimal(soTien), null,
-                null, ghiChu);
+                null, ghiChu, null);
+    }
+
+    /** Khoản đã sửa nhận ra được trong bảng và nói rõ ai sửa, bao nhiêu. */
+    @Test
+    void khoanDaSuaGhiAiSuaTuBaoNhieuThanhBaoNhieu() {
+        PhaiNop chuaSua = khoan("479500", null);
+        assertNull(ChotCongNoController.nhanDaSua(chuaSua));
+        assertEquals("", ChotCongNoController.cauDaSua(chuaSua));
+
+        PhaiNop daSua = daSua("411000", "Hộ mới về ở");
+        assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(daSua));
+        assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, từ 479.500 đ "
+                + "thành 411.000 đ", ChotCongNoController.cauDaSua(daSua));
+
+        PhaiNop veGoc = daSua("479500", null);
+        assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(veGoc));
+        assertEquals(". Lê Văn Bình sửa lúc 24/12/2026 09:05, số tiền bằng "
+                + "tiền gốc 479.500 đ", ChotCongNoController.cauDaSua(veGoc));
+    }
+
+    private static PhaiNop daSua(String soTien, String ghiChu) {
+        return new PhaiNop(1, 1, 1, "A0601", "Nguyễn Thị Lan", 1,
+                "Phí dịch vụ", CachTinhPhi.THEO_DIEN_TICH,
+                new BigDecimal("68.50"), new BigDecimal("7000"), 1,
+                new BigDecimal("479500"), new BigDecimal(soTien), 2,
+                LocalDateTime.of(2026, 12, 24, 9, 5), ghiChu,
+                "Lê Văn Bình");
     }
 }

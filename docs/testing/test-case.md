@@ -611,6 +611,21 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-07 | Thu tất cả | Hộ nợ nhiều khoản, có gõ tiền quỹ | Chọn hình thức, bấm "Thu tất cả"; bấm Hủy, rồi làm lại và đồng ý | Hủy thì không lưu gì; đồng ý thì một phiếu đủ khoản và quỹ, công nợ về 0 | AC-033, AC-072 | `ThuTienControllerTest`, `PhieuThuDaoJdbcIT` |
 | TC-08 | Ba tab cùng dữ liệu | Phiếu nhập dở ở một tab | Lập phiếu ở tab này, chuyển sang tab kia | Tab kia đúng ngay; phiếu nhập dở còn nguyên | – | Chạy tay |
 | TC-09 | Thu tiền hộ này | Hộ còn nợ, hộ hết nợ | Chọn ở Tra cứu phí, bấm nút | Mở tab thu với hộ đã chọn; hết nợ thì nút mờ, có câu nói vì sao | – | `TraCuuPhiControllerTest` |
+| TC-10 | Thu tất cả sau khi đứt mạng | Phiếu hộ A đứt mạng lúc lưu | (a) Lưu lại được rồi Thu tất cả hộ B; (b) chuyển ngay sang hộ B rồi Thu tất cả; bấm Hủy ở hộp hỏi | Luôn hỏi trước; bấm Hủy thì không có phiếu nào của hộ B; phiếu hộ A đã lưu rồi thì không lập thêm | Giả định 85 | `ThuTatCaTest`, `DongGopDutMangTest` |
+
+### 3.13. Nút và ô nhập có tác dụng
+
+| Mã | Tên | Dữ liệu | Các bước | Kết quả mong đợi | AC | Test tự động |
+|---|---|---|---|---|---|---|
+| NT-01 | Mọi nút có xử lý | Mọi tệp FXML | – | Nút nào cũng gắn việc; hàm khai báo đều có thật | – | `NutCoXuLyTest` |
+| NT-02 | Mọi mục menu có màn thật | `ManHinh` | – | Tệp FXML của từng mục mở được | – | `ManHinhTest` |
+| NT-03 | Ghi chú phiếu thu | Phiếu có và không có ghi chú | Chọn phiếu; xuất Báo cáo thu | Thấy ghi chú ở chi tiết và cột cuối tệp Excel | Giả định 87 | `TraCuuDayDuIT.ghiChuPhieuDocLaiDuocODanhSachVaChiTiet`, `BienLaiControllerTest`, `XuatExcelTest` |
+| NT-04 | Xem chi tiết nhân khẩu | Người đang ở, người đã chuyển đi | Chọn người, bấm "Xem chi tiết" | Thấy đủ lý lịch, ô trống ghi "–" | Giả định 88 | `ChiTietNhanKhauTest`, `SuaNhanKhauIT.xemLaiLyLichCuaNguoiDaChuyenDi` |
+| NT-05 | Giờ cập nhật | Có mạng, mất mạng | Bấm "Tải lại" | Giờ đổi; mất mạng thì có câu lỗi, giờ giữ nguyên | Giả định 89 | `NutCoXuLyTest`; mất mạng chạy tay |
+| NT-06 | Khoản đã sửa tiền | Khoản sửa từ 362.500 đ | Mở Chốt công nợ ở cửa sổ 1120×645, chọn dòng | Thấy dấu "Đã sửa" dưới tên khoản mà không cuộn ngang; câu trên bảng nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu | AC-025 | `ChotCongNoIT.ac025_*`, `ChotCongNoControllerTest`, `DauDaSuaTest` |
+| NT-07 | Chọn ngày trên lịch | Nhật ký thao tác | Bấm một ngày ở lịch của "Đến ngày" | Ô đổi ngày, danh sách lọc theo ngày đó | – | `OLocTest.chonNgayTrenLichThiLocTheoNgayMoi` |
+| NT-08 | Lọc sau khi Tải lại | Phiếu thu, Nhật ký | Bấm "Tải lại", chọn "Tất cả các tháng", "Mọi người" | Danh sách đổi theo | – | `OLocTest.phieuThuTaiLaiRoiChonTatCaCacThangThiDanhSachDoi`, `OLocTest.nhatKyTaiLaiRoiChonMoiNguoiThiDanhSachDoi` |
+| NT-09 | Chọn khoản thu hộ | Danh mục khoản thu | Chọn một khoản thu hộ | Câu dưới bảng chỉ sang màn Nhập thu hộ | – | `DanhMucKhoanThuControllerTest` |
 
 ## 4. Kiểm thử hộp trắng
 
@@ -888,7 +903,7 @@ bằng tay vì đó là việc màn hình không có nút sửa, xóa.
 | US-006 | AC-020 | Trùng tên trong cùng đợt thì báo | `KhoanPhiServiceTest.ac020_trungTenTrongCungDotBiChan`; `KhoanPhiDaoJdbcIT.tonTaiTenTrongDot` | |
 | US-006 | AC-021 | Không nhập số tiền cố định vẫn lưu được | `KhoanPhiServiceTest.ac021_khoanTuNguyenKhongNhapSoTienCoDinhVanLuuDuoc` | |
 | US-009 | AC-027 | Chốt công nợ tạo khoản cho mọi hộ đang ở | `ChotCongNoServiceTest.ac027_taoKhoanChoMoiHoDangOVaMoiKhoanBatBuoc`, `giaDinh32_chotBuThangCuChiTinhHoVaKhoanCoTrongThang`; `ChotCongNoIT.chotTaoKhoanChoHoDangOVaBoQuaHoDaChuyenDi` | Màn Chốt công nợ: chốt tháng hiện tại, bảng hiện đủ khoản của các hộ đang ở |
-| US-009 | AC-028 | Chốt lại cùng tháng không tạo trùng | `ChotCongNoServiceTest.ac028_chotLaiCungThangKhongTaoTrung`, `chotLaiChiBoSungHoMoiChuyenDen`; `ChotCongNoIT.chotTrungThangKhongTaoTrung`, `csdlChanTrungThangVaTrungKhoan` | Bấm "Chốt công nợ" lần hai: báo đã chốt đủ, không có khoản mới |
+| US-009 | AC-028 | Chốt lại cùng tháng không tạo trùng | `ChotCongNoServiceTest.ac028_chotLaiCungThangKhongTaoTrung`, `chotLaiChiBoSungHoMoiChuyenDen`, `chotLaiChiDemHoCoKhoanMoi`; `ChotCongNoIT.chotTrungThangKhongTaoTrung`, `chotLaiChiDemHoCoKhoanMoi`, `csdlChanTrungThangVaTrungKhoan` | Bấm "Chốt công nợ" lần hai: báo đã chốt đủ, không có khoản mới |
 | US-009 | AC-029 | Hộ chưa có diện tích bị bỏ qua, có cảnh báo | `ChotCongNoServiceTest.ac029_hoChuaCoDienTichBiBoQuaVaCanhBao` | |
 | US-008 | AC-025 | Khoản chưa thanh toán thì lưu giá trị mới | `ChotCongNoServiceTest.ac025_suaSoTienLuuGiaTriMoiVaGiuSoTienGoc`, `giaDinh33_suaVe0dVaSuaLaiLonHon0d`, `giaDinh51_thuQuyDuocSuaSoTien`, `suaSoTienKhongHopLeBiTuChoi`; `ChotCongNoIT.ac025_suaSoTienGiuSoTienGocVaGhiNhatKy`; `ChotCongNoControllerTest` (mục 3.4) | |
 | US-008 | AC-026 | Khoản đã có thanh toán thì từ chối, yêu cầu hủy phiếu thu trước | `ChotCongNoServiceTest.ac026_khoanDaCoThanhToanBiTuChoiVaYeuCauHuyPhieuTruoc`, `ac026_sauKhiHuyPhieuThuDuocSuaLai`; `ChotCongNoIT.ac026_khoanDaCoPhieuThuBiChanVaHuyPhieuXongDuocSua` | ST-10, ST-11 (mục 3.4); UAT F19 |

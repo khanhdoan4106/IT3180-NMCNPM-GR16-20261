@@ -90,6 +90,20 @@ class SuaNhanKhauIT {
     }
 
     @Test
+    void xemLaiLyLichCuaNguoiDaChuyenDi() throws SQLException {
+        dao.suaNhanKhau(conId, yeuCau("Con", "CON", "001200000002", LY_LICH),
+                quanTri);
+        try (Connection kn = nguon.moKetNoi();
+                Statement lenh = kn.createStatement()) {
+            lenh.executeUpdate("UPDATE nhan_khau SET trang_thai = "
+                    + "'DA_CHUYEN_DI' WHERE id = " + conId);
+        }
+
+        assertEquals(LY_LICH,
+                dao.layThongTin(conId).orElseThrow().lyLich());
+    }
+
+    @Test
     void khongThayDoiThiKhongGhi() throws SQLException {
         int nhatKy = dem("SELECT COUNT(*) FROM nhat_ky");
 

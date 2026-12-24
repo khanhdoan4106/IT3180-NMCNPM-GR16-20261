@@ -50,13 +50,14 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
             + "kp.ten AS ten_khoan, kp.cach_tinh, pn.dien_tich, pn.don_gia, "
             + "pn.so_luong, "
             + "pn.so_tien_goc, pn.so_tien, pn.nguoi_sua, pn.ngay_sua, "
-            + "pn.ghi_chu, dt.thang "
+            + "pn.ghi_chu, ts.ho_ten AS ten_nguoi_sua, dt.thang "
             + "FROM phai_nop pn "
             + "JOIN dot_thu dt ON dt.id = pn.dot_thu_id "
             + "JOIN ho_gia_dinh h ON h.id = pn.ho_id "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
             + "LEFT JOIN nhan_khau ch ON ch.ho_id = h.id "
-            + " AND ch.quan_he = 'CHU_HO' AND ch.trang_thai = 'DANG_O' ";
+            + " AND ch.quan_he = 'CHU_HO' AND ch.trang_thai = 'DANG_O' "
+            + "LEFT JOIN tai_khoan ts ON ts.id = pn.nguoi_sua ";
 
     private static final String SQL_THEO_THANG = SQL_CHON_PHAI_NOP
             + "WHERE dt.thang = ? "
@@ -383,7 +384,8 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                 kq.getBigDecimal("so_tien_goc"), kq.getBigDecimal("so_tien"),
                 nguoiSuaHoacNull,
                 ngaySua == null ? null : ngaySua.toLocalDateTime(),
-                kq.getString("ghi_chu"));
+                kq.getString("ghi_chu"),
+                kq.getString("ten_nguoi_sua"));
     }
 
     private record DongVaThang(PhaiNop phaiNop, LocalDate thang) {

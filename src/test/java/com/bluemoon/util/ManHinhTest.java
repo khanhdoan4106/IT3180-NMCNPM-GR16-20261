@@ -17,11 +17,10 @@ class ManHinhTest {
     void tepFxmlKhaiBaoDeuCo() {
         for (ManHinh manHinh : ManHinh.values()) {
             String tep = manHinh.getTepFxml();
-            if (tep != null) {
-                assertNotNull(ManHinh.class.getResource(
-                        "/com/bluemoon/view/" + tep),
-                        manHinh + ": không có tệp view/" + tep);
-            }
+            assertNotNull(tep, manHinh + ": chưa khai báo tệp FXML");
+            assertNotNull(ManHinh.class.getResource(
+                    "/com/bluemoon/view/" + tep),
+                    manHinh + ": không có tệp view/" + tep);
         }
     }
 

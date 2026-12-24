@@ -60,6 +60,6 @@ class TraCuuDayDuTest {
 
     private static DongBaoCaoThu phieu(int stt, HinhThucThanhToan cach) {
         return new DongBaoCaoThu(stt, "PT-2026-0000" + stt, "A0601",
-                "Lê Văn C", Map.of(), BigDecimal.ONE, LUC, cach);
+                "Lê Văn C", Map.of(), BigDecimal.ONE, LUC, cach, null);
     }
 }

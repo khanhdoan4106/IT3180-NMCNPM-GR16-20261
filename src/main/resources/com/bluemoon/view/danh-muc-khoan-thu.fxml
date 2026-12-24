@@ -9,6 +9,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
@@ -91,10 +92,11 @@
                            styleClass="mo-ta-khung" wrapText="true"
                    minHeight="-Infinity"/>
                 </VBox>
-                <HBox spacing="12" alignment="CENTER_LEFT">
+                <FlowPane hgap="12" vgap="8" alignment="CENTER_LEFT">
                     <TextField fx:id="oTimKiem"
                                promptText="Tìm theo tên khoản thu..."
-                               onKeyReleased="#timKiem" HBox.hgrow="ALWAYS"/>
+                               prefWidth="300" minWidth="204"
+                               onKeyReleased="#timKiem"/>
                     <Label fx:id="nhanSoDong" styleClass="so-dong"
                            minWidth="-Infinity"/>
                     <Button text="Tải lại" onAction="#taiLai"
@@ -103,7 +105,7 @@
                             minWidth="-Infinity"/>
                     <Button fx:id="nutDongMo" text="Đóng khoản"
                             onAction="#dongMoKhoan" minWidth="-Infinity"/>
-                </HBox>
+                </FlowPane>
                 <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
                        minHeight="-Infinity"/>
                 <TableView fx:id="bangKhoanThu" VBox.vgrow="ALWAYS" prefHeight="320"

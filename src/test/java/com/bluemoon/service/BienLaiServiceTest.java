@@ -108,7 +108,7 @@ class BienLaiServiceTest {
                 "TIEN_MAT",
                 "Nguyễn Văn A", "Trần Thị B", 2, true,
                 LocalDateTime.of(2026, 12, 14, 9, 0), tong, soLanIn, daHuy,
-                null, null, null, List.of());
+                null, null, null, List.of(), null);
     }
 
     @Test
@@ -132,7 +132,7 @@ class BienLaiServiceTest {
         return new BienLai(1, "PT-2026-00001", "A-101", "Lê Văn C",
                 "TIEN_MAT", null, "Trần Thị B", nguoiThuId, trongNgay,
                 LocalDateTime.of(2026, 12, 14, 9, 0), BigDecimal.ONE, 0,
-                false, null, null, null, List.of());
+                false, null, null, null, List.of(), null);
     }
 
     @Test

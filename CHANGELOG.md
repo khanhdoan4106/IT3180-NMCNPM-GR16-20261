@@ -25,6 +25,15 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Nhắc chốt cả các tháng bị bỏ quên trong 6 tháng gần nhất, nút mở đúng tháng
   (giả định 84).
 - Tra cứu phí: nút "Thu tiền hộ này" mở tab thu tiền với hộ đã chọn sẵn.
+- Ghi chú của phiếu thu xem lại được ở chi tiết phiếu và cột cuối tệp Excel Báo
+  cáo thu (giả định 87).
+- Nhân khẩu: nút "Xem chi tiết" cho xem đủ lý lịch, kể cả người đã chuyển đi (giả
+  định 88).
+- "Cập nhật lúc …" cạnh mọi nút "Tải lại" (giả định 89).
+- Chốt công nợ: khoản đã sửa tiền có dấu "Đã sửa" dưới tên khoản, thấy được ở
+  cửa sổ nhỏ nhất; chọn dòng thì thấy ai sửa, lúc nào, từ bao nhiêu thành bao
+  nhiêu.
+- Tạm trú, tạm vắng có cột Số giấy; Quản lý tài khoản có cột Số điện thoại.
 - Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, số biên lai tìm
   trong mọi tháng; có cột Hình thức và khung chi tiết phiếu. Bỏ mức chặn 500
   phiếu, danh sách tải từng phần (giả định 80).
@@ -62,9 +71,20 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
+- Chốt lại công nợ: câu báo ghi đúng số hộ có khoản mới, không ghi mọi hộ đang
+  ở.
+- "Thu tất cả" lần nào cũng hỏi trước khi lập phiếu. Trước đây sau một lần đứt
+  mạng lúc lưu, các lần bấm sau lập phiếu ngay không hỏi, kể cả với hộ khác.
 Các lỗi chọn từ lượt kiểm tra toàn ứng dụng sau v2.0.1; không đổi cấu trúc
 CSDL.
 
+- Nhật ký thao tác: chọn ngày trên lịch thì ô đổi ngày và danh sách lọc theo;
+  trước đó ô giữ nguyên ngày cũ (`Ngay`).
+- Phiếu thu, Nhật ký: bấm "Tải lại" rồi chọn "Tất cả các tháng" hoặc "Mọi người"
+  thì danh sách đổi theo; trước đó không có gì xảy ra
+  (`GiaoDienChung.napMuc`).
+- Danh mục khoản thu: chọn khoản thu hộ thì chỉ đúng chỗ sửa là màn Nhập thu hộ.
+- Bỏ trang "Chức năng này đang được xây dựng": mọi mục menu đều có màn thật.
 - "Thu tất cả" lập phiếu thật: hỏi lại hộ, số khoản, tổng tiền, hình thức rồi
   lưu, công nợ về 0 (AC-033). Trước đây nút chỉ đánh dấu các khoản (giả định
   85).

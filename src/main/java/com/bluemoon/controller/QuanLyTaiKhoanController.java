@@ -48,6 +48,8 @@ public class QuanLyTaiKhoanController {
     @FXML
     private TableColumn<TaiKhoan, String> cotHoTen;
     @FXML
+    private TableColumn<TaiKhoan, String> cotSoDienThoai;
+    @FXML
     private TableColumn<TaiKhoan, String> cotVaiTro;
     @FXML
     private TableColumn<TaiKhoan, String> cotTrangThai;
@@ -70,6 +72,7 @@ public class QuanLyTaiKhoanController {
     private void initialize() {
         cot(cotTenDangNhap, TaiKhoan::tenDangNhap);
         cot(cotHoTen, TaiKhoan::hoTen);
+        cot(cotSoDienThoai, TaiKhoan::soDienThoai);
         cot(cotVaiTro, tk -> tk.vaiTro().getTen());
         cot(cotTrangThai, QuanLyTaiKhoanController::trangThai);
         NhanTrangThai.gan(cotTrangThai);

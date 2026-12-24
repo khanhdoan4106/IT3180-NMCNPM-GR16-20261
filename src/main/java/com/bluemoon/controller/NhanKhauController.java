@@ -60,6 +60,9 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
 
@@ -77,6 +80,9 @@ public class NhanKhauController {
     private static final String MO_TA_SUA = "Các ô có dấu * là bắt buộc; ô "
             + "ghi (tạm trú), (từ 14 tuổi) chỉ bắt buộc khi đúng trường "
             + "hợp đó. Đợt tạm trú, tạm vắng không sửa ở đây.";
+    /** Hộp chi tiết: số cột và bề rộng, vừa cửa sổ 1120×645. */
+    private static final int SO_COT_CHI_TIET = 3;
+    private static final double RONG_CHI_TIET = 720;
     private static final DateTimeFormatter NGAY =
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
@@ -124,6 +130,7 @@ public class NhanKhauController {
     @FXML private Button nutMoForm;
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
+    @FXML private Button nutXem;
     @FXML private Button nutSua;
     @FXML
     private Button nutChuyenDi;
@@ -199,15 +206,24 @@ public class NhanKhauController {
         BooleanBinding khongThaoTacDuoc = Bindings.createBooleanBinding(
                 () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
                 bang.getSelectionModel().selectedItemProperty());
+        nutXem.disableProperty().bind(bang.getSelectionModel()
+                .selectedItemProperty().isNull());
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
         GiaoDienChung.goiYChon(goiYChon, bang, nk -> nk == null
-                ? "Chọn một người trong danh sách để sửa hoặc đánh dấu "
-                        + "chuyển đi."
+                ? "Chọn một người trong danh sách để xem chi tiết, sửa hoặc "
+                        + "đánh dấu chuyển đi."
                 : suaDuoc(nk) ? "Đang chọn " + nk.hoTen()
                         + GiaoDienChung.CACH_SUA
-                : nk.hoTen() + " đã chuyển đi, chỉ xem được.");
-        GiaoDienChung.khiNhapDupDong(bang, this::suaNhanKhau);
+                : nk.hoTen() + " đã chuyển đi. Nhấp đúp hoặc nhấn "
+                        + "Enter để xem chi tiết.");
+        GiaoDienChung.khiNhapDupDong(bang, () -> {
+            if (suaDuoc(bang.getSelectionModel().getSelectedItem())) {
+                suaNhanKhau();
+            } else {
+                xemChiTiet();
+            }
+        });
         GiaoDienChung.ganSoDong(moTaBang, bang, "người");
         // Ô chọn hộ dùng để xem danh sách, không phải dữ liệu nhập.
         nhapDo = FormNhapDo.theoDoi(cacO.values().stream()
@@ -486,6 +502,86 @@ public class NhanKhauController {
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
+    }
+
+    /** Xem đủ lý lịch của người đang chọn, kể cả người đã chuyển đi. */
+    @FXML
+    private void xemChiTiet() {
+        NhanKhau nk = bang.getSelectionModel().getSelectedItem();
+        if (nk == null) {
+            return;
+        }
+        anThongBao();
+        try {
+            hienChiTiet(nk, nkService.layThongTin(nk.id()));
+        } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
+            hienLoi(loi.getMessage());
+        }
+    }
+
+    private void hienChiTiet(NhanKhau nk, YeuCauThemNhanKhau tt) {
+        Dialog<Void> hopThoai = new Dialog<>();
+        hopThoai.setTitle("Chi tiết nhân khẩu");
+        hopThoai.getDialogPane().getButtonTypes().add(
+                new ButtonType("Đóng", ButtonBar.ButtonData.CANCEL_CLOSE));
+        HopThoai.ganKieu(hopThoai);
+        GridPane luoi = new GridPane();
+        luoi.getStyleClass().add("luoi-form");
+        for (int i = 0; i < SO_COT_CHI_TIET; i++) {
+            ColumnConstraints cot = new ColumnConstraints();
+            cot.setPercentWidth(100.0 / SO_COT_CHI_TIET);
+            luoi.getColumnConstraints().add(cot);
+        }
+        int o = 0;
+        for (Map.Entry<String, String> muc : chiTiet(tt).entrySet()) {
+            Label giaTri = new Label(muc.getValue());
+            giaTri.getStyleClass().add("gia-tri-chi-xem");
+            giaTri.setWrapText(true);
+            giaTri.setMinHeight(Region.USE_PREF_SIZE);
+            luoi.add(oForm(muc.getKey(), giaTri), o % SO_COT_CHI_TIET,
+                    o / SO_COT_CHI_TIET);
+            o++;
+        }
+        VBox noiDung = new VBox(HopThoai.phanDau(nk.hoTen(),
+                suaDuoc(nk) ? "Đang ở, chỉ xem."
+                        : "Đã chuyển đi, chỉ xem."), luoi);
+        noiDung.getStyleClass().add("noi-dung");
+        noiDung.setPrefWidth(RONG_CHI_TIET);
+        hopThoai.getDialogPane().setContent(noiDung);
+        hopThoai.showAndWait();
+    }
+
+    /**
+     * Mọi trường đã nhập của một người theo thứ tự trên form; trường trống
+     * ghi "–".
+     *
+     * @param tt thông tin đang lưu
+     * @return tên trường và giá trị
+     */
+    static Map<String, String> chiTiet(YeuCauThemNhanKhau tt) {
+        LyLichBoSung lyLich = tt.lyLich();
+        Map<String, String> muc = new LinkedHashMap<>();
+        muc.put("Ngày sinh", Ngay.dinhDang(tt.ngaySinh()));
+        muc.put("Giới tính", "NAM".equals(tt.gioiTinh()) ? NAM : NU);
+        muc.put("Quan hệ với chủ hộ",
+                QuanHe.valueOf(tt.quanHe()).toString());
+        muc.put("Bí danh", lyLich.biDanh());
+        muc.put("Số CCCD", tt.soCccd());
+        muc.put("Ngày cấp CCCD", lyLich.ngayCapCccd() == null ? null
+                : Ngay.dinhDang(lyLich.ngayCapCccd()));
+        muc.put("Nơi cấp CCCD", lyLich.noiCapCccd());
+        muc.put("Nơi sinh", lyLich.noiSinh());
+        muc.put("Quê quán", lyLich.queQuan());
+        muc.put("Dân tộc", tt.danToc());
+        muc.put("Tôn giáo", tt.tonGiao());
+        muc.put("Nghề nghiệp", tt.ngheNghiep());
+        muc.put("Nơi làm việc", lyLich.noiLamViec());
+        muc.put("Loại cư trú", tt.loaiCuTru().toString());
+        muc.put("Nơi thường trú", tt.noiThuongTru());
+        muc.put("Ghi chú", lyLich.ghiChu());
+        muc.replaceAll((ten, giaTri) -> giaTri == null || giaTri.isBlank()
+                ? "–" : giaTri);
+        return muc;
     }
 
     private void dienForm(YeuCauThemNhanKhau tt) {

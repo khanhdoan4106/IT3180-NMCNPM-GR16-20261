@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
  * @param soTien số tiền của khoản trên phiếu
  * @param laThuHo {@code true} nếu dòng thuộc khoản thu hộ điện, nước, internet
  * @param hinhThuc hình thức thanh toán của phiếu, {@code null} khi phiếu 0 đ
+ * @param ghiChu ghi chú của phiếu, {@code null} khi để trống
  */
 public record ChiTietBaoCaoThu(
         int phieuThuId,
@@ -29,5 +30,6 @@ public record ChiTietBaoCaoThu(
         String tenKhoan,
         BigDecimal soTien,
         boolean laThuHo,
-        HinhThucThanhToan hinhThuc) {
+        HinhThucThanhToan hinhThuc,
+        String ghiChu) {
 }

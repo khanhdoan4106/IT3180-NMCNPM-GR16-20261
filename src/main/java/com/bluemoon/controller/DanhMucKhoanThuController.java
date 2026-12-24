@@ -275,6 +275,10 @@ public class DanhMucKhoanThuController {
             return "Chọn một khoản tự nguyện trong danh sách để sửa hoặc "
                     + "đóng.";
         }
+        if (kp.cachTinh() == CachTinhPhi.THU_HO) {
+            return kp.ten() + " là khoản thu hộ: số tiền lấy từ tệp ở màn "
+                    + "Nhập thu hộ, không sửa ở đây.";
+        }
         if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
             return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở khung "
                     + "“Cập nhật đơn giá phí bắt buộc” bên dưới.";

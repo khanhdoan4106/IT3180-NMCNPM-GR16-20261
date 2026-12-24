@@ -41,8 +41,7 @@ public class NhatKyController {
     private static final Comparator<NhatKy> CU_TRUOC = Comparator
             .comparing(NhatKy::thoiDiem).thenComparing(NhatKy::id);
 
-    private final NhatKyService nhatKyService =
-            new NhatKyService(new TraCuuNhatKyDaoJdbc());
+    private final NhatKyService nhatKyService;
 
     @FXML private DatePicker oTuNgay;
     @FXML private DatePicker oDenNgay;
@@ -63,6 +62,20 @@ public class NhatKyController {
 
     /** Đang đổi nhiều ô lọc cùng lúc thì chưa tải lại. */
     private boolean dangDat;
+
+    /** Dùng DAO JDBC mặc định. */
+    public NhatKyController() {
+        this(new NhatKyService(new TraCuuNhatKyDaoJdbc()));
+    }
+
+    /**
+     * Dùng Service chỉ định (test).
+     *
+     * @param nhatKyService đọc nhật ký
+     */
+    NhatKyController(NhatKyService nhatKyService) {
+        this.nhatKyService = nhatKyService;
+    }
 
     @FXML
     private void initialize() {
@@ -125,10 +138,8 @@ public class NhatKyController {
             String dangChon = chonNguoi.getValue();
             List<String> cacNguoi = nhatKyService.cacNguoiThucHien();
             dangDat = true;
-            chonNguoi.getItems().setAll(MOI_NGUOI);
-            chonNguoi.getItems().addAll(cacNguoi);
-            chonNguoi.setValue(chonNguoi.getItems().contains(dangChon)
-                    ? dangChon : MOI_NGUOI);
+            GiaoDienChung.napMuc(chonNguoi, MOI_NGUOI, cacNguoi,
+                    cacNguoi.contains(dangChon) ? dangChon : MOI_NGUOI);
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
             return;

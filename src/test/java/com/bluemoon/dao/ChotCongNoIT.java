@@ -94,7 +94,7 @@ class ChotCongNoIT {
         KetQuaChotCongNo kq = service(new PhaiNopDaoJdbc(nguon))
                 .chot(THANG_11);
 
-        assertEquals(1, kq.soHoDuocChot());
+        assertEquals(1, kq.soHoCoKhoanMoi());
         assertEquals(2, kq.soKhoanTaoMoi());
         assertEquals(0, new BigDecimal("870000").compareTo(kq.tongTien()));
         assertEquals(0, dem("SELECT COUNT(*) FROM phai_nop WHERE ho_id = "
@@ -126,6 +126,22 @@ class ChotCongNoIT {
         assertEquals(1, service.danhSachPhaiNop(THANG_11).stream()
                 .filter(p -> p.maCanHo().equals("A-101")
                         && p.tenKhoanPhi().equals("Phí dịch vụ")).count());
+    }
+
+    @Test
+    void chotLaiChiDemHoCoKhoanMoi() throws SQLException {
+        chay("UPDATE ho_gia_dinh SET trang_thai = 'DA_CHUYEN_DI' WHERE id = "
+                + hoB);
+        ChotCongNoService service = service(new PhaiNopDaoJdbc(nguon));
+        service.chot(THANG_11);
+        chay("UPDATE ho_gia_dinh SET trang_thai = 'DANG_O' WHERE id = "
+                + hoB);
+
+        KetQuaChotCongNo lan2 = service.chot(THANG_11);
+
+        assertEquals(2, lan2.soKhoanTaoMoi());
+        assertEquals(1, lan2.soHoCoKhoanMoi());
+        assertEquals(2, lan2.soKhoanBoQua());
     }
 
     @Test
@@ -190,6 +206,13 @@ class ChotCongNoIT {
         assertEquals(thuQuy.id(), sau.nguoiSua());
         assertTrue(sau.ngaySua() != null);
         assertEquals("Hộ khó khăn được miễn", sau.ghiChu());
+        // Màn Chốt công nợ đọc lại danh sách và ghi ai đã sửa.
+        PhaiNop trenMan = service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.id() == muc.id()).findFirst().orElseThrow();
+        assertEquals(thuQuy.hoTen(), trenMan.tenNguoiSua());
+        assertTrue(service.danhSachPhaiNop(THANG_11).stream()
+                .filter(p -> p.id() != muc.id())
+                .allMatch(p -> p.tenNguoiSua() == null));
 
         List<NhatKy> nhatKy = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(5);
         assertEquals(ThaoTac.SUA_SO_TIEN_PHAI_NOP, nhatKy.get(0).thaoTac());

@@ -97,7 +97,7 @@ cầu: [docs/requirements](docs/requirements).
 
 - Java 21, JavaFX 21 (`javafx-controls`, `javafx-fxml`), Maven.
 - MySQL 8.0 qua `mysql-connector-j`.
-- JUnit 5; Checkstyle kiểm tra quy ước mã khi chạy `mvn verify`.
+- JUnit 5, Monocle (mở màn JavaFX trong test, không cần màn hình); Checkstyle kiểm tra quy ước mã khi chạy `mvn verify`.
 
 ```
 View (FXML) → Controller → Service → DAO → MySQL

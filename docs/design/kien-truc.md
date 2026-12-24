@@ -106,7 +106,7 @@ Ví dụ: màn hình hộ gia đình (US-001). Làm theo đúng mẫu trang chí
    `LoiCsdl` và hiện câu báo (xem `TrangChinhController`).
 6. **Đăng ký:** trong `ManHinh`, ghi tên tệp vào dòng của màn hình:
    `HO_GIA_DINH("Hộ gia đình", NhomMenu.HO_GIA_DINH, "ho-gia-dinh.fxml")`.
-   Menu trái tự mở màn hình mới thay cho trang "đang được xây dựng".
+   Menu trái tự mở màn hình mới. Mọi mục đều phải có tệp FXML.
 
 Chạy `mvn verify` trước khi mở Pull Request; `ManHinhTest` báo lỗi nếu
 ghi tên tệp FXML không có thật.

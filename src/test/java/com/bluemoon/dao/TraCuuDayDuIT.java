@@ -1,6 +1,7 @@
 package com.bluemoon.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -162,6 +163,20 @@ class TraCuuDayDuIT {
                 soPhieu(new LocPhieuThu(null, null, null, "%_")));
         assertEquals(List.of(YearMonth.of(2026, 1), t12,
                 YearMonth.of(2025, 11)), bienLai.cacThangCoPhieu());
+    }
+
+    @Test
+    void ghiChuPhieuDocLaiDuocODanhSachVaChiTiet() throws SQLException {
+        phieu(2026, 1, hoA, "2026-01-01 00:00:00", "TIEN_MAT", false);
+        phieu(2026, 2, hoA, "2026-01-02 00:00:00", "TIEN_MAT", false);
+        chay("UPDATE phieu_thu SET ghi_chu = 'Con gái nộp hộ' WHERE so = 2");
+
+        List<BienLai> ds = bienLai.tim(MOI_PHIEU, null, 10);
+
+        assertEquals("Con gái nộp hộ", ds.get(0).ghiChu());
+        assertNull(ds.get(1).ghiChu());
+        assertEquals("Con gái nộp hộ", bienLai.tim(ds.get(0).id())
+                .orElseThrow().ghiChu());
     }
 
     @Test
