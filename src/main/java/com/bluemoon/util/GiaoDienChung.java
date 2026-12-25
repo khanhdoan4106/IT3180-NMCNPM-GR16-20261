@@ -232,24 +232,6 @@ public final class GiaoDienChung {
     }
 
     /**
-     * Ghi số dòng của bảng trước dòng mô tả sẵn có, vd "3 người. Theo hộ
-     * đang chọn ở trên."; dùng cho bảng không có ô tìm, bảng trống thì chỉ
-     * còn dòng mô tả.
-     *
-     * @param nhan nhãn đang ghi dòng mô tả
-     * @param bang bảng cần đếm
-     * @param donVi đơn vị đếm, vd "hộ"
-     */
-    public static void ganSoDong(Label nhan, TableView<?> bang,
-            String donVi) {
-        String moTa = nhan.getText();
-        nhan.textProperty().bind(Bindings.createStringBinding(
-                () -> bang.getItems().isEmpty() ? moTa
-                        : bang.getItems().size() + " " + donVi + ". " + moTa,
-                bang.getItems()));
-    }
-
-    /**
      * Câu báo khi bảng trống: chưa có dữ liệu, hoặc có dữ liệu mà không
      * dòng nào khớp chữ đang tìm.
      *

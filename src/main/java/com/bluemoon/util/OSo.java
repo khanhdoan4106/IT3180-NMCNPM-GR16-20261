@@ -119,11 +119,6 @@ public class OSo extends HBox {
         thanh.dat(phanTram);
     }
 
-    /** @return có đang vẽ thanh tỷ trọng không */
-    public boolean coThanh() {
-        return thanh.isVisible();
-    }
-
     /** @return ô chứa biểu tượng 36×36 dùng ở dải số khác */
     static StackPane oHinh(String tenHinh) {
         StackPane o = new StackPane();
