@@ -21,12 +21,11 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.DinhDangTien;
-import com.bluemoon.util.DongLuuY;
 import com.bluemoon.util.GiaoDienChung;
-import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
-import com.bluemoon.util.MucDo;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.NutGiaiThich;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.ThanhTyLe;
 import com.bluemoon.util.TimKiem;
@@ -86,7 +85,7 @@ public class ChotCongNoController {
     @FXML
     private Label lblTrangThaiThang;
     @FXML
-    private DongLuuY luuYChot;
+    private NutGiaiThich luuYChot;
     @FXML
     private Label nhanTrangThaiThang;
     @FXML
@@ -100,13 +99,13 @@ public class ChotCongNoController {
     @FXML
     private Button nutSuaSoTien;
     @FXML
+    private KhungNut khungSuaSoTien;
+    @FXML
     private TextField oTimKiem;
     @FXML
     private Label nhanSoDong;
     @FXML
     private Label lblBangTrong;
-    @FXML
-    private Label goiYChon;
     @FXML
     private VBox khungThang;
     @FXML
@@ -168,9 +167,7 @@ public class ChotCongNoController {
                 thongBaoThanhCong, lblCanhBao}) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
-        // Tháng chưa chốt: câu lưu ý thế chỗ dòng "Lúc ..., người chốt".
-        lblTrangThaiThang.managedProperty().bind(
-                luuYChot.visibleProperty().not());
+        luuYChot.managedProperty().bind(luuYChot.visibleProperty());
 
         YearMonth hienTai = service.thangHienTai();
         List<YearMonth> cacThang = new ArrayList<>();
@@ -216,8 +213,9 @@ public class ChotCongNoController {
         CotBang.hienDuNoiDung(cotKhoan, ChotCongNoController::nhanDaSua);
         CotBang.rutGonCoChuThich(cotGhiChu);
         CotBang.gianTheoBang(bangPhaiNop, cotChuHo, cotKhoan, cotGhiChu);
-        // Bảng hẹp: tiền gốc, ghi chú của khoản đã sửa đọc ở thanh kết khi
-        // chọn dòng.
+        // Bảng hẹp: ai sửa, tiền gốc, ghi chú của khoản đã sửa đọc ở chú
+        // thích của dòng.
+        CotBang.chuThichDong(bangPhaiNop, ChotCongNoController::cauDaSua);
         bangPhaiNop.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
             cotSoTienGoc.setVisible(rong);
@@ -230,11 +228,7 @@ public class ChotCongNoController {
                         .isNull());
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         GiaoDienChung.khiNhapDupDong(bangPhaiNop, this::suaSoTien);
-        GiaoDienChung.goiYChon(goiYChon, bangPhaiNop, pn -> pn == null
-                ? "Chọn một khoản trong danh sách để sửa số tiền."
-                : "Đang chọn " + pn.tenKhoanPhi() + " của hộ "
-                        + pn.maCanHo() + cauDaSua(pn)
-                        + GiaoDienChung.CACH_SUA);
+        khungSuaSoTien.setNhac("Chọn một khoản trong bảng trước.");
 
         taiThang();
     }
@@ -321,7 +315,7 @@ public class ChotCongNoController {
         if (pn.ngaySua() == null) {
             return "";
         }
-        return ". " + pn.tenNguoiSua() + " sửa lúc "
+        return pn.tenNguoiSua() + " sửa lúc "
                 + pn.ngaySua().format(GIO_CHOT)
                 + (pn.soTien().compareTo(pn.soTienGoc()) == 0
                         ? ", số tiền bằng tiền gốc "
@@ -478,7 +472,7 @@ public class ChotCongNoController {
 
     private void taiThang() {
         YearMonth thang = cboThang.getValue();
-        luuYChot.setCau("");
+        luuYChot.setVisible(false);
         if (thang == null) {
             lblTrangThaiThang.setText("");
             nhanTrangThaiThang.setVisible(false);
@@ -506,7 +500,7 @@ public class ChotCongNoController {
             } else {
                 hienNhanThang(false);
                 lblTrangThaiThang.setText("");
-                luuYChot.setCau("Chốt rồi không bỏ khoản ra được.");
+                luuYChot.setVisible(true);
                 lblTongBang.setText("–");
                 lblBangTrong.setText("Tháng " + ten + " chưa chốt. Bấm "
                         + "“Chốt công nợ” để tạo khoản phải nộp.");

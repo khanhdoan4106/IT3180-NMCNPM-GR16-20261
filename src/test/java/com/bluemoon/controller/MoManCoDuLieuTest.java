@@ -34,6 +34,7 @@ import com.bluemoon.service.ThongKeService;
 import com.bluemoon.service.ThuHoService;
 import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.GiaoDienThu;
+import com.bluemoon.util.KhungNut;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -115,7 +116,8 @@ class MoManCoDuLieuTest {
             coPhieu.clear();
             moBaoCaoThu();
             assertEquals(NAY, thang("oThang"));
-            assertTrue(chu("thongBao").contains("không có dữ liệu thu"));
+            assertTrue(((KhungNut) o.get("khungXuat")).cauDangNhac()
+                    .contains("không có dữ liệu thu"));
             return null;
         });
     }

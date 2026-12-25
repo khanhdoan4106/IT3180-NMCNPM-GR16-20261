@@ -30,6 +30,8 @@ final class HopGiaiThich {
     private final NutGiaiThich nut;
     private Popup cuaSo;
     private long tuDongLuc;
+    /** Mở vì rê chuột hoặc đi phím tới: rời nút là đóng. */
+    private boolean luot;
 
     HopGiaiThich(NutGiaiThich nut) {
         this.nut = nut;
@@ -40,10 +42,31 @@ final class HopGiaiThich {
     }
 
     void moHoacDong() {
-        if (dangMo()) {
+        if (dangMo() && luot) {
+            // Đang xem lướt mà bấm: giữ hộp lại tới khi bấm ra ngoài.
+            luot = false;
+            cuaSo.setAutoHide(true);
+        } else if (dangMo()) {
             dong();
         } else if (System.currentTimeMillis() - tuDongLuc > VUA_DONG) {
+            luot = false;
             mo();
+        }
+    }
+
+    /** Hiện khi rê chuột hoặc đi phím tới nút, không giành chuột. */
+    void xemLuot() {
+        if (!dangMo() && nut.getScene() != null
+                && nut.getScene().getWindow() != null) {
+            luot = true;
+            mo();
+        }
+    }
+
+    /** Rời nút: đóng hộp đang xem lướt, giữ hộp đã bấm mở. */
+    void dongLuot() {
+        if (luot) {
+            dong();
         }
     }
 
@@ -58,7 +81,7 @@ final class HopGiaiThich {
         Scene canh = nut.getScene();
         VBox noiDung = dung();
         cuaSo = new Popup();
-        cuaSo.setAutoHide(true);
+        cuaSo.setAutoHide(!luot);
         cuaSo.setHideOnEscape(true);
         cuaSo.setConsumeAutoHidingEvents(false);
         cuaSo.setOnAutoHide(e -> tuDongLuc = System.currentTimeMillis());
@@ -86,6 +109,9 @@ final class HopGiaiThich {
             HBox hang = new HBox(cham, chu);
             hang.getStyleClass().add("hang-y");
             noiDung.getChildren().add(hang);
+        }
+        if (!nut.getCauBam().isEmpty()) {
+            noiDung.getChildren().add(doan(nut.getCauBam(), "cau-bam"));
         }
         noiDung.getStyleClass().add("hop-giai-thich");
         if (nut.isLuuY()) {

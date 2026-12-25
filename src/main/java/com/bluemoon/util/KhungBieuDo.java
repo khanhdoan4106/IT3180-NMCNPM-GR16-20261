@@ -32,6 +32,7 @@ public class KhungBieuDo extends VBox {
     static final String AN = "Ẩn biểu đồ";
 
     private final Label tieuDe = new Label();
+    private final NutGiaiThich giaiThich = new NutGiaiThich();
     private final Label donVi = new Label();
     private final Label cauTrong = new Label();
     private final FlowPane chuGiai = new FlowPane();
@@ -46,6 +47,9 @@ public class KhungBieuDo extends VBox {
     /** Người dùng đã bấm ẩn hay hiện; {@code null} khi chưa bấm. */
     private Boolean tuChon;
     private boolean coDuLieu = true;
+    /** Ẩn hiện theo một khung khác, khung này không có nút. */
+    private boolean theoKhung;
+    private KhungBieuDo khungTheo;
 
     /** Tạo khung trống. */
     public KhungBieuDo() {
@@ -64,12 +68,21 @@ public class KhungBieuDo extends VBox {
             nut.setVisited(false);
             tuChon = !dangVe.get();
             capNhat();
+            if (khungTheo != null) {
+                khungTheo.tuChon = tuChon;
+                khungTheo.capNhat();
+            }
         });
-        HBox dau = new HBox(tieuDe, chuGiai, cauTrong, nut);
+        HBox dau = new HBox(tieuDe, giaiThich, chuGiai, cauTrong,
+                nut);
+        giaiThich.setVisible(false);
         dau.getStyleClass().add("dau-bieu-do");
-        for (Node n : List.of(cauTrong, chuGiai, nut, than, donVi)) {
+        for (Node n : List.of(cauTrong, nut, than, donVi, giaiThich)) {
             n.managedProperty().bind(n.visibleProperty());
         }
+        // Thu gọn vẫn giữ chỗ chú giải để nút nằm sát mép phải.
+        chuGiai.managedProperty().bind(cauTrong.visibleProperty().not());
+        VBox.setVgrow(than, Priority.ALWAYS);
         getChildren().addAll(dau, than);
         managedProperty().bind(visibleProperty());
         sceneProperty().addListener((o, cu, moi) -> {
@@ -95,13 +108,24 @@ public class KhungBieuDo extends VBox {
         than.setVisible(mo);
         chuGiai.setVisible(mo);
         cauTrong.setVisible(!coDuLieu);
-        nut.setVisible(coDuLieu);
+        nut.setVisible(coDuLieu && !theoKhung);
         nut.setText(mo ? AN : HIEN);
         dangVe.set(mo);
         // Phần tổng hợp đo lại chiều cao, kể cả khi dangVe không đổi.
         if (getParent() != null) {
             getParent().requestLayout();
         }
+    }
+
+    /**
+     * Ẩn hiện cùng lúc với một khung khác.
+     *
+     * @param chinh khung giữ nút ẩn hiện
+     */
+    void theo(KhungBieuDo chinh) {
+        theoKhung = true;
+        chinh.khungTheo = this;
+        capNhat();
     }
 
     /** @return biểu đồ có đang hiện không */
@@ -122,6 +146,18 @@ public class KhungBieuDo extends VBox {
     /** @param chu tên biểu đồ */
     public void setTieuDe(String chu) {
         tieuDe.setText(chu);
+    }
+
+    /** @return các ý giải thích số liệu, rỗng khi không có */
+    public String getGiaiThich() {
+        return giaiThich.getNoiDung();
+    }
+
+    /** @param chu mỗi ý một dòng, hiện trong nút (?) cạnh tên biểu đồ */
+    public void setGiaiThich(String chu) {
+        giaiThich.setTieuDe(tieuDe.getText());
+        giaiThich.setNoiDung(chu);
+        giaiThich.setVisible(!chu.isBlank());
     }
 
     /** @return đơn vị của trục đứng, rỗng khi trục đứng là tên mục */

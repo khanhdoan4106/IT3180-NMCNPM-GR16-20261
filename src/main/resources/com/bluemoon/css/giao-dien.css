@@ -16,6 +16,10 @@
        cùng tông nhạt hơn có viền màu chính, phần còn thiếu cam dịu. */
     -mau-chinh-nhat: #B4C6FA;
     -mau-cam-diu: #C97A2B;
+    /* Chuyển khoản: cột, chữ hoặc biểu tượng, nền ô biểu tượng. */
+    -mau-ngoc: #0E9384;
+    -mau-ngoc-dam: #0B6B60;
+    -mau-nen-ngoc: #E3F5F2;
     -mau-vien: #CBD5E1;
     -mau-vien-mo: #E3E8F0;
     -mau-dong-xen-ke: #F8FAFC;
@@ -1501,9 +1505,11 @@
     -fx-padding: 0 6;
 }
 
-.table-row-cell {
+.table-row-cell,
+.table-row-cell:odd {
     -fx-cell-size: 40;
-    -fx-background-color: -mau-be-mat;
+    -fx-background-color: -mau-vien-mo, -mau-be-mat;
+    -fx-background-insets: 0, 0 0 1 0;
 }
 
 /* Số bấm được nằm trong thẻ. */
@@ -1549,12 +1555,8 @@
     -fx-max-height: 40;
 }
 
-.table-row-cell:odd {
-    -fx-background-color: -mau-dong-xen-ke;
-}
-
 .table-row-cell:filled:hover {
-    -fx-background-color: -mau-dong-re;
+    -fx-background-color: -mau-vien-mo, -mau-dong-re;
 }
 
 /* Dòng chọn: vạch màu chính bên trái, rê chuột vào vẫn là dòng chọn. */
@@ -1575,6 +1577,7 @@
 .table-row-cell:empty,
 .table-row-cell:empty:odd {
     -fx-background-color: -mau-be-mat;
+    -fx-background-insets: 0;
 }
 
 /* Tiêu điểm bàn phím trên dòng: viền trong 2 px, dòng không đổi cỡ. */
@@ -1627,74 +1630,13 @@
     -fx-text-fill: -mau-chu-phu;
 }
 
-.chart-legend {
-    -fx-font-size: 14px;
-    -fx-background-color: transparent;
-}
-.chart-plot-background { -fx-background-color: transparent; }
-.chart-horizontal-grid-lines { -fx-stroke: -mau-vien-mo; }
-.chart-vertical-grid-lines { -fx-stroke: transparent; }
-.chart-alternative-row-fill { -fx-fill: transparent; }
-.axis {
-    -fx-tick-label-font-family: "Be Vietnam Pro";
-    -fx-tick-label-font-size: 14px;
-    -fx-tick-label-fill: -mau-chu-phu;
-}
-/* Tỷ lệ thu (%) trên đầu cột tháng đã chốt (util/BieuDoCotCoNhan). */
-/* Biểu đồ nằm trên bảng: bỏ lề thừa quanh vùng vẽ. */
-.khung-bieu-do .chart {
-    -fx-padding: 0;
-}
-
-.khung-bieu-do .chart-content {
-    -fx-padding: 12 0 0 0;
-}
-
-.khung-bieu-do .bieu-do-khoan .chart-content {
-    -fx-padding: 0 12 0 0;
-}
-
 .nhan-truc {
     -fx-font-size: 14px;
     -fx-text-fill: -mau-chu-phu;
 }
 
-/* Chừa chỗ cho hàng chữ ghi ngày. */
-.bieu-do-ngay .axis:bottom .axis-label {
-    -fx-padding: 18 0 0 0;
-}
-
-.chart-bar {
-    -fx-background-insets: 0;
-    -fx-background-radius: 0;
-}
-
-/* Các phần của biểu đồ: viền trắng 1 px mỗi phần nên giữa hai phần cạnh
-   nhau có đường ngăn; ba màu khác độ sáng nên in đen trắng vẫn phân biệt
-   được. */
-.phan-da-thu,
-.bieu-do-cong-no .chart-bar.default-color0,
-.bieu-do-khoan .chart-bar.default-color0,
-.bieu-do-ngay .chart-bar.default-color0 {
-    -fx-background-color: -mau-be-mat, -mau-chinh;
-    -fx-background-insets: 0, 1;
-}
-
-.phan-nhat,
-.bieu-do-cong-no .chart-bar.default-color1,
-.bieu-do-ngay .chart-bar.default-color1 {
-    -fx-background-color: -mau-be-mat, -mau-chinh, -mau-chinh-nhat;
-    -fx-background-insets: 0, 1, 2;
-}
-
-.phan-con-thieu,
-.bieu-do-cong-no .chart-bar.default-color2,
-.bieu-do-khoan .chart-bar.default-color1 {
-    -fx-background-color: -mau-be-mat, -mau-cam-diu;
-    -fx-background-insets: 0, 1;
-}
-
 .chu-giai {
+    -fx-alignment: center-left;
     -fx-hgap: 16;
     -fx-vgap: 2;
     -fx-row-valignment: center;
@@ -1742,6 +1684,7 @@
 }
 
 .dau-bieu-do {
+    -fx-min-height: 34;
     -fx-alignment: center-left;
     -fx-spacing: 4;
 }
@@ -1756,7 +1699,7 @@
     -fx-background-insets: 0, 0 0 0 1;
 }
 
-.table-row-cell .table-cell.cot-tien:khong-dong {
+.table-row-cell .table-cell.cot-so:khong-dong {
     -fx-font-family: "Be Vietnam Pro";
     -fx-text-fill: -mau-chu-phu;
 }
@@ -1854,6 +1797,11 @@
     -fx-background-radius: 0;
     -fx-padding: 0;
     -fx-min-height: 132;
+}
+
+/* Bảng thường chỉ vài dòng: không giữ chỗ cho ba dòng. */
+.khung-lien .table-view.bang-it-dong {
+    -fx-min-height: 74;
 }
 
 .khung-lien .table-view:focused {
@@ -2018,7 +1966,7 @@
 }
 
 .dai-so .hang-so {
-    -fx-alignment: baseline-left;
+    -fx-alignment: center-left;
     -fx-spacing: 10;
 }
 
@@ -2045,6 +1993,10 @@
 .toggle-button.o-so-loc:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
+}
+
+.dai-so:gon .toggle-button.o-so-loc {
+    -fx-padding: 8 8 9 12;
 }
 
 .dai-so:gon .muc-so {
@@ -2092,6 +2044,21 @@
     -fx-fill: -mau-chinh;
 }
 
+/* Dấu lưu ý (!): viên tròn nhỏ, có số thì số đứng sau dấu. */
+.button.nut-giai-thich.luu-y {
+    -fx-background-color: -mau-nen-canh-bao;
+    -fx-background-radius: 13;
+    -fx-min-width: 26;
+    -fx-min-height: 26;
+    -fx-max-width: 80;
+    -fx-max-height: 26;
+    -fx-padding: 0 6 0 6;
+    -fx-graphic-text-gap: 2;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -mau-canh-bao;
+}
+
 .nut-giai-thich.luu-y .bieu-tuong {
     -fx-fill: -mau-canh-bao;
 }
@@ -2101,13 +2068,18 @@
 }
 
 .button.nut-giai-thich.luu-y:hover {
-    -fx-background-color: -mau-nen-canh-bao;
+    -fx-background-color: -mau-canh-bao, -mau-nen-canh-bao;
+    -fx-background-insets: 0, 1;
 }
 
 .button.nut-giai-thich:focus-visible {
     -fx-background-color: -mau-chinh, -mau-be-mat;
     -fx-background-insets: 0, 2;
     -fx-background-radius: 16, 14;
+}
+
+.button.nut-giai-thich.luu-y:focus-visible {
+    -fx-background-color: -mau-canh-bao, -mau-nen-canh-bao;
 }
 
 .hop-giai-thich {
@@ -2149,6 +2121,12 @@
 
 .luu-y .cham-y {
     -fx-background-color: -mau-canh-bao;
+}
+
+/* Bấm nút thì làm gì: dòng riêng, không phải một ý. */
+.cau-bam {
+    -fx-font-size: 14px;
+    -fx-text-fill: -mau-chu-phu;
 }
 
 .dong-luu-y {
@@ -2320,4 +2298,249 @@
 
 .ten-tep {
     -fx-font-family: "Be Vietnam Pro SemiBold";
+}
+
+/* ==== Biểu đồ vẽ riêng (util/BieuDoTruc): cột cạnh nhau, đường mượt ==== */
+
+.luoi-bieu-do {
+    -fx-stroke: -mau-vien-mo;
+    -fx-stroke-dash-array: 3 5;
+}
+
+.truc-bieu-do {
+    -fx-stroke: -mau-vien;
+}
+
+.bieu-do .cot {
+    -fx-background-radius: 7 7 0 0;
+}
+
+/* Chú giải dùng chung lớp màu với cột. */
+.mau-chinh {
+    -fx-background-color: -mau-chinh;
+}
+
+.mau-ngoc {
+    -fx-background-color: -mau-ngoc;
+}
+
+/* Chỉ dùng cho phần còn nợ, còn thiếu. */
+.mau-cam {
+    -fx-background-color: -mau-cam-diu;
+}
+
+/* Cả phần phải thu, nằm dưới phần đã thu. */
+.mau-nhat {
+    -fx-background-color: -mau-chinh-nhat;
+}
+
+.nen-thanh,
+.da-thanh {
+    -fx-background-radius: 7;
+}
+
+.nen-thanh {
+    -fx-background-color: -mau-chinh-nhat;
+}
+
+.da-thanh {
+    -fx-background-color: -mau-chinh;
+}
+
+.bieu-do-thanh .nen-moc.noi-bat {
+    -fx-background-color: -mau-nen-thong-tin;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8;
+}
+
+.o-chu-giai.mau-nhat,
+.o-chu-giai.mau-chinh,
+.o-chu-giai.mau-ngoc,
+.o-chu-giai.mau-cam {
+    -fx-background-radius: 4;
+    -fx-min-width: 12;
+    -fx-min-height: 12;
+    -fx-max-width: 12;
+    -fx-max-height: 12;
+}
+
+.bieu-do-duong .duong {
+    -fx-stroke: -mau-chinh;
+    -fx-stroke-width: 2.5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.bieu-do-duong .nen-duong {
+    -fx-fill: -mau-phu-re;
+    -fx-stroke: null;
+}
+
+.bieu-do-duong .diem {
+    -fx-fill: -mau-chinh;
+    -fx-stroke: -mau-be-mat;
+    -fx-stroke-width: 1.5;
+}
+
+/* Nhóm đang rê chuột, đang chọn: nền sáng nằm dưới cột. */
+.nen-moc:re,
+.nen-moc.noi-bat {
+    -fx-background-color: -mau-dong-re;
+    -fx-background-radius: 8;
+}
+
+.nen-moc.noi-bat {
+    -fx-background-color: -mau-chinh, -mau-nen-thong-tin;
+    -fx-background-insets: 0, 0 0 2 0;
+    -fx-background-radius: 8 8 0 0;
+}
+
+/* Nền trong suốt để lộ góc bo của khung; chỉ kẻ dưới và kẻ giữa. */
+.hai-bieu-do {
+    -fx-border-color: transparent transparent -mau-vien-mo transparent;
+}
+
+.hai-bieu-do.cuoi {
+    -fx-border-width: 0;
+}
+
+.hai-bieu-do > .khung-bieu-do {
+    -fx-background-color: transparent;
+    -fx-padding: 8 20 8 20;
+}
+
+.hai-bieu-do > .khung-bieu-do.phai {
+    -fx-border-color: transparent transparent transparent -mau-vien-mo;
+}
+
+/* ==== Ô số có biểu tượng (util/OSo, util/DaiSoLoc) ==== */
+
+.o-hinh {
+    -fx-background-color: -mau-nen-thong-tin;
+    -fx-background-radius: 11;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+}
+
+.o-hinh .bieu-tuong {
+    -fx-fill: -mau-chinh-dam;
+}
+
+/* Ô quan trọng nhất, mỗi màn một ô. */
+.o-hinh.chinh,
+.o-so.chinh .o-hinh {
+    -fx-background-color: -mau-chinh;
+}
+
+.o-hinh.chinh .bieu-tuong,
+.o-so.chinh .o-hinh .bieu-tuong {
+    -fx-fill: -mau-be-mat;
+}
+
+.o-so.ngoc .o-hinh {
+    -fx-background-color: -mau-nen-ngoc;
+}
+
+.o-so.ngoc .o-hinh .bieu-tuong {
+    -fx-fill: -mau-ngoc-dam;
+}
+
+.o-so.ngoc .thanh-ty-le > .phan-da-dat {
+    -fx-background-color: -mau-ngoc;
+}
+
+.o-so,
+.khoi-o-so {
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+}
+
+.chu-o-so > .thanh-ty-le {
+    -fx-translate-y: 4;
+}
+
+.dai-so .o-so.chinh .so-quan-trong {
+    -fx-font-size: 28px;
+}
+
+.dai-so:gon .o-so.chinh .so-quan-trong {
+    -fx-font-size: 24px;
+}
+
+/* Dòng phụ: dưới số tổng, dưới chữ chính của ô bảng. */
+.dong-phu,
+.label.dong-phu {
+    -fx-font-family: "Be Vietnam Pro";
+    -fx-font-size: 14px;
+    -fx-font-weight: normal;
+    -fx-text-fill: -mau-chu-phu;
+}
+
+/* ==== Bảng: thẻ mã căn hộ, chữ kèm biểu tượng ==== */
+
+.the-can-ho {
+    -fx-background-color: -mau-nen-thong-tin;
+    -fx-background-radius: 6;
+    -fx-text-fill: -mau-chinh-nhan;
+    -fx-font-family: "Be Vietnam Pro SemiBold";
+    -fx-padding: 2 8 2 8;
+}
+
+.nhan-hinh {
+    -fx-graphic-text-gap: 7;
+}
+
+.nhan-hinh .bieu-tuong {
+    -fx-fill: -mau-chu-phu;
+}
+
+/* Bảng trống: biểu tượng lớn màu nhạt trên câu nhắc. */
+.hinh-trong .bieu-tuong {
+    -fx-fill: -mau-chinh-nhat;
+}
+
+/* Nút chính có biểu tượng trước chữ. */
+.button.nut-chinh {
+    -fx-graphic-text-gap: 8;
+}
+
+.button.nut-chinh .bieu-tuong {
+    -fx-fill: -mau-be-mat;
+}
+
+.button.nut-chinh:disabled .bieu-tuong {
+    -fx-fill: -mau-chu-phu;
+}
+
+/* Bộ lọc và nút chính đứng cùng hàng tên trang, chừa chỗ cho bảng. */
+.loc-dau-trang {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
+
+/* Dải số ở đầu khung: bo góc trên theo khung. */
+.khung-lien > .dai-so.dau-khung {
+    -fx-background-radius: 11 11 0 0;
+}
+
+.dai-so.dau-khung > .o-so.chinh {
+    -fx-background-radius: 11 0 0 0;
+}
+
+.dai-so.dau-khung > .o-so.cuoi-dai {
+    -fx-background-radius: 0 11 0 0;
+}
+
+.hang-nut {
+    -fx-alignment: center-left;
+    -fx-spacing: 8;
+}
+
+/* Thông tin của phiếu đang chọn: tên ô ở trên, giá trị ở dưới. */
+.luoi-chi-tiet {
+    -fx-hgap: 20;
+    -fx-vgap: 6;
+    -fx-padding: 10 20 10 20;
 }

@@ -151,7 +151,8 @@ class BangCongViecTest {
         });
         boolean co = soHoNo > 0;
         ThongKeDao thongKe = dao(ThongKeDao.class, ten -> switch (ten) {
-            case "congNoConLai" -> new CongNoConLai(BigDecimal.TEN, 1);
+            case "congNoConLai" -> new CongNoConLai(BigDecimal.TEN,
+                    BigDecimal.ONE, 1);
             case "thuCuaNguoi" -> co ? new ThuTrongNgay(4,
                     new BigDecimal("450000"), new BigDecimal("250000"))
                     : new ThuTrongNgay(0, BigDecimal.ZERO, BigDecimal.ZERO);

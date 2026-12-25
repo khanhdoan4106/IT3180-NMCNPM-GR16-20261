@@ -188,10 +188,16 @@ mảnh và nền nhạt. Từ trên xuống:
   ngay cạnh thứ nó giải thích. Bấm, Enter hoặc phím cách để mở; Esc hoặc bấm ra
   ngoài để đóng; hộp không tràn khỏi cửa sổ. Tiêu đề ngắn, tối đa bốn ý
   (`ThanhPhanKhungTest`).
-- **Nút (!)** (`DongLuuY`): màu cảnh báo, cho điều cần lưu ý hoặc hậu quả. Luôn
-  kèm một câu nhìn thấy ngay, bấm mới hiện phần giải thích thêm.
-- **Không giấu vào (?)**: câu lỗi, câu báo thành công, lý do nút đang tắt, hậu
-  quả trước khi chốt, hủy, xóa, câu hướng dẫn khi bảng trống.
+- **Dấu (!)** (`NutGiaiThich` có `luuY="true"`): viên tròn nhỏ nền cảnh báo, kèm
+  số đếm nếu có, đứng ngay cạnh nút hoặc con số liên quan. Rê chuột, đi phím tới
+  hoặc bấm đều đọc được; có chữ cho trình đọc màn hình. Dấu (!) nào bấm để lọc
+  thì câu mời bấm là dòng riêng, chữ phụ, không có chấm đầu dòng.
+- **Nút đang tắt** (`KhungNut`): rê chuột vào nút thì thấy vì sao tắt và cần làm
+  gì. Chân khung không ghi "Đang chọn …" hay "Chọn một … để …". Riêng Thu phí
+  giữ câu nhắc việc cần làm (`viec-can-lam`).
+- **Luôn hiện sẵn, không giấu vào (?) hay (!)**: câu lỗi, kết quả vừa lưu, băng
+  nhắc chưa chốt, câu khi bảng trống. Hộp hỏi trước khi chốt, hủy, đóng vẫn ghi
+  đủ hậu quả.
 - Mỗi màn tối đa **một** dòng chú thích hiện sẵn.
 - **Bước 1–2–3** (`ThanhBuoc`, `MotBuoc`): xong, đang làm, chưa tới. Bước tính
   từ dữ liệu đang có trên màn, không chuyển tay.
@@ -221,7 +227,9 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 | trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã đóng, Đã khóa, Đã hủy, Đã ngừng, Đã chuyển đi |
 | thanh cuộn | `#71809B` | Tay kéo của thanh cuộn trang, bảng (menu dùng màu chữ menu) |
 | cam dịu | `#C97A2B` | Phần còn nợ, còn thiếu của biểu đồ; chữ cam dùng màu cảnh báo |
-| màu chính nhạt | `#B4C6FA` | Phần thu trễ hạn, chuyển khoản của biểu đồ, luôn có viền màu chính |
+| màu chính nhạt | `#B4C6FA` | Phần phải thu ở thanh ngang, nằm dưới phần đã thu; hình lớn khi bảng trống |
+| xanh ngọc / đậm | `#0E9384` / `#0B6B60` trên `#E3F5F2` | Chuyển khoản: cột, chú giải, thanh tỷ trọng / biểu tượng trên nền ô |
+| nền ô biểu tượng | `#EAF0FF`, chữ `#1B3798` | Ô biểu tượng của số tổng, thẻ mã căn hộ |
 | dòng rê chuột | `#EEF3FF` | Dòng bảng khi rê chuột, dòng có tiêu điểm |
 | nền cảnh báo | `#FFF3DC` | Nền nhãn cảnh báo, băng nhắc chốt công nợ |
 | bóng khung | `rgba(15, 23, 42, 0.07)` | Bóng đổ của khung, thẻ số liệu |
@@ -257,6 +265,7 @@ màu nằm một chỗ ở `util/MucDo`, màn hình không tự so số.
 | Đỏ | Nợ từ 3 tháng, còn thiếu của tháng đã quá hạn, dòng có lỗi |
 | Cam | Nợ 1–2 tháng, sắp hết hạn, trễ hạn, chưa chốt; phần còn nợ, còn thiếu của biểu đồ |
 | Xanh dương | Biểu tượng của thẻ, mục đang chọn, đang tạm trú, đang tạm vắng; phần đã thu của biểu đồ, thanh tỷ lệ |
+| Xanh ngọc | Chỉ cho chuyển khoản |
 | Chữ phụ, chấm xanh lá | Trạng thái bình thường: đang ở, còn hiệu lực, đã đóng tiền |
 | Xám | Đã đóng đợt, đã khóa, đã hủy, đã ngừng, đã chuyển đi |
 
@@ -268,8 +277,10 @@ màu nằm một chỗ ở `util/MucDo`, màn hình không tự so số.
 - "Quá hạn" ở phần chi tiết là chữ phụ. Riêng thông báo phí giữ mẫu in.
 - Trạng thái bình thường không có nền, chữ phụ; chỉ trạng thái cần chú ý mới có
   nền màu.
-- Thẻ và ô của dải số không có vạch màu; ô biểu tượng của mọi thẻ cùng màu xanh
-  dương. Không so với tháng trước khi không có số thật.
+- Thẻ và ô của dải số không có vạch màu. Ô biểu tượng 36×36 bo 11 nền xanh nhạt;
+  ô quan trọng nhất của màn nền màu chính, biểu tượng trắng, mỗi màn chỉ một ô;
+  ô Chuyển khoản nền xanh ngọc nhạt (`OSo`, `DaiSoLoc`). Không so với tháng trước
+  khi không có số thật.
 - Tỷ lệ phần trăm: chữ và thanh (`ThanhTyLe`) cùng một hàng, thanh luôn xanh
   dương.
 - Cột tiền: số lớn hơn 0 đậm, "0 đ" nhạt để mắt đi thẳng tới dòng còn nợ. Không
@@ -280,20 +291,23 @@ Phần của biểu đồ, thanh ngang:
 
 | Phần | Màu | Độ xám khi in đen trắng |
 |---|---|---|
-| Đã thu, thu đúng hạn, tiền mặt | màu chính `#315CEB` | 106, đậm nhất |
-| Còn nợ, còn thiếu | cam dịu `#C97A2B` | 141 |
-| Thu trễ hạn, chuyển khoản | xanh nhạt `#B4C6FA`, viền 1 px màu chính | 199, có viền đậm |
+| Đã thu, tiền mặt | màu chính `#315CEB` | 95 |
+| Chuyển khoản | xanh ngọc `#0E9384` | 106 |
+| Còn nợ | cam dịu `#C97A2B` | 137 |
+| Phải thu (thanh ngang) | màu chính nhạt `#B4C6FA` | 199 |
 
-Hai phần cạnh nhau cách nhau bằng đường trắng 1 px ở mỗi bên. Ô chú giải vẽ cùng
-kiểu với phần nó chỉ.
+Tiền mặt và chuyển khoản gần nhau khi in đen trắng nên hai cột luôn đứng cạnh
+nhau theo một thứ tự, có số trên đầu. Ô chú giải cùng màu với phần nó chỉ.
 
 | Phần / nền (cần ≥ 3) | Tỷ lệ |
 |---|---|
-| Màu chính / bề mặt; nền thanh tỷ lệ | 5,44; 4,80 |
-| Cam dịu / bề mặt | 3,33 |
-| Viền màu chính / bề mặt; xanh nhạt bên trong | 5,44; 3,21 |
+| Màu chính / bề mặt; dòng rê chuột; nền thanh tỷ lệ | 5,44; 4,89; 4,80 |
+| Xanh ngọc / bề mặt; dòng rê chuột | 3,80; 3,42 |
+| Cam dịu / bề mặt; dòng rê chuột | 3,33; 3,00 |
+| Màu chính (đã thu) / màu chính nhạt (phải thu) | 3,21 |
 
-Xanh nhạt một mình chỉ đạt 1,69 trên bề mặt nên luôn phải có viền.
+Màu chính nhạt chỉ đạt 1,69 trên bề mặt nên không đứng một mình: số còn thiếu ghi
+bằng chữ ở cuối thanh.
 
 | Chữ có nghĩa / nền (cần ≥ 4,5) | Tỷ lệ |
 |---|---|
@@ -342,6 +356,8 @@ Xanh nhạt một mình chỉ đạt 1,69 trên bề mặt nên luôn phải có
 | Màu chính đậm / nền; nền thông tin | 6,97; 6,55 |
 | Lỗi / bề mặt; nền; nền lỗi; nền lỗi nhấn | 6,47; 6,03; 5,66; 4,66 |
 | Thành công / bề mặt; nền; nền thành công | 7,13; 6,65; 6,29 |
+| Mã căn hộ / nền thẻ mã | 8,99 |
+| Biểu tượng chuyển khoản / nền ô (cần ≥ 3) | 5,66 |
 | Cảnh báo / bề mặt; nền; nền cảnh báo | 6,79; 6,34; 6,18 |
 | Chữ / nền cảnh báo (băng nhắc) | 16,24 |
 | Chữ phụ / dòng rê chuột | 5,73 |
@@ -384,10 +400,10 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
 
 | Thành phần | Quy tắc |
 |---|---|
-| Nút chính | Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm và có bóng, nhấn thì đậm thêm một bậc. Nút mặc định của hộp thoại cùng kiểu |
+| Nút chính | Biểu tượng đứng trước chữ, theo chữ của nút (`GiaoDienChung`); nút phụ không có. Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm và có bóng, nhấn thì đậm thêm một bậc. Nút mặc định của hộp thoại cùng kiểu |
 | Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ. Nhấn thì nền viền mờ |
 | Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi, rê chuột nền lỗi, nhấn nền lỗi nhấn (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
-| Nút tắt | Nút lưu, thu đang tắt thì chân khung có một câu ngắn nói cần làm gì (`viec-can-lam`), không báo đỏ. Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
+| Nút tắt | Rê chuột vào nút thì thấy vì sao tắt (`KhungNut`); ở Thu phí chân khung có thêm một câu ngắn (`viec-can-lam`), không báo đỏ. Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ, giá trị đã chọn màu chữ; rê chuột viền màu chữ phụ |
 | Ô tiền | Tự thêm dấu chấm hàng nghìn khi gõ, con trỏ không nhảy (`DinhDangTien`). Dán "500 000", "500.000 đ" thì nhận; "500k", số âm, số lẻ giữ nguyên chữ để báo lỗi, không đoán. Ô trong FXML đặt lớp `o-tien`. Không dùng cho diện tích, số điện thoại, CCCD |
@@ -395,50 +411,61 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
 | Ô nhiều dòng | Cùng viền, chữ, tiêu điểm với ô nhập (`.text-area`) |
 | Thanh cuộn | Phẳng, rộng 14 px (menu 12 px), tay kéo bo tròn, không có nút mũi tên; danh sách dài thì tay kéo vẫn đủ dài để bấm giữ |
 | Tiêu điểm | Nút, ô đánh dấu, thẻ, mục menu chỉ vẽ viền khi đi bằng phím (`:focus-visible`), bấm chuột thì không; ô nhập, ô chọn, bảng vẽ cả hai cách (`:focused`). Mở màn từ thẻ, tác vụ nhanh, phím tắt thì tiêu điểm sang mục menu của màn mới. Đi bằng phím luôn nhìn thấy: viền 2 px màu chính (ô nhập, bảng, nút phụ, ô đánh dấu), vòng ngoài cách 2 px (nút chính, nút nguy hiểm), viền trong 2 px (dòng bảng, mục menu), khung quanh tab đang chọn khi thanh tab có tiêu điểm. Không phần tử nào đổi kích thước khi có tiêu điểm |
-| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 14 Medium, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có câu báo cụ thể |
+| Bảng | Viền mờ bo 8; hàng tiêu đề nền màu nền, chữ phụ 14 Medium, căn trái như ô; đệm ngang ô và tiêu đề 6; dòng cao 40, xen kẽ trắng / xám nhạt, rê chuột nền xanh nhạt; dòng chọn có vạch màu chính bên trái; dòng trống phía dưới nền trơn; trạng thái là nhãn viên thuốc; bảng trống có hình lớn nhạt và câu báo cụ thể. Mã căn hộ là thẻ nhỏ nền xanh nhạt. Hình thức, loại xe, loại cư trú, loại khoản có biểu tượng nhỏ trước chữ (`NhanHinh`) |
 | Cột bảng | Tiêu đề cột không bao giờ bị rút gọn: `CotBang.chuanHoa` nâng `minWidth` cho đủ chữ tiêu đề. Cột nội dung cố định (mã, số biên lai, ngày giờ, số tiền, số điện thoại, trạng thái) có bề rộng = chữ dài nhất của cột (kể cả tiêu đề) + 18 px, đo bằng phông Be Vietnam Pro. Cột nhận diện (mã căn hộ, họ tên, chủ hộ, tên khoản thu hoặc quỹ, số CCCD, ngày sinh, quan hệ, cột số) luôn đủ chữ, không bao giờ rút gọn "…"; tiêu đề dài xuống hai dòng. Cột nhận diện chữ dài (họ tên, chủ hộ, tên khoản thu) có lớp `cot-nhan-dien`: giãn theo bảng, hẹp hơn chữ thì xuống dòng trong ô. Cột chữ tự do (nơi thường trú, nơi đến, lý do, ghi chú) có lớp `cot-gian`: chia nhau phần rộng còn lại, hẹp thì xuống dòng, quá năm dòng mới rút gọn "…"; rê chuột vào ô có chú thích đủ chữ. Thiếu chỗ thì cột chữ tự do co trước tới `minWidth`, cột nhận diện giữ `prefWidth` (`CotBang.chiaCot`); riêng Nhật ký cho chữ xuống dòng, căn giữa dọc như ô một dòng. Ở 1366×768 bảng không cuộn ngang; ở 1120×645 bảng nhiều cột được cuộn ngang. Cột số và tiền căn phải bằng lớp `cot-so` trên `TableColumn` (căn cả tiêu đề), không viết `style` trong FXML |
 | Xếp theo cột | Bấm tiêu đề thì xếp theo giá trị: số (tiền, đơn giá, diện tích, số xe, số tháng) và ngày, không theo chữ; ô trống hoặc "–" luôn ở cuối (`SoSanhO`, gắn trong `CotBang.chuanHoa`). Bảng dựng bằng mã gọi `CotBang.xepTheoGiaTri` |
 | Thứ tự cột | Mã căn hộ, chủ hộ, thông tin chính, số tiền, ngày, trạng thái. Ngoại lệ: Phiếu thu bắt đầu bằng số biên lai |
-| Bề rộng cột chung | Mã căn hộ 96, số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu, Hình thức xếp hai dòng, bỏ cột STT, nhường chỗ cho tên chủ hộ. Phiếu thu: bảng hẹp hơn 1000 thì bỏ cột Người thu, Số lần in, hẹp hơn 700 thì bỏ thêm Hình thức, Ngày thu (đã có ở phần chi tiết). Hộ nợ đọng: bảng hẹp hơn 900 thì bỏ cột Trong đó thu hộ, Trạng thái; tiền thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ |
+| Bề rộng cột chung | Mã căn hộ 84, tiêu đề ghi "Căn hộ", số CCCD 140, từ ngày, đến ngày 122, ngày giờ thu 173, số biên lai 158, tiền 142 (đủ cho 999.999.999 đ), trạng thái 144. Ô trống ghi "–". Báo cáo thu: bảng hẹp hơn 800 thì cột Ngày thu, Hình thức xếp hai dòng, bỏ cột STT, nhường chỗ cho tên chủ hộ. Phiếu thu: bảng hẹp hơn 1000 thì bỏ cột Người thu, Số lần in, hẹp hơn 700 thì bỏ thêm Hình thức, Ngày thu (đã có ở phần chi tiết). Hộ nợ đọng: bảng hẹp hơn 900 thì bỏ cột Trong đó thu hộ, Trạng thái; tiền thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ |
 | Dòng chọn | Rê chuột lên dòng đang chọn thì giữ nền dòng chọn (14,17:1), không đổi sang màu rê chuột |
 | Bảng trong trang cuộn | Bảng không cao hơn vùng nhìn thấy, tiêu đề cột luôn hiện. Lăn chuột: trang cuộn trước cho tới khi thấy hết bảng, rồi bảng mới cuộn (`CotBang`) |
 | Sửa, tải lại | Nhấp đúp hoặc Enter để sửa ở mọi bảng sửa được. Sau khi lưu hoặc tải lại vẫn giữ dòng đang chọn và chỗ đang cuộn (`CotBang.napGiuCho`) |
-| Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng (ít nhất 3 dòng), khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc |
+| Chiều cao bảng | Bảng hiện hết dòng mà còn thừa chỗ thì thấp lại vừa các dòng, khung chứa bảng không giãn thêm; bảng nhiều dòng giãn theo khung và cuộn dọc. Bảng trống giữ chỗ bằng 3 dòng cho câu báo. Nhân khẩu dùng lề dọc thấp để ở 1366×768 thấy 6 người |
 | Danh sách dài | Nhật ký, Phiếu thu lọc trong CSDL, mỗi lần tải 200 dòng, có nút "Xem thêm"; ghi "200 trong 1.350 dòng", hết thì ghi "1.350 dòng" (`TrangDuLieu`). Ô tìm chờ ngừng gõ 300 ms rồi mới tìm |
 | Dòng cộng | Chữ đậm, luôn ở cuối bảng dù xếp theo cột nào |
 | Tab | Tab đang chọn chữ màu chính đậm, gạch dưới 3 px nằm trên đường xám của hàng tab; tab thường chữ phụ; nội dung cách đường xám 16 |
 
 ## Quy tắc biểu đồ
 
-- **Trục X:** có tên trục (vd "Tháng (năm 2026)") và nhãn ở từng mốc.
-- **Trục Y:** có đơn vị (vd "Triệu đồng") đặt nằm ngang ở đầu trục, không
-  xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi xoay); biểu đồ cột có thang
-  chia đều, bắt đầu từ 0, có vạch chia và lưới ngang mờ.
-- **Cột đúng tỷ lệ** với thang Y, không cắt gốc, không phóng đại; cột chồng
-  thì các phần cùng đơn vị, cộng lại đúng chiều cao cột. Ghi số liệu trên
-  đầu cột khi cần.
-- **Bề rộng cột** khoảng 45% khoảng cách giữa hai mốc, tối đa 72 px
-  (`util/BeRongCot`, tính lại khi trục X đổi cỡ).
-- **Màu** theo mục "Ý nghĩa của màu": tối đa ba phần, khác nhau cả ở thang xám.
-- **Chú giải** khi có từ hai chuỗi dữ liệu, nằm cùng hàng với tên biểu đồ
-  (`KhungBieuDo.taoChuGiai`).
-- **Biểu đồ đi cùng bảng** (`KhungBieuDo`): tổng trong biểu đồ bằng tổng trong
-  bảng, lọc bảng thì biểu đồ đổi theo. Bấm một cột, một thanh (hoặc Tab rồi
-  Enter) để lọc hay chọn dòng tương ứng; cột ngoài phần đang lọc mờ đi.
+Ba biểu đồ vẽ chung một nền (`util/BieuDoTruc`): cột cạnh nhau (`BieuDoCotNhom`),
+đường (`BieuDoDuong`), thanh ngang (`BieuDoThanhNgang`).
+
+| Màn | Bên trái | Bên phải |
+|---|---|---|
+| Trang chính | Đã thu và còn nợ của 6 tháng | Tỷ lệ thu (%) của 6 tháng |
+| Báo cáo thu | Thu theo tuần, tiền mặt và chuyển khoản | Cộng dồn trong tháng |
+| Thống kê theo khoản thu | Mỗi khoản một thanh: nền phải thu, trên là đã thu | – |
+
+- **Đủ hai trục:** tên trục, đơn vị và nhãn ở từng mốc. Tên trục Y nằm ngang ở
+  đầu trục, không xoay chữ (JavaFX vẽ sai dấu tiếng Việt khi xoay). Thang chia
+  đều, bắt đầu từ 0. Lưới ngang nét đứt rất nhạt, không lưới dọc, không vạch chia
+  nhỏ trên trục; riêng thanh ngang thì lưới theo trục số.
+- **Cột** rộng 20, bo góc trên 7, không viền, không chồng, đúng tỷ lệ với thang.
+  Hai loại thì hai cột cạnh nhau. Số trên cột theo triệu đồng, luôn một chữ số
+  lẻ: "1,0".
+- **Đường** mượt, dày 2,5, nền dưới đường xanh nhạt; giữa hai điểm không vượt giá
+  trị của hai điểm đó. Điểm cuối to và có số đậm.
+- **Cộng dồn trong tháng:** chỉ có chấm ở ngày có phiếu; hôm nay chưa có phiếu thì
+  đường kéo ngang tới hôm nay. Không vẽ ngày chưa tới.
+- **Tỷ lệ thu:** ghi % ở mọi điểm (tối đa sáu). Tháng chưa chốt không có điểm.
+- **Thu theo tuần:** ngày 1–7, 8–14, 15–21, 22–28 và phần còn lại của tháng; tháng
+  28 ngày có bốn khoảng.
+- **Khớp số:** tổng các cột = điểm cuối của đường = tổng của bảng = ô số tổng. Hai
+  tỷ lệ tiền mặt, chuyển khoản luôn cộng đủ 100%.
+- **Màu** theo mục "Ý nghĩa của màu". Chú giải khi có từ hai loại, cùng hàng với
+  tên biểu đồ (`KhungBieuDo.taoChuGiai`).
+- **Rê chuột** thì cả nhóm sáng nền `#EEF3FF` và hiện đủ số tiền tới đồng.
+- **Đi cùng bảng** (`KhungBieuDo`): lọc bảng thì biểu đồ đổi theo. Bấm một tháng,
+  một thanh (hoặc Tab rồi Enter) để mở hay chọn dòng tương ứng.
 - **Không đẩy bảng ra khỏi màn:** ở 1366×768 còn thấy ít nhất 5 dòng bảng; cửa sổ
   thấp hơn 700 thì biểu đồ tự thu lại, còn nút "Hiện biểu đồ".
 - **Không có số liệu** thì ẩn biểu đồ, hiện một câu ngắn, không vẽ trục trống.
-- **Tháng chưa chốt** không vẽ cột, dưới tên tháng ghi "Chưa chốt".
-- **Không dùng** biểu đồ tròn, 3D, đồng hồ kim. Báo cáo nhân khẩu, Tạm trú, Hộ
-  nợ đọng chỉ có dải số.
-- **Chỉ vẽ chuỗi có dữ liệu thật:** không thêm chuỗi ứng dụng không lưu (vd
-  "Miễn giảm"), không dùng số liệu mẫu.
-- **Kỳ chưa kết thúc** ghi rõ bằng chú thích (vd "Tháng 11 đang thu, tính
-  đến hôm nay"); kỳ chưa có số liệu không vẽ cột 0.
-- **Chữ của biểu đồ** dùng phông Be Vietnam Pro 14 px, màu chữ phụ; số ghi trên
-  cột không đè lên cột.
-- **Di chuột** lên cột hiện tooltip có đủ số liệu của cột.
-- **Không dùng hai trục Y.**
+- **Tháng chưa chốt** ghi "Chưa chốt", **tuần chưa tới** ghi "Chưa tới", không vẽ
+  cột 0.
+- **Không dùng** hai trục Y, biểu đồ tròn, 3D, đồng hồ kim. Các màn khác không
+  thêm biểu đồ, chỉ có dải số.
+- **Chỉ vẽ dữ liệu thật:** không thêm chuỗi ứng dụng không lưu, không dùng số
+  liệu mẫu.
+- **Chữ** Be Vietnam Pro 14 px, màu chữ phụ; số không đè lên cột, lên đường.
 
 ## Cách viết chữ hiển thị
 

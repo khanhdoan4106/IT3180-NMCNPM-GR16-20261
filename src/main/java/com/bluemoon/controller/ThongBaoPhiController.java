@@ -19,6 +19,7 @@ import com.bluemoon.util.DienTich;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.InAn;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
@@ -109,12 +110,12 @@ public class ThongBaoPhiController {
     private Label lblBangTrong;
     @FXML
     private Button nutXemTruoc;
+    @FXML private KhungNut khungXemTruoc;
     @FXML
     private Button nutInHo;
+    @FXML private KhungNut khungInHo;
     @FXML
     private Button nutInTatCa;
-    @FXML
-    private Label goiYChon;
     @FXML
     private TableView<HoThongBaoPhi> bangHo;
     @FXML
@@ -177,12 +178,8 @@ public class ThongBaoPhiController {
                 () -> !coKhoan(bangHo.getSelectionModel().getSelectedItem()),
                 bangHo.getSelectionModel().selectedItemProperty()));
         GiaoDienChung.khiNhapDupDong(bangHo, this::xemTruocHo);
-        GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
-                ? "Chọn hộ để xem trước, in."
-                : !coKhoan(ho) ? "Hộ " + ho.maCanHo()
-                        + " không còn khoản cần đóng."
-                : "Đang chọn hộ " + ho.maCanHo()
-                        + ".");
+        khungXemTruoc.nhacTheo(bangHo, ThongBaoPhiController::nhacChon);
+        khungInHo.nhacTheo(bangHo, ThongBaoPhiController::nhacChon);
         // Bảng hẹp: chỉ ghi "Đã chuyển đi" dưới tên hộ đã chuyển đi.
         bangHo.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
@@ -195,6 +192,12 @@ public class ThongBaoPhiController {
         taiLai();
     }
 
+    /** Vì sao nút Xem trước, In hộ này đang tắt. */
+    static String nhacChon(HoThongBaoPhi ho) {
+        return ho == null ? "Chọn một hộ trong bảng trước."
+                : "Hộ " + ho.maCanHo() + " không còn khoản cần đóng.";
+    }
+
     /** Hộ còn khoản cần đóng thì mới có thông báo để in. */
     private static boolean coKhoan(HoThongBaoPhi ho) {
         return ho != null
@@ -205,9 +208,9 @@ public class ThongBaoPhiController {
         cotMaCanHo.setCellValueFactory(d ->
                 new SimpleStringProperty(d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(d ->
-                new SimpleStringProperty(cotTrangThai.isVisible()
-                        || d.getValue().dangO() ? d.getValue().tenChuHo()
-                        : d.getValue().tenChuHo() + "\nĐã chuyển đi"));
+                new SimpleStringProperty(d.getValue().tenChuHo()));
+        CotBang.haiDong(cotChuHo, ho -> cotTrangThai.isVisible()
+                || ho.dangO() ? null : "Đã chuyển đi");
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().dangO() ? "Đang ở" : "Đã chuyển đi"));
         NhanTrangThai.gan(cotTrangThai);

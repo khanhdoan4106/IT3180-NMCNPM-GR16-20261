@@ -66,6 +66,38 @@ public final class BieuTuong {
             + "5 13M16.5 13C17.3 13 18 13.7 18 14.5S17.3 16 16.5 16C15."
             + "7 16 15 15.3 15 14.5S15.7 13 16.5 13Z";
 
+    /** Biểu tượng mdiMopedOutline. */
+    public static final String XE_MAY =
+            "M19 7C19 5.9 18.11 5 17 5H14V7H17V9.65L13.5 14H10V9H6C3."
+            + "79 9 2 10.79 2 13V16H4C4 17.66 5.34 19 7 19S10 17.66 10 "
+            + "16H14.5L19 10.35V7M4 14V13C4 11.9 4.9 11 6 11H8V14H4M7 1"
+            + "7C6.4 17 6 16.6 6 16H8C8 16.6 7.6 17 7 17M5 6H10V8H5V6M1"
+            + "9 13C17.3 13 16 14.3 16 16S17.3 19 19 19 22 17.7 22 16 2"
+            + "0.7 13 19 13M19 17C18.4 17 18 16.6 18 16S18.4 15 19 15 2"
+            + "0 15.4 20 16 19.6 17 19 17Z";
+
+    /** Biểu tượng mdiHeartOutline: khoản tự nguyện. */
+    public static final String TU_NGUYEN =
+            "M12.1,18.55L12,18.65L11.89,18.55C7.14,14.24 4,11.39 4,8."
+            + "5C4,6.5 5.5,5 7.5,5C9.04,5 10.54,6 11.07,7.36H12.93C13.4"
+            + "6,6 14.96,5 16.5,5C18.5,5 20,6.5 20,8.5C20,11.39 16.86,1"
+            + "4.24 12.1,18.55M16.5,3C14.76,3 13.09,3.81 12,5.08C10.91,"
+            + "3.81 9.24,3 7.5,3C4.42,3 2,5.41 2,8.5C2,12.27 5.4,15.36 "
+            + "10.55,20.03L12,21.35L13.45,20.03C18.6,15.36 22,12.27 22,"
+            + "8.5C22,5.41 19.58,3 16.5,3Z";
+
+    /** Biểu tượng mdiLogin. */
+    public static final String DANG_NHAP =
+            "M11 7L9.6 8.4L12.2 11H2V13H12.2L9.6 15.6L11 17L16 12L11 "
+            + "7M20 19H12V21H20C21.1 21 22 20.1 22 19V5C22 3.9 21.1 3 2"
+            + "0 3H12V5H20V19Z";
+
+    /** Khay trống: bảng chưa có dòng nào. */
+    public static final String TRONG =
+            "M5 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H5C3."
+            + "9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3M5 5V13H8.5L10 16H14L1"
+            + "5.5 13H19V5H5M5 15V19H19V15H16.7L15.2 18H8.8L7.3 15H5Z";
+
     /** Biểu tượng mdiFileAccountOutline. */
     public static final String BAO_CAO_NHAN_KHAU =
             "M14 2H6C4.89 2 4 2.9 4 4V20C4 21.11 4.89 22 6 22H18C19.1"
@@ -257,6 +289,51 @@ public final class BieuTuong {
             "M17 7L15.59 8.41L18.17 11H8V13H18.17L15.59 15.58L17 17L2"
             + "2 12M4 5H12V3H4C2.9 3 2 3.9 2 5V19C2 20.1 2.9 21 4 21H12"
             + "V19H4V5Z";
+
+    /** Tờ tiền (mdiCash): trả tiền mặt. */
+    public static final String TIEN_MAT =
+            "M3,6H21V18H3V6M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0"
+            + " 0,1 9,12A3,3 0 0,1 12,9M7,8A2,2 0 0,1 5,10V14A2,2 0 0,1"
+            + " 7,16H17A2,2 0 0,1 19,14V10A2,2 0 0,1 17,8H7Z";
+
+    /** Hai mũi tên ngược chiều (mdiSwapHorizontal): chuyển khoản. */
+    public static final String CHUYEN_KHOAN =
+            "M21,9L17,5V8H10V10H17V13M7,11L3,15L7,19V16H14V14H7V11Z";
+
+    /** Ngôi nhà (mdiHomeOutline): thường trú. */
+    public static final String NHA =
+            "M12 5.69L17 10.19V18H15V12H9V18H7V10.19L12 5.69M12 3L2 12"
+            + "H5V20H11V14H13V20H19V12H22L12 3Z";
+
+    /** Mũi tên ra khỏi khung (mdiLogoutVariant): đang đi vắng. */
+    public static final String DI_VANG =
+            "M14.08,15.59L16.67,13H7V11H16.67L14.08,8.41L15.5,7L20.5,12"
+            + "L15.5,17L14.08,15.59M19,3A2,2 0 0,1 21,5V9.67L19,7.67V5H"
+            + "5V19H19V16.33L21,14.33V19A2,2 0 0,1 19,21H5C3.89,21 3,20"
+            + ".1 3,19V5C3,3.89 3.89,3 5,3H19Z";
+
+    /** Máy in (mdiPrinterOutline). */
+    public static final String MAY_IN =
+            "M19 8C20.66 8 22 9.34 22 11V17H18V21H6V17H2V11C2 9.34 3.34"
+            + " 8 5 8H6V3H18V8H19M8 5V8H16V5H8M16 19V15H8V19H16M18 15H20"
+            + "V11C20 10.45 19.55 10 19 10H5C4.45 10 4 10.45 4 11V15H6V1"
+            + "3H18V15M19 11.5C19 12.05 18.55 12.5 18 12.5C17.45 12.5 17"
+            + " 12.05 17 11.5C17 10.95 17.45 10.5 18 10.5C18.55 10.5 19 "
+            + "10.95 19 11.5Z";
+
+    /** Mũi tên xuống khay (mdiTrayArrowDown): xuất tệp. */
+    public static final String XUAT_TEP =
+            "M2 12H4V17H20V12H22V17C22 18.11 21.11 19 20 19H4C2.9 19 2 "
+            + "18.11 2 17V12M12 15L17.55 9.54L16.13 8.13L13 11.25V2H11V1"
+            + "1.25L7.88 8.13L6.46 9.55L12 15Z";
+
+    /** Dấu cộng (mdiPlus): thêm mới. */
+    public static final String THEM =
+            "M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";
+
+    /** Dấu chấm than không vòng (mdiExclamationThick): dấu lưu ý. */
+    public static final String CHAM_THAN =
+            "M10 3H14V14H10V3M10 21V17H14V21H10Z";
 
     /** Biểu tượng mdiEye: hiện mật khẩu. */
     static final String MAT =

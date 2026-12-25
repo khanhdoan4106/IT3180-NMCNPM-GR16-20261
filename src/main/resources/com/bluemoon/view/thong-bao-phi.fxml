@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.KhungNut?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
@@ -9,6 +10,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Màn hình Thông báo thu phí hằng tháng (US-015, UC015). -->
@@ -54,8 +56,8 @@
                        text="Chưa có tháng nào được chốt công nợ."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotMaCanHo" text="Mã căn hộ" styleClass="cot-ma"
-                             prefWidth="96"/>
+                <TableColumn fx:id="cotMaCanHo" text="Căn hộ" styleClass="cot-ma, cot-can-ho"
+                             prefWidth="84"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="180" minWidth="166"/>
                 <TableColumn fx:id="cotThangNay" text="Khoản tháng"
                              prefWidth="142"
@@ -76,15 +78,17 @@
                 <Label text="Tổng cần đóng" styleClass="nhan-truong"/>
                 <Label fx:id="lblTongBang" styleClass="so-quan-trong"/>
             </VBox>
-            <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutXemTruoc" text="Xem trước"
-                    onAction="#xemTruocHo" disable="true"
-                    minWidth="-Infinity"/>
-            <Button fx:id="nutInHo" text="In hộ này"
-                    onAction="#inHo" disable="true"
-                    minWidth="-Infinity"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <KhungNut fx:id="khungXemTruoc">
+                <Button fx:id="nutXemTruoc" text="Xem trước"
+                        onAction="#xemTruocHo" disable="true"
+                        minWidth="-Infinity"/>
+            </KhungNut>
+            <KhungNut fx:id="khungInHo">
+                <Button fx:id="nutInHo" text="In hộ này"
+                        onAction="#inHo" disable="true"
+                        minWidth="-Infinity"/>
+            </KhungNut>
             <Button fx:id="nutInTatCa" text="In cho tất cả"
                     onAction="#inTatCa" styleClass="nut-chinh"
                     minWidth="-Infinity"/>

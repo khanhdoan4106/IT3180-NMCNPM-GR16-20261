@@ -1,17 +1,17 @@
 package com.bluemoon.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.CuDan;
-import com.bluemoon.model.LocCuDan;
-import com.bluemoon.model.LocDotCuTru;
 import com.bluemoon.model.HinhThucThanhToan;
 import com.bluemoon.model.LoaiCanHo;
+import com.bluemoon.model.LocCuDan;
+import com.bluemoon.model.LocDotCuTru;
 import com.bluemoon.model.LocNhatKy;
 import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
@@ -25,7 +25,9 @@ import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -260,6 +262,11 @@ class TraCuuDayDuIT {
         assertEquals(List.of("Hết hạn", "Chưa khai"), trongHo.stream()
                 .filter(CuDan::thieuDotTamTru).map(c -> c.nk().hoTen())
                 .toList());
+        assertEquals(Arrays.asList(null, LocalDate.of(2026, 12, 23), null),
+                Stream.of("Còn hạn", "Hết hạn", "Chưa khai")
+                        .map(ten -> trongHo.stream().filter(c -> c.nk()
+                                .hoTen().equals(ten)).findFirst()
+                                .orElseThrow().hetHanTamTru()).toList());
         assertEquals(1, new TamTruTamVangDaoJdbc(nguon).layTatCa().stream()
                 .filter(d -> d.dot().hoTen().equals("Còn hạn")
                         || d.dot().hoTen().equals("Hết hạn"))

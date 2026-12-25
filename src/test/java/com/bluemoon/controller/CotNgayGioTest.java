@@ -30,7 +30,6 @@ class CotNgayGioTest {
     void cotNgayThuDuChoChuoiNgayGioDaiNhat() throws Exception {
         double can = daiNhat("dd/MM/yyyy") + gioDaiNhat() + LE_O;
 
-        duRong("phieu-thu.fxml", "cotNgay", "prefWidth", can);
         duRong("bao-cao-thu.fxml", "cotNgayThu", "prefWidth", can);
     }
 

@@ -18,7 +18,7 @@ class TraCuuPhiControllerTest {
 
     @Test
     void nutThuTienNoiViSaoKhongBamDuoc() {
-        assertEquals("Chọn một hộ để thu tiền.",
+        assertEquals("Chọn một hộ trong bảng trước.",
                 TraCuuPhiController.cauVaoThu(null));
         assertEquals("Hộ A0203 không còn khoản bắt buộc nào chưa đóng.",
                 TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1, "A0203",

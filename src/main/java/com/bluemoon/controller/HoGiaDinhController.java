@@ -7,8 +7,8 @@ import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
 import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
-import com.bluemoon.service.HoGiaDinhService.O;
 import com.bluemoon.service.HoGiaDinhService;
+import com.bluemoon.service.HoGiaDinhService.O;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
 import com.bluemoon.util.CotBang;
@@ -17,6 +17,7 @@ import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -122,8 +123,6 @@ public class HoGiaDinhController {
     private DatePicker oTamTruDen;
 
     @FXML
-    private Label goiYChon;
-    @FXML
     private Label nhanSoDong;
     @FXML
     private TableView<HoGiaDinh> bangHo;
@@ -174,8 +173,10 @@ public class HoGiaDinhController {
     private Button nutNhapLai;
     @FXML
     private Button nutSua;
+    @FXML private KhungNut khungSua;
     @FXML
     private Button nutChuyenDi;
+    @FXML private KhungNut khungChuyenDi;
 
     private FormThuGon form;
 
@@ -229,16 +230,18 @@ public class HoGiaDinhController {
                 bangHo.getSelectionModel().selectedItemProperty());
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutChuyenDi.disableProperty().bind(khongThaoTacDuoc);
-        GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
-                ? "Chọn một hộ để sửa hoặc đánh dấu chuyển đi."
-                : suaDuoc(ho) ? "Đang chọn hộ " + ho.maCanHo() + ": "
-                        + ho.loaiCanHo().getNhan() + ", tầng " + ho.tang()
-                        + GiaoDienChung.CACH_SUA
-                : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.");
+        khungSua.nhacTheo(bangHo, HoGiaDinhController::nhacChon);
+        khungChuyenDi.nhacTheo(bangHo, HoGiaDinhController::nhacChon);
         GiaoDienChung.khiNhapDupDong(bangHo, this::suaHo);
         nhapDo = FormNhapDo.theoDoi(
                 cacO.values().toArray(Control[]::new));
         taiLai();
+    }
+
+    /** Vì sao nút Sửa, Đánh dấu chuyển đi đang tắt. */
+    static String nhacChon(HoGiaDinh ho) {
+        return ho == null ? "Chọn một hộ trong bảng trước."
+                : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.";
     }
 
     private void ghepCacO() {

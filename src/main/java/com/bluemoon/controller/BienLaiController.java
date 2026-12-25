@@ -16,19 +16,23 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.KhungNut;
+import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
-import javafx.event.ActionEvent;
 import javafx.css.PseudoClass;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -41,6 +45,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -53,32 +58,17 @@ public class BienLaiController {
     private static final DateTimeFormatter THANG =
             DateTimeFormatter.ofPattern("MM/yyyy");
 
-    /** Bảng hẹp hơn mức này thì bớt cột, xem {@link #cauHinhBang}. */
-    private static final double BANG_HEP = 1040;
+    /** Bảng rộng từ mức này thì đủ chỗ cho cột Hình thức. */
+    private static final double DU_HINH_THUC = 540;
 
-    /** Từ mức này đủ chỗ cho hình thức, ngày thu trên một dòng. */
-    private static final double BANG_VUA = 850;
+    /** Từ mức này thì thêm cột Trạng thái. */
+    private static final double DU_TRANG_THAI = 740;
 
-    /** Danh sách cạnh chi tiết: hình thức, ngày thu đọc ở chi tiết. */
-    private static final double BANG_RAT_HEP = 700;
-
-    /** Cửa sổ nhỏ nhất: "Đã hủy" ghi dưới số biên lai. */
-    private static final double BANG_NHO = 500;
-
-    /**
-     * Bề rộng khi bảng hẹp: số biên lai, tổng tiền, hình thức, ngày, trạng
-     * thái.
-     */
-    private static final double[] RONG_HEP = {170, 134, 74, 112, 158};
+    /** Từ mức này thì thêm cột Người thu. */
+    private static final double DU_NGUOI_THU = 890;
 
     private static final PseudoClass NHO =
             PseudoClass.getPseudoClass("nho");
-
-    /** Như trên, cửa sổ nhỏ nhất: chỉ còn số biên lai, tổng tiền. */
-    private static final double[] RONG_NHO = {168, 156, 74, 112, 158};
-
-    /** Như trên, khi hình thức và ngày thu vừa đủ một dòng. */
-    private static final double[] RONG_VUA = {166, 136, 128, 164, 150};
 
     private final BienLaiService bienLai;
     private final InBienLai inBienLai;
@@ -86,6 +76,8 @@ public class BienLaiController {
 
     private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
             + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
+    private static final String CHUA_CHON =
+            "Chọn một phiếu trong danh sách trước.";
     static final String DA_HUY = "Đã hủy";
     static final String CON_HIEU_LUC = "Còn hiệu lực";
 
@@ -105,14 +97,12 @@ public class BienLaiController {
     @FXML private TableColumn<BienLai, String> cotHo;
     @FXML private TableColumn<BienLai, String> cotTong;
     @FXML private TableColumn<BienLai, String> cotHinhThuc;
-    @FXML private TableColumn<BienLai, String> cotNgay;
     @FXML private TableColumn<BienLai, String> cotNguoiThu;
-    @FXML private TableColumn<BienLai, String> cotSoLanIn;
     @FXML private TableColumn<BienLai, String> cotTrangThai;
     @FXML private ScrollPane cuonTrang;
     @FXML private ScrollPane khungChiTiet;
     @FXML private Label tieuDeChiTiet;
-    @FXML private Label moTaPhieu;
+    @FXML private GridPane luoiChiTiet;
     @FXML private Label tongPhieu;
     @FXML private Label moTaPhieuDaHuy;
     @FXML private TableView<DongBienLai> bangKhoan;
@@ -120,7 +110,8 @@ public class BienLaiController {
     @FXML private TableColumn<DongBienLai, String> cotSoTien;
     @FXML private Button nutIn;
     @FXML private Button nutHuy;
-    @FXML private Label ghiChuPhieu;
+    @FXML private KhungNut khungIn;
+    @FXML private KhungNut khungHuy;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
     @FXML private Label nhanThangMoSan;
@@ -203,14 +194,10 @@ public class BienLaiController {
                 c.getValue().soBienLai()));
         cotHo.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().maCanHo()));
-        cotNgay.setCellValueFactory(c -> new SimpleStringProperty(
-                NGAY_GIO.format(c.getValue().thoiDiem())));
         cotTong.setCellValueFactory(c -> new SimpleStringProperty(
                 tien(c.getValue().tongTien())));
         cotHinhThuc.setCellValueFactory(c -> new SimpleStringProperty(
                 hinhThuc(c.getValue())));
-        cotSoLanIn.setCellValueFactory(c -> new SimpleStringProperty(
-                Integer.toString(c.getValue().soLanIn())));
         cotTrangThai.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().daHuy() ? DA_HUY : CON_HIEU_LUC));
         NhanTrangThai.gan(cotTrangThai);
@@ -220,41 +207,28 @@ public class BienLaiController {
                 c.getValue().moTa()));
         cotSoTien.setCellValueFactory(c -> new SimpleStringProperty(
                 tien(c.getValue().soTien())));
-        // Bảng hẹp: ngày giờ, hình thức xếp hai dòng; người thu và số lần
-        // in xem ở khung chi tiết.
+        // Giờ thu ghi dưới số biên lai; số biên lai tăng theo giờ thu nên
+        // xếp theo cột này là xếp theo giờ. Bảng hẹp bớt các cột đã có ở
+        // khung chi tiết, phiếu hủy thì ghi luôn dưới số.
         bangKhoan.minHeightProperty().bind(bangKhoan.prefHeightProperty());
-        CotBang.hienDuNoiDung(cotSo, phieu -> phieu.daHuy()
-                && !cotTrangThai.isVisible() ? DA_HUY : null,
-                phieu -> CotBang.NHAN_XAM);
-        CotBang.hienDuNoiDung(cotNgay);
-        CotBang.hienDuNoiDung(cotHinhThuc);
-        List<TableColumn<BienLai, String>> cacCot = List.of(cotSo,
-                cotTong, cotHinhThuc, cotNgay, cotTrangThai);
-        // Cột đầu, cột cuối chừa thêm lề ở mép khung như CotBang.
-        double[] rong = cacCot.stream().mapToDouble(cot ->
-                cot.getPrefWidth() + (cot == cotSo || cot == cotTrangThai
-                        ? CotBang.LE_MEP : 0)).toArray();
+        CotBang.haiDong(cotSo, phieu -> (phieu.daHuy()
+                && !cotTrangThai.isVisible() ? DA_HUY + ", " : "")
+                + NGAY_GIO.format(phieu.thoiDiem()));
+        // Đổi số cột thì dòng phụ hiện hoặc ẩn theo ở mọi dòng.
+        cotTrangThai.visibleProperty().addListener(o -> bangPhieu.refresh());
+        NhanHinh.gan(cotHinhThuc);
         bangPhieu.widthProperty().addListener((o, cu, moi) -> {
-            boolean hep = moi.doubleValue() < BANG_HEP;
-            cotNguoiThu.setVisible(!hep);
-            cotSoLanIn.setVisible(!hep);
-            boolean ratHep = moi.doubleValue() < BANG_RAT_HEP;
-            cotHinhThuc.setVisible(!ratHep);
-            cotNgay.setVisible(!ratHep);
-            boolean nho = moi.doubleValue() < BANG_NHO;
-            if (nho == cotTrangThai.isVisible()) {
-                cotTrangThai.setVisible(!nho);
+            double rong = moi.doubleValue();
+            boolean nho = rong < DU_HINH_THUC;
+            cotHinhThuc.setVisible(!nho);
+            cotNguoiThu.setVisible(rong >= DU_NGUOI_THU);
+            if (rong >= DU_TRANG_THAI != cotTrangThai.isVisible()) {
+                cotTrangThai.setVisible(rong >= DU_TRANG_THAI);
                 bangPhieu.refresh();
-                // Số phiếu và tổng tiền phải vừa một dòng.
-                tongPhieu.pseudoClassStateChanged(NHO, nho);
-                hienSoPhieu(bangPhieu.getSelectionModel()
-                        .getSelectedItem());
             }
-            double[] gon = nho ? RONG_NHO
-                    : moi.doubleValue() < BANG_VUA ? RONG_HEP : RONG_VUA;
-            for (int i = 0; i < cacCot.size(); i++) {
-                cacCot.get(i).setPrefWidth(hep ? gon[i] : rong[i]);
-            }
+            // Số phiếu và tổng tiền phải vừa một dòng.
+            tongPhieu.pseudoClassStateChanged(NHO, nho);
+            hienSoPhieu(bangPhieu.getSelectionModel().getSelectedItem());
         });
         bangPhieu.getSelectionModel().selectedItemProperty()
                 .addListener((obs, cu, moi) -> {
@@ -268,7 +242,7 @@ public class BienLaiController {
 
     private void hienSoPhieu(BienLai phieu) {
         if (phieu != null) {
-            tieuDeChiTiet.setText((cotTrangThai.isVisible() ? "Phiếu " : "")
+            tieuDeChiTiet.setText((cotHinhThuc.isVisible() ? "Phiếu " : "")
                     + phieu.soBienLai());
         }
     }
@@ -406,8 +380,7 @@ public class BienLaiController {
         }
         hienSoPhieu(phieu);
         tongPhieu.setText(tien(phieu.tongTien()));
-        moTaPhieu.setText("Thu lúc " + NGAY_GIO.format(phieu.thoiDiem())
-                + ". " + moTaChiTiet(phieu));
+        hienLuoiChiTiet(phieu);
         moTaPhieuDaHuy.setVisible(phieu.daHuy());
         moTaPhieuDaHuy.setText(phieu.daHuy()
                 ? "Phiếu đã hủy. " + moTaHuy(phieu) : "");
@@ -422,53 +395,61 @@ public class BienLaiController {
         }
     }
 
-    /**
-     * Căn hộ, chủ hộ, người nộp, hình thức và ghi chú của một phiếu.
-     *
-     * @param phieu phiếu đang chọn
-     * @return câu mô tả
-     */
-    static String moTaChiTiet(BienLai phieu) {
-        String chuHo = phieu.tenChuHo() == null ? ""
-                : ", chủ hộ " + phieu.tenChuHo();
-        String nguoiNop = phieu.nguoiNop() == null
-                || phieu.nguoiNop().isBlank() ? "không ghi"
-                        : phieu.nguoiNop();
-        String cach = hinhThuc(phieu);
-        return "Căn hộ " + phieu.maCanHo() + chuHo + ". Người nộp: "
-                + nguoiNop + ". Người thu: " + phieu.nguoiThu() + ". "
-                + (cach.isEmpty() ? "Phiếu không thu tiền."
-                        : cach + ", tổng " + tien(phieu.tongTien())
-                                + ". Đã in " + phieu.soLanIn() + " lần.")
-                + (phieu.ghiChu() == null || phieu.ghiChu().isBlank() ? ""
-                        : " Ghi chú: " + phieu.ghiChu());
+    private void hienLuoiChiTiet(BienLai phieu) {
+        luoiChiTiet.getChildren().clear();
+        int o = 0;
+        for (Map.Entry<String, String> muc : chiTiet(phieu).entrySet()) {
+            Label ten = new Label(muc.getKey());
+            ten.getStyleClass().add("chu-phu");
+            Label giaTri = "Hình thức".equals(muc.getKey())
+                    ? NhanHinh.tao(muc.getValue())
+                    : new Label(muc.getValue());
+            giaTri.getStyleClass().add("gia-tri-chi-xem");
+            giaTri.setWrapText(true);
+            giaTri.setMinHeight(Region.USE_PREF_SIZE);
+            VBox khoi = new VBox(ten, giaTri);
+            boolean caHang = "Ghi chú".equals(muc.getKey());
+            luoiChiTiet.add(khoi, o % 2, o / 2, caHang ? 2 : 1, 1);
+            o++;
+        }
     }
 
     /**
-     * Bật nút theo phiếu đang chọn; dưới bảng ghi ai đã hủy, hoặc vì sao
-     * không hủy được.
+     * Các ô thông tin của một phiếu, đọc theo hàng, mỗi hàng hai ô.
+     *
+     * @param phieu phiếu đang chọn
+     * @return tên ô và giá trị; ghi chú chỉ có khi phiếu có ghi chú
      */
+    static Map<String, String> chiTiet(BienLai phieu) {
+        Map<String, String> muc = new LinkedHashMap<>();
+        muc.put("Căn hộ", phieu.maCanHo());
+        muc.put("Chủ hộ", phieu.tenChuHo());
+        muc.put("Người nộp", phieu.nguoiNop());
+        muc.put("Người thu", phieu.nguoiThu());
+        muc.put("Thu lúc", NGAY_GIO.format(phieu.thoiDiem()));
+        muc.put("Hình thức", hinhThuc(phieu).isEmpty()
+                ? "Không thu tiền" : hinhThuc(phieu));
+        muc.put("Số lần in", Integer.toString(phieu.soLanIn()));
+        muc.replaceAll((ten, giaTri) -> giaTri == null || giaTri.isBlank()
+                ? "Không ghi" : giaTri);
+        if (phieu.ghiChu() != null && !phieu.ghiChu().isBlank()) {
+            muc.put("Ghi chú", phieu.ghiChu());
+        }
+        return muc;
+    }
+
+    /** Bật nút theo phiếu đang chọn; nút tắt thì rê vào thấy vì sao. */
     private void chonPhieu(BienLai phieu) {
         nutIn.setDisable(phieu == null
                 || !BienLaiService.coBienLai(phieu.tongTien()));
-        String ghiChu = "Chọn một phiếu trong danh sách để xem, in biên lai "
-                + "hoặc hủy.";
-        boolean huyDuoc = false;
-        if (phieu != null && phieu.daHuy()) {
-            ghiChu = "Phiếu " + phieu.soBienLai() + " đã hủy, chỉ xem và "
-                    + "in lại được.";
-        } else if (phieu != null) {
-            Optional<String> lyDo = bienLai.lyDoKhongHuy(phieu);
-            huyDuoc = lyDo.isEmpty();
-            ghiChu = "Đang chọn phiếu " + phieu.soBienLai() + ". "
-                    + (nutIn.isDisabled()
-                            ? "Phiếu không thu tiền nên không có biên lai. "
-                            : "")
-                    + lyDo.map(s -> "Không hủy được: " + s).orElse("");
-        }
+        khungIn.setNhac(phieu == null ? CHUA_CHON
+                : "Phiếu không thu tiền nên không có biên lai.");
+        Optional<String> khongHuy = phieu == null ? Optional.of(CHUA_CHON)
+                : phieu.daHuy() ? Optional.of("Phiếu này đã hủy.")
+                : bienLai.lyDoKhongHuy(phieu);
+        nutHuy.setDisable(khongHuy.isPresent());
+        khungHuy.setNhac(khongHuy.orElse(""));
         hienChiTiet(phieu);
-        nutHuy.setDisable(!huyDuoc);
-        ghiChuPhieu.setText(ghiChu);
     }
 
     static String moTaHuy(BienLai phieu) {

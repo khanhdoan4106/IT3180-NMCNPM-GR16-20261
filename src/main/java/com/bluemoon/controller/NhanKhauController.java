@@ -19,8 +19,8 @@ import com.bluemoon.service.BienDongNhanKhauService;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.NhanKhauService.O;
 import com.bluemoon.service.NhanKhauService;
+import com.bluemoon.service.NhanKhauService.O;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DaiSoLoc;
 import com.bluemoon.util.FormNhapDo;
@@ -28,9 +28,12 @@ import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HomNay;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.NutGiaiThich;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.TimKiem;
 import java.time.LocalDate;
@@ -41,6 +44,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
 import javafx.beans.property.SimpleStringProperty;
@@ -56,7 +60,6 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Dialog;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
@@ -101,7 +104,9 @@ public class NhanKhauController {
     @FXML private TextField oTim;
     @FXML private DaiSoLoc daiSo;
     /** Phần chênh giữa loại Tạm trú và đợt còn hạn, bấm để lọc. */
-    private final Hyperlink nutThieuDot = new Hyperlink();
+    private final NutGiaiThich nutThieuDot = new NutGiaiThich();
+    /** Nhiều nhất chừng này người được nêu tên trong dấu (!). */
+    private static final int SO_NGUOI_NEU_TEN = 5;
     private boolean chiThieuDot;
 
     @FXML private TextField oHoTen;
@@ -140,6 +145,12 @@ public class NhanKhauController {
     @FXML private Button nutMoForm;
     @FXML private Button nutDoiChuHo;
     @FXML private Button nutLichSu;
+    @FXML private KhungNut khungDoiChuHo;
+    @FXML private KhungNut khungLichSu;
+    @FXML private KhungNut khungXem;
+    @FXML private KhungNut khungSua;
+    @FXML private KhungNut khungChuyenDi;
+    @FXML private KhungNut khungMoForm;
 
     private FormThuGon form;
 
@@ -155,8 +166,6 @@ public class NhanKhauController {
     /** Mọi người vừa đọc; bảng chỉ hiện phần khớp bộ lọc. */
     private List<CuDan> tatCa = List.of();
 
-    @FXML
-    private Label goiYChon;
     @FXML
     private Label moTaBang;
     @FXML private TableView<CuDan> bang;
@@ -241,6 +250,7 @@ public class NhanKhauController {
         bang.widthProperty().addListener((o, cu, moi) -> {
             double rong = moi.doubleValue();
             cotGioiTinh.setVisible(rong >= DU_GIOI_TINH);
+            cotQuanHe.setVisible(rong >= DU_NOI_THUONG_TRU);
             cotLoaiCuTru.setVisible(rong >= DU_LOAI_CU_TRU);
             cotNoiThuongTru.setVisible(rong >= DU_NOI_THUONG_TRU);
         });
@@ -304,7 +314,7 @@ public class NhanKhauController {
                 : timHo(nguoi.nk().hoId());
     }
 
-    /** Chưa biết hộ nào thì tắt các nút theo hộ, chân khung nói cách chọn. */
+    /** Chưa biết hộ nào thì tắt các nút theo hộ, rê vào nút thấy cách chọn. */
     private void cauHinhNutTheoHo() {
         BooleanBinding chuaCoHo = Bindings.createBooleanBinding(
                 () -> hoDangLam() == null, oHoGiaDinh.valueProperty(),
@@ -316,28 +326,42 @@ public class NhanKhauController {
                         .getSelectionModel().getSelectedItem() == null,
                 oHoGiaDinh.valueProperty(),
                 bang.getSelectionModel().selectedItemProperty()));
-        goiYChon.textProperty().bind(Bindings.createStringBinding(
-                () -> goiY(oHoGiaDinh.getValue(),
-                        bang.getSelectionModel().getSelectedItem()),
-                oHoGiaDinh.valueProperty(),
-                bang.getSelectionModel().selectedItemProperty()));
+        InvalidationListener nhac = o -> {
+            CuDan c = bang.getSelectionModel().getSelectedItem();
+            String theoHo = nhacTheoHo(c);
+            khungMoForm.setNhac(theoHo);
+            khungDoiChuHo.setNhac(theoHo);
+            khungLichSu.setNhac(theoHo);
+            String theoNguoi = nhacTheoNguoi(c);
+            khungXem.setNhac(theoNguoi);
+            khungSua.setNhac(theoNguoi);
+            khungChuyenDi.setNhac(theoNguoi);
+        };
+        bang.getSelectionModel().selectedItemProperty().addListener(nhac);
+        nhac.invalidated(null);
     }
 
     /**
-     * Câu ở chân khung.
+     * Lời nhắc khi nút theo hộ đang tắt.
      *
-     * @param ho hộ đang lọc, có thể {@code null}
      * @param c người đang chọn, có thể {@code null}
-     * @return câu hiện cho người dùng
+     * @return cần làm gì để dùng được nút
      */
-    static String goiY(HoGiaDinh ho, CuDan c) {
-        if (c != null) {
-            return c.nk().hoTen() + ", căn hộ " + c.maCanHo()
-                    + (c.dangO() ? ". Nhấp đúp để sửa."
-                            : ". Đã chuyển đi, chỉ xem được.");
-        }
-        return ho == null ? "Chọn hộ hoặc một người để thêm thành "
-                + "viên." : "Đang xem hộ " + ho.maCanHo() + ".";
+    static String nhacTheoHo(CuDan c) {
+        return c == null ? "Lọc theo một hộ hoặc chọn một người trước."
+                : "Hộ của người này không còn ở căn hộ " + c.maCanHo()
+                        + ".";
+    }
+
+    /**
+     * Lời nhắc khi nút theo người đang tắt.
+     *
+     * @param c người đang chọn, có thể {@code null}
+     * @return cần làm gì để dùng được nút
+     */
+    static String nhacTheoNguoi(CuDan c) {
+        return c == null ? "Chọn một người trong bảng trước."
+                : c.nk().hoTen() + " đã chuyển đi, chỉ xem được.";
     }
 
     /** Chỉ sửa được người đang ở (giả định 53). */
@@ -379,6 +403,11 @@ public class NhanKhauController {
         cotQuanHe.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         QuanHe.tuMa(d.getValue().nk().quanHe()).getNhan()));
+        // Bảng hẹp: quan hệ ghi dưới họ tên thay cho một cột riêng.
+        CotBang.haiDong(cotHoTen, c -> cotQuanHe.isVisible() ? null
+                : QuanHe.tuMa(c.nk().quanHe()).getNhan());
+        // Đổi số cột thì dòng phụ hiện hoặc ẩn theo ở mọi dòng.
+        cotQuanHe.visibleProperty().addListener(o -> bang.refresh());
         cotCccd.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().nk().soCccd() != null
@@ -386,6 +415,7 @@ public class NhanKhauController {
         cotLoaiCuTru.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().nk().loaiCuTru().getNhan()));
+        NhanHinh.gan(cotLoaiCuTru);
         cotNoiThuongTru.setCellValueFactory(
                 d -> new SimpleStringProperty(
                         d.getValue().nk().noiThuongTru() != null
@@ -412,11 +442,10 @@ public class NhanKhauController {
             loc();
         });
         oTim.textProperty().addListener((o, cu, moi) -> loc());
-        nutThieuDot.getStyleClass().add("so-bam");
-        nutThieuDot.setMinWidth(Region.USE_PREF_SIZE);
+        nutThieuDot.setLuuY(true);
         nutThieuDot.setVisible(false);
         nutThieuDot.managedProperty().bind(nutThieuDot.visibleProperty());
-        nutThieuDot.setOnAction(e -> doiLocThieuDot());
+        nutThieuDot.setKhiBam(this::doiLocThieuDot);
         daiSo.themCanhSo(LocCuDan.TAM_TRU.ordinal(), nutThieuDot);
         daiSo.dangChonProperty().addListener((o, cu, moi) -> {
             chiThieuDot = false;
@@ -446,10 +475,42 @@ public class NhanKhauController {
                 ? "Chỉ có người đã chuyển đi khớp. Đánh dấu “Cả người đã "
                         + "chuyển đi” để xem."
                 : "Không có ai khớp. Xóa bớt chữ tìm hoặc bộ lọc.");
-        long thieu = tatCa.stream().filter(CuDan::thieuDotTamTru).count();
-        nutThieuDot.setVisible(thieu > 0);
-        nutThieuDot.setText(chiThieuDot ? "Bỏ lọc, xem mọi người tạm trú"
-                : thieu + " người chưa có đợt còn hạn");
+        List<CuDan> thieu = tatCa.stream()
+                .filter(CuDan::thieuDotTamTru).toList();
+        nutThieuDot.setVisible(!thieu.isEmpty());
+        nutThieuDot.setSo(thieu.size());
+        nutThieuDot.setTieuDe(thieu.size() + " người tạm trú không có đợt "
+                + "còn hạn");
+        nutThieuDot.setNoiDung(cauThieuDot(thieu));
+        nutThieuDot.setCauBam(chiThieuDot
+                ? "Bấm để xem lại mọi người tạm trú."
+                : "Bấm để chỉ xem những người này.");
+    }
+
+    /**
+     * Chi tiết của dấu (!) ở ô Tạm trú.
+     *
+     * @param thieu những người không có đợt tạm trú còn hạn
+     * @return mỗi người một dòng
+     */
+    static String cauThieuDot(List<CuDan> thieu) {
+        List<String> cacDong = new ArrayList<>();
+        thieu.stream().limit(SO_NGUOI_NEU_TEN).forEach(c -> cacDong.add(
+                c.nk().hoTen() + ", " + c.maCanHo() + ": "
+                        + lyDoThieuDot(c)));
+        if (thieu.size() > SO_NGUOI_NEU_TEN) {
+            cacDong.add("và " + (thieu.size() - SO_NGUOI_NEU_TEN)
+                    + " người khác");
+        }
+        return String.join("\n", cacDong);
+    }
+
+    private static String lyDoThieuDot(CuDan c) {
+        return c.tamTruTu() != null
+                ? "đợt mới từ " + Ngay.dinhDang(c.tamTruTu())
+                : c.hetHanTamTru() != null
+                ? "đã hết hạn " + Ngay.dinhDang(c.hetHanTamTru())
+                : "chưa khai báo";
     }
 
     /** Bấm phần chênh thì chỉ xem những người đó, bấm lại thì bỏ. */

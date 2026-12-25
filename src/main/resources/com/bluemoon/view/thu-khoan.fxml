@@ -68,8 +68,8 @@
                                styleClass="bam-duoc">
                         <columns>
                             <TableColumn fx:id="cotNoCanHo"
-                                         text="Mã căn&#10;hộ" prefWidth="76"
-                                         styleClass="cot-ma"/>
+                                         text="Căn hộ" prefWidth="84"
+                                         styleClass="cot-ma, cot-can-ho"/>
                             <TableColumn fx:id="cotNoChuHo" text="Chủ hộ"
                                          prefWidth="200" minWidth="110"
                                          styleClass="cot-nhan-dien"/>

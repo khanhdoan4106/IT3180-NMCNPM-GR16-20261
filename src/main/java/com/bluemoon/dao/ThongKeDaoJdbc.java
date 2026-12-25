@@ -33,9 +33,11 @@ public class ThongKeDaoJdbc implements ThongKeDao {
 
     /** Điều kiện giống NoDongDaoJdbc nên hai màn luôn khớp nhau. */
     private static final String SQL_CON_NO =
-            "SELECT COALESCE(SUM(t.no), 0), "
+            "SELECT COALESCE(SUM(t.no), 0), COALESCE(SUM(t.thu_ho), 0), "
             + "COALESCE(SUM(t.so_thang >= ?), 0) "
             + "FROM (SELECT SUM(pn.so_tien) AS no, "
+            + "SUM(CASE WHEN kp.cach_tinh = 'THU_HO' THEN pn.so_tien "
+            + "ELSE 0 END) AS thu_ho, "
             + "COUNT(DISTINCT pn.dot_thu_id) AS so_thang "
             + "FROM phai_nop pn "
             + "JOIN khoan_phi kp ON kp.id = pn.khoan_phi_id "
@@ -134,7 +136,8 @@ public class ThongKeDaoJdbc implements ThongKeDao {
             lenh.setInt(1, soThang);
             try (ResultSet kq = lenh.executeQuery()) {
                 kq.next();
-                return new CongNoConLai(kq.getBigDecimal(1), kq.getInt(2));
+                return new CongNoConLai(kq.getBigDecimal(1),
+                        kq.getBigDecimal(2), kq.getInt(3));
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);

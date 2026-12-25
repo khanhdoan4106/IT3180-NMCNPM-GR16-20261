@@ -9,8 +9,10 @@ import com.bluemoon.util.ChiaTrang;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.InAn;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.OSo;
 import com.bluemoon.util.XuatExcel;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -92,19 +94,21 @@ public class BaoCaoNhanKhauController {
     private static final double DU_COT_TAM_VANG = 1100;
     private static final double DU_COT_TAM_TRU = 1180;
 
+    /** Dưới mức này "Đến ngày" ghi dưới "Từ ngày". */
+    private static final double DU_HAI_COT_NGAY = 880;
+
     /** Dưới mức này bảng tạm trú bớt cả cột số giấy. */
     private static final double DU_COT_SO_GIAY = 920;
 
     @FXML private ComboBox<String> oLoai;
     @FXML private DatePicker oNgayBaoCao;
-    @FXML private Label soNguoi;
-    @FXML private Label soCanHo;
-    @FXML private Label cauKet;
+    @FXML private OSo soNguoi;
+    @FXML private OSo soCanHo;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotThuongTru;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotSoGiay;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
-    @FXML private Label ngayBaoCaoIn;
+    @FXML private OSo ngayBaoCaoIn;
     @FXML private Label bangTrong;
     @FXML private TableView<DongBaoCaoNhanKhau> bang;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotHoTen;
@@ -116,8 +120,10 @@ public class BaoCaoNhanKhauController {
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotLyDo;
     @FXML private TableColumn<DongBaoCaoNhanKhau, String> cotNoiDen;
     @FXML private Button nutXuatExcel;
+    @FXML private KhungNut khungXuat;
     @FXML private Button nutLap;
     @FXML private Button nutIn;
+    @FXML private KhungNut khungIn;
 
     /** Ngày của lần lập báo cáo gần nhất thành công; null khi chưa lập. */
     private LocalDate ngayDaLap;
@@ -163,6 +169,8 @@ public class BaoCaoNhanKhauController {
         cotSoGiay.setCellValueFactory(d -> new SimpleStringProperty(
                 giaTri(d.getValue().soGiay())));
         CotBang.hienDuNoiDung(cotHoTen);
+        CotBang.haiDong(cotTuNgay, d -> cotDenNgay.isVisible() ? null
+                : "đến " + d.denNgay().format(NGAY));
         CotBang.rutGonCoChuThich(cotThuongTru);
     }
 
@@ -190,13 +198,19 @@ public class BaoCaoNhanKhauController {
                 : DU_COT_TAM_VANG);
         cotNgaySinh.setVisible(du);
         cotCccd.setVisible(du);
+        // Hẹp nữa thì "Đến ngày" thành dòng phụ, nhường chỗ cho lý do, nơi đến.
+        boolean haiCotNgay = rong <= 0 || rong >= DU_HAI_COT_NGAY;
+        if (haiCotNgay != cotDenNgay.isVisible()) {
+            cotDenNgay.setVisible(haiCotNgay);
+            bang.refresh();
+        }
         cotSoGiay.setVisible(tamTru() && (du || rong >= DU_COT_SO_GIAY));
     }
 
     /** Cột có trong bản in, không phụ thuộc cửa sổ đang rộng hay hẹp. */
     private boolean coTrongBanIn(TableColumn<DongBaoCaoNhanKhau, ?> cot) {
         return cot.isVisible() || cot == cotNgaySinh || cot == cotCccd
-                || cot == cotSoGiay && tamTru();
+                || cot == cotDenNgay || cot == cotSoGiay && tamTru();
     }
 
     private static String giaTri(String giaTri) {
@@ -248,18 +262,19 @@ public class BaoCaoNhanKhauController {
         boolean duocDung = ngayDaLap != null
                 && ngayDaLap.equals(oNgayBaoCao.getValue())
                 && !bang.getItems().isEmpty();
-        ngayBaoCaoIn.setText(ngayDaLap == null ? "–"
+        ngayBaoCaoIn.setSo(ngayDaLap == null ? "–"
                 : ngayDaLap.format(NGAY));
-        soNguoi.setText(ngayDaLap == null ? "–"
+        soNguoi.setSo(ngayDaLap == null ? "–"
                 : String.valueOf(bang.getItems().size()));
-        soCanHo.setText(ngayDaLap == null ? "–" : String.valueOf(
+        soCanHo.setSo(ngayDaLap == null ? "–" : String.valueOf(
                 bang.getItems().stream().map(DongBaoCaoNhanKhau::maCanHo)
                         .distinct().count()));
-        cauKet.setText(duocDung ? "Bản in và tệp Excel có đủ ngày sinh, "
-                + "số CCCD." : ngayDaLap != null
-                        && !ngayDaLap.equals(oNgayBaoCao.getValue())
-                ? "Ngày đã đổi, bấm “Lập báo cáo” để in hoặc xuất."
-                : "Chưa có dữ liệu để in hoặc xuất.");
+        String nhac = ngayDaLap != null
+                && !ngayDaLap.equals(oNgayBaoCao.getValue())
+                ? "Ngày đã đổi, bấm “Lập báo cáo” trước."
+                : "Ngày này không có ai để in hoặc xuất.";
+        khungXuat.setNhac(nhac);
+        khungIn.setNhac(nhac);
         nutXuatExcel.setDisable(!duocDung);
         nutIn.setDisable(!duocDung);
         // Mỗi lúc một nút chính: có báo cáo thì việc tiếp theo là in.

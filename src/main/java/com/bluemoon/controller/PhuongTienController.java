@@ -9,15 +9,17 @@ import com.bluemoon.model.PhuongTien;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.PhuongTienService.O;
 import com.bluemoon.service.PhuongTienService;
+import com.bluemoon.service.PhuongTienService.O;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
 import java.time.LocalDate;
@@ -72,7 +74,9 @@ public class PhuongTienController {
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
+    @FXML private KhungNut khungSua;
     @FXML private Button nutNgungGui;
+    @FXML private KhungNut khungNgungGui;
 
     @FXML private ComboBox<HoGiaDinh> oHoGiaDinh;
     @FXML private ComboBox<LoaiPhuongTien> oLoaiXe;
@@ -80,8 +84,6 @@ public class PhuongTienController {
     @FXML private DatePicker oNgayBatDau;
     @FXML private TextField oTimKiem;
 
-    @FXML
-    private Label goiYChon;
     @FXML
     private Label nhanSoDong;
     @FXML private TableView<PhuongTien> bang;
@@ -149,16 +151,19 @@ public class PhuongTienController {
                 bang.getSelectionModel().selectedItemProperty());
         nutSua.disableProperty().bind(khongThaoTacDuoc);
         nutNgungGui.disableProperty().bind(khongThaoTacDuoc);
-        GiaoDienChung.goiYChon(goiYChon, bang, xe -> xe == null
-                ? "Chọn một xe trong danh sách để sửa hoặc ngừng gửi."
-                : xe.dangGui() ? "Đang chọn xe " + xe.bienSo()
-                        + GiaoDienChung.CACH_SUA
-                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.");
+        khungSua.nhacTheo(bang, PhuongTienController::nhacChon);
+        khungNgungGui.nhacTheo(bang, PhuongTienController::nhacChon);
         GiaoDienChung.khiNhapDupDong(bang, this::suaPhuongTien);
         nhapDo = FormNhapDo.theoDoi(
                 cacO.values().toArray(Control[]::new));
 
         taiLai();
+    }
+
+    /** Vì sao nút Sửa, Ngừng gửi đang tắt. */
+    static String nhacChon(PhuongTien xe) {
+        return xe == null ? "Chọn một xe trong bảng trước."
+                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.";
     }
 
     private static boolean dangGuiDuocChon(PhuongTien xe) {
@@ -187,6 +192,7 @@ public class PhuongTienController {
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().dangGui() ? "Đang gửi" : "Đã ngừng"));
         NhanTrangThai.gan(cotTrangThai);
+        NhanHinh.gan(cotLoaiXe);
     }
 
     @FXML

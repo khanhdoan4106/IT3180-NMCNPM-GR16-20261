@@ -170,9 +170,9 @@ public class NoDongController {
         cotMaCanHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(d -> new SimpleStringProperty(
-                cotTrangThai.isVisible() || d.getValue().dangO()
-                        ? d.getValue().tenChuHo()
-                        : d.getValue().tenChuHo() + "\n" + CHUYEN_DI));
+                d.getValue().tenChuHo()));
+        CotBang.haiDong(cotChuHo, ho -> cotTrangThai.isVisible()
+                || ho.dangO() ? null : CHUYEN_DI);
         cotDienThoai.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().soDienThoai()));
         cotNoTu.setCellValueFactory(d -> new SimpleStringProperty(

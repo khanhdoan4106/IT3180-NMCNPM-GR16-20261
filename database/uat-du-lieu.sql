@@ -94,7 +94,8 @@ FROM dot_thu d CROSS JOIN ho_gia_dinh h CROSS JOIN khoan_phi k
 WHERE k.cach_tinh = 'THEO_DIEN_TICH';
 
 -- Hộ chưa đóng: B0201, A1205, C0901 cả ba tháng (nợ đọng); B0202 hai tháng
--- gần nhất; A0601 và A0101 tháng gần nhất. Các hộ khác đã đóng đủ, lập phiếu
+-- gần nhất; A0601, A0101, A0102, A0203, B0503 tháng gần nhất (phần lớn trả
+-- trong tháng này, xem cuối tệp). Các hộ khác đã đóng đủ, lập phiếu
 -- ngày 5 của tháng; riêng B0701 đóng tháng đầu vào ngày 5 tháng sau (trễ).
 CREATE TEMPORARY TABLE tam_thu AS
 SELECT pn.ho_id, d.thang,
@@ -107,7 +108,8 @@ JOIN dot_thu d ON d.id = pn.dot_thu_id
 JOIN ho_gia_dinh h ON h.id = pn.ho_id
 WHERE NOT (h.ma_can_ho IN ('B0201', 'A1205', 'C0901')
     OR (h.ma_can_ho = 'B0202' AND d.thang IN (@m2, @m1))
-    OR (h.ma_can_ho IN ('A0601', 'A0101') AND d.thang = @m1))
+    OR (h.ma_can_ho IN ('A0601', 'A0101', 'A0102', 'A0203', 'B0503')
+        AND d.thang = @m1))
 GROUP BY pn.ho_id, d.thang, thoi_diem;
 
 INSERT INTO phieu_thu (nam, so, ho_id, tong_tien, hinh_thuc, nguoi_thu,
@@ -188,40 +190,112 @@ SELECT t.ho_id, t.nhan_khau_id, t.loai, t.tu_ngay,
 FROM tam_dot t;
 DROP TEMPORARY TABLE tam_dot;
 
--- Bốn phiếu của thuquy1 trong ngày nạp, đều là đóng góp tự nguyện để công nợ
--- các tháng ở trên giữ nguyên. Giờ không lùi quá đầu ngày.
+-- Một kỳ thu hộ tiền điện của tháng trước, đã nhập cho sáu hộ.
+INSERT INTO phai_nop (dot_thu_id, ho_id, khoan_phi_id, dien_tich, don_gia,
+        so_tien_goc, so_tien)
+SELECT dt.id, h.id, k.id, h.dien_tich, d.tien, d.tien, d.tien
+FROM (
+    SELECT 'A0102' AS ma, 412000 AS tien
+    UNION ALL SELECT 'A0203', 685000
+    UNION ALL SELECT 'A0304', 538000
+    UNION ALL SELECT 'A0601', 724000
+    UNION ALL SELECT 'B0503', 467000
+    UNION ALL SELECT 'P1001', 593000
+) AS d
+JOIN ho_gia_dinh h ON h.ma_can_ho = d.ma
+JOIN dot_thu dt ON dt.thang = @m1
+JOIN khoan_phi k ON k.ten = 'Thu hộ tiền điện';
+
+-- Mười bốn phiếu của tháng này do thuquy1 lập. Mười phiếu đầu rải từ ngày 1
+-- tới trước hôm nay theo cột phan (0 là ngày 1, 1 là hôm nay): trả nợ tháng
+-- cũ (cột thang) hoặc đóng góp quỹ. Bốn phiếu cuối lập hôm nay. Nạp vào ngày
+-- 1 thì cả mười bốn phiếu là của hôm nay; không phiếu nào ở tương lai. Ba hộ
+-- B0201, A1205, C0901 vẫn nợ ba tháng.
+SET @m0 = DATE_FORMAT(CURDATE(), '%Y-%m-01');
+SET @luc = NOW();
 SET @so = (SELECT COALESCE(MAX(so), 0) FROM phieu_thu
     WHERE nam = YEAR(CURDATE()));
 CREATE TEMPORARY TABLE tam_phieu AS
-SELECT h.id AS ho_id, d.stt, d.hinh_thuc, d.ngheo, d.bien,
-    GREATEST(TIMESTAMP(CURDATE()), NOW() - INTERVAL d.truoc MINUTE) AS luc
+SELECT x.*, ROW_NUMBER() OVER (ORDER BY luc, stt) AS thu_tu
 FROM (
-    SELECT 'A0102' AS ma, 1 AS stt, 'TIEN_MAT' AS hinh_thuc,
-        100000 AS ngheo, 50000 AS bien, 95 AS truoc
-    UNION ALL SELECT 'A0304', 2, 'CHUYEN_KHOAN', 200000, 50000, 60
-    UNION ALL SELECT 'B0503', 3, 'TIEN_MAT', 50000, 50000, 35
-    UNION ALL SELECT 'P1001', 4, 'TIEN_MAT', 200000, NULL, 12
-) AS d
-JOIN ho_gia_dinh h ON h.ma_can_ho = d.ma;
+    SELECT h.id AS ho_id, d.stt, d.hinh_thuc, d.thang, d.ngheo, d.bien,
+        IF(d.phan IS NULL,
+            GREATEST(TIMESTAMP(CURDATE()),
+                CAST(@luc AS DATETIME) - INTERVAL d.phut MINUTE),
+            LEAST(CAST(@luc AS DATETIME), CAST(@m0 AS DATETIME)
+                + INTERVAL FLOOR((DAY(CURDATE()) - 1) * d.phan) DAY
+                + INTERVAL d.phut MINUTE)) AS luc
+    FROM (
+        SELECT 'A0101' AS ma, 1 AS stt, 'TIEN_MAT' AS hinh_thuc,
+            @m1 AS thang, NULL AS ngheo, NULL AS bien,
+            0.00 AS phan, 525 AS phut
+        UNION ALL SELECT 'A0102', 2, 'CHUYEN_KHOAN', @m1, NULL, NULL,
+            0.10, 850
+        UNION ALL SELECT 'B0202', 3, 'CHUYEN_KHOAN', @m2, NULL, NULL,
+            0.20, 610
+        UNION ALL SELECT 'A0203', 4, 'TIEN_MAT', @m1, NULL, NULL,
+            0.30, 975
+        UNION ALL SELECT 'PH01', 5, 'CHUYEN_KHOAN', NULL, 500000, 50000,
+            0.40, 560
+        UNION ALL SELECT 'B0503', 6, 'CHUYEN_KHOAN', @m1, NULL, NULL,
+            0.50, 910
+        UNION ALL SELECT 'P1002', 7, 'TIEN_MAT', NULL, 100000, 50000,
+            0.60, 1010
+        UNION ALL SELECT 'A0304', 8, 'TIEN_MAT', @m1, NULL, NULL,
+            0.70, 540
+        UNION ALL SELECT 'K01', 9, 'TIEN_MAT', NULL, 300000, 50000,
+            0.80, 640
+        UNION ALL SELECT 'P1001', 10, 'CHUYEN_KHOAN', @m1, NULL, NULL,
+            0.90, 890
+        UNION ALL SELECT 'A0102', 11, 'TIEN_MAT', NULL, 100000, 50000,
+            NULL, 95
+        UNION ALL SELECT 'A0304', 12, 'CHUYEN_KHOAN', NULL, 200000, 50000,
+            NULL, 60
+        UNION ALL SELECT 'B0503', 13, 'TIEN_MAT', NULL, 50000, 50000,
+            NULL, 35
+        UNION ALL SELECT 'P1001', 14, 'TIEN_MAT', NULL, 200000, NULL,
+            NULL, 12
+    ) AS d
+    JOIN ho_gia_dinh h ON h.ma_can_ho = d.ma
+) AS x;
+
+-- Các khoản cũ còn nợ mà mỗi phiếu trả; bảng tạm chỉ đọc được một lần trong
+-- một câu lệnh nên tính sẵn ở đây.
+CREATE TEMPORARY TABLE tam_no AS
+SELECT t.thu_tu, pn.id AS phai_nop_id, pn.khoan_phi_id, pn.so_tien
+FROM tam_phieu t
+JOIN dot_thu d ON d.thang = t.thang
+JOIN phai_nop pn ON pn.dot_thu_id = d.id AND pn.ho_id = t.ho_id
+WHERE NOT EXISTS (SELECT 1 FROM phieu_thu_chi_tiet ct
+    WHERE ct.phai_nop_id = pn.id);
 
 INSERT INTO phieu_thu (nam, so, ho_id, tong_tien, hinh_thuc, nguoi_thu,
         thoi_diem)
-SELECT YEAR(luc), @so + stt, ho_id, ngheo + COALESCE(bien, 0), hinh_thuc,
-    @tq1, luc
-FROM tam_phieu;
+SELECT YEAR(t.luc), @so + t.thu_tu, t.ho_id,
+    COALESCE(t.ngheo, 0) + COALESCE(t.bien, 0) + COALESCE(n.tong, 0),
+    t.hinh_thuc, @tq1, t.luc
+FROM tam_phieu t
+LEFT JOIN (SELECT thu_tu, SUM(so_tien) AS tong FROM tam_no
+    GROUP BY thu_tu) n ON n.thu_tu = t.thu_tu;
 
+INSERT INTO phieu_thu_chi_tiet (phieu_thu_id, khoan_phi_id, phai_nop_id,
+        so_tien)
+SELECT p.id, n.khoan_phi_id, n.phai_nop_id, n.so_tien
+FROM tam_no n
+JOIN phieu_thu p ON p.nam = YEAR(CURDATE()) AND p.so = @so + n.thu_tu;
 INSERT INTO phieu_thu_chi_tiet (phieu_thu_id, khoan_phi_id, so_tien)
 SELECT p.id, k.id, t.ngheo
 FROM tam_phieu t
-JOIN phieu_thu p ON p.nam = YEAR(t.luc) AND p.so = @so + t.stt
-JOIN khoan_phi k ON k.ten = CONCAT('Quỹ vì người nghèo ', YEAR(CURDATE()));
+JOIN phieu_thu p ON p.nam = YEAR(t.luc) AND p.so = @so + t.thu_tu
+JOIN khoan_phi k ON k.ten = CONCAT('Quỹ vì người nghèo ', YEAR(CURDATE()))
+WHERE t.ngheo IS NOT NULL;
 INSERT INTO phieu_thu_chi_tiet (phieu_thu_id, khoan_phi_id, so_tien)
 SELECT p.id, k.id, t.bien
 FROM tam_phieu t
-JOIN phieu_thu p ON p.nam = YEAR(t.luc) AND p.so = @so + t.stt
+JOIN phieu_thu p ON p.nam = YEAR(t.luc) AND p.so = @so + t.thu_tu
 JOIN khoan_phi k ON k.ten = 'Quỹ biển đảo'
 WHERE t.bien IS NOT NULL;
-DROP TEMPORARY TABLE tam_phieu;
+DROP TEMPORARY TABLE tam_phieu, tam_no;
 
 INSERT INTO bo_dem_bien_lai (nam, so_cuoi)
 SELECT nam, MAX(so) FROM phieu_thu GROUP BY nam;

@@ -2,6 +2,7 @@ package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.CongNoConLai;
@@ -10,11 +11,11 @@ import com.bluemoon.model.ThongKeCongNoThang;
 import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.util.ManHinh;
+import com.bluemoon.util.MocBieuDo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
@@ -47,52 +48,39 @@ class TrangChinhControllerTest {
         assertFalse(cacMan.contains(ManHinh.HO_GIA_DINH));
     }
 
+    /** Giả định 46: tỷ lệ làm tròn xuống (66,66...% thành 66%). */
     @Test
-    void tyLeTrenDauCot_ChiThangDaChot_LayTyLeDaTinh() {
+    void haiBieuDoCungLayTuMotThang() {
         ThongKeCongNoThang thang10 = thang(10, "1000000", "600000",
                 "100000", "300000", true);
-        ThongKeCongNoThang thang11 = thang(11, "3000000", "1999999",
-                "0", "1000001", true);
-        ThongKeCongNoThang thang12 = thang(12, "1000000", "500000",
+        MocBieuDo thuNo = TrangChinhController.mocThuNo(thang10, true);
+        assertEquals("10/2026", thuNo.nhan());
+        assertEquals(List.of(0.7, 0.3), thuNo.cacSo());
+        assertEquals(List.of(70.0), TrangChinhController
+                .mocTyLe(thang10, true).cacSo());
+        assertEquals(List.of(66.0), TrangChinhController.mocTyLe(
+                thang(11, "3000000", "1999999", "0", "1000001", true),
+                true).cacSo());
+        assertTrue(thuNo.vung().khiBam() != null);
+        assertNull(TrangChinhController.mocThuNo(thang10, false)
+                .vung().khiBam());
+    }
+
+    @Test
+    void thangChuaChotKhongThanhKhongPhanTram() {
+        ThongKeCongNoThang chuaChot = thang(12, "1000000", "500000",
                 "0", "500000", false);
-
-        Map<String, String> chu = TrangChinhController.tyLeTrenDauCot(
-                List.of(thang10, thang11, thang12), GIUA_THANG_12);
-
-        // Tháng chưa chốt không có cột, chỉ ghi dưới nhãn tháng.
-        assertEquals(List.of("10/2026", "11/2026"),
-                List.copyOf(chu.keySet()));
-        assertEquals("12/2026\nChưa chốt", TrangChinhController.nhanMoc(
-                thang12, GIUA_THANG_12));
-        assertEquals("12/2026\nTháng này", TrangChinhController.nhanMoc(
-                thang(12, "1", "1", "0", "0", true), GIUA_THANG_12));
-        assertEquals(thang10.tyLeThu() + "%", chu.get("10/2026"));
-        assertEquals("70%", chu.get("10/2026"));
-        // Giả định 46: làm tròn xuống (66,66...% thành 66%).
-        assertEquals("66%", chu.get("11/2026"));
-    }
-
-    @Test
-    void tyLeTrenDauCot_ThangChotKhongCoKhoanNaoThiGhiRoBangChu() {
-        Map<String, String> chu = TrangChinhController.tyLeTrenDauCot(
-                List.of(thang(9, "0", "0", "0", "0", true)), GIUA_THANG_12);
-
-        assertEquals(Map.of("09/2026",
-                TrangChinhController.KHONG_PHAI_NOP), chu);
-    }
-
-    @Test
-    void dongCongNoGhiTenThangVaTyLe() {
-        assertEquals("Công nợ tháng 12/2026: đã thu 3.376.000 / "
-                + "70.590.000 đ (4%)", TrangChinhController.cauCongNoThang(
-                thang(12, "70590000", "3000000", "376000", "67214000",
-                        true)));
-        assertEquals("Công nợ tháng 09/2026: không có khoản phải nộp",
-                TrangChinhController.cauCongNoThang(
-                        thang(9, "0", "0", "0", "0", true)));
-        assertEquals("Công nợ tháng 09/2026: chưa chốt",
-                TrangChinhController.cauCongNoThang(
-                        thang(9, "0", "0", "0", "0", false)));
+        for (MocBieuDo moc : List.of(
+                TrangChinhController.mocThuNo(chuaChot, true),
+                TrangChinhController.mocTyLe(chuaChot, true))) {
+            assertEquals(List.of(), moc.cacSo());
+            assertEquals("Chưa chốt", moc.thayCot());
+            assertNull(moc.vung().khiBam());
+        }
+        assertEquals(TrangChinhController.KHONG_PHAI_NOP,
+                TrangChinhController.mocTyLe(
+                        thang(9, "0", "0", "0", "0", true), true)
+                        .thayCot());
     }
 
     @Test
@@ -110,11 +98,29 @@ class TrangChinhControllerTest {
     @Test
     void theConNoGhiHoNoLauHoacDaThuDu() {
         assertEquals("2 hộ nợ từ 3 tháng", TrangChinhController.cauNoLau(
-                new CongNoConLai(new BigDecimal("5000"), 2), true));
+                new CongNoConLai(new BigDecimal("5000"),
+                        BigDecimal.ZERO, 2), true));
         assertEquals("Đã thu đủ", TrangChinhController.cauNoLau(
-                new CongNoConLai(BigDecimal.ZERO, 0), true));
+                new CongNoConLai(BigDecimal.ZERO, BigDecimal.ZERO, 0), true));
         assertEquals("Chưa chốt tháng nào", TrangChinhController.cauNoLau(
-                new CongNoConLai(BigDecimal.ZERO, 0), false));
+                new CongNoConLai(BigDecimal.ZERO, BigDecimal.ZERO, 0), false));
+    }
+
+    /** Thẻ "Còn nợ" gồm thu hộ, biểu đồ thì không: phải nói rõ. */
+    @Test
+    void theConNoVaBieuDoGhiRoPhanThuHo() {
+        CongNoConLai co = new CongNoConLai(new BigDecimal("10522000"),
+                new BigDecimal("724000"), 3);
+        CongNoConLai khong = new CongNoConLai(new BigDecimal("5000"),
+                BigDecimal.ZERO, 0);
+
+        assertEquals("Gồm thu hộ 724.000 đ",
+                TrangChinhController.cauNoThuHo(co));
+        assertEquals("", TrangChinhController.cauNoThuHo(khong));
+        assertTrue(TrangChinhController.giaiThichBieuDo(co)
+                .contains("gồm cả thu hộ còn nợ 724.000 đ."));
+        assertTrue(TrangChinhController.giaiThichBieuDo(khong)
+                .contains("gồm cả thu hộ.\n"));
     }
 
     @Test

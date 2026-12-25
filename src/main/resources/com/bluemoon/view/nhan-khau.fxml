@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.bluemoon.util.DaiSoLoc?>
+<?import com.bluemoon.util.HinhBieuTuong?>
+<?import com.bluemoon.util.KhungNut?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.CheckBox?>
@@ -15,6 +17,7 @@
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- US-002, US-029: mọi người đang ở của cả tòa nhà. -->
@@ -34,7 +37,8 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <DaiSoLoc fx:id="daiSo"
-                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"/>
+                  cacNhan="Đang ở|Thường trú|Tạm trú|Đang tạm vắng"
+                  cacHinh="NHOM_NGUOI|NHA|TAM_TRU|DI_VANG"/>
         <FlowPane styleClass="phan, hang-loc">
             <TextField fx:id="oTim" prefWidth="236"
                        promptText="Họ tên, CCCD, mã căn hộ..."/>
@@ -44,13 +48,21 @@
                       onAction="#loc" minWidth="-Infinity"/>
             <Label fx:id="moTaBang" styleClass="so-dong"
                    minWidth="-Infinity"/>
-            <HBox styleClass="hang-nhan">
-                <Button fx:id="nutDoiChuHo" text="Đổi chủ hộ"
-                        onAction="#moHopThoaiDoiChuHo" minWidth="-Infinity"/>
-                <Button fx:id="nutLichSu" text="Lịch sử biến động"
-                        onAction="#moLichSuBienDong" minWidth="-Infinity"/>
-                <Button fx:id="nutXem" text="Xem chi tiết"
-                        onAction="#xemChiTiet" minWidth="-Infinity"/>
+            <HBox styleClass="hang-nut">
+                <KhungNut fx:id="khungDoiChuHo">
+                    <Button fx:id="nutDoiChuHo" text="Đổi chủ hộ"
+                            onAction="#moHopThoaiDoiChuHo"
+                            minWidth="-Infinity"/>
+                </KhungNut>
+                <KhungNut fx:id="khungLichSu">
+                    <Button fx:id="nutLichSu" text="Lịch sử biến động"
+                            onAction="#moLichSuBienDong"
+                            minWidth="-Infinity"/>
+                </KhungNut>
+                <KhungNut fx:id="khungXem">
+                    <Button fx:id="nutXem" text="Xem chi tiết"
+                            onAction="#xemChiTiet" minWidth="-Infinity"/>
+                </KhungNut>
             </HBox>
         </FlowPane>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
@@ -235,20 +247,20 @@
                     </VBox>
                 </VBox>
                     <VBox styleClass="phan-danh-sach" VBox.vgrow="ALWAYS">
-                        <TableView fx:id="bang" VBox.vgrow="ALWAYS"
+                        <TableView fx:id="bang" styleClass="dong-thap" VBox.vgrow="ALWAYS"
                                    minHeight="180">
                             <placeholder>
                                 <Label fx:id="bangTrong" wrapText="true"
                                        minHeight="-Infinity"/>
                             </placeholder>
                             <columns>
-                                <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
-                                             prefWidth="70" styleClass="cot-ma"/>
+                                <TableColumn fx:id="cotCanHo" text="Căn hộ"
+                                             prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
                                 <TableColumn fx:id="cotHoTen" text="Họ và tên"
                                              prefWidth="170" minWidth="132"
                                              styleClass="cot-nhan-dien"/>
                                 <TableColumn fx:id="cotNgaySinh" text="Ngày sinh"
-                                             prefWidth="112"/>
+                                             prefWidth="118" minWidth="118"/>
                                 <TableColumn fx:id="cotGioiTinh" text="Giới tính"
                                              prefWidth="81"/>
                                 <TableColumn fx:id="cotQuanHe" text="Quan hệ"
@@ -257,8 +269,8 @@
                                              prefWidth="140" minWidth="144"
                                              styleClass="cot-du-chu"/>
                                 <TableColumn fx:id="cotLoaiCuTru" text="Loại cư trú"
-                                             prefWidth="100"/>
-                                <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường&#10;trú"
+                                             prefWidth="136"/>
+                                <TableColumn fx:id="cotNoiThuongTru" text="Nơi thường trú"
                                              prefWidth="180" minWidth="70"
                                              styleClass="cot-gian"/>
                                 <TableColumn fx:id="cotTrangThai" text="Trạng thái"
@@ -270,15 +282,23 @@
         </ScrollPane>
         <!-- Đang xem danh sách và đang mở form: mỗi lúc một thanh kết. -->
         <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
-            <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
-                    minWidth="-Infinity"/>
-            <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi" onAction="#chuyenDiNhanKhau"
-                    styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
-            <Button fx:id="nutMoForm" text="Thêm thành viên" onAction="#moFormThem"
-                    styleClass="nut-chinh" minWidth="-Infinity"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <KhungNut fx:id="khungSua">
+                <Button fx:id="nutSua" text="Sửa" onAction="#suaNhanKhau"
+                        minWidth="-Infinity"/>
+            </KhungNut>
+            <KhungNut fx:id="khungChuyenDi">
+                <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi"
+                        onAction="#chuyenDiNhanKhau"
+                        styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
+            </KhungNut>
+            <KhungNut fx:id="khungMoForm">
+                <Button fx:id="nutMoForm" text="Thêm thành viên"
+                        onAction="#moFormThem" styleClass="nut-chinh"
+                        minWidth="-Infinity">
+                    <graphic><HinhBieuTuong ten="THEM"/></graphic>
+                </Button>
+            </KhungNut>
         </HBox>
         <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
             <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"

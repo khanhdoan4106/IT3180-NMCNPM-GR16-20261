@@ -9,6 +9,7 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
+import javafx.beans.Observable;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.css.PseudoClass;
@@ -53,6 +54,10 @@ public final class CotBang {
     /** Mã căn hộ, số biên lai, số CCCD: luôn hiện đủ, không cắt "…". */
     private static final Set<String> COT_DU_CHU =
             Set.of("cot-ma", "cot-du-chu");
+    /** Cột mã căn hộ: mỗi mã là một thẻ nhỏ. */
+    private static final String COT_CAN_HO = "cot-can-ho";
+    /** Đệm hai bên chữ trong thẻ mã căn hộ. */
+    private static final double LE_THE = 16;
     /** Phông, cỡ chữ của ô mã, như trong CSS. */
     private static final String PHONG_MA = "Be Vietnam Pro SemiBold";
     private static final double CO_CHU_O = 16;
@@ -62,8 +67,8 @@ public final class CotBang {
     /** Chừa thêm để làm tròn điểm ảnh không đẩy ra thanh cuộn ngang. */
     private static final double CHUA_LE = 2;
 
-    /** Bảng trống, ít dòng vẫn cao bằng chừng này dòng (đủ chỗ câu báo). */
-    private static final int SO_DONG_TOI_THIEU = 3;
+    /** Bảng trống cao bằng chừng này dòng, đủ chỗ biểu tượng và câu báo. */
+    private static final int SO_DONG_KHI_TRONG = 3;
 
     /** Cao một dòng bảng ({@code -fx-cell-size} trong giao-dien.css). */
     private static final double CAO_DONG = 40;
@@ -72,7 +77,7 @@ public final class CotBang {
     private static final double LE_DOC_O = 6;
 
     /** Như trên, cho bảng dòng thấp (lớp {@link #DONG_THAP}). */
-    private static final double LE_DOC_THAP = 4;
+    private static final double LE_DOC_THAP = 1;
 
     /** Bảng dòng thấp ở Trang chính của Thủ quỹ. */
     private static final String DONG_THAP = "dong-thap";
@@ -94,6 +99,9 @@ public final class CotBang {
      * "…"; hẹp thì xuống dòng trong ô ({@link #hienDuNoiDung}).
      */
     public static final String LOP_COT_NHAN_DIEN = "cot-nhan-dien";
+
+    /** Cạnh biểu tượng của bảng trống. */
+    private static final double CANH_HINH_TRONG = 36;
 
     /** Khóa giữ chiều cao tối thiểu khai báo trong FXML. */
     private static final String MIN_KHAI_BAO = "CotBang.minKhaiBao";
@@ -387,6 +395,19 @@ public final class CotBang {
         hienDuNoiDung(cot, nhanDuoi, dong -> "nhan-trang-thai canh-bao");
     }
 
+    /**
+     * Cột hai dòng: chữ chính và một dòng phụ màu nhạt, vd số biên lai và
+     * giờ thu. Bấm tiêu đề vẫn xếp theo chữ chính.
+     *
+     * @param cot cột chữ chính
+     * @param phu dòng phụ, {@code null} khi không có
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void haiDong(TableColumn<S, String> cot,
+            Function<S, String> phu) {
+        hienDuNoiDung(cot, phu, dong -> "dong-phu");
+    }
+
     /** Lớp nhãn dưới chữ cho dòng đã đóng, đã hủy, đã khóa. */
     public static final String NHAN_XAM = "nhan-trang-thai trung-tinh";
 
@@ -434,6 +455,8 @@ public final class CotBang {
                 }
                 for (Node n : getChildren()) {
                     if (n instanceof Text chu) {
+                        hangNhan.setLayoutX(getLabelPadding().getLeft()
+                                + snappedLeftInset());
                         chu.setLayoutX(hangNhan.getLayoutX()
                                 - chu.getLayoutBounds().getMinX());
                     }
@@ -560,10 +583,20 @@ public final class CotBang {
                 != TableColumn.DEFAULT_CELL_FACTORY) {
             return;
         }
+        boolean canHo = cot.getStyleClass().contains(COT_CAN_HO);
         cot.setCellFactory(c -> new TableCell<>() {
+            private final Label the = new Label();
+
             @Override
             protected void updateItem(T giaTri, boolean rong) {
                 super.updateItem(giaTri, rong);
+                boolean coThe = canHo && !rong && giaTri != null
+                        && !giaTri.toString().isBlank();
+                the.getStyleClass().setAll("the-can-ho");
+                the.setText(coThe ? giaTri.toString() : null);
+                setGraphic(coThe ? the : null);
+                setContentDisplay(coThe ? ContentDisplay.GRAPHIC_ONLY
+                        : ContentDisplay.TEXT_ONLY);
                 setText(rong ? null : chuTrongO(giaTri));
                 pseudoClassStateChanged(KHONG_DONG,
                         !rong && "0 đ".equals(giaTri));
@@ -611,10 +644,41 @@ public final class CotBang {
             if (bang.getPlaceholder() instanceof Label cau) {
                 cau.setWrapText(true);
                 cau.setMinHeight(Region.USE_PREF_SIZE);
+                if (cau.getGraphic() == null) {
+                    Node hinh = BieuTuong.tao(BieuTuong.TRONG,
+                            CANH_HINH_TRONG);
+                    hinh.getStyleClass().add("hinh-trong");
+                    cau.setGraphic(hinh);
+                    cau.setContentDisplay(ContentDisplay.TOP);
+                }
             }
         };
         dat.run();
         bang.placeholderProperty().addListener(o -> dat.run());
+    }
+
+    /**
+     * Chú thích khi rê chuột vào một dòng, cho phần không có cột ở cửa sổ
+     * nhỏ.
+     *
+     * @param bang bảng chưa có cách tạo dòng riêng
+     * @param chu chữ theo dòng, rỗng thì không có chú thích
+     * @param <S> kiểu dòng của bảng
+     */
+    public static <S> void chuThichDong(TableView<S> bang,
+            Function<S, String> chu) {
+        bang.setRowFactory(b -> new TableRow<>() {
+            private final Tooltip nhan = new Tooltip();
+
+            @Override
+            protected void updateItem(S dong, boolean trong) {
+                super.updateItem(dong, trong);
+                String cau = trong || dong == null ? "" : chu.apply(dong);
+                nhan.setText(cau);
+                setTooltip(cau.isEmpty() ? null : nhan);
+                setAccessibleHelp(cau);
+            }
+        });
     }
 
     private static double leDoc(TableColumn<?, ?> cot) {
@@ -704,7 +768,7 @@ public final class CotBang {
 
     /**
      * Bảng hiện hết các dòng mà còn thừa chỗ thì thấp lại vừa các dòng
-     * (ít nhất {@link #SO_DONG_TOI_THIEU} dòng) và khung chứa bảng cũng
+     * (bảng trống: {@link #SO_DONG_KHI_TRONG} dòng) và khung chứa bảng cũng
      * không giãn thêm; bảng nhiều dòng thì giãn như cũ và cuộn dọc.
      */
     private static void vuaSoDong(TableView<?> bang) {
@@ -755,6 +819,9 @@ public final class CotBang {
             tinhLai.run();
         });
         bang.widthProperty().addListener(o -> tinhLai.run());
+        // Ẩn hiện cột đổi chiều cao dòng: đo sau khi bảng đã xếp lại.
+        bang.getVisibleLeafColumns().addListener(
+                (Observable o) -> Platform.runLater(tinhLai));
         bang.skinProperty().addListener(o -> tinhLai.run());
     }
 
@@ -780,6 +847,8 @@ public final class CotBang {
                 rong = Math.max(rong, chu.getLayoutBounds().getWidth());
             }
             double can = Math.ceil(rong) + LE_O_MA + CHUA_LE
+                    + (cot.getStyleClass().contains(COT_CAN_HO)
+                            ? LE_THE : 0)
                     + (cot.getStyleClass().contains(LOP_COT_DAU)
                             ? LE_MEP : 0)
                     + (cot.getStyleClass().contains(LOP_COT_CUOI)
@@ -829,7 +898,9 @@ public final class CotBang {
             tongDong = dongDangHien == 0 ? soDong * CAO_DONG
                     : tongDong / dongDangHien * soDong;
         }
-        tongDong += Math.max(0, SO_DONG_TOI_THIEU - soDong) * CAO_DONG;
+        if (soDong == 0) {
+            tongDong = SO_DONG_KHI_TRONG * CAO_DONG;
+        }
         Node dauBang = bang.lookup(".column-header-background");
         double caoDau = dauBang == null ? 0
                 : dauBang.getLayoutBounds().getHeight();
