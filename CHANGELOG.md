@@ -131,6 +131,14 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   khoản đang thu đầu tiên.
 - Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt.
 - Nhân khẩu: số CCCD, ngày sinh luôn hiện đủ.
+- Sửa hộ: đổi ngày chuyển đến thành ngày trước ngày sinh của chủ hộ thì bị chặn; hộ
+  cũ có ngày sai sẵn vẫn sửa được trường khác (giả định 94).
+- Nhật ký lập phiếu và sửa đơn giá ghi tên khoản như trên màn hình, ví dụ "Tiền điện".
+- Biểu đồ Tỷ lệ thu: đường không chạy qua số phần trăm. Biểu đồ Thu theo tuần: tuần đã
+  có tiền thì không ghi "Chưa tới".
+- Bấm Hủy ở hộp lưu PDF thì không còn báo lỗi in.
+- Nút "Bỏ chọn tất cả" ở Thu phí đang tắt thì nói vì sao. Xếp cột tên đăng nhập đúng
+  thứ tự khi có tên kèm chữ số.
 - Ô chọn tháng ở mọi màn hiện đủ chữ, ví dụ "Tháng 08/2026".
 - Thu khoản bắt buộc, Thống kê theo khoản thu: gợi ý trong ô vừa ô ở cửa sổ nhỏ.
 - Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai

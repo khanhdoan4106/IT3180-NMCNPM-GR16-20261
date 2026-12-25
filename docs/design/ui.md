@@ -117,8 +117,10 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   ô sai thì cuộn tới ô đó (`GiaoDienChung.cuonToi`).
 - Việc không hoàn tác được (chốt công nợ, hủy phiếu, ghi nhận chuyển đi) hỏi
   lại bằng `HopThoai.xacNhan`, nút mặc định là Hủy.
-- Chưa in được thì dùng một câu chung `InAn.CHUA_IN_DUOC`: JavaFX không phân
-  biệt được người dùng hủy ở hộp lưu PDF với máy in hỏng.
+- Chưa in được thì gọi `InAn.baoChuaIn`: máy in ra tệp (PDF, XPS) chỉ dừng khi
+  người dùng hủy ở hộp lưu nên không báo gì; máy in khác hiện `CHUA_IN_DUOC`.
+- Biểu đồ đường: nhãn số đặt ở chỗ đường không chạy qua (trên, dưới hoặc lệch
+  bên); hết chỗ thì nhãn có nền trắng.
 - Lỗi nhập liệu hiện ngay dưới ô sai, không dồn vào hộp cảnh báo chung;
   dùng `LoiDuoiO`: viền đỏ quanh ô, tự mất khi sửa ô. Nhiều ô sai thì báo hết
   một lượt (`LoiDuoiO.hienCacO`), con trỏ và vùng cuộn về ô sai đầu tiên.

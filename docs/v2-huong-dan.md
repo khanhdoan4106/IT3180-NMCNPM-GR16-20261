@@ -18,9 +18,9 @@ Hạn: **17/12**. Yêu cầu: AC-101 – AC-119 trong
 - `PhuongTienDao`, `PhuongTienService`, `PhuongTienController` và CRUD
   phương tiện AC-101–105 (#205); tính phí gửi xe, nhật ký AC-106–109 (#207).
 - `ThuHoDao`, `ThuHoDaoJdbc`, `ThuHoService`, `NhapThuHoController` và
-  `DocCsvThuHo` cho nhập thu hộ (#209); tách tiền thu hộ khỏi thống kê, báo cáo
+  `DocCsvThuHo` cho màn "Nhập tiền điện, nước, internet" (#209); tách tiền thu hộ khỏi thống kê, báo cáo
   (#206).
-- Menu "Phương tiện", "Nhập thu hộ" chỉ dành cho Quản trị viên.
+- Menu "Phương tiện", "Nhập tiền điện, nước, internet" chỉ dành cho Quản trị viên.
 - Tệp mẫu: [thu-ho-mau.csv](../src/test/resources/thu-ho/thu-ho-mau.csv) và
   [thu-ho-dong-sai.csv](../src/test/resources/thu-ho/thu-ho-dong-sai.csv).
   Kỳ 12/2026 phải chốt công nợ trước khi nhập. Tệp sai: dòng 2 đúng; dòng 3

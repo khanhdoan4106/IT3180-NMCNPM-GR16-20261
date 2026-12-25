@@ -44,7 +44,7 @@ Xe bị ngừng do hộ chuyển đi ghi chung trong nội dung `HO_CHUYEN_DI`. 
 | Màn hình (`ManHinh`) | Nhóm menu, vị trí | Quản trị viên | Thủ quỹ | Nội dung |
 |---|---|---|---|---|
 | Phương tiện (`PHUONG_TIEN`) | Hộ gia đình, sau "Tạm trú, tạm vắng" | Có | Không | Tìm theo biển số, căn hộ; thêm, sửa, ngừng; xe đã ngừng xem được |
-| Nhập thu hộ (`NHAP_THU_HO`) | Khoản thu, sau "Chốt công nợ" | Có | Không | Chọn tệp CSV; bảng xem trước từng dòng và lỗi; nút "Nhập" chỉ bật khi không còn lỗi |
+| Nhập thu hộ (tên lúc đó) (`NHAP_THU_HO`) | Khoản thu, sau "Chốt công nợ" | Có | Không | Chọn tệp CSV; bảng xem trước từng dòng và lỗi; nút "Nhập" chỉ bật khi không còn lỗi |
 
 Màn hình đang có cần đổi:
 

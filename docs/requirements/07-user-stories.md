@@ -598,7 +598,7 @@ Là Ban quản trị, tôi muốn nhập file thông báo từ điện lực, nh
 - **AC-113:** **Giả sử** mọi dòng hợp lệ, **khi** Quản trị viên xác nhận nhập, **thì** hệ thống tạo khoản phải nộp thu hộ cho kỳ đó, báo số khoản và tổng tiền, và ghi nhật ký; tất cả trong một giao dịch, lỗi giữa chừng thì không còn gì.
 - **AC-114:** **Giả sử** hộ có khoản thu hộ chưa đóng, **khi** tra cứu, thu tiền, in biên lai hoặc hủy phiếu, **thì** khoản được xử lý như khoản bắt buộc khác, trừ số liệu thu của chung cư (AC-117, AC-118).
 - **AC-115:** **Giả sử** khoản thu hộ nhập sai số tiền và chưa thu, **khi** sửa ở màn Chốt công nợ kèm lý do, **thì** hệ thống lưu số mới như khoản phải nộp khác (US-008); khoản đã thu thì phải hủy phiếu trước.
-- **AC-116:** **Giả sử** người dùng là Thủ quỹ, **khi** dùng phần mềm, **thì** thu được khoản thu hộ nhưng không mở được màn Nhập thu hộ.
+- **AC-116:** **Giả sử** người dùng là Thủ quỹ, **khi** dùng phần mềm, **thì** thu được khoản thu hộ nhưng không mở được màn "Nhập tiền điện, nước, internet".
 - **AC-117:** **Giả sử** có phiếu chưa hủy gồm khoản thu hộ, **khi** xem tổng thu tháng, tỷ lệ thu, biểu đồ công nợ hoặc thống kê theo khoản thu, **thì** số liệu không gồm tiền thu hộ, kể cả khi cùng phiếu có phí chung cư.
 - **AC-118:** **Giả sử** trong tháng có thu tiền hộ, **khi** xuất báo cáo thu, **thì** phần thu của chung cư không gồm tiền thu hộ và tệp có mục "Thu hộ" riêng: mỗi phiếu một dòng, mỗi dịch vụ một cột, có dòng tổng.
 - **AC-119:** **Giả sử** hộ còn khoản thu hộ chưa đóng, **khi** xem Hộ nợ đọng, **thì** khoản đó được tính vào số tháng nợ và tổng nợ, và số tiền thu hộ hiện tách rõ.

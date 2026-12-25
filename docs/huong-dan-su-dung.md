@@ -530,7 +530,7 @@ dòng, bấm **Xem thêm** để xem tiếp. Chọn một dòng để đọc đ�
 | Tệp tiền điện, nước, internet báo tháng sai dạng | Excel đã đổi `12/2026` thành ngày; định dạng cột là Văn bản rồi gõ lại |
 | "Chưa lưu được tệp Excel" | Đóng tệp đang mở trong Excel rồi xuất lại |
 | "Tháng MM/yyyy không có dữ liệu thu." | Tháng đó chưa có phiếu thu nào còn hiệu lực; kiểm tra lại tháng đã chọn |
-| "Chưa in được. Nếu bạn vừa hủy thì bỏ qua…" | Vừa bấm Hủy khi lưu PDF thì không cần làm gì; nếu không, kiểm tra máy in rồi in lại. Lần này không tính là đã in |
+| "Chưa in được…" | Kiểm tra máy in rồi in lại. Lần này không tính là đã in. Bấm Hủy khi lưu PDF thì không có câu này |
 | "Không tìm thấy máy in." | Bật máy in, kiểm tra dây hoặc mạng, rồi in lại |
 
 **Ngày giờ trên máy:** phần mềm luôn dùng giờ Việt Nam, nhưng "hôm nay" lấy theo

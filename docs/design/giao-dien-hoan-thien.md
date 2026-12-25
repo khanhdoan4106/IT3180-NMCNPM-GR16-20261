@@ -152,7 +152,7 @@ xuống bảng.
 
 ## Đồng bộ màn v2 với v1
 
-Hai màn Phương tiện, Nhập thu hộ làm ở v2.0.0 được chỉnh cho cùng kiểu với
+Hai màn Phương tiện, Nhập thu hộ (tên lúc đó) làm ở v2.0.0 được chỉnh cho cùng kiểu với
 các màn v1, cùng lúc sửa vài chỗ còn mang kiểu mặc định của JavaFX. Bố cục,
 màu, phông giữ nguyên. Chụp trên dữ liệu thử, ảnh ở
 [anh/dong-bo-v2](anh/dong-bo-v2).
@@ -162,7 +162,7 @@ màu, phông giữ nguyên. Chụp trên dữ liệu thử, ảnh ở
 | Phương tiện 1366×768: menu có biểu tượng, lọc khi gõ, nhãn "Đang gửi" màu xanh | ![](anh/dong-bo-v2/01-phuong-tien-1366-truoc.png) | ![](anh/dong-bo-v2/01-phuong-tien-1366-sau.png) |
 | Phương tiện 1120×645: bảng không còn cuộn ngang | ![](anh/dong-bo-v2/02-phuong-tien-danh-sach-1120-truoc.png) | ![](anh/dong-bo-v2/02-phuong-tien-danh-sach-1120-sau.png) |
 | Hộp thoại Ngừng gửi | ![](anh/dong-bo-v2/03-hop-ngung-gui-1366-truoc.png) | ![](anh/dong-bo-v2/03-hop-ngung-gui-1366-sau.png) |
-| Nhập thu hộ 1120×645: mô tả tệp có ví dụ | ![](anh/dong-bo-v2/04-nhap-thu-ho-1120-truoc.png) | ![](anh/dong-bo-v2/04-nhap-thu-ho-1120-sau.png) |
+| Nhập thu hộ (tên lúc đó) 1120×645: mô tả tệp có ví dụ | ![](anh/dong-bo-v2/04-nhap-thu-ho-1120-truoc.png) | ![](anh/dong-bo-v2/04-nhap-thu-ho-1120-sau.png) |
 | Phiếu thu 1366×768: hết cuộn ngang | ![](anh/dong-bo-v2/05-phieu-thu-1366-truoc.png) | ![](anh/dong-bo-v2/05-phieu-thu-1366-sau.png) |
 | Báo cáo thu 1366×768: chọn tháng, "Xuất Excel" ở hàng tiêu đề | ![](anh/dong-bo-v2/06-bao-cao-thu-1366-truoc.png) | ![](anh/dong-bo-v2/06-bao-cao-thu-1366-sau.png) |
 | Báo cáo thu 1120×645, Thủ quỹ | ![](anh/dong-bo-v2/07-bao-cao-thu-thu-quy-1120-truoc.png) | ![](anh/dong-bo-v2/07-bao-cao-thu-thu-quy-1120-sau.png) |
