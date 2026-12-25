@@ -417,7 +417,7 @@ NFR-008).
 
 Bảng dưới dẫn tới ảnh chụp cửa sổ ứng dụng thật, lưu trong `docs/anh/`,
 `docs/design/anh/` và `docs/testing/anh/`. Ảnh của các bản trước v2.0.0 chưa có
-mục Phương tiện, Nhập thu hộ trên menu.
+mục Phương tiện, "Nhập tiền điện, nước, internet" trên menu.
 
 | Màn hình | Ảnh |
 |---|---|
@@ -437,7 +437,7 @@ mục Phương tiện, Nhập thu hộ trên menu.
 | Phương tiện | [phuong-tien.png](../testing/anh/uat-v2/phuong-tien.png) |
 | Báo cáo nhân khẩu, tạm vắng và tạm trú | [G07-tam-vang.png](../testing/anh/uat-lan-2/G07-tam-vang.png), [G10-tam-tru.png](../testing/anh/uat-lan-2/G10-tam-tru.png) |
 | Danh mục khoản thu | [danh-muc-khoan-thu.png](../anh/huong-dan-su-dung/danh-muc-khoan-thu.png) |
-| Nhập thu hộ | [nhap-thu-ho-tep-sai.png](../testing/anh/uat-v2/nhap-thu-ho-tep-sai.png) |
+| Nhập thu hộ (tên lúc đó) | [nhap-thu-ho-tep-sai.png](../testing/anh/uat-v2/nhap-thu-ho-tep-sai.png) |
 | Thông báo phí, xem trước | [thong-bao-phi.png](../testing/anh/uat-v2/thong-bao-phi.png) |
 | Thu phí, tab Tra cứu phí | [D02-tra-cuu.png](../testing/anh/uat-lan-2/D02-tra-cuu.png) |
 | Thu phí, tab Thu khoản bắt buộc | [thu-khoan.png](../anh/huong-dan-su-dung/thu-khoan.png) |

@@ -78,7 +78,7 @@ AC trong #179, khung giao diện thực tế và [ui.md](ui.md), kích thước
    kèm nhãn trạng thái "Đang gửi" / "Đã ngừng". Kèm trạng thái lỗi trùng
    biển số (AC-102) và hộp thoại xác nhận "Ngừng gửi phương tiện" có ô
    "Ngày ngừng gửi *" (AC-105).
-2. **Nhập thu hộ (`26-nhap-thu-ho`, `26b-nhap-thu-ho-hop-le`):** nhóm menu
+2. **Nhập thu hộ (tên lúc đó) (`26-nhap-thu-ho`, `26b-nhap-thu-ho-hop-le`):** nhóm menu
    *Khoản thu / Nhập thu hộ* (US-025, AC-110 – AC-113, AC-115, AC-116).
    Khung chọn tệp CSV UTF-8 (`ma_can_ho, loai_dich_vu, ky, so_tien`), nút
    "Chọn tệp CSV...", "Kiểm tra lại", "Xóa danh sách", bảng xem trước 7

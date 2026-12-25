@@ -7,6 +7,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Thêm
 
+- Lời giải thích gom vào nút (?), báo xong việc bằng một thẻ nổi tự ẩn sau 5 giây
+  (`ThanhCongNoi`). "Cập nhật lúc" nay là gợi ý khi rê chuột vào nút "Tải lại".
+- Giao diện, bản in, Excel dùng tên dễ hiểu hơn: "tiền điện, nước, internet" thay
+  "thu hộ", "số tiền ban đầu" thay "tiền gốc", "Ghi nhận chuyển đi" thay "Đánh dấu
+  chuyển đi", "nhân khẩu" thay "thành viên". Tên lưu trong CSDL và tệp CSV giữ nguyên.
 - Màu dịu và cùng một nghĩa ở mọi màn: đỏ chỉ cho việc gấp nhất của màn, cam cho
   phần còn nợ và việc sắp tới hạn, xanh dương cho phần đã thu; trạng thái bình
   thường là chữ thường. Cột tỷ lệ có thanh tiến độ, số tháng nợ là nhãn màu.
@@ -106,10 +111,34 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
+- Phí gửi xe: ngừng nhầm rồi đăng ký lại cùng biển số trong tháng không còn bị tính
+  hai xe; xe đã hẹn ngày ngừng thì hộ khác chưa đăng ký được trước ngày đó (giả
+  định 95, 96).
+- Không thêm được nhân khẩu vào hộ vừa chuyển đi ở máy khác. Mất kết nối đúng lúc
+  lưu nhân khẩu thì nhắc xem lại danh sách, tránh lưu trùng.
+- Máy chủ không trả lời thì báo lỗi sau tối đa 30 giây, cửa sổ không đứng mãi (giả
+  định 97).
+- Luôn dùng giờ Việt Nam dù Windows đặt múi giờ khác (giả định 98).
+- Hỏi lại khi số liệu lạ, chặn khi chắc chắn sai (giả định 94); thêm hộ báo mọi ô
+  sai trong một lần.
+- Tên gõ dạng Unicode tổ hợp được đổi về dạng dựng sẵn khi lưu, nên tìm thấy ở Nhật ký.
+- Cập nhật đơn giá bằng đúng giá cũ thì báo không có thay đổi, không ghi nhật ký.
+- Xếp cột chữ theo bảng chữ cái tiếng Việt. Excel ghi ngày là ngày, STT và tỷ lệ
+  là số.
+- Cửa sổ vừa màn hình nhỏ hơn 1120×645; bảng không còn cuộn ngang, cắt chữ ở bề
+  rộng từ 1120 đến 1920.
 - Danh mục khoản thu: khoản đang thu đứng trước khoản đã ngừng thu, mở màn chọn sẵn
   khoản đang thu đầu tiên.
 - Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt.
 - Nhân khẩu: số CCCD, ngày sinh luôn hiện đủ.
+- Sửa hộ: đổi ngày chuyển đến thành ngày trước ngày sinh của chủ hộ thì bị chặn; hộ
+  cũ có ngày sai sẵn vẫn sửa được trường khác (giả định 94).
+- Nhật ký lập phiếu và sửa đơn giá ghi tên khoản như trên màn hình, ví dụ "Tiền điện".
+- Biểu đồ Tỷ lệ thu: đường không chạy qua số phần trăm. Biểu đồ Thu theo tuần: tuần đã
+  có tiền thì không ghi "Chưa tới".
+- Bấm Hủy ở hộp lưu PDF thì không còn báo lỗi in.
+- Nút "Bỏ chọn tất cả" ở Thu phí đang tắt thì nói vì sao. Xếp cột tên đăng nhập đúng
+  thứ tự khi có tên kèm chữ số.
 - Ô chọn tháng ở mọi màn hiện đủ chữ, ví dụ "Tháng 08/2026".
 - Thu khoản bắt buộc, Thống kê theo khoản thu: gợi ý trong ô vừa ô ở cửa sổ nhỏ.
 - Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai

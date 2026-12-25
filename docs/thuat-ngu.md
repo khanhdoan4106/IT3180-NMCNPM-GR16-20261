@@ -1,6 +1,7 @@
 # Thuật ngữ
 
-Một khái niệm chỉ dùng một tên trong tài liệu, giao diện và mã nguồn.
+Một khái niệm chỉ dùng một tên trong tài liệu, giao diện và mã nguồn. Chỗ nào mã
+nguồn dùng tên khác thì bảng ghi rõ.
 
 | Thuật ngữ | Nghĩa |
 |---|---|
@@ -8,12 +9,14 @@ Một khái niệm chỉ dùng một tên trong tài liệu, giao diện và mã
 | Thủ quỹ | Người của BQT phụ trách thu phí; tương ứng tác nhân Kế toán trong Bộ bài tập. Tài liệu cũ gọi là Nhân viên thu phí |
 | Hộ gia đình | Những người cùng ở một căn hộ, kiot hoặc penthouse; mỗi hộ có đúng một chủ hộ |
 | Nhân khẩu | Một người thuộc hộ, kể cả người tạm trú |
-| Đang ở / Đã chuyển đi | Trạng thái của hộ và nhân khẩu; không xóa, chỉ đổi trạng thái |
+| Đang ở / Đã chuyển đi | Trạng thái của hộ và nhân khẩu; không xóa, chỉ đổi trạng thái bằng nút "Ghi nhận chuyển đi" |
 | Đợt tạm trú / tạm vắng | Một khoảng thời gian có ngày bắt đầu và kết thúc |
 | Khoản thu | Một mục trong danh mục thu: bắt buộc (phí dịch vụ, phí quản lý) hoặc tự nguyện (các quỹ) |
+| Tiền điện, nước, internet | Tiền Ban quản trị thu thay cho nhà cung cấp, nhập từ tệp mỗi tháng; không tính vào khoản thu của chung cư. Mã nguồn và tài liệu thiết kế gọi là **thu hộ** (`THU_HO`); giao diện, bản in, tệp Excel không dùng từ này |
 | Đợt (khoản tự nguyện) | Thời gian thu của một khoản tự nguyện, từ ngày – đến ngày |
 | Chốt công nợ | Tạo khoản phải nộp tháng này cho mọi hộ đang ở, theo diện tích × đơn giá |
 | Khoản phải nộp | Số tiền một hộ phải nộp cho một khoản bắt buộc trong một tháng |
+| Số tiền ban đầu | Số tiền của khoản phải nộp lúc chốt, giữ lại khi sửa số tiền; mã nguồn gọi là `so_tien_goc` |
 | Công nợ | Tổng các khoản phải nộp chưa đóng của một hộ |
 | Phiếu thu | Một lần thu tiền của hộ, có thể gồm nhiều khoản; có hình thức thanh toán và người thu |
 | Mã phòng | Cách gọi khác của mã căn hộ ở quầy thu |
