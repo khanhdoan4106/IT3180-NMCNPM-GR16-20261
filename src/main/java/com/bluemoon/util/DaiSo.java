@@ -20,6 +20,7 @@ public class DaiSo extends GridPane {
 
     private boolean gap;
     private int soCotGap = 2;
+    private double phanTramDau;
 
     /** Tạo dải trống; FXML thêm các ô sau. */
     public DaiSo() {
@@ -42,6 +43,17 @@ public class DaiSo extends GridPane {
     /** @param soCotGap số cột khi gập */
     public void setSoCotGap(int soCotGap) {
         this.soCotGap = soCotGap;
+        xep();
+    }
+
+    /** @return phần trăm bề rộng của ô đầu, 0 khi chia đều */
+    public double getPhanTramDau() {
+        return phanTramDau;
+    }
+
+    /** @param phanTram phần trăm bề rộng của ô đầu khi trải một hàng */
+    public void setPhanTramDau(double phanTram) {
+        phanTramDau = phanTram;
         xep();
     }
 
@@ -70,7 +82,9 @@ public class DaiSo extends GridPane {
         getRowConstraints().clear();
         for (int i = 0; i < soCot; i++) {
             ColumnConstraints cot = new ColumnConstraints();
-            cot.setPercentWidth(100.0 / soCot);
+            cot.setPercentWidth(gap || phanTramDau == 0 || soCot == 1
+                    ? 100.0 / soCot : i == 0 ? phanTramDau
+                    : (100 - phanTramDau) / (soCot - 1));
             getColumnConstraints().add(cot);
         }
         for (int i = 0; i < cacO.size(); i++) {

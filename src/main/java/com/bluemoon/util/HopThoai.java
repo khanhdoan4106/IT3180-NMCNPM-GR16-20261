@@ -3,6 +3,7 @@ package com.bluemoon.util;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableBooleanValue;
@@ -71,6 +72,9 @@ public final class HopThoai {
             khung.contentProperty().addListener((o, cu, moi) ->
                     GiaoDienChung.apDungHopThoai(moi));
             GiaoDienChung.apDungHopThoai(khung.getContent());
+            hinhCacNut(khung);
+            khung.getButtonTypes().addListener(
+                    (InvalidationListener) o -> hinhCacNut(khung));
             hopThoai.showingProperty().addListener((o, cu, moi) -> {
                 Window chu = hopThoai.getOwner();
                 if (moi && chu != null && chu.getScene() != null) {
@@ -83,6 +87,17 @@ public final class HopThoai {
         if (hopThoai.getOwner() == null) {
             Window.getWindows().stream().filter(Window::isFocused)
                     .findFirst().ifPresent(hopThoai::initOwner);
+        }
+    }
+
+    /** Nút chính của hộp thoại có biểu tượng như nút chính của màn. */
+    private static void hinhCacNut(DialogPane khung) {
+        for (ButtonType loai : khung.getButtonTypes()) {
+            if (khung.lookupButton(loai) instanceof Button nut
+                    && nut.getGraphic() == null && nut.getProperties()
+                            .putIfAbsent("bluemoon.hinhNut", true) == null) {
+                GiaoDienChung.hinhNutChinh(nut);
+            }
         }
     }
 

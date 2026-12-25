@@ -1,10 +1,12 @@
 package com.bluemoon.util;
 
 import java.util.List;
+import javafx.animation.PauseTransition;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.layout.HBox;
+import javafx.util.Duration;
 
 /**
  * Nút tròn (?) đứng cạnh thứ nó giải thích, hoặc nút (!) màu hổ phách cho
@@ -21,16 +23,49 @@ public class NutGiaiThich extends Button {
     /** Cạnh dấu hỏi, dấu chấm than trong nút, tính bằng điểm ảnh. */
     private static final double CANH_HINH = 24;
 
+    /** Cạnh dấu chấm than trong viên lưu ý. */
+    private static final double CANH_LUU_Y = 14;
+
+    /** Rê chuột vào nút (!) chừng này thì hiện chi tiết. */
+    private static final Duration CHO_XEM = Duration.millis(200);
+
     private String tieuDe = "";
     private String noiDung = "";
+    private String cauBam = "";
     private boolean luuY;
+    private int so;
+    private Runnable khiBam;
     private final HopGiaiThich hop = new HopGiaiThich(this);
 
     /** Tạo nút (?) trống; FXML gán tiêu đề và nội dung sau. */
     public NutGiaiThich() {
         getStyleClass().add("nut-giai-thich");
         setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
-        setOnAction(e -> hop.moHoacDong());
+        setOnAction(e -> {
+            if (khiBam == null) {
+                hop.moHoacDong();
+            } else {
+                hop.dong();
+                khiBam.run();
+            }
+        });
+        PauseTransition cho = new PauseTransition(CHO_XEM);
+        cho.setOnFinished(e -> hop.xemLuot());
+        hoverProperty().addListener((o, cu, re) -> {
+            cho.stop();
+            if (re && luuY) {
+                cho.play();
+            } else if (!isFocusVisible()) {
+                hop.dongLuot();
+            }
+        });
+        focusVisibleProperty().addListener((o, cu, toi) -> {
+            if (toi && luuY) {
+                hop.xemLuot();
+            } else {
+                hop.dongLuot();
+            }
+        });
         // Màn hình bị thay khi hộp đang mở thì hộp đóng theo.
         sceneProperty().addListener((o, cu, moi) -> hop.dong());
         veLai();
@@ -69,6 +104,33 @@ public class NutGiaiThich extends Button {
         veLai();
     }
 
+    /** @return số ghi cạnh dấu (!), 0 thì không ghi */
+    public int getSo() {
+        return so;
+    }
+
+    /** @param moi số người, số dòng cần lưu ý; 0 thì chỉ có dấu (!) */
+    public void setSo(int moi) {
+        so = moi;
+        veLai();
+    }
+
+    /** @param viec việc khi bấm nút (!), vd lọc bảng; rê chuột vẫn xem */
+    public void setKhiBam(Runnable viec) {
+        khiBam = viec;
+    }
+
+    /** @return dòng nói bấm nút thì làm gì, rỗng khi không có */
+    public String getCauBam() {
+        return cauBam;
+    }
+
+    /** @param cau vd "Bấm để chỉ xem những người này"; đứng riêng một dòng */
+    public void setCauBam(String cau) {
+        cauBam = cau == null ? "" : cau;
+        veLai();
+    }
+
     /** @return từng ý của hộp, bỏ dòng trống */
     public List<String> cacY() {
         return noiDung.lines().map(String::strip)
@@ -81,16 +143,21 @@ public class NutGiaiThich extends Button {
     }
 
     private void veLai() {
-        Node hinh = BieuTuong.tao(luuY ? BieuTuong.LUU_Y
-                : BieuTuong.GIAI_THICH, CANH_HINH);
-        setGraphic(hinh);
+        setGraphic(luuY
+                ? BieuTuong.tao(BieuTuong.CHAM_THAN, CANH_LUU_Y)
+                : BieuTuong.tao(BieuTuong.GIAI_THICH, CANH_HINH));
+        setText(luuY && so > 0 ? String.valueOf(so) : "");
+        setContentDisplay(getText().isEmpty() ? ContentDisplay.GRAPHIC_ONLY
+                : ContentDisplay.LEFT);
         getStyleClass().remove("luu-y");
         if (luuY) {
             getStyleClass().add("luu-y");
         }
         // Trình đọc màn hình đọc luôn nội dung, không cần mở hộp.
-        setAccessibleText((luuY ? "Lưu ý: " : "Giải thích: ") + tieuDe);
-        setAccessibleHelp(noiDung);
+        setAccessibleText((luuY ? "Lưu ý: " : "Giải thích: ")
+                + (getText().isEmpty() ? "" : so + ", ") + tieuDe);
+        setAccessibleHelp(cauBam.isEmpty() ? noiDung
+                : noiDung + "\n" + cauBam);
     }
 
     /**

@@ -107,7 +107,7 @@ class ThanhPhanKhungTest {
     /** Mỗi (?), (!) trong FXML có tiêu đề ngắn và không quá bốn ý. */
     @Test
     void moiHopCoTieuDeVaToiDaBonY() throws IOException {
-        Pattern the = Pattern.compile("<(NutGiaiThich|DongLuuY)[^>]*>");
+        Pattern the = Pattern.compile("<NutGiaiThich[^>]*>");
         int so = 0;
         int luuY = 0;
         try (Stream<Path> cacTep = Files.list(VIEW)) {
@@ -115,7 +115,7 @@ class ThanhPhanKhungTest {
                 Matcher m = the.matcher(Files.readString(tep));
                 while (m.find()) {
                     so++;
-                    luuY += "DongLuuY".equals(m.group(1)) ? 1 : 0;
+                    luuY += m.group().contains("luuY=\"true\"") ? 1 : 0;
                     String nut = m.group();
                     String ten = tep.getFileName() + ": " + nut;
                     assertTrue(nut.matches(

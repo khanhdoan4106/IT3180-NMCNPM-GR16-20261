@@ -1,11 +1,13 @@
 package com.bluemoon.util;
 
+import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 /**
@@ -14,9 +16,28 @@ import javafx.scene.layout.VBox;
  */
 public class DaiSoLoc extends NhanLoc {
 
+    private List<String> cacHinh = List.of();
+
     /** Tạo dải trống; FXML gán tên các ô sau. */
     public DaiSoLoc() {
         getStyleClass().setAll("dai-so");
+    }
+
+    /** @return tên hằng biểu tượng của các ô, cách nhau dấu gạch đứng */
+    public String getCacHinh() {
+        return String.join("|", cacHinh);
+    }
+
+    /** @param ten biểu tượng từng ô, ô đầu là ô quan trọng nhất */
+    public void setCacHinh(String ten) {
+        cacHinh = List.of(ten.split("\\|"));
+        if (!getChildren().isEmpty()) {
+            setCacNhan(getCacNhan());
+        }
+    }
+
+    private int viTriO(String ten) {
+        return List.of(getCacNhan().split("\\|")).indexOf(ten);
     }
 
     @Override
@@ -28,8 +49,18 @@ public class DaiSoLoc extends NhanLoc {
         so.getStyleClass().add("so-quan-trong");
         HBox hang = new HBox(so);
         hang.getStyleClass().add("hang-so");
-        ToggleButton nut = new ToggleButton(null, new VBox(nhan,
-                hang));
+        VBox chu = new VBox(nhan, hang);
+        HBox khoi = new HBox(chu);
+        khoi.getStyleClass().add("khoi-o-so");
+        int viTri = viTriO(ten);
+        if (viTri < cacHinh.size()) {
+            StackPane o = OSo.oHinh(cacHinh.get(viTri));
+            if (viTri == 0) {
+                o.getStyleClass().add("chinh");
+            }
+            khoi.getChildren().add(0, o);
+        }
+        ToggleButton nut = new ToggleButton(null, khoi);
         nut.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         nut.getStyleClass().add("o-so-loc");
         // Các ô chia đều bề ngang, không ô nào hẹp hơn chữ của nó.
@@ -52,7 +83,9 @@ public class DaiSoLoc extends NhanLoc {
     }
 
     private static HBox hangSo(ToggleButton nut) {
-        return (HBox) ((VBox) nut.getGraphic()).getChildren().get(1);
+        var khoi = ((HBox) nut.getGraphic()).getChildren();
+        return (HBox) ((VBox) khoi.get(khoi.size() - 1)).getChildren()
+                .get(1);
     }
 
     @Override

@@ -1,12 +1,14 @@
 package com.bluemoon.util;
 
 import java.util.ArrayList;
-import java.util.Locale;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
@@ -53,9 +55,31 @@ public final class GiaoDienChung {
     /** Khoảng thời gian coi hai lần bấm là một, tính bằng mili giây. */
     static final long CHO_GIUA_HAI_LAN = 400;
 
-    /** Đuôi câu gợi ý khi dòng đang chọn sửa được. */
-    public static final String CACH_SUA =
-            ". Nhấp đúp hoặc nhấn Enter để sửa.";
+    /** Lớp CSS của nút chính, mỗi màn mỗi lúc một nút. */
+    private static final String NUT_CHINH = "nut-chinh";
+
+    private static final double CANH_HINH_NUT = 18;
+
+    /** Biểu tượng của nút chính theo chữ đầu câu trên nút. */
+    private static final Map<String, String> HINH_NUT = Map.ofEntries(
+            Map.entry("Thêm ", BieuTuong.THEM),
+            Map.entry("Tạo ", BieuTuong.THEM),
+            Map.entry("Đăng ký ", BieuTuong.THEM),
+            Map.entry("Lưu", BieuTuong.TICH),
+            Map.entry("Xác nhận", BieuTuong.TICH),
+            Map.entry("Đổi ", BieuTuong.TICH),
+            Map.entry("Xuất ", BieuTuong.XUAT_TEP),
+            Map.entry("In", BieuTuong.MAY_IN),
+            Map.entry("Xem trước / In", BieuTuong.MAY_IN),
+            Map.entry("Lập báo cáo", BieuTuong.BAO_CAO_THU),
+            Map.entry("Chốt ", BieuTuong.CHOT_CONG_NO),
+            Map.entry("Chọn tệp", BieuTuong.TAI_TEP),
+            Map.entry("Nhập vào", BieuTuong.NHAP_THU_HO),
+            Map.entry("Thu ", BieuTuong.THU_PHI),
+            Map.entry("Mở chốt", BieuTuong.CHOT_CONG_NO),
+            Map.entry("Tiếp tục", BieuTuong.TICH),
+            Map.entry("Đồng ý", BieuTuong.TICH),
+            Map.entry("Đăng nhập", BieuTuong.DANG_NHAP));
 
     /** Ngừng gõ bao lâu thì tìm trong CSDL, tính bằng mili giây. */
     static final int CHO_NGUNG_GO = 300;
@@ -243,23 +267,6 @@ public final class GiaoDienChung {
     }
 
     /**
-     * Dòng gợi ý cạnh các nút làm việc với dòng đang chọn: nói vì sao nút
-     * tắt và bấm gì để dùng được (nút đã tắt không hiện chú thích).
-     *
-     * @param nhan nhãn gợi ý
-     * @param bang bảng
-     * @param cau câu gợi ý theo dòng đang chọn, {@code null} khi chưa chọn
-     * @param <S> kiểu dòng của bảng
-     */
-    public static <S> void goiYChon(Label nhan, TableView<S> bang,
-            Function<S, String> cau) {
-        nhan.textProperty().bind(Bindings.createStringBinding(
-                () -> cau.apply(bang.getSelectionModel().getSelectedItem()),
-                bang.getSelectionModel().selectedItemProperty(),
-                bang.getItems()));
-    }
-
-    /**
      * Bỏ qua lần chạy thứ hai khi bấm nút, nhấn Enter hai lần liên tiếp:
      * lần sau tới trong {@link #CHO_GIUA_HAI_LAN} ms sau khi việc trước
      * xong. Không có quy tắc này, lần hai chạy trên form vừa xóa trắng và
@@ -406,15 +413,43 @@ public final class GiaoDienChung {
     /** Nút không rút gọn chữ; nút nguy hiểm đứng tách khỏi nút bên cạnh. */
     private static void chuanHoaNut(Button nut) {
         nut.setMinWidth(Region.USE_PREF_SIZE);
+        Node khoi = nut.getParent() instanceof KhungNut khung ? khung : nut;
         if (nut.getStyleClass().contains("nut-nguy-hiem")
-                && nut.getParent() != null
-                && nut.getParent().getChildrenUnmodifiable().indexOf(nut)
+                && khoi.getParent() != null
+                && khoi.getParent().getChildrenUnmodifiable().indexOf(khoi)
                         > 0) {
             Insets le = new Insets(0, 0, 0, TACH_NUT_NGUY_HIEM);
-            HBox.setMargin(nut, le);
-            FlowPane.setMargin(nut, le);
+            HBox.setMargin(khoi, le);
+            FlowPane.setMargin(khoi, le);
         }
+        hinhNutChinh(nut);
         chongLapLai(nut);
+    }
+
+    /**
+     * Nút chính có biểu tượng trước chữ, nút phụ thì không; nút đổi vai
+     * giữa chừng thì biểu tượng đổi theo. Nút đã có biểu tượng riêng trong
+     * FXML thì giữ nguyên.
+     *
+     * @param nut nút của màn hình hoặc hộp thoại
+     */
+    static void hinhNutChinh(Button nut) {
+        if (nut.getGraphic() != null) {
+            return;
+        }
+        InvalidationListener dat = o -> nut.setGraphic(
+                nut.getStyleClass().contains(NUT_CHINH)
+                        ? hinhTheoChu(nut.getText()) : null);
+        nut.getStyleClass().addListener(dat);
+        dat.invalidated(null);
+    }
+
+    private static Node hinhTheoChu(String chu) {
+        return HINH_NUT.entrySet().stream()
+                .filter(e -> chu != null && chu.startsWith(e.getKey()))
+                .findFirst()
+                .map(e -> BieuTuong.tao(e.getValue(), CANH_HINH_NUT))
+                .orElse(null);
     }
 
     /** Quy tắc của riêng một nút, dùng cho cả màn hình lẫn hộp thoại. */

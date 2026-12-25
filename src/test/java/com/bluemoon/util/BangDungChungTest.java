@@ -26,7 +26,7 @@ class BangDungChungTest {
 
     /** Tiêu đề cột mà mọi màn phải cùng bề rộng khai báo. */
     private static final Set<String> CUNG_RONG = Set.of("Số CCCD",
-            "Số biên lai", "Ngày thu", "Từ ngày", "Đến ngày", "Mã căn hộ");
+            "Ngày thu", "Từ ngày", "Đến ngày", "Căn hộ");
 
     /** Cột tiền: căn phải cả ô lẫn tiêu đề. */
     private static final Set<String> COT_TIEN = Set.of("Số tiền",
@@ -113,18 +113,15 @@ class BangDungChungTest {
         }
     }
 
-    /** Cột tiền không gồm thu hộ nên không được ghi "Tổng tiền". */
+    /** Số trên màn gồm cả thu hộ, khớp số tiền trên từng biên lai. */
     @Test
-    void baoCaoThuGhiRoTienChungCuVaNoiCoTienThuHo() throws Exception {
-        assertTrue(Arrays.stream(cacCot("bao-cao-thu")).anyMatch(c ->
-                "Tiền chung cư".equals(c.getAttribute("text"))));
+    void baoCaoThuGhiRoGomCaThuHo() throws Exception {
         try (InputStream tep = BangDungChungTest.class.getResourceAsStream(
                 "/com/bluemoon/view/bao-cao-thu.fxml")) {
             String man = new String(tep.readAllBytes(),
                     StandardCharsets.UTF_8);
-            assertFalse(man.contains("text=\"Tổng tiền\""));
-            assertTrue(man.contains("Tiền thu hộ nằm ở mục “Thu hộ” "
-                    + "trong tệp Excel."));
+            assertTrue(man.contains("gồm cả thu hộ."));
+            assertTrue(man.contains("tiền thu hộ ở mục riêng."));
         }
     }
 
