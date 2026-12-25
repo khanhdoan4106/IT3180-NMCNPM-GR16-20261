@@ -256,8 +256,8 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                 LoaiCuTru cuTru =
                         docLoaiCuTru(kn, SQL_KHOA_NHAN_KHAU, nhanKhauId);
                 if (cuTru == null) {
-                    throw new IllegalArgumentException("Người của đợt này "
-                            + "đã chuyển đi, không sửa được.");
+                    throw new IllegalArgumentException("Người của đợt này đã "
+                            + "chuyển đi nên không thể sửa.");
                 }
                 YeuCauKhaiBao cu =
                         docDot(kn, SQL_DOT + " FOR UPDATE", dotId);
@@ -319,7 +319,7 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
         }
         if (chu.contains("chk_ttv_dia_chi")) {
             return new IllegalArgumentException(
-                    "Đợt tạm trú không ghi nơi đến.", loi);
+                    "Chỉ ghi nơi đến khi khai báo tạm vắng.", loi);
         }
         return LoiCsdl.tu(loi);
     }

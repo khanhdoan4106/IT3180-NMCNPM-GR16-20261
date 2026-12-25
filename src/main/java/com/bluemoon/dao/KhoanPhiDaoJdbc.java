@@ -170,8 +170,8 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
             try {
                 KhoanPhi cu = khoaKhoanTuNguyen(conn, moi.id());
                 if (cu.trangThai() != TrangThaiKhoanPhi.DANG_THU) {
-                    throw new IllegalArgumentException("Khoản đã đóng. Hãy "
-                            + "mở lại khoản trước khi sửa.");
+                    throw new IllegalArgumentException("Khoản đã đóng. Vui "
+                            + "lòng mở lại khoản trước khi sửa.");
                 }
                 String thayDoi = noiDungSua(cu, moi);
                 if (thayDoi.isEmpty()) {
@@ -254,8 +254,8 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 }
                 KhoanPhi kp = docKhoanPhi(rs);
                 if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
-                    throw new IllegalArgumentException("Khoản bắt buộc "
-                            + "không sửa hoặc đóng ở đây.");
+                    throw new IllegalArgumentException("Không thể sửa hoặc "
+                            + "đóng khoản bắt buộc ở đây.");
                 }
                 return kp;
             }
@@ -274,9 +274,9 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                     return;
                 }
                 if (moi.tuNgay().isAfter(somNhat.toLocalDate())) {
-                    throw new IllegalArgumentException("Đã có phiếu thu "
-                            + "ngày " + Ngay.dinhDang(somNhat.toLocalDate())
-                            + " nên ngày bắt đầu không được sau ngày này.");
+                    throw new IllegalArgumentException("Đã có phiếu thu ngày "
+                            + Ngay.dinhDang(somNhat.toLocalDate()) + " nên "
+                            + "ngày bắt đầu không được sau ngày này.");
                 }
                 LocalDate muonNhat = rs.getDate(2).toLocalDate();
                 if (moi.denNgay().isBefore(muonNhat)) {

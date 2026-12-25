@@ -381,7 +381,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                 if (!kq.next()
                         || !"DANG_O".equals(kq.getString("trang_thai"))) {
                     throw new IllegalArgumentException(
-                            "Nhân khẩu này đã chuyển đi, không sửa được.");
+                            "Nhân khẩu này đã chuyển đi nên không thể sửa.");
                 }
                 return docThongTin(kq);
             }
@@ -562,7 +562,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                 }
                 if (tenChuHoMoi == null) {
                     throw new IllegalArgumentException(
-                            "Thành viên được chọn không đang ở trong hộ.");
+                            "Thành viên được chọn không còn ở trong hộ.");
                 }
 
                 capNhatChuHoCu(kn, chuHoCuId, yc);

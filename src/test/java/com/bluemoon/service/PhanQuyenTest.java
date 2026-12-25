@@ -28,7 +28,7 @@ class PhanQuyenTest {
         for (ManHinh manHinh : ManHinh.values()) {
             LoiKhongCoQuyen loi = assertThrows(LoiKhongCoQuyen.class,
                     () -> PhanQuyen.yeuCau(manHinh));
-            assertEquals("Cần đăng nhập để làm việc này.", loi.getMessage());
+            assertEquals("Vui lòng đăng nhập để tiếp tục.", loi.getMessage());
         }
     }
 

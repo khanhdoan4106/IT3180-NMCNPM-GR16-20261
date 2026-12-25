@@ -12,7 +12,7 @@ public class NhatKyService {
 
     /** Câu báo khi khoảng ngày bị ngược. */
     public static final String LOI_KHOANG_NGAY =
-            "Đến ngày phải từ ngày bắt đầu trở đi.";
+            "“Đến ngày” không được trước “Từ ngày”.";
 
     private final TraCuuNhatKyDao nhatKyDao;
 

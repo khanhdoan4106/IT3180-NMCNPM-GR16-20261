@@ -191,8 +191,8 @@ class TaiKhoanServiceTest {
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.taoTaiKhoan("ThuQuy01", "Lê Văn Bình",
                         VaiTro.QUAN_TRI, "MatKhau@2", "MatKhau@2"));
-        assertEquals("Tên đăng nhập “ThuQuy01” đã có người dùng. "
-                + "Chọn tên khác.", loi.loiCua(O.TEN_DANG_NHAP));
+        assertEquals("Tên đăng nhập “ThuQuy01” đã có người dùng. Vui lòng chọn "
+                + "tên khác.", loi.loiCua(O.TEN_DANG_NHAP));
         assertEquals(1, dao.daThem.size());
     }
 
@@ -280,7 +280,7 @@ class TaiKhoanServiceTest {
         LoiKhongCoQuyen loi = assertThrows(LoiKhongCoQuyen.class,
                 () -> service.taoTaiKhoan("thuquy05", "Lê Văn Bình",
                         VaiTro.THU_QUY, "MatKhau@1", "MatKhau@1"));
-        assertEquals("Cần đăng nhập để làm việc này.", loi.getMessage());
+        assertEquals("Vui lòng đăng nhập để tiếp tục.", loi.getMessage());
         assertTrue(dao.daThem.isEmpty());
     }
 
@@ -502,7 +502,7 @@ class TaiKhoanServiceTest {
                 VaiTro.QUAN_TRI, "bam:x", true, null));
         LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
                 () -> service.doiVaiTro(1, VaiTro.THU_QUY));
-        assertTrue(loi.getMessage().startsWith("Không tự đổi vai trò"));
+        assertTrue(loi.getMessage().startsWith("Không thể tự đổi vai trò"));
         assertEquals(VaiTro.QUAN_TRI, dao.theoId.get(1).vaiTro());
         assertEquals(0, dao.soLanGhi);
     }
@@ -525,10 +525,11 @@ class TaiKhoanServiceTest {
         PhienDangNhap.batDau(dao.theoId.get(3).nguoiDung());
         LoiNghiepVu doi = assertThrows(LoiNghiepVu.class,
                 () -> service.doiVaiTro(1, VaiTro.THU_QUY));
-        assertTrue(doi.getMessage().startsWith("Phải còn ít nhất một"));
+        assertTrue(doi.getMessage().startsWith("Hệ thống phải có ít nhất một"));
         LoiNghiepVu khoa = assertThrows(LoiNghiepVu.class,
                 () -> service.khoaTaiKhoan(1, true));
-        assertTrue(khoa.getMessage().startsWith("Phải còn ít nhất một"));
+        assertTrue(khoa.getMessage().startsWith("Hệ thống phải có ít nhất "
+                + "một"));
         assertEquals(VaiTro.QUAN_TRI, dao.theoId.get(1).vaiTro());
         assertTrue(dao.theoId.get(1).hoatDong());
     }
@@ -547,7 +548,8 @@ class TaiKhoanServiceTest {
         coSanTaiKhoan();
         LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
                 () -> service.khoaTaiKhoan(1, true));
-        assertEquals("Không tự khóa tài khoản đang dùng.", loi.getMessage());
+        assertEquals("Không thể tự khóa tài khoản đang sử "
+                + "dụng.", loi.getMessage());
         assertTrue(dao.theoId.get(1).hoatDong());
     }
 

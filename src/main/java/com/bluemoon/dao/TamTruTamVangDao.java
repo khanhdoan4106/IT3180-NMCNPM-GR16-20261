@@ -13,8 +13,8 @@ import java.util.List;
 public interface TamTruTamVangDao {
 
     /** Câu báo khi đợt mới chồng ngày với đợt đã có (giả định 11). */
-    String LOI_CHONG_NGAY = "Đợt này chồng ngày với một đợt tạm trú hoặc "
-            + "tạm vắng đã có của nhân khẩu.";
+    String LOI_CHONG_NGAY = "Đợt này trùng ngày với một đợt tạm trú hoặc tạm "
+            + "vắng đã có của nhân khẩu.";
 
     /** Lấy danh sách nhân khẩu đang ở trong hộ. */
     List<NguoiTrongHo> layNguoiTrongHo(int hoId);
@@ -53,11 +53,11 @@ public interface TamTruTamVangDao {
 
     /** Câu báo khi ghi tạm trú cho người thường trú. */
     String LOI_THUONG_TRU =
-            "Người thường trú không ghi tạm trú, chỉ ghi tạm vắng.";
+            "Người thường trú chỉ được khai báo tạm vắng.";
 
     /** Câu báo khi ghi tạm vắng cho người tạm trú. */
     String LOI_TAM_TRU =
-            "Người tạm trú không ghi tạm vắng, chỉ ghi thêm đợt tạm trú.";
+            "Người tạm trú chỉ được khai báo tạm trú.";
 
     /** Câu báo khi số giấy đã dùng cho đợt khác. */
     String LOI_TRUNG_SO_GIAY = "Số giấy %s đã dùng cho một đợt khác.";

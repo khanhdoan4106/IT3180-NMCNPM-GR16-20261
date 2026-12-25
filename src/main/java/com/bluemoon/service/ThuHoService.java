@@ -138,7 +138,8 @@ public class ThuHoService {
     public KetQuaXemTruoc xemTruoc(Path tep) {
         PhanQuyen.yeuCau(ManHinh.NHAP_THU_HO);
         if (tep == null || !Files.isRegularFile(tep)) {
-            throw new LoiNghiepVu("Không tìm thấy tệp CSV đã chọn.");
+            throw new LoiNghiepVu("Không tìm thấy tệp CSV đã chọn. Vui lòng "
+                    + "chọn lại tệp.");
         }
         try {
             List<DongTho> dongTho = DocCsvThuHo.doc(tep);
@@ -146,12 +147,13 @@ public class ThuHoService {
                     ? tep.toString() : tep.getFileName().toString();
             return kiemTraCacDong(tenTep, dongTho);
         } catch (CharacterCodingException e) {
-            throw new LoiNghiepVu("Không đọc được chữ trong tệp CSV. "
-                    + "Mở tệp bằng Excel, chọn Lưu thành (Save As), kiểu "
-                    + "“CSV UTF-8” rồi chọn lại tệp vừa lưu.");
+            throw new LoiNghiepVu("Tệp CSV không đúng bảng mã UTF-8. Vui lòng "
+                    + "mở tệp bằng Excel, chọn Lưu thành (Save As), kiểu “CSV "
+                    + "UTF-8”, rồi chọn lại tệp vừa lưu.");
         } catch (IOException e) {
             throw new LoiNghiepVu("Không mở được tệp CSV. Nếu tệp đang mở "
-                    + "trong Excel, hãy đóng Excel rồi bấm “Kiểm tra lại”.");
+                    + "trong Excel, vui lòng đóng Excel rồi bấm “Kiểm tra "
+                    + "lại”.");
         } catch (IllegalArgumentException e) {
             throw new LoiNghiepVu(e.getMessage());
         }
@@ -196,8 +198,9 @@ public class ThuHoService {
             throw new LoiNghiepVu("Chưa có dữ liệu thu hộ để nhập.");
         }
         if (!xemTruoc.nhapDuoc() || xemTruoc.khoanHopLe().isEmpty()) {
-            throw new LoiNghiepVu("Tệp còn " + xemTruoc.soDongLoi()
-                    + " dòng sai, không thể nhập. Sửa tệp rồi kiểm tra lại.");
+            throw new LoiNghiepVu("Tệp còn " + xemTruoc.soDongLoi() + " dòng "
+                    + "sai nên không thể nhập. Vui lòng sửa tệp rồi bấm “Kiểm "
+                    + "tra lại”.");
         }
         try {
             return thuHoDao.nhap(
@@ -207,8 +210,8 @@ public class ThuHoService {
         } catch (LoiCsdl e) {
             if (laTrungKhoa(e)) {
                 throw new LoiNghiepVu(
-                        "Một khoản thu hộ trong tệp đã được nhập trước đó. "
-                        + "Vui lòng kiểm tra lại tệp.");
+                        "Một khoản thu hộ trong tệp đã được nhập trước đó. Vui "
+                        + "lòng kiểm tra lại tệp.");
             }
             throw e;
         }
@@ -281,7 +284,7 @@ public class ThuHoService {
         }
         HoGiaDinh ho = hoDangO.get(maCanHo.strip().toUpperCase(Locale.ROOT));
         if (ho == null) {
-            loi.add("Không có hộ đang ở với mã căn hộ \"" + maCanHo + "\"");
+            loi.add("Không có hộ đang ở với mã căn hộ “" + maCanHo + "”");
         }
         return ho;
     }
@@ -298,20 +301,21 @@ public class ThuHoService {
                 return dv;
             }
         }
-        loi.add("Loại dịch vụ \"" + loaiDichVu
-                + "\" không hợp lệ (chỉ nhận DIEN, NUOC, INTERNET)");
+        loi.add("Loại dịch vụ “" + loaiDichVu + "” không hợp lệ (chỉ nhận "
+                + "DIEN, NUOC, INTERNET)");
         return null;
     }
 
     private YearMonth kiemTraKy(String kyChu, Map<YearMonth, Boolean> kyDaChot,
             List<String> loi) {
         if (kyChu == null || kyChu.isBlank()) {
-            loi.add("Thiếu kỳ thu");
+            loi.add("Thiếu tháng (cột ky)");
             return null;
         }
         var khop = MAU_KY.matcher(kyChu.strip());
         if (!khop.matches()) {
-            loi.add("Kỳ \"" + kyChu + "\" sai dạng (phải là MM/yyyy)");
+            loi.add("Tháng “" + kyChu + "” sai dạng (cột ky ghi tháng/năm, ví "
+                    + "dụ 12/2026)");
             return null;
         }
         int thang = Integer.parseInt(khop.group(1));
@@ -320,7 +324,7 @@ public class ThuHoService {
         boolean daChot = kyDaChot.computeIfAbsent(
                 ky, k -> dotThuDao.timTheoThang(k.atDay(1)).isPresent());
         if (!daChot) {
-            loi.add("Kỳ " + kyChu + " chưa chốt công nợ");
+            loi.add("Tháng " + kyChu + " chưa chốt công nợ");
             return null;
         }
         return ky;
@@ -334,8 +338,8 @@ public class ThuHoService {
         }
         String gon = soTienChu.strip();
         if (!MAU_SO_LIEN.matcher(gon).matches()) {
-            loi.add("Số tiền \"" + soTienChu
-                    + "\" phải là số nguyên dương viết liền, không dấu chấm");
+            loi.add("Số tiền “" + soTienChu + "” phải là số nguyên dương viết "
+                    + "liền, không dấu chấm");
             return null;
         }
         BigDecimal giaTri = new BigDecimal(gon);
@@ -358,13 +362,13 @@ public class ThuHoService {
         KhoaKy khoaKy = new KhoaKy(ho.id(), dv, ky);
         Integer dongTruoc = dongTrongTep.putIfAbsent(khoaKy, soDong);
         if (dongTruoc != null) {
-            loi.add("Trùng căn hộ, dịch vụ và kỳ với dòng " + dongTruoc);
+            loi.add("Trùng căn hộ, dịch vụ và tháng với dòng " + dongTruoc);
         }
         Set<ThuHoDao.KhoaThuHo> daNhap = daNhapTheoKy.computeIfAbsent(
                 ky, thuHoDao::daNhap);
         if (daNhap.contains(new ThuHoDao.KhoaThuHo(ho.id(), dv))) {
-            loi.add("Khoản " + dv.getTenKhoanThu() + " kỳ " + kyChu
-                    + " của hộ " + ho.maCanHo() + " đã được nhập trước đó");
+            loi.add("Khoản " + dv.getTenKhoanThu() + " tháng " + kyChu + " của "
+                    + "hộ " + ho.maCanHo() + " đã được nhập trước đó");
         }
     }
 

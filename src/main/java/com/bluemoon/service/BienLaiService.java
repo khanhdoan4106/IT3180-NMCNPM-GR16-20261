@@ -105,11 +105,12 @@ public class BienLaiService {
         NguoiDung nguoi = PhanQuyen.yeuCau(ManHinh.PHIEU_THU);
         if (nguoi.vaiTro() != VaiTro.QUAN_TRI
                 && phieu.nguoiThuId() != nguoi.id()) {
-            return Optional.of("phiếu do người khác lập, Thủ quỹ chỉ hủy "
-                    + "phiếu mình lập.");
+            return Optional.of("Phiếu do người khác lập. Thủ quỹ chỉ có thể "
+                    + "hủy phiếu do mình lập.");
         }
         return phieu.trongNgay() ? Optional.empty()
-                : Optional.of("phiếu không lập trong hôm nay.");
+                : Optional.of("Phiếu không lập trong hôm nay nên không thể "
+                + "hủy.");
     }
 
     /**
@@ -134,7 +135,7 @@ public class BienLaiService {
         }
         if (!coBienLai(bienLai.tongTien())) {
             throw new IllegalArgumentException(
-                    "Phiếu không thu tiền, không thể in biên lai.");
+                    "Phiếu không thu tiền nên không có biên lai.");
         }
     }
 

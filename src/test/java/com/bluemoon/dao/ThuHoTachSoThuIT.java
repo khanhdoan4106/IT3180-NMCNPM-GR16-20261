@@ -272,7 +272,7 @@ class ThuHoTachSoThuIT {
         try (var workbook = WorkbookFactory.create(tep.toFile())) {
             Sheet trang = workbook.getSheetAt(0);
             // Mục chung cư: hai phiếu còn hiệu lực rồi tới dòng tổng.
-            assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
+            assertEquals(List.of("STT", "Căn hộ", "Chủ hộ",
                     "Phí quản lý", "Tổng", "Ngày thu", "Số biên lai",
                     "Hình thức", "Ghi chú"), chuCuaDong(trang, 1));
             assertEquals("PT-2026-00001", chu(trang, 2, 6));
@@ -287,7 +287,7 @@ class ThuHoTachSoThuIT {
 
             // Mục "Thu hộ" riêng: chỉ có tiền điện của phiếu 1.
             assertEquals("Thu hộ", chu(trang, 6, 0));
-            assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
+            assertEquals(List.of("STT", "Căn hộ", "Chủ hộ",
                     "Tiền điện", "Tổng", "Ngày thu", "Số biên lai",
                     "Hình thức", "Ghi chú"), chuCuaDong(trang, 7));
             assertEquals("PT-2026-00001", chu(trang, 8, 6));

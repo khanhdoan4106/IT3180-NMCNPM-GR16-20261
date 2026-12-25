@@ -149,10 +149,10 @@ class BienLaiServiceTest {
 
         assertEquals(Optional.empty(), service.lyDoKhongHuy(phieuCua(2,
                 true)));
-        assertEquals("phiếu không lập trong hôm nay.", service
+        assertEquals("Phiếu không lập trong hôm nay nên không thể hủy.", service
                 .lyDoKhongHuy(phieuCua(2, false)).orElseThrow());
-        assertEquals("phiếu do người khác lập, Thủ quỹ chỉ hủy phiếu mình "
-                + "lập.", service.lyDoKhongHuy(phieuCua(9, true))
+        assertEquals("Phiếu do người khác lập. Thủ quỹ chỉ có thể hủy phiếu do "
+                + "mình lập.", service.lyDoKhongHuy(phieuCua(9, true))
                 .orElseThrow());
         PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị",
                 VaiTro.QUAN_TRI));

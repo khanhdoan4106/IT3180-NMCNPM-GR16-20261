@@ -217,13 +217,13 @@ class HoGiaDinhServiceTest {
     void chuHoTamTruThieuNoiThuongTru_BaoLoi() {
         baoLoi(chuHoTamTru(" ", LocalDate.of(2026, 11, 1),
                 LocalDate.of(2027, 4, 30)),
-                "Chủ hộ tạm trú bắt buộc nhập nơi thường trú.");
+                "Vui lòng nhập nơi thường trú của chủ hộ tạm trú.");
     }
 
     @Test
     void chuHoTamTruThieuThoiHan_BaoLoi() {
         baoLoi(chuHoTamTru("Nam Định", LocalDate.of(2026, 11, 1), null),
-                "Chủ hộ tạm trú bắt buộc nhập thời hạn tạm trú.");
+                "Vui lòng nhập thời hạn tạm trú của chủ hộ tạm trú.");
     }
 
     @Test

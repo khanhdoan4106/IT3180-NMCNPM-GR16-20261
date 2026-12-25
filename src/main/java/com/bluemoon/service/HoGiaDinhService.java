@@ -180,7 +180,7 @@ public class HoGiaDinhService {
     private static void kiemTraChonHo(int hoId) {
         if (hoId <= 0) {
             throw new IllegalArgumentException(
-                    "Vui lòng chọn hộ gia đình trong danh sách.");
+                    "Vui lòng chọn một hộ trong bảng.");
         }
     }
 
@@ -316,7 +316,7 @@ public class HoGiaDinhService {
             loi.put(O.DIEN_TICH, "Diện tích căn hộ tối đa 9.999,99 m².");
         } else if (dienTich.stripTrailingZeros().scale() > SO_LE_DIEN_TICH) {
             loi.put(O.DIEN_TICH,
-                    "Diện tích căn hộ chỉ nhận tối đa hai chữ số lẻ.");
+                    "Diện tích căn hộ có tối đa hai chữ số thập phân.");
         }
         if (!TaiKhoanService.soDienThoaiHopLe(
                 TaiKhoanService.gonSoDienThoai(soDienThoai))) {
@@ -375,7 +375,7 @@ public class HoGiaDinhService {
         String cccd = chuanHoaTuyChon(yc.cccdChuHo());
         if (tuoi >= TUOI_BAT_BUOC_CCCD && cccd == null) {
             loi.put(O.CCCD,
-                    "Chủ hộ từ đủ 14 tuổi bắt buộc nhập số CCCD.");
+                    "Vui lòng nhập số CCCD: chủ hộ đã đủ 14 tuổi.");
         }
         if (cccd != null && !cccd.matches("\\d{12}")) {
             loi.put(O.CCCD, "Số CCCD phải gồm đúng 12 chữ số.");
@@ -391,13 +391,13 @@ public class HoGiaDinhService {
             Map<O, String> loi) {
         if (trong(yc.noiThuongTruChuHo())) {
             loi.put(O.NOI_THUONG_TRU,
-                    "Chủ hộ tạm trú bắt buộc nhập nơi thường trú.");
+                    "Vui lòng nhập nơi thường trú của chủ hộ tạm trú.");
         }
         kiemTraDoDai(O.NOI_THUONG_TRU, "Nơi thường trú",
                 yc.noiThuongTruChuHo(), DAI_NOI_THUONG_TRU, loi);
         if (yc.tamTruTu() == null || yc.tamTruDen() == null) {
             loi.put(yc.tamTruTu() == null ? O.TAM_TRU_TU : O.TAM_TRU_DEN,
-                    "Chủ hộ tạm trú bắt buộc nhập thời hạn tạm trú.");
+                    "Vui lòng nhập thời hạn tạm trú của chủ hộ tạm trú.");
         } else if (yc.tamTruDen().isBefore(yc.tamTruTu())) {
             loi.put(O.TAM_TRU_DEN,
                     "Ngày kết thúc tạm trú không được trước ngày bắt đầu.");

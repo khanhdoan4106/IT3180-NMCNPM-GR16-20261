@@ -275,9 +275,9 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
                         ketNoi, phaiNopId, SQL_DA_THU_KHOA);
                 if (soBienLai.isPresent()) {
                     throw new IllegalStateException(
-                            "Khoản phải nộp đã có thanh toán (phiếu "
-                            + soBienLai.get()
-                            + "). Vui lòng hủy phiếu thu trước khi sửa.");
+                            "Khoản này đã thu ở phiếu " + soBienLai.get() + " "
+                            + "nên không thể sửa. Vui lòng hủy phiếu thu "
+                            + "trước.");
                 }
                 DongVaThang truocVaThang = docTheoId(ketNoi, phaiNopId)
                         .orElseThrow(() -> new IllegalArgumentException(

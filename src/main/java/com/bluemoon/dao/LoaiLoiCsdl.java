@@ -7,34 +7,34 @@ package com.bluemoon.dao;
 public enum LoaiLoiCsdl {
 
     /** Thiếu hoặc sai tệp config/db.properties. */
-    THIEU_CAU_HINH("Chưa có tệp cấu hình kết nối config/db.properties, "
-            + "hoặc tệp thiếu url, user. Sao chép "
-            + "config/db.properties.example thành config/db.properties, "
-            + "điền tên đăng nhập và mật khẩu MySQL, rồi mở lại ứng dụng."),
+    THIEU_CAU_HINH("Chưa có tệp cấu hình kết nối config/db.properties, hoặc "
+            + "tệp thiếu url, user. Vui lòng sao chép "
+            + "config/db.properties.example thành config/db.properties, điền "
+            + "tên đăng nhập và mật khẩu MySQL, rồi mở lại ứng dụng."),
 
     /** Không tới được máy chủ MySQL (chưa chạy, sai địa chỉ, mất mạng). */
-    KHONG_TOI_MAY_CHU("Không kết nối được máy chủ MySQL. Kiểm tra MySQL "
-            + "đã chạy và mạng đang có, rồi thử lại. Nếu vừa sửa "
+    KHONG_TOI_MAY_CHU("Không kết nối được máy chủ MySQL. Vui lòng kiểm tra "
+            + "MySQL đã chạy và máy có mạng, rồi thử lại. Nếu vừa sửa "
             + "config/db.properties thì mở lại ứng dụng."),
 
     /** MySQL từ chối tên đăng nhập hoặc mật khẩu. */
-    SAI_DANG_NHAP("MySQL từ chối tên đăng nhập hoặc mật khẩu. Kiểm tra "
-            + "user và password trong config/db.properties, rồi mở lại "
-            + "ứng dụng."),
+    SAI_DANG_NHAP("MySQL từ chối tên đăng nhập hoặc mật khẩu. Vui lòng kiểm "
+            + "tra user và password trong config/db.properties, rồi mở lại ứng "
+            + "dụng."),
 
     /** Tài khoản MySQL chưa được cấp quyền trên CSDL. */
-    KHONG_CO_QUYEN("Tài khoản MySQL chưa được cấp quyền trên CSDL "
-            + "bluemoon. Chạy lệnh GRANT trong docs/setup.md, mục 3, "
-            + "rồi thử lại."),
+    KHONG_CO_QUYEN("Tài khoản MySQL chưa được cấp quyền trên CSDL bluemoon. "
+            + "Vui lòng chạy lệnh GRANT trong docs/setup.md, mục 3, rồi thử "
+            + "lại."),
 
     /** Chưa tạo CSDL hoặc thiếu bảng. */
-    CHUA_DUNG_CSDL("Chưa có CSDL bluemoon hoặc thiếu bảng. Chạy "
-            + "database/schema.sql rồi database/seed.sql bằng tài khoản "
-            + "root (docs/setup.md, mục 3), rồi thử lại."),
+    CHUA_DUNG_CSDL("Chưa có CSDL bluemoon hoặc thiếu bảng. Vui lòng chạy "
+            + "database/schema.sql rồi database/seed.sql bằng tài khoản root "
+            + "(docs/setup.md, mục 3), rồi thử lại."),
 
     /** Lỗi khác khi đọc hoặc ghi dữ liệu. */
-    KHAC("Không đọc hoặc ghi được dữ liệu. Thử lại; nếu vẫn lỗi, kiểm tra "
-            + "MySQL và config/db.properties.");
+    KHAC("Không đọc hoặc ghi được dữ liệu. Vui lòng thử lại; nếu vẫn lỗi, kiểm "
+            + "tra MySQL và config/db.properties.");
 
     private final String thongDiep;
 

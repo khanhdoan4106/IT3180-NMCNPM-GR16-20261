@@ -175,9 +175,9 @@ class PhieuThuHuyIT {
         PhieuThu phieu = lap(quanTri);
         PhienKiemThu.batDau(thuQuy);
 
-        biTuChoi(phieu, "Phiếu " + phieu.soBienLai() + " do người khác lập."
-                + " Thủ quỹ chỉ hủy được phiếu do mình lập; hãy nhờ Quản trị"
-                + " viên.");
+        biTuChoi(phieu, "Phiếu " + phieu.soBienLai() + " do người khác lập. "
+                + "Thủ quỹ chỉ có thể hủy phiếu do mình lập. Vui lòng nhờ Quản "
+                + "trị viên.");
         conHieuLuc();
     }
 
@@ -188,8 +188,8 @@ class PhieuThuHuyIT {
                 + "nam = YEAR(thoi_diem)");
         PhienKiemThu.batDau(quanTri);
 
-        biTuChoi(phieu, "Phiếu " + phieu.soBienLai()
-                + " không lập trong hôm nay nên không hủy được.");
+        biTuChoi(phieu, "Phiếu " + phieu.soBienLai() + " không lập trong hôm "
+                + "nay nên không thể hủy.");
         conHieuLuc();
     }
 

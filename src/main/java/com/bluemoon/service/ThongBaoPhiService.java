@@ -128,8 +128,8 @@ public class ThongBaoPhiService {
         ThongBaoPhiHo thongBao = dungThongBao(thang, ho.ho(), ho.dangO(),
                 chuaDong);
         if (!thongBao.coKhoanCanDong()) {
-            throw new LoiNghiepVu("Hộ " + ho.ho().maCanHo()
-                    + " không có khoản cần đóng.");
+            throw new LoiNghiepVu("Hộ " + ho.ho().maCanHo() + " không có khoản "
+                    + "phải nộp.");
         }
         return thongBao;
     }
@@ -162,9 +162,9 @@ public class ThongBaoPhiService {
             }
         }
         if (ketQua.isEmpty()) {
-            throw new LoiNghiepVu("Không có hộ đang ở nào còn khoản cần "
-                    + "đóng trong tháng "
-                    + thang.format(ChotCongNoService.DINH_DANG_THANG) + ".");
+            throw new LoiNghiepVu("Tháng "
+                    + thang.format(ChotCongNoService.DINH_DANG_THANG) + " "
+                    + "không có hộ đang ở nào còn khoản phải nộp.");
         }
         return ketQua;
     }

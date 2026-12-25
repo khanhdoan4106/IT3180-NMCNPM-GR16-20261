@@ -394,8 +394,8 @@ class PhieuThuDaoJdbcIT {
                                 null, null, null), thuNgan);
                         return true;
                     } catch (IllegalStateException daCo) {
-                        assertEquals("Hộ đã có lần ghi cho Quỹ vì người "
-                                + "nghèo, không ghi 0 đ được nữa.",
+                        assertEquals("Hộ đã có lần ghi cho Quỹ vì người nghèo "
+                                + "nên không thể ghi 0 đ.",
                                 daCo.getMessage());
                         return false;
                     }

@@ -28,7 +28,7 @@ public final class PhanQuyen {
                     EnumSet.of(VaiTro.QUAN_TRI, VaiTro.THU_QUY));
 
     /** Câu báo khi chưa đăng nhập. */
-    static final String CHUA_DANG_NHAP = "Cần đăng nhập để làm việc này.";
+    static final String CHUA_DANG_NHAP = "Vui lòng đăng nhập để tiếp tục.";
 
     private PhanQuyen() {
     }

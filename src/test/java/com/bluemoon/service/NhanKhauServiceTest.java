@@ -145,7 +145,7 @@ class NhanKhauServiceTest {
 
         Exception loi = assertThrows(IllegalArgumentException.class,
                 () -> service.themNhanKhau(yc));
-        assertEquals("Công dân từ đủ 14 tuổi bắt buộc nhập số CCCD.",
+        assertEquals("Vui lòng nhập số CCCD: người này đã đủ 14 tuổi.",
                 loi.getMessage());
     }
 
@@ -307,13 +307,13 @@ class NhanKhauServiceTest {
     @Test
     void tamTruThieuNoiThuongTru_BaoLoi() {
         baoLoi(tamTru("   ", TU, DEN),
-                "Người tạm trú bắt buộc nhập nơi thường trú.");
+                "Vui lòng nhập nơi thường trú của người tạm trú.");
     }
 
     @Test
     void tamTruThieuThoiHan_BaoLoi() {
         baoLoi(tamTru("Nam Định", TU, null),
-                "Người tạm trú bắt buộc nhập thời hạn tạm trú.");
+                "Vui lòng nhập thời hạn tạm trú của người tạm trú.");
     }
 
     @Test
@@ -398,11 +398,11 @@ class NhanKhauServiceTest {
                 () -> service.themNhanKhau(yc));
         assertEquals("Họ tên tối đa 100 ký tự.",
                 loi.loiCua(NhanKhauService.O.HO_TEN));
-        assertEquals("Công dân từ đủ 14 tuổi bắt buộc nhập số CCCD.",
+        assertEquals("Vui lòng nhập số CCCD: người này đã đủ 14 tuổi.",
                 loi.loiCua(NhanKhauService.O.CCCD));
-        assertEquals("Người tạm trú bắt buộc nhập nơi thường trú.",
+        assertEquals("Vui lòng nhập nơi thường trú của người tạm trú.",
                 loi.loiCua(NhanKhauService.O.NOI_THUONG_TRU));
-        assertEquals("Người tạm trú bắt buộc nhập thời hạn tạm trú.",
+        assertEquals("Vui lòng nhập thời hạn tạm trú của người tạm trú.",
                 loi.loiCua(NhanKhauService.O.TAM_TRU_TU));
         assertNull(daLuu);
     }

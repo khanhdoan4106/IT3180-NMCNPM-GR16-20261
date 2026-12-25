@@ -284,7 +284,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                 }
                 if (!"DANG_O".equals(kq.getString("trang_thai"))) {
                     throw new IllegalArgumentException(
-                            "Chỉ đăng ký phương tiện cho hộ đang ở.");
+                            "Chỉ có thể đăng ký phương tiện cho hộ đang ở.");
                 }
                 return kq.getString("ma_can_ho");
             }

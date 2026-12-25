@@ -106,9 +106,9 @@ class PhieuThuServiceTest {
 
     @Test
     void k3_soTienAmHoacTrongBiTuChoi() {
-        assertEquals("Số tiền không được để trống hay âm.",
+        assertEquals("Số tiền không được để trống hoặc âm.",
                 loi(phieu(List.of(quy(10, "-1")), TIEN_MAT)));
-        assertEquals("Số tiền không được để trống hay âm.",
+        assertEquals("Số tiền không được để trống hoặc âm.",
                 loi(phieu(List.of(DongPhieuThu.dongGop(10, null)),
                         TIEN_MAT)));
     }
@@ -262,9 +262,8 @@ class PhieuThuServiceTest {
 
     @Test
     void giaDinh34_daoTuChoiKhoanPhaiNopThanhLoiNghiepVu() {
-        String cauBao = "Số tiền khoản Phí dịch vụ tháng 12/2026 vừa đổi "
-                + "thành 300.000 đ. Vui lòng tra cứu lại công nợ của hộ rồi "
-                + "thu.";
+        String cauBao = "Số tiền khoản Phí dịch vụ tháng 12/2026 vừa đổi thành "
+                + "300.000 đ. Vui lòng tải lại công nợ của hộ rồi thu.";
         PhieuThuDao dao = new PhieuThuDao() {
             @Override
             public PhieuThu lapPhieu(YeuCauLapPhieu yc, NguoiDung nguoiThu) {

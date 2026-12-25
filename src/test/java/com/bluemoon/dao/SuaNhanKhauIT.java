@@ -150,7 +150,7 @@ class SuaNhanKhauIT {
                 IllegalArgumentException.class, () -> dao.suaNhanKhau(conId,
                         yeuCau("Khác tên", "CON", "001200000002",
                                 LyLichBoSung.TRONG), quanTri));
-        assertEquals("Nhân khẩu này đã chuyển đi, không sửa được.",
+        assertEquals("Nhân khẩu này đã chuyển đi nên không thể sửa.",
                 loi.getMessage());
     }
 
