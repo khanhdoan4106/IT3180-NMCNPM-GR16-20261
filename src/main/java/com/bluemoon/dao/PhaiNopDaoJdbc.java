@@ -192,7 +192,7 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
             lenh.executeUpdate();
             try (ResultSet khoa = lenh.getGeneratedKeys()) {
                 if (!khoa.next()) {
-                    throw new SQLException("Không lấy được mã đợt thu.");
+                    throw LoiCsdl.chuaLuu();
                 }
                 return khoa.getInt(1);
             }
@@ -311,8 +311,7 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
 
                 PhaiNop sau = docTheoId(ketNoi, phaiNopId)
                         .map(DongVaThang::phaiNop)
-                        .orElseThrow(() -> new SQLException(
-                                "Không đọc lại được khoản phải nộp vừa sửa."));
+                        .orElseThrow(LoiCsdl::chuaLuu);
                 ketNoi.commit();
                 return sau;
             } catch (SQLException | RuntimeException e) {

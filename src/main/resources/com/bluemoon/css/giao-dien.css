@@ -164,6 +164,19 @@
     -fx-text-fill: -mau-loi;
 }
 
+/* Mục "Chi tiết kỹ thuật" dưới câu báo lỗi CSDL (ChiTietKyThuat). */
+.chi-tiet-ky-thuat .hyperlink {
+    -fx-padding: 4 0 4 0;
+    -fx-border-color: transparent;
+    -fx-text-fill: -mau-chinh;
+    -fx-underline: true;
+}
+
+.chi-tiet-ky-thuat .chu-chi-tiet {
+    -fx-fill: -mau-chu-phu;
+    -fx-font-size: 14px;
+}
+
 .thong-bao-thanh-cong {
     -fx-text-fill: -mau-thanh-cong;
 }
@@ -620,7 +633,7 @@
 .chu-phien-ban {
     -fx-font-size: 14px;
     -fx-text-fill: -mau-chu-phu;
-    -fx-padding: 0 0 16 0;
+    -fx-padding: 0;
 }
 
 .nua-gioi-thieu {

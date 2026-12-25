@@ -9,6 +9,9 @@ import com.bluemoon.model.PhieuChuaRo;
  */
 public class LoiPhieuChuaRo extends LoiCsdl {
 
+    /** Nguyên nhân ghi trong câu báo phiếu chưa rõ. */
+    public static final String NGUYEN_NHAN = "mất kết nối đúng lúc lưu";
+
     private static final long serialVersionUID = 1L;
 
     private final transient PhieuChuaRo phieu;

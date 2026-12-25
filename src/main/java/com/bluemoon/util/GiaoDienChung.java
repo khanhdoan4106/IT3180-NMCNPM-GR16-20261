@@ -455,6 +455,7 @@ public final class GiaoDienChung {
     private static void trangTri(Node nut) {
         if (nut instanceof Label nhan) {
             DauBatBuoc.gan(nhan);
+            ChiTietKyThuat.gan(nhan);
         } else if (nut instanceof PasswordField o) {
             XemMatKhau.gan(o);
         } else if (nut instanceof TextField o && o.getStyleClass()

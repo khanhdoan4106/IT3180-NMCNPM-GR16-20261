@@ -549,8 +549,7 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 if (!khoa.next()) {
-                    throw new SQLException(
-                            "Không nhận được ID chủ hộ vừa thêm.");
+                    throw LoiCsdl.chuaLuu();
                 }
                 return khoa.getInt(1);
             }

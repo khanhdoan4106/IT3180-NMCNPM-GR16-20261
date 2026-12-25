@@ -60,7 +60,7 @@ class CauBaoThuPhiTest {
                 CauBaoThuPhi.khiLuu(new LoiPhieuChuaRo(PHIEU, null))}) {
                 assertFalse(cau.contains("MySQL"), cau);
                 assertFalse(cau.contains("config"), cau);
-                assertTrue(cau.contains("gọi người phụ trách máy"), cau);
+                assertFalse(cau.contains("người phụ trách"), cau);
             }
         }
     }
@@ -107,7 +107,8 @@ class CauBaoThuPhiTest {
         String docHong = CauBaoThuPhi.khiDoc(
                 new LoiCsdl(LoaiLoiCsdl.values()[0], null));
         assertTrue(docHong.contains("Không thu tiền lần nữa"), docHong);
-        assertTrue(docHong.contains("Không đọc được dữ liệu"), docHong);
+        assertTrue(docHong.contains(LoaiLoiCsdl.values()[0].thongDiep()),
+                docHong);
         // Tải lại được: câu nhắc còn tới khi phần mềm kiểm xong phiếu.
         assertTrue(CauBaoThuPhi.nhacPhieuChuaRo()
                 .contains("Không thu tiền lần nữa"));

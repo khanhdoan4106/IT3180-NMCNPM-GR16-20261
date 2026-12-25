@@ -214,8 +214,7 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
                     ps.executeUpdate();
                     try (ResultSet khoa = ps.getGeneratedKeys()) {
                         if (!khoa.next()) {
-                            throw new SQLException(
-                                    "Không nhận được ID khai báo vừa thêm.");
+                            throw LoiCsdl.chuaLuu();
                         }
                         khaiBaoId = khoa.getInt(1);
                     }
@@ -435,8 +434,7 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             ps.setInt(1, nhanKhauId);
             try (ResultSet kq = ps.executeQuery()) {
                 if (!kq.next()) {
-                    throw new SQLException(
-                            "Không tìm thấy nhân khẩu #" + nhanKhauId);
+                    throw LoiCsdl.chuaLuu();
                 }
                 return new String[] {
                         kq.getString(1), kq.getString(2),
