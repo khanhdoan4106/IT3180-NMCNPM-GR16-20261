@@ -13,7 +13,9 @@ MySQL 8.0. CSDL mặc định là `bluemoon`, trừ khi truyền tên khác qua
 - Giữ 7 bản sao lưu thành công mới nhất của mỗi CSDL.
 - Dùng khóa tệp để hai tiến trình sao lưu không chạy cùng lúc.
 - Một CSDL đã sao lưu thành công thì các lần chạy sau trong cùng ngày bị bỏ
-  qua. CSDL khác `bluemoon` dùng tệp `last-success-<database>.txt` riêng.
+  qua và màn hình nói rõ. Thêm `-Force` để sao lưu lại. CSDL khác `bluemoon`
+  dùng tệp `last-success-<database>.txt` riêng.
+- Mã thoát: 0 là đã sao lưu hoặc bỏ qua, 1 là thất bại.
 
 ## 2. Yêu cầu và cài đặt trên Windows
 
@@ -115,6 +117,16 @@ bản tự động phải dùng CSDL đó):
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\backup-mysql.ps1" -Database bluemoon_nhom16
 ```
 
+Hôm nay đã sao lưu rồi mà cần một bản mới, ví dụ ngay trước khi nâng cấp, thì
+thêm `-Force`:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\backup-mysql.ps1" -Force
+```
+
+Màn hình in kết quả bằng chữ không dấu: `THANH CONG` kèm đường dẫn tệp,
+`BO QUA` hoặc `THAT BAI` kèm lý do. Bản `-Force` cũng tính vào 7 bản được giữ.
+
 Xem bản sao lưu, nhật ký và tệp đánh dấu:
 
 ```powershell
@@ -176,12 +188,76 @@ Thử xong, khi đã chắc không cần nữa thì xóa CSDL thử:
 DROP DATABASE bluemoon_restore_test;
 ```
 
-## 6. Xử lý sự cố
+## 6. Khôi phục để dùng thật
+
+Dùng khi CSDL đang dùng bị hỏng hoặc cần quay lại một bản sao lưu. Mọi thay
+đổi sau giờ của bản sao lưu sẽ không còn, nên đọc giờ trong tên tệp trước.
+Nạp vào một CSDL mới, giữ nguyên CSDL cũ để còn đối chiếu. Ví dụ dưới đây
+dùng tên `bluemoon_moi`.
+
+1. Đóng ứng dụng trên mọi máy.
+2. CSDL cũ còn đọc được thì sao lưu thêm lần nữa với `-Force` (mục 4).
+3. Tạo CSDL mới, chạy bằng root trong MySQL Workbench:
+
+   ```sql
+   CREATE DATABASE bluemoon_moi
+   CHARACTER SET utf8mb4
+   COLLATE utf8mb4_unicode_ci;
+   ```
+
+4. Nạp bản sao lưu, chạy trong PowerShell (thay tên tệp):
+
+   ```powershell
+   cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" --default-character-set=utf8mb4 -u root -p bluemoon_moi < "C:\BlueMoonBackups\bluemoon-yyyyMMdd-HHmmss.sql"'
+   ```
+
+5. Cấp quyền cho tài khoản của ứng dụng, chạy bằng root. Thiếu bước này ứng
+   dụng báo "chưa được cấp quyền dùng dữ liệu trên máy chủ":
+
+   ```sql
+   GRANT SELECT, INSERT, UPDATE ON bluemoon_moi.* TO 'bluemoon'@'localhost';
+   ```
+
+   Tài khoản sao lưu cũng cần quyền trên CSDL mới:
+
+   ```sql
+   GRANT SELECT, SHOW VIEW, TRIGGER, EVENT ON bluemoon_moi.*
+   TO 'bluemoon_backup'@'localhost';
+   ```
+
+6. Trên từng máy, mở `config\db.properties` cạnh ứng dụng, sửa tên CSDL ở
+   dòng `url`, phần còn lại giữ nguyên. Ví dụ đổi
+   `jdbc:mysql://localhost:3306/bluemoon?...` thành
+   `jdbc:mysql://localhost:3306/bluemoon_moi?...`.
+7. Đối chiếu tổng nợ và số phiếu, chạy bằng root. CSDL cũ còn đọc được thì
+   chạy cùng câu này trên đó để so:
+
+   ```sql
+   SELECT (SELECT COALESCE(SUM(p.so_tien), 0)
+           FROM bluemoon_moi.phai_nop p
+           WHERE NOT EXISTS (
+               SELECT 1 FROM bluemoon_moi.phieu_thu_chi_tiet c
+               WHERE c.phai_nop_da_thu = p.id)) AS tong_no,
+          (SELECT COUNT(*) FROM bluemoon_moi.phieu_thu) AS so_phieu,
+          (SELECT MAX(thoi_diem) FROM bluemoon_moi.phieu_thu) AS phieu_cuoi;
+   ```
+
+8. Mở ứng dụng, đăng nhập. Số ở thẻ **Còn nợ** trên Trang chính phải bằng
+   `tong_no`; phiếu đầu danh sách **Phiếu thu** phải là phiếu cuối cùng trước
+   giờ sao lưu.
+9. Bản sao lưu tự động (mục 3) phải dùng CSDL mới: thêm
+   `-Database bluemoon_moi` trong `start-backup.vbs`.
+
+Phiếu thu lập sau giờ sao lưu không có trong CSDL mới: đối chiếu với biên lai
+đã in và lập lại. Số biên lai lập lại có thể trùng số đã in trước đó.
+
+## 7. Xử lý sự cố
 
 - Thiếu `mysqldump.exe`: kiểm tra đường dẫn MySQL 8.0 trong script.
 - Lỗi đăng nhập MySQL: kiểm tra tài khoản sao lưu, quyền và `backup.cnf`;
   không ghi mật khẩu vào script.
-- Không có bản sao lưu mới: xem `backup.log` và `last-success.txt`; script
-  bỏ qua các lần chạy thêm trong ngày đã sao lưu thành công.
+- Không có bản sao lưu mới: đọc dòng in trên màn hình, `backup.log` và
+  `last-success.txt`; script bỏ qua các lần chạy thêm trong ngày đã sao lưu
+  thành công, trừ khi thêm `-Force`.
 - Sai bảng mã tệp: xem bằng `Format-Hex`. Tệp đúng bắt đầu bằng các byte
   `2D 2D 20` (các ký tự `-- `), không phải `FF FE`.
