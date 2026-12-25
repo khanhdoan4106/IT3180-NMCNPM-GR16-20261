@@ -203,14 +203,25 @@ chạy gì; từ bản cũ hơn thì chạy các mục ở trên theo thứ tự
 ### v2.0.0: phương tiện, phí gửi xe, thu hộ (US-024, US-025)
 
 CSDL đang dùng từ v1.0.0 phải chạy `database/migration_v2.sql` đúng **một
-lần**, bằng root. Sao lưu trước ([backup-restore.md](backup-restore.md)), và
-đóng ứng dụng trên mọi máy: sau khi nâng cấp, bản v1.0 không đọc được các
-khoản thu mới. Trong PowerShell, đứng ở thư mục dự án (đổi `bluemoon` thành
-tên CSDL cần nâng cấp):
+lần**, bằng root. Làm theo thứ tự, trong PowerShell, đứng ở thư mục dự án
+(đổi `bluemoon` thành tên CSDL cần nâng cấp):
 
-```powershell
-cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 bluemoon < database\migration_v2.sql'
-```
+1. Đóng ứng dụng trên mọi máy: sau khi nâng cấp, bản v1.0 không đọc được các
+   khoản thu mới.
+2. Sao lưu bằng `-Force`, để không bị bỏ qua khi hôm nay đã sao lưu rồi:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "scripts\backup-mysql.ps1" -Database bluemoon -Force
+   ```
+
+   Chỉ đi tiếp khi màn hình in `THANH CONG`. Kiểm tra giờ trong tên tệp vừa
+   tạo (`bluemoon-yyyyMMdd-HHmmss.sql`) là giờ vừa chạy. Lần đầu dùng script
+   thì cài đặt theo [backup-restore.md](backup-restore.md), mục 2.
+3. Chạy tệp nâng cấp:
+
+   ```powershell
+   cmd /c '"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p --default-character-set=utf8mb4 bluemoon < database\migration_v2.sql'
+   ```
 
 Tệp thêm bảng `phuong_tien`, cột `phai_nop.so_luong`, năm khoản thu (gửi xe
 máy, gửi ô tô, thu hộ điện, nước, internet) và bốn mã nhật ký; dữ liệu đang
@@ -246,12 +257,20 @@ Kết quả ở `target/dong-goi/BlueMoon/` (khoảng 180 MB):
 
 Đưa sang máy khác:
 
-1. Chép **cả thư mục** `BlueMoon`, không chỉ tệp exe.
+1. Chép **cả thư mục** `BlueMoon`, không chỉ tệp exe. Trên Windows 10 bản
+   1903 trở lên, đặt ở đâu cũng được, kể cả thư mục có tên tiếng Việt như
+   `Đồ án`. Windows cũ hơn thì đặt ở nơi có tên không dấu, ví dụ
+   `C:\BlueMoon`; nếu không, nhấp đúp sẽ không thấy gì hiện ra.
 2. Trong `config`, chép `db.properties.example` thành `db.properties` rồi
    điền địa chỉ MySQL, user, mật khẩu như mục 3. Thiếu tệp này, ứng dụng báo
    "Không mở được BlueMoon".
 3. Nhấp đúp `BlueMoon.exe`. Tệp chưa ký số nên Windows có thể hỏi lại ở lần
    mở đầu tiên.
+
+Để mở được từ thư mục có tên tiếng Việt, sau khi jpackage tạo xong, script
+thêm mục `activeCodePage` bằng `UTF-8` vào manifest của `BlueMoon.exe`, không
+cần cài Windows SDK. Đổi bản JDK mà script báo "Manifest cua exe khac mau da
+biet" thì xem lại hàm `Add-BangMaUtf8` trong script.
 
 Script không bao giờ chép `db.properties` vì tệp này chứa mật khẩu; đã điền
 mật khẩu rồi thì không gửi thư mục cho người khác. `target/` nằm trong

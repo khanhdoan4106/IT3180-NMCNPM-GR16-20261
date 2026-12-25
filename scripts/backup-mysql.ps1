@@ -1,11 +1,15 @@
 # BlueMoon - TS-001
 # Automatic backup of one database (default: bluemoon) when the current
 # Windows user signs in. At most one successful backup per database is
-# created per calendar day.
+# created per calendar day, unless -Force is given.
+# Screen messages have no diacritics so that every console font shows them.
+# Exit code: 0 = backed up or skipped, 1 = failed.
 
 param(
     [ValidatePattern('^[A-Za-z0-9_]+$')]
-    [string]$Database = "bluemoon"
+    [string]$Database = "bluemoon",
+    # Back up again even if today's backup already exists.
+    [switch]$Force
 )
 
 $ErrorActionPreference = "Stop"
@@ -48,14 +52,18 @@ try {
         )
     }
     catch {
+        if ($Force) { throw "Mot tien trinh sao luu khac dang chay." }
         Write-BackupLog "BO QUA: Mot tien trinh sao luu dang chay."
+        Write-Host "BO QUA: mot tien trinh sao luu khac dang chay."
         exit 0
     }
 
-    if (Test-Path $MarkerPath) {
+    if (-not $Force -and (Test-Path $MarkerPath)) {
         $LastDate = (Get-Content $MarkerPath -Raw).Trim()
         if ($LastDate -eq $Today) {
             Write-BackupLog "BO QUA: Hom nay da sao luu $Database thanh cong."
+            Write-Host "BO QUA: hom nay da sao luu $Database, KHONG tao ban moi."
+            Write-Host "Muon sao luu lai ngay bay gio thi them -Force vao cuoi lenh."
             exit 0
         }
     }
@@ -83,7 +91,7 @@ try {
     if ($ExitCode -ne 0) {
         $ErrorText = ""
         if (Test-Path $ErrorPath) { $ErrorText = Get-Content $ErrorPath -Raw }
-        throw "mysqldump failed (exit code $ExitCode). $ErrorText"
+        throw "mysqldump failed (exit code $ExitCode). $ErrorText".Trim()
     }
     if (-not (Test-Path $TempPath)) { throw "Backup file was not created." }
     if ((Get-Item $TempPath).Length -eq 0) { throw "Backup file is empty." }
@@ -93,6 +101,7 @@ try {
     $SizeMB = [math]::Round((Get-Item $FinalPath).Length / 1MB, 2)
     Set-Content -Path $MarkerPath -Value $Today
     Write-BackupLog "THANH CONG: $FileName ($SizeMB MB)."
+    Write-Host "THANH CONG: $FinalPath ($SizeMB MB)"
 
     $OldBackups = Get-ChildItem $BackupDir -Filter "$Database-*.sql" -File |
         Where-Object { $_.Name -match "^$Database-\d{8}-\d{6}\.sql$" } |
@@ -104,8 +113,12 @@ try {
     }
 }
 catch {
-    Remove-Item $TempPath -Force -ErrorAction SilentlyContinue
-    Write-BackupLog "THAT BAI: $($_.Exception.Message)"
+    $Reason = $_.Exception.Message
+    Write-Host "THAT BAI: $Reason" -ForegroundColor Red
+    # Keep the .err file when its text could not be written to the log.
+    Write-BackupLog "THAT BAI: $Reason"
+    Remove-Item $TempPath, $ErrorPath -Force -ErrorAction SilentlyContinue
+    exit 1
 }
 finally {
     if ($null -ne $LockStream) { $LockStream.Dispose() }
