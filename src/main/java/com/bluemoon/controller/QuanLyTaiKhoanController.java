@@ -12,6 +12,7 @@ import com.bluemoon.service.TaiKhoanService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.NhanTrangThai;
 import java.util.Locale;
 import java.util.Optional;
@@ -73,8 +74,6 @@ public class QuanLyTaiKhoanController {
     @FXML
     private Label moTaChiTiet;
     @FXML
-    private Label dangChon;
-    @FXML
     private ComboBox<VaiTro> vaiTroMoi;
     @FXML
     private Button nutDoiVaiTro;
@@ -82,6 +81,12 @@ public class QuanLyTaiKhoanController {
     private Button nutKhoa;
     @FXML
     private Button nutDatLaiMatKhau;
+    @FXML
+    private KhungNut khungDoiVaiTro;
+    @FXML
+    private KhungNut khungDatLai;
+    @FXML
+    private KhungNut khungKhoa;
     @FXML
     private Label thongBao;
 
@@ -238,16 +243,13 @@ public class QuanLyTaiKhoanController {
         int toi = PhienDangNhap.nguoiDung().map(NguoiDung::id).orElse(-1);
         boolean khongChon = tk == null;
         boolean laToi = !khongChon && tk.id() == toi;
-        if (khongChon) {
-            dangChon.setText("Chọn một tài khoản trong danh sách để đổi vai "
-                    + "trò, khóa hoặc đặt lại mật khẩu.");
-        } else if (laToi) {
-            dangChon.setText("“" + tk.tenDangNhap() + "” là tài khoản bạn "
-                    + "đang dùng: không tự đổi vai trò hay tự khóa. Đổi mật "
-                    + "khẩu ở tab “Tài khoản của tôi”.");
-        } else {
-            dangChon.setText("Đang chọn: " + tk.tenDangNhap() + ".");
-        }
+        String nhac = khongChon ? "Chọn một tài khoản trong bảng trước."
+                : "Đây là tài khoản bạn đang dùng, không tự ";
+        khungDoiVaiTro.setNhac(laToi ? nhac + "đổi vai trò được."
+                : khongChon ? nhac : "Chọn vai trò khác vai trò hiện tại.");
+        khungKhoa.setNhac(laToi ? nhac + "khóa được." : nhac);
+        khungDatLai.setNhac(laToi ? "Đây là tài khoản bạn đang dùng. Đổi "
+                + "mật khẩu ở tab Tài khoản của tôi." : nhac);
         khungChiTiet.setVisible(!khongChon);
         if (!khongChon) {
             tenChiTiet.setText(tk.hoTen());

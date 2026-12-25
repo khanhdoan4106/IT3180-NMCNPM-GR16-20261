@@ -21,6 +21,7 @@ import com.bluemoon.util.KhungBieuDo.MucChuGiai;
 import com.bluemoon.util.MucDo;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.NhanTrangThai.Kieu;
+import com.bluemoon.util.OSo;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.ThanhTyLe;
 import com.bluemoon.util.TimKiem;
@@ -42,7 +43,6 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -95,6 +95,14 @@ public class ThongKeKhoanThuController {
     private static final double MOT_TRIEU = 1_000_000d;
     /** Tên khoản dài hơn chừng này thì rút gọn trên trục biểu đồ. */
     private static final int TEN_DAI = 26;
+
+    /** Biểu tượng của từng ô ở dải số. */
+    private static final Map<String, String> HINH_O = Map.of(
+            "Phải thu", "KHOAN_THU", "Đã thu", "DA_THU",
+            "Còn thiếu", "CANH_BAO", "Tỷ lệ đã thu", "THONG_KE",
+            "Số hộ đã đóng", "HO_GIA_DINH",
+            "Số hộ đã đóng góp", "HO_GIA_DINH",
+            "Trung bình mỗi hộ đã đóng", "THU_PHI");
     /** Lề hai bên chữ trong ô của bảng. */
     private static final double LE_O = 6;
 
@@ -106,14 +114,12 @@ public class ThongKeKhoanThuController {
     @FXML private ComboBox<YearMonth> chonThang;
     /** Cách tính của khoản đang xem, ghi ở đầu tệp Excel. */
     private String cachTinh = CACH_TINH;
-    @FXML private Label nhanXuat;
     @FXML private ScrollPane cuonTrang;
     @FXML private VBox khungKhoan;
     @FXML private VBox khungHo;
     @FXML private VBox khoiConThieu;
     @FXML private Label nhanConThieu;
     @FXML private DaiSo hangThe;
-    @FXML private ThanhTyLe thanhTyLe;
     @FXML private KhungBieuDo khungBieuDo;
     @FXML private BieuDoThanhNgang bieuDo;
     @FXML private Label tieuDeBang;
@@ -179,7 +185,6 @@ public class ThongKeKhoanThuController {
         }
         hangThe.getChildren().forEach(
                 n -> n.managedProperty().bind(n.visibleProperty()));
-        thanhTyLe.managedProperty().bind(thanhTyLe.visibleProperty());
         GiaoDienChung.gonKhiHep(hangThe);
         chonKhoan.setConverter(chiDoc(KhoanPhi::ten));
         chonThang.setConverter(chiDoc(t -> "Tháng " + THANG.format(t)));
@@ -254,7 +259,7 @@ public class ThongKeKhoanThuController {
                         return;
                     }
                     xemCacHo(moi);
-                    datVung();
+                    veThanh();
                     if (moi != null && bangKhoan.isFocused()) {
                         Platform.runLater(() -> GiaoDienChung.cuonToi(
                                 cuonTrang, khungHo));
@@ -356,13 +361,13 @@ public class ThongKeKhoanThuController {
         bangHo.widthProperty().addListener((o, cu, moi) -> hienCot());
         cotCanHo.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().maCanHo()));
-        // Ngày nộp, "Chưa đóng" ghi dưới tên khi cột của nó đang ẩn.
         cotChuHo.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().tenChuHo() + (cotNgayNop.isVisible()
-                        || !d.getValue().daDong() ? ""
-                        : "\nNộp " + ngay(d.getValue()))));
-        CotBang.hienDuNoiDung(cotChuHo, ho -> cotNgayNop.isVisible()
-                || ho.daDong() ? null : CHUA_DONG);
+                d.getValue().tenChuHo()));
+        // Ngày nộp, "Chưa đóng" ghi dưới tên khi cột của nó đang ẩn.
+        CotBang.hienDuNoiDung(cotChuHo, ho -> cotNgayNop.isVisible() ? null
+                : ho.daDong() ? "Nộp " + ngay(ho) : CHUA_DONG,
+                ho -> ho.daDong() ? "dong-phu"
+                        : "nhan-trang-thai canh-bao");
         cotPhaiNop.setCellValueFactory(d -> new SimpleStringProperty(
                 d.getValue().phaiNop() == null ? ""
                         : SoTien.dinhDangDong(d.getValue().phaiNop())));
@@ -472,11 +477,6 @@ public class ThongKeKhoanThuController {
                 + NGAY.format(khoan.tuNgay()) + " – "
                 + NGAY.format(khoan.denNgay()));
         moTaBang.setVisible(tongQuan || !batBuoc);
-        nhanXuat.setText("Tệp Excel gồm: " + (tongQuan
-                ? "bảng các khoản bắt buộc" : "các hộ đang hiện của "
-                        + khoan.ten())
-                + (thang == null ? "" : ", tháng " + THANG.format(thang))
-                + ".");
         tong = null;
         hienDongTong();
         bangKhoan.getItems().clear();
@@ -526,7 +526,7 @@ public class ThongKeKhoanThuController {
         }
         hangThe.getChildren().get(3).setVisible(batBuoc);
         MucDo.dat(hangThe.getChildren().get(2), Kieu.THONG_TIN);
-        thanhTyLe.setVisible(false);
+        oSo(3).datTyTrong(-1);
         khungBieuDo.khongCoSoLieu("");
     }
 
@@ -540,8 +540,7 @@ public class ThongKeKhoanThuController {
     private void toMau(BigDecimal conThieu, int tyLe) {
         MucDo.dat(hangThe.getChildren().get(2), conThieu.signum() > 0
                 && quaHan() ? Kieu.XAU : Kieu.THONG_TIN);
-        thanhTyLe.dat(tyLe);
-        thanhTyLe.setVisible(true);
+        oSo(3).datTyTrong(tyLe);
     }
 
     /** Mỗi khoản một thanh: đã thu và còn thiếu. */
@@ -559,33 +558,36 @@ public class ThongKeKhoanThuController {
             khungBieuDo.khongCoSoLieu("Không có khoản phải thu.");
             return;
         }
-        bieuDo.hien(List.copyOf(cacThanh.keySet()), List.of(
-                chuoi(TongQuanKhoanThu::daThu),
-                chuoi(TongQuanKhoanThu::conThieu)));
-        khungBieuDo.datChuGiai(new MucChuGiai("Đã thu", "phan-da-thu"),
-                new MucChuGiai("Còn thiếu", "phan-con-thieu"));
-        datVung();
+        khungBieuDo.datChuGiai(new MucChuGiai("Đã thu", "mau-chinh"),
+                new MucChuGiai("Phải thu", "mau-nhat"));
+        veThanh();
         khungBieuDo.coSoLieu();
     }
 
-    private XYChart.Series<Number, String> chuoi(
-            Function<TongQuanKhoanThu, BigDecimal> tien) {
-        XYChart.Series<Number, String> chuoi = new XYChart.Series<>();
-        cacThanh.forEach((ten, d) -> chuoi.getData().add(new XYChart.Data<>(
-                tien.apply(d).doubleValue() / MOT_TRIEU, ten)));
-        return chuoi;
-    }
-
     /** Thanh của khoản đang chọn nổi lên; bấm thanh thì chọn khoản đó. */
-    private void datVung() {
+    private void veThanh() {
         TongQuanKhoanThu dangChon =
                 bangKhoan.getSelectionModel().getSelectedItem();
-        Map<String, VungMoc> vung = new LinkedHashMap<>();
-        cacThanh.forEach((ten, d) -> vung.put(ten, new VungMoc(
-                cauReChuot(d), () -> CotBang.chonDong(bangKhoan,
+        List<BieuDoThanhNgang.Thanh> thanh = new ArrayList<>();
+        cacThanh.forEach((ten, d) -> thanh.add(new BieuDoThanhNgang.Thanh(
+                ten, d.phaiThu().doubleValue() / MOT_TRIEU,
+                d.daThu().doubleValue() / MOT_TRIEU, cauCuoiThanh(d),
+                new VungMoc(cauReChuot(d), () -> CotBang.chonDong(bangKhoan,
                         k -> k.khoanPhiId() == d.khoanPhiId()),
-                d.equals(dangChon) ? VungMoc.NOI_BAT : "")));
-        bieuDo.datVung(vung);
+                        d.equals(dangChon) ? VungMoc.NOI_BAT : ""))));
+        bieuDo.hien(thanh);
+    }
+
+    /**
+     * Chữ ở cuối thanh của một khoản.
+     *
+     * @param d số của khoản
+     * @return "Thiếu 1,9" (triệu đồng) hoặc "Đủ"
+     */
+    static String cauCuoiThanh(TongQuanKhoanThu d) {
+        return d.conThieu().signum() <= 0 ? "Đủ" : "Thiếu "
+                + BieuDoThanhNgang.so(d.conThieu().doubleValue()
+                        / MOT_TRIEU);
     }
 
     /**
@@ -603,11 +605,14 @@ public class ThongKeKhoanThuController {
     }
 
     private void the(int viTri, String ten, String so, String kem) {
-        VBox the = (VBox) hangThe.getChildren().get(viTri);
-        ((Label) the.getChildren().get(0)).setText(ten);
-        HBox dong = (HBox) the.getChildren().get(1);
-        ((Label) dong.getChildren().get(0)).setText(so);
-        ((Label) dong.getChildren().get(1)).setText(kem);
+        OSo o = oSo(viTri);
+        o.setTen(ten);
+        o.setHinh(HINH_O.get(ten));
+        o.setSo(kem.isEmpty() ? so : so + " (" + kem + ")");
+    }
+
+    private OSo oSo(int viTri) {
+        return (OSo) hangThe.getChildren().get(viTri);
     }
 
     private void hienTongQuan(List<TongQuanKhoanThu> cacDong) {

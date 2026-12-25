@@ -1,7 +1,6 @@
 package com.bluemoon.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.LocPhieuThu;
@@ -9,6 +8,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 class BienLaiControllerTest {
@@ -32,26 +32,30 @@ class BienLaiControllerTest {
     }
 
     @Test
-    void chiTietGhiNguoiNopHinhThucVaTong() {
-        assertEquals("Căn hộ A0601, chủ hộ Lê Văn C. Người nộp: không ghi. "
-                + "Người thu: Trần Thị B. Tiền mặt, tổng 1 đ. Đã in 0 lần.",
-                BienLaiController.moTaChiTiet(phieu("TIEN_MAT", null,
-                        BigDecimal.ONE)));
-        assertEquals("Căn hộ A0601, chủ hộ Lê Văn C. Người nộp: Lê Văn D. "
-                + "Người thu: Trần Thị B. Phiếu không thu tiền.",
-                BienLaiController.moTaChiTiet(phieu(null, "Lê Văn D",
-                        BigDecimal.ZERO)));
+    void chiTietGhiNguoiNopVaHinhThuc() {
+        Map<String, String> muc = BienLaiController.chiTiet(
+                phieu("TIEN_MAT", null, BigDecimal.ONE));
+        assertEquals(List.of("Căn hộ", "Chủ hộ", "Người nộp", "Người thu",
+                "Thu lúc", "Hình thức", "Số lần in"),
+                List.copyOf(muc.keySet()));
+        assertEquals("Không ghi", muc.get("Người nộp"));
+        assertEquals("Tiền mặt", muc.get("Hình thức"));
+        assertEquals("15/12/2026 09:00", muc.get("Thu lúc"));
+        muc = BienLaiController.chiTiet(phieu(null, "Lê Văn D",
+                BigDecimal.ZERO));
+        assertEquals("Lê Văn D", muc.get("Người nộp"));
+        assertEquals("Không thu tiền", muc.get("Hình thức"));
     }
 
     /** Ghi chú nhập lúc thu phải đọc lại được ở chi tiết phiếu. */
     @Test
-    void moTaChiTietGhiCaGhiChu() {
+    void chiTietCoCaGhiChu() {
         BienLai phieu = new BienLai(1, "PT-2026-00012", "A0601", null,
                 "TIEN_MAT", null, "Trần Thị B", 2, true,
                 LocalDateTime.of(2026, 12, 15, 9, 0), BigDecimal.ONE, 0,
                 false, null, null, null, List.of(), "Hẹn nộp nốt 20/12");
-        assertTrue(BienLaiController.moTaChiTiet(phieu)
-                .endsWith("Đã in 0 lần. Ghi chú: Hẹn nộp nốt 20/12"));
+        assertEquals("Hẹn nộp nốt 20/12",
+                BienLaiController.chiTiet(phieu).get("Ghi chú"));
     }
 
     private static BienLai phieu(String hinhThuc, String nguoiNop,

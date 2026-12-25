@@ -6,7 +6,6 @@ import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.TrangThaiKhoanPhi;
-import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauTaoKhoanTuNguyen;
 import com.bluemoon.service.KhoanPhiService;
 import com.bluemoon.service.LoiKhongCoQuyen;
@@ -18,8 +17,10 @@ import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
@@ -150,8 +151,10 @@ public class DanhMucKhoanThuController {
     private Button nutNhapLai;
     @FXML
     private Button nutSua;
+    @FXML private KhungNut khungSua;
     @FXML
     private Button nutDongMo;
+    @FXML private KhungNut khungDongMo;
 
     private FormThuGon form;
 
@@ -164,8 +167,6 @@ public class DanhMucKhoanThuController {
 
     @FXML
     private TextField oTimKiem;
-    @FXML
-    private Label goiYChon;
     @FXML
     private Label nhanSoDong;
     @FXML
@@ -288,8 +289,11 @@ public class DanhMucKhoanThuController {
                 .addListener((obs, cu, moi) -> capNhatNut(moi));
         capNhatNut(null);
         GiaoDienChung.khiNhapDupDong(bangKhoanThu, this::suaKhoan);
-        GiaoDienChung.goiYChon(goiYChon, bangKhoanThu,
+        khungSua.nhacTheo(bangKhoanThu,
                 DanhMucKhoanThuController::goiYThaoTac);
+        khungDongMo.nhacTheo(bangKhoanThu,
+                DanhMucKhoanThuController::goiYThaoTac);
+        NhanHinh.gan(cotLoai);
         nhapDo = FormNhapDo.theoDoi(oTenKhoanThu, oCachTinh, oDonGia,
                 oTuNgay, oDenNgay, oGhiChu);
         FormNhapDo.theoDoi(oDonGiaMoi);
@@ -339,11 +343,10 @@ public class DanhMucKhoanThuController {
                         : " Ghi chú: " + kp.ghiChu().strip());
     }
 
-    /** Vì sao nút Sửa, Đóng khoản bật hay tắt với khoản đang chọn. */
+    /** Vì sao nút Sửa, Đóng khoản tắt với khoản đang chọn. */
     static String goiYThaoTac(KhoanPhi kp) {
         if (kp == null) {
-            return "Chọn một khoản tự nguyện trong danh sách để sửa hoặc "
-                    + "đóng.";
+            return "Chọn một khoản tự nguyện trong bảng trước.";
         }
         if (kp.cachTinh() == CachTinhPhi.THU_HO) {
             return kp.ten() + " là khoản thu hộ: số tiền lấy từ tệp ở màn "
@@ -355,7 +358,7 @@ public class DanhMucKhoanThuController {
         }
         return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
                 ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
-                : "Đang chọn " + kp.ten() + GiaoDienChung.CACH_SUA;
+                : "";
     }
 
     /** Sửa được khoản tự nguyện đang thu; đóng, mở lại khoản tự nguyện. */

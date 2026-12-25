@@ -16,6 +16,7 @@ import com.bluemoon.model.HoNoDong;
 import com.bluemoon.model.KhoanPhi;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.model.ThuTrongNgay;
 import com.bluemoon.model.TongQuanKhoanThu;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.VaiTro;
@@ -23,10 +24,14 @@ import com.bluemoon.service.BaoCaoThuService;
 import com.bluemoon.service.NoDongService;
 import com.bluemoon.service.PhienKiemThu;
 import com.bluemoon.service.ThongKeKhoanThuService;
-import com.bluemoon.util.BieuDoCotCoNhan;
+import com.bluemoon.util.BieuDoCotNhom;
+import com.bluemoon.util.BieuDoDuong;
 import com.bluemoon.util.BieuDoThanhNgang;
+import com.bluemoon.util.BieuDoThanhNgang.Thanh;
 import com.bluemoon.util.GiaoDienThu;
 import com.bluemoon.util.KhungBieuDo;
+import com.bluemoon.util.KhungNut;
+import com.bluemoon.util.OSo;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.YearMonth;
@@ -35,7 +40,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import javafx.scene.Node;
-import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -128,12 +132,18 @@ class BieuDoNoiBatTest {
             BieuDoThanhNgang bieuDo = (BieuDoThanhNgang) o.get("bieuDo");
             TongQuanKhoanThu tong = TongQuanKhoanThu.tong(cacKhoan);
             assertEquals(tong.daThu().doubleValue() / TRIEU,
-                    tongThanh(bieuDo, 0), SAI_SO);
-            assertEquals(tong.conThieu().doubleValue() / TRIEU,
-                    tongThanh(bieuDo, 1), SAI_SO);
+                    bieuDo.getCacThanh().stream()
+                            .mapToDouble(Thanh::da).sum(), SAI_SO);
+            assertEquals(tong.phaiThu().doubleValue() / TRIEU,
+                    bieuDo.getCacThanh().stream()
+                            .mapToDouble(Thanh::ca).sum(), SAI_SO);
+            // Số còn thiếu ghi ở cuối thanh, thu đủ thì ghi "Đủ".
+            assertEquals(List.of("Thiếu 2,3", "Đủ", "Thiếu 0,1",
+                    "Thiếu 0,2"), bieuDo.getCacThanh().stream()
+                            .map(Thanh::cuoi).toList());
             // Hai tên dài rút gọn giống nhau vẫn là hai thanh.
-            assertEquals(4, bieuDo.getData().get(0).getData().stream()
-                    .map(XYChart.Data::getYValue).distinct().count());
+            assertEquals(4, bieuDo.getCacThanh().stream()
+                    .map(Thanh::ten).distinct().count());
 
             bam(bieuDo.vung("Phí quản lý"));
             TableView<?> bang = (TableView<?>) o.get("bangKhoan");
@@ -152,17 +162,30 @@ class BieuDoNoiBatTest {
                     .TIEN_MAT), thu(2, 5, 200_000,
                             HinhThucThanhToan.CHUYEN_KHOAN),
                     thu(3, 9, 450_000, HinhThucThanhToan.TIEN_MAT)));
-            BieuDoCotCoNhan bieuDo = (BieuDoCotCoNhan) o.get("bieuDo");
-            assertEquals(THANG.lengthOfMonth(),
-                    bieuDo.getData().get(0).getData().size());
-            assertEquals(tongBang() / TRIEU, tongCot(bieuDo), SAI_SO);
-            assertEquals(0.95, tongCot(bieuDo), SAI_SO);
+            BieuDoCotNhom tuan = (BieuDoCotNhom) o.get("bieuDoTuan");
+            BieuDoDuong duong = (BieuDoDuong) o.get("bieuDoCongDon");
+            assertEquals(List.of("0,3", "0,2"), tuan.chuDauCot("1–7"));
+            for (double tong : new double[] {tongBang() / TRIEU,
+                tongCot(tuan)}) {
+                assertEquals(0.95, tong, SAI_SO);
+            }
+            assertEquals("950.000 đ", ((OSo) o.get("quyTong")).getSo());
+            assertEquals("1,0", duong.chuCuoi());
+            // Chỉ ngày 5 và ngày 9 có phiếu; đường kéo tới hết tháng.
+            assertEquals(List.of("5", "9"), duong.cacDiem());
+            assertEquals(1, duong.soDoan());
+
+            bam(tuan.vung("1–7"));
+            assertEquals(2, soDong());
+            assertEquals(0.95, tongCot(tuan), SAI_SO);
+            bam(tuan.vung("1–7"));
+            assertEquals(3, soDong());
 
             chonSo("chonHinhThuc", HinhThucThanhToan.CHUYEN_KHOAN);
-            assertEquals(1, ((TableView<?>) o.get("bang")).getItems()
-                    .size());
-            assertEquals(tongBang() / TRIEU, tongCot(bieuDo), SAI_SO);
-            assertEquals(0.2, tongCot(bieuDo), SAI_SO);
+            assertEquals(1, soDong());
+            assertEquals(0.2, tongBang() / TRIEU, SAI_SO);
+            assertEquals(0.2, tongCot(tuan), SAI_SO);
+            assertEquals("200.000 đ", ((OSo) o.get("quyTong")).getSo());
             return null;
         });
     }
@@ -172,10 +195,9 @@ class BieuDoNoiBatTest {
         assertEquals("Ngày 05/11/2026: 2 phiếu\nTiền mặt: 300.000 đ\n"
                 + "Chuyển khoản: 200.000 đ\nTổng: 500.000 đ",
                 BaoCaoThuController.cauReChuot(
-                        java.time.LocalDate.of(2026, 11, 5),
-                        new com.bluemoon.model.ThuTrongNgay(2,
+                        "Ngày 05/11/2026", new ThuTrongNgay(2,
                                 new BigDecimal("300000"),
-                                new BigDecimal("200000"))));
+                                new BigDecimal("200000")), false));
     }
 
     @Test
@@ -183,9 +205,9 @@ class BieuDoNoiBatTest {
         GiaoDienThu.chay(() -> {
             moBaoCaoThu(List.of(thu(1, 5, 300_000,
                     HinhThucThanhToan.TIEN_MAT)));
-            KhungBieuDo khung = (KhungBieuDo) o.get("khungBieuDo");
+            KhungBieuDo khung = (KhungBieuDo) o.get("khungTuan");
             assertFalse(khung.isDangVe());
-            khung.lookupAll(".so-bam").stream()
+            ((Node) o.get("haiBieuDo")).lookupAll(".so-bam").stream()
                     .map(javafx.scene.control.Hyperlink.class::cast)
                     .filter(n -> "Hiện biểu đồ".equals(n.getText()))
                     .forEach(javafx.scene.control.Hyperlink::fire);
@@ -199,8 +221,9 @@ class BieuDoNoiBatTest {
         GiaoDienThu.chay(() -> {
             moBaoCaoThu(List.of());
             assertTrue(((Button) o.get("nutXuat")).isDisabled());
-            assertTrue(chu("thongBao").endsWith(
-                    "không có dữ liệu thu. Chưa có gì để xuất."));
+            assertTrue(((KhungNut) o.get("khungXuat")).cauDangNhac()
+                    .endsWith("không có dữ liệu thu."));
+            assertFalse(((Node) o.get("haiBieuDo")).isVisible());
             return null;
         });
     }
@@ -215,17 +238,17 @@ class BieuDoNoiBatTest {
             ComboBox<HinhThucThanhToan> loc =
                     (ComboBox<HinhThucThanhToan>) o.get("chonHinhThuc");
             assertFalse(nut.isDisabled());
-            String coPhieu = chu("thongBao");
+            KhungNut khung = (KhungNut) o.get("khungXuat");
+            assertEquals("", khung.cauDangNhac());
 
             loc.setValue(HinhThucThanhToan.CHUYEN_KHOAN);
             assertTrue(nut.isDisabled());
-            assertTrue(chu("thongBao").contains(
-                    "Không có phiếu chuyển khoản để xuất."));
+            assertTrue(khung.cauDangNhac().startsWith(
+                    "Không có phiếu chuyển khoản."));
 
             loc.setValue(HinhThucThanhToan.TIEN_MAT);
             assertFalse(nut.isDisabled());
-            loc.setValue(null);
-            assertEquals(coPhieu, chu("thongBao"));
+            assertEquals("", khung.cauDangNhac());
             return null;
         });
     }
@@ -312,14 +335,13 @@ class BieuDoNoiBatTest {
                 .sum();
     }
 
-    private static double tongCot(BieuDoCotCoNhan bieuDo) {
-        return bieuDo.getData().stream().flatMap(c -> c.getData().stream())
-                .mapToDouble(d -> d.getYValue().doubleValue()).sum();
+    private int soDong() {
+        return ((TableView<?>) o.get("bang")).getItems().size();
     }
 
-    private static double tongThanh(BieuDoThanhNgang bieuDo, int chuoi) {
-        return bieuDo.getData().get(chuoi).getData().stream()
-                .mapToDouble(d -> d.getXValue().doubleValue()).sum();
+    private static double tongCot(BieuDoCotNhom bieuDo) {
+        return bieuDo.getCacMoc().stream().flatMap(m -> m.cacSo().stream())
+                .mapToDouble(so -> so).sum();
     }
 
     private static void bam(Node vung) {

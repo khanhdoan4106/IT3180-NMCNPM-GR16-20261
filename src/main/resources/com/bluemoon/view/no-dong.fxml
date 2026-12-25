@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.bluemoon.util.ChiaDoi?>
+<?import com.bluemoon.util.HinhBieuTuong?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -12,6 +13,7 @@
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Danh sách hộ còn nợ phí bắt buộc (gồm thu hộ), mặc định từ ba tháng đã
@@ -45,24 +47,34 @@
                           contentDisplay="GRAPHIC_ONLY" prefWidth="1"
                           maxWidth="Infinity" HBox.hgrow="ALWAYS">
                 <graphic>
-                    <VBox>
-                        <Label fx:id="nhanNoLau" styleClass="nhan-truong"
-                               minWidth="-Infinity"/>
-                        <Label fx:id="soNoLau" styleClass="so-quan-trong"
-                               minWidth="-Infinity"/>
-                    </VBox>
+                    <HBox styleClass="khoi-o-so">
+                        <StackPane styleClass="o-hinh, chinh">
+                            <HinhBieuTuong ten="CANH_BAO"/>
+                        </StackPane>
+                        <VBox>
+                            <Label fx:id="nhanNoLau" styleClass="nhan-truong"
+                                   minWidth="-Infinity"/>
+                            <Label fx:id="soNoLau" styleClass="so-quan-trong"
+                                   minWidth="-Infinity"/>
+                        </VBox>
+                    </HBox>
                 </graphic>
             </ToggleButton>
             <ToggleButton fx:id="oNoMoi" styleClass="o-so-loc"
                           contentDisplay="GRAPHIC_ONLY" prefWidth="1"
                           maxWidth="Infinity" HBox.hgrow="ALWAYS">
                 <graphic>
-                    <VBox>
-                        <Label fx:id="nhanNoMoi" styleClass="nhan-truong"
-                               minWidth="-Infinity"/>
-                        <Label fx:id="soNoMoi" styleClass="so-quan-trong"
-                               minWidth="-Infinity"/>
-                    </VBox>
+                    <HBox styleClass="khoi-o-so">
+                        <StackPane styleClass="o-hinh">
+                            <HinhBieuTuong ten="LICH"/>
+                        </StackPane>
+                        <VBox>
+                            <Label fx:id="nhanNoMoi" styleClass="nhan-truong"
+                                   minWidth="-Infinity"/>
+                            <Label fx:id="soNoMoi" styleClass="so-quan-trong"
+                                   minWidth="-Infinity"/>
+                        </VBox>
+                    </HBox>
                 </graphic>
             </ToggleButton>
         </HBox>
@@ -74,6 +86,8 @@
                     <TableView fx:id="bang" VBox.vgrow="ALWAYS">
                         <placeholder>
                             <VBox alignment="CENTER" spacing="8">
+                                <HinhBieuTuong ten="HOAN_THANH" canh="36"
+                                               styleClass="hinh-trong"/>
                                 <Label fx:id="bangTrong"/>
                                 <Label fx:id="nhanMucThap" visible="false"/>
                                 <Button fx:id="nutMucThap" text="Xem"
@@ -81,8 +95,8 @@
                             </VBox>
                         </placeholder>
                         <columns>
-                            <TableColumn fx:id="cotMaCanHo" text="Mã căn&#10;hộ"
-                                         prefWidth="72" styleClass="cot-ma"/>
+                            <TableColumn fx:id="cotMaCanHo" text="Căn hộ"
+                                         prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
                             <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                          styleClass="cot-nhan-dien"
                                          prefWidth="240" minWidth="110"/>

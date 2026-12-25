@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import com.bluemoon.util.DongLuuY?>
 <?import com.bluemoon.util.HinhBieuTuong?>
 <?import com.bluemoon.util.NhanLoc?>
 <?import com.bluemoon.util.NutGiaiThich?>
@@ -42,10 +41,6 @@
                 <Label text="Kéo tệp CSV thả vào đây, hoặc bấm nút để chọn"
                        styleClass="tieu-de-khung" wrapText="true"
                        minHeight="-Infinity" textAlignment="CENTER"/>
-                <DongLuuY cau="Có một dòng sai thì chưa nhập dòng nào."
-                          maxWidth="-Infinity"
-                          tieuDe="Kiểm tra trước khi nhập"
-                          noiDung="Phần mềm kiểm tra mọi dòng rồi mới cho nhập.&#10;Dòng sai có ghi lý do; sửa tệp CSV rồi bấm “Kiểm tra lại”."/>
                 <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
                        wrapText="true" minHeight="-Infinity" visible="false"
                        textAlignment="CENTER"/>
@@ -53,6 +48,9 @@
                     <Button fx:id="nutChonTep" text="Chọn tệp CSV..."
                             onAction="#chonTep" styleClass="nut-chinh"
                             minWidth="-Infinity"/>
+                    <NutGiaiThich luuY="true"
+                                  tieuDe="Kiểm tra trước khi nhập"
+                                  noiDung="Có một dòng sai thì chưa nhập dòng nào.&#10;Phần mềm kiểm tra mọi dòng rồi mới cho nhập.&#10;Dòng sai có ghi lý do; sửa tệp CSV rồi bấm “Kiểm tra lại”."/>
                     <Button fx:id="nutDocLai" text="Đọc lại tệp"
                             onAction="#kiemTraLai" visible="false"
                             minWidth="-Infinity"/>
@@ -61,12 +59,12 @@
                 </HBox>
             </VBox>
         </VBox>
-        <VBox fx:id="vungDaNhap" VBox.vgrow="ALWAYS">
+        <VBox fx:id="vungDaNhap" styleClass="chua-goc" VBox.vgrow="ALWAYS">
             <HBox styleClass="phan, thap, ngang">
                 <Label text="Các kỳ đã nhập" styleClass="tieu-de-khung"/>
                 <Label fx:id="nhanSoKy" styleClass="so-dong"/>
             </HBox>
-            <TableView fx:id="bangDaNhap" minHeight="132"
+            <TableView fx:id="bangDaNhap" styleClass="table-view, bang-it-dong"
                        VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="cotKy" text="Kỳ"
@@ -110,9 +108,8 @@
                     <TableColumn fx:id="cotDong" text="Dòng"
                                  prefWidth="60" minWidth="60" maxWidth="64"
                                  styleClass="cot-so"/>
-                    <TableColumn fx:id="cotCanHo" text="Mã căn hộ"
-                                 prefWidth="96" minWidth="96"
-                                 maxWidth="104" styleClass="cot-ma"/>
+                    <TableColumn fx:id="cotCanHo" text="Căn hộ"
+                                 prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
                     <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, kỳ"
                                  prefWidth="170" minWidth="152"
                                  styleClass="cot-gian"/>

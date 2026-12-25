@@ -6,10 +6,11 @@ import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NoDongService;
-import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.service.TraCuuPhiService;
+import com.bluemoon.service.TraCuuPhiService.KetQuaCongNo;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -87,7 +88,7 @@ public class TraCuuPhiController {
     @FXML private Label nhanConNo;
     @FXML private Label nhanTongCongNo;
     @FXML private Button nutThu;
-    @FXML private Label nhanVaoThu;
+    @FXML private KhungNut khungThu;
 
     private Consumer<HoTraCuuPhi> khiThu = ho -> { };
     /** Nút Tải lại xóa ô tìm rồi tự đọc, không để ô tìm đọc thêm lần nữa. */
@@ -142,10 +143,7 @@ public class TraCuuPhiController {
             }
         });
 
-        nhanVaoThu.textProperty().bind(Bindings.createStringBinding(
-                () -> cauThanhKet(
-                        bangHo.getSelectionModel().getSelectedItem()),
-                bangHo.getSelectionModel().selectedItemProperty()));
+        khungThu.nhacTheo(bangHo, TraCuuPhiController::cauVaoThu);
         nutThu.disableProperty().bind(Bindings.createBooleanBinding(
                 () -> !cauVaoThu(bangHo.getSelectionModel()
                         .getSelectedItem()).isEmpty(),
@@ -163,22 +161,14 @@ public class TraCuuPhiController {
      * Vì sao chưa thu được hộ đang chọn.
      *
      * @param ho hộ đang chọn, {@code null} khi chưa chọn
-     * @return câu cạnh nút "Thu tiền hộ này"; rỗng khi thu được
+     * @return câu nhắc ở nút "Thu tiền hộ này"; rỗng khi thu được
      */
     static String cauVaoThu(HoTraCuuPhi ho) {
         if (ho == null) {
-            return "Chọn một hộ để thu tiền.";
+            return "Chọn một hộ trong bảng trước.";
         }
         return ho.soKhoanNo() > 0 ? "" : "Hộ " + ho.maCanHo()
                 + " không còn khoản bắt buộc nào chưa đóng.";
-    }
-
-    /** Câu ở thanh kết: hộ đang chọn còn nợ bao nhiêu, hoặc vì sao mờ. */
-    static String cauThanhKet(HoTraCuuPhi ho) {
-        String vaoThu = cauVaoThu(ho);
-        return vaoThu.isEmpty() ? "Hộ " + ho.maCanHo() + " còn nợ "
-                + dinhDangTien(ho.tongNo()) + ", " + ho.soKhoanNo()
-                + " khoản." : vaoThu;
     }
 
     /**
@@ -234,9 +224,9 @@ public class TraCuuPhiController {
         cotMaCanHo.setCellValueFactory(
                 d -> new SimpleStringProperty(d.getValue().maCanHo()));
         cotChuHo.setCellValueFactory(
-                d -> new SimpleStringProperty(cotTrangThaiHo.isVisible()
-                        || d.getValue().dangO() ? d.getValue().tenChuHo()
-                        : d.getValue().tenChuHo() + "\nĐã chuyển đi"));
+                d -> new SimpleStringProperty(d.getValue().tenChuHo()));
+        CotBang.haiDong(cotChuHo, ho -> cotTrangThaiHo.isVisible()
+                || ho.dangO() ? null : "Đã chuyển đi");
         bangHo.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
             if (rong != cotTrangThaiHo.isVisible()) {
