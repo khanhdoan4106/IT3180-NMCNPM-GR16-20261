@@ -62,10 +62,13 @@ import javafx.util.StringConverter;
 public class ThongKeKhoanThuController {
 
     /** Bảng hẹp hơn mức này thì bớt cột. */
-    private static final double BANG_HEP = 680;
+    private static final double BANG_HEP = 760;
 
     /** Bảng hộ hẹp hơn mức này thì ngày nộp ghi dưới tên chủ hộ. */
-    private static final double BANG_HO_HEP = 760;
+    private static final double BANG_HO_HEP = 820;
+
+    /** Bảng hộ rộng từ mức này thì đủ chỗ cho cột ngày nộp. */
+    private static final double DU_NGAY_NOP = 530;
 
     /** Cửa sổ nhỏ nhất: bớt tỷ lệ (bảng khoản), trạng thái (bảng hộ). */
     private static final double BANG_NHO = 450;
@@ -346,7 +349,8 @@ public class ThongKeKhoanThuController {
         cotPhaiNop.setVisible(batBuoc);
         cotTrangThai.setVisible(batBuoc && rong);
         cotDaNop.setVisible(!batBuoc || rong);
-        cotNgayNop.setVisible(!batBuoc || bangHo.getWidth() >= BANG_NHO);
+        cotNgayNop.setVisible(!batBuoc || bangHo.getWidth()
+                >= DU_NGAY_NOP);
         bangHo.refresh();
         locTrangThai.setVisible(batBuoc);
     }

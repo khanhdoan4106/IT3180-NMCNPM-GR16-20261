@@ -13,7 +13,6 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Tab Thu khoản bắt buộc (US-011): một khung theo bước Hộ, Khoản thu, Hình
@@ -45,9 +44,9 @@
                     VBox.vgrow="ALWAYS">
             <ChiaDoi tyLe="0.62" caoTren="99999">
                 <VBox styleClass="phan-danh-sach">
-                    <HBox styleClass="phan, thap, ngang">
+                    <!-- Chật thì hai nút xuống hàng dưới, không bị cắt. -->
+                    <FlowPane styleClass="phan, thap" hgap="16" vgap="8">
                         <MotBuoc fx:id="buocKhoan" so="2" ten="Khoản thu"/>
-                        <Region HBox.hgrow="ALWAYS"/>
                         <HBox alignment="CENTER" spacing="6"
                               minWidth="-Infinity">
                             <Label fx:id="nhanCongNo" text="Còn nợ"
@@ -55,11 +54,16 @@
                             <Label fx:id="nhanTongNo" text="0 đ"
                                    styleClass="gia-tri-chi-xem"/>
                         </HBox>
-                        <Button fx:id="nutBoChon" text="Bỏ chọn tất cả"
-                                onAction="#boChon" minWidth="-Infinity"/>
-                        <Button fx:id="nutThuTatCa" text="Thu tất cả khoản còn nợ" onAction="#thuTatCa"
-                                minWidth="-Infinity"/>
-                    </HBox>
+                        <HBox alignment="CENTER" spacing="8"
+                              minWidth="-Infinity">
+                            <Button fx:id="nutBoChon" text="Bỏ chọn tất cả"
+                                    onAction="#boChon" minWidth="-Infinity"/>
+                            <Button fx:id="nutThuTatCa"
+                                    text="Thu tất cả khoản còn nợ"
+                                    onAction="#thuTatCa"
+                                    minWidth="-Infinity"/>
+                        </HBox>
+                    </FlowPane>
                     <TableView fx:id="bangHoNo" minHeight="200"
                                styleClass="bam-duoc">
                         <columns>

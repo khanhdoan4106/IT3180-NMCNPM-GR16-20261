@@ -61,13 +61,13 @@ public class DanhMucKhoanThuController {
     private static final String TIEU_DE_TAO = "Tạo khoản thu tự nguyện";
 
     /** Danh sách cạnh chi tiết: chỉ giữ tên, mức thu, trạng thái. */
-    private static final double BANG_HEP = 700;
+    private static final double BANG_HEP = 790;
 
     /** Cửa sổ nhỏ nhất: "Đã ngừng thu" ghi dưới tên khoản. */
     private static final double BANG_NHO = 500;
 
     /** Dưới mức này bớt cột loại. */
-    private static final double DU_COT_LOAI = 800;
+    private static final double DU_COT_LOAI = 900;
 
     /** Dưới mức này bớt cách tính, ghi chú (có ở phần chi tiết). */
     private static final double BANG_VUA = 1100;

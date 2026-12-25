@@ -1,8 +1,8 @@
 package com.bluemoon.util;
 
+import java.util.List;
 import java.util.regex.Pattern;
 import javafx.animation.PauseTransition;
-import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -16,8 +16,8 @@ import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
 
 /**
- * Câu báo làm xong việc, hiện ở một chỗ cho mọi màn: thẻ nổi giữa mép trên
- * vùng nội dung nên không đẩy bố cục. Thẻ tự ẩn sau {@link #CHO}, đang rê
+ * Câu báo làm xong việc, hiện ở một chỗ cho mọi màn: thẻ nổi giữa thanh đầu
+ * nên không đẩy bố cục, không che tiêu đề và nút của màn. Thẻ tự ẩn sau {@link #CHO}, đang rê
  * chuột vào thì chưa ẩn. Câu có số biên lai ở lại tới thao tác kế tiếp để
  * người thu kịp chép số hoặc in. Câu báo lỗi không dùng thẻ này.
  */
@@ -29,8 +29,8 @@ public final class ThanhCongNoi {
     /** Bề rộng tối đa của câu trong thẻ, dài hơn thì xuống dòng. */
     private static final double RONG_CAU = 620;
 
-    /** Khoảng cách từ thẻ tới mép trên vùng nội dung. */
-    private static final double LE_TREN = 10;
+    /** Nửa chiều cao thanh đầu, ngay trên vùng nội dung. */
+    private static final double NUA_THANH_DAU = 32;
 
     private static final String LOP_CAU = "thong-bao-thanh-cong";
     private static final Pattern SO_BIEN_LAI =
@@ -117,16 +117,37 @@ public final class ThanhCongNoi {
         the.getStyleClass().add("the-thanh-cong");
         the.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         StackPane.setAlignment(the, Pos.TOP_CENTER);
-        StackPane.setMargin(the, new Insets(LE_TREN, 0, 0, 0));
         return the;
     }
 
     private static void dat(HBox the, Scene canh) {
         if (canh != null && canh.lookup(".vung-than") instanceof StackPane p) {
-            p.getChildren().removeIf(
-                    con -> con.getStyleClass().contains("the-thanh-cong"));
+            p.getChildren().removeIf(ThanhCongNoi::laThe);
+            the.translateYProperty().bind(the.heightProperty().divide(-2)
+                    .subtract(NUA_THANH_DAU + p.getInsets().getTop()));
             p.getChildren().add(the);
         }
+    }
+
+    /**
+     * Cất thẻ đang hiện, dùng khi chuyển tab: câu báo thuộc tab trước.
+     *
+     * @param trongMan nút bất kỳ của màn đang mở
+     */
+    public static void an(Node trongMan) {
+        Scene canh = trongMan.getScene();
+        if (canh != null && canh.lookup(".vung-than") instanceof Pane p) {
+            for (Node the : List.copyOf(p.getChildren())) {
+                if (laThe(the)) {
+                    ((HBox) the).getChildren().get(0).setVisible(false);
+                    p.getChildren().remove(the);
+                }
+            }
+        }
+    }
+
+    private static boolean laThe(Node nut) {
+        return nut.getStyleClass().contains("the-thanh-cong");
     }
 
     private static void go(HBox the) {

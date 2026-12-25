@@ -763,11 +763,11 @@
 }
 
 .luoi-the.gon {
-    -fx-hgap: 12;
+    -fx-hgap: 10;
 }
 
 .luoi-the.gon .the-so-lieu {
-    -fx-padding: 10 16 10 16;
+    -fx-padding: 10 11 10 11;
     -fx-spacing: 2;
 }
 

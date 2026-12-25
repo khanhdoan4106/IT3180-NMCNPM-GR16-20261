@@ -69,7 +69,7 @@ public class ChotCongNoController {
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     private static final String KHONG_CO = "–";
     /** Bảng hẹp hơn mức này thì bớt cột tiền gốc và ghi chú. */
-    private static final double BANG_HEP = 900;
+    private static final double BANG_HEP = 970;
 
     private static final String KIEU_O_SAI = "o-sai";
 

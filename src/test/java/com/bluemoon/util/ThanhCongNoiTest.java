@@ -54,6 +54,12 @@ class ThanhCongNoiTest {
             ThanhCongNoi.bao(hang, "Đã đổi mật khẩu.");
             ThanhCongNoi.bao(hang, "Đã lưu thông tin cá nhân.");
             assertEquals(2, vung.getChildren().size());
+
+            // Chuyển tab: câu có số biên lai của tab trước cũng cất đi.
+            cau.setVisible(true);
+            ThanhCongNoi.an(hang);
+            assertEquals(1, vung.getChildren().size());
+            assertFalse(cau.isVisible());
             return null;
         });
     }

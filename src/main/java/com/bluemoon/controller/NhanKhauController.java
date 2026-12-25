@@ -84,7 +84,8 @@ public class NhanKhauController {
     /** Bề rộng bảng đủ cho từng cột phụ; cột ẩn có ở "Xem chi tiết". */
     private static final double DU_GIOI_TINH = 830;
     private static final double DU_LOAI_CU_TRU = 930;
-    private static final double DU_NOI_THUONG_TRU = 1080;
+    private static final double DU_QUAN_HE = 1080;
+    private static final double DU_NOI_THUONG_TRU = 1180;
     /** Hộp chi tiết: số cột và bề rộng, vừa cửa sổ 1120×645. */
     private static final int SO_COT_CHI_TIET = 3;
     private static final double RONG_CHI_TIET = 720;
@@ -245,7 +246,7 @@ public class NhanKhauController {
         bang.widthProperty().addListener((o, cu, moi) -> {
             double rong = moi.doubleValue();
             cotGioiTinh.setVisible(rong >= DU_GIOI_TINH);
-            cotQuanHe.setVisible(rong >= DU_NOI_THUONG_TRU);
+            cotQuanHe.setVisible(rong >= DU_QUAN_HE);
             cotLoaiCuTru.setVisible(rong >= DU_LOAI_CU_TRU);
             cotNoiThuongTru.setVisible(rong >= DU_NOI_THUONG_TRU);
         });
