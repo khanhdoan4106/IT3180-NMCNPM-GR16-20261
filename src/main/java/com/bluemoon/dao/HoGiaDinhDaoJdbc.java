@@ -74,6 +74,12 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
             "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
             + "WHERE id = ? FOR UPDATE";
 
+    private static final String SQL_DOI_NGAY_TRUOC_NGAY_SINH =
+            "SELECT 1 FROM ho_gia_dinh h JOIN nhan_khau ch "
+            + "ON ch.ho_id = h.id AND ch.quan_he = 'CHU_HO' "
+            + "WHERE h.id = ? AND h.ngay_chuyen_den <> ? "
+            + "AND ch.ngay_sinh > ? LIMIT 1";
+
     private static final String SQL_DOC_HO =
             "SELECT loai_can_ho, tang, dien_tich, so_dien_thoai, "
             + "ngay_chuyen_den FROM ho_gia_dinh WHERE id = ?";
@@ -343,6 +349,23 @@ public class HoGiaDinhDaoJdbc implements HoGiaDinhDao {
                     loi.addSuppressed(loiHoanTac);
                 }
                 throw loi;
+            }
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public boolean doiNgayDenTruocNgaySinhChuHo(int hoId,
+            LocalDate ngayMoi) {
+        try (Connection ketNoi = nguonKetNoi.moKetNoi();
+                PreparedStatement ps = ketNoi.prepareStatement(
+                        SQL_DOI_NGAY_TRUOC_NGAY_SINH)) {
+            ps.setInt(1, hoId);
+            ps.setDate(2, Date.valueOf(ngayMoi));
+            ps.setDate(3, Date.valueOf(ngayMoi));
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next();
             }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);

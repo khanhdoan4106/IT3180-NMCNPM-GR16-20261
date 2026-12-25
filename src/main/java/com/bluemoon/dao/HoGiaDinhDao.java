@@ -4,6 +4,7 @@ import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +59,17 @@ public interface HoGiaDinhDao {
      * @throws IllegalArgumentException khi không có hộ hoặc hộ đã chuyển đi
      */
     boolean suaHo(YeuCauSuaHo yeuCau, NguoiDung nguoiDung);
+
+    /**
+     * Ngày chuyển đến sắp lưu có trước ngày sinh của chủ hộ hiện tại
+     * không. Ngày không đổi so với đang lưu thì luôn {@code false}, để hộ
+     * cũ có ngày sai sẵn vẫn sửa được trường khác (giả định 94).
+     *
+     * @param hoId mã hộ
+     * @param ngayMoi ngày chuyển đến sắp lưu
+     * @return {@code true} khi phải chặn
+     */
+    boolean doiNgayDenTruocNgaySinhChuHo(int hoId, LocalDate ngayMoi);
 
     /**
      * Tháng chốt công nợ gần nhất có khoản phải nộp của hộ (AC-082).

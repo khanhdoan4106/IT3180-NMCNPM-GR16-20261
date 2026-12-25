@@ -56,8 +56,11 @@
                         </HBox>
                         <HBox alignment="CENTER" spacing="8"
                               minWidth="-Infinity">
-                            <Button fx:id="nutBoChon" text="Bỏ chọn tất cả"
-                                    onAction="#boChon" minWidth="-Infinity"/>
+                            <KhungNut nhac="Chưa chọn khoản nào để thu.">
+                                <Button fx:id="nutBoChon" text="Bỏ chọn tất cả"
+                                        onAction="#boChon"
+                                        minWidth="-Infinity"/>
+                            </KhungNut>
                             <Button fx:id="nutThuTatCa"
                                     text="Thu tất cả khoản còn nợ"
                                     onAction="#thuTatCa"

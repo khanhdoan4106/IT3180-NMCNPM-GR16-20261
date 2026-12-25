@@ -525,8 +525,7 @@ public class HoGiaDinhController {
             }
             long soXe = phuongTienService.soXeDangGui(ho.id());
             if (soXe > 0) {
-                noiDung += "\n\n" + soXe + " xe đang gửi của hộ cũng sẽ "
-                        + "ngừng gửi xe.";
+                noiDung += "\n\n" + soXe + " xe của hộ cũng sẽ ngừng gửi.";
             }
             if (!HopThoai.xacNhan("Ghi nhận hộ " + ho.maCanHo()
                     + " chuyển đi?", noiDung, "Ghi nhận chuyển đi")) {

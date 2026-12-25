@@ -278,6 +278,12 @@ class ThuHoServiceTest {
         }
 
         @Override
+        public boolean doiNgayDenTruocNgaySinhChuHo(int hoId,
+                LocalDate ngayMoi) {
+            return false;
+        }
+
+        @Override
         public Optional<YearMonth> thangChotGanNhat(int hoId) {
             return Optional.empty();
         }

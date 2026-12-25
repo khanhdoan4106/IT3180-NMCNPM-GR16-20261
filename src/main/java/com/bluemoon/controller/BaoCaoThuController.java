@@ -303,7 +303,8 @@ public class BaoCaoThuController {
             LocalDate homNay) {
         ThuTrongNgay thu = ThuTheoThang.cong(
                 khop.stream().filter(khoang::chua).toList());
-        boolean chuaToi = khoang.tu().isAfter(homNay);
+        boolean chuaToi = thu.soPhieu() == 0
+                && khoang.tu().isAfter(homNay);
         boolean dangChon = khoang.equals(khoangChon);
         String ten = khoang.ten();
         String cau = cauReChuot("Ngày " + ten + "/"

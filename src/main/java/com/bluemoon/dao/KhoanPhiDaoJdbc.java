@@ -437,7 +437,8 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                     psDoc.setInt(1, id);
                     try (ResultSet rs = psDoc.executeQuery()) {
                         if (rs.next()) {
-                            tenKhoan = rs.getString(1);
+                            tenKhoan = LoaiDichVuThuHo.tenHienThi(
+                                    rs.getString("ten"));
                         }
                     }
                 }
