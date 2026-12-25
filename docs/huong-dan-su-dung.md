@@ -446,8 +446,8 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   ngày đã thu bao nhiêu.
   Bấm **Xuất Excel** ở phía trên, chọn nơi lưu tệp; xong thì bấm
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Danh sách trên màn ghi
-  đủ số tiền của từng biên lai; trong tệp Excel, cột **Tiền chung cư** không gồm tiền
-  thu hộ nên có thể nhỏ hơn. Ô **Hình thức** chỉ lọc
+  đủ số tiền của từng biên lai; trong tệp Excel, bảng danh sách không gồm tiền thu
+  hộ nên có thể nhỏ hơn. Ô **Hình thức** chỉ lọc
   danh sách và biểu đồ trên màn; dải số tổng và tệp Excel luôn tính cả tháng.
   Không có phiếu nào thì **Xuất Excel** tắt.
 - Cửa sổ thấp thì biểu đồ tự thu lại, bấm **Hiện biểu đồ** để mở.
