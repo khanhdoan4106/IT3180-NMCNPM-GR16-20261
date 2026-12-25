@@ -10,13 +10,21 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Màu dịu và cùng một nghĩa ở mọi màn: đỏ chỉ cho việc gấp nhất của màn, cam cho
   phần còn nợ và việc sắp tới hạn, xanh dương cho phần đã thu; trạng thái bình
   thường là chữ thường. Cột tỷ lệ có thanh tiến độ, số tháng nợ là nhãn màu.
-- Trang chính: biểu đồ tách thu đúng hạn, thu trễ hạn, còn nợ; tháng chưa chốt ghi
-  rõ; rê chuột thấy đủ phải thu, đã thu, còn nợ; bấm một cột để mở Thống kê theo
-  khoản thu ở tháng đó.
+- Trang chính: biểu đồ Đã thu và còn nợ, biểu đồ Tỷ lệ thu của 6 tháng; tháng chưa
+  chốt ghi rõ; rê chuột thấy đủ phải thu, đã thu, còn nợ; bấm một tháng để mở
+  Thống kê theo khoản thu ở tháng đó.
+- Thẻ Còn nợ ghi phần thu hộ nằm trong đó, vì biểu đồ không tính thu hộ.
+- Biểu đồ vẽ lại một kiểu: cột mảnh cạnh nhau có số trên đầu, đường mượt không vượt
+  số thật, đủ hai trục; chuyển khoản màu xanh ngọc (`BieuDoTruc`).
+- Mã căn hộ là thẻ nhỏ; loại xe, loại cư trú, loại khoản, hình thức thanh toán có
+  biểu tượng nhỏ; nút chính có biểu tượng; bảng trống có hình.
+- Nút đang tắt: rê chuột vào để xem vì sao, thay cho dòng chữ ở chân khung
+  (`KhungNut`). Lưu ý dài gom vào dấu (!) cạnh nút liên quan.
 - Hộ nợ đọng: hai số Nợ từ 3 tháng, Nợ 1–2 tháng, bấm để lọc.
 - Biểu đồ ở Thống kê theo khoản thu (đã thu và còn thiếu từng khoản, bấm để chọn),
-  Báo cáo thu (thu theo ngày). Cửa sổ nhỏ thì thu gọn, có nút "Hiện biểu đồ".
-- Nhân khẩu: số người loại Tạm trú mà chưa có đợt còn hạn, bấm để xem.
+  Báo cáo thu (thu theo tuần, cộng dồn trong tháng). Cửa sổ nhỏ thì thu gọn, có nút "Hiện biểu đồ".
+- Nhân khẩu: dấu (!) ở ô Tạm trú cho biết ai chưa có đợt còn hạn và vì sao, bấm để
+  chỉ xem những người này.
 - Thủ quỹ xem và xuất Excel được Hộ nợ đọng (không có số điện thoại của hộ) và
   Thống kê theo khoản thu (giả định 51, 83).
 - Trang chính của Thủ quỹ: Tôi thu hôm nay, Hộ chưa đóng đủ, bảng Hộ cần thu và
@@ -100,9 +108,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 - Danh mục khoản thu: khoản đang thu đứng trước khoản đã đóng, mở màn chọn sẵn
   khoản đang thu đầu tiên.
-- Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt, chân khung
-  ghi lý do.
-- Nhân khẩu: số CCCD luôn hiện đủ 12 chữ số.
+- Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt.
+- Nhân khẩu: số CCCD, ngày sinh luôn hiện đủ.
 - Ô chọn tháng ở mọi màn hiện đủ chữ, ví dụ "Tháng 08/2026".
 - Thu khoản bắt buộc, Thống kê theo khoản thu: gợi ý trong ô vừa ô ở cửa sổ nhỏ.
 - Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai

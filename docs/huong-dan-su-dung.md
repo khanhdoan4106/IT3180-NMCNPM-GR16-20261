@@ -38,16 +38,20 @@ Sau khi đăng nhập, Trang chính hiện bốn thẻ:
 - **Đã thu tháng này**: tiền thu trong tháng, tính theo ngày thu. Tiền thu hộ
   ghi riêng ở dòng dưới, tháng không có thu hộ thì không ghi. Cộng hai số lại bằng "Tổng đã nhận" ở Báo cáo thu.
 - **Còn nợ**: tổng các khoản chưa đóng của mọi tháng đã chốt, gồm thu hộ và hộ
-  đã chuyển đi; dòng dưới là số hộ nợ từ 3 tháng.
+  đã chuyển đi; dòng dưới là số hộ nợ từ 3 tháng và phần thu hộ trong đó.
 
 Bấm một thẻ (hoặc Tab tới thẻ rồi nhấn Enter) để mở màn liên quan, nếu bạn được
 dùng màn đó.
 
-Bên dưới là biểu đồ thu phí 6 tháng gần nhất, tính theo tháng của khoản, không
-gồm quỹ và thu hộ. Xanh dương là thu đúng hạn, xanh nhạt là thu trễ hạn, cam là
-còn nợ. Con số trên đầu mỗi cột là tỷ lệ đã thu của tháng đó; rê chuột vào cột để
-thấy phải thu, đã thu, còn nợ. Bấm một cột để xem từng khoản của tháng đó.
-Tháng chưa chốt không có cột, dưới tên tháng ghi "Chưa chốt". Tháng nào quên chốt thì có dòng nhắc ở trên
+Bên dưới là hai biểu đồ của 6 tháng gần nhất, tính theo tháng của khoản, không gồm
+quỹ và thu hộ. Vì vậy tổng các cột còn nợ có thể nhỏ hơn thẻ **Còn nợ**.
+
+- **Đã thu và còn nợ:** cột xanh là đã thu, cột cam là còn nợ, số trên đầu cột tính
+  bằng triệu đồng. Rê chuột để thấy phải thu, đã thu, còn nợ; bấm một tháng để xem
+  từng khoản của tháng đó.
+- **Tỷ lệ thu:** phần trăm đã thu của từng tháng.
+
+Tháng chưa chốt ghi "Chưa chốt", không có cột. Tháng nào quên chốt thì có dòng nhắc ở trên
 cùng, bấm nút cạnh đó để mở đúng tháng.
 
 ![Trang chính của Quản trị viên](anh/huong-dan-su-dung/trang-chinh.png)
@@ -89,7 +93,8 @@ Cách dùng chung cho mọi màn:
   phần mềm nêu lỗi dưới ô đó và không lưu.
 - Nút **(?)** cạnh tiêu đề hoặc cạnh một ô: bấm để đọc quy tắc, cách tính. Bấm
   lại, bấm ra ngoài hoặc nhấn Esc để đóng.
-- Nút **(!)** màu hổ phách: điều cần lưu ý, bấm để đọc thêm.
+- Dấu **(!)** màu hổ phách: điều cần lưu ý. Rê chuột vào hoặc bấm để đọc. Số cạnh
+  dấu là số người, số mục cần xem.
 - Nút chính màu xanh luôn ở góc dưới bên phải khung, cuộn trang vẫn thấy. Bên
   trái nút là tổng tiền hoặc câu cho biết cần làm gì. Riêng **Chốt công nợ**
   nằm ở đầu khung, cạnh ô chọn tháng.
@@ -98,8 +103,8 @@ Cách dùng chung cho mọi màn:
 - Muốn sửa một dòng trong bảng: nhấp đúp vào dòng đó, hoặc chọn dòng rồi
   nhấn Enter hay bấm **Sửa**. Sửa xong bấm **Lưu thay đổi**, không muốn sửa
   nữa thì bấm **Hủy sửa**.
-- Nút màu xám là chưa bấm được. Dòng chữ nhỏ gần nút cho biết cần làm gì
-  trước, ví dụ "Chọn một xe trong danh sách để sửa hoặc ngừng gửi."
+- Nút màu xám là chưa bấm được. Rê chuột vào nút để xem cần làm gì trước, ví dụ
+  chọn một dòng trong bảng.
 - Ô chọn hộ: gõ mã căn hộ hoặc tên chủ hộ (không cần dấu), danh sách lọc ngay.
   Dùng phím mũi tên và Enter, hoặc bấm chuột để chọn; Esc để đóng danh sách.
   Sửa chữ trong ô là bỏ hộ đang chọn, phải chọn lại.
@@ -322,7 +327,7 @@ chỉ nhập một lần; nhập rồi mà số tiền sai thì sửa ở màn C
 ## 9. Thông báo phí
 
 1. Mở **Thông báo phí**, chọn tháng đã chốt.
-2. Chọn một hộ, bấm **Xem trước** hoặc **In hộ đang chọn**.
+2. Chọn một hộ, bấm **Xem trước** hoặc **In hộ này**.
 3. Muốn in cả chung cư thì bấm **In cho tất cả**. Chỉ in các hộ đang ở và còn
    khoản cần đóng.
 
@@ -429,23 +434,26 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
 - **Thống kê theo khoản thu:** mở màn là thấy mọi khoản bắt buộc của tháng chốt
   gần nhất: phải thu, đã thu, còn thiếu; dòng **Tổng cộng** luôn nằm dưới
   bảng. Bấm một dòng, hoặc chọn ở ô **Khoản
-  thu**, để xem hộ nào đã đóng, chưa đóng. Biểu đồ dưới bảng so sánh phần đã thu
-  và còn thiếu của các khoản, bấm một thanh để chọn khoản đó. Khoản tự nguyện tính cả đợt, chỉ
+  thu**, để xem hộ nào đã đóng, chưa đóng. Ở biểu đồ dưới bảng, thanh nhạt là phải
+  thu, phần đậm là đã thu, cuối thanh ghi số còn thiếu; bấm một thanh để chọn
+  khoản đó. Khoản tự nguyện tính cả đợt, chỉ
   liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
   của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể
   khác Báo cáo thu.
 - **Báo cáo thu:** mở ở tháng này, chưa có phiếu thì mở tháng gần nhất có phiếu.
-  Chọn tháng khác thì danh sách đổi ngay. Biểu đồ cho biết mỗi ngày thu bao nhiêu
-  tiền mặt, chuyển khoản.
-  Bấm **Xuất Excel** ở góc dưới bên phải, chọn nơi lưu tệp; xong thì bấm
-  **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
-  tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai. Ô **Hình thức** chỉ lọc
+  Chọn tháng khác thì danh sách đổi ngay. Biểu đồ **Thu theo
+  tuần** tách tiền mặt và chuyển khoản; **Cộng dồn trong tháng** cho biết tới mỗi
+  ngày đã thu bao nhiêu.
+  Bấm **Xuất Excel** ở phía trên, chọn nơi lưu tệp; xong thì bấm
+  **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Danh sách trên màn ghi
+  đủ số tiền của từng biên lai; trong tệp Excel, cột **Tiền chung cư** không gồm tiền
+  thu hộ nên có thể nhỏ hơn. Ô **Hình thức** chỉ lọc
   danh sách và biểu đồ trên màn; dải số tổng và tệp Excel luôn tính cả tháng.
-  Không có phiếu nào thì **Xuất Excel** tắt, dòng cạnh nút ghi lý do.
+  Không có phiếu nào thì **Xuất Excel** tắt.
 - Cửa sổ thấp thì biểu đồ tự thu lại, bấm **Hiện biểu đồ** để mở.
-- **Đối chiếu quỹ:** dùng dải số cạnh biểu đồ của Báo cáo thu. So **Tiền mặt**
+- **Đối chiếu quỹ:** dùng ba ô số trên cùng của Báo cáo thu. So **Tiền mặt**
   với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.
-  **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ở ô bên cạnh.
+  **Tổng đã nhận** gồm cả tiền thu hộ; phần thu hộ ghi ngay dưới số đó.
 
 ![Báo cáo thu](anh/huong-dan-su-dung/bao-cao-thu.png)
 
