@@ -6,14 +6,14 @@ import com.bluemoon.dao.TamTruTamVangDaoJdbc;
 import com.bluemoon.model.DotCuTru;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LocDotCuTru;
-import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.TamTruTamVang;
+import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.YeuCauKhaiBao;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
-import com.bluemoon.service.TamTruTamVangService.O;
 import com.bluemoon.service.TamTruTamVangService;
+import com.bluemoon.service.TamTruTamVangService.O;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DaiSoLoc;
 import com.bluemoon.util.DieuHuong;
@@ -21,8 +21,10 @@ import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HomNay;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
+import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.TimKiem;
@@ -62,7 +64,10 @@ public class TamTruTamVangController {
     private static final String MO_TA_SUA =
             "Người của đợt không đổi được.";
 
-    /** Bảng hẹp thì cột bị ẩn đọc ở thanh kết khi chọn dòng. */
+    /**
+     * Bảng hẹp thì cột "Loại", "Còn lại", "Lý do" thành dòng phụ của
+     * cột bên cạnh; hẹp nữa thì đọc ở chú thích của dòng.
+     */
     private static final double BANG_HEP = 1120;
     private static final double BANG_VUA = 960;
 
@@ -97,6 +102,7 @@ public class TamTruTamVangController {
     @FXML private Button nutLuu;
     @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
+    @FXML private KhungNut khungSua;
 
     /** Ô nhập theo tên ô ở Service, đúng thứ tự trên form. */
     private final Map<O, Control> cacO = new LinkedHashMap<>();
@@ -109,8 +115,6 @@ public class TamTruTamVangController {
     /** Mọi đợt vừa đọc, đã xếp thứ tự; bảng chỉ hiện phần khớp bộ lọc. */
     private List<DotCuTru> tatCa = List.of();
 
-    @FXML
-    private Label goiYChon;
     @FXML
     private Label moTaBang;
     @FXML private TableView<DotCuTru> bang;
@@ -182,22 +186,33 @@ public class TamTruTamVangController {
                 () -> !suaDuoc(bang.getSelectionModel().getSelectedItem()),
                 bang.getSelectionModel().selectedItemProperty()));
         GiaoDienChung.khiNhapDupDong(bang, this::suaKhaiBao);
-        GiaoDienChung.goiYChon(goiYChon, bang, d -> d == null
-                ? "Chọn một đợt để xem đủ và sửa."
-                : d.dot().hoTen() + ", từ "
-                        + Ngay.dinhDang(d.dot().tuNgay())
-                        + chiTiet(d.dot()) + (suaDuoc(d) ? "."
-                        : ". Đã chuyển đi, chỉ xem được."));
+        khungSua.nhacTheo(bang, TamTruTamVangController::nhacChon);
+        CotBang.chuThichDong(bang, d -> d.dot().hoTen() + ", từ "
+                + Ngay.dinhDang(d.dot().tuNgay()) + " đến "
+                + Ngay.dinhDang(d.dot().denNgay()) + chiTiet(d.dot()) + ".");
         moTaBang.textProperty().bind(Bindings.createStringBinding(
                 () -> bang.getItems().size() + " đợt", bang.getItems()));
         bang.widthProperty().addListener((o, cu, moi) -> {
-            cotLyDo.setVisible(moi.doubleValue() >= BANG_HEP);
+            boolean rong = moi.doubleValue() >= BANG_HEP;
+            boolean doi = rong != cotLyDo.isVisible();
+            cotLyDo.setVisible(rong);
+            cotConLai.setVisible(rong);
+            cotLoai.setVisible(rong);
             cotNoiDen.setVisible(moi.doubleValue() >= BANG_VUA);
             cotTuNgay.setVisible(moi.doubleValue() >= BANG_VUA);
+            if (doi) {
+                bang.refresh();
+            }
         });
         nhapDo = FormNhapDo.theoDoi(Stream.concat(Stream.of(oHoForm),
                 cacO.values().stream()).toArray(Control[]::new));
         taiLai();
+    }
+
+    /** Vì sao nút Sửa đang tắt. */
+    static String nhacChon(DotCuTru d) {
+        return d == null ? "Chọn một đợt trong bảng trước."
+                : d.dot().hoTen() + " đã chuyển đi, chỉ xem được.";
     }
 
     /** Phần của đợt có thể bị ẩn cột, vd ", CCCD 0012…, đến Huế". */
@@ -237,6 +252,13 @@ public class TamTruTamVangController {
         cot(cotLyDo, d -> d.dot().lyDo());
         cot(cotTrangThai, d -> d.nhanTrangThai(homNay()));
         NhanTrangThai.gan(cotTrangThai);
+        NhanHinh.gan(cotLoai);
+        CotBang.haiDong(cotHoTen, d -> cotLoai.isVisible() ? null
+                : nhanLoai(d.dot().loai()));
+        CotBang.haiDong(cotDenNgay, d -> cotConLai.isVisible() ? null
+                : d.conLai(homNay()));
+        CotBang.haiDong(cotNoiDen, d -> cotLyDo.isVisible() ? null
+                : gonHoacNull(d.dot().lyDo()));
     }
 
     private static void cot(TableColumn<DotCuTru, String> cot,

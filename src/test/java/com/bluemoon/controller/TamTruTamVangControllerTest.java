@@ -20,6 +20,7 @@ import com.bluemoon.service.PhienKiemThu;
 import com.bluemoon.service.TamTruTamVangService;
 import com.bluemoon.util.DaiSoLoc;
 import com.bluemoon.util.GiaoDienThu;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
@@ -93,8 +94,8 @@ class TamTruTamVangControllerTest {
             moMan();
             bang().getSelectionModel().select(2);
             assertTrue(((Button) o.get("nutSua")).isDisabled());
-            assertTrue(((Label) o.get("goiYChon")).getText()
-                    .contains("Đã chuyển đi"));
+            assertTrue(((KhungNut) o.get("khungSua")).cauDangNhac()
+                    .contains("đã chuyển đi"));
             return null;
         });
     }

@@ -22,6 +22,8 @@ import com.bluemoon.service.NhanKhauService;
 import com.bluemoon.service.PhienKiemThu;
 import com.bluemoon.util.DaiSoLoc;
 import com.bluemoon.util.GiaoDienThu;
+import com.bluemoon.util.KhungNut;
+import com.bluemoon.util.NutGiaiThich;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -34,7 +36,6 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
-import javafx.scene.control.Hyperlink;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
@@ -114,27 +115,57 @@ class NhanKhauControllerTest {
         GiaoDienThu.chay(() -> {
             moMan();
             DaiSoLoc dai = (DaiSoLoc) o.get("daiSo");
-            Hyperlink thieu = (Hyperlink) dai.lookup(".so-bam");
-            assertEquals("1 người chưa có đợt còn hạn", thieu.getText());
+            NutGiaiThich thieu = (NutGiaiThich) dai.lookup(".luu-y");
+            assertEquals("1", thieu.getText());
+            assertTrue(thieu.getAccessibleText().startsWith("Lưu ý: 1"));
+            assertEquals("Người hết đợt, B0202: chưa khai báo",
+                    thieu.cacY().get(0));
+            assertEquals(1, thieu.cacY().size());
+            assertEquals("Bấm để chỉ xem những người này.",
+                    thieu.getCauBam());
 
             thieu.fire();
             assertEquals(List.of(5), cacMa());
             assertEquals(LocCuDan.TAM_TRU.ordinal(), dai.getDangChon());
+            // Bấm liền tay bị coi là bấm kép nên phải chờ.
+            Thread.sleep(600);
             thieu.fire();
             assertEquals(List.of(3, 5), cacMa());
 
+            Thread.sleep(600);
             thieu.fire();
+            assertEquals(List.of(5), cacMa());
             dai.setDangChon(LocCuDan.DANG_O.ordinal());
             assertEquals(List.of(1, 3, 5), cacMa());
             return null;
         });
     }
 
+    /** Nêu tối đa năm người, mỗi người đúng lý do của mình. */
+    @Test
+    void dauLuuYNeuTenVaLyDo() {
+        LocalDate ngay = LocalDate.of(2026, 12, 15);
+        CuDan goc = nguoi(5, 2, "An", "CON", LoaiCuTru.TAM_TRU, true,
+                false);
+        CuDan het = new CuDan(goc.nk(), "B0202", true, false, false, ngay,
+                null);
+        CuDan sapToi = new CuDan(goc.nk(), "B0202", true, false, false,
+                ngay, ngay.plusDays(20));
+        List<String> cau = NhanKhauController.cauThieuDot(
+                List.of(goc, het, sapToi, goc, goc, goc, goc))
+                .lines().toList();
+        assertEquals("An, B0202: chưa khai báo", cau.get(0));
+        assertEquals("An, B0202: đã hết hạn 15/12/2026", cau.get(1));
+        assertEquals("An, B0202: đợt mới từ 04/01/2027", cau.get(2));
+        assertEquals("và 2 người khác", cau.get(5));
+        assertEquals(6, cau.size());
+    }
+
     @Test
     void aiCungConHanThiKhongGhiChenh() throws Exception {
         GiaoDienThu.chay(() -> {
             moMan();
-            assertFalse(((DaiSoLoc) o.get("daiSo")).lookup(".so-bam")
+            assertFalse(((DaiSoLoc) o.get("daiSo")).lookup(".luu-y")
                     .isVisible());
             return null;
         });
@@ -249,14 +280,15 @@ class NhanKhauControllerTest {
     void nutTheoHo() throws Exception {
         GiaoDienThu.chay(() -> {
             moMan();
-            Label goiY = (Label) o.get("goiYChon");
             for (String ten : List.of("nutMoForm", "nutDoiChuHo",
                     "nutLichSu")) {
                 assertTrue(nut(ten).isDisabled(), ten);
             }
-            assertTrue(goiY.getText().contains("Chọn hộ"));
+            KhungNut khung = (KhungNut) o.get("khungMoForm");
+            assertTrue(khung.cauDangNhac().contains("chọn một người"));
             bang().getSelectionModel().select(2);
             assertFalse(nut("nutDoiChuHo").isDisabled());
+            assertEquals("", khung.cauDangNhac());
             nut("nutMoForm").fire();
             assertTrue(((Label) o.get("moTaForm")).getText()
                     .contains("B0202"));

@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.bluemoon.util.DaiSoLoc?>
+<?import com.bluemoon.util.KhungNut?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
@@ -13,6 +14,7 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- US-003, US-031: mọi đợt tạm trú, tạm vắng của tòa nhà; dải số, ô tìm và
@@ -33,6 +35,7 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <DaiSoLoc fx:id="daiSo"
+                  cacHinh="DI_VANG|TAM_TRU|LICH|CANH_BAO|NHOM_NGUOI"
                   cacNhan="Đang tạm vắng|Đang tạm trú|Sắp hết hạn|Đã hết hạn|Tất cả"/>
         <HBox styleClass="phan, nhat, thap, ngang">
             <TextField fx:id="oTim" prefWidth="330"
@@ -133,13 +136,13 @@
                                 <Label fx:id="bangTrong"/>
                             </placeholder>
                             <columns>
-                                <TableColumn fx:id="cotCanHo" text="Mã căn&#10;hộ"
-                                             prefWidth="76" styleClass="cot-ma"/>
+                                <TableColumn fx:id="cotCanHo" text="Căn hộ"
+                                             prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
                                 <TableColumn fx:id="cotHoTen" text="Họ và tên"
                                              prefWidth="150" minWidth="110"
                                              styleClass="cot-nhan-dien"/>
                                 <TableColumn fx:id="cotLoai" text="Loại"
-                                             prefWidth="100"/>
+                                             prefWidth="122"/>
                                 <TableColumn fx:id="cotTuNgay" text="Từ ngày"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
@@ -163,11 +166,11 @@
         </ScrollPane>
         <!-- Đang xem danh sách và đang mở form: mỗi lúc một thanh kết. -->
         <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
-            <Label fx:id="goiYChon" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutSua" text="Sửa" onAction="#suaKhaiBao"
-                    minWidth="-Infinity"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <KhungNut fx:id="khungSua">
+                <Button fx:id="nutSua" text="Sửa" onAction="#suaKhaiBao"
+                        minWidth="-Infinity"/>
+            </KhungNut>
             <Button fx:id="nutMoForm" text="Thêm khai báo" onAction="#moFormThem"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
