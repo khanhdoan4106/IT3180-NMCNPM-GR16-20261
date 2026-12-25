@@ -33,8 +33,9 @@ class InAnTest {
 
     @Test
     void cauBaoNeuCaHaiKhaNang() {
-        assertEquals("Chưa in được. Nếu bạn vừa hủy thì bỏ qua; nếu không, "
-                + "hãy kiểm tra máy in rồi in lại.", InAn.CHUA_IN_DUOC);
+        assertEquals("Chưa in được. Vui lòng kiểm tra máy in rồi thử lại, hoặc "
+                + "bỏ qua thông báo này nếu bạn đã hủy lệnh "
+                + "in.", InAn.CHUA_IN_DUOC);
     }
 
     private boolean gui(boolean inDuoc, boolean ketThucDuoc) {

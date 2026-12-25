@@ -77,15 +77,17 @@ class ThongBaoPhiControllerTest {
         DongThongBaoPhi thang12 = khoan(12, "1", CachTinhPhi.THU_HO);
         LocalDate cuoiThang = LocalDate.of(2026, 12, 31);
 
-        assertEquals("Quý cư dân vui lòng nộp đủ chậm nhất ngày "
-                + "31/12/2026. Xin cảm ơn!", ThongBaoPhiController.cauHanNop(
+        assertEquals("Kính đề nghị quý cư dân nộp đủ trước hoặc trong ngày "
+                + "31/12/2026. Trân trọng cảm "
+                + "ơn!", ThongBaoPhiController.cauHanNop(
                         List.of(thang12), cuoiThang));
-        assertEquals("Quý cư dân vui lòng nộp đủ chậm nhất ngày 31/12/2026; "
-                + "khoản ghi “Quá hạn” vui lòng nộp ngay. Xin cảm ơn!",
+        assertEquals("Kính đề nghị quý cư dân nộp đủ trước hoặc trong ngày "
+                + "31/12/2026. Các khoản ghi “Quá hạn” kính đề nghị nộp ngay. "
+                + "Trân trọng cảm ơn!",
                 ThongBaoPhiController.cauHanNop(List.of(thang11, thang12),
                         cuoiThang));
-        assertEquals("Các khoản trên đã quá hạn, quý cư dân vui lòng nộp "
-                + "ngay. Xin cảm ơn!", ThongBaoPhiController.cauHanNop(
+        assertEquals("Các khoản trên đã quá hạn, kính đề nghị quý cư dân nộp "
+                + "ngay. Trân trọng cảm ơn!", ThongBaoPhiController.cauHanNop(
                         List.of(thang11, thang12), cuoiThang.plusDays(1)));
     }
 
