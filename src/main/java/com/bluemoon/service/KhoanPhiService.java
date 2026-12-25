@@ -7,6 +7,7 @@ import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TrangThaiKhoanPhi;
 import com.bluemoon.model.YeuCauTaoKhoanTuNguyen;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.TimKiem;
@@ -212,8 +213,8 @@ public class KhoanPhiService {
         String tenChuanHoa = kiemTraTen(yc.ten(), loi);
         kiemTraCachTinhVaDonGia(yc.cachTinh(), yc.donGia(), loi);
         kiemTraThoiGian(yc.tuNgay(), yc.denNgay(), loi);
-        if (yc.ghiChu() != null
-                && yc.ghiChu().trim().length() > GHI_CHU_TOI_DA) {
+        String ghiChuLuu = ChuNhap.gon(yc.ghiChu());
+        if (ghiChuLuu != null && ghiChuLuu.length() > GHI_CHU_TOI_DA) {
             loi.put(O.GHI_CHU, "Ghi chú tối đa " + GHI_CHU_TOI_DA
                     + " ký tự.");
         }
@@ -222,19 +223,17 @@ public class KhoanPhiService {
         }
         BigDecimal donGiaLuu = (yc.cachTinh() == CachTinhPhi.KHONG_CO_DINH)
                 ? null : yc.donGia();
-        String ghiChuLuu = (yc.ghiChu() == null || yc.ghiChu().isBlank())
-                ? null : yc.ghiChu().trim();
         return new KhoanPhi(id, tenChuanHoa, LoaiKhoanPhi.TU_NGUYEN,
                 yc.cachTinh(), donGiaLuu, yc.tuNgay(), yc.denNgay(),
                 TrangThaiKhoanPhi.DANG_THU, ghiChuLuu);
     }
 
     private String kiemTraTen(String ten, Map<O, String> loi) {
-        if (ten == null || ten.isBlank()) {
+        String tenTrim = ChuNhap.gon(ten);
+        if (tenTrim == null) {
             loi.put(O.TEN, "Vui lòng nhập tên khoản thu.");
             return "";
         }
-        String tenTrim = ten.trim();
         if (tenTrim.length() > TEN_TOI_DA) {
             loi.put(O.TEN, "Tên khoản thu không được dài quá "
                     + TEN_TOI_DA + " ký tự.");
@@ -259,7 +258,7 @@ public class KhoanPhiService {
             } else if (donGia.compareTo(BigDecimal.ZERO) <= 0) {
                 loi.put(O.DON_GIA, "Số tiền cố định phải lớn hơn 0 đ.");
             } else {
-                kiemTraMucTien("Số tiền cố định", donGia)
+                kiemTraMucTien(donGia)
                         .ifPresent(cau -> loi.put(O.DON_GIA, cau));
             }
         }
@@ -269,14 +268,12 @@ public class KhoanPhiService {
      * Câu báo khi số tiền lớn hơn mức tối đa hoặc lẻ quá hai chữ số thập
      * phân; không để MySQL tự làm tròn.
      */
-    private static Optional<String> kiemTraMucTien(String ten,
-            BigDecimal soTien) {
+    private static Optional<String> kiemTraMucTien(BigDecimal soTien) {
         if (soTien.compareTo(DON_GIA_TOI_DA) > 0) {
-            return Optional.of(ten + " tối đa "
-                    + SoTien.dinhDang(DON_GIA_TOI_DA) + " đ.");
+            return Optional.of(SoTien.vuotMuc(DON_GIA_TOI_DA));
         }
         if (soTien.stripTrailingZeros().scale() > 2) {
-            return Optional.of(ten + " tối đa 2 chữ số thập phân.");
+            return Optional.of("Số tiền có tối đa 2 chữ số thập phân.");
         }
         return Optional.empty();
     }
@@ -346,11 +343,12 @@ public class KhoanPhiService {
      *
      * @param khoanPhiId mã khoản thu cần cập nhật đơn giá
      * @param donGiaMoi đơn giá mới
+     * @return {@code false} khi bằng đơn giá đang lưu; không ghi gì
      * @throws LoiKhongCoQuyen khi không phải Quản trị viên
      * @throws LoiNhapLieu khi đơn giá không hợp lệ hoặc ngoài khoảng quy định
      * @throws LoiNghiepVu khi khoản phí không tồn tại hoặc không phải bắt buộc
      */
-    public void capNhatDonGia(int khoanPhiId, BigDecimal donGiaMoi) {
+    public boolean capNhatDonGia(int khoanPhiId, BigDecimal donGiaMoi) {
         NguoiDung nguoiDung = PhanQuyen.chiQuanTriVien(
                 "Chỉ Quản trị viên được cập nhật đơn giá.");
 
@@ -362,12 +360,6 @@ public class KhoanPhiService {
             throw new LoiNhapLieu(Collections.singletonMap(
                     O.DON_GIA, "Đơn giá phải lớn hơn 0."));
         }
-        Optional<String> loiMuc = kiemTraMucTien("Đơn giá", donGiaMoi);
-        if (loiMuc.isPresent()) {
-            throw new LoiNhapLieu(
-                    Collections.singletonMap(O.DON_GIA, loiMuc.get()));
-        }
-
         KhoanPhi kp = khoanPhiDao.timTheoId(khoanPhiId).orElseThrow(
                 () -> new LoiNghiepVu("Khoản thu không tồn tại."));
 
@@ -400,6 +392,16 @@ public class KhoanPhiService {
             }
         }
 
+        // Khoản có khoảng giá riêng đã báo theo khoảng đó ở trên.
+        Optional<String> loiMuc = kiemTraMucTien(donGiaMoi);
+        if (loiMuc.isPresent()) {
+            throw new LoiNhapLieu(
+                    Collections.singletonMap(O.DON_GIA, loiMuc.get()));
+        }
+        if (kp.donGia() != null && kp.donGia().compareTo(donGiaMoi) == 0) {
+            return false;
+        }
+
         Locale viVn = Locale.forLanguageTag("vi-VN");
         BigDecimal donGiaCu = kp.donGia() == null
                 ? BigDecimal.ZERO : kp.donGia();
@@ -408,6 +410,7 @@ public class KhoanPhiService {
                 donGiaCu, donVi, donGiaMoi, donVi);
 
         khoanPhiDao.capNhatDonGia(khoanPhiId, donGiaMoi, nguoiDung, noiDung);
+        return true;
     }
 
     private static String donVi(CachTinhPhi cachTinh) {

@@ -16,7 +16,9 @@ import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.model.PhuongTien;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.ManHinh;
+import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -24,6 +26,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -238,7 +241,8 @@ public class ChotCongNoService {
                 kp.cachTinh() == CachTinhPhi.THEO_XE_MAY
                         || kp.cachTinh() == CachTinhPhi.THEO_O_TO);
         if (coPhiXe) {
-            for (PhuongTien xe : phuongTienDao.danhSachTinhPhi(thang)) {
+            for (PhuongTien xe : moiBienMotLan(
+                    phuongTienDao.danhSachTinhPhi(thang))) {
                 soXeTheoHo.computeIfAbsent(xe.hoId(),
                         boQua -> new HashMap<>())
                         .merge(xe.loai(), 1, Integer::sum);
@@ -386,6 +390,21 @@ public class ChotCongNoService {
         return soTienMoi != null && soTienMoi.compareTo(dangLuu) < 0;
     }
 
+    /**
+     * Ngừng nhầm rồi đăng ký lại thì một xe có hai dòng trong tháng: trong
+     * một hộ mỗi biển số chỉ tính một lần, theo loại xe của lần đăng ký mới
+     * nhất. Xe chuyển sang hộ khác vẫn tính ở cả hai hộ (giả định 62).
+     */
+    private static Collection<PhuongTien> moiBienMotLan(
+            List<PhuongTien> cacXe) {
+        Map<String, PhuongTien> moiNhat = new LinkedHashMap<>();
+        for (PhuongTien xe : cacXe) {
+            moiNhat.merge(xe.hoId() + ":" + xe.bienSo(), xe,
+                    (a, b) -> a.id() > b.id() ? a : b);
+        }
+        return moiNhat.values();
+    }
+
     private static void kiemTraSoTienSua(BigDecimal soTien,
             Map<O, String> loi) {
         if (soTien == null) {
@@ -401,16 +420,13 @@ public class ChotCongNoService {
             return;
         }
         if (soTien.compareTo(SO_TIEN_TOI_DA) > 0) {
-            loi.put(O.SO_TIEN, "Số tiền vượt quá giới hạn cho phép.");
+            loi.put(O.SO_TIEN, SoTien.vuotMuc(SO_TIEN_TOI_DA));
         }
     }
 
     private static String kiemTraGhiChu(String ghiChu, Map<O, String> loi) {
-        if (ghiChu == null || ghiChu.isBlank()) {
-            return null;
-        }
-        String gon = ghiChu.strip();
-        if (gon.length() > GHI_CHU_TOI_DA) {
+        String gon = ChuNhap.gon(ghiChu);
+        if (gon != null && gon.length() > GHI_CHU_TOI_DA) {
             loi.put(O.GHI_CHU, "Ghi chú tối đa " + GHI_CHU_TOI_DA + " ký tự.");
         }
         return gon;

@@ -53,6 +53,9 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
             "SELECT loai_cu_tru FROM nhan_khau "
             + "WHERE id = ? AND trang_thai = 'DANG_O'";
 
+    private static final String SQL_NGAY_SINH =
+            "SELECT ngay_sinh FROM nhan_khau WHERE id = ?";
+
     private static final String SQL_KHOA_NHAN_KHAU =
             SQL_LOAI_CU_TRU + " FOR UPDATE";
 
@@ -176,6 +179,19 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
     public LoaiCuTru layLoaiCuTru(int nhanKhauId) {
         try (Connection kn = nguon.moKetNoi()) {
             return docLoaiCuTru(kn, SQL_LOAI_CU_TRU, nhanKhauId);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    @Override
+    public LocalDate layNgaySinh(int nhanKhauId) {
+        try (Connection kn = nguon.moKetNoi();
+                PreparedStatement ps = kn.prepareStatement(SQL_NGAY_SINH)) {
+            ps.setInt(1, nhanKhauId);
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next() ? kq.getDate(1).toLocalDate() : null;
+            }
         } catch (SQLException e) {
             throw LoiCsdl.tu(e);
         }

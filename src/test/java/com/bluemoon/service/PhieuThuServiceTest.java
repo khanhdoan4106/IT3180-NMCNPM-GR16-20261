@@ -2,7 +2,6 @@ package com.bluemoon.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -147,7 +146,7 @@ class PhieuThuServiceTest {
     void k8_bienDoDaiHoTenNguoiNop() {
         YeuCauLapPhieu du = new YeuCauLapPhieu(1, List.of(quy(10, "1000")),
                 TIEN_MAT, "a".repeat(100), null);
-        assertSame(du, PhieuThuService.kiemTra(du));
+        assertEquals(du, PhieuThuService.kiemTra(du));
         assertEquals("Họ và tên người nộp tối đa 100 ký tự.",
                 loi(new YeuCauLapPhieu(1, List.of(quy(10, "1000")), TIEN_MAT,
                         "a".repeat(101), null)));
@@ -157,7 +156,7 @@ class PhieuThuServiceTest {
     void k9_bienDoDaiGhiChu() {
         YeuCauLapPhieu du = new YeuCauLapPhieu(1, List.of(quy(10, "1000")),
                 TIEN_MAT, null, "g".repeat(255));
-        assertSame(du, PhieuThuService.kiemTra(du));
+        assertEquals(du, PhieuThuService.kiemTra(du));
         assertEquals("Ghi chú tối đa 255 ký tự.",
                 loi(new YeuCauLapPhieu(1, List.of(quy(10, "1000")), TIEN_MAT,
                         null, "g".repeat(256))));
@@ -176,7 +175,7 @@ class PhieuThuServiceTest {
     void k11_ac022_dongGop1dCoHinhThucLaHopLe() {
         YeuCauLapPhieu yc = phieu(List.of(quy(10, "1"), quy(11, "0")),
                 HinhThucThanhToan.CHUYEN_KHOAN);
-        assertSame(yc, PhieuThuService.kiemTra(yc));
+        assertEquals(yc, PhieuThuService.kiemTra(yc));
     }
 
     @Test
@@ -185,7 +184,7 @@ class PhieuThuServiceTest {
                 DongPhieuThu.khoanPhaiNop(15, 101, new BigDecimal("362500")),
                 DongPhieuThu.khoanPhaiNop(16, 102, new BigDecimal("507500"))),
                 TIEN_MAT);
-        assertSame(yc, PhieuThuService.kiemTra(yc));
+        assertEquals(yc, PhieuThuService.kiemTra(yc));
     }
 
     @Test

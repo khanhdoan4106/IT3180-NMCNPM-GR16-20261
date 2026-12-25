@@ -16,6 +16,7 @@ import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.service.BienDongNhanKhauService;
+import com.bluemoon.service.CanHoi;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
@@ -754,7 +755,12 @@ public class NhanKhauController {
         anThongBao();
         NhanKhau nk = nkDangSua.nk();
         try {
-            if (!nkService.suaNhanKhau(nk.id(), docForm(nk.hoId()))) {
+            YeuCauThemNhanKhau yc = docForm(nk.hoId());
+            if (!HopThoai.hoiLai(nkService.kiemTra(nk.id(), yc,
+                    nk.ngaySinh()))) {
+                return;
+            }
+            if (!nkService.suaNhanKhau(nk.id(), yc)) {
                 hienLoi("Chưa có thay đổi nào để lưu.");
                 return;
             }
@@ -773,6 +779,9 @@ public class NhanKhauController {
         HoGiaDinh ho = hoThem;
         try {
             var yc = docForm(ho == null ? 0 : ho.id());
+            if (!HopThoai.hoiLai(nkService.kiemTra(0, yc, null))) {
+                return;
+            }
             int id = nkService.themNhanKhau(yc);
             xoaTrangForm();
             napVaChon(id);
@@ -916,12 +925,9 @@ public class NhanKhauController {
                 return;
             }
             NhanKhau moi = chonMoi.getValue();
-            if (moi != null && chuaDu18(moi.ngaySinh(), LocalDate.now())
-                    && !HopThoai.hoiLai("Chủ hộ mới chưa đủ 18 tuổi?",
-                            moi.hoTen() + " sinh ngày "
-                                    + Ngay.dinhDang(moi.ngaySinh()) + ", chưa "
-                                    + "đủ 18 tuổi. Vui lòng kiểm tra lại trước "
-                                    + "khi lưu.", "Vẫn lưu", "Chọn lại")) {
+            if (moi != null && !HopThoai.hoiLai(CanHoi.chuHoNhoTuoi(
+                    "Chủ hộ mới chưa đủ 18 tuổi?", moi.hoTen(),
+                    moi.ngaySinh()))) {
                 suKien.consume();
             }
         });
@@ -934,17 +940,6 @@ public class NhanKhauController {
                     roiHo, roiHo ? null : chonQuanHeCu.getValue());
         });
         return hopThoai.showAndWait();
-    }
-
-    /**
-     * Người này còn thiếu tuổi thành niên hay không.
-     *
-     * @param ngaySinh ngày sinh, có thể {@code null}
-     * @param homNay ngày tính tuổi
-     * @return {@code true} khi chưa đủ 18 tuổi
-     */
-    static boolean chuaDu18(LocalDate ngaySinh, LocalDate homNay) {
-        return ngaySinh != null && ngaySinh.plusYears(18).isAfter(homNay);
     }
 
     /**

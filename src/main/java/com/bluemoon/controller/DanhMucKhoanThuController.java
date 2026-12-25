@@ -518,13 +518,16 @@ public class DanhMucKhoanThuController {
             hienLoiO(oDonGiaMoi, loiDonGiaMoi, "Vui lòng nhập đơn giá mới.");
             return;
         }
-        BigDecimal donGiaMoi = SoTien.doc(chuoi);
+        BigDecimal donGiaMoi = SoTien.docMoiMuc(chuoi);
         if (donGiaMoi == null) {
             hienLoiO(oDonGiaMoi, loiDonGiaMoi, SoTien.SAI_DINH_DANG);
             return;
         }
         try {
-            khoanPhiService.capNhatDonGia(chon.id(), donGiaMoi);
+            if (!khoanPhiService.capNhatDonGia(chon.id(), donGiaMoi)) {
+                hienLoi("Chưa có thay đổi nào để lưu.");
+                return;
+            }
             oDonGiaMoi.clear();
             napKhoanBatBuoc();
             napBang();
@@ -749,7 +752,7 @@ public class DanhMucKhoanThuController {
                 // Trống thì để Service báo thiếu số tiền; sai định dạng thì
                 // báo dưới ô và không lưu.
                 if (chuoi != null && !chuoi.isBlank()) {
-                    donGia = SoTien.doc(chuoi);
+                    donGia = SoTien.docMoiMuc(chuoi);
                     if (donGia == null) {
                         LoiDuoiO.hienCacO(Map.of(oDonGia, oDonGia),
                                 o -> SoTien.SAI_DINH_DANG, cuonTrang);

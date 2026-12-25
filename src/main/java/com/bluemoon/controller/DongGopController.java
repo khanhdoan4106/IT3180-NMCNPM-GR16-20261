@@ -360,7 +360,7 @@ public class DongGopController {
             BigDecimal so = docSoTien(chu);
             if (so == null) {
                 oSai.put(o, ThuTienController.cauSaiTienQuy(
-                        quyTheoMa.get(muc.getKey()).ten()));
+                        quyTheoMa.get(muc.getKey()).ten(), chu));
             } else {
                 soTien.put(muc.getKey(), so);
             }

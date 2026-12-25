@@ -173,6 +173,7 @@ class TamTruTamVangControllerTest {
                             (int) thamSo[0] * 10, "Người", null));
                     case "layLoaiCuTru" -> LoaiCuTru.THUONG_TRU;
                     case "coDotChongNgay" -> false;
+                    case "layNgaySinh" -> LocalDate.of(1990, 1, 1);
                     case "themKhaiBao" -> {
                         daLuu.add((YeuCauKhaiBao) thamSo[0]);
                         yield 9;

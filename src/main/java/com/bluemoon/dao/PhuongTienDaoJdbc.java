@@ -37,6 +37,14 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
             + "JOIN ho_gia_dinh h ON h.id = pt.ho_id "
             + "WHERE pt.bien_so_dang_gui = ? LIMIT 1";
 
+    private static final String SQL_CON_GUI_HO_KHAC =
+            "SELECT pt.id, pt.ho_id, h.ma_can_ho, pt.loai, pt.bien_so, "
+            + "pt.ngay_bat_dau, pt.ngay_ngung "
+            + "FROM phuong_tien pt "
+            + "JOIN ho_gia_dinh h ON h.id = pt.ho_id "
+            + "WHERE pt.bien_so = ? AND pt.ho_id <> ? AND pt.ngay_ngung > ? "
+            + "ORDER BY pt.ngay_ngung DESC LIMIT 1";
+
     private static final String SQL_KIEM_TRA_HO_DANG_O =
             "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
             + "WHERE id = ? FOR UPDATE";
@@ -52,7 +60,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
 
     private static final String SQL_KHOA_XE =
             "SELECT (SELECT h.ma_can_ho FROM ho_gia_dinh h "
-            + "WHERE h.id = pt.ho_id) AS ma_can_ho, "
+            + "WHERE h.id = pt.ho_id) AS ma_can_ho, pt.ho_id, "
             + "pt.loai, pt.bien_so, pt.ngay_bat_dau, pt.ngay_ngung "
             + "FROM phuong_tien pt "
             + "WHERE pt.id = ? FOR UPDATE";
@@ -135,10 +143,53 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
     }
 
     @Override
+    public Optional<PhuongTien> conGuiOHoKhac(String bienSo, int hoId,
+            LocalDate tuNgay) {
+        try (Connection kn = nguonKetNoi.moKetNoi()) {
+            return docConGui(kn, bienSo, hoId, tuNgay);
+        } catch (SQLException e) {
+            throw LoiCsdl.tu(e);
+        }
+    }
+
+    private static Optional<PhuongTien> docConGui(Connection kn,
+            String bienSo, int hoId, LocalDate tuNgay) throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(
+                SQL_CON_GUI_HO_KHAC)) {
+            ps.setString(1, bienSo);
+            ps.setInt(2, hoId);
+            ps.setDate(3, Date.valueOf(tuNgay));
+            try (ResultSet kq = ps.executeQuery()) {
+                return kq.next() ? Optional.of(docDong(kq))
+                        : Optional.empty();
+            }
+        }
+    }
+
+    /**
+     * Kiểm lại sau khi ghi, trước khi commit. Giao dịch đọc ở mức READ
+     * COMMITTED nên thấy ngày ngừng máy khác vừa lưu.
+     */
+    private static void chanConGui(Connection kn, PhuongTien xe, int hoId)
+            throws SQLException {
+        Optional<PhuongTien> conGui = docConGui(kn, xe.bienSo(), hoId,
+                xe.ngayBatDau());
+        if (conGui.isPresent()) {
+            throw new IllegalArgumentException(
+                    PhuongTienDao.cauConGui(conGui.get()));
+        }
+    }
+
+    private static void moGiaoDich(Connection kn) throws SQLException {
+        kn.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
+        kn.setAutoCommit(false);
+    }
+
+    @Override
     public int them(PhuongTien xe, NguoiDung nguoiDung) {
         int co = Statement.RETURN_GENERATED_KEYS;
         try (Connection kn = nguonKetNoi.moKetNoi()) {
-            kn.setAutoCommit(false);
+            moGiaoDich(kn);
             try {
                 String maCanHo = khoaHoDangO(kn, xe.hoId());
                 int idMoi;
@@ -154,6 +205,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                         idMoi = khoa.getInt(1);
                     }
                 }
+                chanConGui(kn, xe, xe.hoId());
                 String doiTuong = doiTuong(maCanHo, xe.bienSo());
                 String noiDung = "Đăng ký " + xe.loai().getTen()
                         + ", bắt đầu gửi ngày "
@@ -174,7 +226,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
     @Override
     public boolean capNhat(PhuongTien xe, NguoiDung nguoiDung) {
         try (Connection kn = nguonKetNoi.moKetNoi()) {
-            kn.setAutoCommit(false);
+            moGiaoDich(kn);
             try {
                 ThongTinXe truoc = khoaVaDocXeDangGui(kn, xe.id());
                 String noiDung = noiDungSua(truoc, xe);
@@ -189,6 +241,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                     ps.setInt(4, xe.id());
                     ps.executeUpdate();
                 }
+                chanConGui(kn, xe, truoc.hoId());
                 nhatKyDao.ghi(kn, nguoiDung, ThaoTac.SUA_PHUONG_TIEN,
                         doiTuong(truoc.maCanHo(), xe.bienSo()), noiDung);
                 kn.commit();
@@ -304,7 +357,8 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                     throw new IllegalArgumentException(
                             "Phương tiện đã ngừng gửi trước đó.");
                 }
-                return new ThongTinXe(kq.getString("ma_can_ho"),
+                return new ThongTinXe(kq.getInt("ho_id"),
+                        kq.getString("ma_can_ho"),
                         LoaiPhuongTien.valueOf(kq.getString("loai")),
                         kq.getString("bien_so"),
                         kq.getDate("ngay_bat_dau").toLocalDate());
@@ -358,7 +412,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
                 ngayNgung == null ? null : ngayNgung.toLocalDate());
     }
 
-    private record ThongTinXe(String maCanHo, LoaiPhuongTien loai,
-            String bienSo, LocalDate ngayBatDau) {
+    private record ThongTinXe(int hoId, String maCanHo,
+            LoaiPhuongTien loai, String bienSo, LocalDate ngayBatDau) {
     }
 }

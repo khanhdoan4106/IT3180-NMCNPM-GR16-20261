@@ -22,6 +22,8 @@ class TamTruTamVangServiceTest {
     private static final NguoiDung QUAN_TRI = new NguoiDung(
             1, "admin", "Quản trị viên", VaiTro.QUAN_TRI);
 
+    private static final LocalDate NGAY_SINH = LocalDate.of(1990, 5, 10);
+
     private LoaiCuTru loaiCuTru = LoaiCuTru.TAM_TRU;
     private boolean chongNgay;
     private YeuCauKhaiBao daLuu;
@@ -46,6 +48,11 @@ class TamTruTamVangServiceTest {
         @Override
         public LoaiCuTru layLoaiCuTru(int nhanKhauId) {
             return loaiCuTru;
+        }
+
+        @Override
+        public LocalDate layNgaySinh(int nhanKhauId) {
+            return NGAY_SINH;
         }
 
         @Override
@@ -247,5 +254,44 @@ class TamTruTamVangServiceTest {
         assertEquals("Vui lòng chọn ngày kết thúc.",
                 loi.loiCua(TamTruTamVangService.O.DEN_NGAY));
         assertNull(daLuu);
+    }
+
+    @Test
+    void dotBatDauTruocNgaySinhBiTuChoiCaKhiThemVaSua() {
+        loaiCuTru = LoaiCuTru.THUONG_TRU;
+        String cau = "Ngày bắt đầu không được trước ngày sinh của người này.";
+        baoLoi(tamVang(NGAY_SINH.minusDays(1), NGAY_SINH.plusDays(9)), cau);
+        assertEquals(cau, loiKhiSua(tamVang(NGAY_SINH.minusDays(1),
+                NGAY_SINH.plusDays(9))));
+        service.themKhaiBao(tamVang(NGAY_SINH, NGAY_SINH.plusDays(9)));
+    }
+
+    @Test
+    void dotDaiHonNamNamThiHoiLaiChuKhongChan() {
+        loaiCuTru = LoaiCuTru.THUONG_TRU;
+        LocalDate tu = LocalDate.of(2026, 1, 1);
+        assertEquals(List.of(), service.kiemTra(null,
+                tamVang(tu, tu.plusYears(5))));
+        assertEquals("Đợt từ ngày 01/01/2026 đến ngày 02/01/2031 dài hơn 5 "
+                + "năm.", service.kiemTra(null, tamVang(tu,
+                        tu.plusYears(5).plusDays(1))).get(0).lyDo());
+        // Đang sửa mà giữ nguyên hai ngày thì không hỏi lại.
+        TamTruTamVang cu = new TamTruTamVang(3, 1, "A", null, "TAM_VANG",
+                null, tu, tu.plusYears(9), null, null);
+        assertEquals(List.of(), service.kiemTra(cu,
+                tamVang(tu, tu.plusYears(9))));
+        assertEquals(1, service.kiemTra(cu,
+                tamVang(tu, tu.plusYears(10))).size());
+        assertNull(daLuu);
+    }
+
+    @Test
+    void ghiChuLuuDangUnicodeDungSan() {
+        loaiCuTru = LoaiCuTru.THUONG_TRU;
+        service.themKhaiBao(new YeuCauKhaiBao(1, "TAM_VANG", null,
+                LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 9),
+                "Tha\u0306m nha\u0300", " Hue\u0302\u0301 "));
+        assertEquals("Thăm nhà", daLuu.lyDo());
+        assertEquals("Huế", daLuu.diaChiTamVang());
     }
 }

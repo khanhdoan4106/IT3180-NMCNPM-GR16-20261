@@ -2,6 +2,7 @@ package com.bluemoon.dao;
 
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhuongTien;
+import com.bluemoon.util.Ngay;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
@@ -29,6 +30,30 @@ public interface PhuongTienDao {
      * @return xe đang gửi nếu có
      */
     Optional<PhuongTien> timDangGuiTheoBienSo(String bienSo);
+
+    /**
+     * Xe cùng biển số ở hộ khác đã hẹn ngày ngừng nhưng còn gửi tới sau
+     * ngày cho trước. Ngừng đúng ngày đó thì không tính là còn gửi.
+     *
+     * @param bienSo biển số đã chuẩn hóa
+     * @param hoId hộ sắp gửi xe
+     * @param tuNgay ngày bắt đầu gửi mới
+     * @return xe còn gửi ở hộ khác nếu có
+     */
+    Optional<PhuongTien> conGuiOHoKhac(String bienSo, int hoId,
+            LocalDate tuNgay);
+
+    /**
+     * Câu báo khi xe còn gửi ở hộ khác.
+     *
+     * @param xe xe đã hẹn ngày ngừng
+     * @return câu báo có biển số, căn hộ và ngày
+     */
+    static String cauConGui(PhuongTien xe) {
+        return "Biển số " + xe.bienSo() + " còn gửi ở căn hộ "
+                + xe.maCanHo() + " đến hết ngày "
+                + Ngay.dinhDang(xe.ngayNgung()) + ".";
+    }
 
     /**
      * Đăng ký xe mới (AC-101), ghi nhật ký {@code THEM_PHUONG_TIEN}.

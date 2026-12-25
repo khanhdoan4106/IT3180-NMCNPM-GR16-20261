@@ -1,8 +1,11 @@
 package com.bluemoon.util;
 
+import com.bluemoon.service.CanHoi;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.stream.Collectors;
 import javafx.beans.InvalidationListener;
 import javafx.beans.binding.Bindings;
 import javafx.beans.value.ChangeListener;
@@ -275,6 +278,25 @@ public final class HopThoai {
     public static boolean hoiLai(String tieuDe, String noiDung,
             String chuNut, String chuNutKhong) {
         return hoi(tieuDe, noiDung, chuNut, chuNutKhong, "nut-chinh");
+    }
+
+    /**
+     * Hỏi lại những điều lạ trong dữ liệu vừa nhập, gộp trong một hộp.
+     *
+     * @param canHoi các điều cần hỏi; rỗng thì không hỏi
+     * @return {@code true} khi được lưu tiếp
+     */
+    public static boolean hoiLai(List<CanHoi> canHoi) {
+        if (canHoi.isEmpty()) {
+            return true;
+        }
+        boolean mot = canHoi.size() == 1;
+        return hoiLai(mot ? canHoi.get(0).cauHoi() : "Vẫn lưu thông tin này?",
+                canHoi.stream().map(c -> (mot ? "" : "• ") + c.lyDo())
+                        .collect(Collectors.joining("\n"))
+                        + (mot ? " " : "\n\n")
+                        + "Vui lòng kiểm tra lại trước khi lưu.",
+                "Vẫn lưu", "Sửa lại");
     }
 
     private static boolean hoi(String tieuDe, String noiDung, String chuNut,

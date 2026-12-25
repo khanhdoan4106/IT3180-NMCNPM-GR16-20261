@@ -36,6 +36,10 @@ public class PhuongTienService {
     private static final Pattern MAU_BIEN_SO =
             Pattern.compile("^[A-Z0-9]{5,15}$");
 
+    /** Có ít nhất một chữ và một số. */
+    private static final Pattern CO_CHU_VA_SO =
+            Pattern.compile("^(?=.*[A-Z])(?=.*[0-9])");
+
     private final PhuongTienDao dao;
 
     /**
@@ -83,15 +87,14 @@ public class PhuongTienService {
             LocalDate ngayBatDau) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
         kiemTraBatBuoc(hoId, loai, bienSo, ngayBatDau);
-        String bienChuan = chuanHoaVaKiemTraBienSo(bienSo);
-        kiemTraTrungBienSo(bienChuan, 0);
+        String bienChuan = kiemTraBienSo(0, hoId, bienSo, ngayBatDau);
 
         PhuongTien moi = new PhuongTien(
                 0, hoId, null, loai, bienChuan, ngayBatDau, null);
         try {
             return dao.them(moi, nguoiDung);
-        } catch (LoiCsdl loi) {
-            kiemTraTrungBienSo(bienChuan, 0);
+        } catch (LoiCsdl | IllegalArgumentException loi) {
+            kiemTraBienSo(0, hoId, bienSo, ngayBatDau);
             throw loi;
         }
     }
@@ -114,15 +117,14 @@ public class PhuongTienService {
                     "Vui lòng chọn phương tiện cần sửa.");
         }
         kiemTraBatBuoc(hoId, loai, bienSo, ngayBatDau);
-        String bienChuan = chuanHoaVaKiemTraBienSo(bienSo);
-        kiemTraTrungBienSo(bienChuan, id);
+        String bienChuan = kiemTraBienSo(id, hoId, bienSo, ngayBatDau);
 
         PhuongTien sua = new PhuongTien(
                 id, hoId, null, loai, bienChuan, ngayBatDau, null);
         try {
             return dao.capNhat(sua, nguoiDung);
-        } catch (LoiCsdl loi) {
-            kiemTraTrungBienSo(bienChuan, id);
+        } catch (LoiCsdl | IllegalArgumentException loi) {
+            kiemTraBienSo(id, hoId, bienSo, ngayBatDau);
             throw loi;
         }
     }
@@ -141,7 +143,7 @@ public class PhuongTienService {
             LocalDate ngayBatDau) {
         PhanQuyen.yeuCau(ManHinh.PHUONG_TIEN);
         kiemTraBatBuoc(hoId, loai, bienSo, ngayBatDau);
-        kiemTraTrungBienSo(chuanHoaVaKiemTraBienSo(bienSo), id);
+        kiemTraBienSo(id, hoId, bienSo, ngayBatDau);
     }
 
     /**
@@ -196,21 +198,38 @@ public class PhuongTienService {
         LoiNhapLieu.baoNeuCo(loi);
     }
 
-    private static String chuanHoaVaKiemTraBienSo(String bienSo) {
+    /**
+     * Kiểm dạng biển số, trùng với xe đang gửi, và xe cùng biển còn gửi ở
+     * hộ khác tới sau ngày bắt đầu mới. Xe đang sửa mà giữ nguyên biển số cũ
+     * thì không xét lại chữ và số.
+     *
+     * @return biển số đã chuẩn hóa
+     */
+    private String kiemTraBienSo(int id, int hoId, String bienSo,
+            LocalDate ngayBatDau) {
         String chuan = chuanHoaBienSo(bienSo);
         if (!MAU_BIEN_SO.matcher(chuan).matches()) {
-            throw new LoiNhapLieu(Map.of(O.BIEN_SO,
-                    "Biển số không hợp lệ (chỉ gồm chữ, số, 5–15 ký tự)."));
+            throw loiBienSo("Biển số không hợp lệ (chỉ gồm chữ, số, 5–15 ký "
+                    + "tự).");
+        }
+        Optional<PhuongTien> trung = dao.timDangGuiTheoBienSo(chuan);
+        if (trung.isPresent() && trung.get().id() != id) {
+            throw loiBienSo("Biển số " + chuan + " đang được căn hộ "
+                    + trung.get().maCanHo() + " gửi.");
+        }
+        if (trung.isEmpty() && !CO_CHU_VA_SO.matcher(chuan).find()) {
+            throw loiBienSo("Biển số phải có cả chữ và số, ví dụ "
+                    + "30A12345.");
+        }
+        Optional<PhuongTien> conGui = dao.conGuiOHoKhac(chuan, hoId,
+                ngayBatDau);
+        if (conGui.isPresent()) {
+            throw loiBienSo(PhuongTienDao.cauConGui(conGui.get()));
         }
         return chuan;
     }
 
-    private void kiemTraTrungBienSo(String bienChuan, int boQuaId) {
-        Optional<PhuongTien> trung = dao.timDangGuiTheoBienSo(bienChuan);
-        if (trung.isPresent() && trung.get().id() != boQuaId) {
-            throw new LoiNhapLieu(Map.of(O.BIEN_SO, "Biển số " + bienChuan
-                    + " đang được căn hộ " + trung.get().maCanHo()
-                    + " gửi."));
-        }
+    private static LoiNhapLieu loiBienSo(String cau) {
+        return new LoiNhapLieu(Map.of(O.BIEN_SO, cau));
     }
 }

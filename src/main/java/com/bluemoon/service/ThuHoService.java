@@ -11,9 +11,11 @@ import com.bluemoon.model.KhoanThuHo;
 import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.DocCsvThuHo;
 import com.bluemoon.util.DocCsvThuHo.DongTho;
 import com.bluemoon.util.ManHinh;
+import com.bluemoon.util.SoTien;
 import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
 import java.io.Reader;
@@ -27,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -173,8 +176,8 @@ public class ThuHoService {
         PhanQuyen.yeuCau(ManHinh.NHAP_THU_HO);
         try {
             List<DongTho> dongTho = DocCsvThuHo.doc(nguon);
-            String ten = tenTep == null || tenTep.isBlank()
-                    ? "thu-ho.csv" : tenTep.strip();
+            String ten = Objects.requireNonNullElse(ChuNhap.gon(tenTep),
+                    "thu-ho.csv");
             return kiemTraCacDong(ten, dongTho);
         } catch (IOException e) {
             throw new LoiNghiepVu("Không đọc được nội dung tệp CSV.");
@@ -348,7 +351,7 @@ public class ThuHoService {
             return null;
         }
         if (giaTri.compareTo(SO_TIEN_TOI_DA) > 0) {
-            loi.add("Số tiền tối đa 100.000.000 đ");
+            loi.add("Số tiền tối đa là " + SoTien.dinhDangDong(SO_TIEN_TOI_DA));
             return null;
         }
         return giaTri;

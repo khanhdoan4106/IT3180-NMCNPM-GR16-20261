@@ -34,6 +34,14 @@ public interface TamTruTamVangDao {
     LoaiCuTru layLoaiCuTru(int nhanKhauId);
 
     /**
+     * Ngày sinh của nhân khẩu, để chặn đợt bắt đầu trước khi người đó sinh.
+     *
+     * @param nhanKhauId định danh nhân khẩu
+     * @return ngày sinh, {@code null} nếu không có nhân khẩu này
+     */
+    LocalDate layNgaySinh(int nhanKhauId);
+
+    /**
      * Kiểm tra nhân khẩu đã có đợt nào chồng lên khoảng ngày cho trước.
      *
      * @param nhanKhauId định danh nhân khẩu

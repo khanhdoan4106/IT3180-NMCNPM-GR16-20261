@@ -21,6 +21,7 @@ import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.FormThuGon;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HomNay;
+import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.Ngay;
@@ -488,6 +489,10 @@ public class TamTruTamVangController {
                     lyDo,
                     diaChi);
 
+            if (!HopThoai.hoiLai(ttvService.kiemTra(dotDangSua == null ? null
+                    : dotDangSua.dot(), yc))) {
+                return;
+            }
             if (dotDangSua != null) {
                 int dotId = dotDangSua.dot().id();
                 if (!ttvService.suaKhaiBao(dotId, yc)) {

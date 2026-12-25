@@ -4,8 +4,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Objects;
 import javafx.application.Platform;
+import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.util.StringConverter;
 
@@ -153,20 +156,10 @@ public final class Ngay {
     public static boolean hopLe(DatePicker... cacO) {
         DatePicker saiDau = null;
         for (DatePicker o : cacO) {
-            if (o.isDisabled() || o.getParent() != null
-                    && !o.getParent().isVisible()) {
-                continue;
-            }
-            String chu = o.getEditor().getText();
-            String loi = loiCua(chu);
+            String loi = boQua(o) ? null : nhanChu(o);
             if (loi != null) {
                 LoiDuoiO.hien(o, loi);
                 saiDau = saiDau == null ? o : saiDau;
-                continue;
-            }
-            LocalDate ngay = boChuyenDoi().fromString(chu);
-            if (!Objects.equals(ngay, o.getValue())) {
-                o.setValue(ngay);
             }
         }
         if (saiDau != null) {
@@ -174,6 +167,46 @@ public final class Ngay {
             GiaoDienChung.cuonToi(saiDau.getParent());
         }
         return saiDau == null;
+    }
+
+    /**
+     * Như {@link #hopLe} nhưng trả câu báo về để gộp với lỗi của các ô khác,
+     * không hiện ngay.
+     *
+     * @param <K> kiểu tên ô
+     * @param cacO các ô của form; chỉ xét ô ngày đang hiện
+     * @return câu báo theo tên ô, rỗng khi mọi ngày đều đúng
+     */
+    public static <K> Map<K, String> loiCacO(
+            Map<K, ? extends Control> cacO) {
+        Map<K, String> loi = new LinkedHashMap<>();
+        cacO.forEach((ten, o) -> {
+            if (o instanceof DatePicker ngay && !boQua(ngay)) {
+                String cau = nhanChu(ngay);
+                if (cau != null) {
+                    loi.put(ten, cau);
+                }
+            }
+        });
+        return loi;
+    }
+
+    private static boolean boQua(DatePicker o) {
+        return o.isDisabled()
+                || o.getParent() != null && !o.getParent().isVisible();
+    }
+
+    /** Nhận chữ đang có trong ô; trả về câu báo khi chữ không phải ngày. */
+    private static String nhanChu(DatePicker o) {
+        String chu = o.getEditor().getText();
+        String loi = loiCua(chu);
+        if (loi == null) {
+            LocalDate ngay = boChuyenDoi().fromString(chu);
+            if (!Objects.equals(ngay, o.getValue())) {
+                o.setValue(ngay);
+            }
+        }
+        return loi;
     }
 
     /**

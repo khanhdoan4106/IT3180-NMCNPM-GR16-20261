@@ -8,11 +8,13 @@ import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.model.YeuCauLapPhieu;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -162,7 +164,8 @@ public class PhieuThuService {
     public static String kiemTraLyDo(String lyDo) {
         // Gộp xuống dòng thành dấu cách để lý do in gọn trên biên lai.
         String daCat = lyDo == null ? ""
-                : lyDo.replaceAll("\\s+", " ").strip();
+                : Objects.requireNonNullElse(
+                        ChuNhap.gon(lyDo.replaceAll("\\s+", " ")), "");
         if (daCat.isEmpty()) {
             throw new LoiNghiepVu("Vui lòng nhập lý do hủy phiếu.");
         }
@@ -211,20 +214,18 @@ public class PhieuThuService {
         if (tong.signum() > 0 && yc.hinhThuc() == null) {
             throw new LoiNghiepVu(LOI_THIEU_HINH_THUC);
         }
-        if (yc.nguoiNop() != null
-                && yc.nguoiNop().strip().length() > NGUOI_NOP_TOI_DA) {
+        String nguoiNop = ChuNhap.gon(yc.nguoiNop());
+        String ghiChu = ChuNhap.gon(yc.ghiChu());
+        if (nguoiNop != null && nguoiNop.length() > NGUOI_NOP_TOI_DA) {
             throw new LoiNghiepVu("Họ và tên người nộp tối đa "
                     + NGUOI_NOP_TOI_DA + " ký tự.");
         }
-        if (yc.ghiChu() != null
-                && yc.ghiChu().strip().length() > GHI_CHU_TOI_DA) {
+        if (ghiChu != null && ghiChu.length() > GHI_CHU_TOI_DA) {
             throw new LoiNghiepVu("Ghi chú tối đa " + GHI_CHU_TOI_DA
                     + " ký tự.");
         }
         // Giả định 30: phiếu chỉ gồm khoản 0 đ không thu tiền.
-        return tong.signum() == 0 && yc.hinhThuc() != null
-                ? new YeuCauLapPhieu(yc.hoId(), cacDong, null, yc.nguoiNop(),
-                        yc.ghiChu())
-                : yc;
+        return new YeuCauLapPhieu(yc.hoId(), cacDong,
+                tong.signum() == 0 ? null : yc.hinhThuc(), nguoiNop, ghiChu);
     }
 }

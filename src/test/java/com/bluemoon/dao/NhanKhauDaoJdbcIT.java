@@ -215,4 +215,55 @@ class NhanKhauDaoJdbcIT {
             throw LoiCsdl.tu(e);
         }
     }
+
+    private int taoHo(String ma) {
+        return hoDao.themHoGiaDinh(new YeuCauThemHo(ma, LoaiCanHo.CAN_HO, 1,
+                new BigDecimal("70.00"), null, LocalDate.now(), "Chu Ho",
+                LocalDate.of(1980, 1, 1), "NAM", "001"), quanTri);
+    }
+
+    /** Máy khác vừa cho hộ chuyển đi thì không thêm người vào hộ đó. */
+    @Test
+    void hoDaChuyenDiThiKhongThemDuocNguoi() throws SQLException {
+        int hoId = taoHo("A-101");
+        hoDao.chuyenDi(hoId, quanTri);
+
+        assertEquals("Hộ A-101 đã chuyển đi nên không thể thêm nhân khẩu. "
+                + "Vui lòng bấm “Tải lại”.", assertThrows(
+                        IllegalArgumentException.class,
+                        () -> dao.themNhanKhau(taoYeuCau(hoId, "Vo Chu Ho",
+                                "002"), quanTri)).getMessage());
+        assertEquals(1, demSoNhanKhau(hoId));
+    }
+
+    @Test
+    void matKetNoiLucCommitThiNhacKiemTraTruocKhiLuuLai()
+            throws SQLException {
+        int hoId = taoHo("A-101");
+        NguonDutMang mang = new NguonDutMang(nguon);
+        NhanKhauDaoJdbc daoDut = new NhanKhauDaoJdbc(mang);
+        YeuCauThemNhanKhau yc = taoYeuCau(hoId, "Be An", null);
+        for (NguonDutMang.Luc luc : List.of(NguonDutMang.Luc.TRUOC_COMMIT,
+                NguonDutMang.Luc.SAU_COMMIT)) {
+            mang.dut(luc, 0);
+            assertEquals("Chưa rõ nhân khẩu đã được lưu hay chưa. Vui lòng "
+                    + "bấm “Tải lại” và kiểm tra danh sách trước khi lưu "
+                    + "lại.", assertThrows(LoiCsdl.class,
+                            () -> daoDut.themNhanKhau(yc, quanTri))
+                            .getMessage());
+        }
+        assertEquals(2, demSoNhanKhau(hoId));
+
+        // Lỗi trước lúc commit thì chắc chắn chưa lưu, giữ câu báo cũ.
+        mang.dut(NguonDutMang.Luc.TRUOC_COMMIT, 1);
+        assertThrows(LoiCsdl.class, () -> daoDut.themNhanKhau(yc, quanTri));
+        assertEquals(LoaiLoiCsdl.KHONG_TOI_MAY_CHU.thongDiep(),
+                assertThrows(LoiCsdl.class,
+                        () -> daoDut.themNhanKhau(yc, quanTri)).getMessage());
+
+        // Đã commit, lỗi lúc đóng kết nối: người đã lưu xong.
+        mang.dut(NguonDutMang.Luc.LUC_DONG, 0);
+        assertTrue(daoDut.themNhanKhau(yc, quanTri) > 0);
+        assertEquals(3, demSoNhanKhau(hoId));
+    }
 }
