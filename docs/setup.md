@@ -233,6 +233,19 @@ có giữ nguyên. CSDL dựng mới từ `schema.sql` của bản này không c
 không cần chạy gì; từ v1.0.0 thì chạy `migration_v2.sql` một lần như mục
 trên.
 
+### v2.1.0: không đổi cấu trúc bảng
+
+`schema.sql`, `seed.sql` không đổi so với v2.0.1. CSDL đang dùng từ v2.0.0,
+v2.0.1 không cần chạy gì; từ v1.0.0 thì chạy `migration_v2.sql` một lần như
+mục "v2.0.0" ở trên. Chuyển từ v2.0.1 sang, trên từng máy:
+
+1. Đóng ứng dụng.
+2. Giải nén bản mới ra một thư mục mới, không giải nén đè lên bản cũ.
+3. Chép `config\db.properties` của bản cũ sang `config` của bản mới, cả
+   `thong-tin-thu-phi.properties` nếu có.
+4. Mở `BlueMoon.exe`: cuối màn đăng nhập phải ghi "Phiên bản 2.1.0". Đăng nhập
+   được, số ở Trang chính đúng thì mới xóa thư mục cũ.
+
 ## 8. Đóng gói bản chạy trên Windows
 
 Tạo thư mục có `BlueMoon.exe` để chạy trên máy không cài Java. Cần JDK 21 và
