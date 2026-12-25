@@ -36,7 +36,7 @@ class NgayTest {
         for (String chuoi : new String[] {null, "", "   "}) {
             IllegalArgumentException loi = assertThrows(
                     IllegalArgumentException.class, () -> Ngay.doc(chuoi));
-            assertTrue(loi.getMessage().startsWith("Nhập ngày"),
+            assertTrue(loi.getMessage().startsWith("Vui lòng nhập ngày"),
                     loi.getMessage());
         }
     }
@@ -80,8 +80,9 @@ class NgayTest {
     void ngayKhongCoThatCoCauBaoNeuDungChuDaGo() {
         for (String sai : new String[] {"30/02/1985", "32/13/2026",
                 "31/02/2026", "abc", "1/1/26x"}) {
-            assertEquals("Ngày “" + sai + "” không đúng. Nhập theo dạng "
-                    + "ngày/tháng/năm, ví dụ 05/09/2026.", Ngay.loiCua(sai));
+            assertEquals("Ngày “" + sai + "” không đúng. Vui lòng nhập theo "
+                    + "dạng ngày/tháng/năm, ví dụ "
+                    + "05/09/2026.", Ngay.loiCua(sai));
         }
         assertNull(Ngay.loiCua("29/02/2024"));
         assertNull(Ngay.loiCua(" 5/9/2026 "));

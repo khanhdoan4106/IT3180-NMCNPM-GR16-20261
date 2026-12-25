@@ -261,9 +261,8 @@ public final class GiaoDienChung {
     public static String cauBangTrong(String tuKhoa, String chuaCo,
             String donVi) {
         return tuKhoa == null || tuKhoa.isBlank() ? chuaCo
-                : "Không tìm thấy " + donVi + " nào khớp với “"
-                + tuKhoa.strip() + "”. Xóa chữ trong ô tìm kiếm để xem lại "
-                + "tất cả.";
+                : "Không tìm thấy " + donVi + " phù hợp với “" + tuKhoa.strip()
+                + "”. Xóa chữ trong ô tìm kiếm để xem lại tất cả.";
     }
 
     /**
@@ -456,6 +455,7 @@ public final class GiaoDienChung {
     private static void trangTri(Node nut) {
         if (nut instanceof Label nhan) {
             DauBatBuoc.gan(nhan);
+            ChiTietKyThuat.gan(nhan);
         } else if (nut instanceof PasswordField o) {
             XemMatKhau.gan(o);
         } else if (nut instanceof TextField o && o.getStyleClass()

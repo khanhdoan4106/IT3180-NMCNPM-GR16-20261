@@ -35,7 +35,7 @@
                      styleClass="nhan-ngang-o"/>
             <VBox spacing="4" HBox.hgrow="ALWAYS">
                 <ComboBox fx:id="oHo" prefWidth="360"
-                          promptText="Gõ mã căn hộ hoặc tên chủ hộ..."/>
+                          promptText="Mã căn hộ, chủ hộ"/>
             </VBox>
             <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
         </HBox>
@@ -49,7 +49,7 @@
                             <MotBuoc fx:id="buocQuy" so="2"
                                      ten="Khoản đóng góp"/>
                             <NutGiaiThich tieuDe="Ghi đóng góp tự nguyện"
-                                          noiDung="Để trống quỹ không ghi lần này.&#10;Nhập 0 nếu hộ không đóng.&#10;Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán."/>
+                                          noiDung="Quỹ nào không ghi lần này thì để trống.&#10;Nhập 0 nếu hộ không đóng góp.&#10;Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán."/>
                         </HBox>
                         <GridPane fx:id="luoiQuy" hgap="16" vgap="14">
                             <columnConstraints>
@@ -115,7 +115,7 @@
                 <Label fx:id="nhanTongThu" text="0 đ"
                        styleClass="so-quan-trong"/>
             </VBox>
-            <Button text="Nhập lại" onAction="#nhapLai"
+            <Button text="Xóa nội dung" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu đóng góp" onAction="#luu"
                     styleClass="nut-chinh" minWidth="-Infinity"/>

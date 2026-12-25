@@ -32,14 +32,14 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
 
     /** Câu báo khi hộ đã chuyển đi mà phiếu có dòng đóng góp. */
     public static final String LOI_HO_DA_CHUYEN_DI =
-            "Hộ đã chuyển đi chỉ thu các khoản còn nợ.";
+            "Hộ đã chuyển đi, chỉ thu các khoản còn nợ.";
 
     /** Số biên lai lớn nhất trong một năm (chk_bdbl_so_cuoi). */
     static final int SO_TOI_DA = 99999;
 
     /** Câu nhắc cuối mỗi lỗi khoản phải nộp (giả định 34). */
-    public static final String TRA_CUU_LAI = " Vui lòng tra cứu lại công "
-            + "nợ của hộ rồi thu.";
+    public static final String TRA_CUU_LAI = " Vui lòng tải lại công nợ của hộ "
+            + "rồi thu.";
 
     /**
      * Khóa một khoản phải nộp kèm tên khoản và tháng; chỉ khóa dòng
@@ -215,8 +215,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         }
         if (tong.compareTo(TONG_TOI_DA) > 0) {
             throw new IllegalStateException("Tổng tiền phiếu lớn hơn "
-                    + SoTien.dinhDangDong(TONG_TOI_DA)
-                    + ", không lưu được.");
+                    + SoTien.dinhDangDong(TONG_TOI_DA) + " nên không thể lưu.");
         }
         int phieuId = themPhieu(kn, yc, nguoiThu, nam, so, tong, thoiDiem);
         List<String> moTa = new ArrayList<>();
@@ -358,13 +357,13 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     + " đã hủy trước đó.");
         }
         if (chiPhieuCuaMinh && phieu.getInt("nguoi_thu") != nguoiHuy.id()) {
-            throw new IllegalStateException("Phiếu " + soBienLai + " do "
-                    + "người khác lập. Thủ quỹ chỉ hủy được phiếu do mình "
-                    + "lập; hãy nhờ Quản trị viên.");
+            throw new IllegalStateException("Phiếu " + soBienLai + " do người "
+                    + "khác lập. Thủ quỹ chỉ có thể hủy phiếu do mình lập. Vui "
+                    + "lòng nhờ Quản trị viên.");
         }
         if (!phieu.getBoolean("trong_ngay")) {
-            throw new IllegalStateException("Phiếu " + soBienLai + " không "
-                    + "lập trong hôm nay nên không hủy được.");
+            throw new IllegalStateException("Phiếu " + soBienLai + " không lập "
+                    + "trong hôm nay nên không thể hủy.");
         }
     }
 
@@ -561,7 +560,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         }
     }
 
-    /** Vd "Quỹ vì người nghèo 50.000 đ", "Quỹ khuyến học 0 đ (không đóng)". */
+    /** Vd "Quỹ vì người nghèo 50.000 đ", "Quỹ khuyến học 0 đ (không đóng góp)".
+     */
     private static String moTaDong(Connection kn, DongPhieuThu d)
             throws SQLException {
         String ten;
@@ -573,7 +573,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         }
         String mt = ten + " " + SoTien.dinhDangDong(d.soTien());
         return d.laDongGop() && d.soTien().signum() == 0
-                ? mt + " (không đóng)" : mt;
+                ? mt + " (không đóng góp)" : mt;
     }
 
     private static String noiDung(List<String> moTa, BigDecimal tong,

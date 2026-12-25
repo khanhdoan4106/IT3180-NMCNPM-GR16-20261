@@ -31,8 +31,8 @@ class DieuHuongTest {
     /** US-022: câu báo khi vai trò không được mở màn hình. */
     @Test
     void cauBaoKhiKhongCoQuyenMoMan() {
-        assertEquals("Tài khoản Thủ quỹ không được mở “Hộ gia đình”. "
-                + "Đã về Trang chính.", DieuHuong.cauKhongCoQuyen(
+        assertEquals("Tài khoản Thủ quỹ không có quyền mở “Hộ gia đình”. Đã về "
+                + "“Trang chính”.", DieuHuong.cauKhongCoQuyen(
                         ManHinh.HO_GIA_DINH, VaiTro.THU_QUY));
     }
 

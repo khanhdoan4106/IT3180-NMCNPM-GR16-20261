@@ -132,8 +132,8 @@ public final class DieuHuong {
      * @return câu báo tiếng Việt
      */
     static String cauKhongCoQuyen(ManHinh manHinh, VaiTro vaiTro) {
-        return "Tài khoản " + vaiTro.getTen() + " không được mở “"
-                + manHinh.getTen() + "”. Đã về Trang chính.";
+        return "Tài khoản " + vaiTro.getTen() + " không có quyền mở “"
+                + manHinh.getTen() + "”. Đã về “Trang chính”.";
     }
 
     private static Label baoKhongCoQuyen(ManHinh manHinh, VaiTro vaiTro) {

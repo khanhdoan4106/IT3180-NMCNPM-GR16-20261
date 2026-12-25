@@ -276,8 +276,8 @@ class ChotCongNoServiceTest {
 
         assertEquals(0, kq.soKhoanTaoMoi());
         assertEquals(0, phaiNopDao.soLanGhi);
-        assertEquals(List.of("Không có hộ nào đang ở trong tháng 11/2026 "
-                + "để chốt."), kq.danhSachCanhBao());
+        assertEquals(List.of("Không có hộ nào được tạo khoản phải nộp "
+                + "tháng 11/2026."), kq.danhSachCanhBao());
     }
 
     @Test
@@ -434,7 +434,7 @@ class ChotCongNoServiceTest {
             LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                     () -> service.suaSoTien(id, new BigDecimal("362499"),
                             lyDo));
-            assertEquals("Giảm số tiền phải nộp thì phải ghi lý do.",
+            assertEquals("Vui lòng ghi lý do khi giảm số tiền phải nộp.",
                     loi.loiCua(ChotCongNoService.O.GHI_CHU));
         }
         assertEquals(nhatKyTruoc, phaiNopDao.nhatKy.size());
@@ -837,8 +837,8 @@ class ChotCongNoServiceTest {
             String bienLai = daThu.get(phaiNopId);
             if (bienLai != null) {
                 throw new IllegalStateException(
-                        "Khoản phải nộp đã có thanh toán (phiếu "
-                        + bienLai + "). Vui lòng hủy phiếu thu trước khi sửa.");
+                        "Khoản này đã thu ở phiếu " + bienLai + " nên không "
+                        + "thể sửa. Vui lòng hủy phiếu thu trước.");
             }
             for (int i = 0; i < luu.size(); i++) {
                 PhaiNop truoc = luu.get(i);

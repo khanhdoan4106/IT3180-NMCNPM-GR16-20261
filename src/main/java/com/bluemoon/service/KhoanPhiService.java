@@ -250,7 +250,7 @@ public class KhoanPhiService {
         }
         if (cachTinh == CachTinhPhi.THEO_DIEN_TICH) {
             loi.put(O.CACH_TINH,
-                    "Khoản tự nguyện không áp dụng tính theo diện tích.");
+                    "Khoản tự nguyện không thể tính theo diện tích.");
             return;
         }
         if (cachTinh == CachTinhPhi.CO_DINH_THEO_HO) {
@@ -373,13 +373,13 @@ public class KhoanPhiService {
 
         if (kp.loai() != LoaiKhoanPhi.BAT_BUOC) {
             throw new LoiNghiepVu(
-                    "Chỉ được sửa đơn giá cho khoản thu bắt buộc.");
+                    "Chỉ có thể đổi đơn giá của khoản bắt buộc.");
         }
         if (kp.cachTinh() == CachTinhPhi.THU_HO
                 || kp.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
                 || kp.cachTinh() == CachTinhPhi.KHONG_CO_DINH) {
             throw new LoiNghiepVu(
-                    "Khoản thu này không áp dụng cập nhật đơn giá.");
+                    "Không thể đổi đơn giá của khoản này.");
         }
 
         String donVi = donVi(kp.cachTinh());

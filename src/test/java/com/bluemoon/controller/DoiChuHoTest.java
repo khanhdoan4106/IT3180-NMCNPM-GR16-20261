@@ -23,8 +23,8 @@ class DoiChuHoTest {
     @Test
     void conThanhVienKhacThiNhacXemLaiQuanHe() {
         assertEquals("Đã đổi chủ hộ A0601 thành Lê An. Quan hệ của 2 thành "
-                + "viên khác vẫn ghi theo chủ hộ cũ (Lê Bình); hãy xem lại "
-                + "và sửa cho đúng.", NhanKhauController.cauDaDoiChuHo(
+                + "viên khác vẫn ghi theo chủ hộ cũ (Lê Bình). Vui lòng kiểm "
+                + "tra và sửa lại.", NhanKhauController.cauDaDoiChuHo(
                         "A0601", "Lê An", "Lê Bình", 2));
         assertEquals("Đã đổi chủ hộ A0601 thành Lê An.",
                 NhanKhauController.cauDaDoiChuHo("A0601", "Lê An",

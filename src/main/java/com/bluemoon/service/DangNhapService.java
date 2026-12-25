@@ -27,9 +27,9 @@ public class DangNhapService {
     }
 
     /** Câu báo trên màn đăng nhập khi đang dùng thì tài khoản bị khóa. */
-    public static final String BI_KHOA_KHI_DANG_DUNG = "Tài khoản của bạn "
-            + "vừa bị khóa nên đã được đăng xuất. Liên hệ Quản trị viên để "
-            + "được mở lại.";
+    public static final String BI_KHOA_KHI_DANG_DUNG = "Tài khoản của bạn vừa "
+            + "bị khóa nên đã được đăng xuất. Vui lòng liên hệ Quản trị viên "
+            + "để mở khóa.";
 
     /** Các ô của màn đăng nhập. */
     public enum O {
@@ -47,8 +47,8 @@ public class DangNhapService {
             "Tên đăng nhập hoặc mật khẩu không đúng.";
 
     /** Tài khoản bị khóa (hoat_dong = false, giả định 18). */
-    public static final String BI_KHOA = "Tài khoản này đã bị khóa. "
-            + "Liên hệ Quản trị viên để được mở lại.";
+    public static final String BI_KHOA = "Tài khoản này đã bị khóa. Vui lòng "
+            + "liên hệ Quản trị viên để mở khóa.";
 
     /**
      * Chuỗi băm giả: khi không có tên đăng nhập vẫn kiểm tra mật khẩu với

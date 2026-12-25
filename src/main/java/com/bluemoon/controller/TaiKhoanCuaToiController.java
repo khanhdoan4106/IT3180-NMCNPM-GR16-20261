@@ -125,7 +125,7 @@ public class TaiKhoanCuaToiController {
         try {
             if (taiKhoanService.capNhatThongTin(hoTen.getText(),
                     soDienThoai.getText()) == null) {
-                hienThongBao(thongBaoThongTin, "Không có gì thay đổi.",
+                hienThongBao(thongBaoThongTin, "Chưa có thay đổi nào để lưu.",
                         KIEU_CANH_BAO);
                 return;
             }

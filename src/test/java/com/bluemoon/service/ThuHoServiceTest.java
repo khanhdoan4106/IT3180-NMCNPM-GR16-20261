@@ -135,7 +135,7 @@ class ThuHoServiceTest {
         assertTrue(dongTheoSo(kq, 2).hopLe());
         assertLoiChua(kq, 3, "A9999");
         assertLoiChua(kq, 4, "GAS");
-        assertLoiChua(kq, 5, "MM/yyyy");
+        assertLoiChua(kq, 5, "sai dạng");
         assertLoiChua(kq, 6, "chưa chốt");
         assertLoiChua(kq, 7, "không dấu chấm");
         assertLoiChua(kq, 8, "lớn hơn 0");
@@ -384,9 +384,8 @@ class ThuHoServiceTest {
                 String ghiChu, NguoiDung nguoiSua, TaoNhatKySua taoNhatKy) {
             if (bienLaiDaThu != null) {
                 throw new IllegalStateException(
-                        "Khoản phải nộp đã có thanh toán (phiếu "
-                        + bienLaiDaThu
-                        + "). Vui lòng hủy phiếu thu trước khi sửa.");
+                        "Khoản này đã thu ở phiếu " + bienLaiDaThu + " nên "
+                        + "không thể sửa. Vui lòng hủy phiếu thu trước.");
             }
             banGhi = new PhaiNop(banGhi.id(), banGhi.dotThuId(), banGhi.hoId(),
                     banGhi.maCanHo(), banGhi.tenChuHo(), banGhi.khoanPhiId(),

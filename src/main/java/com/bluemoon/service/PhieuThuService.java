@@ -194,7 +194,7 @@ public class PhieuThuService {
         for (DongPhieuThu d : cacDong) {
             BigDecimal soTien = d.soTien();
             if (soTien == null || soTien.signum() < 0) {
-                throw new LoiNghiepVu("Số tiền không được để trống hay âm.");
+                throw new LoiNghiepVu("Số tiền không được để trống hoặc âm.");
             }
             if (soTien.stripTrailingZeros().scale() > 0) {
                 throw new LoiNghiepVu("Số tiền tính theo đồng, không có số "
@@ -213,7 +213,7 @@ public class PhieuThuService {
         }
         if (yc.nguoiNop() != null
                 && yc.nguoiNop().strip().length() > NGUOI_NOP_TOI_DA) {
-            throw new LoiNghiepVu("Họ tên người nộp tối đa "
+            throw new LoiNghiepVu("Họ và tên người nộp tối đa "
                     + NGUOI_NOP_TOI_DA + " ký tự.");
         }
         if (yc.ghiChu() != null

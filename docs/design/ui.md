@@ -106,8 +106,8 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   (`phan-form`) phía trên danh sách, trong cùng khung. Hai thanh kết thay nhau:
   `ketDanhSach` (nút của dòng đang chọn, nút mở form) và `ketForm` (nút hủy,
   nút "Lưu …"). Form dài chia nhóm ô (`nhom-o`) có tiêu đề nhỏ: Thông tin
-  chính, Giấy tờ, Cư trú, Khác. Lưu lỗi thì form vẫn mở; lưu xong hoặc bấm "Hủy thêm",
-  "Hủy sửa" thì thu lại. Dùng `FormThuGon`.
+  chính, Giấy tờ, Cư trú, Khác. Lưu lỗi thì form vẫn mở; lưu xong hoặc bấm "Hủy"
+  thì thu lại. Dùng `FormThuGon`.
 - Bảng: ô không có giá trị hiện "–" (`CotBang.O_TRONG`), ô trống luôn xếp ở
   cuối. Cột đang xếp chừa thêm chỗ cho mũi tên, thôi xếp thì về bề rộng cũ.
   Bề rộng cột chung xem bảng ở mục [Nút và ô nhập](#nút-và-ô-nhập).
@@ -148,15 +148,15 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 | Màn | Mở ra thấy |
 |---|---|
 | Trang chính, Quản trị viên | Số hộ, số người (đang tạm vắng, tạm trú bấm được), đã thu, còn nợ, biểu đồ |
-| Trang chính, Thủ quỹ | Tôi thu hôm nay, đã thu, còn nợ, hộ chưa đóng đủ; bảng Hộ cần thu, Phiếu tôi vừa lập; 1366×768 thấy đủ không cuộn, biểu đồ nằm dưới |
+| Trang chính, Thủ quỹ | Tôi đã thu hôm nay, đã thu, còn nợ, hộ chưa nộp đủ; bảng Hộ cần thu, Phiếu tôi lập gần đây; 1366×768 thấy đủ không cuộn, biểu đồ nằm dưới |
 | Nhân khẩu | Mọi người đang ở, theo căn hộ, chủ hộ đứng trước; số người loại Tạm trú chưa có đợt còn hạn, bấm để lọc |
 | Tạm trú, tạm vắng | Các đợt của cả tòa nhà, sắp hết hạn lên đầu |
-| Danh mục khoản thu | Khoản đang thu trước khoản đã đóng, khoản có đơn giá đứng đầu; chọn sẵn dòng đầu |
+| Danh mục khoản thu | Khoản đang thu trước khoản đã ngừng thu, khoản có đơn giá đứng đầu; chọn sẵn dòng đầu |
 | Tra cứu phí | Hộ còn nợ trước, công nợ cả tòa nhà ở bên phải |
 | Thu khoản bắt buộc | Hộ còn nợ, nợ nhiều tháng trước; bấm để chọn hộ |
 | Phiếu thu, Báo cáo thu | Tháng này, hoặc tháng gần nhất có phiếu |
 | Chốt công nợ | Tháng chưa chốt thì hiện các tháng đã chốt gần đây |
-| Nhập thu hộ | Các kỳ đã nhập ở dưới khung chọn tệp |
+| Nhập thu hộ | Các tháng đã nhập ở dưới khung chọn tệp |
 | Hộ nợ đọng | Mức 3 tháng, chọn sẵn dòng đầu; hai số Nợ từ 3 tháng, Nợ 1–2 tháng bấm để lọc; trống thì có nút xem mức 1 tháng |
 
 ## Khung liền
@@ -174,7 +174,7 @@ mảnh và nền nhạt. Từ trên xuống:
 | Thanh kết | `thanh-ket` | Trái: tổng tiền hoặc tình trạng; phải: nút chính. Nằm ngoài vùng cuộn nên luôn thấy |
 
 - Danh sách cạnh chi tiết thì bớt cột đã có ở chi tiết, không cuộn ngang.
-  Cột trạng thái bị ẩn thì dòng cần chú ý ("Đã hủy", "Đã khóa", "Chưa đóng")
+  Cột trạng thái bị ẩn thì dòng cần chú ý ("Đã hủy", "Đã khóa", "Chưa nộp")
   có nhãn nhỏ dưới chữ (`CotBang.hienDuNoiDung`). Tiền và số biên lai luôn một
   dòng, cột tiền từ 142.
 - Mỗi phần chỉ một thanh cuộn: hoặc bảng cuộn, hoặc cả phần chi tiết cuộn.
@@ -224,9 +224,9 @@ biến ở `.root` trong CSS; không viết thẳng mã màu vào từng màn.
 | lỗi | `#B91C1C` trên `#FDECEC` | Thông báo lỗi, nợ từ 3 tháng |
 | thành công | `#166534` trên `#E6F4EC` | Thông báo; chấm của trạng thái bình thường (chữ phụ, không nền) |
 | cảnh báo | `#8A4B08` trên `#FFF3DC` | Thông báo, nhãn trễ hạn, sắp hết hạn, chưa đủ |
-| trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã đóng, Đã khóa, Đã hủy, Đã ngừng, Đã chuyển đi |
+| trung tính | `#526077` trên `#EEF1F6` | Nhãn Đã ngừng thu, Đã khóa, Đã hủy, Đã ngừng, Đã chuyển đi |
 | thanh cuộn | `#71809B` | Tay kéo của thanh cuộn trang, bảng (menu dùng màu chữ menu) |
-| cam dịu | `#C97A2B` | Phần còn nợ, còn thiếu của biểu đồ; chữ cam dùng màu cảnh báo |
+| cam dịu | `#C97A2B` | Phần còn nợ của biểu đồ; chữ cam dùng màu cảnh báo |
 | màu chính nhạt | `#B4C6FA` | Phần phải thu ở thanh ngang, nằm dưới phần đã thu; hình lớn khi bảng trống |
 | xanh ngọc / đậm | `#0E9384` / `#0B6B60` trên `#E3F5F2` | Chuyển khoản: cột, chú giải, thanh tỷ trọng / biểu tượng trên nền ô |
 | nền ô biểu tượng | `#EAF0FF`, chữ `#1B3798` | Ô biểu tượng của số tổng, thẻ mã căn hộ |
@@ -262,16 +262,16 @@ màu nằm một chỗ ở `util/MucDo`, màn hình không tự so số.
 
 | Màu | Dùng cho |
 |---|---|
-| Đỏ | Nợ từ 3 tháng, còn thiếu của tháng đã quá hạn, dòng có lỗi |
-| Cam | Nợ 1–2 tháng, sắp hết hạn, trễ hạn, chưa chốt; phần còn nợ, còn thiếu của biểu đồ |
+| Đỏ | Nợ từ 3 tháng, còn nợ của tháng đã quá hạn, dòng có lỗi |
+| Cam | Nợ 1–2 tháng, sắp hết hạn, trễ hạn, chưa chốt; phần còn nợ của biểu đồ |
 | Xanh dương | Biểu tượng của thẻ, mục đang chọn, đang tạm trú, đang tạm vắng; phần đã thu của biểu đồ, thanh tỷ lệ |
 | Xanh ngọc | Chỉ cho chuyển khoản |
-| Chữ phụ, chấm xanh lá | Trạng thái bình thường: đang ở, còn hiệu lực, đã đóng tiền |
-| Xám | Đã đóng đợt, đã khóa, đã hủy, đã ngừng, đã chuyển đi |
+| Chữ phụ, chấm xanh lá | Trạng thái bình thường: đang ở, còn hiệu lực, đã nộp tiền |
+| Xám | Đã ngừng thu, đã khóa, đã hủy, đã ngừng, đã chuyển đi |
 
 - Màu không đứng một mình: luôn có chữ hoặc số bên cạnh.
 - **Đỏ mỗi màn chỉ ở một chỗ.** Trang chính: dòng số hộ nợ từ 3 tháng ở thẻ Còn
-  nợ. Hộ nợ đọng: nhãn số tháng nợ. Thống kê theo khoản thu: số Còn thiếu ở dải
+  nợ. Hộ nợ đọng: nhãn số tháng nợ. Thống kê theo khoản thu: số Còn nợ ở dải
   số. Số tiền dùng màu chữ thường, đậm. Dấu `*`, câu lỗi dưới ô nhập và nút nguy
   hiểm không tính vào quy tắc này.
 - "Quá hạn" ở phần chi tiết là chữ phụ. Riêng thông báo phí giữ mẫu in.
@@ -306,7 +306,7 @@ nhau theo một thứ tự, có số trên đầu. Ô chú giải cùng màu v�
 | Cam dịu / bề mặt; dòng rê chuột | 3,33; 3,00 |
 | Màu chính (đã thu) / màu chính nhạt (phải thu) | 3,21 |
 
-Màu chính nhạt chỉ đạt 1,69 trên bề mặt nên không đứng một mình: số còn thiếu ghi
+Màu chính nhạt chỉ đạt 1,69 trên bề mặt nên không đứng một mình: số còn nợ ghi
 bằng chữ ở cuối thanh.
 
 | Chữ có nghĩa / nền (cần ≥ 4,5) | Tỷ lệ |
@@ -322,14 +322,14 @@ bằng chữ ở cuối thanh.
 |---|---|
 | Trang chính, hai vai trò | Dòng đỏ số hộ nợ từ 3 tháng ở thẻ Còn nợ |
 | Hộ nợ đọng | Nhãn số tháng nợ |
-| Thống kê theo khoản thu | Số Còn thiếu ở dải số |
+| Thống kê theo khoản thu | Số Còn nợ ở dải số |
 | Báo cáo thu | Tổng đã nhận ở dải số |
 | Chốt công nợ | Nhãn Chưa chốt |
 | Tra cứu phí | Số hộ nợ từ 3 tháng ở phần công nợ cả tòa nhà |
 | Thu khoản bắt buộc | Chưa chọn hộ: nhãn số tháng nợ; đã chọn: Tổng phiếu |
 | Đóng góp tự nguyện | Tổng lần này ở thanh kết |
 | Phiếu thu, xem trước biên lai | Tổng tiền của phiếu |
-| Thông báo phí | Tổng cần đóng |
+| Thông báo phí | Tổng phải nộp |
 | Nhập thu hộ | Nhãn Lỗi của dòng sai |
 | Tạm trú, tạm vắng | Nhãn Sắp hết hạn ở cột Trạng thái |
 | Nhân khẩu, Báo cáo nhân khẩu | Số người ở dải số |
@@ -472,6 +472,17 @@ Ba biểu đồ vẽ chung một nền (`util/BieuDoTruc`): cột cạnh nhau (`
 - Mọi chữ người dùng thấy (nhãn, nút, thông báo, tiêu đề cột) bằng **tiếng
   Việt có dấu**; dùng đúng tên trong [thuật ngữ](../thuat-ngu.md) (vd "Thủ
   quỹ", không viết "Nhân viên thu phí").
+- Một nghĩa một cách gọi (`CauChuTest` kiểm từ mã nguồn):
+  - Tiền thì "nộp", "chưa nộp", "còn nợ", "phải nộp"; "đóng" chỉ dùng cho đóng
+    khoản thu, đóng hộp thoại. Quỹ tự nguyện thì "đóng góp".
+  - Kỳ thu gọi là "tháng". Tiêu đề cột ghi "Căn hộ" ở cả màn hình và Excel, ô
+    nhập ghi "Mã căn hộ".
+  - "Hệ thống", không ghi "phần mềm". "Vui lòng" dùng cho lỗi và yêu cầu, một
+    lần trong một thông báo; không dùng "Hãy", "Đừng".
+  - "Không thể" khi hệ thống không cho làm; "chưa" khi sẽ làm được sau.
+  - Nút đang tắt: "Chọn một … trong bảng để tiếp tục."
+  - Tên nút, tab, màn hình được nhắc trong câu đặt trong “ ” và khớp từng chữ với
+    tên thật. Khoảng số dùng "–".
 - Nút hộp thoại: "Đồng ý", "Hủy", "Đóng"; nút làm việc nguy hiểm ghi rõ
   việc đó ("Hủy phiếu", không chỉ "Đồng ý"). Việc khó hoặc không hoàn tác được
   hỏi bằng `HopThoai.xacNhan` (nút nguy hiểm); thu tiền, lưu thay đổi hỏi bằng
@@ -479,6 +490,10 @@ Ba biểu đồ vẽ chung một nền (`util/BieuDoTruc`): cột cạnh nhau (`
 - Bỏ trống ô bắt buộc: "Vui lòng nhập …" với ô gõ chữ, "Vui lòng chọn …" với
   danh sách, ngày. Câu lỗi nằm ngay dưới ô, ô viền đỏ, con trỏ về ô sai đầu
   tiên (`LoiDuoiO`).
+- Lỗi máy chủ dữ liệu: câu chính chỉ nói chuyện gì xảy ra và việc cần làm. Tên
+  tệp, câu lệnh, mã lỗi nằm trong mục "Chi tiết kỹ thuật" thu gọn ngay dưới câu
+  (`ChiTietKyThuat`, tự gắn cho mọi nhãn). Lỗi cấu hình không khuyên thử lại.
+  Không đưa mật khẩu, chuỗi kết nối vào chi tiết (`LoaiLoiCsdl`, `LoiCsdl`).
 - Thông báo lỗi nói rõ sai ở đâu và cách sửa, không hiện mã lỗi hay chữ
   tiếng Anh của hệ thống (vd "Ngày kết thúc không được trước ngày bắt
   đầu").
@@ -492,7 +507,7 @@ Ba biểu đồ vẽ chung một nền (`util/BieuDoTruc`): cột cạnh nhau (`
 - Ngày dạng `dd/MM/yyyy`; ô ngày trống có gợi ý "ngày/tháng/năm".
 - Bảng trống nói vì sao trống và làm gì tiếp: chưa có dữ liệu ("Chưa có hộ
   nào đang ở. Nhập thông tin ở trên rồi bấm “Lưu hộ gia đình”.") khác với
-  không tìm thấy ("Không tìm thấy hộ nào khớp với “zzz”. Xóa chữ trong ô tìm
+  không tìm thấy ("Không tìm thấy hộ phù hợp với “zzz”. Xóa chữ trong ô tìm
   kiếm để xem lại tất cả."). Dùng `GiaoDienChung.cauBangTrong`.
 - Không đọc được dữ liệu thì bảng ghi "Chưa tải được dữ liệu. Bấm “Tải lại” để
   thử lại." (`CotBang.chuaTaiDuoc`), không ghi "Chưa có…"; tải lại được thì mất.

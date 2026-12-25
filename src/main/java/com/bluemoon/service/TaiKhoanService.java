@@ -27,6 +27,9 @@ import java.util.regex.Pattern;
  */
 public class TaiKhoanService {
 
+    private static final String KHONG_THAY = "Không tìm thấy tài khoản đang "
+            + "đăng nhập. Vui lòng đăng nhập lại.";
+
     /** Các ô trên màn Tài khoản, theo thứ tự trên màn hình. */
     public enum O {
         /** Tên đăng nhập. */
@@ -77,11 +80,11 @@ public class TaiKhoanService {
 
     private static final String QUAN_LY_CHI_QUAN_TRI =
             "Chỉ Quản trị viên được quản lý tài khoản.";
-    private static final String CON_MOT_QUAN_TRI = "Phải còn ít nhất một "
-            + "Quản trị viên đang hoạt động. Thêm hoặc mở khóa một Quản "
-            + "trị viên khác trước.";
+    private static final String CON_MOT_QUAN_TRI = "Hệ thống phải có ít nhất "
+            + "một Quản trị viên đang hoạt động. Vui lòng thêm hoặc mở khóa "
+            + "một Quản trị viên khác trước.";
     private static final String KHONG_CON_TAI_KHOAN = "Không tìm thấy tài "
-            + "khoản này. Tải lại danh sách rồi thử lại.";
+            + "khoản này. Vui lòng mở lại màn “Tài khoản” rồi thử lại.";
 
     private final TaiKhoanDao taiKhoanDao;
     private final UnaryOperator<String> bamMatKhau;
@@ -158,7 +161,7 @@ public class TaiKhoanService {
                 bamMatKhau.apply(mk));
         if (!taiKhoanDao.them(taiKhoan, nguoiThucHien)) {
             throw new LoiNhapLieu(Map.of(O.TEN_DANG_NHAP, "Tên đăng nhập “"
-                    + ten + "” đã có người dùng. Chọn tên khác."));
+                    + ten + "” đã có người dùng. Vui lòng chọn tên khác."));
         }
         return taiKhoan;
     }
@@ -174,7 +177,7 @@ public class TaiKhoanService {
     public TaiKhoan taiKhoanCuaToi() {
         int id = nguoiDangNhap().id();
         return taiKhoanDao.timTheoId(id).orElseThrow(
-                () -> new IllegalStateException("Không có tài khoản " + id));
+                () -> new IllegalStateException(KHONG_THAY));
     }
 
     /**
@@ -212,8 +215,7 @@ public class TaiKhoanService {
         }
         if (!taiKhoanDao.capNhatThongTin(nguoiDung.id(), hoTenGon,
                 soMoi, nguoiDung)) {
-            throw new IllegalStateException(
-                    "Không có tài khoản " + nguoiDung.id());
+            throw new IllegalStateException(KHONG_THAY);
         }
         NguoiDung moi = new NguoiDung(nguoiDung.id(),
                 nguoiDung.tenDangNhap(), hoTenGon, nguoiDung.vaiTro());
@@ -262,7 +264,7 @@ public class TaiKhoanService {
                     "Mật khẩu hiện tại không đúng."));
         }
         if (!taiKhoanDao.doiMatKhau(id, bamMatKhau.apply(moi), nguoiDung)) {
-            throw new IllegalStateException("Không có tài khoản " + id);
+            throw new IllegalStateException(KHONG_THAY);
         }
     }
 
@@ -296,11 +298,11 @@ public class TaiKhoanService {
     public TaiKhoan doiVaiTro(int id, VaiTro vaiTro) {
         NguoiDung toi = chiQuanTriVien(QUAN_LY_CHI_QUAN_TRI);
         if (vaiTro == null) {
-            throw new LoiNghiepVu("Chọn vai trò mới.");
+            throw new LoiNghiepVu("Vui lòng chọn vai trò mới.");
         }
         if (id == toi.id()) {
-            throw new LoiNghiepVu("Không tự đổi vai trò của chính mình. "
-                    + "Nhờ một Quản trị viên khác đổi giúp.");
+            throw new LoiNghiepVu("Không thể tự đổi vai trò của tài khoản đang "
+                    + "sử dụng. Vui lòng nhờ một Quản trị viên khác.");
         }
         TaiKhoan taiKhoan = timTaiKhoan(id);
         if (taiKhoan.vaiTro() == vaiTro) {
@@ -328,7 +330,7 @@ public class TaiKhoanService {
     public TaiKhoan khoaTaiKhoan(int id, boolean khoa) {
         NguoiDung toi = chiQuanTriVien(QUAN_LY_CHI_QUAN_TRI);
         if (khoa && id == toi.id()) {
-            throw new LoiNghiepVu("Không tự khóa tài khoản đang dùng.");
+            throw new LoiNghiepVu("Không thể tự khóa tài khoản đang sử dụng.");
         }
         TaiKhoan taiKhoan = timTaiKhoan(id);
         if (taiKhoan.hoatDong() != khoa) {
@@ -355,8 +357,8 @@ public class TaiKhoanService {
     public String datLaiMatKhau(int id) {
         NguoiDung toi = chiQuanTriVien(QUAN_LY_CHI_QUAN_TRI);
         if (id == toi.id()) {
-            throw new LoiNghiepVu("Đổi mật khẩu của mình ở tab “Tài khoản "
-                    + "của tôi”.");
+            throw new LoiNghiepVu("Vui lòng đổi mật khẩu của mình ở tab “Tài "
+                    + "khoản của tôi”.");
         }
         timTaiKhoan(id);
         String matKhauTam = sinhMatKhauTam();
@@ -404,10 +406,10 @@ public class TaiKhoanService {
 
     private static void kiemHoTen(String hoTen, Map<O, String> loi) {
         if (hoTen.isEmpty()) {
-            loi.put(O.HO_TEN, "Vui lòng nhập họ tên người dùng.");
+            loi.put(O.HO_TEN, "Vui lòng nhập họ và tên người dùng.");
         } else if (hoTen.length() > HO_TEN_TOI_DA) {
-            loi.put(O.HO_TEN, "Họ tên dài tối đa " + HO_TEN_TOI_DA
-                    + " ký tự.");
+            loi.put(O.HO_TEN, "Họ và tên dài tối đa " + HO_TEN_TOI_DA + " ký "
+                    + "tự.");
         }
     }
 

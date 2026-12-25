@@ -184,13 +184,22 @@ public class NhapThuHoController {
     private void docCacKy() {
         try {
             bangDaNhap.getItems().setAll(service.cacKyDaNhap());
-            nhanSoKy.setText(GiaoDienChung.soDong(
-                    bangDaNhap.getItems().size(),
-                    bangDaNhap.getItems().size(), "dòng"));
+            nhanSoKy.setText(demThang(bangDaNhap.getItems()));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangDaNhap.getItems().clear();
             hien(thongBaoLoi, loi.getMessage());
         }
+    }
+
+    /**
+     * Số tháng đã nhập; mỗi dòng là một khoản của một tháng nên tháng có
+     * nhiều khoản thì ghi thêm số khoản, khớp với số dòng của bảng.
+     */
+    static String demThang(List<KyThuHo> cacDong) {
+        long soThang = cacDong.stream().map(KyThuHo::ky).distinct()
+                .count();
+        return soThang + " tháng" + (soThang == cacDong.size() ? ""
+                : ", " + cacDong.size() + " khoản");
     }
 
     /** Kéo một tệp CSV thả vào khung cũng như bấm nút chọn tệp. */
@@ -266,9 +275,8 @@ public class NhapThuHoController {
                     DocCsvThuHo.tepMau(YearMonth.now()));
             HopThoai.baoDaLuuTep("Đã lưu tệp mẫu", tep.toPath());
         } catch (IOException loi) {
-            HopThoai.baoLoi("Không thể lưu tệp",
-                    "Không lưu được tệp mẫu. Hãy đóng tệp nếu đang mở rồi "
-                            + "thử lại.");
+            HopThoai.baoLoi("Chưa lưu được tệp mẫu",
+                    "Vui lòng đóng tệp nếu đang mở rồi thử lại.");
         }
     }
 
@@ -430,7 +438,7 @@ public class NhapThuHoController {
                 .map(d -> String.valueOf(d.soDong()))
                 .collect(Collectors.joining(", "));
         return "Chưa nhập được: " + loi.size() + " dòng sai (dòng " + dsDong
-                + "). Sửa tệp CSV rồi bấm “Kiểm tra lại”.";
+                + "). Vui lòng sửa tệp CSV rồi bấm “Kiểm tra lại”.";
     }
 
     private static void hien(Label nhan, String noiDung) {

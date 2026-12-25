@@ -50,8 +50,8 @@
                             minWidth="-Infinity"/>
                     <NutGiaiThich luuY="true"
                                   tieuDe="Kiểm tra trước khi nhập"
-                                  noiDung="Có một dòng sai thì chưa nhập dòng nào.&#10;Phần mềm kiểm tra mọi dòng rồi mới cho nhập.&#10;Dòng sai có ghi lý do; sửa tệp CSV rồi bấm “Kiểm tra lại”."/>
-                    <Button fx:id="nutDocLai" text="Đọc lại tệp"
+                                  noiDung="Tệp chỉ được nhập khi tất cả các dòng đều hợp lệ.&#10;Dòng lỗi được ghi rõ lý do. Vui lòng sửa tệp rồi bấm “Kiểm tra lại”."/>
+                    <Button fx:id="nutDocLai" text="Kiểm tra lại"
                             onAction="#kiemTraLai" visible="false"
                             minWidth="-Infinity"/>
                     <Button text="Lưu tệp mẫu" onAction="#luuTepMau"
@@ -61,13 +61,13 @@
         </VBox>
         <VBox fx:id="vungDaNhap" styleClass="chua-goc" VBox.vgrow="ALWAYS">
             <HBox styleClass="phan, thap, ngang">
-                <Label text="Các kỳ đã nhập" styleClass="tieu-de-khung"/>
+                <Label text="Các tháng đã nhập" styleClass="tieu-de-khung"/>
                 <Label fx:id="nhanSoKy" styleClass="so-dong"/>
             </HBox>
             <TableView fx:id="bangDaNhap" styleClass="table-view, bang-it-dong"
                        VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="cotKy" text="Kỳ"
+                    <TableColumn fx:id="cotKy" text="Tháng"
                                  prefWidth="96" styleClass="cot-ma"/>
                     <TableColumn fx:id="cotDichVu" text="Dịch vụ"
                                  prefWidth="200" minWidth="150"
@@ -110,7 +110,7 @@
                                  styleClass="cot-so"/>
                     <TableColumn fx:id="cotCanHo" text="Căn hộ"
                                  prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
-                    <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, kỳ"
+                    <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, tháng"
                                  prefWidth="170" minWidth="152"
                                  styleClass="cot-gian"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"

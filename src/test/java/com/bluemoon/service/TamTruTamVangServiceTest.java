@@ -119,7 +119,7 @@ class TamTruTamVangServiceTest {
                 loiKhiSua(dot("TAM_TRU", null, ngay, ngay.minusDays(1),
                         null)));
         org.junit.jupiter.api.Assertions.assertEquals(
-                "Đợt tạm trú không ghi nơi đến.",
+                "Chỉ ghi nơi đến khi khai báo tạm vắng.",
                 loiKhiSua(dot("TAM_TRU", null, ngay, ngay, "Huế")));
         org.junit.jupiter.api.Assertions.assertEquals(
                 "Số giấy tối đa 30 ký tự.", loiKhiSua(dot("TAM_TRU",
@@ -194,14 +194,13 @@ class TamTruTamVangServiceTest {
     void tamTruChoNguoiThuongTru_BaoLoi() {
         loaiCuTru = LoaiCuTru.THUONG_TRU;
         baoLoi(taoYeuCauHopLe(),
-                "Người thường trú không ghi tạm trú, chỉ ghi tạm vắng.");
+                "Người thường trú chỉ được khai báo tạm vắng.");
     }
 
     @Test
     void tamVangChoNguoiTamTru_BaoLoi() {
         baoLoi(tamVang(LocalDate.now(), LocalDate.now().plusDays(3)),
-                "Người tạm trú không ghi tạm vắng, chỉ ghi thêm đợt "
-                + "tạm trú.");
+                "Người tạm trú chỉ được khai báo tạm trú.");
     }
 
     @Test

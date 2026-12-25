@@ -285,7 +285,7 @@ class NhanKhauControllerTest {
                 assertTrue(nut(ten).isDisabled(), ten);
             }
             KhungNut khung = (KhungNut) o.get("khungMoForm");
-            assertTrue(khung.cauDangNhac().contains("chọn một người"));
+            assertTrue(khung.cauDangNhac().contains("một người trong bảng"));
             bang().getSelectionModel().select(2);
             assertFalse(nut("nutDoiChuHo").isDisabled());
             assertEquals("", khung.cauDangNhac());

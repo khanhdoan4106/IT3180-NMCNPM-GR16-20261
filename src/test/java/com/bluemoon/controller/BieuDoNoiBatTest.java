@@ -138,8 +138,8 @@ class BieuDoNoiBatTest {
                     bieuDo.getCacThanh().stream()
                             .mapToDouble(Thanh::ca).sum(), SAI_SO);
             // Số còn thiếu ghi ở cuối thanh, thu đủ thì ghi "Đủ".
-            assertEquals(List.of("Thiếu 2,3", "Đủ", "Thiếu 0,1",
-                    "Thiếu 0,2"), bieuDo.getCacThanh().stream()
+            assertEquals(List.of("Còn nợ 2,3", "Đủ", "Còn nợ 0,1",
+                    "Còn nợ 0,2"), bieuDo.getCacThanh().stream()
                             .map(Thanh::cuoi).toList());
             // Hai tên dài rút gọn giống nhau vẫn là hai thanh.
             assertEquals(4, bieuDo.getCacThanh().stream()

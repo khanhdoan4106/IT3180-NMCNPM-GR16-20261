@@ -154,7 +154,7 @@ public class NhanKhauService {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
         if (nhanKhauId <= 0) {
             throw new IllegalArgumentException(
-                    "Vui lòng chọn nhân khẩu trong danh sách.");
+                    "Vui lòng chọn một người trong bảng.");
         }
         kiemTraTruongBatBuoc(yc);
         YeuCauThemNhanKhau daChuanHoa =
@@ -179,7 +179,7 @@ public class NhanKhauService {
         boolean tamTru = yc.loaiCuTru() == LoaiCuTru.TAM_TRU;
         if (tamTru && chuanHoa(yc.noiThuongTru()) == null) {
             loi.put(O.NOI_THUONG_TRU,
-                    "Người tạm trú bắt buộc nhập nơi thường trú.");
+                    "Vui lòng nhập nơi thường trú của người tạm trú.");
         }
 
         String cccd = chuanHoa(yc.soCccd());
@@ -192,13 +192,13 @@ public class NhanKhauService {
                     .getYears();
             if (tuoi >= TUOI_CAP_CCCD) {
                 loi.put(O.CCCD,
-                        "Công dân từ đủ 14 tuổi bắt buộc nhập số CCCD.");
+                        "Vui lòng nhập số CCCD: người này đã đủ 14 tuổi.");
             }
         }
 
         YeuCauThemNhanKhau gon = new YeuCauThemNhanKhau(
                 yc.hoId(),
-                gon(O.HO_TEN, "Họ tên", yc.hoTen(), 100, loi),
+                gon(O.HO_TEN, "Họ và tên", yc.hoTen(), 100, loi),
                 yc.ngaySinh(),
                 yc.gioiTinh(),
                 yc.quanHe(),
@@ -257,7 +257,7 @@ public class NhanKhauService {
             thieu.put(O.HO, "chọn hộ gia đình");
         }
         if (yc.hoTen() == null || yc.hoTen().isBlank()) {
-            thieu.put(O.HO_TEN, "nhập họ tên");
+            thieu.put(O.HO_TEN, "nhập họ và tên");
         }
         if (yc.ngaySinh() == null) {
             thieu.put(O.NGAY_SINH, "chọn ngày sinh");
@@ -278,7 +278,7 @@ public class NhanKhauService {
             Map<O, String> loi) {
         if (yc.tamTruTu() == null || yc.tamTruDen() == null) {
             loi.put(yc.tamTruTu() == null ? O.TAM_TRU_TU : O.TAM_TRU_DEN,
-                    "Người tạm trú bắt buộc nhập thời hạn tạm trú.");
+                    "Vui lòng nhập thời hạn tạm trú của người tạm trú.");
         } else if (yc.tamTruDen().isBefore(yc.tamTruTu())) {
             loi.put(O.TAM_TRU_DEN,
                     "Ngày kết thúc tạm trú không được trước ngày bắt đầu.");
@@ -334,7 +334,7 @@ public class NhanKhauService {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
         if (nhanKhauId <= 0) {
             throw new IllegalArgumentException(
-                    "Vui lòng chọn nhân khẩu trong danh sách.");
+                    "Vui lòng chọn một người trong bảng.");
         }
         nhanKhauDao.chuyenDi(nhanKhauId, nguoiDung);
     }

@@ -269,7 +269,7 @@ public final class XuatExcel {
     private static List<String> tieuDeBaoCaoThu(
             List<KhoanBaoCaoThu> cacKhoan) {
         List<String> ketQua = new ArrayList<>(List.of(
-                "STT", "Mã căn hộ", "Chủ hộ"));
+                "STT", "Căn hộ", "Chủ hộ"));
         for (KhoanBaoCaoThu khoan : cacKhoan) {
             ketQua.add(khoan.ten());
         }

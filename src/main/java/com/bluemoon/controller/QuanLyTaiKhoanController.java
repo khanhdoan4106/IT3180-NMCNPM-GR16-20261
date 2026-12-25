@@ -162,9 +162,10 @@ public class QuanLyTaiKhoanController {
             return;
         }
         if (!HopThoai.hoiLai("Đổi vai trò của “" + tk.tenDangNhap() + "”?",
-                tk.hoTen() + " sẽ từ " + tk.vaiTro().getTen() + " thành "
-                        + moi.getTen() + ". Menu của người này đổi theo ở "
-                        + "lần mở màn hình kế tiếp.", "Đổi vai trò", "Hủy")) {
+                tk.hoTen() + " sẽ chuyển từ " + tk.vaiTro().getTen() + " sang "
+                        + moi.getTen() + ". Danh mục chức năng của người này "
+                        + "thay đổi khi chuyển sang màn hình "
+                        + "khác.", "Đổi vai trò", "Hủy")) {
             return;
         }
         lam(() -> {
@@ -183,9 +184,10 @@ public class QuanLyTaiKhoanController {
         boolean khoa = tk.hoatDong();
         if (khoa && !HopThoai.xacNhan(
                 "Khóa tài khoản “" + tk.tenDangNhap() + "”?",
-                tk.hoTen() + " sẽ không đăng nhập được cho tới khi được mở "
-                        + "khóa. Nếu người này đang dùng, họ bị đăng xuất ở "
-                        + "lần mở màn hình kế tiếp.", "Khóa tài khoản")) {
+                tk.hoTen() + " sẽ không thể đăng nhập cho đến khi tài khoản "
+                        + "được mở khóa. Nếu đang sử dụng, người này sẽ bị "
+                        + "đăng xuất khi chuyển sang màn hình "
+                        + "khác.", "Khóa tài khoản")) {
             return;
         }
         lam(() -> {
@@ -203,9 +205,9 @@ public class QuanLyTaiKhoanController {
         }
         if (!HopThoai.xacNhan(
                 "Đặt lại mật khẩu của “" + tk.tenDangNhap() + "”?",
-                "Mật khẩu hiện tại của " + tk.hoTen() + " sẽ không dùng "
-                        + "được nữa. Phần mềm tạo một mật khẩu tạm và chỉ "
-                        + "hiện một lần.", "Đặt lại mật khẩu")) {
+                "Mật khẩu hiện tại của " + tk.hoTen() + " sẽ không còn hiệu "
+                + "lực. Hệ thống tạo một mật khẩu tạm và chỉ hiển thị một "
+                + "lần.", "Đặt lại mật khẩu")) {
             return;
         }
         String[] matKhauTam = new String[1];
@@ -243,13 +245,16 @@ public class QuanLyTaiKhoanController {
         int toi = PhienDangNhap.nguoiDung().map(NguoiDung::id).orElse(-1);
         boolean khongChon = tk == null;
         boolean laToi = !khongChon && tk.id() == toi;
-        String nhac = khongChon ? "Chọn một tài khoản trong bảng trước."
-                : "Đây là tài khoản bạn đang dùng, không tự ";
-        khungDoiVaiTro.setNhac(laToi ? nhac + "đổi vai trò được."
-                : khongChon ? nhac : "Chọn vai trò khác vai trò hiện tại.");
-        khungKhoa.setNhac(laToi ? nhac + "khóa được." : nhac);
-        khungDatLai.setNhac(laToi ? "Đây là tài khoản bạn đang dùng. Đổi "
-                + "mật khẩu ở tab Tài khoản của tôi." : nhac);
+        String nhac = khongChon ? "Chọn một tài khoản trong bảng để tiếp tục."
+                : "";
+        khungDoiVaiTro.setNhac(laToi ? "Không thể tự đổi vai trò của tài "
+                + "khoản đang sử dụng."
+                : khongChon ? nhac : "Chọn vai trò khác vai trò hiện tại để "
+                + "tiếp tục.");
+        khungKhoa.setNhac(laToi
+                ? "Không thể tự khóa tài khoản đang sử dụng." : nhac);
+        khungDatLai.setNhac(laToi ? "Đổi mật khẩu của mình ở tab “Tài khoản "
+                + "của tôi”." : nhac);
         khungChiTiet.setVisible(!khongChon);
         if (!khongChon) {
             tenChiTiet.setText(tk.hoTen());
@@ -281,10 +286,10 @@ public class QuanLyTaiKhoanController {
         TextField o = new TextField(matKhauTam);
         o.setEditable(false);
         o.setId("matKhauTam");
-        Label huongDan = new Label("Báo mật khẩu này cho " + tk.hoTen()
-                + " và nhắc đổi mật khẩu ngay sau khi đăng nhập (tab “Tài "
-                + "khoản của tôi”). Mật khẩu chỉ hiện một lần, đóng hộp "
-                + "thoại là không xem lại được.");
+        Label huongDan = new Label("Báo mật khẩu này cho " + tk.hoTen() + " và "
+                + "nhắc đổi mật khẩu ngay sau khi đăng nhập, ở tab “Tài khoản "
+                + "của tôi”. Mật khẩu chỉ hiển thị một lần; sau khi đóng hộp "
+                + "thoại, không thể xem lại.");
         huongDan.setWrapText(true);
         huongDan.setMinHeight(Region.USE_PREF_SIZE);
         Platform.runLater(() -> {

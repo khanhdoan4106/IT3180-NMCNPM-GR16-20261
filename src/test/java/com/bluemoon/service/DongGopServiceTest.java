@@ -114,10 +114,10 @@ class DongGopServiceTest {
         assertNull(phieuDao.daLap.get(0).hinhThuc());
         assertEquals(0, phieu.tongTien().signum());
         assertTrue(new TrangThaiDongGop(1, BigDecimal.ZERO).khongDong());
-        assertEquals("Không đóng",
+        assertEquals("Không đóng góp",
                 new TrangThaiDongGop(1, BigDecimal.ZERO).getNhan());
         assertEquals("Chưa thu", TrangThaiDongGop.CHUA_THU.getNhan());
-        assertEquals("Đã đóng",
+        assertEquals("Đã đóng góp",
                 new TrangThaiDongGop(2, BigDecimal.TEN).getNhan());
     }
 
@@ -129,8 +129,8 @@ class DongGopServiceTest {
         LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
                 () -> service.ghiDongGop(1, Map.of(10, BigDecimal.ZERO),
                         HinhThucThanhToan.TIEN_MAT, null, null));
-        assertEquals("Hộ đã có lần ghi cho Quỹ vì người nghèo, không ghi 0 đ "
-                + "được nữa.", loi.getMessage());
+        assertEquals("Hộ đã có lần ghi cho Quỹ vì người nghèo nên không thể "
+                + "ghi 0 đ.", loi.getMessage());
         assertTrue(phieuDao.daLap.isEmpty());
         // Đóng thêm tiền vẫn được (giả định 29: đóng nhiều lần).
         service.ghiDongGop(1, Map.of(10, BigDecimal.TEN),
@@ -253,7 +253,7 @@ class DongGopServiceTest {
                 () -> service.thuTien(1, List.of(), Map.of(),
                         HinhThucThanhToan.TIEN_MAT, null, null));
 
-        assertEquals("Chọn khoản cần thu hoặc nhập tiền đóng góp.",
+        assertEquals("Vui lòng chọn khoản cần thu hoặc nhập tiền đóng góp.",
                 loi.getMessage());
         assertTrue(phieuDao.daLap.isEmpty());
     }

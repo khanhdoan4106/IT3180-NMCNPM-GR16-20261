@@ -54,7 +54,7 @@ class NutThuTest {
             chonHo();
             assertTrue(hienHaiNut());
             kiem(true, true, "Nhập tiền quỹ nếu hộ đóng góp.");
-            assertEquals("Hộ không còn khoản bắt buộc nào chưa đóng.",
+            assertEquals("Hộ không còn khoản bắt buộc nào chưa nộp.",
                     ((Label) ((TableView<?>) o.get("bangNo"))
                             .getPlaceholder()).getText());
 
@@ -114,8 +114,8 @@ class NutThuTest {
 
             chonHo();
             assertTrue(nut.isDisabled());
-            assertEquals("Nhập tiền ít nhất một quỹ, ghi 0 nếu hộ không "
-                    + "đóng.", canLam());
+            assertEquals("Nhập số tiền cho ít nhất một quỹ. Ghi 0 nếu hộ không "
+                    + "đóng góp.", canLam());
 
             ((TextField) ((Pane) o.get("luoiQuy")).lookup(".text-field"))
                     .setText("0");

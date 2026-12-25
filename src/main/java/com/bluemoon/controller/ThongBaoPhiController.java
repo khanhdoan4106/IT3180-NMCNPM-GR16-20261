@@ -194,8 +194,8 @@ public class ThongBaoPhiController {
 
     /** Vì sao nút Xem trước, In hộ này đang tắt. */
     static String nhacChon(HoThongBaoPhi ho) {
-        return ho == null ? "Chọn một hộ trong bảng trước."
-                : "Hộ " + ho.maCanHo() + " không còn khoản cần đóng.";
+        return ho == null ? "Chọn một hộ trong bảng để tiếp tục."
+                : "Hộ " + ho.maCanHo() + " không còn khoản phải nộp.";
     }
 
     /** Hộ còn khoản cần đóng thì mới có thông báo để in. */
@@ -236,8 +236,8 @@ public class ThongBaoPhiController {
                 nutInTatCa.setDisable(true);
                 lblTrangThaiThang.setText("Chưa có tháng nào được chốt.");
                 lblTongBang.setText("–");
-                lblBangTrong.setText("Chưa có tháng nào được chốt. Vào "
-                        + "màn Chốt công nợ để chốt trước.");
+                lblBangTrong.setText("Chưa có tháng nào được chốt. Mở màn "
+                        + "“Chốt công nợ” để chốt trước.");
                 bangHo.getItems().clear();
                 nhanSoDong.setText("");
                 return;
@@ -298,7 +298,7 @@ public class ThongBaoPhiController {
         YearMonth thang = cboThang.getValue();
         HoThongBaoPhi chon = bangHo.getSelectionModel().getSelectedItem();
         if (chon == null) {
-            hienLoi("Vui lòng chọn một hộ trong danh sách.");
+            hienLoi("Vui lòng chọn một hộ trong bảng.");
             return Optional.empty();
         }
         try {
@@ -381,9 +381,8 @@ public class ThongBaoPhiController {
     private void inDanhSach(List<ThongBaoPhiHo> danhSach) {
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            hienLoi("Không tìm thấy máy in. "
-                    + "Hãy bật máy in hoặc cài máy in PDF trong Windows "
-                    + "rồi bấm in lại.");
+            hienLoi("Không tìm thấy máy in. Vui lòng bật máy in hoặc cài máy "
+                    + "in PDF trong Windows rồi thử lại.");
             return;
         }
         Printer mayIn = congViec.getPrinter();
@@ -521,7 +520,7 @@ public class ThongBaoPhiController {
         VBox phanDau = new VBox(KHOANG_KHOI, donVi, tieuDe,
                 new HBox(12, thongTinHo, ngayLap));
         if (trangDau) {
-            phanDau.getChildren().add(hangTong("TỔNG CẦN ĐÓNG:",
+            phanDau.getChildren().add(hangTong("TỔNG PHẢI NỘP:",
                     SoTien.dinhDangDong(tb.tongCanDong()), true));
         }
         phanDau.getChildren().add(new Separator());
@@ -539,9 +538,9 @@ public class ThongBaoPhiController {
                     SoTien.dinhDangDong(tb.tongThangNay()), false), false));
         }
         if (!tb.cacKhoanNoTruoc().isEmpty()) {
-            themMuc(ds, "CÁC KHOẢN THÁNG TRƯỚC CHƯA ĐÓNG",
+            themMuc(ds, "CÁC KHOẢN THÁNG TRƯỚC CHƯA NỘP",
                     tb.cacKhoanNoTruoc(), true, rong);
-            ds.add(new DongIn(hangTong("Cộng nợ tháng trước:",
+            ds.add(new DongIn(hangTong("Cộng nợ các tháng trước:",
                     SoTien.dinhDangDong(tb.tongNoTruoc()), false), false));
         }
         return ds;
@@ -599,15 +598,16 @@ public class ThongBaoPhiController {
         LocalDate han = cacKhoan.stream().map(DongThongBaoPhi::hanNop)
                 .max(LocalDate::compareTo).orElse(ngayIn);
         if (han.isBefore(ngayIn)) {
-            return "Các khoản trên đã quá hạn, quý cư dân vui lòng nộp "
-                    + "ngay. Xin cảm ơn!";
+            return "Các khoản trên đã quá hạn, kính đề nghị quý cư dân nộp "
+                    + "ngay. Trân trọng cảm ơn!";
         }
         boolean coQuaHan = cacKhoan.stream()
                 .anyMatch(d -> d.hanNop().isBefore(ngayIn));
-        return "Quý cư dân vui lòng nộp đủ chậm nhất ngày "
-                + Ngay.dinhDang(han)
-                + (coQuaHan ? "; khoản ghi “Quá hạn” vui lòng nộp ngay" : "")
-                + ". Xin cảm ơn!";
+        return "Kính đề nghị quý cư dân nộp đủ trước hoặc trong ngày "
+                + Ngay.dinhDang(han) + "."
+                + (coQuaHan ? " Các khoản ghi “Quá hạn” kính "
+                        + "đề nghị nộp ngay." : "")
+                + " Trân trọng cảm ơn!";
     }
 
     private static VBox taoPhanTong(ThongBaoPhiHo tb) {
@@ -615,7 +615,7 @@ public class ThongBaoPhiController {
                 new ArrayList<>(tb.cacKhoanNoTruoc());
         cacKhoan.addAll(tb.cacKhoanThangNay());
         VBox phanTong = new VBox(KHOANG_KHOI, new Separator(),
-                hangTong("TỔNG CỘNG CẦN ĐÓNG:",
+                hangTong("TỔNG CỘNG PHẢI NỘP:",
                         SoTien.dinhDangDong(tb.tongCanDong()), true),
                 nhan(cauHanNop(cacKhoan, LocalDate.now()),
                         "-fx-font-size: 14px;"));

@@ -43,6 +43,6 @@ public record TrangThaiDongGop(int soLan, BigDecimal tong) {
         if (chuaThu()) {
             return "Chưa thu";
         }
-        return khongDong() ? "Không đóng" : "Đã đóng";
+        return khongDong() ? "Không đóng góp" : "Đã đóng góp";
     }
 }

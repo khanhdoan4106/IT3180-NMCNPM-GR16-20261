@@ -27,7 +27,7 @@
             <HBox styleClass="hang-nhan">
                 <Label fx:id="moTaBang" styleClass="so-dong"/>
                 <NutGiaiThich tieuDe="Khóa và đặt lại mật khẩu"
-                              noiDung="Tài khoản đã khóa không đăng nhập được cho tới khi mở khóa.&#10;Đặt lại mật khẩu tạo một mật khẩu tạm, chỉ hiện một lần.&#10;Không tự khóa hay tự đổi vai trò của mình được."/>
+                              noiDung="Tài khoản đã khóa không thể đăng nhập cho đến khi được mở khóa.&#10;Đặt lại mật khẩu tạo một mật khẩu tạm, chỉ hiển thị một lần.&#10;Không thể tự khóa hoặc tự đổi vai trò của tài khoản đang sử dụng."/>
             </HBox>
         </HBox>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
@@ -40,7 +40,7 @@
                             <TableColumn fx:id="cotTenDangNhap"
                                          text="Tên đăng nhập"
                                          prefWidth="120"/>
-                            <TableColumn fx:id="cotHoTen" text="Họ tên"
+                            <TableColumn fx:id="cotHoTen" text="Họ và tên"
                                          styleClass="cot-nhan-dien"
                                          prefWidth="260" minWidth="100"/>
                             <TableColumn fx:id="cotSoDienThoai"

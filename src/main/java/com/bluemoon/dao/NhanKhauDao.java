@@ -52,8 +52,8 @@ public interface NhanKhauDao {
     String LOI_TRUNG_CCCD = "Số CCCD %s đã thuộc về một người đang ở.";
 
     /** Câu báo khi đổi quan hệ chủ hộ bằng chức năng sửa (AC-086). */
-    String LOI_SUA_CHU_HO = "Không đổi được chủ hộ ở đây. Hãy dùng chức "
-            + "năng Đổi chủ hộ.";
+    String LOI_SUA_CHU_HO = "Không thể đổi chủ hộ ở đây. Vui lòng dùng nút "
+            + "“Đổi chủ hộ”.";
 
     /**
      * Đọc đủ thông tin khai báo của một nhân khẩu để đưa lên form sửa, gồm
@@ -90,18 +90,19 @@ public interface NhanKhauDao {
 
     /** Câu báo khi hộ không còn thành viên nào khác đang ở (AC-074). */
     String LOI_KHONG_CON_THANH_VIEN =
-            "Hộ không còn thành viên khác đang ở. Nếu cả hộ rời đi, hãy "
-            + "đánh dấu hộ chuyển đi ở màn Hộ gia đình.";
+            "Hộ không còn thành viên khác đang ở. Nếu cả hộ rời đi, vui lòng "
+            + "đánh dấu hộ chuyển đi ở màn “Hộ gia đình”.";
 
     /** Chủ hộ còn người ở cùng thì phải đổi chủ hộ trước (UC009). */
     String LOI_CHU_HO_CON_THANH_VIEN =
-            "Chủ hộ không chuyển đi một mình khi hộ còn thành viên khác "
-            + "đang ở. Hãy đổi chủ hộ trước và chọn chủ hộ cũ rời hộ.";
+            "Chủ hộ không thể chuyển đi một mình khi hộ còn thành viên khác "
+            + "đang ở. Vui lòng đổi chủ hộ và chọn “Chủ hộ cũ rời hộ (chuyển "
+            + "đi)”.";
 
     /** Chủ hộ là người cuối cùng: chuyển đi cả hộ (AC-074). */
     String LOI_CHU_HO_MOT_MINH =
-            "Chủ hộ là người cuối cùng đang ở. Nếu cả hộ rời đi, hãy đánh "
-            + "dấu hộ chuyển đi ở màn Hộ gia đình.";
+            "Chủ hộ là người cuối cùng đang ở. Nếu cả hộ rời đi, vui lòng đánh "
+            + "dấu hộ chuyển đi ở màn “Hộ gia đình”.";
 
     /**
      * Đổi chủ hộ, ghi lịch sử biến động và nhật ký trong cùng một giao dịch

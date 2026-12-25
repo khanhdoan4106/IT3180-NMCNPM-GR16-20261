@@ -134,8 +134,8 @@ class BangCongViecTest {
             assertFalse(hien("theToiThu"));
             Hyperlink vang = (Hyperlink) o.get("soTamVang");
             Hyperlink tru = (Hyperlink) o.get("soTamTru");
-            assertEquals("Tạm vắng 1,", vang.getText());
-            assertEquals("tạm trú 1", tru.getText());
+            assertEquals("1 tạm vắng,", vang.getText());
+            assertEquals("1 tạm trú", tru.getText());
             tru.fire();
             assertEquals(ManHinh.TAM_TRU_TAM_VANG, daMo);
             assertEquals(LocDotCuTru.DANG_TAM_TRU, moSan);

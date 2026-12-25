@@ -31,7 +31,7 @@ class TraCuuDayDuTest {
                         dai)));
         assertTrue(NhatKyController.moTaDayDu(new NhatKy(1, LUC, "admin",
                 ThaoTac.SUA_HO, "Hộ A0601", null))
-                .endsWith("Không ghi thêm nội dung."));
+                .endsWith("Không có nội dung ghi thêm."));
         assertEquals("", NhatKyController.moTaDayDu(null));
     }
 

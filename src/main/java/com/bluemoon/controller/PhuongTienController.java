@@ -72,7 +72,6 @@ public class PhuongTienController {
     @FXML private HBox ketDanhSach;
     @FXML private VBox khungForm;
     @FXML private Button nutLuu;
-    @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
     @FXML private KhungNut khungSua;
     @FXML private Button nutNgungGui;
@@ -162,8 +161,8 @@ public class PhuongTienController {
 
     /** Vì sao nút Sửa, Ngừng gửi đang tắt. */
     static String nhacChon(PhuongTien xe) {
-        return xe == null ? "Chọn một xe trong bảng trước."
-                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.";
+        return xe == null ? "Chọn một xe trong bảng để tiếp tục."
+                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ có thể xem.";
     }
 
     private static boolean dangGuiDuocChon(PhuongTien xe) {
@@ -344,9 +343,10 @@ public class PhuongTienController {
 
     /** Hệ quả của ngày bắt đầu gửi ở tương lai (giả định 62). */
     static String noiDungHoiNgay(LocalDate ngay) {
-        return "Ngày này sau hôm nay. Xe chưa tính phí gửi trước tháng "
-                + ngay.format(DateTimeFormatter.ofPattern("MM/yyyy"))
-                + ". Kiểm tra lại năm nếu gõ nhầm.";
+        return "Ngày bắt đầu gửi sau ngày hôm nay. Xe chưa được tính phí gửi "
+                + "trước tháng "
+                + ngay.format(DateTimeFormatter.ofPattern("MM/yyyy")) + ". Vui "
+                + "lòng kiểm tra lại ngày đã nhập.";
     }
 
     @FXML
@@ -422,9 +422,9 @@ public class PhuongTienController {
 
         VBox noiDung = new VBox(
                 HopThoai.phanDau("Ngừng gửi phương tiện",
-                        "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
-                        + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
-                        + "ký lại được."),
+                        "Hộ " + xe.maCanHo() + ". Xe không bị tính phí gửi kể "
+                        + "từ tháng sau tháng ngừng gửi. Thông tin xe vẫn được "
+                        + "lưu và biển số có thể đăng ký lại."),
                 oForm("Phương tiện", thongTin),
                 oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");
@@ -466,7 +466,6 @@ public class PhuongTienController {
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu phương tiện");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oHoGiaDinh.setDisable(sua);
     }
 

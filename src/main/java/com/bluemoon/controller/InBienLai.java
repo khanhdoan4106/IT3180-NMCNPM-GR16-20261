@@ -146,8 +146,8 @@ final class InBienLai {
     private void in(BienLai phieu, boolean inLai, Window cuaSo) {
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            baoLoi.accept("Không tìm thấy máy in. Hãy bật máy in hoặc cài "
-                    + "máy in PDF trong Windows rồi bấm in lại.");
+            baoLoi.accept("Không tìm thấy máy in. Vui lòng bật máy in hoặc cài "
+                    + "máy in PDF trong Windows rồi thử lại.");
             return;
         }
         Printer mayIn = congViec.getPrinter();
@@ -171,8 +171,8 @@ final class InBienLai {
             baoDaIn.accept("Đã gửi biên lai " + phieu.soBienLai()
                     + " tới máy in.");
         } catch (LoiCsdl | LoiKhongCoQuyen | IllegalArgumentException e) {
-            baoLoi.accept("Biên lai đã được gửi tới máy in nhưng không ghi "
-                    + "được số lần in. Hãy tải lại danh sách.");
+            baoLoi.accept("Biên lai đã được gửi tới máy in nhưng chưa ghi được "
+                    + "số lần in. Vui lòng bấm “Tải lại” rồi kiểm tra.");
         }
     }
 

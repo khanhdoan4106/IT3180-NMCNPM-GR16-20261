@@ -175,8 +175,8 @@ public class ThuHoDaoJdbc implements ThuHoDao {
         } catch (SQLException e) {
             if (laTrungKhoa(e)) {
                 throw new IllegalStateException(
-                        "Một khoản thu hộ trong tệp đã được nhập trước đó. "
-                        + "Vui lòng kiểm tra lại tệp.", e);
+                        "Một khoản thu hộ trong tệp đã được nhập trước đó. Vui "
+                        + "lòng kiểm tra lại tệp.", e);
             }
             throw LoiCsdl.tu(e);
         }
@@ -210,9 +210,9 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 ps.setDate(1, Date.valueOf(ky.atDay(1)));
                 try (ResultSet kq = ps.executeQuery()) {
                     if (!kq.next()) {
-                        throw new IllegalStateException("Kỳ "
-                                + ky.format(DINH_DANG_KY)
-                                + " chưa chốt công nợ.");
+                        throw new IllegalStateException("Tháng "
+                                + ky.format(DINH_DANG_KY) + " chưa chốt công "
+                                + "nợ.");
                     }
                     maDot.put(ky, kq.getInt("id"));
                 }
@@ -237,8 +237,8 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                     String ma = maCanHoTheoId.getOrDefault(hoId, "");
                     if (!kq.next()
                             || !"DANG_O".equals(kq.getString("trang_thai"))) {
-                        throw new IllegalStateException("Hộ " + ma
-                                + " không còn đang ở. Kiểm tra lại tệp.");
+                        throw new IllegalStateException("Hộ " + ma + " không "
+                                + "còn ở chung cư. Vui lòng kiểm tra lại tệp.");
                     }
                     dienTich.put(hoId, kq.getBigDecimal("dien_tich"));
                 }
@@ -314,7 +314,7 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 .collect(Collectors.joining(", "));
         String nd = "Nhập " + khoan.size() + " khoản thu hộ, tổng "
                 + SoTien.dinhDangDong(tongTien) + " từ tệp " + tenTep
-                + " (kỳ " + dsKy + ")";
+                + " (tháng " + dsKy + ")";
         return catChuoi(nd, NOI_DUNG_TOI_DA);
     }
 

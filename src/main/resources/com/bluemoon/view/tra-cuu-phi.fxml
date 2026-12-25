@@ -35,7 +35,7 @@
             <HBox styleClass="hang-nhan, nhan-ngang-o" minWidth="-Infinity">
                 <Label fx:id="nhanSoDong" styleClass="so-dong"/>
                 <NutGiaiThich tieuDe="Tìm hộ và công nợ"
-                              noiDung="Gõ mã căn hộ (ví dụ A1205) hoặc tên chủ hộ, không cần dấu.&#10;Hộ đã chuyển đi chỉ hiện khi còn nợ.&#10;Công nợ gồm các khoản bắt buộc đã chốt mà hộ chưa đóng, cũ nhất ở trên."/>
+                              noiDung="Gõ mã căn hộ (ví dụ A1205) hoặc tên chủ hộ, không cần dấu.&#10;Hộ đã chuyển đi chỉ hiện khi còn nợ.&#10;Công nợ gồm các khoản bắt buộc đã chốt mà hộ chưa nộp, cũ nhất ở trên cùng."/>
             </HBox>
             <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
         </HBox>

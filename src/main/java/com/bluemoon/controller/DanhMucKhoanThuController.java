@@ -64,7 +64,7 @@ public class DanhMucKhoanThuController {
     /** Danh sách cạnh chi tiết: chỉ giữ tên, mức thu, trạng thái. */
     private static final double BANG_HEP = 700;
 
-    /** Cửa sổ nhỏ nhất: "Đã đóng" ghi dưới tên khoản. */
+    /** Cửa sổ nhỏ nhất: "Đã ngừng thu" ghi dưới tên khoản. */
     private static final double BANG_NHO = 500;
 
     /** Dưới mức này bớt cột loại. */
@@ -147,8 +147,6 @@ public class DanhMucKhoanThuController {
     private HBox ketDanhSach;
     @FXML
     private Button nutLuu;
-    @FXML
-    private Button nutNhapLai;
     @FXML
     private Button nutSua;
     @FXML private KhungNut khungSua;
@@ -346,29 +344,30 @@ public class DanhMucKhoanThuController {
     /** Vì sao nút Sửa, Đóng khoản tắt với khoản đang chọn. */
     static String goiYThaoTac(KhoanPhi kp) {
         if (kp == null) {
-            return "Chọn một khoản tự nguyện trong bảng trước.";
+            return "Chọn một khoản tự nguyện trong bảng để tiếp tục.";
         }
         if (kp.cachTinh() == CachTinhPhi.THU_HO) {
             return kp.ten() + " là khoản thu hộ: số tiền lấy từ tệp ở màn "
-                    + "Nhập thu hộ, không sửa ở đây.";
+                    + "“Nhập thu hộ”, không thể sửa ở đây.";
         }
         if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
-            return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở phần "
-                    + "chi tiết.";
+            return kp.ten() + " là khoản bắt buộc: chỉ có thể đổi đơn giá, ở "
+                    + "phần chi tiết.";
         }
         return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
-                ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
+                ? kp.ten() + " đã ngừng thu. Bấm “Thu trở lại” trước "
+                        + "khi sửa."
                 : "";
     }
 
-    /** Sửa được khoản tự nguyện đang thu; đóng, mở lại khoản tự nguyện. */
+    /** Sửa được khoản tự nguyện đang thu; ngừng thu, thu trở lại khoản đó. */
     private void capNhatNut(KhoanPhi kp) {
         boolean tuNguyen = kp != null && kp.loai() == LoaiKhoanPhi.TU_NGUYEN;
         boolean daDong = tuNguyen
                 && kp.trangThai() == TrangThaiKhoanPhi.DA_DONG;
         nutSua.setDisable(!tuNguyen || daDong);
         nutDongMo.setDisable(!tuNguyen);
-        nutDongMo.setText(daDong ? "Mở lại khoản" : "Đóng khoản");
+        nutDongMo.setText(daDong ? "Thu trở lại" : "Ngừng thu");
     }
 
     private void cauHinhBang() {
@@ -510,7 +509,7 @@ public class DanhMucKhoanThuController {
         KhoanPhi chon = bangKhoanThu.getSelectionModel()
                 .getSelectedItem();
         if (!laBatBuoc(chon)) {
-            hienLoi("Chọn một khoản bắt buộc trong danh sách để đổi đơn "
+            hienLoi("Vui lòng chọn một khoản bắt buộc trong bảng để đổi đơn "
                     + "giá.");
             return;
         }
@@ -680,7 +679,7 @@ public class DanhMucKhoanThuController {
         form.mo(oTenKhoanThu);
     }
 
-    /** Đóng khoản đang thu sau khi hỏi lại, hoặc mở lại khoản đã đóng. */
+    /** Ngừng thu khoản sau khi hỏi lại, hoặc thu trở lại. */
     @FXML
     private void dongMoKhoan() {
         KhoanPhi kp = bangKhoanThu.getSelectionModel().getSelectedItem();
@@ -689,9 +688,10 @@ public class DanhMucKhoanThuController {
         }
         anThongBao();
         boolean moLai = kp.trangThai() == TrangThaiKhoanPhi.DA_DONG;
-        if (!moLai && !HopThoai.xacNhan("Đóng khoản “" + kp.ten() + "”?",
-                "Khoản đã đóng không còn ở màn Đóng góp, vẫn có trong thống "
-                + "kê và báo cáo. Có thể mở lại sau.", "Đóng khoản")) {
+        if (!moLai && !HopThoai.xacNhan("Ngừng thu “" + kp.ten() + "”?",
+                "Khoản đã ngừng thu không còn hiện ở tab “Đóng góp tự nguyện”, "
+                + "nhưng vẫn có trong thống kê và báo cáo. Có thể thu trở lại "
+                + "sau.", "Ngừng thu")) {
             return;
         }
         try {
@@ -705,8 +705,8 @@ public class DanhMucKhoanThuController {
             }
             napBang();
             chonTrongBang(kp.id());
-            hienThanhCong((moLai ? "Đã mở lại khoản " : "Đã đóng khoản ")
-                    + kp.ten() + ".");
+            hienThanhCong((moLai ? "Đã thu trở lại khoản "
+                    : "Đã ngừng thu khoản ") + kp.ten() + ".");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl e) {
             hienLoi(e.getMessage());
         }
@@ -727,7 +727,6 @@ public class DanhMucKhoanThuController {
         tieuDeForm.setText(sua ? "Sửa khoản thu " + kp.ten() : TIEU_DE_TAO);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_TAO);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khoản thu");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
     }
 
     /**

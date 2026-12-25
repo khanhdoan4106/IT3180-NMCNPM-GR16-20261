@@ -36,10 +36,10 @@ class ThongKeKhoanThuControllerTest {
     @Test
     void locTheoTrangThaiVaTuKhoaKhongDau() {
         assertEquals(2, loc("Tất cả", "").size());
-        assertEquals("A0102", loc("Chưa đóng", "").get(0).maCanHo());
-        assertEquals("A0101", loc("Đã đóng", "").get(0).maCanHo());
+        assertEquals("A0102", loc("Chưa nộp", "").get(0).maCanHo());
+        assertEquals("A0101", loc("Đã nộp", "").get(0).maCanHo());
         assertEquals("A0101", loc("Tất cả", "duc an").get(0).maCanHo());
-        assertEquals(0, loc("Chưa đóng", "a0101").size());
+        assertEquals(0, loc("Chưa nộp", "a0101").size());
         // % và _ là chữ thường, không phải ký tự đại diện.
         assertEquals(0, loc("Tất cả", "%").size());
         assertEquals(0, loc("Tất cả", "_").size());
@@ -51,7 +51,7 @@ class ThongKeKhoanThuControllerTest {
                 ThongKeKhoanThuController.dongCacHo(CAC_HO, true);
         assertEquals(3, batBuoc.size());
         assertEquals(List.of(1, "A0101", "Nguyễn Đức An", tien("300"),
-                tien("300"), "31/12/2026", "Đã đóng"), batBuoc.get(0));
+                tien("300"), "31/12/2026", "Đã nộp"), batBuoc.get(0));
         assertEquals(List.of("", "", "Tổng cộng", tien("500"), tien("300"),
                 "", ""), batBuoc.get(2));
 

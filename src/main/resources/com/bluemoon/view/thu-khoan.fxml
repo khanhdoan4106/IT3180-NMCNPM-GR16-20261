@@ -102,7 +102,7 @@
                             <Label text="Đóng góp cùng phiếu"
                                    styleClass="tieu-de-nhom"/>
                             <NutGiaiThich tieuDe="Ghi đóng góp tự nguyện"
-                                          noiDung="Để trống quỹ không ghi lần này.&#10;Nhập 0 nếu hộ không đóng.&#10;Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán."/>
+                                          noiDung="Quỹ nào không ghi lần này thì để trống.&#10;Nhập 0 nếu hộ không đóng góp.&#10;Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán."/>
                         </HBox>
                         <VBox fx:id="danhSachQuy" spacing="8"/>
                     </VBox>

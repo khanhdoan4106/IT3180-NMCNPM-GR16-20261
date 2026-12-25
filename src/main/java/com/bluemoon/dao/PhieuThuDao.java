@@ -84,5 +84,5 @@ public interface PhieuThuDao {
 
     /** Câu báo khi ghi 0 đ cho quỹ đã có lần ghi (giả định 29). */
     String LOI_DA_CO_LAN_GHI =
-            "Hộ đã có lần ghi cho %s, không ghi 0 đ được nữa.";
+            "Hộ đã có lần ghi cho %s nên không thể ghi 0 đ.";
 }

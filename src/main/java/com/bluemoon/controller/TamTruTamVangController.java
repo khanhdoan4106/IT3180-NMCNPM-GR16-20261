@@ -60,9 +60,9 @@ public class TamTruTamVangController {
 
     private static final String TIEU_DE_THEM = "Thêm khai báo";
     private static final String MO_TA_THEM =
-            "Chọn hộ, rồi chọn người khai báo.";
+            "Chọn hộ rồi chọn người cần khai báo.";
     private static final String MO_TA_SUA =
-            "Người của đợt không đổi được.";
+            "Không thể đổi người của đợt.";
 
     /**
      * Bảng hẹp thì cột "Loại", "Còn lại", "Lý do" thành dòng phụ của
@@ -71,10 +71,11 @@ public class TamTruTamVangController {
     private static final double BANG_HEP = 1120;
     private static final double BANG_VUA = 960;
 
-    private static final String CHUA_CO_DOT = "Tòa nhà chưa có đợt tạm trú, "
-            + "tạm vắng nào. Bấm “Thêm khai báo” để ghi đợt đầu tiên.";
+    private static final String CHUA_CO_DOT = "Chưa có khai báo tạm trú, tạm "
+            + "vắng. Bấm “Thêm khai báo” để bắt đầu.";
     private static final String KHONG_KHOP =
-            "Không có đợt nào khớp. Bấm “Tất cả” hoặc xóa ô tìm để xem lại.";
+            "Không tìm thấy đợt phù hợp. Bấm “Tất cả” hoặc xóa chữ trong ô tìm "
+            + "kiếm để xem lại.";
 
     private final HoGiaDinhService hoService;
     private final TamTruTamVangService ttvService;
@@ -100,7 +101,6 @@ public class TamTruTamVangController {
     @FXML private HBox ketDanhSach;
     @FXML private VBox khungForm;
     @FXML private Button nutLuu;
-    @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
     @FXML private KhungNut khungSua;
 
@@ -211,8 +211,8 @@ public class TamTruTamVangController {
 
     /** Vì sao nút Sửa đang tắt. */
     static String nhacChon(DotCuTru d) {
-        return d == null ? "Chọn một đợt trong bảng trước."
-                : d.dot().hoTen() + " đã chuyển đi, chỉ xem được.";
+        return d == null ? "Chọn một đợt trong bảng để tiếp tục."
+                : d.dot().hoTen() + " đã chuyển đi, chỉ có thể xem.";
     }
 
     /** Phần của đợt có thể bị ẩn cột, vd ", CCCD 0012…, đến Huế". */
@@ -445,7 +445,6 @@ public class TamTruTamVangController {
                 + dot.dot().hoTen() : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oHoForm.setDisable(sua);
         oNhanKhau.setDisable(sua);
     }

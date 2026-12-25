@@ -32,8 +32,8 @@ class BangDungChungTest {
     private static final Set<String> COT_TIEN = Set.of("Số tiền",
             "Tổng tiền", "Tiền chung cư",
             "Tổng nợ", "Tổng tiền nợ", "Tiền gốc", "Đơn giá",
-            "Mức thu /\nĐơn giá", "Tổng cần đóng", "Nợ tháng trước",
-            "Khoản tháng", "Trong đó thu hộ");
+            "Mức thu /\nĐơn giá", "Tổng phải nộp", "Nợ các tháng trước",
+            "Phát sinh trong tháng", "Trong đó thu hộ");
 
     @Test
     void cauBangTrongPhanBietChuaCoVaKhongTimThay() {
@@ -41,8 +41,8 @@ class BangDungChungTest {
                 GiaoDienChung.cauBangTrong("  ", "Chưa có hộ nào.", "hộ"));
         assertEquals("Chưa có hộ nào.",
                 GiaoDienChung.cauBangTrong(null, "Chưa có hộ nào.", "hộ"));
-        assertEquals("Không tìm thấy hộ nào khớp với “A99”. Xóa chữ trong ô "
-                + "tìm kiếm để xem lại tất cả.",
+        assertEquals("Không tìm thấy hộ phù hợp với “A99”. Xóa chữ trong ô tìm "
+                + "kiếm để xem lại tất cả.",
                 GiaoDienChung.cauBangTrong(" A99 ", "Chưa có hộ nào.",
                         "hộ"));
     }
@@ -120,8 +120,8 @@ class BangDungChungTest {
                 "/com/bluemoon/view/bao-cao-thu.fxml")) {
             String man = new String(tep.readAllBytes(),
                     StandardCharsets.UTF_8);
-            assertTrue(man.contains("gồm cả thu hộ."));
-            assertTrue(man.contains("tiền thu hộ ở mục riêng."));
+            assertTrue(man.contains("gồm cả thu hộ"));
+            assertTrue(man.contains("thu hộ được tách thành mục riêng."));
         }
     }
 

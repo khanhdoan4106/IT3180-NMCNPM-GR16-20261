@@ -18,8 +18,9 @@ public final class InAn {
      * dùng bấm Hủy ở hộp lưu PDF và khi máy in hỏng, nên câu này đúng cho
      * cả hai.
      */
-    public static final String CHUA_IN_DUOC = "Chưa in được. Nếu bạn vừa hủy "
-            + "thì bỏ qua; nếu không, hãy kiểm tra máy in rồi in lại.";
+    public static final String CHUA_IN_DUOC = "Chưa in được. Vui lòng kiểm tra "
+            + "máy in rồi thử lại, hoặc bỏ qua thông báo này nếu bạn đã hủy "
+            + "lệnh in.";
 
     private InAn() {
     }

@@ -271,10 +271,11 @@ public class ThuTienController {
             return true;
         }
         if (dangNhap()) {
-            if (!HopThoai.xacNhan("Bỏ phiếu đang nhập?", "Tab Thu khoản bắt "
-                    + "buộc còn phiếu nhập dở" + (dangChon == null ? ""
-                    : " của hộ " + dangChon.maCanHo()) + ". Thu hộ "
-                    + ho.maCanHo() + " thì phiếu đó phải nhập lại.",
+            if (!HopThoai.xacNhan("Bỏ phiếu đang nhập?", "Tab “Thu khoản bắt "
+                    + "buộc” còn phiếu nhập dở"
+                    + (dangChon == null ? "" : " của hộ " + dangChon.maCanHo())
+                    + ". Nếu thu hộ " + ho.maCanHo() + ", phiếu đó phải nhập "
+                    + "lại.",
                     "Bỏ phiếu đó", "Giữ lại")) {
                 return false;
             }
@@ -360,7 +361,7 @@ public class ThuTienController {
         capNhatQuyChuyenDi(ho != null && !ho.dangO());
         CotBang.daTai(bangNo);
         bangNo.setPlaceholder(new Label(
-                "Hộ không còn khoản bắt buộc nào chưa đóng."));
+                "Hộ không còn khoản bắt buộc nào chưa nộp."));
         if (ho == null) {
             capNhatTong();
             return;
@@ -476,8 +477,8 @@ public class ThuTienController {
 
     /** Câu nhắc khi "Thu tất cả" còn thiếu thông tin trên form. */
     static String cauDaChon(int soKhoan, BigDecimal tong) {
-        return "Đã chọn " + soKhoan + " khoản, tổng " + tien(tong)
-                + ". Điền ô còn thiếu rồi bấm Xác nhận thu.";
+        return "Đã chọn " + soKhoan + " khoản, tổng " + tien(tong) + ". Điền ô "
+                + "còn thiếu rồi bấm “Xác nhận thu”.";
     }
 
     @FXML public void boChon() {

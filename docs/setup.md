@@ -55,7 +55,8 @@ IntelliJ → Open → chọn thư mục repo → Trust Project, chờ tải thư
 4. Chạy ứng dụng: mở lớp `com.bluemoon.Launcher` → Run, hoặc Maven →
    Plugins → javafx → `javafx:run` (dòng lệnh: `mvn javafx:run`). Thư mục
    chạy là thư mục gốc repo để ứng dụng tìm thấy `config/db.properties`.
-   Không kết nối được CSDL thì ứng dụng báo nguyên nhân, cách sửa rồi thoát.
+   Không kết nối được CSDL thì ứng dụng báo lỗi rồi thoát; nguyên nhân và
+   cách sửa ở mục "Chi tiết kỹ thuật" trong hộp báo.
    Kết nối được thì hiện màn đăng nhập: dùng tài khoản mẫu `admin` /
    `Admin@123` trong `seed.sql` (Quản trị viên).
 
@@ -103,8 +104,8 @@ verify`) và `build-mysql` (MySQL 8.0, `mvn -B verify -Pmysql`).
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Không kết nối được cơ sở dữ liệu | Sai `user`/`password` trong `config/db.properties`, hoặc MySQL chưa chạy. Bật lại MySQL thì chỉ cần thử lại; vừa sửa tệp cấu hình thì tắt và mở lại ứng dụng |
-| Thiếu cấu hình kết nối | Chưa có `config/db.properties` (mục 3, bước 3) |
+| Không thể kết nối tới máy chủ dữ liệu, hoặc máy chủ từ chối kết nối | Sai `user`/`password` trong `config/db.properties`, hoặc MySQL chưa chạy. Bật lại MySQL thì chỉ cần thử lại; vừa sửa tệp cấu hình thì tắt và mở lại ứng dụng |
+| Ứng dụng trên máy này chưa được cài đặt kết nối | Chưa có `config/db.properties` (mục 3, bước 3) |
 | `release version 21 not supported` | Chọn JDK 21 trong Project Structure |
 | `'mvn' is not recognized` | Chạy bằng bảng Maven trong IntelliJ |
 | `mvn verify` báo lỗi Checkstyle | Dòng quá 80 cột hoặc có tab: [quy ước mã](design/coding-convention.md) |
@@ -248,7 +249,7 @@ Kết quả ở `target/dong-goi/BlueMoon/` (khoảng 180 MB):
 1. Chép **cả thư mục** `BlueMoon`, không chỉ tệp exe.
 2. Trong `config`, chép `db.properties.example` thành `db.properties` rồi
    điền địa chỉ MySQL, user, mật khẩu như mục 3. Thiếu tệp này, ứng dụng báo
-   "Không kết nối được cơ sở dữ liệu".
+   "Không mở được BlueMoon".
 3. Nhấp đúp `BlueMoon.exe`. Tệp chưa ký số nên Windows có thể hỏi lại ở lần
    mở đầu tiên.
 

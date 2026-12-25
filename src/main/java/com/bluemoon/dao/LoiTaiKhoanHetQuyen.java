@@ -10,8 +10,8 @@ package com.bluemoon.dao;
 public class LoiTaiKhoanHetQuyen extends RuntimeException {
 
     /** Câu báo hiện trên màn đăng nhập. */
-    public static final String CAU_BAO = "Tài khoản đã bị khóa hoặc đổi "
-            + "quyền, vui lòng đăng nhập lại.";
+    public static final String CAU_BAO = "Tài khoản đã bị khóa hoặc đổi quyền. "
+            + "Vui lòng đăng nhập lại.";
 
     private static final long serialVersionUID = 1L;
 

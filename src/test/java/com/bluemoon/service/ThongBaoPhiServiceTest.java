@@ -83,7 +83,7 @@ class ThongBaoPhiServiceTest {
 
         LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
                 () -> service.taoThongBaoChoHo(THANG_11, 1));
-        assertEquals("Hộ A-101 không có khoản cần đóng.", loi.getMessage());
+        assertEquals("Hộ A-101 không có khoản phải nộp.", loi.getMessage());
     }
 
     @Test
@@ -143,7 +143,7 @@ class ThongBaoPhiServiceTest {
 
         LoiNghiepVu loi = assertThrows(LoiNghiepVu.class,
                 () -> service.taoThongBaoTatCa(THANG_11));
-        assertTrue(loi.getMessage().contains("Không có hộ đang ở nào"));
+        assertTrue(loi.getMessage().contains("không có hộ đang ở nào"));
     }
 
     @Test

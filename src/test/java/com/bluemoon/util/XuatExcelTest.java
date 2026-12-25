@@ -140,7 +140,7 @@ class XuatExcelTest {
         try (var workbook = WorkbookFactory.create(tep.toFile())) {
             Sheet sheet = workbook.getSheet("Bao cao thu");
             assertEquals("Báo cáo thu tháng 12/2026", chu(sheet, 0, 0));
-            assertEquals(List.of("STT", "Mã căn hộ", "Chủ hộ",
+            assertEquals(List.of("STT", "Căn hộ", "Chủ hộ",
                     "Phí quản lý", "Quỹ khuyến học", "Tổng", "Ngày thu",
                     "Số biên lai", "Hình thức", "Ghi chú"), hang(sheet, 1));
 

@@ -85,7 +85,7 @@ public class BaoCaoNhanKhauController {
     private static final String PHONG_IN = "Be Vietnam Pro";
 
     private static final String CHUA_LAP =
-            "Chọn ngày và lập báo cáo để xem dữ liệu.";
+            "Chọn ngày rồi bấm “Lập báo cáo” để xem dữ liệu.";
 
     private final BaoCaoNhanKhauService service =
             new BaoCaoNhanKhauService(new BaoCaoNhanKhauDaoJdbc());
@@ -271,8 +271,8 @@ public class BaoCaoNhanKhauController {
                         .distinct().count()));
         String nhac = ngayDaLap != null
                 && !ngayDaLap.equals(oNgayBaoCao.getValue())
-                ? "Ngày đã đổi, bấm “Lập báo cáo” trước."
-                : "Ngày này không có ai để in hoặc xuất.";
+                ? "Ngày báo cáo đã thay đổi. Bấm “Lập báo cáo” để cập nhật."
+                : "Không có dữ liệu để in hoặc xuất.";
         khungXuat.setNhac(nhac);
         khungIn.setNhac(nhac);
         nutXuatExcel.setDisable(!duocDung);
@@ -285,13 +285,13 @@ public class BaoCaoNhanKhauController {
 
     private boolean baoCaoConDung() {
         if (ngayDaLap == null || bang.getItems().isEmpty()) {
-            hienLoi("Không có dữ liệu. Chọn ngày rồi bấm "
-                    + "“Lập báo cáo”.");
+            hienLoi("Không có dữ liệu. Vui lòng chọn ngày rồi bấm “Lập báo "
+                    + "cáo”.");
             return false;
         }
         if (!ngayDaLap.equals(oNgayBaoCao.getValue())) {
-            hienLoi("Ngày báo cáo đã đổi. Bấm “Lập báo cáo” trước khi "
-                    + "xuất hoặc in.");
+            hienLoi("Ngày báo cáo đã thay đổi. Vui lòng bấm “Lập báo cáo” "
+                    + "trước khi xuất hoặc in.");
             return false;
         }
         return true;
@@ -331,8 +331,8 @@ public class BaoCaoNhanKhauController {
         } catch (IOException | IllegalArgumentException loi) {
             NHAT_KY.log(System.Logger.Level.WARNING,
                     "Không xuất được tệp Excel " + tep, loi);
-            hienLoi("Không lưu được tệp Excel. Nếu tệp đang mở trong "
-                    + "Excel, hãy đóng tệp rồi thử lại.");
+            hienLoi("Chưa lưu được tệp Excel. Vui lòng đóng tệp nếu đang mở "
+                    + "trong Excel rồi thử lại.");
         }
     }
 
@@ -406,9 +406,8 @@ public class BaoCaoNhanKhauController {
     private void guiMayIn() {
         PrinterJob congViec = PrinterJob.createPrinterJob();
         if (congViec == null) {
-            hienLoi("Không tìm thấy máy in. "
-                    + "Hãy bật máy in hoặc cài máy in PDF trong Windows "
-                    + "rồi bấm in lại.");
+            hienLoi("Không tìm thấy máy in. Vui lòng bật máy in hoặc cài máy "
+                    + "in PDF trong Windows rồi thử lại.");
             return;
         }
         congViec.getJobSettings()

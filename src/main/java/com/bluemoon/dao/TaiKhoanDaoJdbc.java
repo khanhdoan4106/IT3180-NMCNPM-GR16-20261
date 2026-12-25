@@ -105,8 +105,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                     lenh.executeUpdate();
                     try (ResultSet khoa = lenh.getGeneratedKeys()) {
                         if (!khoa.next()) {
-                            throw new SQLException(
-                                    "Không nhận được ID tài khoản vừa tạo.");
+                            throw LoiCsdl.chuaLuu();
                         }
                         id = khoa.getInt(1);
                     }
@@ -114,7 +113,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
                 nhatKyDao.ghi(ketNoi, nguoiThucHien, ThaoTac.TAO_TAI_KHOAN,
                         DOI_TUONG + taiKhoan.tenDangNhap(),
                         "Tạo tài khoản " + taiKhoan.tenDangNhap()
-                                + ", họ tên " + taiKhoan.hoTen()
+                                + ", họ và tên " + taiKhoan.hoTen()
                                 + ", vai trò " + taiKhoan.vaiTro());
                 ketNoi.commit();
                 return true;
@@ -205,7 +204,7 @@ public class TaiKhoanDaoJdbc implements TaiKhoanDao {
             String soCu, String soMoi) {
         List<String> doi = new ArrayList<>();
         if (!hoTen.equals(hoTenCu)) {
-            doi.add("Họ tên: " + hoTenCu + " → " + hoTen);
+            doi.add("Họ và tên: " + hoTenCu + " → " + hoTen);
         }
         if (!Objects.equals(soCu, soMoi)) {
             doi.add("Số điện thoại: " + hoacTrong(soCu) + " → "

@@ -238,7 +238,8 @@ class PhieuThuDaoJdbcIT {
         assertTrue(tt.khongDong());
         assertTrue(!dao.dongGopCuaHo(hoId).containsKey(quyKhuyenHoc));
         assertTrue(new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0)
-                .noiDung().startsWith("Quỹ vì người nghèo 0 đ (không đóng)"));
+                .noiDung().startsWith("Quỹ vì người nghèo 0 đ "
+                        + "(không đóng góp)"));
     }
 
     @Test
@@ -394,8 +395,8 @@ class PhieuThuDaoJdbcIT {
                                 null, null, null), thuNgan);
                         return true;
                     } catch (IllegalStateException daCo) {
-                        assertEquals("Hộ đã có lần ghi cho Quỹ vì người "
-                                + "nghèo, không ghi 0 đ được nữa.",
+                        assertEquals("Hộ đã có lần ghi cho Quỹ vì người nghèo "
+                                + "nên không thể ghi 0 đ.",
                                 daCo.getMessage());
                         return false;
                     }

@@ -1,45 +1,61 @@
 package com.bluemoon.dao;
 
 /**
- * Các loại lỗi CSDL người dùng cần phân biệt, mỗi loại một câu báo nói rõ
- * cần làm gì. Câu báo hiện thẳng lên màn hình nên viết tiếng Việt có dấu.
+ * Các loại lỗi CSDL người dùng cần phân biệt. Mỗi loại có một câu báo dễ
+ * hiểu hiện ngay trên màn hình và phần chi tiết cho người cài đặt, chỉ mở
+ * khi bấm "Chi tiết kỹ thuật". Lỗi cấu hình thì thử lại cũng không hết nên
+ * câu báo không bảo thử lại.
  */
 public enum LoaiLoiCsdl {
 
     /** Thiếu hoặc sai tệp config/db.properties. */
-    THIEU_CAU_HINH("Chưa có tệp cấu hình kết nối config/db.properties, "
-            + "hoặc tệp thiếu url, user. Sao chép "
-            + "config/db.properties.example thành config/db.properties, "
+    THIEU_CAU_HINH("Ứng dụng trên máy này chưa được cài đặt kết nối tới máy "
+            + "chủ dữ liệu. Vui lòng liên hệ Quản trị viên.",
+            "Chưa có tệp config/db.properties, hoặc tệp thiếu url, user. Sao "
+            + "chép config/db.properties.example thành config/db.properties, "
             + "điền tên đăng nhập và mật khẩu MySQL, rồi mở lại ứng dụng."),
 
     /** Không tới được máy chủ MySQL (chưa chạy, sai địa chỉ, mất mạng). */
-    KHONG_TOI_MAY_CHU("Không kết nối được máy chủ MySQL. Kiểm tra MySQL "
-            + "đã chạy và mạng đang có, rồi thử lại. Nếu vừa sửa "
-            + "config/db.properties thì mở lại ứng dụng."),
+    KHONG_TOI_MAY_CHU("Không thể kết nối tới máy chủ dữ liệu. Vui lòng kiểm "
+            + "tra kết nối mạng rồi thử lại. Nếu vẫn lỗi, vui lòng liên hệ "
+            + "Quản trị viên.",
+            "Kiểm tra MySQL đã chạy và địa chỉ máy chủ trong "
+            + "config/db.properties. Vừa sửa tệp này thì mở lại ứng dụng."),
 
     /** MySQL từ chối tên đăng nhập hoặc mật khẩu. */
-    SAI_DANG_NHAP("MySQL từ chối tên đăng nhập hoặc mật khẩu. Kiểm tra "
-            + "user và password trong config/db.properties, rồi mở lại "
-            + "ứng dụng."),
+    SAI_DANG_NHAP("Máy chủ dữ liệu từ chối kết nối của ứng dụng. Vui lòng "
+            + "liên hệ Quản trị viên.",
+            "MySQL từ chối tên đăng nhập hoặc mật khẩu. Kiểm tra user và "
+            + "password trong config/db.properties, rồi mở lại ứng dụng."),
 
     /** Tài khoản MySQL chưa được cấp quyền trên CSDL. */
-    KHONG_CO_QUYEN("Tài khoản MySQL chưa được cấp quyền trên CSDL "
-            + "bluemoon. Chạy lệnh GRANT trong docs/setup.md, mục 3, "
-            + "rồi thử lại."),
+    KHONG_CO_QUYEN("Ứng dụng chưa được cấp quyền dùng dữ liệu trên máy chủ. "
+            + "Vui lòng liên hệ Quản trị viên.",
+            "Tài khoản MySQL chưa có quyền trên CSDL. Chạy lệnh GRANT trong "
+            + "docs/setup.md, mục 3."),
 
     /** Chưa tạo CSDL hoặc thiếu bảng. */
-    CHUA_DUNG_CSDL("Chưa có CSDL bluemoon hoặc thiếu bảng. Chạy "
-            + "database/schema.sql rồi database/seed.sql bằng tài khoản "
-            + "root (docs/setup.md, mục 3), rồi thử lại."),
+    CHUA_DUNG_CSDL("Dữ liệu trên máy chủ chưa được cài đặt đầy đủ. Vui lòng "
+            + "liên hệ Quản trị viên.",
+            "Chưa có CSDL hoặc thiếu bảng. Chạy database/schema.sql rồi "
+            + "database/seed.sql bằng tài khoản root (docs/setup.md, mục "
+            + "3)."),
+
+    /** Đang lưu thì hỏng và giao dịch chắc chắn đã được hoàn tác. */
+    CHUA_LUU("Không lưu được dữ liệu. Vui lòng thử lại.",
+            "MySQL không trả lại dòng vừa ghi. Giao dịch đã được hoàn tác."),
 
     /** Lỗi khác khi đọc hoặc ghi dữ liệu. */
-    KHAC("Không đọc hoặc ghi được dữ liệu. Thử lại; nếu vẫn lỗi, kiểm tra "
-            + "MySQL và config/db.properties.");
+    KHAC("Không đọc hoặc lưu được dữ liệu. Vui lòng thử lại. Nếu vẫn lỗi, vui "
+            + "lòng liên hệ Quản trị viên.",
+            "Kiểm tra MySQL và config/db.properties.");
 
     private final String thongDiep;
+    private final String chiTiet;
 
-    LoaiLoiCsdl(String thongDiep) {
+    LoaiLoiCsdl(String thongDiep, String chiTiet) {
         this.thongDiep = thongDiep;
+        this.chiTiet = chiTiet;
     }
 
     /**
@@ -49,5 +65,14 @@ public enum LoaiLoiCsdl {
      */
     public String thongDiep() {
         return thongDiep;
+    }
+
+    /**
+     * Phần chi tiết cho người cài đặt.
+     *
+     * @return nguyên nhân và cách sửa, có tên tệp, tên lệnh
+     */
+    public String chiTiet() {
+        return chiTiet;
     }
 }

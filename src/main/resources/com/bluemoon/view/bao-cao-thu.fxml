@@ -26,7 +26,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Báo cáo thu" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Số liệu trong báo cáo"
-                          noiDung="Tính theo ngày thu, không tính phiếu đã hủy, gồm cả thu hộ.&#10;Lọc theo hình thức thì ô số, biểu đồ và bảng cùng đổi.&#10;Bấm một nhóm cột để chỉ xem phiếu của những ngày đó.&#10;Tệp Excel luôn đủ cả tháng, tiền thu hộ ở mục riêng."/>
+                          noiDung="Số liệu tính theo ngày thu, gồm cả thu hộ và không gồm phiếu đã hủy.&#10;Bộ lọc hình thức áp dụng cho ô số, biểu đồ và bảng.&#10;Tệp Excel luôn gồm dữ liệu cả tháng, trong đó thu hộ được tách thành mục riêng."/>
         </HBox>
         <Label fx:id="nhanSoDong" styleClass="so-dong"
                minWidth="-Infinity"/>
@@ -75,7 +75,7 @@
                 <Label text="Không có phiếu thu nào. Chọn tháng hoặc hình thức khác."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotBienLai" text="Biên lai"
+                <TableColumn fx:id="cotBienLai" text="Số biên lai"
                              prefWidth="170"/>
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"
                              prefWidth="172" visible="false"/>

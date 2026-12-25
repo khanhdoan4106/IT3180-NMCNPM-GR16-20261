@@ -65,7 +65,7 @@ public class ChotCongNoService {
 
     /** Câu báo khi giảm số tiền mà chưa ghi lý do (giả định 74). */
     static final String LOI_THIEU_LY_DO =
-            "Giảm số tiền phải nộp thì phải ghi lý do.";
+            "Vui lòng ghi lý do khi giảm số tiền phải nộp.";
 
     private final HoGiaDinhDao hoGiaDinhDao;
     private final KhoanPhiDao khoanPhiDao;
@@ -216,8 +216,8 @@ public class ChotCongNoService {
         }
         String tenThang = thang.format(DINH_DANG_THANG);
         if (thang.isAfter(thangHienTai())) {
-            throw new LoiNghiepVu("Chưa đến tháng " + tenThang
-                    + ". Chỉ chốt được tháng hiện tại hoặc tháng đã qua.");
+            throw new LoiNghiepVu("Chưa đến tháng " + tenThang + ". Chỉ có thể "
+                    + "chốt tháng hiện tại hoặc tháng đã qua.");
         }
         LocalDate dauThang = thang.atDay(1);
         LocalDate cuoiThang = thang.atEndOfMonth();
@@ -289,8 +289,8 @@ public class ChotCongNoService {
                     + String.join(", ", chuaDen) + ".");
         }
         if (canTao.isEmpty()) {
-            canhBao.add("Không có hộ nào đang ở trong tháng " + tenThang
-                    + " để chốt.");
+            canhBao.add("Không có hộ nào được tạo khoản phải nộp tháng "
+                    + tenThang + ".");
             return new KetQuaChotCongNo(0, dauThang, 0, 0, 0,
                     BigDecimal.ZERO, canhBao);
         }
@@ -320,9 +320,8 @@ public class ChotCongNoService {
         }
         Optional<String> soBienLai = phaiNopDao.soBienLaiDaThu(phaiNopId);
         if (soBienLai.isPresent()) {
-            throw new LoiNghiepVu("Khoản phải nộp đã có thanh toán (phiếu "
-                    + soBienLai.get()
-                    + "). Vui lòng hủy phiếu thu trước khi sửa.");
+            throw new LoiNghiepVu("Khoản này đã thu ở phiếu " + soBienLai.get()
+                    + " nên không thể sửa. Vui lòng hủy phiếu thu trước.");
         }
     }
 

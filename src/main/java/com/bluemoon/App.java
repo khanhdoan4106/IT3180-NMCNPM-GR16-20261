@@ -98,11 +98,11 @@ public class App extends Application {
 
     private static void baoLoiVaThoat(LoiCsdl loi) {
         // Lỗi gốc chỉ ghi ở mức DEBUG để gỡ lỗi, không hiện cho người dùng.
-        NHAT_KY.log(System.Logger.Level.DEBUG, "Không kết nối được CSDL",
+        NHAT_KY.log(System.Logger.Level.DEBUG, "Không kết nối được cơ sở dữ "
+                + "liệu",
                 loi.getCause());
-        HopThoai.baoLoi("Không kết nối được cơ sở dữ liệu",
-                loi.getMessage() + " Ứng dụng sẽ đóng, xử lý xong thì mở "
-                + "lại.");
+        HopThoai.baoLoi("Không mở được BlueMoon",
+                loi.getMessage() + "\n\nỨng dụng sẽ đóng.");
         Platform.exit();
     }
 }

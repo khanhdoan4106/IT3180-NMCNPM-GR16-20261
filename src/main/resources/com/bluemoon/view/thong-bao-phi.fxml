@@ -23,7 +23,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Thông báo phí" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="In thông báo thu phí"
-                          noiDung="Chỉ lập thông báo cho tháng đã chốt công nợ.&#10;“In cho tất cả” chỉ gồm hộ đang ở còn khoản cần đóng.&#10;Nhấp đúp hoặc nhấn Enter ở một hộ để xem trước."/>
+                          noiDung="Chỉ lập thông báo cho tháng đã chốt công nợ.&#10;“In cho tất cả” chỉ gồm hộ đang ở còn khoản phải nộp.&#10;Nhấp đúp hoặc nhấn Enter ở một hộ để xem trước."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
@@ -59,14 +59,14 @@
                 <TableColumn fx:id="cotMaCanHo" text="Căn hộ" styleClass="cot-ma, cot-can-ho"
                              prefWidth="84"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="180" minWidth="166"/>
-                <TableColumn fx:id="cotThangNay" text="Khoản tháng"
+                <TableColumn fx:id="cotThangNay" text="Phát sinh trong tháng"
                              prefWidth="142"
                              styleClass="cot-so"/>
-                <TableColumn fx:id="cotNoTruoc" text="Nợ tháng trước"
+                <TableColumn fx:id="cotNoTruoc" text="Nợ các tháng trước"
                              prefWidth="142"
                              styleClass="cot-so"/>
                 <TableColumn fx:id="cotTongCanDong"
-                             text="Tổng cần đóng"
+                             text="Tổng phải nộp"
                              prefWidth="145"
                              styleClass="cot-so, cot-tien"/>
                 <TableColumn fx:id="cotTrangThai" text="Trạng thái"
@@ -75,7 +75,7 @@
         </TableView>
         <HBox styleClass="thanh-ket">
             <VBox minWidth="-Infinity">
-                <Label text="Tổng cần đóng" styleClass="nhan-truong"/>
+                <Label text="Tổng phải nộp" styleClass="nhan-truong"/>
                 <Label fx:id="lblTongBang" styleClass="so-quan-trong"/>
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>

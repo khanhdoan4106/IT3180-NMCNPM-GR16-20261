@@ -95,12 +95,12 @@ public class TamTruTamVangService {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
         if (dotId <= 0) {
             throw new IllegalArgumentException(
-                    "Vui lòng chọn đợt khai báo trong danh sách.");
+                    "Vui lòng chọn một đợt trong bảng.");
         }
         kiemTraThongTin(yc);
         if ("TAM_TRU".equals(yc.loai()) && !trong(yc.diaChiTamVang())) {
             throw new LoiNhapLieu(Map.of(O.NOI_DEN,
-                    "Đợt tạm trú không ghi nơi đến."));
+                    "Chỉ ghi nơi đến khi khai báo tạm vắng."));
         }
         return dao.suaKhaiBao(dotId, new YeuCauKhaiBao(yc.nhanKhauId(),
                 yc.loai(), gon(yc.soGiay()), yc.tuNgay(), yc.denNgay(),

@@ -543,11 +543,12 @@ public class TrangChinhController {
         if (duocXem) {
             LocalDate homNay = HomNay.ngay().get();
             List<DotCuTru> cacDot = cuTruService.layTatCa(homNay);
-            soTamVang.setText("Tạm vắng " + cacDot.stream().filter(
+            soTamVang.setText(cacDot.stream().filter(
                     d -> LocDotCuTru.DANG_TAM_VANG.khop(d, homNay)).count()
-                    + ",");
-            soTamTru.setText("tạm trú " + cacDot.stream().filter(
-                    d -> LocDotCuTru.DANG_TAM_TRU.khop(d, homNay)).count());
+                    + " tạm vắng,");
+            soTamTru.setText(cacDot.stream().filter(
+                    d -> LocDotCuTru.DANG_TAM_TRU.khop(d, homNay)).count()
+                    + " tạm trú");
         }
         hangCuTru.setVisible(duocXem);
     }
@@ -653,7 +654,7 @@ public class TrangChinhController {
                 BieuTuong.CANH_BAO, CANH_CANH_BAO));
         noThuHo.setText(cauNoThuHo(conNo));
         noThuHo.setVisible(!noThuHo.getText().isEmpty());
-        khungThuNo.setGiaiThich(giaiThichBieuDo(conNo));
+        khungThuNo.setGiaiThich(GIAI_THICH_BIEU_DO);
     }
 
     /**
@@ -667,20 +668,11 @@ public class TrangChinhController {
                 : "Gồm thu hộ " + SoTien.dinhDangDong(conNo.thuHo());
     }
 
-    /**
-     * Các ý ở nút (?) của biểu đồ, có nói vì sao khác thẻ "Còn nợ".
-     *
-     * @param conNo số còn nợ của cả tòa nhà
-     * @return mỗi ý một dòng
-     */
-    static String giaiThichBieuDo(CongNoConLai conNo) {
-        return "Tính theo tháng của khoản, không theo tháng thu tiền.\n"
-                + "Không gồm quỹ tự nguyện và thu hộ. Thẻ “Còn nợ” tính mọi "
-                + "tháng, gồm cả thu hộ" + (conNo.thuHo().signum() <= 0 ? ""
-                        : " còn nợ " + SoTien.dinhDangDong(conNo.thuHo()))
-                + ".\nRê chuột vào một tháng để xem phần thu trễ hạn.\n"
-                + "Bấm một tháng để xem từng khoản của tháng đó.";
-    }
+    /** Các ý ở nút (?) của biểu đồ, có nói vì sao khác thẻ "Còn nợ". */
+    static final String GIAI_THICH_BIEU_DO =
+            "Số liệu tính theo tháng của khoản phải nộp, không theo ngày "
+            + "thu tiền, không gồm quỹ tự nguyện và thu hộ.\n"
+            + "Thẻ “Còn nợ” tính tất cả các tháng và gồm cả thu hộ.";
 
     /**
      * Dòng phụ ở thẻ "Còn nợ".

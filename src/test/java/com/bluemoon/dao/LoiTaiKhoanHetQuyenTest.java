@@ -17,8 +17,8 @@ class LoiTaiKhoanHetQuyenTest {
         assertTrue(LoiTaiKhoanHetQuyen.coTrong(goc));
         assertTrue(LoiTaiKhoanHetQuyen.coTrong(new RuntimeException(
                 new InvocationTargetException(goc))));
-        assertEquals("Tài khoản đã bị khóa hoặc đổi quyền, vui lòng đăng "
-                + "nhập lại.", goc.getMessage());
+        assertEquals("Tài khoản đã bị khóa hoặc đổi quyền. Vui lòng đăng nhập "
+                + "lại.", goc.getMessage());
     }
 
     @Test

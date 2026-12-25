@@ -8,7 +8,7 @@ public enum TrangThaiKhoanPhi {
     /** Đang trong thời gian thu. */
     DANG_THU("Đang thu"),
     /** Đã kết thúc đợt thu. */
-    DA_DONG("Đã đóng");
+    DA_DONG("Đã ngừng thu");
 
     private final String ten;
 

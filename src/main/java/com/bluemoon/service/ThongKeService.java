@@ -57,7 +57,7 @@ public class ThongKeService {
      */
     public BigDecimal tongThuThangHienTai() {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
-                "Chỉ Quản trị viên và Thủ quỹ được xem tổng thu tháng.");
+                "Bạn không có quyền xem thông tin này.");
         YearMonth thang = YearMonth.now(dongHo);
         BigDecimal tong = thongKeDao.tongThu(thang.atDay(1).atStartOfDay(),
                 thang.plusMonths(1).atDay(1).atStartOfDay());
@@ -73,7 +73,7 @@ public class ThongKeService {
      */
     public BigDecimal thuHoThangHienTai() {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
-                "Chỉ Quản trị viên và Thủ quỹ được xem tổng thu tháng.");
+                "Bạn không có quyền xem thông tin này.");
         YearMonth thang = YearMonth.now(dongHo);
         return thongKeDao.tongThuHo(thang.atDay(1).atStartOfDay(),
                 thang.plusMonths(1).atDay(1).atStartOfDay());
@@ -88,7 +88,7 @@ public class ThongKeService {
      */
     public CongNoConLai congNoConLai() {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
-                "Chỉ Quản trị viên và Thủ quỹ được xem công nợ thống kê.");
+                "Bạn không có quyền xem thông tin này.");
         return thongKeDao.congNoConLai(NoDongService.SO_THANG_NO_TOI_THIEU);
     }
 
@@ -101,7 +101,7 @@ public class ThongKeService {
      */
     public ThuTrongNgay toiThuHomNay() {
         NguoiDung toi = PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
-                "Chỉ Quản trị viên và Thủ quỹ được xem tiền đã thu.");
+                "Bạn không có quyền xem thông tin này.");
         LocalDate homNay = LocalDate.now(dongHo);
         return thongKeDao.thuCuaNguoi(toi.id(), homNay.atStartOfDay(),
                 homNay.plusDays(1).atStartOfDay());
@@ -115,7 +115,7 @@ public class ThongKeService {
      */
     public Optional<HoChuaDongDu> hoChuaDongDu() {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
-                "Chỉ Quản trị viên và Thủ quỹ được xem công nợ thống kê.");
+                "Bạn không có quyền xem thông tin này.");
         return thongKeDao.hoChuaDongDu();
     }
 
@@ -128,7 +128,7 @@ public class ThongKeService {
      */
     public List<ThongKeCongNoThang> congNoSauThangGanNhat() {
         PhanQuyen.yeuCau(VAI_TRO_XEM_TONG_THU,
-                "Chỉ Quản trị viên và Thủ quỹ được xem công nợ thống kê.");
+                "Bạn không có quyền xem thông tin này.");
         YearMonth thangCuoi = YearMonth.now(dongHo);
         YearMonth thangDau = thangCuoi.minusMonths(SO_THANG_BIEU_DO - 1);
         Map<YearMonth, ThongKeCongNoThang> daChot = new HashMap<>();

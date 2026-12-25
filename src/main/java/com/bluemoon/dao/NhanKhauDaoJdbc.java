@@ -381,7 +381,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                 if (!kq.next()
                         || !"DANG_O".equals(kq.getString("trang_thai"))) {
                     throw new IllegalArgumentException(
-                            "Nhân khẩu này đã chuyển đi, không sửa được.");
+                            "Nhân khẩu này đã chuyển đi nên không thể sửa.");
                 }
                 return docThongTin(kq);
             }
@@ -393,7 +393,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
         LyLichBoSung lc = cu.lyLich();
         LyLichBoSung lm = moi.lyLich();
         return new NoiDungThayDoi()
-                .them("Họ tên", cu.hoTen(), moi.hoTen())
+                .them("Họ và tên", cu.hoTen(), moi.hoTen())
                 .them("Ngày sinh", Ngay.dinhDang(cu.ngaySinh()),
                         Ngay.dinhDang(moi.ngaySinh()))
                 .them("Giới tính", gioiTinh(cu), gioiTinh(moi))
@@ -474,8 +474,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             ps.executeUpdate();
             try (ResultSet khoa = ps.getGeneratedKeys()) {
                 if (!khoa.next()) {
-                    throw new SQLException(
-                            "Không nhận được ID nhân khẩu vừa thêm.");
+                    throw LoiCsdl.chuaLuu();
                 }
                 return khoa.getInt(1);
             }
@@ -510,7 +509,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
         try (PreparedStatement ps = ketNoi.prepareStatement(SQL_MA_CAN_HO)) {
             ps.setInt(1, hoId);
             try (ResultSet kq = ps.executeQuery()) {
-                return kq.next() ? kq.getString(1) : "#" + hoId;
+                return kq.next() ? kq.getString(1) : "(không rõ)";
             }
         }
     }
@@ -562,7 +561,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                 }
                 if (tenChuHoMoi == null) {
                     throw new IllegalArgumentException(
-                            "Thành viên được chọn không đang ở trong hộ.");
+                            "Thành viên được chọn không còn ở trong hộ.");
                 }
 
                 capNhatChuHoCu(kn, chuHoCuId, yc);

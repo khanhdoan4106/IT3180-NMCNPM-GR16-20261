@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.DongTepThuHo;
 import com.bluemoon.model.KhoanThuHo;
+import com.bluemoon.model.KyThuHo;
 import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
 import java.math.BigDecimal;
@@ -68,6 +69,26 @@ class NhapThuHoControllerTest {
                 new BigDecimal("452000"));
         assertEquals("1 dòng, tất cả hợp lệ",
                 NhapThuHoController.tomTat(dat));
+    }
+
+    /** Số đếm khớp với số tháng, số dòng của bảng các tháng đã nhập. */
+    @Test
+    void demThangTheoDungBangDangLietKe() {
+        KyThuHo dien11 = ky("Thu hộ tiền điện", 11);
+        KyThuHo dien10 = ky("Thu hộ tiền điện", 10);
+        KyThuHo nuoc11 = ky("Thu hộ tiền nước", 11);
+
+        assertEquals("1 tháng", NhapThuHoController.demThang(
+                List.of(dien11)));
+        assertEquals("2 tháng", NhapThuHoController.demThang(
+                List.of(dien11, dien10)));
+        assertEquals("2 tháng, 3 khoản", NhapThuHoController.demThang(
+                List.of(dien11, nuoc11, dien10)));
+    }
+
+    private static KyThuHo ky(String ten, int thang) {
+        return new KyThuHo(ten, YearMonth.of(2026, thang), 6,
+                new BigDecimal("3481000"), BigDecimal.ZERO);
     }
 
     @Test

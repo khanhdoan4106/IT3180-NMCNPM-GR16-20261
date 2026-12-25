@@ -59,7 +59,7 @@ public final class Ngay {
         String gon = chuoi == null ? "" : chuoi.strip();
         if (gon.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Nhập ngày theo dạng ngày/tháng/năm, ví dụ "
+                    "Vui lòng nhập ngày theo dạng ngày/tháng/năm, ví dụ "
                     + "05/09/2026.");
         }
         try {
@@ -230,7 +230,7 @@ public final class Ngay {
     }
 
     private static String cauSai(String chuoi) {
-        return "Ngày “" + chuoi.strip() + "” không đúng. Nhập theo dạng "
-                + "ngày/tháng/năm, ví dụ 05/09/2026.";
+        return "Ngày “" + chuoi.strip() + "” không đúng. Vui lòng nhập theo "
+                + "dạng ngày/tháng/năm, ví dụ 05/09/2026.";
     }
 }

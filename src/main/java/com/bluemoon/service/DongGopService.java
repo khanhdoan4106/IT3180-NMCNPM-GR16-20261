@@ -158,8 +158,8 @@ public class DongGopService {
             cacDong.addAll(taoCacDongGop(hoId, soTienTheoQuy));
         }
         if (cacDong.isEmpty()) {
-            throw new LoiNghiepVu("Chọn khoản cần thu hoặc nhập tiền đóng "
-                    + "góp.");
+            throw new LoiNghiepVu("Vui lòng chọn khoản cần thu hoặc nhập tiền "
+                    + "đóng góp.");
         }
         return phieuThuService.lapPhieu(new YeuCauLapPhieu(hoId, cacDong,
                 hinhThuc, nguoiNop, ghiChu));
@@ -173,8 +173,8 @@ public class DongGopService {
             throw new LoiNghiepVu("Vui lòng chọn hộ gia đình.");
         }
         if (soTienTheoQuy == null || soTienTheoQuy.isEmpty()) {
-            throw new LoiNghiepVu("Vui lòng nhập số tiền cho ít nhất một "
-                    + "quỹ; ghi 0 nếu hộ không đóng.");
+            throw new LoiNghiepVu("Vui lòng nhập số tiền cho ít nhất một quỹ. "
+                    + "Ghi 0 nếu hộ không đóng góp.");
         }
         Map<Integer, KhoanPhi> dangMo = new LinkedHashMap<>();
         for (KhoanPhi kp : quyDangMo()) {
@@ -186,15 +186,15 @@ public class DongGopService {
         for (Map.Entry<Integer, BigDecimal> muc : soTienTheoQuy.entrySet()) {
             KhoanPhi quy = dangMo.get(muc.getKey());
             if (quy == null) {
-                throw new LoiNghiepVu("Quỹ được chọn không còn mở. Tải lại "
-                        + "danh sách quỹ.");
+                throw new LoiNghiepVu("Quỹ được chọn không còn mở. Vui lòng "
+                        + "bấm “Tải lại” rồi chọn lại.");
             }
             BigDecimal soTien = muc.getValue();
             // Giả định 29: 0 đ chỉ ghi khi hộ chưa có lần nào cho quỹ.
             if (soTien != null && soTien.signum() == 0
                     && daGhi.containsKey(quy.id())) {
-                throw new LoiNghiepVu("Hộ đã có lần ghi cho " + quy.ten()
-                        + ", không ghi 0 đ được nữa.");
+                throw new LoiNghiepVu("Hộ đã có lần ghi cho " + quy.ten() + " "
+                        + "nên không thể ghi 0 đ.");
             }
             cacDong.add(DongPhieuThu.dongGop(quy.id(), soTien));
         }
