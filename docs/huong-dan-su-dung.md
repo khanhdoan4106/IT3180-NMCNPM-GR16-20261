@@ -37,7 +37,7 @@ Sau khi đăng nhập, Trang chính hiện bốn thẻ:
 - **Hộ đang ở**, **Nhân khẩu đang ở**.
 - **Đã thu tháng này**: tiền thu trong tháng, tính theo ngày thu. Tiền thu hộ
   ghi riêng ở dòng dưới, tháng không có thu hộ thì không ghi. Cộng hai số lại bằng "Tổng đã nhận" ở Báo cáo thu.
-- **Còn nợ**: tổng các khoản chưa đóng của mọi tháng đã chốt, gồm thu hộ và hộ
+- **Còn nợ**: tổng các khoản chưa nộp của mọi tháng đã chốt, gồm thu hộ và hộ
   đã chuyển đi; dòng dưới là số hộ nợ từ 3 tháng và phần thu hộ trong đó.
 
 Bấm một thẻ (hoặc Tab tới thẻ rồi nhấn Enter) để mở màn liên quan, nếu bạn được
@@ -78,7 +78,7 @@ Trang chính của Thủ quỹ là bảng công việc trong ngày:
 - **Tôi thu hôm nay:** tiền trên các phiếu bạn lập hôm nay, trừ phiếu đã hủy,
   tách tiền mặt và chuyển khoản. Gồm cả quỹ tự nguyện và thu hộ, để đối chiếu
   với tiền bạn đang giữ.
-- **Hộ chưa đóng đủ:** ở tháng đã chốt gần nhất, bao nhiêu hộ còn khoản chưa
+- **Hộ chưa nộp đủ:** ở tháng đã chốt gần nhất, bao nhiêu hộ còn khoản chưa
   đóng. Bấm thẻ để xem theo từng khoản.
 - **Hộ cần thu:** hộ nợ nhiều tháng đứng trước. Bấm một hộ để sang Thu phí với
   hộ đó.
@@ -175,7 +175,7 @@ vào để xem đó là ai rồi khai báo lại cho họ.
 
 Không nhớ người đó ở căn nào thì gõ họ tên, số CCCD hoặc mã căn hộ (không cần
 dấu) vào ô tìm, danh sách lọc ngay. Tìm người đã chuyển đi thì đánh dấu thêm
-**Cả người đã chuyển đi**.
+**Hiện cả người đã chuyển đi**.
 
 ![Màn Nhân khẩu](anh/huong-dan-su-dung/nhan-khau.png)
 
@@ -329,11 +329,11 @@ chỉ nhập một lần; nhập rồi mà số tiền sai thì sửa ở màn C
 1. Mở **Thông báo phí**, chọn tháng đã chốt.
 2. Chọn một hộ, bấm **Xem trước** hoặc **In hộ này**.
 3. Muốn in cả chung cư thì bấm **In cho tất cả**. Chỉ in các hộ đang ở và còn
-   khoản cần đóng.
+   khoản phải nộp.
 
 ![Thông báo phí của một hộ](anh/huong-dan-su-dung/thong-bao-phi.png)
 
-Thông báo ghi khoản của tháng, các khoản tháng trước chưa đóng và tổng cần đóng.
+Thông báo ghi khoản của tháng, các khoản tháng trước chưa nộp và tổng phải nộp.
 Khoản đã sửa tiền có dòng "Đã điều chỉnh, số gốc …"; lý do sửa không in. Khoản
 qua hạn nộp tính tới ngày in thì ghi "Quá hạn".
 
@@ -419,7 +419,7 @@ không in biên lai.
 ![Hộp xác nhận hủy phiếu](anh/huong-dan-su-dung/huy-phieu.png)
 
 Chỉ hủy được trong ngày lập phiếu; Thủ quỹ chỉ hủy phiếu của mình. Phiếu đã hủy
-vẫn được lưu và không khôi phục được. Các khoản trong phiếu trở lại chưa đóng.
+vẫn được lưu và không khôi phục được. Các khoản trong phiếu trở lại chưa nộp.
 
 ## 13. Nợ đọng, thống kê, báo cáo Excel
 
@@ -432,9 +432,9 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   để xem từng khoản còn nợ ở bên cạnh. **Xuất Excel**
   lưu danh sách đang xem để gọi điện nhắc nợ.
 - **Thống kê theo khoản thu:** mở màn là thấy mọi khoản bắt buộc của tháng chốt
-  gần nhất: phải thu, đã thu, còn thiếu; dòng **Tổng cộng** luôn nằm dưới
+  gần nhất: phải thu, đã thu, còn nợ; dòng **Tổng cộng** luôn nằm dưới
   bảng. Bấm một dòng, hoặc chọn ở ô **Khoản
-  thu**, để xem hộ nào đã đóng, chưa đóng. Ở biểu đồ dưới bảng, thanh nhạt là phải
+  thu**, để xem hộ nào đã nộp, chưa nộp. Ở biểu đồ dưới bảng, thanh nhạt là phải
   thu, phần đậm là đã thu, cuối thanh ghi số còn nợ; bấm một thanh để chọn
   khoản đó. Khoản tự nguyện tính cả đợt, chỉ
   liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
@@ -507,7 +507,7 @@ dòng, bấm **Xem thêm** để xem tiếp. Chọn một dòng để đọc đ�
 | "Vui lòng chọn hình thức thanh toán." | Chọn Tiền mặt hoặc Chuyển khoản |
 | Tệp thu hộ báo sai dòng tiêu đề | Dòng đầu phải là `ma_can_ho,loai_dich_vu,ky,so_tien` |
 | Tệp thu hộ báo kỳ sai dạng | Excel đã đổi `12/2026` thành ngày; định dạng cột là Văn bản rồi gõ lại |
-| "Không lưu được tệp Excel." | Đóng tệp đang mở trong Excel rồi xuất lại |
+| "Chưa lưu được tệp Excel" | Đóng tệp đang mở trong Excel rồi xuất lại |
 | "Tháng MM/yyyy không có dữ liệu thu." | Tháng đó chưa có phiếu thu nào còn hiệu lực; kiểm tra lại tháng đã chọn |
 | "Chưa in được. Nếu bạn vừa hủy thì bỏ qua…" | Vừa bấm Hủy khi lưu PDF thì không cần làm gì; nếu không, kiểm tra máy in rồi in lại. Lần này không tính là đã in |
 | "Không tìm thấy máy in." | Bật máy in, kiểm tra dây hoặc mạng, rồi in lại |

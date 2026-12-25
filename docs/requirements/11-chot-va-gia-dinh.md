@@ -115,14 +115,14 @@ Giả định 76 bổ sung ngày 23/12/2026, sau lượt rà soát ba vai.
 
 Giả định 77–78 bổ sung ngày 24/12/2026, khi làm đủ các màn thống kê.
 
-77. **Thống kê theo khoản thu (bổ sung cho giả định 45):** tính theo tháng của khoản, không theo ngày thu tiền, nên có thể khác Báo cáo thu. Phải thu lấy số tiền hiện tại của khoản, kể cả khoản đã sửa và hộ đã chuyển đi; khoản 0 đ không tính vào số hộ. Phải thu = Đã thu + Còn thiếu; tỷ lệ phần trăm làm tròn xuống. Khoản tự nguyện không có "còn thiếu"; trung bình chỉ chia cho hộ có tổng đóng góp lớn hơn 0 đ, tròn đến đồng.
+77. **Thống kê theo khoản thu (bổ sung cho giả định 45):** tính theo tháng của khoản, không theo ngày thu tiền, nên có thể khác Báo cáo thu. Phải thu lấy số tiền hiện tại của khoản, kể cả khoản đã sửa và hộ đã chuyển đi; khoản 0 đ không tính vào số hộ. Phải thu = Đã thu + Còn nợ; tỷ lệ phần trăm làm tròn xuống. Khoản tự nguyện không có "còn nợ"; trung bình chỉ chia cho hộ có tổng đóng góp lớn hơn 0 đ, tròn đến đồng.
 78. **Mức nợ ở Hộ nợ đọng (bổ sung cho giả định 25):** mặc định từ 3 tháng, có thể xem từ 1 hoặc 2 tháng. "Nợ từ tháng" là tháng cũ nhất còn khoản chưa đóng. Số điện thoại là số của hộ, hộ chưa ghi thì để "–".
 
 Giả định 79–82 bổ sung ngày 24/12/2026, khi làm đủ các màn tra cứu.
 
 79. **Tra cứu nhật ký (bổ sung cho giả định 44):** mở màn hiện 30 ngày gần nhất, tính cả hôm nay; hai đầu khoảng ngày đều được tính. Tìm không phân biệt hoa thường, dấu, và coi "đ" như "d"; ký tự % và _ tìm như chữ thường. Mỗi lần tải 200 dòng, mới nhất trước.
 80. **Danh sách phiếu thu:** tháng là tháng của ngày lập phiếu. Chữ gõ khớp mã căn hộ thì theo tháng đang chọn, khớp số biên lai thì tìm trong mọi tháng; bộ lọc trạng thái, hình thức luôn được áp dụng.
-81. **Tìm người trong cả tòa nhà:** gõ họ tên, số CCCD hoặc mã căn hộ thì danh sách ở màn Nhân khẩu thu hẹp ngay, xóa chữ thì về đủ. Mặc định chỉ hiện người đang ở; đánh dấu "Cả người đã chuyển đi" thì hiện cả hai. Danh sách không hiện dân tộc, tôn giáo (giả định 48). Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
+81. **Tìm người trong cả tòa nhà:** gõ họ tên, số CCCD hoặc mã căn hộ thì danh sách ở màn Nhân khẩu thu hẹp ngay, xóa chữ thì về đủ. Mặc định chỉ hiện người đang ở; chọn "Hiện cả người đã chuyển đi" thì hiện cả hai. Danh sách không hiện dân tộc, tôn giáo (giả định 48). Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
 82. **Hình thức ở Báo cáo thu (bổ sung cho AC-050):** bộ lọc chỉ đổi danh sách trên màn. Đối chiếu quỹ và tệp Excel luôn tính cả tháng. Cột Hình thức nằm cuối tệp để các cột theo mẫu sổ cũ không đổi chỗ.
 
 Giả định 83–86 bổ sung ngày 24/12/2026, khi làm chắc Trang chính và Thu phí.
@@ -143,4 +143,4 @@ Giả định 90–93 bổ sung ngày 24/12/2026 khi soát lỗi, để mở mà
 90. **Tạm trú, tạm vắng của cả tòa nhà:** "đang" tạm trú, tạm vắng tính như Báo cáo nhân khẩu: hôm nay nằm trong đợt, người và hộ còn đang ở. "Sắp hết hạn" là đợt đang hiệu lực còn từ 0 đến 7 ngày, tính cả ngày cuối. Danh sách xếp đợt đang hiệu lực trước (sắp hết hạn lên đầu), rồi đợt sắp tới, rồi đợt đã hết hạn mới nhất trước. Người hoặc hộ đã chuyển đi không tính vào "đang", vẫn thấy ở "Tất cả" và ghi "Đã chuyển đi".
 91. **Tháng mở sẵn (bổ sung cho giả định 80):** Phiếu thu, Báo cáo thu mở ở tháng này; tháng này chưa có phiếu thì mở tháng gần nhất trước đó có phiếu và ghi rõ. Phiếu thu tính cả phiếu đã hủy, Báo cáo thu chỉ tính phiếu còn hiệu lực. Người dùng tự chọn tháng trống thì giữ đúng tháng đó.
 92. **"Tôi thu hôm nay" (Trang chính của Thủ quỹ):** tổng tiền các phiếu còn hiệu lực do người đang đăng nhập lập trong ngày hôm nay, tách tiền mặt và chuyển khoản. Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và thu hộ, vì là số để đối chiếu tiền đang giữ. Phiếu đã hủy, phiếu người khác lập không tính.
-93. **"Hộ chưa đóng đủ":** tính ở tháng đã chốt gần nhất, là số hộ còn ít nhất một khoản lớn hơn 0 đ chưa đóng trên số hộ có khoản phải nộp, gồm cả thu hộ. "Hộ cần thu" xếp hộ nợ nhiều tháng trước, tối đa 8 hộ; "Phiếu tôi vừa lập" là 5 phiếu gần nhất, kể cả phiếu đã hủy.
+93. **"Hộ chưa nộp đủ":** tính ở tháng đã chốt gần nhất, là số hộ còn ít nhất một khoản lớn hơn 0 đ chưa đóng trên số hộ có khoản phải nộp, gồm cả thu hộ. "Hộ cần thu" xếp hộ nợ nhiều tháng trước, tối đa 8 hộ; "Phiếu tôi vừa lập" là 5 phiếu gần nhất, kể cả phiếu đã hủy.

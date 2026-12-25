@@ -21,13 +21,13 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Nút đang tắt: rê chuột vào để xem vì sao, thay cho dòng chữ ở chân khung
   (`KhungNut`). Lưu ý dài gom vào dấu (!) cạnh nút liên quan.
 - Hộ nợ đọng: hai số Nợ từ 3 tháng, Nợ 1–2 tháng, bấm để lọc.
-- Biểu đồ ở Thống kê theo khoản thu (đã thu và còn thiếu từng khoản, bấm để chọn),
+- Biểu đồ ở Thống kê theo khoản thu (đã thu và còn nợ từng khoản, bấm để chọn),
   Báo cáo thu (thu theo tuần, cộng dồn trong tháng). Cửa sổ nhỏ thì thu gọn, có nút "Hiện biểu đồ".
 - Nhân khẩu: dấu (!) ở ô Tạm trú cho biết ai chưa có đợt còn hạn và vì sao, bấm để
   chỉ xem những người này.
 - Thủ quỹ xem và xuất Excel được Hộ nợ đọng (không có số điện thoại của hộ) và
   Thống kê theo khoản thu (giả định 51, 83).
-- Trang chính của Thủ quỹ: Tôi thu hôm nay, Hộ chưa đóng đủ, bảng Hộ cần thu và
+- Trang chính của Thủ quỹ: Tôi thu hôm nay, Hộ chưa nộp đủ, bảng Hộ cần thu và
   Phiếu tôi vừa lập, bấm một dòng để mở đúng hộ, đúng phiếu (giả định 92, 93).
 - Trang chính của Quản trị viên: số người đang tạm vắng, tạm trú, bấm để mở danh
   sách.
@@ -45,8 +45,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Hộ nợ đọng: không hộ nào nợ từ 3 tháng thì ghi số hộ nợ từ 1 tháng kèm nút
   xem.
 - Thống kê theo khoản thu: mở màn là thấy mọi khoản bắt buộc của tháng (phải
-  thu, đã thu, còn thiếu, tỷ lệ); bấm một dòng để xem hộ nào đã đóng, chưa
-  đóng. Khoản tự nguyện có số hộ đã đóng góp, trung bình mỗi hộ. Xuất được
+  thu, đã thu, còn nợ, tỷ lệ); bấm một dòng để xem hộ nào đã nộp, chưa
+  nộp. Khoản tự nguyện có số hộ đã đóng góp, trung bình mỗi hộ. Xuất được
   Excel (giả định 77).
 - Hộ nợ đọng: chọn mức nợ từ 1, 2, 3 tháng, có số điện thoại, tháng nợ cũ nhất,
   số hộ và tổng nợ, từng khoản còn nợ của hộ đang chọn; xuất được Excel (giả
@@ -247,6 +247,9 @@ CSDL.
 
 ### Thay đổi
 
+- Câu chữ toàn ứng dụng theo một quy ước: tiền thì "nộp", "còn nợ"; tên nút, tên màn
+  trong “ ”; hộp hỏi, lỗi, bảng trống nói rõ hậu quả và việc cần làm (`CauChuTest`).
+  Thông báo phí ghi "Tổng phải nộp".
 - Bố cục khung liền ở mọi màn: mỗi việc một khung, danh sách cạnh chi tiết, nút chính và tổng tiền ở thanh
   kết luôn thấy khi cuộn. Quy tắc nghiệp vụ, cách tính gom vào nút (?), điều cần
   lưu ý ở nút (!); chữ có thứ bậc, bỏ tiêu đề viết HOA.
