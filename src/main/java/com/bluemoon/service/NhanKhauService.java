@@ -9,9 +9,11 @@ import com.bluemoon.model.NhanKhau;
 import com.bluemoon.model.QuanHe;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.ManHinh;
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -108,6 +110,35 @@ public class NhanKhauService {
      */
     public int themNhanKhau(YeuCauThemNhanKhau yc) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        return nhanKhauDao.themNhanKhau(soatThem(yc), nguoiDung);
+    }
+
+    /**
+     * Kiểm tra mọi ô, chưa lưu gì, và cho biết điều lạ cần hỏi lại.
+     *
+     * @param nhanKhauId người đang sửa, 0 khi thêm mới
+     * @param yc thông tin sắp lưu
+     * @param ngaySinhCu ngày sinh đang lưu, {@code null} khi thêm mới; giữ
+     *        nguyên thì không hỏi lại
+     * @return điều cần hỏi, rỗng khi không có
+     * @throws LoiNhapLieu khi thiếu hoặc sai dữ liệu
+     */
+    public List<CanHoi> kiemTra(int nhanKhauId, YeuCauThemNhanKhau yc,
+            LocalDate ngaySinhCu) {
+        PhanQuyen.yeuCau(ManHinh.NHAN_KHAU);
+        YeuCauThemNhanKhau gon = nhanKhauId == 0 ? soatThem(yc)
+                : soatSua(nhanKhauId, yc);
+        List<CanHoi> hoi = new ArrayList<>();
+        if (!gon.ngaySinh().equals(ngaySinhCu)) {
+            hoi.addAll(CanHoi.quaGia(gon.hoTen(), gon.ngaySinh()));
+        }
+        if (nhanKhauId == 0) {
+            hoi.addAll(CanHoi.dotDai(gon.tamTruTu(), gon.tamTruDen()));
+        }
+        return hoi;
+    }
+
+    private YeuCauThemNhanKhau soatThem(YeuCauThemNhanKhau yc) {
         kiemTraTruongBatBuoc(yc);
         Map<O, String> loi = new EnumMap<>(O.class);
         if (QuanHe.tuMa(yc.quanHe()) == QuanHe.CHU_HO) {
@@ -122,7 +153,7 @@ public class NhanKhauService {
             throw new LoiNhapLieu(Map.of(O.CCCD,
                     String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd)));
         }
-        return nhanKhauDao.themNhanKhau(daChuanHoa, nguoiDung);
+        return daChuanHoa;
     }
 
     /**
@@ -156,6 +187,12 @@ public class NhanKhauService {
             throw new IllegalArgumentException(
                     "Vui lòng chọn một người trong bảng.");
         }
+        return nhanKhauDao.suaNhanKhau(nhanKhauId, soatSua(nhanKhauId, yc),
+                nguoiDung);
+    }
+
+    private YeuCauThemNhanKhau soatSua(int nhanKhauId,
+            YeuCauThemNhanKhau yc) {
         kiemTraTruongBatBuoc(yc);
         YeuCauThemNhanKhau daChuanHoa =
                 kiemTraVaChuanHoa(yc, new EnumMap<>(O.class));
@@ -164,7 +201,7 @@ public class NhanKhauService {
             throw new LoiNhapLieu(Map.of(O.CCCD,
                     String.format(NhanKhauDao.LOI_TRUNG_CCCD, cccd)));
         }
-        return nhanKhauDao.suaNhanKhau(nhanKhauId, daChuanHoa, nguoiDung);
+        return daChuanHoa;
     }
 
     /**
@@ -177,12 +214,12 @@ public class NhanKhauService {
             loi.put(O.NGAY_SINH, "Ngày sinh không được sau ngày hôm nay.");
         }
         boolean tamTru = yc.loaiCuTru() == LoaiCuTru.TAM_TRU;
-        if (tamTru && chuanHoa(yc.noiThuongTru()) == null) {
+        if (tamTru && ChuNhap.gon(yc.noiThuongTru()) == null) {
             loi.put(O.NOI_THUONG_TRU,
                     "Vui lòng nhập nơi thường trú của người tạm trú.");
         }
 
-        String cccd = chuanHoa(yc.soCccd());
+        String cccd = ChuNhap.gon(yc.soCccd());
         if (cccd != null) {
             if (!cccd.matches("\\d{12}")) {
                 loi.put(O.CCCD, "Số CCCD phải gồm đúng 12 chữ số.");
@@ -244,7 +281,7 @@ public class NhanKhauService {
     /** Bỏ khoảng trắng hai đầu; trống thì null; dài quá cột CSDL thì báo. */
     private static String gon(O o, String truong, String chuoi,
             int daiToiDa, Map<O, String> loi) {
-        String kq = chuanHoa(chuoi);
+        String kq = ChuNhap.gon(chuoi);
         if (kq != null && kq.length() > daiToiDa) {
             loi.put(o, truong + " tối đa " + daiToiDa + " ký tự.");
         }
@@ -283,10 +320,10 @@ public class NhanKhauService {
             loi.put(O.TAM_TRU_DEN,
                     "Ngày kết thúc tạm trú không được trước ngày bắt đầu.");
         }
-    }
-
-    private static String chuanHoa(String chuoi) {
-        return (chuoi == null || chuoi.isBlank()) ? null : chuoi.trim();
+        if (yc.tamTruTu() != null
+                && yc.tamTruTu().isBefore(yc.ngaySinh())) {
+            loi.put(O.TAM_TRU_TU, TamTruTamVangService.LOI_TRUOC_NGAY_SINH);
+        }
     }
 
     /**

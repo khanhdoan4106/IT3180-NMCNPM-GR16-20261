@@ -5,6 +5,7 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TaiKhoan;
 import com.bluemoon.model.TaiKhoanMoi;
 import com.bluemoon.model.VaiTro;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.MatKhau;
 import java.security.SecureRandom;
@@ -438,6 +439,6 @@ public class TaiKhoanService {
     }
 
     private static String gon(String chuoi) {
-        return chuoi == null ? "" : chuoi.strip();
+        return Objects.requireNonNullElse(ChuNhap.gon(chuoi), "");
     }
 }

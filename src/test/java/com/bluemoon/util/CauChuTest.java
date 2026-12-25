@@ -112,9 +112,10 @@ class CauChuTest {
         assertEquals(Set.of(), viPham("\\b[Hh]ãy\\b|\\b[Đđ]ừng\\b"),
                 "dùng “Vui lòng”");
         Set<String> lap = viPham("(?i)vui lòng.*vui lòng");
-        // Câu lỗi máy chủ có hai bước: thử lại, rồi mới liên hệ.
+        // Câu báo lỗi có hai bước: thử lại, rồi mới liên hệ.
         lap.remove(LoaiLoiCsdl.KHONG_TOI_MAY_CHU.thongDiep());
         lap.remove(LoaiLoiCsdl.KHAC.thongDiep());
+        lap.remove(LoiNgoaiDuKien.CAU);
         assertEquals(Set.of(), lap,
                 "“Vui lòng” lặp trong một thông báo");
         assertEquals(Set.of(), viPham("(?i)phần mềm"), "dùng “Hệ thống”");

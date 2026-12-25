@@ -38,15 +38,6 @@ public record TongQuanKhoanThu(
     }
 
     /**
-     * Đây có phải dòng tổng không.
-     *
-     * @return {@code true} với dòng do {@link #tong} tạo ra
-     */
-    public boolean laTong() {
-        return khoanPhiId == DONG_TONG;
-    }
-
-    /**
      * Dòng cộng của cả tháng.
      *
      * @param cacKhoan các khoản của tháng

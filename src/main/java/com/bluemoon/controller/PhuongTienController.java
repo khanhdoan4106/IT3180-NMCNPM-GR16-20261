@@ -6,6 +6,7 @@ import com.bluemoon.dao.PhuongTienDaoJdbc;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiPhuongTien;
 import com.bluemoon.model.PhuongTien;
+import com.bluemoon.service.CanHoi;
 import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
@@ -320,8 +321,9 @@ public class PhuongTienController {
     }
 
     /**
-     * Ngày bắt đầu gửi sau hôm nay thì hỏi lại, phòng khi gõ nhầm năm; đang
-     * sửa mà giữ nguyên ngày cũ thì không hỏi.
+     * Ngày bắt đầu gửi sau hôm nay, hoặc trước ngày hộ chuyển đến, thì hỏi
+     * lại phòng khi gõ nhầm năm; đang sửa mà giữ nguyên ngày cũ thì không
+     * hỏi.
      *
      * @param id mã xe đang sửa, 0 khi đăng ký mới
      * @param hoId hộ của xe, 0 khi chưa chọn
@@ -333,8 +335,13 @@ public class PhuongTienController {
         // Dữ liệu sai thì báo luôn, không hỏi rồi mới báo.
         ptService.kiemTra(id, hoId, oLoaiXe.getValue(), oBienSo.getText(),
                 ngay);
-        if (!ngay.isAfter(LocalDate.now()) || ngay.equals(ngayCu)) {
+        if (ngay.equals(ngayCu)) {
             return true;
+        }
+        if (!ngay.isAfter(LocalDate.now())) {
+            HoGiaDinh ho = oHoGiaDinh.getValue();
+            return HopThoai.hoiLai(CanHoi.guiTruocKhiDen(ngay,
+                    ho == null ? null : ho.ngayChuyenDen()));
         }
         return HopThoai.hoiLai("Ngày bắt đầu gửi là "
                 + Ngay.dinhDang(ngay) + "?", noiDungHoiNgay(ngay),

@@ -517,7 +517,7 @@ public class ThuTienController {
             BigDecimal so = SoTien.doc(text);
             if (so == null) {
                 oQuySai.put(muc.getValue(),
-                        cauSaiTienQuy(tenQuy.get(muc.getKey())));
+                        cauSaiTienQuy(tenQuy.get(muc.getKey()), text));
             } else {
                 tienQuy.put(muc.getKey(), so);
             }
@@ -602,9 +602,9 @@ public class ThuTienController {
         inBienLai.hienNut(nutInBienLai, loi.phieu());
     }
 
-    /** Câu báo tiền quỹ sai định dạng, nêu tên quỹ. */
-    static String cauSaiTienQuy(String tenQuy) {
-        return tenQuy + ": " + SoTien.SAI_DINH_DANG;
+    /** Câu báo tiền quỹ sai cách viết hoặc vượt mức, nêu tên quỹ. */
+    static String cauSaiTienQuy(String tenQuy, String chuoi) {
+        return tenQuy + ": " + SoTien.loi(chuoi, SoTien.LON_NHAT);
     }
 
     private void capNhatTong() {

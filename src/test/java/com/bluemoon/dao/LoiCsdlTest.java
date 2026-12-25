@@ -113,4 +113,13 @@ class LoiCsdlTest {
         assertEquals(LoaiLoiCsdl.SAI_DANG_NHAP.thongDiep(), loi.getMessage());
         assertSame(goc, loi.getCause());
     }
+
+    @Test
+    void choKhoaQuaLauThiBaoDangXuLyOMayKhac() {
+        for (int ma : new int[] {LoiCsdl.MA_CHO_KHOA, LoiCsdl.MA_KHOA_CHEO}) {
+            assertEquals("Dữ liệu đang được xử lý ở máy khác. Vui lòng thử "
+                    + "lại sau ít giây.", LoiCsdl.tu(new SQLException("x",
+                            "40001", ma)).getMessage());
+        }
+    }
 }

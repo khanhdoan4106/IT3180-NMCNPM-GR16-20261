@@ -77,7 +77,7 @@
                             </VBox>
                             <VBox styleClass="o-form"
                                   GridPane.rowIndex="0" GridPane.columnIndex="2">
-                                <Label styleClass="nhan-truong"
+                                <Label fx:id="lblNhanDonGia" styleClass="nhan-truong"
                                        text="Số tiền cố định (đ)"/>
                                 <TextField fx:id="oDonGia" onAction="#taoKhoan"
                                            styleClass="o-tien" promptText="VD: 200.000"/>

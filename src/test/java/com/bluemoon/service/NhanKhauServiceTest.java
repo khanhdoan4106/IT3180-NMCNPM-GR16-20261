@@ -406,4 +406,39 @@ class NhanKhauServiceTest {
                 loi.loiCua(NhanKhauService.O.TAM_TRU_TU));
         assertNull(daLuu);
     }
+
+    @Test
+    void tamTruTruocNgaySinhBiTuChoi() {
+        LocalDate sinh = LocalDate.now().minusYears(5);
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.themNhanKhau(tamTru("Nam Định",
+                        sinh.minusDays(1), DEN)));
+        assertEquals("Ngày bắt đầu không được trước ngày sinh của người "
+                + "này.", loi.loiCua(NhanKhauService.O.TAM_TRU_TU));
+        assertNull(daLuu);
+    }
+
+    @Test
+    void trenMotTramHaiMuoiTuoiThiHoiLai() {
+        LocalDate sinh = LocalDate.now().minusYears(121);
+        YeuCauThemNhanKhau gia = new YeuCauThemNhanKhau(1, "Nguyễn D", sinh,
+                "NAM", "KHAC", "001090000001", null, null, null);
+        assertEquals(1, service.kiemTra(0, gia, null).size());
+        // Đang sửa mà giữ nguyên ngày sinh thì không hỏi lại.
+        assertEquals(0, service.kiemTra(5, gia, sinh).size());
+        YeuCauThemNhanKhau vuaDu = new YeuCauThemNhanKhau(1, "Nguyễn D",
+                sinh.plusDays(1), "NAM", "KHAC", "001090000001", null, null,
+                null);
+        assertEquals(0, service.kiemTra(0, vuaDu, null).size());
+        assertNull(daLuu);
+    }
+
+    @Test
+    void hoTenLuuDangUnicodeDungSan() {
+        service.themNhanKhau(new YeuCauThemNhanKhau(1,
+                " Nguye\u0302\u0303n D ", LocalDate.now().minusYears(5),
+                "NAM", "KHAC", "", null, null, "Ho\u0323c sinh"));
+        assertEquals("Nguyễn D", daLuu.hoTen());
+        assertEquals("Học sinh", daLuu.ngheNghiep());
+    }
 }

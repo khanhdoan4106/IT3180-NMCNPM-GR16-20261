@@ -7,6 +7,7 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.TamTruTamVang;
 import com.bluemoon.model.TamTruTamVang.NguoiTrongHo;
 import com.bluemoon.model.YeuCauKhaiBao;
+import com.bluemoon.util.ChuNhap;
 import com.bluemoon.util.ManHinh;
 import java.time.LocalDate;
 import java.util.EnumMap;
@@ -33,6 +34,10 @@ public class TamTruTamVangService {
         /** Lý do. */
         LY_DO
     }
+
+    /** Câu báo khi đợt bắt đầu trước ngày sinh. */
+    static final String LOI_TRUOC_NGAY_SINH =
+            "Ngày bắt đầu không được trước ngày sinh của người này.";
 
     private final TamTruTamVangDao dao;
 
@@ -67,18 +72,60 @@ public class TamTruTamVangService {
     /** Kiểm tra hợp lệ và thêm khai báo mới. */
     public int themKhaiBao(YeuCauKhaiBao yc) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
+        soatThem(yc);
+        String diaChi = "TAM_TRU".equals(yc.loai())
+                ? null : ChuNhap.gon(yc.diaChiTamVang());
+        return dao.themKhaiBao(new YeuCauKhaiBao(yc.nhanKhauId(), yc.loai(),
+                ChuNhap.gon(yc.soGiay()), yc.tuNgay(), yc.denNgay(),
+                ChuNhap.gon(yc.lyDo()), diaChi), nguoiDung);
+    }
+
+    private void soatThem(YeuCauKhaiBao yc) {
         kiemTraThongTin(yc);
         kiemTraLoaiCuTru(yc);
+        kiemTraNgaySinh(yc);
         if (dao.coDotChongNgay(yc.nhanKhauId(), yc.tuNgay(), yc.denNgay())) {
             throw new LoiNhapLieu(Map.of(O.TU_NGAY,
                     TamTruTamVangDao.LOI_CHONG_NGAY));
         }
+    }
 
-        String diaChi = "TAM_TRU".equals(yc.loai())
-                ? null : yc.diaChiTamVang();
-        return dao.themKhaiBao(new YeuCauKhaiBao(yc.nhanKhauId(), yc.loai(),
-                yc.soGiay(), yc.tuNgay(), yc.denNgay(), yc.lyDo(), diaChi),
-                nguoiDung);
+    private void soatSua(YeuCauKhaiBao yc) {
+        kiemTraThongTin(yc);
+        kiemTraNgaySinh(yc);
+        if ("TAM_TRU".equals(yc.loai())
+                && ChuNhap.gon(yc.diaChiTamVang()) != null) {
+            throw new LoiNhapLieu(Map.of(O.NOI_DEN,
+                    "Chỉ ghi nơi đến khi khai báo tạm vắng."));
+        }
+    }
+
+    /**
+     * Kiểm tra dữ liệu, chưa lưu gì, và cho biết điều lạ cần hỏi lại.
+     *
+     * @param dangLuu đợt đang sửa, {@code null} khi thêm mới; giữ nguyên
+     *        hai ngày thì không hỏi lại
+     * @param yc thông tin sắp lưu
+     * @return điều cần hỏi, rỗng khi không có
+     * @throws LoiNhapLieu khi thiếu hoặc sai dữ liệu
+     */
+    public List<CanHoi> kiemTra(TamTruTamVang dangLuu, YeuCauKhaiBao yc) {
+        PhanQuyen.yeuCau(ManHinh.TAM_TRU_TAM_VANG);
+        if (dangLuu == null) {
+            soatThem(yc);
+        } else {
+            soatSua(yc);
+        }
+        return dangLuu != null && yc.tuNgay().equals(dangLuu.tuNgay())
+                && yc.denNgay().equals(dangLuu.denNgay()) ? List.of()
+                : CanHoi.dotDai(yc.tuNgay(), yc.denNgay());
+    }
+
+    private void kiemTraNgaySinh(YeuCauKhaiBao yc) {
+        LocalDate ngaySinh = dao.layNgaySinh(yc.nhanKhauId());
+        if (ngaySinh != null && yc.tuNgay().isBefore(ngaySinh)) {
+            throw new LoiNhapLieu(Map.of(O.TU_NGAY, LOI_TRUOC_NGAY_SINH));
+        }
     }
 
     /**
@@ -97,14 +144,11 @@ public class TamTruTamVangService {
             throw new IllegalArgumentException(
                     "Vui lòng chọn một đợt trong bảng.");
         }
-        kiemTraThongTin(yc);
-        if ("TAM_TRU".equals(yc.loai()) && !trong(yc.diaChiTamVang())) {
-            throw new LoiNhapLieu(Map.of(O.NOI_DEN,
-                    "Chỉ ghi nơi đến khi khai báo tạm vắng."));
-        }
+        soatSua(yc);
         return dao.suaKhaiBao(dotId, new YeuCauKhaiBao(yc.nhanKhauId(),
-                yc.loai(), gon(yc.soGiay()), yc.tuNgay(), yc.denNgay(),
-                gon(yc.lyDo()), gon(yc.diaChiTamVang())), nguoiDung);
+                yc.loai(), ChuNhap.gon(yc.soGiay()), yc.tuNgay(), yc.denNgay(),
+                ChuNhap.gon(yc.lyDo()), ChuNhap.gon(yc.diaChiTamVang())),
+                nguoiDung);
     }
 
     /** Phần kiểm tra chung của thêm và sửa đợt. */
@@ -135,17 +179,10 @@ public class TamTruTamVangService {
 
     private static void kiemTraDoDai(O o, String truong, String chu,
             int toiDa, Map<O, String> loi) {
-        if (chu != null && chu.strip().length() > toiDa) {
+        String gon = ChuNhap.gon(chu);
+        if (gon != null && gon.length() > toiDa) {
             loi.put(o, truong + " tối đa " + toiDa + " ký tự.");
         }
-    }
-
-    private static boolean trong(String chu) {
-        return chu == null || chu.isBlank();
-    }
-
-    private static String gon(String chu) {
-        return trong(chu) ? null : chu.strip();
     }
 
     /** Tạm trú chỉ ghi cho người tạm trú, tạm vắng cho người thường trú. */

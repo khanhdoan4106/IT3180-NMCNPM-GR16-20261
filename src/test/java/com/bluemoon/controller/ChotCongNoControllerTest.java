@@ -55,9 +55,9 @@ class ChotCongNoControllerTest {
 
     @Test
     void quaMuoiHaiChuSoBaoSaiDinhDang() {
-        assertEquals(SoTien.SAI_DINH_DANG,
+        assertEquals("Số tiền tối đa là 999.999.999.999 đ.",
                 ChotCongNoController.loiSoTienMoi("1.000.000.000.000"));
-        assertEquals(SoTien.SAI_DINH_DANG,
+        assertEquals("Số tiền tối đa là 999.999.999.999 đ.",
                 ChotCongNoController.loiSoTienMoi("1000000000000"));
     }
 

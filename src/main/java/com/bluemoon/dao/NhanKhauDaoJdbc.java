@@ -101,9 +101,6 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             "INSERT INTO tam_tru_tam_vang (nhan_khau_id, loai, tu_ngay, "
             + "den_ngay) VALUES (?, 'TAM_TRU', ?, ?)";
 
-    private static final String SQL_MA_CAN_HO =
-            "SELECT ma_can_ho FROM ho_gia_dinh WHERE id = ?";
-
     private static final String SQL_KHOA_HO =
             "SELECT ma_can_ho, trang_thai FROM ho_gia_dinh "
             + "WHERE id = ? FOR UPDATE";
@@ -229,9 +226,11 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
     /** Người tạm trú và đợt đầu tiên lưu trong một giao dịch (giả định 9). */
     @Override
     public int themNhanKhau(YeuCauThemNhanKhau yc, NguoiDung nguoiDung) {
+        int daLuu = 0;
         try (Connection ketNoi = nguonKetNoi.moKetNoi()) {
             ketNoi.setAutoCommit(false);
             try {
+                String maCanHo = khoaHoNhanNguoi(ketNoi, yc.hoId());
                 int id = chenNhanKhau(ketNoi, yc);
                 bienDongDao.ghi(ketNoi, yc.hoId(), id, LoaiBienDong.CHUYEN_DEN,
                         LocalDate.now(), "Thêm nhân khẩu vào hộ",
@@ -244,12 +243,11 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                             LoaiBienDong.TAM_TRU, yc.tamTruTu(),
                             ghiChu, nguoiDung.id());
                 }
-                String maCanHo = docMaCanHo(ketNoi, yc.hoId());
                 nhatKyDao.ghi(ketNoi, nguoiDung, ThaoTac.THEM_NHAN_KHAU,
                         "Nhân khẩu " + yc.hoTen() + " (hộ " + maCanHo + ")",
                         noiDungNhatKy(yc, maCanHo));
-                ketNoi.commit();
-                return id;
+                luuNhanKhau(ketNoi);
+                daLuu = id;
             } catch (SQLException | RuntimeException loi) {
                 try {
                     ketNoi.rollback();
@@ -259,7 +257,48 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                 throw loi;
             }
         } catch (SQLException e) {
-            throw doiLoi(e, yc);
+            // Đã commit mà lỗi lúc đóng kết nối thì người vẫn lưu xong.
+            if (daLuu == 0) {
+                throw doiLoi(e, yc);
+            }
+        }
+        return daLuu;
+    }
+
+    /**
+     * Từ lúc gửi commit, lỗi thì chưa biết máy chủ đã lưu hay chưa. Người
+     * chưa có số CCCD không có ràng buộc nào chặn trùng, nên phải nhắc kiểm
+     * tra danh sách trước khi lưu lại.
+     */
+    private static void luuNhanKhau(Connection ketNoi) {
+        try {
+            ketNoi.commit();
+        } catch (SQLException e) {
+            throw new LoiCsdl(LoaiLoiCsdl.CHUA_RO_NHAN_KHAU, e);
+        }
+    }
+
+    /**
+     * Khóa hộ trước khi thêm người: máy khác vừa cho hộ chuyển đi thì
+     * không thêm người vào hộ đó nữa.
+     */
+    private static String khoaHoNhanNguoi(Connection kn, int hoId)
+            throws SQLException {
+        try (PreparedStatement ps = kn.prepareStatement(SQL_KHOA_HO)) {
+            ps.setInt(1, hoId);
+            try (ResultSet kq = ps.executeQuery()) {
+                if (!kq.next()) {
+                    throw new IllegalArgumentException(
+                            "Không tìm thấy hộ gia đình.");
+                }
+                String maCanHo = kq.getString("ma_can_ho");
+                if (!"DANG_O".equals(kq.getString("trang_thai"))) {
+                    throw new IllegalArgumentException("Hộ " + maCanHo
+                            + " đã chuyển đi nên không thể thêm nhân khẩu. "
+                            + "Vui lòng bấm “Tải lại”.");
+                }
+                return maCanHo;
+            }
         }
     }
 
@@ -502,16 +541,6 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                     + " đến " + Ngay.dinhDang(yc.tamTruDen());
         }
         return noiDung;
-    }
-
-    private static String docMaCanHo(Connection ketNoi, int hoId)
-            throws SQLException {
-        try (PreparedStatement ps = ketNoi.prepareStatement(SQL_MA_CAN_HO)) {
-            ps.setInt(1, hoId);
-            try (ResultSet kq = ps.executeQuery()) {
-                return kq.next() ? kq.getString(1) : "(không rõ)";
-            }
-        }
     }
 
     @Override

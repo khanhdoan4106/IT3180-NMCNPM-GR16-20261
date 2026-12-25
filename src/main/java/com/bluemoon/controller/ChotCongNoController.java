@@ -655,7 +655,7 @@ public class ChotCongNoController {
         if (chuoi.strip().startsWith("-")) {
             return "Số tiền phải nộp không được âm.";
         }
-        return SoTien.doc(chuoi) == null ? SoTien.SAI_DINH_DANG : null;
+        return SoTien.loi(chuoi, ChotCongNoService.SO_TIEN_TOI_DA);
     }
 
     private static void hienLoiNhapLieuHopThoai(LoiNhapLieu e,

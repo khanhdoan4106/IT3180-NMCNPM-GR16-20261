@@ -37,7 +37,7 @@ final class ChiTietKyThuat {
     }
 
     private static void capNhat(Label nhan) {
-        if (LoiCsdl.chiTietCua(nhan.getText()).isPresent()) {
+        if (LoiNgoaiDuKien.chiTietCua(nhan.getText()).isPresent()) {
             nhan.setGraphic(tao(nhan));
             nhan.setContentDisplay(ContentDisplay.BOTTOM);
         } else if (nhan.getGraphic() instanceof VBox khoi
@@ -59,7 +59,8 @@ final class ChiTietKyThuat {
         nut.setOnAction(e -> {
             boolean mo = khoi.getChildren().size() == 1;
             if (mo) {
-                chu.setText(LoiCsdl.chiTietCua(nhan.getText()).orElse(""));
+                chu.setText(LoiNgoaiDuKien.chiTietCua(nhan.getText())
+                        .orElse(""));
                 chu.setWrappingWidth(Math.max(RONG_TAM, nhan.getWidth()));
                 khoi.getChildren().add(chu);
             } else {

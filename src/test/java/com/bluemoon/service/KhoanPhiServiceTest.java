@@ -763,24 +763,40 @@ class KhoanPhiServiceTest {
 
     @Test
     void donGiaVuotMucHoacLeQuaHaiChuSoBiTuChoi() {
-        PhienDangNhap.batDau(new NguoiDung(1, "admin", "Quản trị viên",
-                VaiTro.QUAN_TRI));
-        KhoanPhiService dichVu = new KhoanPhiService(null);
+        KhoanPhiService dichVu = service;
+        int id = daoGia.them(new KhoanPhi(0, "Phí gửi ô tô",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_O_TO,
+                BigDecimal.valueOf(1200000), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
         BigDecimal qua = KhoanPhiService.DON_GIA_TOI_DA.add(BigDecimal.ONE);
 
-        assertEquals("Đơn giá tối đa 100.000.000 đ.", assertThrows(
-                LoiNhapLieu.class, () -> dichVu.capNhatDonGia(1, qua))
+        assertEquals("Số tiền tối đa là 100.000.000 đ.", assertThrows(
+                LoiNhapLieu.class, () -> dichVu.capNhatDonGia(id, qua))
                 .loiCua(KhoanPhiService.O.DON_GIA));
-        assertEquals("Đơn giá tối đa 2 chữ số thập phân.", assertThrows(
+        assertEquals("Số tiền có tối đa 2 chữ số thập phân.", assertThrows(
                 LoiNhapLieu.class,
-                () -> dichVu.capNhatDonGia(1, new BigDecimal("7000.005")))
+                () -> dichVu.capNhatDonGia(id, new BigDecimal("7000.005")))
                 .loiCua(KhoanPhiService.O.DON_GIA));
-        assertEquals("Số tiền cố định tối đa 100.000.000 đ.", assertThrows(
+        assertEquals("Số tiền tối đa là 100.000.000 đ.", assertThrows(
                 LoiNhapLieu.class,
                 () -> dichVu.taoKhoanTuNguyen(new YeuCauTaoKhoanTuNguyen(
                         "Quỹ", CachTinhPhi.CO_DINH_THEO_HO, qua,
                         LocalDate.of(2026, 12, 1),
                         LocalDate.of(2026, 12, 31), null)))
                 .loiCua(KhoanPhiService.O.DON_GIA));
+    }
+
+    @Test
+    void donGiaBangGiaCuThiKhongGhiGi() {
+        int id = daoGia.them(new KhoanPhi(0, "Phí gửi ô tô",
+                LoaiKhoanPhi.BAT_BUOC, CachTinhPhi.THEO_O_TO,
+                new BigDecimal("1200000.00"), LocalDate.of(2026, 1, 1),
+                null, TrangThaiKhoanPhi.DANG_THU, null));
+
+        service.capNhatDonGia(id, BigDecimal.valueOf(1200000));
+        assertTrue(daoGia.layNhatKy().isEmpty());
+
+        assertFalse(service.capNhatDonGia(id, BigDecimal.valueOf(1200000)));
+        assertTrue(service.capNhatDonGia(id, BigDecimal.valueOf(1300000)));
     }
 }

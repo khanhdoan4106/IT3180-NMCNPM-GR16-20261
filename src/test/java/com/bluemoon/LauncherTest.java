@@ -11,10 +11,12 @@ import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.TextStyle;
 import java.time.temporal.WeekFields;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -61,5 +63,17 @@ class LauncherTest {
     @AfterEach
     void traLaiNgonNgu() {
         Locale.setDefault(banDau);
+    }
+
+    @Test
+    void dungGioVietNamDuMayDatMuiGioKhac() {
+        TimeZone truoc = TimeZone.getDefault();
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
+            Launcher.datMuiGio();
+            assertEquals("Asia/Ho_Chi_Minh", ZoneId.systemDefault().getId());
+        } finally {
+            TimeZone.setDefault(truoc);
+        }
     }
 }

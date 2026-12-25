@@ -27,6 +27,11 @@ public class LoiCsdl extends RuntimeException {
     /** Mã lỗi MySQL: bảng không tồn tại. */
     static final int MA_KHONG_CO_BANG = 1146;
 
+    /** Mã lỗi MySQL: chờ khóa quá lâu. */
+    static final int MA_CHO_KHOA = 1205;
+    /** Mã lỗi MySQL: hai giao dịch chờ khóa của nhau. */
+    static final int MA_KHOA_CHEO = 1213;
+
     /** SQLState riêng của ứng dụng, xem {@link #chuaLuu}. */
     private static final String TT_CHUA_LUU = "BM001";
 
@@ -128,6 +133,9 @@ public class LoiCsdl extends RuntimeException {
             case MA_KHONG_CO_CSDL:
             case MA_KHONG_CO_BANG:
                 return LoaiLoiCsdl.CHUA_DUNG_CSDL;
+            case MA_CHO_KHOA:
+            case MA_KHOA_CHEO:
+                return LoaiLoiCsdl.DANG_BAN;
             default:
                 break;
         }

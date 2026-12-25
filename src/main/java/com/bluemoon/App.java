@@ -5,6 +5,7 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.LoiTaiKhoanHetQuyen;
 import com.bluemoon.util.CuaSoUngDung;
 import com.bluemoon.util.HopThoai;
+import com.bluemoon.util.LoiNgoaiDuKien;
 import com.bluemoon.util.NhanDien;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -55,8 +56,8 @@ public class App extends Application {
 
     /**
      * Giả định 17: thao tác ghi bị từ chối vì tài khoản vừa bị khóa hoặc
-     * đổi vai trò thì về màn đăng nhập, dù đang ở màn nào. Lỗi khác xử lý
-     * như trước.
+     * đổi vai trò thì về màn đăng nhập, dù đang ở màn nào. Lỗi khác ghi như
+     * trước và hiện hộp báo.
      */
     private static void veDangNhapKhiHetQuyen() {
         Thread luongGiaoDien = Thread.currentThread();
@@ -67,6 +68,7 @@ public class App extends Application {
                 CuaSoUngDung.buocDangNhapLai(LoiTaiKhoanHetQuyen.CAU_BAO);
             } else {
                 truoc.uncaughtException(luong, loi);
+                LoiNgoaiDuKien.bao(loi);
             }
         });
     }

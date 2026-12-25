@@ -93,4 +93,18 @@ class SoTienTest {
         assertNull(SoTien.doc("1.000.000.000.000"));
         assertNull(SoTien.doc("1000000000000"));
     }
+
+    @Test
+    void vuotMucThiNeuDungMucCuaO() {
+        BigDecimal muc = new BigDecimal("100000000");
+        assertNull(SoTien.loi("100.000.000", muc));
+        assertEquals("Số tiền tối đa là 100.000.000 đ.",
+                SoTien.loi("100.000.001", muc));
+        assertEquals("Số tiền tối đa là 100.000.000 đ.",
+                SoTien.loi("99999999999999999999", muc));
+        assertEquals(SoTien.SAI_DINH_DANG, SoTien.loi("1.00.000", muc));
+        assertEquals(new BigDecimal("1000000000000"),
+                SoTien.docMoiMuc(" 1.000.000.000.000 "));
+        assertNull(SoTien.docMoiMuc(null));
+    }
 }

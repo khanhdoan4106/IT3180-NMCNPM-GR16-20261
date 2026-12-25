@@ -20,12 +20,19 @@ public final class SoTien {
     /** Số chữ số tối đa, khớp cột tiền DECIMAL(14, 2) trong schema.sql. */
     public static final int CHU_SO_TOI_DA = 12;
 
+    /** Số lớn nhất cột tiền nhận, dùng cho ô không có mức riêng. */
+    public static final BigDecimal LON_NHAT = new BigDecimal("999999999999");
+
     /**
      * Viết liền: 0 hoặc không có số 0 ở đầu. Có dấu chấm: nhóm đầu 1–3
      * chữ số, các nhóm sau đủ 3 chữ số; tổng tối đa 12 chữ số.
      */
     private static final Pattern DUNG_DANG = Pattern.compile(
             "0|[1-9]\\d{0,11}|[1-9]\\d{0,2}(\\.\\d{3}){1,3}");
+
+    /** Đúng dạng như trên nhưng không giới hạn số chữ số. */
+    private static final Pattern DUNG_CACH_VIET = Pattern.compile(
+            "0|[1-9]\\d*|[1-9]\\d{0,2}(\\.\\d{3})+");
 
     private SoTien() {
     }
@@ -49,6 +56,45 @@ public final class SoTien {
      */
     public static String dinhDangDong(BigDecimal soTien) {
         return dinhDang(soTien) + " đ";
+    }
+
+    /**
+     * Câu báo khi số tiền lớn hơn mức của ô.
+     *
+     * @param toiDa số tiền lớn nhất ô đó nhận
+     * @return vd "Số tiền tối đa là 100.000.000 đ."
+     */
+    public static String vuotMuc(BigDecimal toiDa) {
+        return "Số tiền tối đa là " + dinhDangDong(toiDa) + ".";
+    }
+
+    /**
+     * Câu báo cho chữ trong ô tiền: sai cách viết, hay viết đúng mà vượt
+     * mức của ô.
+     *
+     * @param chuoi chữ trong ô, không trống
+     * @param toiDa số tiền lớn nhất ô đó nhận
+     * @return câu báo, {@code null} khi nhận được
+     */
+    public static String loi(String chuoi, BigDecimal toiDa) {
+        BigDecimal so = docMoiMuc(chuoi);
+        if (so == null) {
+            return SAI_DINH_DANG;
+        }
+        return so.compareTo(toiDa) > 0 ? vuotMuc(toiDa) : null;
+    }
+
+    /**
+     * Như {@link #doc} nhưng đọc cả số vượt mức, để Service báo đúng mức
+     * của từng khoản.
+     *
+     * @param chuoi chữ trong ô nhập
+     * @return số tiền, hoặc {@code null} khi trống hay sai cách viết
+     */
+    public static BigDecimal docMoiMuc(String chuoi) {
+        String gon = chuoi == null ? "" : chuoi.strip();
+        return DUNG_CACH_VIET.matcher(gon).matches()
+                ? new BigDecimal(gon.replace(".", "")) : null;
     }
 
     /**

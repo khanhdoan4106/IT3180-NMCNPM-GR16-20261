@@ -45,7 +45,11 @@ class ThuTienControllerTest {
 
     @Test
     void loiTienQuyNeuTenQuy() {
-        assertTrue(ThuTienController.cauSaiTienQuy("Quỹ vì người nghèo")
-                .startsWith("Quỹ vì người nghèo: Số tiền ghi theo đồng"));
+        assertTrue(ThuTienController.cauSaiTienQuy("Quỹ vì người nghèo",
+                "10.5").startsWith("Quỹ vì người nghèo: Số tiền ghi theo "
+                        + "đồng"));
+        assertEquals("Quỹ A: Số tiền tối đa là 999.999.999.999 đ.",
+                ThuTienController.cauSaiTienQuy("Quỹ A",
+                        "1.000.000.000.000"));
     }
 }

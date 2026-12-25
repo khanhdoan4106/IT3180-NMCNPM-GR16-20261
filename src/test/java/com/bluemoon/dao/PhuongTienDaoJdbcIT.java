@@ -279,4 +279,55 @@ class PhuongTienDaoJdbcIT {
             }
         }
     }
+
+    private static PhuongTien xe(int hoId, String bienSo, LocalDate tu) {
+        return new PhuongTien(0, hoId, null, LoaiPhuongTien.XE_MAY, bienSo,
+                tu, null);
+    }
+
+    /** Kiểm lại trong giao dịch lưu, không chỉ dựa vào màn hình. */
+    @Test
+    void xeConGuiOHoKhacThiDaoCungTuChoi() throws SQLException {
+        int id = ptDao.them(xe(hoAId, "29B112345", NGAY_DAU), quanTri);
+        LocalDate ngung = NGAY_DAU.plusDays(10);
+        ptDao.ngungGui(id, ngung, quanTri);
+        String cau = "Biển số 29B112345 còn gửi ở căn hộ A0601 đến hết ngày "
+                + "11/12/2026.";
+
+        assertEquals(cau, assertThrows(IllegalArgumentException.class,
+                () -> ptDao.them(xe(hoBId, "29B112345", ngung.minusDays(1)),
+                        quanTri)).getMessage());
+        int khac = ptDao.them(xe(hoBId, "30A55555", ngung.minusDays(1)),
+                quanTri);
+        assertEquals(cau, assertThrows(IllegalArgumentException.class,
+                () -> ptDao.capNhat(new PhuongTien(khac, hoBId, null,
+                        LoaiPhuongTien.XE_MAY, "29B112345",
+                        ngung.minusDays(1), null), quanTri)).getMessage());
+        assertEquals(1, ptDao.timKiem("29B112345").size());
+
+        ptDao.them(xe(hoAId, "29B112345", ngung.minusDays(1)), quanTri);
+        assertEquals(2, ptDao.timKiem("29B112345").size());
+    }
+
+    @Test
+    void batDauDungNgayNgungOHoKhacThiDuoc() {
+        int id = ptDao.them(xe(hoAId, "29B112345", NGAY_DAU), quanTri);
+        ptDao.ngungGui(id, NGAY_DAU.plusDays(10), quanTri);
+        assertTrue(ptDao.them(xe(hoBId, "29B112345", NGAY_DAU.plusDays(10)),
+                quanTri) > 0);
+    }
+
+    /** Mất trả lời lúc commit rồi bấm lưu lại: ràng buộc chặn dòng thứ 2. */
+    @Test
+    void matKetNoiLucLuuRoiLuuLaiKhongGhiTrungXe() {
+        NguonDutMang mang = new NguonDutMang(nguon);
+        PhuongTienDaoJdbc dao = new PhuongTienDaoJdbc(mang);
+        mang.dut(NguonDutMang.Luc.SAU_COMMIT, 0);
+
+        assertThrows(LoiCsdl.class,
+                () -> dao.them(xe(hoAId, "29B112345", NGAY_DAU), quanTri));
+        assertThrows(LoiCsdl.class,
+                () -> dao.them(xe(hoAId, "29B112345", NGAY_DAU), quanTri));
+        assertEquals(1, ptDao.timKiem("29B112345").size());
+    }
 }

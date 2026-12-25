@@ -168,6 +168,74 @@ class ChotCongNoServiceTest {
                 .noneMatch(p -> p.hoId() == 2 && p.khoanPhiId() >= 20));
     }
 
+    private void xe(int id, int hoId, LoaiPhuongTien loai, String bienSo) {
+        phuongTienDao.ds.add(new PhuongTien(id, hoId, "A-10" + hoId, loai,
+                bienSo, LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 20)));
+    }
+
+    private long soTienKhoan(int khoanId) {
+        return phaiNopDao.luu.stream().filter(p -> p.khoanPhiId() == khoanId)
+                .mapToLong(p -> p.soTien().longValueExact()).sum();
+    }
+
+    private void haiHoVaPhiGuiXe() {
+        hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
+        hoDao.them(2, "A-102", "80.00", LocalDate.of(2025, 1, 1));
+        khoanDao.theoXe(20, "Phí xe máy", CachTinhPhi.THEO_XE_MAY, 70000);
+        khoanDao.theoXe(21, "Phí ô tô", CachTinhPhi.THEO_O_TO, 1200000);
+    }
+
+    @Test
+    void ngungRoiDangKyLaiCungXeTrongThangChiTinhMotLan() {
+        haiHoVaPhiGuiXe();
+        xe(1, 1, LoaiPhuongTien.XE_MAY, "29A11111");
+        xe(2, 1, LoaiPhuongTien.XE_MAY, "29A11111");
+
+        service.chot(THANG_11);
+
+        assertEquals(70000, soTienKhoan(20));
+        assertEquals(0, soTienKhoan(21));
+    }
+
+    @Test
+    void dangKyNhamLoaiXeThiTinhTheoLanDangKyMoiNhat() {
+        haiHoVaPhiGuiXe();
+        xe(2, 1, LoaiPhuongTien.O_TO, "30A11111");
+        xe(1, 1, LoaiPhuongTien.XE_MAY, "30A11111");
+
+        service.chot(THANG_11);
+
+        assertEquals(0, soTienKhoan(20));
+        assertEquals(1200000, soTienKhoan(21));
+    }
+
+    @Test
+    void haiBienSoKhacNhauTinhHaiXe() {
+        haiHoVaPhiGuiXe();
+        xe(1, 1, LoaiPhuongTien.XE_MAY, "29A11111");
+        xe(2, 1, LoaiPhuongTien.XE_MAY, "29A22222");
+
+        service.chot(THANG_11);
+
+        assertEquals(140000, soTienKhoan(20));
+    }
+
+    /** Giả định 62: xe chuyển hộ giữa tháng tính ở cả hai hộ. */
+    @Test
+    void xeChuyenHoGiuaThangTinhOCaHaiHo() {
+        haiHoVaPhiGuiXe();
+        xe(1, 1, LoaiPhuongTien.XE_MAY, "29A11111");
+        xe(2, 2, LoaiPhuongTien.XE_MAY, "29A11111");
+
+        service.chot(THANG_11);
+
+        assertEquals(0, new BigDecimal("70000")
+                .compareTo(phaiNopDao.tien(1, 20)));
+        assertEquals(0, new BigDecimal("70000")
+                .compareTo(phaiNopDao.tien(2, 20)));
+    }
+
     @Test
     void ac106_chotLaiGiuNguyenSoLuongDaLuu() {
         hoDao.them(1, "A-101", "72.50", LocalDate.of(2025, 1, 1));
@@ -715,6 +783,12 @@ class ChotCongNoServiceTest {
 
         @Override
         public Optional<PhuongTien> timDangGuiTheoBienSo(String bienSo) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<PhuongTien> conGuiOHoKhac(String bienSo, int hoId,
+                LocalDate tuNgay) {
             throw new UnsupportedOperationException();
         }
 

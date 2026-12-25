@@ -262,4 +262,28 @@ class TamTruTamVangDaoJdbcIT {
             throw LoiCsdl.tu(e);
         }
     }
+
+    /** Mất trả lời lúc commit rồi bấm lưu lại: trùng ngày nên bị chặn. */
+    @Test
+    void matKetNoiLucLuuRoiLuuLaiKhongGhiTrungDot() throws SQLException {
+        int nkId = dao.layNguoiTrongHo(taoHo("D-404", "011")).get(0).id();
+        NguonDutMang mang = new NguonDutMang(nguon);
+        TamTruTamVangDaoJdbc daoDut = new TamTruTamVangDaoJdbc(mang);
+        mang.dut(NguonDutMang.Luc.SAU_COMMIT, 0);
+
+        assertThrows(LoiCsdl.class,
+                () -> daoDut.themKhaiBao(taoKhaiBao(nkId), quanTri));
+        assertEquals(TamTruTamVangDao.LOI_CHONG_NGAY, assertThrows(
+                IllegalArgumentException.class,
+                () -> daoDut.themKhaiBao(taoKhaiBao(nkId), quanTri))
+                .getMessage());
+        assertEquals(1, dem("SELECT COUNT(*) FROM tam_tru_tam_vang"));
+    }
+
+    @Test
+    void docNgaySinhCuaNguoi() throws SQLException {
+        int nkId = dao.layNguoiTrongHo(taoHo("D-405", "012")).get(0).id();
+        assertEquals(LocalDate.of(1985, 5, 5), dao.layNgaySinh(nkId));
+        assertEquals(null, dao.layNgaySinh(999));
+    }
 }

@@ -185,6 +185,14 @@ class PhuongTienServiceTest {
         }
 
         @Override
+        public Optional<PhuongTien> conGuiOHoKhac(String bienSo, int hoId,
+                LocalDate tuNgay) {
+            return ds.stream().filter(x -> x.bienSo().equals(bienSo)
+                    && x.hoId() != hoId && x.ngayNgung() != null
+                    && x.ngayNgung().isAfter(tuNgay)).findFirst();
+        }
+
+        @Override
         public int them(PhuongTien xe, NguoiDung nguoiDung) {
             int id = ds.size() + 1;
             ds.add(new PhuongTien(id, xe.hoId(), "A0601", xe.loai(),
@@ -221,5 +229,48 @@ class PhuongTienServiceTest {
                 loi.loiCua(PhuongTienService.O.BIEN_SO));
         assertEquals("Vui lòng chọn ngày bắt đầu gửi.",
                 loi.loiCua(PhuongTienService.O.NGAY_BAT_DAU));
+    }
+
+    private String loiBienSo(int hoId, String bienSo, LocalDate tu) {
+        return assertThrows(LoiNhapLieu.class, () -> service.dangKy(hoId,
+                LoaiPhuongTien.XE_MAY, bienSo, tu))
+                .loiCua(PhuongTienService.O.BIEN_SO);
+    }
+
+    @Test
+    void xeConGuiOHoKhacSauNgayBatDauMoiThiBiTuChoi() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        LocalDate ngung = LocalDate.of(2026, 12, 20);
+        daoGia.ds.add(new PhuongTien(5, 10, "A0601",
+                LoaiPhuongTien.XE_MAY, "29B112345", NGAY, ngung));
+
+        assertEquals("Biển số 29B112345 còn gửi ở căn hộ A0601 đến hết ngày "
+                + "20/12/2026.",
+                loiBienSo(11, "29B1-123.45", ngung.minusDays(1)));
+        assertEquals("Biển số 29B112345 còn gửi ở căn hộ A0601 đến hết ngày "
+                + "20/12/2026.", assertThrows(LoiNhapLieu.class,
+                        () -> service.capNhat(9, 11, LoaiPhuongTien.O_TO,
+                                "29B112345", ngung.minusDays(1)))
+                        .loiCua(PhuongTienService.O.BIEN_SO));
+        assertEquals(1, daoGia.ds.size());
+
+        // Cùng hộ, hoặc bắt đầu đúng ngày ngừng, thì đăng ký được.
+        service.dangKy(10, LoaiPhuongTien.XE_MAY, "29B112345",
+                ngung.minusDays(1));
+        daoGia.ds.remove(1);
+        service.dangKy(11, LoaiPhuongTien.XE_MAY, "29B112345", ngung);
+    }
+
+    @Test
+    void bienSoPhaiCoCaChuVaSo() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        String cau = "Biển số phải có cả chữ và số, ví dụ 30A12345.";
+        assertEquals(cau, loiBienSo(1, "AAAAA", NGAY));
+        assertEquals(cau, loiBienSo(1, "12345", NGAY));
+        // Xe cũ có biển lạ vẫn sửa được trường khác.
+        daoGia.ds.add(new PhuongTien(5, 10, "A0601",
+                LoaiPhuongTien.XE_MAY, "AAAAA", NGAY, null));
+        assertTrue(service.capNhat(5, 10, LoaiPhuongTien.O_TO, "AAAAA",
+                NGAY));
     }
 }

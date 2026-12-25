@@ -27,7 +27,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
-import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -368,10 +367,6 @@ public class HoGiaDinhController {
     private void luu() {
         anThongBao();
         cacO.values().forEach(LoiDuoiO::an);
-        if (!Ngay.hopLe(oNgaySinhChuHo, oNgayChuyenDen, oTamTruTu,
-                oTamTruDen)) {
-            return;
-        }
         if (hoDangSua == null) {
             themHo();
         } else {
@@ -426,15 +421,15 @@ public class HoGiaDinhController {
         anThongBao();
         HoGiaDinh ho = hoDangSua;
         try {
-            Map<O, String> loiSo = new EnumMap<>(O.class);
-            Integer tang = docTang(loiSo);
-            BigDecimal dienTich = docDienTich(loiSo);
-            LoiNhapLieu.baoNeuCo(loiSo);
+            Map<O, String> loiDinhDang = Ngay.loiCacO(cacO);
+            Integer tang = docTang(loiDinhDang);
+            BigDecimal dienTich = docDienTich(loiDinhDang);
             YeuCauSuaHo yc = new YeuCauSuaHo(ho.id(), oLoaiCanHo.getValue(),
                     tang, dienTich, oSoDienThoai.getText(),
                     oNgayChuyenDen.getValue());
             Optional<YearMonth> thangChot =
-                    hoGiaDinhService.thangChotCanNhac(ho, yc);
+                    hoGiaDinhService.thangChotCanNhac(ho, yc,
+                            loiDinhDang);
             if (thangChot.isPresent() && !HopThoai.hoiLai(
                     "Đổi diện tích hộ " + ho.maCanHo() + "?",
                     nhacDienTich(ho.dienTich(), yc.dienTich(),
@@ -467,10 +462,9 @@ public class HoGiaDinhController {
 
     private void themHo() {
         try {
-            Map<O, String> loiSo = new EnumMap<>(O.class);
-            Integer tang = docTang(loiSo);
-            BigDecimal dienTich = docDienTich(loiSo);
-            LoiNhapLieu.baoNeuCo(loiSo);
+            Map<O, String> loiDinhDang = Ngay.loiCacO(cacO);
+            Integer tang = docTang(loiDinhDang);
+            BigDecimal dienTich = docDienTich(loiDinhDang);
 
             YeuCauThemHo yc = new YeuCauThemHo(
                     oMaCanHo.getText(),
@@ -488,6 +482,10 @@ public class HoGiaDinhController {
                     oTamTruTu.getValue(),
                     oTamTruDen.getValue());
 
+            if (!HopThoai.hoiLai(
+                    hoGiaDinhService.kiemTraThem(yc, loiDinhDang))) {
+                return;
+            }
             hoGiaDinhService.themHoGiaDinh(yc);
             xoaTrangForm();
             napVaChon(h -> h.maCanHo().equalsIgnoreCase(

@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -431,15 +432,16 @@ class HoGiaDinhServiceTest {
         HoGiaDinhService service = new HoGiaDinhService(dao);
         HoGiaDinh cu = ho(7, "A-101", "Nguyễn Văn A"); // 50,00 m²
 
-        assertTrue(service.thangChotCanNhac(cu, sua(1, "60", null))
+        assertTrue(service.thangChotCanNhac(cu, sua(1, "60", null), Map.of())
                 .isEmpty());
         dao.thangChot = YearMonth.of(2026, 11);
         assertEquals(Optional.of(YearMonth.of(2026, 11)),
-                service.thangChotCanNhac(cu, sua(1, "60", null)));
-        assertTrue(service.thangChotCanNhac(cu, sua(9, "50.0", null))
-                .isEmpty());
+                service.thangChotCanNhac(cu, sua(1, "60", null), Map.of()));
+        assertTrue(service.thangChotCanNhac(cu, sua(9, "50.0", null),
+                Map.of()).isEmpty());
         assertThrows(IllegalArgumentException.class,
-                () -> service.thangChotCanNhac(cu, sua(1, "0", null)));
+                () -> service.thangChotCanNhac(cu, sua(1, "0", null),
+                        Map.of()));
     }
 
     @Test
@@ -588,5 +590,93 @@ class HoGiaDinhServiceTest {
                 sai.loiCua(HoGiaDinhService.O.DIEN_TICH));
         assertEquals(TaiKhoanService.LOI_SO_DIEN_THOAI,
                 sai.loiCua(HoGiaDinhService.O.SO_DIEN_THOAI));
+    }
+
+    private static String loiThem(YeuCauThemHo yc, HoGiaDinhService.O o) {
+        return assertThrows(LoiNhapLieu.class, () -> new HoGiaDinhService(
+                new HoGiaDinhDaoGia()).themHoGiaDinh(yc)).loiCua(o);
+    }
+
+    @Test
+    void maCanHoPhaiCoChuVaSoVaChiCoDauChamGachNgang() {
+        LocalDate sinh = LocalDate.of(1995, 3, 3);
+        for (String ma : List.of("ABC", "101", "Z 01", "A01/2", "=A1")) {
+            assertEquals("Mã căn hộ phải có cả chữ và số, ngoài ra chỉ được "
+                    + "có dấu chấm, gạch ngang, ví dụ A0601.",
+                    loiThem(hoCoChuHo(ma, "Trần Thị Thuê", sinh),
+                            HoGiaDinhService.O.MA_CAN_HO), ma);
+        }
+        HoGiaDinhService service =
+                new HoGiaDinhService(new HoGiaDinhDaoGia());
+        int cccd = 100;
+        for (String ma : List.of("A0601", "K01", "PH01", "A-101", "B-202a",
+                "P1001", "A.12-03", "Đ101")) {
+            service.themHoGiaDinh(yeuCauCanHo(ma, "001185000" + cccd++));
+        }
+    }
+
+    @Test
+    void chuyenDenHoacTamTruTruocNgaySinhChuHoBiTuChoi() {
+        assertEquals("Ngày chuyển đến không được trước ngày sinh của chủ "
+                + "hộ.", loiThem(hoCoChuHo("T-501", "Trần Thị Thuê",
+                        LocalDate.of(2026, 11, 2)),
+                        HoGiaDinhService.O.NGAY_CHUYEN_DEN));
+        assertEquals("Ngày bắt đầu không được trước ngày sinh của người "
+                + "này.", loiThem(chuHoTamTru("Nam Định",
+                        LocalDate.of(1995, 3, 2), LocalDate.of(2027, 1, 1)),
+                        HoGiaDinhService.O.TAM_TRU_TU));
+    }
+
+    @Test
+    void oThieuOSaiVaOKhongDocDuocBaoTrongMotLan() {
+        HoGiaDinhService service =
+                new HoGiaDinhService(new HoGiaDinhDaoGia());
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.kiemTraThem(new YeuCauThemHo("ABC", null,
+                        null, null, "12", LocalDate.of(2026, 11, 1), " ",
+                        LocalDate.now().plusDays(1), "NU", "1"),
+                        Map.of(HoGiaDinhService.O.TANG, "Tầng sai.")));
+        assertEquals("Tầng sai.", loi.loiCua(HoGiaDinhService.O.TANG));
+        assertEquals("Vui lòng nhập diện tích.",
+                loi.loiCua(HoGiaDinhService.O.DIEN_TICH));
+        for (HoGiaDinhService.O o : List.of(HoGiaDinhService.O.MA_CAN_HO,
+                HoGiaDinhService.O.LOAI_CAN_HO,
+                HoGiaDinhService.O.SO_DIEN_THOAI,
+                HoGiaDinhService.O.TEN_CHU_HO, HoGiaDinhService.O.NGAY_SINH,
+                HoGiaDinhService.O.CCCD)) {
+            assertTrue(loi.loiCua(o) != null, o.name());
+        }
+
+        LoiNhapLieu sua = assertThrows(LoiNhapLieu.class,
+                () -> service.suaHoGiaDinh(new YeuCauSuaHo(7, null, 31,
+                        null, "12", LocalDate.of(2026, 1, 1))));
+        assertTrue(sua.loiCua(HoGiaDinhService.O.LOAI_CAN_HO) != null);
+        assertTrue(sua.loiCua(HoGiaDinhService.O.TANG) != null);
+        assertTrue(sua.loiCua(HoGiaDinhService.O.DIEN_TICH) != null);
+        assertTrue(sua.loiCua(HoGiaDinhService.O.SO_DIEN_THOAI) != null);
+    }
+
+    @Test
+    void dieuLaThiHoiLaiChuKhongChan() {
+        HoGiaDinhService service =
+                new HoGiaDinhService(new HoGiaDinhDaoGia());
+        assertEquals(List.of(), service.kiemTraThem(taoYeuCauHopLe(),
+                Map.of()));
+        LocalDate sinh = LocalDate.now().minusYears(10);
+        YeuCauThemHo tre = new YeuCauThemHo("T-501", LoaiCanHo.CAN_HO, 5,
+                new BigDecimal("60.00"), null, LocalDate.now(), "Bé An",
+                sinh, "NU", null, LoaiCuTru.TAM_TRU, "Nam Định",
+                LocalDate.now(), LocalDate.now().plusYears(6));
+        assertEquals(2, service.kiemTraThem(tre, Map.of()).size());
+        assertEquals(1, service.themHoGiaDinh(tre));
+    }
+
+    @Test
+    void tenChuHoLuuDangUnicodeDungSan() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        new HoGiaDinhService(dao).themHoGiaDinh(hoCoChuHo("T-501",
+                "Tra\u0302\u0300n Thi\u0323 Thue\u0302",
+                LocalDate.of(1995, 3, 3)));
+        assertEquals("Trần Thị Thuê", dao.daLuu.tenChuHo());
     }
 }
