@@ -13,7 +13,6 @@ import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.YeuCauDoiChuHo;
 import com.bluemoon.model.YeuCauThemNhanKhau;
 import com.bluemoon.util.Ngay;
-import com.bluemoon.util.TimKiem;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -39,7 +38,13 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
             + "h.trang_thai = 'DANG_O' AND EXISTS (SELECT 1 "
             + "FROM tam_tru_tam_vang t WHERE t.nhan_khau_id = nk.id "
             + "AND t.loai = 'TAM_TRU' AND t.tu_ngay <= ? "
-            + "AND t.den_ngay >= ?) AS tam_tru FROM nhan_khau nk "
+            + "AND t.den_ngay >= ?) AS tam_tru, "
+            + "(SELECT MAX(t.den_ngay) FROM tam_tru_tam_vang t "
+            + "WHERE t.nhan_khau_id = nk.id AND t.loai = 'TAM_TRU' "
+            + "AND t.den_ngay < ?) AS het_han, "
+            + "(SELECT MIN(t.tu_ngay) FROM tam_tru_tam_vang t "
+            + "WHERE t.nhan_khau_id = nk.id AND t.loai = 'TAM_TRU' "
+            + "AND t.tu_ngay > ?) AS sap_toi FROM nhan_khau nk "
             + "JOIN ho_gia_dinh h ON h.id = nk.ho_id "
             + "ORDER BY h.ma_can_ho, h.id, dang_o DESC, "
             + "nk.quan_he = 'CHU_HO' DESC, nk.ngay_sinh, nk.id";
@@ -160,7 +165,9 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                             rs.getString("ma_can_ho"),
                             rs.getBoolean("dang_o"),
                             rs.getBoolean("tam_vang"),
-                            rs.getBoolean("tam_tru")));
+                            rs.getBoolean("tam_tru"),
+                            rs.getObject("het_han", LocalDate.class),
+                            rs.getObject("sap_toi", LocalDate.class)));
                 }
             }
             return ketQua;

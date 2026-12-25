@@ -110,7 +110,8 @@ class ThongKeServiceTest {
             assertEquals(new BigDecimal("7000"),
                     service.thuHoThangHienTai());
             // Số hộ đếm từ 3 tháng, như màn Hộ nợ đọng.
-            assertEquals(new CongNoConLai(new BigDecimal("5000"), 3),
+            assertEquals(new CongNoConLai(new BigDecimal("5000"),
+                    BigDecimal.ONE, 3),
                     service.congNoConLai());
         }
         PhienDangNhap.ketThuc();
@@ -184,7 +185,7 @@ class ThongKeServiceTest {
 
         @Override
         public CongNoConLai congNoConLai(int soThang) {
-            return new CongNoConLai(tong, soThang);
+            return new CongNoConLai(tong, BigDecimal.ONE, soThang);
         }
 
         @Override

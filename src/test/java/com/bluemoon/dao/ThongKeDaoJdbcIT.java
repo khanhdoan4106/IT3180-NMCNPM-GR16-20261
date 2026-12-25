@@ -147,6 +147,13 @@ class ThongKeDaoJdbcIT {
                 new BigDecimal("500000"), false);
 
         soVoiCacMan("390000", 1);
+        // Phần chênh giữa thẻ "Còn nợ" và biểu đồ đúng bằng nợ thu hộ.
+        CongNoConLai conNo = dao.congNoConLai(3);
+        assertEquals(0, new BigDecimal("90000").compareTo(conNo.thuHo()));
+        assertEquals(0, conNo.tongNo().subtract(conNo.thuHo()).compareTo(
+                dao.congNoTheoThang(nay.minusMonths(5), nay.plusMonths(1))
+                        .stream().map(ThongKeCongNoThang::conNo)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add)));
 
         // Hộ đã chuyển đi vẫn tính; phiếu bị hủy thì khoản trở lại nợ.
         try (Connection kn = nguon.moKetNoi();
