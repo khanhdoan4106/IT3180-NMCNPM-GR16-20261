@@ -206,7 +206,7 @@
                                              prefWidth="108"
                                              styleClass="cot-so"/>
                                 <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại"
-                                             prefWidth="126"/>
+                                             prefWidth="136"/>
                                 <TableColumn fx:id="cotSoThanhVien" text="Số nhân&#10;khẩu"
                                              prefWidth="65"
                                              styleClass="cot-so"/>

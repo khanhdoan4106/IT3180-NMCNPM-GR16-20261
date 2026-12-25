@@ -65,7 +65,7 @@
                                          prefWidth="84"
                                          styleClass="cot-ma, cot-can-ho"/>
                             <TableColumn fx:id="cotHinhThuc" text="Hình thức"
-                                         prefWidth="166"/>
+                                         prefWidth="156"/>
                             <TableColumn fx:id="cotNguoiThu" text="Người thu"
                                          styleClass="cot-nhan-dien"
                                          prefWidth="180" minWidth="100"/>
@@ -101,7 +101,7 @@
                             <columns>
                                 <TableColumn fx:id="cotKhoan" text="Khoản thu"
                                              styleClass="cot-nhan-dien"
-                                             prefWidth="420" minWidth="130"/>
+                                             prefWidth="420" minWidth="120"/>
                                 <TableColumn fx:id="cotSoTien" text="Số tiền"
                                              styleClass="cot-so, cot-tien"
                                              prefWidth="142"/>

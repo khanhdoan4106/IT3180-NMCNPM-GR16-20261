@@ -61,7 +61,7 @@ public class NhanLoc extends HBox {
      */
     public void datSo(int... soLuong) {
         for (int i = 0; i < soLuong.length; i++) {
-            datSo(cacNut.get(i), ten.get(i), 
+            datSo(cacNut.get(i), ten.get(i),
                     GiaoDienChung.soNguyen(soLuong[i]));
         }
     }

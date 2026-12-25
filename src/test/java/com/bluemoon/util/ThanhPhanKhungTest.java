@@ -15,6 +15,8 @@ import java.util.stream.Stream;
 import javafx.geometry.BoundingBox;
 import javafx.geometry.Point2D;
 import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -104,6 +106,29 @@ class ThanhPhanKhungTest {
                     false, false, false));
 
             assertFalse(nut.dangMo());
+            return null;
+        });
+    }
+
+    /** Con trỏ ở ô tiền thì Esc vẫn tới nút Hủy của hộp thoại. */
+    @Test
+    void nhanEscTrongOTienThiBamNutHuy() throws Exception {
+        GiaoDienThu.chay(() -> {
+            TextField oTien = new TextField("342500");
+            DinhDangTien.gan(oTien);
+            Button nutHuy = new Button("Hủy");
+            nutHuy.setCancelButton(true);
+            int[] soLan = new int[1];
+            nutHuy.setOnAction(e -> soLan[0]++);
+            Scene canh = hien(new StackPane(oTien, nutHuy));
+            oTien.requestFocus();
+
+            SceneHelper.processKeyEvent(canh, new KeyEvent(
+                    KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false,
+                    false, false, false));
+
+            assertEquals(1, soLan[0]);
+            assertEquals("342.500", oTien.getText());
             return null;
         });
     }

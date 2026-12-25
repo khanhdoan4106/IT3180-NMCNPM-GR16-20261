@@ -52,7 +52,8 @@ class ThongKeKhoanThuControllerTest {
                 ThongKeKhoanThuController.dongCacHo(CAC_HO, true);
         assertEquals(3, batBuoc.size());
         assertEquals(List.of(1, "A0101", "Nguyễn Đức An", tien("300"),
-                tien("300"), LocalDate.of(2026, 12, 31), "Đã nộp"), batBuoc.get(0));
+                tien("300"), LocalDate.of(2026, 12, 31), "Đã nộp"),
+                batBuoc.get(0));
         assertEquals(List.of("", "", "Tổng cộng", tien("500"), tien("300"),
                 "", ""), batBuoc.get(2));
 

@@ -188,7 +188,8 @@ class ChotCongNoControllerTest {
         PhaiNop veGoc = daSua("479500", null);
         assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(veGoc));
         assertEquals("Lê Văn Bình sửa lúc 24/12/2026 09:05, số tiền bằng "
-                + "số tiền ban đầu 479.500 đ", ChotCongNoController.cauDaSua(veGoc));
+                + "số tiền ban đầu 479.500 đ",
+                ChotCongNoController.cauDaSua(veGoc));
     }
 
     private static PhaiNop daSua(String soTien, String ghiChu) {

@@ -313,9 +313,9 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 .sorted()
                 .map(ky -> ky.format(DINH_DANG_KY))
                 .collect(Collectors.joining(", "));
-        String nd = "Nhập " + khoan.size() + " khoản tiền điện, nước, internet, tổng "
-                + SoTien.dinhDangDong(tongTien) + " từ tệp " + tenTep
-                + " (tháng " + dsKy + ")";
+        String nd = "Nhập " + khoan.size() + " khoản tiền điện, nước, "
+                + "internet, tổng " + SoTien.dinhDangDong(tongTien)
+                + " từ tệp " + tenTep + " (tháng " + dsKy + ")";
         return catChuoi(nd, NOI_DUNG_TOI_DA);
     }
 

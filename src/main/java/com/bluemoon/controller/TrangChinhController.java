@@ -131,6 +131,9 @@ public class TrangChinhController {
     /** Lề hai bên bảng và chỗ cho viền, không tính vào cột nào. */
     private static final double LE_BANG = 26;
 
+    /** Thẻ đếm hộ, đếm người hẹp hơn để hai thẻ tiền đủ chỗ hàng tỷ. */
+    private static final double RONG_THE_DEM = 22.5;
+
     /** Phần trăm bề rộng của thẻ có dòng tiền mặt, chuyển khoản. */
     private static final double RONG_THE_TOI_THU = 28;
 
@@ -431,7 +434,8 @@ public class TrangChinhController {
         luoiThe.getColumnConstraints().clear();
         for (int i = 0; i < moiHang; i++) {
             ColumnConstraints cot = new ColumnConstraints();
-            cot.setPercentWidth(!laThuQuy() || haiHang ? 100.0 / moiHang
+            cot.setPercentWidth(haiHang ? 50
+                    : !laThuQuy() ? (i < 2 ? RONG_THE_DEM : 50 - RONG_THE_DEM)
                     : i == 0 ? RONG_THE_TOI_THU
                     : (100 - RONG_THE_TOI_THU) / (moiHang - 1));
             luoiThe.getColumnConstraints().add(cot);

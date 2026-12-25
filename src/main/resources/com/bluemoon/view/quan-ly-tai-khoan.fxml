@@ -46,7 +46,7 @@
                                          prefWidth="260" minWidth="100"/>
                             <TableColumn fx:id="cotSoDienThoai"
                                          text="Số điện&#10;thoại"
-                                         prefWidth="122"/>
+                                         prefWidth="136"/>
                             <TableColumn fx:id="cotVaiTro" text="Vai trò"
                                          prefWidth="114"/>
                             <TableColumn fx:id="cotTrangThai"

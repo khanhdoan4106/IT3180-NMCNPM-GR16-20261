@@ -41,7 +41,8 @@ class DanhMucKhoanThuControllerTest {
     @Test
     void khoanThuHoKhongChiSangKhungCapNhatDonGia() {
         assertTrue(DanhMucKhoanThuController.goiYThaoTac(
-                khoan(CachTinhPhi.THU_HO)).contains("Nhập tiền điện, nước, internet"));
+                khoan(CachTinhPhi.THU_HO))
+                .contains("Nhập tiền điện, nước, internet"));
         assertTrue(DanhMucKhoanThuController.goiYThaoTac(
                 khoan(CachTinhPhi.THEO_DIEN_TICH))
                 .contains("ở phần chi tiết"));

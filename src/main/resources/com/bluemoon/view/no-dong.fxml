@@ -102,9 +102,9 @@
                                          prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
                             <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                          styleClass="cot-nhan-dien"
-                                         prefWidth="240" minWidth="110"/>
+                                         prefWidth="240" minWidth="94"/>
                             <TableColumn fx:id="cotDienThoai" text="Số điện&#10;thoại"
-                                         prefWidth="122"/>
+                                         prefWidth="136"/>
                             <TableColumn fx:id="cotNoTu" text="Nợ từ&#10;tháng"
                                          prefWidth="92"/>
                             <TableColumn fx:id="cotSoThangNo" text="Số&#10;tháng nợ"

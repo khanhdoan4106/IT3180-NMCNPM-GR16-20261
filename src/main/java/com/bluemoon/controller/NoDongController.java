@@ -433,7 +433,8 @@ public class NoDongController {
     static List<String> tenCotExcel(boolean coDienThoai) {
         List<String> cot = new ArrayList<>(List.of("STT", "Căn hộ",
                 "Chủ hộ", "Số điện thoại", "Nợ từ tháng", "Số tháng nợ",
-                "Tổng tiền nợ", "Trong đó tiền điện, nước, internet", "Trạng thái"));
+                "Tổng tiền nợ", "Trong đó tiền điện, nước, internet",
+                "Trạng thái"));
         if (!coDienThoai) {
             cot.remove(COT_DIEN_THOAI);
         }

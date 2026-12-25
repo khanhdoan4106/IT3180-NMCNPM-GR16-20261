@@ -111,8 +111,8 @@ class KhoanPhiDaoJdbcIT {
                 .danhSachMoiNhat(5).get(0);
         assertEquals(ThaoTac.TAO_KHOAN_TU_NGUYEN, nk.thaoTac());
         assertEquals("Khoản thu: Quỹ khuyến học", nk.doiTuong());
-        assertEquals("Tạo khoản thu tự nguyện, hình thức Hộ tự chọn mức đóng góp, "
-                + "từ ngày 01/11/2026 đến ngày 30/11/2026, "
+        assertEquals("Tạo khoản thu tự nguyện, hình thức Hộ tự chọn mức "
+                + "đóng góp, từ ngày 01/11/2026 đến ngày 30/11/2026, "
                 + "ghi chú: Hỗ trợ học sinh", nk.noiDung());
         dao.them(new KhoanPhi(0, "Quỹ biển đảo", LoaiKhoanPhi.TU_NGUYEN,
                 CachTinhPhi.CO_DINH_THEO_HO, new BigDecimal("50000.00"),
