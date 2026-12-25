@@ -81,7 +81,7 @@ public class TaiKhoanService {
             + "một Quản trị viên đang hoạt động. Vui lòng thêm hoặc mở khóa "
             + "một Quản trị viên khác trước.";
     private static final String KHONG_CON_TAI_KHOAN = "Không tìm thấy tài "
-            + "khoản này. Vui lòng bấm “Tải lại” rồi thử lại.";
+            + "khoản này. Vui lòng mở lại màn “Tài khoản” rồi thử lại.";
 
     private final TaiKhoanDao taiKhoanDao;
     private final UnaryOperator<String> bamMatKhau;
