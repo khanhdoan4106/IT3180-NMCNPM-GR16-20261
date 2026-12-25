@@ -441,6 +441,7 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   **Mở tệp** hoặc **Mở thư mục** để xem ngay. Ô chọn tháng gồm tháng này và mọi tháng đã có phiếu thu. Cột **Tiền chung cư** không gồm
   tiền thu hộ, nên có thể nhỏ hơn số tiền trên biên lai. Ô **Hình thức** chỉ lọc
   danh sách và biểu đồ trên màn; dải số tổng và tệp Excel luôn tính cả tháng.
+  Không có phiếu nào thì **Xuất Excel** tắt, dòng cạnh nút ghi lý do.
 - Cửa sổ thấp thì biểu đồ tự thu lại, bấm **Hiện biểu đồ** để mở.
 - **Đối chiếu quỹ:** dùng dải số cạnh biểu đồ của Báo cáo thu. So **Tiền mặt**
   với tiền thu được trong két, **Chuyển khoản** với sao kê ngân hàng của tháng.

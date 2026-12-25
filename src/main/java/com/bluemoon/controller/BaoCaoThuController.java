@@ -33,6 +33,7 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -70,6 +71,10 @@ public class BaoCaoThuController {
     @FXML private TableColumn<DongBaoCaoThu, String> cotHinhThuc;
     @FXML private ComboBox<HinhThucThanhToan> chonHinhThuc;
     @FXML private Label nhanSoDong;
+    @FXML private Button nutXuat;
+
+    /** Báo cáo của tháng đang chọn; {@code null} khi chưa đọc được. */
+    private BaoCaoThu dangXem;
 
     /** Mọi phiếu thu chung cư của tháng, chưa lọc theo hình thức. */
     private List<DongBaoCaoThu> cacPhieu = List.of();
@@ -178,14 +183,14 @@ public class BaoCaoThuController {
             YearMonth thang = oThang.getValue();
             BaoCaoThu baoCao = service.taoBaoCao(thang);
             CotBang.daTai(bang);
+            dangXem = baoCao;
             cacPhieu = baoCao.cacPhieu();
             hienTheoHinhThuc();
             hienDoiChieuQuy(baoCao.doiChieuQuy());
-            hienThongBao((cauMoSan + " " + (baoCao.coDuLieu()
-                    ? moTaKetQua(baoCao) : cauKhongCoDuLieu(thang)))
-                    .strip());
             return baoCao;
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
+            dangXem = null;
+            nutXuat.setDisable(true);
             cacPhieu = List.of();
             bang.getItems().clear();
             nhanSoDong.setText("");
@@ -202,18 +207,39 @@ public class BaoCaoThuController {
         if (CotBang.chuaTai(bang)) {
             return;
         }
-        List<DongBaoCaoThu> dangXem =
+        List<DongBaoCaoThu> khop =
                 loc(cacPhieu, chonHinhThuc.getValue());
-        bang.getItems().setAll(dangXem);
-        nhanSoDong.setText(GiaoDienChung.soDong(dangXem.size(),
+        bang.getItems().setAll(khop);
+        nhanSoDong.setText(GiaoDienChung.soDong(khop.size(),
                 cacPhieu.size(), "phiếu"));
-        veBieuDo(dangXem);
+        veBieuDo(khop);
+        capNhatNutXuat(khop.isEmpty());
+    }
+
+    /** Không có phiếu để xuất thì tắt nút, chân khung ghi lý do. */
+    private void capNhatNutXuat(boolean bangTrong) {
+        if (dangXem == null) {
+            nutXuat.setDisable(true);
+            return;
+        }
+        HinhThucThanhToan hinhThuc = chonHinhThuc.getValue();
+        boolean locHet = hinhThuc != null && bangTrong
+                && dangXem.coDuLieu();
+        nutXuat.setDisable(locHet || !dangXem.coDuLieu());
+        String cau = !dangXem.coDuLieu()
+                ? cauKhongCoDuLieu(dangXem.thang()) + " Chưa có gì để xuất."
+                : locHet ? "Không có phiếu " + hinhThuc.getNhan()
+                        .toLowerCase(Locale.forLanguageTag("vi-VN"))
+                        + " để xuất. Chọn “Tất cả hình thức” để xuất cả "
+                        + "tháng."
+                : moTaKetQua(dangXem);
+        hienThongBao((cauMoSan + " " + cau).strip());
     }
 
     /** Vẽ đúng các phiếu đang có trong bảng, nên lọc bảng là lọc cả hai. */
-    private void veBieuDo(List<DongBaoCaoThu> dangXem) {
+    private void veBieuDo(List<DongBaoCaoThu> khop) {
         YearMonth thang = oThang.getValue();
-        Map<Integer, ThuTrongNgay> theoNgay = theoNgay(dangXem);
+        Map<Integer, ThuTrongNgay> theoNgay = theoNgay(khop);
         if (theoNgay.values().stream().allMatch(
                 t -> t.tong().signum() == 0)) {
             khungBieuDo.khongCoSoLieu(cacPhieu.isEmpty()

@@ -29,6 +29,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import javafx.beans.binding.Bindings;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
@@ -172,11 +173,14 @@ public class ThongBaoPhiController {
         cauHinhBang();
         nutXemTruoc.disableProperty().bind(
                 bangHo.getSelectionModel().selectedItemProperty().isNull());
-        nutInHo.disableProperty().bind(
-                bangHo.getSelectionModel().selectedItemProperty().isNull());
+        nutInHo.disableProperty().bind(Bindings.createBooleanBinding(
+                () -> !coKhoan(bangHo.getSelectionModel().getSelectedItem()),
+                bangHo.getSelectionModel().selectedItemProperty()));
         GiaoDienChung.khiNhapDupDong(bangHo, this::xemTruocHo);
         GiaoDienChung.goiYChon(goiYChon, bangHo, ho -> ho == null
                 ? "Chọn hộ để xem trước, in."
+                : !coKhoan(ho) ? "Hộ " + ho.maCanHo()
+                        + " không còn khoản cần đóng."
                 : "Đang chọn hộ " + ho.maCanHo()
                         + ".");
         // Bảng hẹp: chỉ ghi "Đã chuyển đi" dưới tên hộ đã chuyển đi.
@@ -189,6 +193,12 @@ public class ThongBaoPhiController {
         });
 
         taiLai();
+    }
+
+    /** Hộ còn khoản cần đóng thì mới có thông báo để in. */
+    private static boolean coKhoan(HoThongBaoPhi ho) {
+        return ho != null
+                && ho.soKhoanThangNay() + ho.soKhoanNoTruoc() > 0;
     }
 
     private void cauHinhBang() {
@@ -229,7 +239,6 @@ public class ThongBaoPhiController {
                 nhanSoDong.setText("");
                 return;
             }
-            nutInTatCa.setDisable(false);
             YearMonth chon = (dangChon != null && cacThang.contains(dangChon))
                     ? dangChon : cacThang.get(0);
             if (!chon.equals(cboThang.getValue())) {
@@ -312,11 +321,14 @@ public class ThongBaoPhiController {
                     oTimKiem.getText(), oHienDaChuyenDi.isSelected());
             CotBang.daTai(bangHo);
             CotBang.napGiuCho(bangHo, ds, HoThongBaoPhi::hoId);
+            List<HoThongBaoPhi> moiHo = oTimKiem.getText().isBlank() ? ds
+                    : service.danhSachHo(thang, "",
+                            oHienDaChuyenDi.isSelected());
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
-                    oTimKiem.getText().isBlank() ? ds.size()
-                            : service.danhSachHo(thang, "",
-                                    oHienDaChuyenDi.isSelected()).size(),
-                    "hộ"));
+                    moiHo.size(), "hộ"));
+            // In mọi hộ đang ở còn khoản cần đóng, không theo ô tìm.
+            nutInTatCa.setDisable(moiHo.stream().noneMatch(
+                    h -> h.dangO() && coKhoan(h)));
             BigDecimal tong = BigDecimal.ZERO;
             for (HoThongBaoPhi h : ds) {
                 tong = tong.add(h.tongCanDong());
@@ -329,6 +341,7 @@ public class ThongBaoPhiController {
             CotBang.chuaTaiDuoc(bangHo);
             nhanSoDong.setText("");
             lblTongBang.setText("–");
+            nutInTatCa.setDisable(true);
             hienLoi(e.getMessage());
         }
     }

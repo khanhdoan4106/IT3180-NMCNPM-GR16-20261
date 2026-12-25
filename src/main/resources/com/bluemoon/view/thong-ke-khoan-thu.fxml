@@ -43,7 +43,7 @@
             <ComboBox fx:id="chonKhoan" prefWidth="280"/>
             <Label text="Tháng" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
-            <ComboBox fx:id="chonThang" prefWidth="180"
+            <ComboBox fx:id="chonThang" prefWidth="184"
                       minWidth="-Infinity"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="nutTongQuan" text="Về tất cả khoản"
@@ -143,7 +143,7 @@
                     </HBox>
                     <HBox fx:id="hangLoc" styleClass="phan, thap, ngang">
                         <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
-                                   promptText="Tìm mã căn hộ, chủ hộ..."/>
+                                   promptText="Mã căn hộ, chủ hộ"/>
                         <ComboBox fx:id="locTrangThai" prefWidth="140"
                                   minWidth="-Infinity"/>
                         <Label fx:id="nhanSoDong" styleClass="so-dong"
