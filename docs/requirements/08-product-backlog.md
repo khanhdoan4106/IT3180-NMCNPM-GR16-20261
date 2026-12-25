@@ -68,7 +68,7 @@ chưa có story riêng.
 | US-010 | Nhập mã phòng để xem ngay các khoản chưa đóng | Must | Sprint 3 | TV4 Đạt | Hoàn thành (#135, #137), TV2 Dũng làm | 3 |
 | US-011 | Thu tất cả các khoản của hộ bằng một nút và hệ thống tự cộng tổng | Must | Sprint 4 | TV4 Đạt | Hoàn thành (#172) | 5 |
 | US-012 | Chọn tiền mặt hoặc chuyển khoản và hệ thống tự lưu người thu | Must | Sprint 4 | TV4 Đạt | Hoàn thành (#173); kiểm thử AC-036 – AC-038 | 3 |
-| US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Hoàn thành (#174); in ra Microsoft Print to PDF đạt (UAT K1), chưa thử máy in giấy | 3 |
+| US-013 | In biên lai từ phần mềm sau khi thu | Should | Sprint 4 | TV4 Đạt | Hoàn thành (#174); in ra Microsoft Print to PDF đạt (UAT K1), in ra giấy ngày 25/12/2026 | 3 |
 | US-014 | Hủy phiếu thu nhầm trong ngày | Should | Sprint 4 | TV4 Đạt | Hoàn thành (#178) | 3 |
 | US-015 | In thông báo các khoản phí hàng tháng cho từng hộ | Should | Sprint 4 | TV3 Hùng | Hoàn thành (#141; #149 in nhiều trang, TV1 Khánh làm) | 3 |
 

@@ -586,7 +586,7 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TH-05 | Mức nợ | Hộ nợ 2 tháng, tháng cũ nhất ở năm trước | Mở Hộ nợ đọng; chọn Nợ từ 2 tháng, 1 tháng | Mở màn chỉ có hộ nợ từ 3 tháng; chọn mức thấp hơn thì có hộ đó, "Nợ từ tháng" ghi đúng tháng năm trước | AC-048, AC-049 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
 | TH-06 | Chi tiết nợ | Hộ nợ nhiều khoản, hộ không có số điện thoại | Bấm một hộ | Từng khoản có tháng, số tiền, hạn nộp; tổng bằng Tra cứu phí và Thông báo phí; không có số điện thoại thì ghi "–" | AC-049, AC-119 | `NoDongDaoJdbcIT.mucNoSoDienThoaiVaTungKhoanKhopTraCuuPhi`; chạy tay |
 | TH-07 | Xuất Excel hai màn | Danh sách đang lọc | Bấm "Xuất Excel" | Tệp có đúng các dòng đang xem, dòng cộng ở cuối; tiền là số, số điện thoại giữ số 0 đầu | – | `NoDongControllerTest`, `ThongKeKhoanThuControllerTest.excelCoDongCongKhopTungHo`; chạy tay |
-| TH-08 | Thủ quỹ | Đăng nhập Thủ quỹ | Gọi các chức năng của hai màn | Bản v2.0.1: bị từ chối ở Service, menu không có hai màn. Từ bản sau: thay bằng TH-09, TH-10 | AC-060 | Thay bằng TH-09, TH-10 |
+| TH-08 | Thủ quỹ | Đăng nhập Thủ quỹ | Gọi các chức năng của hai màn | Bản v2.0.1: bị từ chối ở Service, menu không có hai màn. Từ v2.1.0: thay bằng TH-09, TH-10 | AC-060 | Thay bằng TH-09, TH-10 |
 | TH-09 | Thủ quỹ xem Hộ nợ đọng | Đăng nhập Thủ quỹ; hộ nợ có số điện thoại | Mở Hộ nợ đọng, bấm một hộ, xuất Excel | Có danh sách, chi tiết; không có cột Số điện thoại trên màn và trong tệp; Service trả về không kèm số | AC-062 | `NoDongServiceTest.thuQuyXemNoDongKhongCoSoDienThoai`, `NoDongControllerTest.tepCuaThuQuyKhongCoCotSoDienThoai` |
 | TH-10 | Quyền từng màn của Thủ quỹ | Đăng nhập Thủ quỹ | Xem menu; gọi Service của từng màn | Mở được 8 màn theo bảng quyền; các màn cư dân, danh mục, thu hộ, thông báo phí, nhật ký bị từ chối | AC-060 | `ManHinhTest.bangQuyenKhopPhanQuyenMd`, `PhanQuyenTest.ac060ThuQuyChiThuPhiVaTraCuu` |
 
@@ -1042,13 +1042,16 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `test/bo-sung-kiem-thu-dong-goi` | 22/12/2026 | `mvn clean verify -Pmysql` | 432 đơn vị + 158 tích hợp = 590 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `release/v2.0.1` | 22/12/2026 | `mvn clean verify -Pmysql` | 455 đơn vị + 159 tích hợp = 614 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `fix/ra-soat-giao-dien` | 25/12/2026 | `mvn test`, rồi test tích hợp (`-Pmysql`) và Checkstyle | 755 đơn vị + 221 tích hợp = 976 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `release/v2.1.0` | 25/12/2026 | `mvn clean verify -Pmysql` | 755 đơn vị + 221 tích hợp = 976 | 0 | 0 |
 
 Hai dòng đầu là bản v0.4.0; dòng thứ ba là bản v1.0.0, chạy trên af7438a; sau
 đó #192, #193 thêm test, CI `main` ở bc9c2dc và 646d5b9 xanh. Dòng thứ năm là bản
 đang phát triển sau v2.0.0: #211 thêm 3 test đơn vị, nhánh này thêm 2 test đơn
 vị và 1 test tích hợp. Dòng thứ sáu là bản v2.0.1: #215 – #217 thêm 23 test đơn vị
 và 1 test tích hợp; chạy tay ở [v2.0.1.md](../releases/v2.0.1.md#kiểm-thử).
-Dòng cuối là bản đang phát triển sau v2.0.1, gồm #244 và #245.
+Dòng thứ bảy là bản đang phát triển sau v2.0.1, gồm #244 và #245. Dòng cuối là bản
+v2.1.0: #246, #247 chỉ đổi tài liệu và script nên số test không đổi; phần kiểm khác ở
+[v2.1.0.md](../releases/v2.1.0.md#kiểm-thử).
 Số test theo nhóm lớp dưới đây là của bản
 v0.4.0; bản v1.0.0 chưa tách theo nhóm. UAT: 98 bước, 95 đạt ngay, 3
 lỗi đã sửa và chạy lại đạt; K1 – K8 ở [uat-lan-2.md](uat-lan-2.md).
@@ -1082,7 +1085,7 @@ Mục này nói rõ phần chưa kiểm được và kế hoạch bổ sung.
 |---|---|---|
 | AC-032 mới đo ở tầng nghiệp vụ, chưa gồm vẽ giao diện và máy dùng thật | `HieuNangTraCuuIT` không mở màn hình | Đo trên máy dùng thật |
 | AC-066, AC-067 chưa có test tự động | Sao lưu chạy bằng script hệ điều hành, khôi phục cần CSDL thứ hai | Kiểm tay: UAT H16, H17, K5 (đạt một phần), K6 |
-| In ra máy in giấy | Mới in ra Microsoft Print to PDF (K1, K2, K4, TT-06); khổ ngang bị xoay 90° | Thử trên máy in thật |
+| Khổ ngang ra Microsoft Print to PDF bị xoay 90° | Đã in ra giấy trên máy thật ngày 25/12/2026, không lưu lại biên bản từng mẫu | Chưa có lịch |
 | AC-072: người lớn tuổi thử thu một hộ (K8) | Cần người dùng thật; đo 5 bước ở H15 | Chờ người dùng thật, không chặn phát hành |
 | AC-050: chưa có mẫu sổ thu cũ để đối chiếu | Nhóm không có mẫu; cột kiểm theo bản ứng dụng xuất | Khi có mẫu |
 | Kiểm thử giao diện chưa tự động | Màn hình JavaFX kiểm bằng tay (UAT: 98 bước, ảnh chụp) | Giữ kiểm tay |

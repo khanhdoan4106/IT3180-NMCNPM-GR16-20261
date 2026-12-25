@@ -5,326 +5,162 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ## [Chưa phát hành]
 
+## [v2.1.0] – 25/12/2026 – Dễ dùng hơn, chắc số liệu
+
+Gồm #219 – #247 và PR phát hành. Không đổi cấu trúc CSDL: từ v2.0.1 không cần chạy
+SQL. Ghi chú phát hành: [v2.1.0.md](docs/releases/v2.1.0.md).
+
 ### Thêm
 
-- Lời giải thích gom vào nút (?), báo xong việc bằng một thẻ nổi tự ẩn sau 5 giây
-  (`ThanhCongNoi`). "Cập nhật lúc" nay là gợi ý khi rê chuột vào nút "Tải lại".
-- Giao diện, bản in, Excel dùng tên dễ hiểu hơn: "tiền điện, nước, internet" thay
-  "thu hộ", "số tiền ban đầu" thay "tiền gốc", "Ghi nhận chuyển đi" thay "Đánh dấu
-  chuyển đi", "nhân khẩu" thay "thành viên". Tên lưu trong CSDL và tệp CSV giữ nguyên.
-- Màu dịu và cùng một nghĩa ở mọi màn: đỏ chỉ cho việc gấp nhất của màn, cam cho
-  phần còn nợ và việc sắp tới hạn, xanh dương cho phần đã thu; trạng thái bình
-  thường là chữ thường. Cột tỷ lệ có thanh tiến độ, số tháng nợ là nhãn màu.
-- Trang chính: biểu đồ Đã thu và còn nợ, biểu đồ Tỷ lệ thu của 6 tháng; tháng chưa
-  chốt ghi rõ; rê chuột thấy đủ phải thu, đã thu, còn nợ; bấm một tháng để mở
-  Thống kê theo khoản thu ở tháng đó.
-- Thẻ Còn nợ ghi phần thu hộ nằm trong đó, vì biểu đồ không tính thu hộ.
-- Biểu đồ vẽ lại một kiểu: cột mảnh cạnh nhau có số trên đầu, đường mượt không vượt
-  số thật, đủ hai trục; chuyển khoản màu xanh ngọc (`BieuDoTruc`).
-- Mã căn hộ là thẻ nhỏ; loại xe, loại cư trú, loại khoản, hình thức thanh toán có
-  biểu tượng nhỏ; nút chính có biểu tượng; bảng trống có hình.
-- Nút đang tắt: rê chuột vào để xem vì sao, thay cho dòng chữ ở chân khung
-  (`KhungNut`). Lưu ý dài gom vào dấu (!) cạnh nút liên quan.
-- Hộ nợ đọng: hai số Nợ từ 3 tháng, Nợ 1–2 tháng, bấm để lọc.
-- Biểu đồ ở Thống kê theo khoản thu (đã thu và còn nợ từng khoản, bấm để chọn),
-  Báo cáo thu (thu theo tuần, cộng dồn trong tháng). Cửa sổ nhỏ thì thu gọn, có nút "Hiện biểu đồ".
-- Nhân khẩu: dấu (!) ở ô Tạm trú cho biết ai chưa có đợt còn hạn và vì sao, bấm để
-  chỉ xem những người này.
+Quyền
+
 - Thủ quỹ xem và xuất Excel được Hộ nợ đọng (không có số điện thoại của hộ) và
   Thống kê theo khoản thu (giả định 51, 83).
-- Trang chính của Thủ quỹ: Tôi đã thu hôm nay, Hộ chưa nộp đủ, bảng Hộ cần thu và
-  Phiếu tôi lập gần đây, bấm một dòng để mở đúng hộ, đúng phiếu (giả định 92, 93).
-- Trang chính của Quản trị viên: số người đang tạm vắng, tạm trú, bấm để mở danh
-  sách.
-- Tạm trú, tạm vắng: mở màn là thấy các đợt của cả tòa nhà, đợt sắp hết hạn lên
-  đầu, có cột Còn lại; dải số bấm được để lọc, chọn hộ không bắt buộc (giả định
-  90).
-- Nhân khẩu: mở màn là thấy mọi người đang ở; ô tìm lọc thẳng danh sách, dải số
-  Đang ở, Thường trú, Tạm trú, Đang tạm vắng (giả định 81).
-- Phiếu thu, Báo cáo thu: tháng này chưa có phiếu thì mở tháng gần nhất có phiếu
-  và ghi rõ (giả định 91).
-- Thu phí: tab Thu khoản bắt buộc có sẵn danh sách hộ còn nợ để bấm chọn; tab Tra
-  cứu phí xếp hộ còn nợ trước, chưa chọn hộ thì hiện công nợ cả tòa nhà.
-- Chốt công nợ: tháng chưa chốt thì hiện các tháng đã chốt gần đây, bấm để mở.
-- Nhập thu hộ: hiện các tháng đã nhập (số hộ, tổng tiền, đã thu) ở bước chọn tệp.
-- Hộ nợ đọng: không hộ nào nợ từ 3 tháng thì ghi số hộ nợ từ 1 tháng kèm nút
-  xem.
-- Thống kê theo khoản thu: mở màn là thấy mọi khoản bắt buộc của tháng (phải
-  thu, đã thu, còn nợ, tỷ lệ); bấm một dòng để xem hộ nào đã nộp, chưa
-  nộp. Khoản tự nguyện có số hộ đã đóng góp, trung bình mỗi hộ. Xuất được
-  Excel (giả định 77).
-- Hộ nợ đọng: chọn mức nợ từ 1, 2, 3 tháng, có số điện thoại, tháng nợ cũ nhất,
-  số hộ và tổng nợ, từng khoản còn nợ của hộ đang chọn; xuất được Excel (giả
-  định 78).
-- Nhật ký thao tác: lọc theo khoảng ngày (mở màn là 30 ngày gần nhất), người
-  thực hiện, loại thao tác; tìm trong đối tượng và nội dung không cần dấu; mỗi
-  lần hiện 200 dòng, có "Xem thêm"; chọn một dòng để đọc đủ nội dung (giả định
-  79).
-- Trang chính: thẻ "Còn nợ" (mọi tháng đã chốt, gồm thu hộ), dòng thu hộ dưới
-  số đã thu, dòng công nợ có tên tháng ở khung biểu đồ; bấm thẻ hoặc nhấn Enter
-  để mở màn liên quan; tác vụ nhanh riêng cho từng vai trò; rê chuột vào cột
-  thấy tháng và số tiền đủ (giả định 83, 86).
-- Nhắc chốt cả các tháng bị bỏ quên trong 6 tháng gần nhất, nút mở đúng tháng
-  (giả định 84).
-- Tra cứu phí: nút "Thu tiền hộ này" mở tab thu tiền với hộ đã chọn sẵn.
-- Ghi chú của phiếu thu xem lại được ở chi tiết phiếu và cột cuối tệp Excel Báo
-  cáo thu (giả định 87).
-- Nhân khẩu: nút "Xem chi tiết" cho xem đủ lý lịch, kể cả người đã chuyển đi (giả
-  định 88).
-- "Cập nhật lúc …" cạnh mọi nút "Tải lại" (giả định 89).
-- Chốt công nợ: khoản đã sửa tiền có dấu "Đã sửa" dưới tên khoản, thấy được ở
-  cửa sổ nhỏ nhất; chọn dòng thì thấy ai sửa, lúc nào, từ bao nhiêu thành bao
-  nhiêu.
-- Tạm trú, tạm vắng có cột Số giấy; Quản lý tài khoản có cột Số điện thoại.
-- Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, số biên lai tìm
-  trong mọi tháng; có cột Hình thức và khung chi tiết phiếu. Bỏ mức chặn 500
-  phiếu, danh sách tải từng phần (giả định 80).
-- Báo cáo thu: cột và bộ lọc Hình thức trên màn; tệp Excel thêm cột Hình thức ở
-  cuối (giả định 82).
-- Báo cáo thu: dòng "Đối chiếu quỹ" của tháng đang chọn gồm Tiền mặt, Chuyển
-  khoản, Tổng đã nhận và phần thu hộ trong đó; tệp Excel có mục cùng tên ở
-  cuối. Tính từ phiếu chưa hủy, gồm cả thu hộ (`DoiChieuQuy`).
-- Thu khoản bắt buộc, Đóng góp tự nguyện: lập phiếu xong có nút "In biên lai"
-  cạnh câu báo, mở hộp xem trước như ở màn Phiếu thu (`InBienLai`). Phiếu 0 đ
-  không có nút.
-- Thông báo phí: in nơi nộp, số tài khoản, điện thoại liên hệ nếu có tệp
-  `config/thong-tin-thu-phi.properties` (mẫu kèm theo, xem
-  [setup.md](docs/setup.md)). Không có tệp thì không in.
-- Dấu * của ô bắt buộc màu đỏ ở mọi màn và hộp thoại (`DauBatBuoc`). Thêm dấu
-  * còn thiếu ở màn đăng nhập, Báo cáo nhân khẩu, số tiền cố định của khoản thu,
-  CCCD từ 14 tuổi, quan hệ mới của chủ hộ cũ. Quy ước ghi một lần trong hướng
-  dẫn sử dụng, không nhắc lại trên từng màn.
-- Ô tiền tự thêm dấu chấm hàng nghìn khi gõ; dán "500 000", "500.000 đ" nhận
-  đúng, "500k" vẫn báo lỗi (`DinhDangTien`).
-- Gõ mã căn hộ hoặc tên chủ hộ ngay trong ô chọn hộ ở Thu khoản, Đóng góp, Nhân
-  khẩu, Tạm trú tạm vắng, Phương tiện; chữ không khớp thì coi như chưa chọn hộ
-  (`OChonHo`).
-- Nút con mắt để xem mật khẩu ở mọi ô mật khẩu (`XemMatKhau`).
-- Hỏi "Bỏ thay đổi?" khi chuyển màn, đăng xuất, đóng cửa sổ mà form đang nhập dở
-  (`FormNhapDo`).
-- Báo cáo thu, Báo cáo nhân khẩu: xuất tệp xong có nút "Mở tệp", "Mở thư mục".
-- Biểu tượng BlueMoon cho cửa sổ, thanh tác vụ và `BlueMoon.exe`; số phiên bản ở
-  màn đăng nhập.
-- Số dòng của danh sách đứng cạnh ô tìm, đang lọc thì ghi "3 trong 14 hộ".
-- Nền phía sau tối nhẹ khi mở hộp thoại; danh sách xổ, lịch, nút chính khi rê
-  chuột có bóng rất nhẹ (`HopThoai`, `giao-dien.css`).
 
-### Sửa lỗi
+Thu phí, phiếu thu
 
-- `BlueMoon.exe` mở được khi đường dẫn có chữ tiếng Việt như `Đồ án`; trước đây nhấp
-  đúp không thấy gì hiện ra. Cần Windows 10 bản 1903 trở lên (`dong-goi.ps1`).
-- `backup-mysql.ps1` in kết quả ra màn hình, có `-Force` để sao lưu lại trong ngày;
-  thất bại thì in lỗi và trả mã thoát 1, trước đây im lặng và trả 0.
-- [Hướng dẫn sao lưu](docs/backup-restore.md) có mục khôi phục để dùng thật.
-- Phí gửi xe: ngừng nhầm rồi đăng ký lại cùng biển số trong tháng không còn bị tính
-  hai xe; xe đã hẹn ngày ngừng thì hộ khác chưa đăng ký được trước ngày đó (giả
-  định 95, 96).
-- Không thêm được nhân khẩu vào hộ vừa chuyển đi ở máy khác. Mất kết nối đúng lúc
-  lưu nhân khẩu thì nhắc xem lại danh sách, tránh lưu trùng.
-- Máy chủ không trả lời thì báo lỗi sau tối đa 30 giây, cửa sổ không đứng mãi (giả
-  định 97).
-- Luôn dùng giờ Việt Nam dù Windows đặt múi giờ khác (giả định 98).
-- Hỏi lại khi số liệu lạ, chặn khi chắc chắn sai (giả định 94); thêm hộ báo mọi ô
-  sai trong một lần.
-- Tên gõ dạng Unicode tổ hợp được đổi về dạng dựng sẵn khi lưu, nên tìm thấy ở Nhật ký.
-- Cập nhật đơn giá bằng đúng giá cũ thì báo không có thay đổi, không ghi nhật ký.
-- Xếp cột chữ theo bảng chữ cái tiếng Việt. Excel ghi ngày là ngày, STT và tỷ lệ
-  là số.
-- Cửa sổ vừa màn hình nhỏ hơn 1120×645; bảng không còn cuộn ngang, cắt chữ ở bề
-  rộng từ 1120 đến 1920.
-- Danh mục khoản thu: khoản đang thu đứng trước khoản đã ngừng thu, mở màn chọn sẵn
-  khoản đang thu đầu tiên.
-- Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt.
-- Nhân khẩu: số CCCD, ngày sinh luôn hiện đủ.
-- Sửa hộ: đổi ngày chuyển đến thành ngày trước ngày sinh của chủ hộ thì bị chặn; hộ
-  cũ có ngày sai sẵn vẫn sửa được trường khác (giả định 94).
-- Nhật ký lập phiếu và sửa đơn giá ghi tên khoản như trên màn hình, ví dụ "Tiền điện".
-- Biểu đồ Tỷ lệ thu: đường không chạy qua số phần trăm. Biểu đồ Thu theo tuần: tuần đã
-  có tiền thì không ghi "Chưa tới".
-- Bấm Hủy ở hộp lưu PDF thì không còn báo lỗi in.
-- Nút "Bỏ chọn tất cả" ở Thu phí đang tắt thì nói vì sao. Xếp cột tên đăng nhập đúng
-  thứ tự khi có tên kèm chữ số.
-- Ô chọn tháng ở mọi màn hiện đủ chữ, ví dụ "Tháng 08/2026".
-- Thu khoản bắt buộc, Thống kê theo khoản thu: gợi ý trong ô vừa ô ở cửa sổ nhỏ.
-- Menu: viền tiêu điểm chỉ hiện khi đi bằng phím, không còn trông như chọn hai
-  mục khi mở màn từ thẻ hoặc tác vụ nhanh.
-- Thu phí: hộ không còn nợ thì không báo đỏ; "Thu tất cả", "Xác nhận thu", "Lưu
-  đóng góp" chỉ sáng khi có gì để thu, nút tắt có câu nhắc cần làm gì.
-- Cửa sổ nhỏ nhất: Phiếu thu, Danh mục khoản thu, Thống kê, Tra cứu phí, Hộ nợ
-  đọng, Nhật ký, Quản lý tài khoản thấy danh sách cạnh chi tiết; dòng tổng của
-  Thống kê không bị cắt.
-- Trang chính ở 1366×768: bốn thẻ một hàng, thấy đủ biểu đồ mà không cuộn.
-- Ô tìm ở Hộ gia đình, Phương tiện, Danh mục khoản thu và ô diện tích tính thử
-  lọc, tính ngay cả khi dán bằng chuột.
-- Nhập thu hộ: dòng lỗi vẫn hiện số tiền có dấu chấm khi đọc được.
+- Thu khoản bắt buộc, Đóng góp tự nguyện: lập phiếu xong có nút "In biên lai" ngay
+  trên câu báo. Phiếu 0 đ không có nút.
+- Tra cứu phí: nút "Thu tiền hộ này" mở tab thu tiền với hộ đã chọn sẵn. Tab Thu
+  khoản có sẵn danh sách hộ còn nợ để bấm chọn.
+- Phiếu thu: chọn tháng, lọc trạng thái và hình thức thanh toán, tìm số biên lai
+  trong mọi tháng, xem chi tiết và ghi chú của phiếu; bỏ mức chặn 500 phiếu (giả
+  định 80, 87).
+- Phiếu thu, Báo cáo thu: tháng này chưa có phiếu thì mở tháng gần nhất có phiếu và
+  ghi rõ (giả định 91).
 
-- Chốt lại công nợ: câu báo ghi đúng số hộ có khoản mới, không ghi mọi hộ đang
-  ở.
-- "Thu tất cả" lần nào cũng hỏi trước khi lập phiếu. Trước đây sau một lần đứt
-  mạng lúc lưu, các lần bấm sau lập phiếu ngay không hỏi, kể cả với hộ khác.
-Các lỗi chọn từ lượt kiểm tra toàn ứng dụng sau v2.0.1; không đổi cấu trúc
-CSDL.
+Báo cáo, thống kê
 
-- Nhật ký thao tác: chọn ngày trên lịch thì ô đổi ngày và danh sách lọc theo;
-  trước đó ô giữ nguyên ngày cũ (`Ngay`).
-- Phiếu thu, Nhật ký: bấm "Tải lại" rồi chọn "Tất cả các tháng" hoặc "Mọi người"
-  thì danh sách đổi theo; trước đó không có gì xảy ra
-  (`GiaoDienChung.napMuc`).
-- Danh mục khoản thu: chọn khoản thu hộ thì chỉ đúng chỗ sửa là màn Nhập thu hộ.
-- Bỏ trang "Chức năng này đang được xây dựng": mọi mục menu đều có màn thật.
-- "Thu tất cả" lập phiếu thật: hỏi lại hộ, số khoản, tổng tiền, hình thức rồi
-  lưu, công nợ về 0 (AC-033). Trước đây nút chỉ đánh dấu các khoản (giả định
-  85).
-- Ba tab Thu phí luôn cùng số liệu: lập phiếu ở tab này thì tab kia đúng ngay
-  khi chuyển sang, dữ liệu đang nhập dở còn nguyên. "Tải lại" không còn xóa
-  tiền quỹ và khoản đã đánh dấu.
-- Tháng đã chốt mà không ai phải nộp ghi "Không có khoản phải nộp", không ghi
-  0%.
-- Ngày trên thanh đầu và "Ngày thu dự kiến" tự đổi khi sang ngày mới
-  (`HomNay`).
-- Nút "Bỏ chọn" mờ khi chưa chọn khoản nào; Chốt công nợ ghi cả người chốt; dán
-  bằng chuột vào ô tìm ở Tra cứu phí cũng lọc.
-- Bảng: bấm tiêu đề cột tiền, đơn giá, diện tích, số xe, số tháng, ngày thì
-  xếp theo giá trị, không theo chữ; ô trống luôn ở cuối. Áp dụng cho mọi bảng
-  (`CotBang`, `SoSanhO`).
-- Trang chính: thẻ "Đã thu tháng này" luôn hiện đủ số tiền, hai thẻ đếm nhường
-  chỗ.
-- Mọi nhãn thông báo xuống dòng đủ chữ, không còn bị cắt "…" khi cửa sổ thấp.
-- In biên lai, thông báo phí, báo cáo nhân khẩu: hủy ở hộp lưu PDF không còn bị
-  báo là hỏng máy in và không tính là đã in (`InAn`).
-- Chốt công nợ: hỏi lại trước khi chốt, ghi rõ tháng và việc không bỏ chốt
-  được; nút mặc định là Hủy.
-- Đóng góp tự nguyện: tự cuộn tới câu báo lỗi hoặc thành công.
-- Quản lý tài khoản, Tạo tài khoản: ở cửa sổ nhỏ nhất thấy ngay câu kết quả và
-  mọi nút; vùng nhập cao hơn, tự cuộn tới ô sai đầu tiên.
-- Danh mục khoản thu: gợi ý đơn giá mới theo khoản đang chọn (m², xe máy, ô tô).
-- Báo cáo thu: mốc đầu, cuối tháng không còn lệch khi máy đặt múi giờ khác Việt
-  Nam.
-- Mã căn hộ lưu chữ hoa; kiểm tra trùng không phân biệt chữ hoa, chữ thường.
-- Nhật ký: dòng mới của phương tiện và khoản thu tự nguyện ghi mã căn hộ, tên
-  hình thức, ngày dd/MM/yyyy, tiền có dấu chấm. Dòng cũ giữ nguyên.
-- Ô ngày: ngày không có thật (30/02/1985) báo ngay dưới ô, giữ chữ đã gõ và
-  không lưu; trước đây ô lặng lẽ trả về ngày cũ. Áp dụng cho mọi ô ngày
-  (`Ngay`, `LoiDuoiO`).
-- Hộ gia đình: ngày chuyển đến không được sau hôm nay. Phương tiện: ngày bắt
-  đầu gửi sau hôm nay thì hỏi lại. Chốt công nợ: nêu số hộ và mã căn hộ bị bỏ
-  qua vì chuyển đến sau tháng chốt.
-- Sửa số tiền phải nộp, Phương tiện, Tài khoản của tôi: lưu mà không đổi gì
-  thì không ghi CSDL và nhật ký; nhật ký chỉ ghi phần đã đổi.
-- Thu khoản bắt buộc: đổi sang hộ khác thì ẩn câu báo và nút In biên lai của
-  hộ trước; chọn khoản thì câu lỗi cũ tự mất; "Thu tất cả" cho biết số khoản,
-  tổng tiền và bước tiếp theo; tiền quỹ sai thì nêu tên quỹ.
-- Tra cứu phí: lọc ngay khi gõ, câu báo ghi "hộ" thay cho "phòng".
-- Nhân khẩu: chủ hộ không chuyển đi một mình được thì báo ngay, không hỏi xác
-  nhận trước.
-- Tổng thu tháng ở Trang chính không còn lệch mốc tháng khi máy đặt múi giờ
-  khác Việt Nam.
-- Thông báo phí: khoản đã sửa tiền ghi "Đã điều chỉnh, số gốc …" ở cột Chi tiết
-  tính; câu nhắc ghi "chậm nhất ngày …"; khoản quá hạn tính tới ngày in ghi
-  "Quá hạn", cả ở Tra cứu phí.
-- Biên lai A5: chỗ ký cao hơn 2 cm, nên 7 khoản vừa một trang; nhiều trang thì
-  trang cuối luôn có ít nhất một khoản đi cùng tổng và chỗ ký (`ChiaTrang`).
-- Thông báo phí: ghi "Tổng cần đóng" ngay đầu trang 1; lề và cột gọn lại nên hộ
-  nợ ba tháng vẫn vừa một trang; khoản thu hộ ghi "Theo hóa đơn của nhà cung
-  cấp".
-- Phiếu thu để trống Người nộp thì lưu tên chủ hộ lúc thu (giả định 49). Phiếu
-  cũ giữ nguyên.
-- Thu khoản, Đóng góp: quên chọn hình thức thanh toán thì báo ngay dưới ô, viền
-  đỏ, tự cuộn tới; cạnh tổng tiền có mã căn hộ và tên chủ hộ; ô quỹ báo lỗi
-  không còn lệch cột.
-- Đổi chủ hộ: không điền sẵn quan hệ mới của chủ hộ cũ; chủ hộ mới chưa đủ 18
-  tuổi thì hỏi lại; đổi xong nhắc xem lại quan hệ của các thành viên khác.
-- Chốt công nợ: tháng đã chốt thì hộp hỏi nói rõ chỉ thêm khoản còn thiếu; tháng
-  cũ thì nói khoản mới tính theo đơn giá hiện nay.
-- Phiếu thu, Báo cáo thu: cột Ngày thu hiện đủ giờ phút ở mọi cỡ cửa sổ.
-- Báo cáo nhân khẩu in nền trắng; không có ai thì chữ trong bảng khớp câu báo.
-- Ô chọn có chữ gợi ý hiện lại gợi ý sau khi lưu xong hoặc nhập lại.
-- Hủy phiếu: hộp nhập lý do ghi rõ số phiếu, căn hộ, số tiền.
-- Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, Phương tiện: báo cùng lúc mọi ô
-  sai, viền đỏ và câu lỗi ngay dưới từng ô, tự cuộn và đặt con trỏ vào ô sai
-  đầu tiên (`LoiDuoiO.hienCacO`). Nhãn CCCD ghi "bắt buộc từ 14 tuổi".
-- Cửa sổ 1120×645: Nhật ký đọc đủ cột Nội dung thay đổi, Báo cáo thu đủ cả giờ
-  thu, thẻ số liệu ở Trang chính vừa với số tiền dài, câu báo sai mật khẩu
-  hiện tại không bị khuất.
-- Tạo tài khoản: phóng to cửa sổ thì nút Tạo vẫn nằm ngay dưới form.
-- Tra cứu phí: chọn hộ xong tự cuộn tới bảng công nợ; tìm ra hộ đã chuyển đi
-  thì thấy ngay câu cảnh báo.
-- Bảng: không còn cắt "Đã chuyển đi", "Penthouse", "1.200.000 đ/xe"; tiêu đề
-  cột đang xếp chừa chỗ cho mũi tên; ô trống hiện "–" (`CotBang`).
-- Mất kết nối MySQL: Báo cáo thu báo lỗi màu đỏ ngay trên màn; câu báo khuyên
-  thử lại, chỉ bảo mở lại ứng dụng khi vừa sửa tệp cấu hình.
-- Thu phí: mất mạng đúng lúc lưu thì bấm lưu lại không ghi trùng phiếu. Phần
-  mềm mở kết nối mới để kiểm phiếu vừa gửi; chưa kiểm được thì báo chưa rõ kèm
-  số biên lai và lần bấm sau phải kiểm xong mới lập phiếu mới (`PhieuChuaRo`,
-  giả định 76). Đổi hộ hoặc rời màn lúc đó thì nhắc mở màn Phiếu thu để kiểm.
-- Thu phí: câu báo khi lưu nói trước tiên phiếu đã lưu, chưa lưu hay chưa rõ,
-  không còn nhắc MySQL và tệp cấu hình (`CauBaoThuPhi`).
-- Lịch của ô ngày bằng tiếng Việt, tuần bắt đầu từ Thứ Hai, kể cả khi Windows
-  đặt tiếng Anh (`Launcher.datNgonNgu`).
-- Danh sách xổ, lịch, chữ bôi đen: chữ đậm trên nền xanh nhạt thay cho chữ trắng
-  khó đọc; chữ gợi ý trong ô chọn khác hẳn giá trị đã chọn. Nút khi nhấn khác
-  khi rê chuột.
-- Bảng: cột Từ ngày, Đến ngày, Mã căn hộ, số tiền, số giấy đủ chữ ở mọi màn;
-  Chi tiết lỗi khi nhập thu hộ xuống dòng, đọc đủ ở cửa sổ nhỏ.
-- Trang chính: tỷ lệ thu không còn đè lên cột biểu đồ.
-- Danh mục khoản thu, Thu khoản, Đóng góp, Thống kê, Báo cáo nhân khẩu: lỗi hiện
-  ngay dưới ô, viền đỏ, con trỏ về ô sai đầu tiên. Câu báo bỏ trống dùng một
-  kiểu "Vui lòng nhập …", "Vui lòng chọn …".
-- Không đọc được dữ liệu thì bảng ghi "Chưa tải được dữ liệu…", không còn ghi
-  "Chưa có…" (`CotBang.chuaTaiDuoc`).
-- Thu phí: câu "Đừng thu tiền lần nữa" vẫn còn sau khi tải lại, tới khi kiểm xong
-  phiếu chưa rõ.
-- Báo cáo nhân khẩu: bản in chữ 14 px, tối thiểu 12 px, in đủ số giấy, ô trống
-  ghi "–"; không có ai thì chỉ báo một lần.
-- Hộp Lịch sử biến động vừa cửa sổ 1120×645; hộp Sửa số tiền ghi đủ tên chủ hộ
-  dài.
+- Báo cáo thu: "Đối chiếu quỹ" gồm tiền mặt, chuyển khoản, tổng đã nhận và phần
+  tiền điện, nước, internet trong đó; tính từ phiếu chưa hủy. Lọc theo hình thức;
+  tệp Excel có thêm cột Hình thức, Ghi chú và mục Đối chiếu quỹ (giả định 82).
+- Báo cáo thu: danh sách trên màn ghi đủ số tiền của từng biên lai, gồm cả tiền điện,
+  nước, internet; trong tệp Excel phần này vẫn ở mục riêng.
+- Thống kê theo khoản thu: mọi khoản bắt buộc của tháng (phải thu, đã thu, còn nợ,
+  tỷ lệ); bấm một dòng để xem hộ nào đã nộp, chưa nộp; khoản tự nguyện có số hộ
+  đóng góp, trung bình mỗi hộ. Xuất được Excel (giả định 77).
+- Hộ nợ đọng: chọn mức nợ từ 1, 2, 3 tháng; tháng nợ cũ nhất, từng khoản còn nợ của
+  hộ đang chọn, số điện thoại (chỉ Quản trị viên). Xuất được Excel (giả định 78).
+- Nhật ký thao tác: lọc theo khoảng ngày, người thực hiện, loại thao tác; tìm không
+  cần dấu; "Xem thêm" từng 200 dòng (giả định 79).
+- Biểu đồ ở Trang chính (đã thu và còn nợ, tỷ lệ thu 6 tháng), Thống kê theo khoản
+  thu, Báo cáo thu.
+
+Trang chính
+
+- Thẻ "Còn nợ" cộng mọi tháng đã chốt, ghi riêng phần tiền điện, nước, internet
+  (giả định 83).
+- Thủ quỹ: Tôi đã thu hôm nay, Hộ chưa nộp đủ, Hộ cần thu, Phiếu tôi lập gần đây;
+  bấm một dòng để mở đúng hộ, đúng phiếu (giả định 92, 93).
+- Quản trị viên: số người đang tạm vắng, tạm trú, bấm để mở danh sách.
+- Nhắc chốt cả tháng bị bỏ quên trong 6 tháng gần nhất (giả định 84).
+
+Cư dân
+
+- Tạm trú, tạm vắng: mở màn là thấy các đợt của cả tòa nhà, đợt sắp hết hạn lên đầu
+  (giả định 90). Có dấu báo người tạm trú chưa có đợt còn hạn.
+- Nhân khẩu: mở màn là thấy mọi người đang ở; "Xem chi tiết" cả người đã chuyển đi
+  (giả định 81, 88).
+
+Nhập liệu và cài đặt
+
+- Thông báo phí in nơi nộp, số tài khoản, điện thoại liên hệ nếu có tệp
+  `config/thong-tin-thu-phi.properties` ([setup.md](docs/setup.md)).
+- Ô tiền tự thêm dấu chấm hàng nghìn; gõ mã căn hộ hoặc tên chủ hộ ngay trong ô chọn
+  hộ; nút con mắt để xem mật khẩu; dấu * của ô bắt buộc màu đỏ.
+- Hỏi "Bỏ thay đổi?" khi chuyển màn, đăng xuất, đóng cửa sổ mà đang nhập dở. Xuất tệp
+  xong có nút "Mở tệp", "Mở thư mục".
+- Biểu tượng BlueMoon cho cửa sổ và `BlueMoon.exe`; số phiên bản ở màn đăng nhập.
+- `backup-mysql.ps1` in kết quả ra màn hình, có `-Force` để sao lưu lại trong ngày.
+  [Hướng dẫn sao lưu](docs/backup-restore.md) có mục khôi phục để dùng thật.
 
 ### Thay đổi
 
-- Khoản tự nguyện: "Ngừng thu", "Thu trở lại" thay cho "Đóng khoản", "Mở lại
-  khoản"; trạng thái là "Đã ngừng thu".
-- Lỗi máy chủ dữ liệu chỉ nói chuyện gì xảy ra và việc cần làm; tên tệp, câu lệnh,
-  mã lỗi nằm trong mục "Chi tiết kỹ thuật" thu gọn (`ChiTietKyThuat`).
-- Đánh dấu hộ chuyển đi: hộp xác nhận nhắc số xe đang gửi cũng sẽ ngừng gửi.
-- Câu chữ toàn ứng dụng theo một quy ước: tiền thì "nộp", "còn nợ"; tên nút, tên màn
-  trong “ ”; hộp hỏi, lỗi, bảng trống nói rõ hậu quả và việc cần làm (`CauChuTest`).
-  Thông báo phí ghi "Tổng phải nộp".
-- Bố cục khung liền ở mọi màn: mỗi việc một khung, danh sách cạnh chi tiết, nút chính và tổng tiền ở thanh
-  kết luôn thấy khi cuộn. Quy tắc nghiệp vụ, cách tính gom vào nút (?), điều cần
-  lưu ý ở nút (!); chữ có thứ bậc, bỏ tiêu đề viết HOA.
-- Hộ gia đình, Nhân khẩu, Tạm trú tạm vắng, Phương tiện, Danh mục khoản thu:
-  form mở ra trong cùng khung với danh sách, chia nhóm ô có tiêu đề nhỏ. Phương
-  tiện, Tạm trú tạm vắng mở màn là thấy danh sách, form thu gọn sẵn.
-- Danh mục khoản thu: đổi đơn giá, tính thử nằm ở phần chi tiết của khoản đang
-  chọn, không phải chọn khoản lần nữa.
-- Báo cáo thu, Báo cáo nhân khẩu: thanh chọn, dải số tổng, bảng và nút xuất nằm
-  trong một khung; cửa sổ hẹp bớt cột trên màn, bản in và tệp Excel vẫn đủ cột.
-- Nhập thu hộ: thanh bước, kéo thả tệp, lưu tệp mẫu, lọc dòng hợp lệ và dòng có
-  lỗi.
-- Thống kê theo khoản thu: bỏ nút "Xem thống kê", chọn khoản hoặc tháng là có
-  số ngay.
-- Dùng một tên "Khoản thu" ở mọi màn, giấy in và nhật ký mới; dòng nhật ký cũ
-  giữ nguyên. Nút in trong ba hộp xem trước cùng tên "In".
-- Menu trái: biểu tượng có màu theo nhóm, chữ đậm hơn một nấc, tên nhóm viết
-  như câu, mục đang mở nền xanh.
-- Báo cáo nhân khẩu: lập xong có dữ liệu thì "In báo cáo" là nút chính.
-- Hộ nợ đọng: có cột Trạng thái thay cho chữ "(Đã chuyển đi)" sau tên chủ hộ.
-- Biên lai: "BẢN IN LẠI" nằm cạnh tiêu đề nên bản in lại 7 khoản vẫn một trang;
-  số tiền tổng cộng thẳng cột tiền.
-- Tiêu đề mọi hộp thoại một kiểu (`HopThoai.phanDau`); nhãn "Đã chốt", "Chưa
-  chốt" có chấm màu; gạch dưới tab nằm trên đường xám.
-- Quản lý tài khoản: phóng to thì khung rộng tối đa 1080. Báo cáo thu ở cửa sổ nhỏ: cột Chủ hộ rộng hơn.
-- Tra cứu phí: bỏ nút "Tra cứu" vì danh sách lọc ngay khi gõ; Enter vẫn chạy.
-- Hộ gia đình, Nhân khẩu, Danh mục khoản thu: mở màn thấy ngay danh sách, form
-  thêm thu gọn sau nút "Thêm hộ gia đình", "Thêm thành viên", "Tạo khoản thu".
-  Bấm Sửa thì form tự mở; lưu xong hoặc hủy thì thu lại (`FormThuGon`).
+Tiền và quy tắc
+
 - Sửa số tiền phải nộp: giảm tiền thì bắt buộc ghi lý do (giả định 74).
-- Quỹ cố định theo hộ: nhập khác mức quy định thì có dòng nhắc "Mức đề nghị
-  50.000 đ/hộ" dưới ô, vẫn lưu được (giả định 23).
-- Đóng góp tự nguyện: hình thức thanh toán không đặt sẵn Tiền mặt, phải chọn
-  như tab Thu khoản bắt buộc.
-- Tài liệu hiện hành ghi thống nhất một lần UAT, ngày 15/12/2026. Biên bản họp
-  và mục của các bản đã phát hành giữ nguyên.
+- "Thu tất cả" lập phiếu thật sau khi hỏi lại hộ, số khoản, tổng tiền, hình thức; lần
+  nào cũng hỏi. Trước đây nút chỉ đánh dấu các khoản (giả định 85).
+- Đóng góp tự nguyện: phải chọn hình thức thanh toán, không đặt sẵn Tiền mặt.
+- Quỹ cố định theo hộ: nhập khác mức quy định thì có dòng nhắc, vẫn lưu được (giả
+  định 23).
+- Phiếu thu để trống Người nộp thì lưu tên chủ hộ lúc thu (giả định 49). Phiếu cũ
+  giữ nguyên.
+- Chốt công nợ hỏi lại trước khi chốt, ghi rõ tháng và việc không bỏ chốt được; tháng
+  đã chốt thì nói rõ chỉ thêm khoản còn thiếu.
+- Số liệu lạ thì hỏi lại, chắc chắn sai thì chặn (giả định 94). Ngày chuyển đến không
+  được sau hôm nay.
+- Đổi chủ hộ: phải chọn quan hệ mới của chủ hộ cũ; chủ hộ mới chưa đủ 18 tuổi thì hỏi
+  lại.
+
+Tên gọi, giao diện
+
+- Tên mới trên màn hình, bản in, Excel: "Nhập tiền điện, nước, internet" thay "Nhập
+  thu hộ"; "Ngừng thu", "Thu trở lại" thay "Đóng khoản", "Mở lại khoản"; "Ghi nhận
+  chuyển đi" thay "Đánh dấu chuyển đi"; "số tiền ban đầu" thay "tiền gốc"; "nhân
+  khẩu" thay "thành viên". Tên lưu trong CSDL và cột của tệp CSV giữ nguyên.
+- Mọi màn mở ra là thấy số liệu, chi tiết nằm cạnh danh sách, form mở trong cùng khung,
+  nút chính luôn thấy khi cuộn. Quy tắc và cách tính nằm ở nút (?), điều cần lưu ý ở
+  dấu (!), nút tắt nói vì sao khi rê chuột vào.
+- Đỏ chỉ dùng cho việc gấp nhất của màn; làm xong việc thì báo bằng thẻ nổi.
+- Câu báo nói chuyện gì xảy ra và việc cần làm; phần kỹ thuật nằm trong "Chi tiết kỹ
+  thuật". Lịch bằng tiếng Việt, tuần bắt đầu từ Thứ Hai.
+- Biên lai A5 và thông báo phí gọn hơn, ít tràn trang: chỗ ký cao hơn, trang cuối luôn
+  có khoản đi cùng tổng; thông báo phí ghi tổng ngay đầu trang.
+- Tài liệu hiện hành ghi thống nhất một lần UAT, ngày 15/12/2026. Biên bản họp và mục
+  của các bản đã phát hành giữ nguyên.
+
+### Sửa
+
+Tiền
+
+- Phí gửi xe: ngừng nhầm rồi đăng ký lại cùng biển số trong tháng không còn bị tính hai
+  xe; xe đã hẹn ngày ngừng thì hộ khác chưa đăng ký được trước ngày đó (giả định 95,
+  96).
+- Mất mạng đúng lúc lưu phiếu thì bấm lưu lại không ghi trùng: phần mềm kiểm phiếu vừa
+  gửi rồi mới cho lập phiếu mới, chưa kiểm được thì báo chưa rõ (giả định 76).
+- Mốc đầu, cuối tháng của Báo cáo thu và tổng thu tháng không còn lệch khi máy đặt múi
+  giờ khác; phần mềm luôn dùng giờ Việt Nam (giả định 98).
+- Ba tab Thu phí luôn cùng số liệu sau khi lập phiếu; "Tải lại" không xóa phần đang
+  nhập dở.
+- Thông báo phí: khoản đã sửa tiền ghi "Đã điều chỉnh" kèm số ban đầu; khoản qua hạn ghi
+  "Quá hạn".
+- Chốt công nợ: báo đúng số hộ có khoản mới, nêu mã căn hộ bị bỏ qua vì chuyển đến sau
+  tháng chốt.
+- Tháng đã chốt mà không ai phải nộp ghi "Không có khoản phải nộp", không ghi 0%.
+
+Dữ liệu
+
+- Ngày không có thật (30/02/1985) báo ngay dưới ô và không lưu; trước đây ô lặng lẽ trả
+  về ngày cũ.
+- Không thêm được nhân khẩu vào hộ vừa chuyển đi ở máy khác. Mất kết nối lúc lưu nhân
+  khẩu thì nhắc xem lại danh sách, tránh lưu trùng.
+- Sửa hộ: chặn ngày chuyển đến trước ngày sinh của chủ hộ; hộ cũ có ngày sai sẵn vẫn
+  sửa được trường khác.
+- Tên gõ dạng Unicode tổ hợp được đổi về dạng dựng sẵn khi lưu nên tìm thấy được. Mã
+  căn hộ lưu chữ hoa, kiểm trùng không phân biệt hoa thường.
+- Lưu mà không đổi gì thì không ghi CSDL và nhật ký; nhật ký chỉ ghi phần đã đổi, dùng
+  tên khoản và mã căn hộ như trên màn hình. Dòng cũ giữ nguyên.
+- Form cư dân báo cùng lúc mọi ô sai, câu lỗi ngay dưới từng ô.
+
+Kết nối, bản đóng gói
+
+- Máy chủ không trả lời thì báo lỗi sau tối đa 30 giây, cửa sổ không đứng mãi (giả
+  định 97).
+- `BlueMoon.exe` mở được khi đường dẫn có chữ tiếng Việt như `Đồ án`; trước đây nhấp
+  đúp không thấy gì hiện ra. Cần Windows 10 bản 1903 trở lên.
+- `backup-mysql.ps1` thất bại thì in lỗi và trả mã thoát 1; trước đây im lặng và trả 0.
+
+Bảng, bản in, Excel
+
+- Bấm tiêu đề cột thì tiền, ngày, diện tích xếp theo giá trị, chữ xếp theo bảng chữ cái
+  tiếng Việt; ô trống ở cuối.
+- Excel ghi ngày kiểu ngày, STT và tỷ lệ kiểu số, cột đủ rộng.
+- Hủy ở hộp lưu PDF không còn bị báo là hỏng máy in và không tính là đã in.
+- Báo cáo nhân khẩu in nền trắng, chữ lớn hơn, đủ số giấy.
+- Cửa sổ vừa màn hình nhỏ hơn 1120×645; bảng không còn cuộn ngang, cắt chữ ở bề rộng từ
+  1120 đến 1920; số tiền ở thẻ, câu báo và ngày giờ hiện đủ.
+- Danh mục khoản thu: khoản đang thu đứng trước khoản đã ngừng thu.
 
 ## [v2.0.1] – 22/12/2026 – Sửa lỗi, đồng bộ giao diện
 
@@ -916,7 +752,9 @@ Kết thúc Sprint 1. Gồm cả US-022 và US-023 của Sprint 2 đã làm xong
   giờ khi máy chưa có ai đăng nhập.
 - US-006 (tạo khoản thu tự nguyện) chưa vào bản này, chuyển sang Sprint 2.
 
-[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v2.0.0...main
+[Chưa phát hành]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v2.1.0...main
+[v2.1.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v2.0.1...v2.1.0
+[v2.0.1]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v2.0.0...v2.0.1
 [v2.0.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v1.0.0...v2.0.0
 [v1.0.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.4.0...v1.0.0
 [v0.4.0]: https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/compare/v0.3.0...v0.4.0

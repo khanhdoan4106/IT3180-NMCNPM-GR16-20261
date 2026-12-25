@@ -49,6 +49,7 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
 | Tuần chốt | 14/12 – 20/12/2026 | Không nhận story mới: làm nốt US-011 – US-014, UAT ngày 15/12, sửa lỗi, tài liệu nộp | [`v1.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v1.0.0) | Đã phát hành |
 | v2.0 | 15/12 – 21/12/2026 | Phí gửi xe, thu hộ điện, nước, internet | [`v2.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.0) | Đã phát hành |
 | Bản vá v2.0 | 21/12 – 22/12/2026 | Sửa lỗi, đồng bộ giao diện, hướng dẫn sử dụng, đóng gói Windows | [`v2.0.1`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.1) | Đã phát hành |
+| Sau v2.0 | 22/12 – 25/12/2026 | Thủ quỹ xem nợ đọng, thống kê; đối chiếu quỹ; mở màn là thấy số liệu; sửa lỗi về tiền, dữ liệu, kết nối | [`v2.1.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.1.0) | Đã phát hành |
 
 - Hạn từng Sprint: [milestone][milestone].
 - Kế hoạch chi tiết: Sprint 2 [#72][kh72], Sprint 3 [#73][kh73], Sprint 4
@@ -88,9 +89,9 @@ Mỗi Sprint 1 tuần, cuối dự án có 1 tuần chốt
   chung cư nhưng tách riêng trong thống kê và báo cáo.
 
 **Trạng thái:** bản [`v2.0.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.0) (21/12/2026) đủ 36 trên 36 story. Bản hiện tại là
-[`v2.0.1`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.0.1) (22/12/2026): sửa lỗi, đồng bộ giao diện,
-không thêm story, không đổi CSDL. Chi tiết ở [ghi chú
-phát hành](docs/releases/v2.0.1.md). Chi tiết yêu
+[`v2.1.0`](https://github.com/khanhdoan4106/IT3180-NMCNPM-GR16-20261/releases/tag/v2.1.0) (25/12/2026): Thủ quỹ xem được nhiều hơn,
+mở màn là thấy số liệu, sửa lỗi về tiền, dữ liệu và kết nối; không thêm story, không đổi
+cấu trúc CSDL. Chi tiết ở [ghi chú phát hành](docs/releases/v2.1.0.md). Chi tiết yêu
 cầu: [docs/requirements](docs/requirements).
 
 ## Công nghệ và kiến trúc
@@ -120,7 +121,8 @@ Mỗi tầng chỉ gọi tầng ngay dưới. Quy tắc nghiệp vụ nằm ở 
 5. Chạy ứng dụng: mở lớp `com.bluemoon.Launcher` trong IntelliJ rồi bấm Run,
    hoặc chạy `mvn javafx:run` ở thư mục gốc repo (cần Maven 3.9+).
 
-Từ v2.0.0 lên v2.0.1 không cần chạy SQL. Đang dùng bản v1.0.0 thì sao lưu CSDL rồi chạy `database/migration_v2.sql`
+Từ v2.0.0, v2.0.1 lên v2.1.0 không cần chạy SQL: giải nén bản mới ra thư mục mới, chép
+`config\db.properties` cũ sang. Đang dùng bản v1.0.0 thì sao lưu CSDL rồi chạy `database/migration_v2.sql`
 đúng một lần trước khi mở bản mới
 ([setup.md mục 7](docs/setup.md#7-nâng-cấp-csdl)). Cài mới từ `schema.sql` thì
 không cần.

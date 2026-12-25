@@ -1,7 +1,7 @@
 # Đặc tả yêu cầu phần mềm (SRS) – BlueMoon v1.0
 
-**Bản v2.0.1**, cập nhật ngày 22/12/2026, theo bản phát hành
-[v2.0.1](../releases/v2.0.1.md). Trạng thái các chức năng tính theo nhánh
+**Bản v2.1.0**, cập nhật ngày 25/12/2026, theo bản phát hành
+[v2.1.0](../releases/v2.1.0.md). Trạng thái các chức năng tính theo nhánh
 `main` tại commit phát hành; kết quả UAT ở
 [uat-lan-2.md](../testing/uat-lan-2.md).
 
@@ -202,7 +202,7 @@ thêm hộ đến hủy phiếu thu.
 | Không xóa dữ liệu | Hộ, nhân khẩu chỉ đổi trạng thái "đã chuyển đi"; phiếu hủy vẫn giữ; nhật ký không sửa, xóa được | Giả định 7, 28, 44 |
 | Pháp lý | CCCD bắt buộc từ đủ 14 tuổi (Luật Căn cước 2023); dân tộc, tôn giáo là dữ liệu nhạy cảm (Nghị định 13/2023/NĐ-CP) | Giả định 5, 48 |
 | Màn hình | Màn chính 1440×1024, các màn chức năng 1120×645 theo Bộ bài tập | [ui.md](../design/ui.md) |
-| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026, v2.0.0 ngày 21/12/2026, bản vá v2.0.1 ngày 22/12/2026 | Issue #74 |
+| Thời gian | Bốn Sprint một tuần và một tuần chốt; phát hành v1.0.0 ngày 15/12/2026, v2.0.0 ngày 21/12/2026, bản vá v2.0.1 ngày 22/12/2026, v2.1.0 ngày 25/12/2026 | Issue #74 |
 
 ### 2.6. Giả định và phụ thuộc
 
@@ -246,7 +246,7 @@ an phường khi được yêu cầu. Thủ quỹ không xem được nhóm này
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
 | US-001, US-028 | UC005 | Thêm, sửa hộ gia đình; đánh dấu hộ chuyển đi | AC-001 – AC-004: thêm hộ đủ thông tin thì hiện trong danh sách, lưu đúng diện tích, báo ô còn thiếu, chặn trùng mã căn hộ. AC-080 – AC-083: sửa thông tin hộ (trừ mã căn hộ), nhắc khi đổi diện tích của hộ đã chốt công nợ, ghi nhật ký | Đã có trên `main` |
-| US-002 | UC006 | Khai báo nhân khẩu; đánh dấu nhân khẩu chuyển đi | AC-005 – AC-008: lưu nhân khẩu và cập nhật số thành viên, lưu quan hệ với chủ hộ (thêm Bố/Mẹ, giả định 52), từ chối chủ hộ thứ hai, chặn trùng CCCD | Đã có trên `main` (gồm sửa nhân khẩu, US-029). Từ bản sau v2.0.1 xem được đủ lý lịch bằng "Xem chi tiết", kể cả người đã chuyển đi (giả định 88) |
+| US-002 | UC006 | Khai báo nhân khẩu; đánh dấu nhân khẩu chuyển đi | AC-005 – AC-008: lưu nhân khẩu và cập nhật số thành viên, lưu quan hệ với chủ hộ (thêm Bố/Mẹ, giả định 52), từ chối chủ hộ thứ hai, chặn trùng CCCD | Đã có trên `main` (gồm sửa nhân khẩu, US-029). Từ v2.1.0 xem được đủ lý lịch bằng "Xem chi tiết", kể cả người đã chuyển đi (giả định 88) |
 | US-003 | UC007 | Ghi tạm trú, tạm vắng | AC-009 – AC-011: lưu đợt có ngày bắt đầu, kết thúc; thiếu ngày thì báo; ngày kết thúc trước ngày bắt đầu thì từ chối | Đã có trên `main` |
 | US-004 | UC008 | Xuất danh sách tạm vắng cho công an | AC-012 – AC-014: danh sách gồm họ tên, căn hộ, thời gian tạm vắng; không có ai thì báo không có dữ liệu; xuất tệp Excel đủ trường | Đã có trên `main`, có hộp xem trước khi in (giả định 27; UAT G09 đạt) |
 | US-026 | UC009 | Đổi chủ hộ | AC-073 – AC-075: thành viên được chọn thành chủ hộ, chủ hộ cũ đổi quan hệ hoặc rời hộ; hộ không còn ai khác thì từ chối; người đã chuyển đi không được chọn | Đã có trên `main` |
@@ -268,7 +268,7 @@ công nợ của tháng, không phải lập tay.
 |---|---|---|---|---|
 | US-005 | UC011 | Tính phí tự động, cập nhật đơn giá | AC-015 – AC-018: phí = diện tích × đơn giá; phí quản lý mặc định 7.000 đ/m², đổi được; đơn giá phí dịch vụ ngoài 2.500 – 16.500 đ/m² bị chặn; tổng hiển thị chính xác | Đã có trên `main` |
 | US-006 | UC012 | Tạo khoản thu tự nguyện | AC-019 – AC-021: khoản mới hiện trong danh mục; trùng tên trong cùng đợt thì báo; không nhập số tiền cố định vẫn lưu được | Đã có trên `main` |
-| US-008 | UC013 | Sửa khoản phải nộp của một hộ | AC-025 – AC-026: chưa có thanh toán thì lưu giá trị mới; đã có thanh toán thì từ chối, yêu cầu hủy phiếu trước; giảm tiền thì bắt buộc ghi lý do (giả định 74) | Đã có trên `main`. Từ bản sau v2.0.1, khoản đã sửa có dấu "Đã sửa" và cho biết ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu |
+| US-008 | UC013 | Sửa khoản phải nộp của một hộ | AC-025 – AC-026: chưa có thanh toán thì lưu giá trị mới; đã có thanh toán thì từ chối, yêu cầu hủy phiếu trước; giảm tiền thì bắt buộc ghi lý do (giả định 74) | Đã có trên `main`. Từ v2.1.0, khoản đã sửa có dấu "Đã sửa" và cho biết ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu |
 | US-009 | UC014 | Chốt công nợ | AC-027 – AC-029: tạo khoản phải nộp cho mọi hộ đang ở; chốt lại không tạo trùng; hộ chưa có diện tích bị bỏ qua và cảnh báo | Đã có trên `main` (gồm nhắc chốt trên Trang chính) |
 | US-015 | UC015 | In thông báo phí cho từng hộ | AC-044 – AC-045: thông báo liệt kê khoản và số tiền cần đóng; hộ không có khoản thì báo | Đã có trên `main` (màn Thông báo phí, có xem trước, in nhiều trang) |
 
@@ -287,10 +287,10 @@ Cũng ở màn Thu phí, Thủ quỹ ghi số tiền hộ đóng góp cho từng
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
 | US-010 | UC016 | Tra cứu phí theo mã phòng | AC-030 – AC-032: hiện hộ và các khoản chưa đóng; mã không có thì báo "Không tìm thấy hộ"; kết quả dưới 3 giây | Đã có trên `main` (màn Thu phí, tab Tra cứu phí); AC-032 kiểm bằng tay, chưa đo |
-| US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172). Từ bản sau v2.0.1, lần nào bấm "Thu tất cả" cũng hỏi lại rồi mới lập phiếu (giả định 85) |
+| US-011 | UC017 | Thu tất cả các khoản | AC-033 – AC-035: "Thu tất cả" đưa công nợ về 0; chỉ thu khoản được chọn; tổng tự cộng, có ngày thu | Đã có trên `main` (#172). Từ v2.1.0, lần nào bấm "Thu tất cả" cũng hỏi lại rồi mới lập phiếu (giả định 85) |
 | US-012 | UC017 | Hình thức thanh toán, người thu | AC-036 – AC-038: lưu tiền mặt hay chuyển khoản; tự lưu tài khoản thu và thời điểm; chưa chọn hình thức thì báo lỗi | Đã có trên `main` (#173); dùng chung quy trình lập phiếu cho khoản bắt buộc và đóng góp |
 | US-007 | UC018 | Ghi nhận đóng góp tự nguyện | AC-022 – AC-024: lưu đúng số tiền bất kỳ; ghi 0 đ là "không đóng", khác "chưa thu"; nhiều quỹ lưu riêng từng dòng của cùng một phiếu | Đã có trên `main` |
-| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); in ra Microsoft Print to PDF đạt (K1); chưa thử máy in giấy. Từ bản sau v2.0.1, phiếu vừa lập ở Thu khoản bắt buộc, Đóng góp tự nguyện có nút "In biên lai" ngay cạnh câu báo; màn Phiếu thu tìm số biên lai trong mọi tháng nên phiếu cũ luôn in lại được (giả định 80) |
+| US-013 | UC019 | In biên lai | AC-039 – AC-040: biên lai có số biên lai, hộ, khoản, số tiền, ngày thu, người thu; in lại ghi "bản in lại" | Đã có trên `main` (#174); in ra Microsoft Print to PDF đạt (K1), in ra giấy ngày 25/12/2026. Từ v2.1.0, phiếu vừa lập ở Thu khoản bắt buộc, Đóng góp tự nguyện có nút "In biên lai" ngay cạnh câu báo; màn Phiếu thu tìm số biên lai trong mọi tháng nên phiếu cũ luôn in lại được (giả định 80) |
 | US-014 | UC020 | Hủy phiếu thu | AC-041 – AC-043: hủy trong ngày kèm lý do, khoản phải nộp trở lại chưa đóng; phiếu ngày trước không hủy được; phiếu hủy vẫn giữ vết người hủy | Đã có trên `main` (#178) |
 
 Nhận xét: đây là nhóm còn nhiều việc nhất. Phần lập phiếu thu (số biên
@@ -306,10 +306,10 @@ Thủ quỹ xuất báo cáo thu tiền ra Excel theo mẫu sổ thu cũ để l
 
 | US | UC | Chức năng | AC (tóm tắt) | Trạng thái |
 |---|---|---|---|---|
-| US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính. Từ bản sau v2.0.1 có thêm thẻ "Còn nợ" (giả định 83), phần thu hộ ghi riêng dưới số đã thu, nhắc tháng bị bỏ quên (giả định 84) |
-| US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng). Từ bản sau v2.0.1: chọn mức nợ từ 1, 2, 3 tháng (mặc định 3), có số điện thoại, tháng nợ cũ nhất, chi tiết từng khoản, xuất Excel (giả định 78); Thủ quỹ xem được, không có số điện thoại (giả định 83) |
-| US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu). Từ bản sau v2.0.1 có thêm "Đối chiếu quỹ" theo tháng, trên màn và cuối tệp Excel: Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; chỉ tính phiếu chưa hủy; thêm cột Hình thức (giả định 82) và Ghi chú (giả định 87) ở cuối tệp |
-| US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu). Từ bản sau v2.0.1: tổng quan các khoản bắt buộc của tháng, phải thu, đã thu, còn thiếu, tình hình từng hộ, xuất Excel (giả định 77); Thủ quỹ xem được (giả định 51) |
+| US-016 | UC021 | Tổng thu tháng trên Trang chính | AC-046 – AC-047: hiện tổng đã thu trong tháng; tháng chưa có giao dịch thì hiện 0 | Đã có trên `main`: thẻ "Đã thu tháng này" (AC-046, AC-047), tỷ lệ thu tháng (giả định 24) và biểu đồ 6 tháng (giả định 46) ở Trang chính. Từ v2.1.0 có thêm thẻ "Còn nợ" (giả định 83), phần thu hộ ghi riêng dưới số đã thu, nhắc tháng bị bỏ quên (giả định 84) |
+| US-017 | UC022 | Lọc hộ nợ đọng | AC-048 – AC-049: chỉ hiện hộ nợ từ 3 tháng; danh sách có mã phòng, chủ hộ, số tháng nợ, tổng nợ | Đã có trên `main` (màn Hộ nợ đọng). Từ v2.1.0: chọn mức nợ từ 1, 2, 3 tháng (mặc định 3), có số điện thoại, tháng nợ cũ nhất, chi tiết từng khoản, xuất Excel (giả định 78); Thủ quỹ xem được, không có số điện thoại (giả định 83) |
+| US-018 | UC023 | Xuất báo cáo Excel | AC-050 – AC-051: tệp có các cột giống mẫu sổ thu cũ; kỳ chưa có giao dịch thì báo không có dữ liệu | Đã có trên `main` (màn Báo cáo thu). Từ v2.1.0 có thêm "Đối chiếu quỹ" theo tháng, trên màn và cuối tệp Excel: Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; chỉ tính phiếu chưa hủy; thêm cột Hình thức (giả định 82) và Ghi chú (giả định 87) ở cuối tệp |
+| US-019 | UC024 | Thống kê theo khoản thu | AC-052 – AC-053: hiện tổng thu của một khoản trong một đợt; chưa có giao dịch thì bằng 0 | Đã có trên `main` (màn Thống kê theo khoản thu). Từ v2.1.0: tổng quan các khoản bắt buộc của tháng, phải thu, đã thu, còn thiếu, tình hình từng hộ, xuất Excel (giả định 77); Thủ quỹ xem được (giả định 51) |
 
 Nhận xét: cả bốn story thống kê đã có trên `main`. Tiền thu khoản bắt buộc
 đã vào số liệu từ khi US-011 có trên `main`. Đặc tả chi tiết UC024 ở
@@ -330,7 +330,7 @@ cho nhiều máy.
 | US-022 | UC003 | Phân quyền | AC-060 – AC-062: Thủ quỹ chỉ dùng thu phí và tra cứu; Quản trị viên dùng mọi chức năng; người không có quyền không thấy nhân khẩu, công nợ của hộ | Đã có trên `main` |
 | US-023 | UC004 | Cập nhật tài khoản cá nhân | AC-063 – AC-065: đổi mật khẩu khi mật khẩu cũ đúng; mật khẩu cũ sai thì từ chối; sửa thông tin cá nhân | Đã có trên `main` |
 | TS-001 | – | Sao lưu dữ liệu | AC-066 – AC-067: sao lưu theo lịch, ghi thời điểm; khôi phục thử đủ dữ liệu | Đã có trên `main` (script, hướng dẫn ở [backup-restore.md](../backup-restore.md)) |
-| TS-002 | – | Nhật ký thao tác | AC-068 – AC-069: ghi người sửa, nội dung, thời điểm; xem theo thời gian, không sửa, xóa được | Đã có trên `main` cho các thao tác hiện có; mọi thao tác ghi dữ liệu của v1.0.0 đều ghi nhật ký. Từ bản sau v2.0.1 lọc được theo ngày, người, thao tác, chữ (giả định 79) |
+| TS-002 | – | Nhật ký thao tác | AC-068 – AC-069: ghi người sửa, nội dung, thời điểm; xem theo thời gian, không sửa, xóa được | Đã có trên `main` cho các thao tác hiện có; mọi thao tác ghi dữ liệu của v1.0.0 đều ghi nhật ký. Từ v2.1.0 lọc được theo ngày, người, thao tác, chữ (giả định 79) |
 | TS-003 | – | Nền tảng Java + MySQL | AC-070 – AC-071: ứng dụng kết nối CSDL tập trung; máy khác thấy dữ liệu vừa ghi | Đã có trên `main` |
 | TS-004 | – | Giao diện thân thiện | AC-072: người lớn tuổi thu một hộ trong tối đa 5 bước, chữ đọc rõ | Đã rà soát: thu một hộ 5 bước (H15 đạt). K8, người lớn tuổi thử thật, chờ người dùng thật, không chặn phát hành |
 
@@ -459,7 +459,7 @@ trong [figma-link.md](../design/figma-link.md).
 | Đối tượng | Dùng để | Trạng thái |
 |---|---|---|
 | MySQL Server 8 | Lưu toàn bộ dữ liệu; nhiều máy cùng kết nối | Đã có |
-| Máy in (có màn xem trước) | In biên lai, thông báo phí, báo cáo nhân khẩu (giả định 27) | Cả ba in được, đủ mọi trang, có màn xem trước; đã thử với Microsoft Print to PDF (K1, K2, K4), chưa thử máy in giấy; khổ ngang ra PDF bị xoay 90° |
+| Máy in (có màn xem trước) | In biên lai, thông báo phí, báo cáo nhân khẩu (giả định 27) | Cả ba in được, đủ mọi trang, có màn xem trước; đã thử với Microsoft Print to PDF (K1, K2, K4), in ra giấy ngày 25/12/2026; khổ ngang ra PDF bị xoay 90° |
 | Tệp Excel `.xlsx` | Xuất danh sách tạm vắng, danh sách tạm trú và báo cáo thu (giả định 42) | Đã có cho cả ba. Từ v2.0.1 (#211), các ô tiền và dòng tổng của báo cáo thu là ô kiểu số, cộng và lọc được trong Excel |
 
 ## 7. Hạn chế và việc còn lại
@@ -470,7 +470,7 @@ Mục này tổng hợp mọi chỗ trong tài liệu ghi "chưa có trên `main
 | Phần chưa có | Story | Dự kiến |
 |---|---|---|
 | Người lớn tuổi thử thu một hộ (K8) | TS-004 (AC-072) | Chờ người dùng thật, không chặn phát hành |
-| In thử máy in giấy; khổ ngang ra Microsoft Print to PDF bị xoay 90° | US-004, US-013, US-015 | Thử trên máy in thật |
+| Khổ ngang ra Microsoft Print to PDF bị xoay 90° | US-004 | Chưa có lịch |
 
 Hạn chế khác của bản này:
 
@@ -479,7 +479,7 @@ Hạn chế khác của bản này:
 - Sao lưu định kỳ (TS-001) chạy khi người dùng đăng nhập Windows; chưa thử
   đăng nhập lại và giữ 7 bản (K5 đạt một phần).
 - Danh sách đầy đủ ở mục "Hạn chế còn lại" của
-  [ghi chú phát hành v2.0.1](../releases/v2.0.1.md).
+  [ghi chú phát hành v2.1.0](../releases/v2.1.0.md).
 
 ## 8. Phụ lục A. Truy vết US – UC – AC
 
