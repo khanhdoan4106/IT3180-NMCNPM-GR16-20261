@@ -27,6 +27,9 @@ import java.util.regex.Pattern;
  */
 public class TaiKhoanService {
 
+    private static final String KHONG_THAY = "Không tìm thấy tài khoản đang "
+            + "đăng nhập. Vui lòng đăng nhập lại.";
+
     /** Các ô trên màn Tài khoản, theo thứ tự trên màn hình. */
     public enum O {
         /** Tên đăng nhập. */
@@ -174,7 +177,7 @@ public class TaiKhoanService {
     public TaiKhoan taiKhoanCuaToi() {
         int id = nguoiDangNhap().id();
         return taiKhoanDao.timTheoId(id).orElseThrow(
-                () -> new IllegalStateException("Không có tài khoản " + id));
+                () -> new IllegalStateException(KHONG_THAY));
     }
 
     /**
@@ -212,8 +215,7 @@ public class TaiKhoanService {
         }
         if (!taiKhoanDao.capNhatThongTin(nguoiDung.id(), hoTenGon,
                 soMoi, nguoiDung)) {
-            throw new IllegalStateException(
-                    "Không có tài khoản " + nguoiDung.id());
+            throw new IllegalStateException(KHONG_THAY);
         }
         NguoiDung moi = new NguoiDung(nguoiDung.id(),
                 nguoiDung.tenDangNhap(), hoTenGon, nguoiDung.vaiTro());
@@ -262,7 +264,7 @@ public class TaiKhoanService {
                     "Mật khẩu hiện tại không đúng."));
         }
         if (!taiKhoanDao.doiMatKhau(id, bamMatKhau.apply(moi), nguoiDung)) {
-            throw new IllegalStateException("Không có tài khoản " + id);
+            throw new IllegalStateException(KHONG_THAY);
         }
     }
 
@@ -404,10 +406,10 @@ public class TaiKhoanService {
 
     private static void kiemHoTen(String hoTen, Map<O, String> loi) {
         if (hoTen.isEmpty()) {
-            loi.put(O.HO_TEN, "Vui lòng nhập họ tên người dùng.");
+            loi.put(O.HO_TEN, "Vui lòng nhập họ và tên người dùng.");
         } else if (hoTen.length() > HO_TEN_TOI_DA) {
-            loi.put(O.HO_TEN, "Họ tên dài tối đa " + HO_TEN_TOI_DA
-                    + " ký tự.");
+            loi.put(O.HO_TEN, "Họ và tên dài tối đa " + HO_TEN_TOI_DA + " ký "
+                    + "tự.");
         }
     }
 

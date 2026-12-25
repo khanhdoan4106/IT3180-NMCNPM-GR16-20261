@@ -65,9 +65,9 @@ class DauBatBuocTest {
                 "danh-muc-khoan-thu", List.of("Tên khoản thu",
                         "Hình thức đóng góp", "Ngày bắt đầu", "Ngày kết thúc",
                         "Đơn giá mới"),
-                "tao-tai-khoan", List.of("Tên đăng nhập", "Họ tên",
+                "tao-tai-khoan", List.of("Tên đăng nhập", "Họ và tên",
                         "Vai trò", "Mật khẩu", "Nhập lại mật khẩu"),
-                "tai-khoan-cua-toi", List.of("Họ tên", "Mật khẩu hiện tại",
+                "tai-khoan-cua-toi", List.of("Họ và tên", "Mật khẩu hiện tại",
                         "Mật khẩu mới", "Nhập lại mật khẩu mới"));
         for (Map.Entry<String, List<String>> man : batBuoc.entrySet()) {
             String fxml = Files.readString(

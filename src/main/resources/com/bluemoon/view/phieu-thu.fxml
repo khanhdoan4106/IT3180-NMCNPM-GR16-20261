@@ -62,7 +62,7 @@
                             <Label fx:id="bangTrong"/>
                         </placeholder>
                         <columns>
-                            <TableColumn fx:id="cotSo" text="Biên lai"
+                            <TableColumn fx:id="cotSo" text="Số biên lai"
                                          prefWidth="160"/>
                             <TableColumn fx:id="cotHo" text="Căn hộ"
                                          prefWidth="84"

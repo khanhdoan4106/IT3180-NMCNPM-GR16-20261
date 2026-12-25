@@ -3,6 +3,7 @@ package com.bluemoon.util;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.bluemoon.dao.LoaiLoiCsdl;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,6 +32,10 @@ class CauChuTest {
 
     /** Kiểu tệp trong hộp lưu của Excel, và chỗ điền tên lúc chạy. */
     private static final Set<String> TEN_NGOAI = Set.of("CSV UTF-8", "%s");
+
+    /** Gợi ý trong ô nhập giữ ngắn cho vừa ô. */
+    private static final Set<String> GOI_Y_NGAN = Set.of(
+            "Họ tên, nếu khác chủ hộ", "Họ tên, CCCD, mã căn hộ...");
 
     private static List<String> cacChuoi() throws IOException {
         List<String> ds = new ArrayList<>();
@@ -106,7 +111,11 @@ class CauChuTest {
     void dungMotCachGhi() throws IOException {
         assertEquals(Set.of(), viPham("\\b[Hh]ãy\\b|\\b[Đđ]ừng\\b"),
                 "dùng “Vui lòng”");
-        assertEquals(Set.of(), viPham("(?i)vui lòng.*vui lòng"),
+        Set<String> lap = viPham("(?i)vui lòng.*vui lòng");
+        // Câu lỗi máy chủ có hai bước: thử lại, rồi mới liên hệ.
+        lap.remove(LoaiLoiCsdl.KHONG_TOI_MAY_CHU.thongDiep());
+        lap.remove(LoaiLoiCsdl.KHAC.thongDiep());
+        assertEquals(Set.of(), lap,
                 "“Vui lòng” lặp trong một thông báo");
         assertEquals(Set.of(), viPham("(?i)phần mềm"), "dùng “Hệ thống”");
         assertEquals(Set.of(), viPham("(?i)chưa đóng|cần đóng"),
@@ -114,6 +123,42 @@ class CauChuTest {
         assertEquals(Set.of(), viPham("\\\\\"\\p{L}"), "dùng “ ”");
         assertEquals(Set.of(), viPham("(?<![\\w-\\[])\\d+-\\d+(?![\\w-])"),
                 "khoảng số dùng –");
+    }
+
+    /** Các tên, câu đã đổi thì không quay lại. */
+    @Test
+    void tuCuKhongQuayLai() throws IOException {
+        // “Đóng”, “mở lại” vẫn dùng cho hộp thoại, ứng dụng, tệp.
+        assertEquals(Set.of(), viPham("(?i)đóng khoản|mở lại khoản"
+                + "|khoản đã đóng|sửa và đóng|^Đã đóng$|\\(không đóng\\)"),
+                "khoản thì “ngừng thu”, “thu trở lại”");
+        Set<String> hoTen = viPham("(?i)họ tên");
+        hoTen.removeAll(GOI_Y_NGAN);
+        assertEquals(Set.of(), hoTen, "dùng “Họ và tên”");
+        // “Nhập lại mật khẩu” là nhãn ô nên không tính.
+        assertEquals(Set.of(), viPham("^(?:Hủy thêm|Hủy sửa|Không hủy"
+                + "|Nhập lại|Đọc lại tệp|Về tất cả khoản|Khoản tháng"
+                + "|Biên lai|Tôi thu hôm nay|Phiếu tôi vừa lập"
+                + "|Ai có trong báo cáo|Hộ nào có trong danh sách)$"));
+        assertEquals(Set.of(), viPham("(?i)nợ tháng trước|\\(kỳ "
+                + "|người phụ trách máy"));
+    }
+
+    /**
+     * Tên tệp, tên lệnh, mã dòng chỉ ở mục "Chi tiết kỹ thuật" (LoaiLoiCsdl)
+     * và ở lỗi ném cho người lập trình, không màn nào hiện.
+     */
+    @Test
+    void chuKyThuatKhongLenManHinh() throws IOException {
+        Set<String> sai = viPham("MySQL|CSDL|\\.properties|\\.sql|GRANT"
+                + "|\\bID\\b|#$|view/");
+        for (LoaiLoiCsdl loai : LoaiLoiCsdl.values()) {
+            sai.remove(loai.chiTiet());
+        }
+        sai.removeIf(cau -> cau.startsWith("Không nạp được view/")
+                || cau.startsWith("Không có tệp view/")
+                || cau.equals("; sao chép từ db.properties.example"));
+        assertEquals(Set.of(), sai);
     }
 
     private static Set<String> viPham(String mau) throws IOException {

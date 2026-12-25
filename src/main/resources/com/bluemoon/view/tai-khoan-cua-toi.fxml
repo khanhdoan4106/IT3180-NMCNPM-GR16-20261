@@ -38,7 +38,7 @@
                     </VBox>
                 </HBox>
                 <VBox styleClass="o-form">
-                    <Label styleClass="nhan-truong" text="Họ tên *"/>
+                    <Label styleClass="nhan-truong" text="Họ và tên *"/>
                     <TextField fx:id="hoTen" onAction="#luuThongTin"/>
                     <Label fx:id="loiHoTen" styleClass="thong-bao-loi"
                            wrapText="true" minHeight="-Infinity"

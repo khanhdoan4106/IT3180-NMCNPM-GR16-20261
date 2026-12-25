@@ -213,7 +213,7 @@ public class PhieuThuService {
         }
         if (yc.nguoiNop() != null
                 && yc.nguoiNop().strip().length() > NGUOI_NOP_TOI_DA) {
-            throw new LoiNghiepVu("Họ tên người nộp tối đa "
+            throw new LoiNghiepVu("Họ và tên người nộp tối đa "
                     + NGUOI_NOP_TOI_DA + " ký tự.");
         }
         if (yc.ghiChu() != null

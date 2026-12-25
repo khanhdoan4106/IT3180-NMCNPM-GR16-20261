@@ -479,7 +479,7 @@ public class BienLaiController {
             Optional<String> lyDo = hoiLyDo(chon);
             if (lyDo.isEmpty() || !HopThoai.xacNhan(
                     "Hủy phiếu " + chon.soBienLai() + "?", noiDung,
-                    "Hủy phiếu", "Không hủy")) {
+                    "Hủy phiếu", "Quay lại")) {
                 return;
             }
             String so = phieuThu.huyPhieu(chon.id(), lyDo.get());

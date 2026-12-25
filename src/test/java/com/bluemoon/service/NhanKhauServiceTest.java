@@ -222,13 +222,13 @@ class NhanKhauServiceTest {
 
     @Test
     void ac085_thieuSaiHoacTrungThiBaoVaKhongLuu() {
-        assertEquals("Vui lòng nhập đầy đủ: họ tên.",
+        assertEquals("Vui lòng nhập đầy đủ: họ và tên.",
                 loiKhiSua(sua(" ", "012345678902", LyLichBoSung.TRONG)));
         assertEquals("Số CCCD phải gồm đúng 12 chữ số.",
                 loiKhiSua(sua("A", "123", LyLichBoSung.TRONG)));
         assertEquals("Số CCCD 012345678901 đã thuộc về một người đang ở.",
                 loiKhiSua(sua("A", "012345678901", LyLichBoSung.TRONG)));
-        assertEquals("Họ tên tối đa 100 ký tự.", loiKhiSua(sua(
+        assertEquals("Họ và tên tối đa 100 ký tự.", loiKhiSua(sua(
                 "a".repeat(101), "012345678902", LyLichBoSung.TRONG)));
         assertEquals("Ngày cấp CCCD phải từ ngày sinh đến ngày hôm nay.",
                 loiKhiSua(sua("A", "012345678902",
@@ -396,7 +396,7 @@ class NhanKhauServiceTest {
                 null);
         LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
                 () -> service.themNhanKhau(yc));
-        assertEquals("Họ tên tối đa 100 ký tự.",
+        assertEquals("Họ và tên tối đa 100 ký tự.",
                 loi.loiCua(NhanKhauService.O.HO_TEN));
         assertEquals("Vui lòng nhập số CCCD: người này đã đủ 14 tuổi.",
                 loi.loiCua(NhanKhauService.O.CCCD));

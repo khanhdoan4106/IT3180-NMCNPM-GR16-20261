@@ -237,7 +237,7 @@
             <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
                    minHeight="-Infinity" maxWidth="Infinity"
                    HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutNhapLai" text="Hủy thêm" onAction="#nhapLai"
+            <Button text="Hủy" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu hộ gia đình" onAction="#luu"
                     styleClass="nut-chinh" minWidth="-Infinity"/>

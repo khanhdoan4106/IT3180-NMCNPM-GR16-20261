@@ -51,7 +51,7 @@
                     <NutGiaiThich luuY="true"
                                   tieuDe="Kiểm tra trước khi nhập"
                                   noiDung="Tệp chỉ được nhập khi tất cả các dòng đều hợp lệ.&#10;Dòng lỗi được ghi rõ lý do. Vui lòng sửa tệp rồi bấm “Kiểm tra lại”."/>
-                    <Button fx:id="nutDocLai" text="Đọc lại tệp"
+                    <Button fx:id="nutDocLai" text="Kiểm tra lại"
                             onAction="#kiemTraLai" visible="false"
                             minWidth="-Infinity"/>
                     <Button text="Lưu tệp mẫu" onAction="#luuTepMau"

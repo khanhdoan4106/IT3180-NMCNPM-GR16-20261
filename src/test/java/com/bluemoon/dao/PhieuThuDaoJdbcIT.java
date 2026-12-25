@@ -238,7 +238,8 @@ class PhieuThuDaoJdbcIT {
         assertTrue(tt.khongDong());
         assertTrue(!dao.dongGopCuaHo(hoId).containsKey(quyKhuyenHoc));
         assertTrue(new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0)
-                .noiDung().startsWith("Quỹ vì người nghèo 0 đ (không đóng)"));
+                .noiDung().startsWith("Quỹ vì người nghèo 0 đ "
+                        + "(không đóng góp)"));
     }
 
     @Test

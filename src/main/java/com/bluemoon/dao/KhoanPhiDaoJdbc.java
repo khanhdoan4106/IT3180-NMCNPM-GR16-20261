@@ -170,8 +170,8 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
             try {
                 KhoanPhi cu = khoaKhoanTuNguyen(conn, moi.id());
                 if (cu.trangThai() != TrangThaiKhoanPhi.DANG_THU) {
-                    throw new IllegalArgumentException("Khoản đã đóng. Vui "
-                            + "lòng mở lại khoản trước khi sửa.");
+                    throw new IllegalArgumentException("Khoản đã ngừng thu. "
+                            + "Vui lòng bấm “Thu trở lại” trước khi sửa.");
                 }
                 String thayDoi = noiDungSua(cu, moi);
                 if (thayDoi.isEmpty()) {
@@ -211,7 +211,7 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 KhoanPhi cu = khoaKhoanTuNguyen(conn, id);
                 if (cu.trangThai() == moi) {
                     throw new IllegalArgumentException("Khoản đang ở trạng "
-                            + "thái " + moi.getTen() + " rồi.");
+                            + "thái “" + moi.getTen() + "”.");
                 }
                 try (PreparedStatement ps =
                         conn.prepareStatement(SQL_DOI_TRANG_THAI)) {
@@ -255,7 +255,7 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
                 KhoanPhi kp = docKhoanPhi(rs);
                 if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
                     throw new IllegalArgumentException("Không thể sửa hoặc "
-                            + "đóng khoản bắt buộc ở đây.");
+                            + "ngừng thu khoản bắt buộc ở đây.");
                 }
                 return kp;
             }

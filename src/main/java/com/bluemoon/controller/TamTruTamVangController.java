@@ -101,7 +101,6 @@ public class TamTruTamVangController {
     @FXML private HBox ketDanhSach;
     @FXML private VBox khungForm;
     @FXML private Button nutLuu;
-    @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
     @FXML private KhungNut khungSua;
 
@@ -446,7 +445,6 @@ public class TamTruTamVangController {
                 + dot.dot().hoTen() : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oHoForm.setDisable(sua);
         oNhanKhau.setDisable(sua);
     }

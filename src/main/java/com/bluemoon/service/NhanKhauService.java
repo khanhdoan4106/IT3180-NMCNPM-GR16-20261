@@ -198,7 +198,7 @@ public class NhanKhauService {
 
         YeuCauThemNhanKhau gon = new YeuCauThemNhanKhau(
                 yc.hoId(),
-                gon(O.HO_TEN, "Họ tên", yc.hoTen(), 100, loi),
+                gon(O.HO_TEN, "Họ và tên", yc.hoTen(), 100, loi),
                 yc.ngaySinh(),
                 yc.gioiTinh(),
                 yc.quanHe(),
@@ -257,7 +257,7 @@ public class NhanKhauService {
             thieu.put(O.HO, "chọn hộ gia đình");
         }
         if (yc.hoTen() == null || yc.hoTen().isBlank()) {
-            thieu.put(O.HO_TEN, "nhập họ tên");
+            thieu.put(O.HO_TEN, "nhập họ và tên");
         }
         if (yc.ngaySinh() == null) {
             thieu.put(O.NGAY_SINH, "chọn ngày sinh");

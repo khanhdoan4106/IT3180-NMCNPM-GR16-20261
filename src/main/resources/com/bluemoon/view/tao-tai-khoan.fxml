@@ -45,7 +45,7 @@
                     </VBox>
                     <VBox styleClass="o-form"
                           GridPane.rowIndex="0" GridPane.columnIndex="1">
-                        <Label styleClass="nhan-truong" text="Họ tên *"/>
+                        <Label styleClass="nhan-truong" text="Họ và tên *"/>
                         <TextField fx:id="hoTen"/>
                         <Label fx:id="loiHoTen" styleClass="thong-bao-loi"
                                wrapText="true" minHeight="-Infinity"

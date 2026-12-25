@@ -540,7 +540,7 @@ public class ThongBaoPhiController {
         if (!tb.cacKhoanNoTruoc().isEmpty()) {
             themMuc(ds, "CÁC KHOẢN THÁNG TRƯỚC CHƯA NỘP",
                     tb.cacKhoanNoTruoc(), true, rong);
-            ds.add(new DongIn(hangTong("Cộng nợ tháng trước:",
+            ds.add(new DongIn(hangTong("Cộng nợ các tháng trước:",
                     SoTien.dinhDangDong(tb.tongNoTruoc()), false), false));
         }
         return ds;

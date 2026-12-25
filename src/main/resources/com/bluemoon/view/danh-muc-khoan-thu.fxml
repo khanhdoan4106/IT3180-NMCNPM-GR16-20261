@@ -28,7 +28,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Danh mục khoản thu" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Các loại khoản thu"
-                          noiDung="Khoản bắt buộc: chỉ có thể đổi đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, có thể sửa và đóng.&#10;Khoản thu hộ: số tiền lấy từ tệp ở màn “Nhập thu hộ”."/>
+                          noiDung="Khoản bắt buộc: chỉ có thể đổi đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, có thể sửa, ngừng thu hoặc thu trở lại.&#10;Khoản thu hộ: số tiền lấy từ tệp ở màn “Nhập thu hộ”."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
@@ -136,7 +136,7 @@
                                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotTrangThai" text="Trạng thái"
-                                             prefWidth="114"/>
+                                             prefWidth="158"/>
                                 <TableColumn fx:id="cotGhiChu" text="Ghi chú"
                                              prefWidth="160" minWidth="60"
                                              styleClass="cot-gian"/>
@@ -254,7 +254,7 @@
                         minWidth="-Infinity"/>
             </KhungNut>
             <KhungNut fx:id="khungDongMo">
-                <Button fx:id="nutDongMo" text="Đóng khoản" onAction="#dongMoKhoan"
+                <Button fx:id="nutDongMo" text="Ngừng thu" onAction="#dongMoKhoan"
                         minWidth="-Infinity"/>
             </KhungNut>
             <Button fx:id="nutMoForm" text="Tạo khoản thu" onAction="#moFormThem"
@@ -264,7 +264,7 @@
             <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
                    minHeight="-Infinity" maxWidth="Infinity"
                    HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutNhapLai" text="Hủy thêm" onAction="#nhapLai"
+            <Button text="Hủy" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu khoản thu" onAction="#taoKhoan"
                     styleClass="nut-chinh" minWidth="-Infinity"/>

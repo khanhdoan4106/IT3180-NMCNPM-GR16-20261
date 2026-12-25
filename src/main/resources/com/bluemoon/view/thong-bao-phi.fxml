@@ -59,10 +59,10 @@
                 <TableColumn fx:id="cotMaCanHo" text="Căn hộ" styleClass="cot-ma, cot-can-ho"
                              prefWidth="84"/>
                 <TableColumn fx:id="cotChuHo" text="Chủ hộ" styleClass="cot-nhan-dien" prefWidth="180" minWidth="166"/>
-                <TableColumn fx:id="cotThangNay" text="Khoản tháng"
+                <TableColumn fx:id="cotThangNay" text="Phát sinh trong tháng"
                              prefWidth="142"
                              styleClass="cot-so"/>
-                <TableColumn fx:id="cotNoTruoc" text="Nợ tháng trước"
+                <TableColumn fx:id="cotNoTruoc" text="Nợ các tháng trước"
                              prefWidth="142"
                              styleClass="cot-so"/>
                 <TableColumn fx:id="cotTongCanDong"

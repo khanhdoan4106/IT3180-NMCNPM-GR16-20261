@@ -53,9 +53,9 @@
                         <StackPane fx:id="hinhToiThu" styleClass="o-hinh">
                             <HinhBieuTuong ten="PHIEU_THU" canh="20"/>
                         </StackPane>
-                        <Label text="Tôi thu hôm nay" styleClass="chu-phu"
+                        <Label text="Tôi đã thu hôm nay" styleClass="chu-phu"
                                wrapText="true" minHeight="-Infinity"/>
-                        <NutGiaiThich tieuDe="Tôi thu hôm nay"
+                        <NutGiaiThich tieuDe="Tôi đã thu hôm nay"
                                       noiDung="Cộng các phiếu bạn lập hôm nay, trừ phiếu đã hủy.&#10;Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và thu hộ.&#10;Dùng để đối chiếu với tiền bạn đang giữ."/>
                     </HBox>
                     <Label fx:id="toiThuHomNay" styleClass="so-lon"
@@ -173,7 +173,7 @@
                 <VBox fx:id="khungPhieu" styleClass="khung-lien, cong-viec"
                       minWidth="0">
                     <HBox styleClass="phan, thap, ngang">
-                        <Label text="Phiếu tôi vừa lập"
+                        <Label text="Phiếu tôi lập gần đây"
                                styleClass="tieu-de-khung"/>
                     </HBox>
                     <TableView fx:id="bangPhieu" styleClass="bam-duoc, dong-thap">
@@ -182,7 +182,7 @@
                                    wrapText="true" minHeight="-Infinity"/>
                         </placeholder>
                         <columns>
-                            <TableColumn fx:id="cotSoPhieu" text="Biên lai"
+                            <TableColumn fx:id="cotSoPhieu" text="Số biên lai"
                                          prefWidth="150" styleClass="cot-du-chu"/>
                             <TableColumn fx:id="cotPhieuCanHo" text="Căn hộ"
                                          prefWidth="84" styleClass="cot-ma, cot-can-ho"/>

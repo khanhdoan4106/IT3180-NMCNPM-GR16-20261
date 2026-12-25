@@ -22,7 +22,7 @@
     <HBox styleClass="dau-trang">
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Báo cáo nhân khẩu" styleClass="tieu-de-trang"/>
-            <NutGiaiThich tieuDe="Ai có trong báo cáo"
+            <NutGiaiThich tieuDe="Phạm vi báo cáo"
                           noiDung="Báo cáo gồm người có đợt tạm trú hoặc tạm vắng còn hiệu lực vào ngày báo cáo."/>
         </HBox>
     </HBox>

@@ -80,7 +80,7 @@ class SuaNhanKhauIT {
                 new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0);
         assertEquals(ThaoTac.SUA_NHAN_KHAU, moiNhat.thaoTac());
         assertEquals("Nhân khẩu Con (hộ A-101)", moiNhat.doiTuong());
-        assertEquals("Họ tên: Con → Con Sửa; Quan hệ: Con → Khác; "
+        assertEquals("Họ và tên: Con → Con Sửa; Quan hệ: Con → Khác; "
                 + "Ngày cấp CCCD: (trống) → 06/05/2020; "
                 + "Nơi cấp CCCD: (trống) → Cục CS QLHC; "
                 + "Nơi làm việc: (trống) → Nhà máy A; "

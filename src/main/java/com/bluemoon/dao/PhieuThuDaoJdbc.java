@@ -560,7 +560,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         }
     }
 
-    /** Vd "Quỹ vì người nghèo 50.000 đ", "Quỹ khuyến học 0 đ (không đóng)". */
+    /** Vd "Quỹ vì người nghèo 50.000 đ", "Quỹ khuyến học 0 đ (không đóng góp)".
+     */
     private static String moTaDong(Connection kn, DongPhieuThu d)
             throws SQLException {
         String ten;
@@ -572,7 +573,7 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         }
         String mt = ten + " " + SoTien.dinhDangDong(d.soTien());
         return d.laDongGop() && d.soTien().signum() == 0
-                ? mt + " (không đóng)" : mt;
+                ? mt + " (không đóng góp)" : mt;
     }
 
     private static String noiDung(List<String> moTa, BigDecimal tong,

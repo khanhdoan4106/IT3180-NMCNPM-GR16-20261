@@ -148,7 +148,7 @@ class PhieuThuServiceTest {
         YeuCauLapPhieu du = new YeuCauLapPhieu(1, List.of(quy(10, "1000")),
                 TIEN_MAT, "a".repeat(100), null);
         assertSame(du, PhieuThuService.kiemTra(du));
-        assertEquals("Họ tên người nộp tối đa 100 ký tự.",
+        assertEquals("Họ và tên người nộp tối đa 100 ký tự.",
                 loi(new YeuCauLapPhieu(1, List.of(quy(10, "1000")), TIEN_MAT,
                         "a".repeat(101), null)));
     }

@@ -40,7 +40,7 @@
                             <TableColumn fx:id="cotTenDangNhap"
                                          text="Tên đăng nhập"
                                          prefWidth="120"/>
-                            <TableColumn fx:id="cotHoTen" text="Họ tên"
+                            <TableColumn fx:id="cotHoTen" text="Họ và tên"
                                          styleClass="cot-nhan-dien"
                                          prefWidth="260" minWidth="100"/>
                             <TableColumn fx:id="cotSoDienThoai"

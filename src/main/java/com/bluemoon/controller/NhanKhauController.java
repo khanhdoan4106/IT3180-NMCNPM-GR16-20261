@@ -137,7 +137,6 @@ public class NhanKhauController {
     @FXML private HBox ketForm;
     @FXML private HBox ketDanhSach;
     @FXML private Button nutLuu;
-    @FXML private Button nutNhapLai;
     @FXML private Button nutXem;
     @FXML private Button nutSua;
     @FXML
@@ -348,7 +347,8 @@ public class NhanKhauController {
      * @return cần làm gì để dùng được nút
      */
     static String nhacTheoHo(CuDan c) {
-        return c == null ? "Lọc theo một hộ hoặc chọn một người trước."
+        return c == null ? "Chọn một hộ ở ô lọc hoặc một người trong bảng để "
+                + "tiếp tục."
                 : "Hộ của người này không còn ở căn hộ " + c.maCanHo() + ".";
     }
 
@@ -720,7 +720,6 @@ public class NhanKhauController {
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : "");
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu thành viên");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         chonQuanHe(nk);
         goiYQuanHe.setVisible(sua);
         for (Node o : List.of(oTamTruTu, oTamTruDen)) {

@@ -75,7 +75,7 @@
                 <Label text="Không có phiếu thu nào. Chọn tháng hoặc hình thức khác."/>
             </placeholder>
             <columns>
-                <TableColumn fx:id="cotBienLai" text="Biên lai"
+                <TableColumn fx:id="cotBienLai" text="Số biên lai"
                              prefWidth="170"/>
                 <TableColumn fx:id="cotNgayThu" text="Ngày thu"
                              prefWidth="172" visible="false"/>

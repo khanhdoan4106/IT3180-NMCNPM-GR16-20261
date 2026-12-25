@@ -382,8 +382,7 @@ public class ThongKeKhoanThuController {
                 : CHUA_DONG.equals(chu) ? Kieu.CANH_BAO : null);
         cotTrangThai.setCellValueFactory(d -> new SimpleStringProperty(
                 trangThai(d.getValue())));
-        // "Đã đóng" ở Danh mục khoản thu là khoản đã ngừng thu, ở đây là
-        // hộ đã nộp tiền.
+        // Ở đây "Đã đóng" là hộ đã nộp tiền.
         NhanTrangThai.gan(cotTrangThai, chu -> DA_DONG.equals(chu)
                 ? NhanTrangThai.Kieu.TOT : NhanTrangThai.Kieu.CANH_BAO);
     }

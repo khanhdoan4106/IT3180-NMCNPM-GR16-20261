@@ -43,7 +43,7 @@
             <ComboBox fx:id="chonThang" prefWidth="184"
                       minWidth="-Infinity"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="nutTongQuan" text="Về tất cả khoản"
+            <Button fx:id="nutTongQuan" text="Xem tất cả khoản"
                     onAction="#veTongQuan" minWidth="-Infinity"/>
         </HBox>
         <DaiSo fx:id="hangThe" phanTramDau="28">

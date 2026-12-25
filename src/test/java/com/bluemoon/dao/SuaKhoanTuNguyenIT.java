@@ -149,7 +149,7 @@ class SuaKhoanTuNguyenIT {
         dao.doiTrangThai(quyId, TrangThaiKhoanPhi.DANG_THU, quanTri);
 
         NhatKy nk = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0);
-        assertEquals("Trạng thái: Đã đóng → Đang thu", nk.noiDung());
+        assertEquals("Trạng thái: Đã ngừng thu → Đang thu", nk.noiDung());
     }
 
     @Test
