@@ -1,6 +1,7 @@
 package com.bluemoon.dao;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -488,6 +489,28 @@ class PhieuThuDaoJdbcIT {
                 + "WHERE phieu_thu_id = " + p.id()));
         assertEquals(0, new TraCuuPhiDaoJdbc(nguon)
                 .layKhoanNoTheoHo(hoId).size());
+    }
+
+    /** Khoản lưu "Thu hộ tiền điện" vào nhật ký bằng tên người dùng đọc. */
+    @Test
+    void nhatKyLapPhieuGhiTenKhoanNhuTrenManHinh() throws SQLException {
+        int dien = chen("INSERT INTO khoan_phi (ten, loai, cach_tinh, "
+                + "tu_ngay) VALUES ('Thu hộ tiền điện', 'BAT_BUOC', "
+                + "'THU_HO', '" + HOM_NAY.minusDays(40) + "')");
+        int no = chen("INSERT INTO phai_nop (dot_thu_id, ho_id, "
+                + "khoan_phi_id, dien_tich, don_gia, so_tien_goc, so_tien) "
+                + "VALUES (" + taoDot() + ", " + hoId + ", " + dien
+                + ", 70, 0, 250000, 250000)");
+
+        dao.lapPhieu(new YeuCauLapPhieu(hoId, List.of(
+                DongPhieuThu.khoanPhaiNop(dien, no,
+                        new BigDecimal("250000"))),
+                HinhThucThanhToan.TIEN_MAT, null, null), thuNgan);
+
+        String noiDung = new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0)
+                .noiDung();
+        assertTrue(noiDung.startsWith("Tiền điện 250.000 đ; "), noiDung);
+        assertFalse(noiDung.contains("Thu hộ"), noiDung);
     }
 
     @Test

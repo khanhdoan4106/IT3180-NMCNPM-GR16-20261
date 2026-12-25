@@ -56,19 +56,9 @@ class NhapThuHoControllerTest {
         KetQuaXemTruoc coLoi = new KetQuaXemTruoc(
                 "loi.csv", List.of(d2, d3, d5), List.of(),
                 new BigDecimal("452000"));
-        assertEquals("3 dòng, 1 hợp lệ, 2 có lỗi",
-                NhapThuHoController.tomTat(coLoi));
         String canhBao = NhapThuHoController.cauCanhBaoDongSai(coLoi.cacDong());
         assertTrue(canhBao.contains("2 dòng sai"));
         assertTrue(canhBao.contains("3, 5"));
-
-        KetQuaXemTruoc dat = new KetQuaXemTruoc(
-                "ok.csv", List.of(d2),
-                List.of(new KhoanThuHo(1, "A0601", LoaiDichVuThuHo.DIEN,
-                        YearMonth.of(2026, 12), new BigDecimal("452000"))),
-                new BigDecimal("452000"));
-        assertEquals("1 dòng, tất cả hợp lệ",
-                NhapThuHoController.tomTat(dat));
     }
 
     /** Số đếm khớp với số tháng, số dòng của bảng các tháng đã nhập. */

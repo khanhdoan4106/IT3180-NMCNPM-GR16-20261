@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.model.KhoanNo;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -107,7 +108,8 @@ public class TraCuuPhiDaoJdbc implements TraCuuPhiDao {
                             thangDot.getYear(),
                             thangDot.getMonthValue(),
                             kq.getInt("khoan_phi_id"),
-                            kq.getString("ten_khoan_phi"),
+                            LoaiDichVuThuHo.tenHienThi(
+                            kq.getString("ten_khoan_phi")),
                             kq.getInt("so_luong"),
                             com.bluemoon.model.CachTinhPhi.valueOf(
                                     kq.getString("cach_tinh")),

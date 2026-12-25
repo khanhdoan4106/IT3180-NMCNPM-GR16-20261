@@ -116,7 +116,7 @@ class DongGopServiceTest {
         assertTrue(new TrangThaiDongGop(1, BigDecimal.ZERO).khongDong());
         assertEquals("Không đóng góp",
                 new TrangThaiDongGop(1, BigDecimal.ZERO).getNhan());
-        assertEquals("Chưa thu", TrangThaiDongGop.CHUA_THU.getNhan());
+        assertEquals("Chưa đóng góp", TrangThaiDongGop.CHUA_THU.getNhan());
         assertEquals("Đã đóng góp",
                 new TrangThaiDongGop(2, BigDecimal.TEN).getNhan());
     }

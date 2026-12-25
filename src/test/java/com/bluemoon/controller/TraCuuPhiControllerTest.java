@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.HoTraCuuPhi;
+import com.bluemoon.util.GiaoDienChung;
 import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -29,7 +30,7 @@ class TraCuuPhiControllerTest {
 
     @Test
     void ac031_khongCoHoKhopBaoKhongTimThayPhong() {
-        String cau = TraCuuPhiController.cauKhongThay(" 9999 ");
+        String cau = GiaoDienChung.cauBangTrong(" 9999 ", "", "hộ");
         assertTrue(cau.startsWith("Không tìm thấy hộ phù hợp với “9999”"), cau);
     }
 

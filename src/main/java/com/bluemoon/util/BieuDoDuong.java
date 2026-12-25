@@ -3,6 +3,9 @@ package com.bluemoon.util;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import javafx.geometry.BoundingBox;
+import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
 import javafx.scene.shape.Circle;
@@ -24,10 +27,15 @@ public class BieuDoDuong extends BieuDoTruc {
     private static final double DIEM_CUOI = 5;
     private static final double DIEM_THUONG = 3;
     private static final double CACH_CHU = 6;
+    private static final String CO_NEN = "co-nen";
+    /** Khoảng trống giữa nhãn và đường; số điểm dò trên mỗi đoạn. */
+    private static final double HO_CHU = 2;
+    private static final int DIEM_DO = 24;
 
     private final List<Node> hinh = new ArrayList<>();
     private final List<Circle> cacCham = new ArrayList<>();
     private final List<Label> cacChu = new ArrayList<>();
+    private final List<Point2D> tren = new ArrayList<>();
     private final Circle diemRe = new Circle(DIEM_THUONG + 1);
     private boolean ghiMoiSo;
     private Set<String> khongDiem = Set.of();
@@ -222,6 +230,7 @@ public class BieuDoDuong extends BieuDoTruc {
     void xepHinh() {
         List<List<Integer>> cacDoan = cacDoan();
         int k = 0;
+        tren.clear();
         for (List<Integer> doan : cacDoan) {
             double[] x = doan.stream().mapToDouble(this::giua).toArray();
             double[] y = doan.stream().mapToDouble(
@@ -241,8 +250,46 @@ public class BieuDoDuong extends BieuDoTruc {
         xepDiemRe();
     }
 
+    /**
+     * Chỗ đặt nhãn mà đường không chạy qua: trên điểm, dưới điểm, rồi lệch
+     * sang bên. Không chỗ nào trống thì đặt trên điểm, nhãn có nền.
+     */
+    private Bounds choDatChu(double x, double y, double rong, double cao,
+            List<Bounds> daDat) {
+        double cach = DIEM_CUOI + CACH_CHU;
+        List<Bounds> cho = new ArrayList<>();
+        for (double lech : new double[] {rong / 2, 0, rong,
+            -DIEM_CUOI, rong + DIEM_CUOI}) {
+            double trai = Math.max(0, Math.min(mepPhai() - rong, x - lech));
+            cho.add(new BoundingBox(trai, Math.max(0, y - cach - cao),
+                    rong, cao));
+            cho.add(new BoundingBox(trai, y + cach, rong, cao));
+        }
+        return cho.stream().filter(b -> b.getMaxY() <= cao(0)
+                && !biDuongQua(b)
+                && daDat.stream().noneMatch(b::intersects))
+                .findFirst().orElse(cho.get(0));
+    }
+
+    private boolean biDuongQua(Bounds b) {
+        Bounds rong = new BoundingBox(b.getMinX() - HO_CHU,
+                b.getMinY() - HO_CHU, b.getWidth() + 2 * HO_CHU,
+                b.getHeight() + 2 * HO_CHU);
+        return tren.stream().anyMatch(rong::contains);
+    }
+
+    /** @return số nhãn bị đường chạy qua mà không có nền, để kiểm thử */
+    long soChuBiCat() {
+        return cacChu.stream()
+                .filter(chu -> !chu.getStyleClass().contains(CO_NEN))
+                .filter(chu -> biDuongQua(new BoundingBox(chu.getLayoutX(),
+                        chu.getLayoutY(), chu.getWidth(), chu.getHeight())))
+                .count();
+    }
+
     private void xepCham() {
         int k = 0;
+        List<Bounds> daDat = new ArrayList<>();
         for (int i = 0; i < getCacMoc().size(); i++) {
             MocBieuDo moc = getCacMoc().get(i);
             if (!coDiem(moc)) {
@@ -255,16 +302,20 @@ public class BieuDoDuong extends BieuDoTruc {
             if (viTriChu >= 0) {
                 Label chu = cacChu.get(viTriChu);
                 co(chu);
-                double rong = chu.getWidth();
-                chu.relocate(Math.min(mepPhai() - rong, giua(i) - rong / 2),
-                        Math.max(0, cham.getCenterY() - DIEM_CUOI - CACH_CHU
-                                - chu.getHeight()));
+                Bounds cho = choDatChu(giua(i), cham.getCenterY(),
+                        chu.getWidth(), chu.getHeight(), daDat);
+                daDat.add(cho);
+                chu.getStyleClass().remove(CO_NEN);
+                if (biDuongQua(cho)) {
+                    chu.getStyleClass().add(CO_NEN);
+                }
+                chu.relocate(cho.getMinX(), cho.getMinY());
             }
             k++;
         }
     }
 
-    private static void ve(Path duong, double[] x, double[] y) {
+    private void ve(Path duong, double[] x, double[] y) {
         duong.getElements().setAll(new MoveTo(x[0], y[0]));
         double[] m = doDoc(x, y);
         for (int i = 0; i < x.length - 1; i++) {
@@ -272,6 +323,14 @@ public class BieuDoDuong extends BieuDoTruc {
             duong.getElements().add(new CubicCurveTo(x[i] + h,
                     y[i] + m[i] * h, x[i + 1] - h, y[i + 1] - m[i + 1] * h,
                     x[i + 1], y[i + 1]));
+            for (int d = 0; d <= DIEM_DO; d++) {
+                double t = (double) d / DIEM_DO;
+                double u = 1 - t;
+                tren.add(new Point2D(x[i] + t * 3 * h,
+                        u * u * u * y[i] + 3 * u * u * t * (y[i] + m[i] * h)
+                        + 3 * u * t * t * (y[i + 1] - m[i + 1] * h)
+                        + t * t * t * y[i + 1]));
+            }
         }
     }
 }

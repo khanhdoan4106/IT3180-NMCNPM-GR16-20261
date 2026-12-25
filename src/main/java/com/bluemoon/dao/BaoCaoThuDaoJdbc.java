@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.ChiTietBaoCaoThu;
 import com.bluemoon.model.HinhThucThanhToan;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -82,7 +83,8 @@ public class BaoCaoThuDaoJdbc implements BaoCaoThuDao {
                             rs.getObject("thoi_diem", LocalDateTime.class),
                             rs.getBigDecimal("tong_tien"),
                             rs.getInt("khoan_id"),
-                            rs.getString("ten_khoan"),
+                            LoaiDichVuThuHo.tenHienThi(
+                            rs.getString("ten_khoan")),
                             rs.getBigDecimal("so_tien"),
                             "THU_HO".equals(rs.getString("cach_tinh")),
                             hinhThuc(rs.getString("hinh_thuc")),

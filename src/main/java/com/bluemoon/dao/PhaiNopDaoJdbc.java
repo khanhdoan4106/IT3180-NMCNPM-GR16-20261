@@ -3,6 +3,7 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CachTinhPhi;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhaiNop;
 import com.bluemoon.model.PhieuThu;
@@ -376,7 +377,8 @@ public class PhaiNopDaoJdbc implements PhaiNopDao {
         return new PhaiNop(kq.getInt("id"), kq.getInt("dot_thu_id"),
                 kq.getInt("ho_id"), kq.getString("ma_can_ho"),
                 kq.getString("ten_chu_ho"), kq.getInt("khoan_phi_id"),
-                kq.getString("ten_khoan"),
+                LoaiDichVuThuHo.tenHienThi(
+                            kq.getString("ten_khoan")),
                 CachTinhPhi.valueOf(kq.getString("cach_tinh")),
                 kq.getBigDecimal("dien_tich"),
                 kq.getBigDecimal("don_gia"), kq.getInt("so_luong"),

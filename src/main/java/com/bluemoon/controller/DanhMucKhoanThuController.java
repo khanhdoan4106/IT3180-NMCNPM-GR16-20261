@@ -19,6 +19,7 @@ import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
+import com.bluemoon.util.LuoiThongTin;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
@@ -45,6 +46,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -57,18 +59,15 @@ public class DanhMucKhoanThuController {
     private static final Locale VI_VN = Locale.forLanguageTag("vi-VN");
     private static final String KIEU_O_SAI = "o-sai";
     private static final String TIEU_DE_TAO = "Tạo khoản thu tự nguyện";
-    private static final String MO_TA_TAO = "Đang tạo khoản tự nguyện mới.";
-    private static final String MO_TA_SUA =
-            "Phiếu đã lập giữ nguyên số tiền.";
 
     /** Danh sách cạnh chi tiết: chỉ giữ tên, mức thu, trạng thái. */
-    private static final double BANG_HEP = 700;
+    private static final double BANG_HEP = 790;
 
     /** Cửa sổ nhỏ nhất: "Đã ngừng thu" ghi dưới tên khoản. */
     private static final double BANG_NHO = 500;
 
     /** Dưới mức này bớt cột loại. */
-    private static final double DU_COT_LOAI = 800;
+    private static final double DU_COT_LOAI = 900;
 
     /** Dưới mức này bớt cách tính, ghi chú (có ở phần chi tiết). */
     private static final double BANG_VUA = 1100;
@@ -91,7 +90,7 @@ public class DanhMucKhoanThuController {
     @FXML
     private Label tenChiTiet;
     @FXML
-    private Label moTaChiTiet;
+    private GridPane luoiChiTiet;
     @FXML
     private Label nhanMucThu;
     @FXML
@@ -137,8 +136,6 @@ public class DanhMucKhoanThuController {
     private ScrollPane cuonTrang;
     @FXML
     private Label tieuDeForm;
-    @FXML
-    private Label moTaForm;
     @FXML
     private VBox khungForm;
     @FXML
@@ -314,7 +311,7 @@ public class DanhMucKhoanThuController {
             return;
         }
         tenChiTiet.setText(kp.ten());
-        moTaChiTiet.setText(moTa(kp));
+        LuoiThongTin.hien(luoiChiTiet, chiTiet(kp));
         nhanMucThu.setText(laBatBuoc(kp) ? "Đơn giá hiện tại" : "Mức thu");
         lblDonGiaHienTai.setText(dinhDangDonGia(kp));
         if (laBatBuoc(kp)) {
@@ -325,20 +322,22 @@ public class DanhMucKhoanThuController {
     }
 
     /**
-     * Loại, cách tính, thời gian và ghi chú của một khoản.
+     * Các ô ở phần chi tiết của một khoản.
      *
      * @param kp khoản đang chọn
-     * @return câu ở đầu phần chi tiết
+     * @return tên ô và giá trị; ô rỗng thì không hiện
      */
-    static String moTa(KhoanPhi kp) {
-        String thoiGian = kp.tuNgay() == null ? ""
-                : ". Từ " + Ngay.dinhDang(kp.tuNgay()) + (kp.denNgay() == null
-                        ? "" : " đến " + Ngay.dinhDang(kp.denNgay()));
-        return kp.loai().getTen() + ", " + kp.cachTinh().getTen()
-                .toLowerCase(VI_VN) + thoiGian + ". "
-                + kp.trangThai().getTen() + "."
-                + (kp.ghiChu() == null || kp.ghiChu().isBlank() ? ""
-                        : " Ghi chú: " + kp.ghiChu().strip());
+    static Map<String, String> chiTiet(KhoanPhi kp) {
+        Map<String, String> cacO = new LinkedHashMap<>();
+        cacO.put("Loại khoản thu", kp.loai().getTen());
+        cacO.put("Trạng thái", kp.trangThai().getTen());
+        cacO.put("Cách tính", kp.cachTinh().getTen());
+        cacO.put("Thời gian thu", kp.tuNgay() == null ? ""
+                : kp.denNgay() == null ? "Từ " + Ngay.dinhDang(kp.tuNgay())
+                : Ngay.dinhDang(kp.tuNgay()) + " – "
+                        + Ngay.dinhDang(kp.denNgay()));
+        cacO.put("Ghi chú", kp.ghiChu());
+        return cacO;
     }
 
     /** Vì sao nút Sửa, Đóng khoản tắt với khoản đang chọn. */
@@ -347,8 +346,8 @@ public class DanhMucKhoanThuController {
             return "Chọn một khoản tự nguyện trong bảng để tiếp tục.";
         }
         if (kp.cachTinh() == CachTinhPhi.THU_HO) {
-            return kp.ten() + " là khoản thu hộ: số tiền lấy từ tệp ở màn "
-                    + "“Nhập thu hộ”, không thể sửa ở đây.";
+            return kp.ten() + " lấy số tiền từ tệp ở màn “Nhập tiền điện, "
+                    + "nước, internet”, không thể sửa ở đây.";
         }
         if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
             return kp.ten() + " là khoản bắt buộc: chỉ có thể đổi đơn giá, ở "
@@ -728,7 +727,6 @@ public class DanhMucKhoanThuController {
         dangSua = kp;
         boolean sua = kp != null;
         tieuDeForm.setText(sua ? "Sửa khoản thu " + kp.ten() : TIEU_DE_TAO);
-        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_TAO);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khoản thu");
     }
 

@@ -22,6 +22,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.effect.Blend;
 import javafx.scene.effect.BlendMode;
 import javafx.scene.effect.ColorInput;
@@ -31,6 +32,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 /**
@@ -53,6 +55,9 @@ public final class HopThoai {
     private static final double CANH_BIEU_TUONG = 28;
 
     /** Lớp phủ sau hộp thoại: màu chữ (-mau-chu) đậm 28%. */
+    /** Danh sách lưu ý dài hơn mức này thì cuộn trong hộp. */
+    private static final double CAO_LUU_Y = 280;
+
     static final Color MAU_TOI = Color.rgb(15, 23, 42, 0.28);
 
     private static final String KHOA_SO_HOP = "bluemoon.soHopDangMo";
@@ -85,6 +90,10 @@ public final class HopThoai {
                             hopThoai.showingProperty());
                 }
             });
+        }
+        // Hộp báo lúc khởi động chưa có cửa sổ nào để lấy biểu tượng.
+        if (khung.getScene().getWindow() instanceof Stage cuaSo) {
+            cuaSo.getIcons().setAll(NhanDien.bieuTuong());
         }
         // Hộp thoại đứng giữa cửa sổ đang dùng, không giữa màn hình.
         if (hopThoai.getOwner() == null) {
@@ -193,6 +202,21 @@ public final class HopThoai {
      */
     public static void baoThanhCong(String tieuDe, Node noiDung) {
         hienKhoi(tieuDe, noiDung, BieuTuong.HOAN_THANH, "tot");
+    }
+
+    /**
+     * Danh sách điều cần lưu ý sau một việc, mỗi điều một dòng.
+     *
+     * @param tieuDe vd "Lưu ý sau khi chốt tháng 12/2026"
+     * @param cacY các điều cần lưu ý
+     */
+    public static void baoLuuY(String tieuDe, List<String> cacY) {
+        ScrollPane cuon = new ScrollPane(doanVan(cacY.stream()
+                .map(y -> "• " + y).collect(Collectors.joining("\n"))));
+        cuon.getStyleClass().add("cuon-form");
+        cuon.setFitToWidth(true);
+        cuon.setMaxHeight(CAO_LUU_Y);
+        hienKhoi(tieuDe, cuon, BieuTuong.CANH_BAO, "canh-bao");
     }
 
     /**

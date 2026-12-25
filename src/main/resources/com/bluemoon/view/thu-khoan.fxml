@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.bluemoon.util.ChiaDoi?>
+<?import com.bluemoon.util.KhungNut?>
 <?import com.bluemoon.util.MotBuoc?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
@@ -12,7 +13,6 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <!-- Tab Thu khoản bắt buộc (US-011): một khung theo bước Hộ, Khoản thu, Hình
@@ -44,9 +44,9 @@
                     VBox.vgrow="ALWAYS">
             <ChiaDoi tyLe="0.62" caoTren="99999">
                 <VBox styleClass="phan-danh-sach">
-                    <HBox styleClass="phan, thap, ngang">
+                    <!-- Chật thì hai nút xuống hàng dưới, không bị cắt. -->
+                    <FlowPane styleClass="phan, thap" hgap="16" vgap="8">
                         <MotBuoc fx:id="buocKhoan" so="2" ten="Khoản thu"/>
-                        <Region HBox.hgrow="ALWAYS"/>
                         <HBox alignment="CENTER" spacing="6"
                               minWidth="-Infinity">
                             <Label fx:id="nhanCongNo" text="Còn nợ"
@@ -54,16 +54,19 @@
                             <Label fx:id="nhanTongNo" text="0 đ"
                                    styleClass="gia-tri-chi-xem"/>
                         </HBox>
-                        <Button fx:id="nutBoChon" text="Bỏ chọn"
-                                onAction="#boChon" minWidth="-Infinity"/>
-                        <Button fx:id="nutThuTatCa" text="Thu tất cả" onAction="#thuTatCa"
-                                minWidth="-Infinity"/>
-                    </HBox>
-                    <HBox fx:id="hangDaChon" styleClass="phan, thap">
-                        <Label fx:id="nhanDaChon"
-                               styleClass="thong-bao-canh-bao"
-                               wrapText="true" minHeight="-Infinity"/>
-                    </HBox>
+                        <HBox alignment="CENTER" spacing="8"
+                              minWidth="-Infinity">
+                            <KhungNut nhac="Chưa chọn khoản nào để thu.">
+                                <Button fx:id="nutBoChon" text="Bỏ chọn tất cả"
+                                        onAction="#boChon"
+                                        minWidth="-Infinity"/>
+                            </KhungNut>
+                            <Button fx:id="nutThuTatCa"
+                                    text="Thu tất cả khoản còn nợ"
+                                    onAction="#thuTatCa"
+                                    minWidth="-Infinity"/>
+                        </HBox>
+                    </FlowPane>
                     <TableView fx:id="bangHoNo" minHeight="200"
                                styleClass="bam-duoc">
                         <columns>
@@ -73,10 +76,10 @@
                             <TableColumn fx:id="cotNoChuHo" text="Chủ hộ"
                                          prefWidth="200" minWidth="110"
                                          styleClass="cot-nhan-dien"/>
-                            <TableColumn fx:id="cotNoSoThang" text="Nợ"
+                            <TableColumn fx:id="cotNoSoThang" text="Số&#10;tháng nợ"
                                          prefWidth="108"/>
                             <TableColumn fx:id="cotNoSoKhoan"
-                                         text="Số&#10;khoản" prefWidth="70"
+                                         text="Số&#10;khoản nợ" prefWidth="70"
                                          styleClass="cot-so"/>
                             <TableColumn fx:id="cotNoTong" text="Tổng nợ"
                                          prefWidth="142"
@@ -140,7 +143,6 @@
                        styleClass="ten-chi-tiet" wrapText="true"
                        minHeight="-Infinity"/>
                 <FlowPane hgap="12" prefWrapLength="480">
-                    <Label fx:id="nhanCanLam" styleClass="viec-can-lam"/>
                     <Label fx:id="nhanNgayThu" text="Ngày thu dự kiến"
                            styleClass="chu-goi-y"/>
                 </FlowPane>
@@ -150,8 +152,10 @@
                 <Label fx:id="nhanTongPhieu" text="0 đ"
                        styleClass="so-quan-trong"/>
             </VBox>
-            <Button fx:id="nutXacNhan" text="Xác nhận thu" minWidth="-Infinity"
+            <KhungNut fx:id="khungXacNhan">
+                <Button fx:id="nutXacNhan" text="Xác nhận thu" minWidth="-Infinity"
                     onAction="#xacNhanThu" styleClass="nut-chinh"/>
+            </KhungNut>
         </HBox>
     </VBox>
 </VBox>

@@ -3,7 +3,9 @@ package com.bluemoon.util;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import javafx.application.Platform;
 import javafx.beans.value.ObservableValue;
+import javafx.scene.Node;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
@@ -85,7 +87,16 @@ public final class LoiDuoiO {
         }
         dauTien.requestFocus();
         if (cuon != null) {
-            GiaoDienChung.cuonToi(cuon, dauTien.getParent());
+            Node o = dauTien.getParent();
+            GiaoDienChung.cuonToi(cuon, o);
+            // Phần khác của màn còn đổi chiều cao sau câu báo, vd chân màn
+            // khi "Thu tất cả" vừa chọn các khoản: cuộn lại khi đã yên.
+            Platform.runLater(() -> {
+                if (cuon.getScene() != null) {
+                    cuon.getScene().getRoot().layout();
+                    GiaoDienChung.cuonToi(cuon, o);
+                }
+            });
         }
         return true;
     }

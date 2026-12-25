@@ -80,7 +80,7 @@
                             <VBox styleClass="o-form"
                                   GridPane.rowIndex="0" GridPane.columnIndex="2">
                                 <Label styleClass="nhan-truong"
-                                       text="Loại *"/>
+                                       text="Loại khai báo *"/>
                                 <ComboBox fx:id="oLoaiKhaiBao" maxWidth="Infinity"/>
                             </VBox>
                             <VBox styleClass="o-form"
@@ -141,13 +141,13 @@
                                 <TableColumn fx:id="cotHoTen" text="Họ và tên"
                                              prefWidth="150" minWidth="110"
                                              styleClass="cot-nhan-dien"/>
-                                <TableColumn fx:id="cotLoai" text="Loại"
+                                <TableColumn fx:id="cotLoai" text="Loại khai báo"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotTuNgay" text="Từ ngày"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotDenNgay" text="Đến ngày"
                                              prefWidth="122"/>
-                                <TableColumn fx:id="cotConLai" text="Còn lại"
+                                <TableColumn fx:id="cotConLai" text="Thời hạn&#10;còn lại"
                                              styleClass="cot-du-chu"
                                              prefWidth="138"/>
                                 <TableColumn fx:id="cotNoiDen"
@@ -168,16 +168,14 @@
         <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
             <Region HBox.hgrow="ALWAYS"/>
             <KhungNut fx:id="khungSua">
-                <Button fx:id="nutSua" text="Sửa" onAction="#suaKhaiBao"
+                <Button fx:id="nutSua" text="Sửa khai báo" onAction="#suaKhaiBao"
                         minWidth="-Infinity"/>
             </KhungNut>
             <Button fx:id="nutMoForm" text="Thêm khai báo" onAction="#moFormThem"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
         <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
-            <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <Button text="Hủy" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu khai báo" onAction="#themKhaiBao"

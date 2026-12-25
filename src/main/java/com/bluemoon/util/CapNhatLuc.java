@@ -6,14 +6,11 @@ import java.util.Set;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.Region;
+import javafx.scene.control.Tooltip;
 
 /**
  * Ghi "Cập nhật lúc 11:05:32" cạnh mọi nút "Tải lại", để bấm vào là thấy
@@ -35,40 +32,33 @@ final class CapNhatLuc {
     }
 
     /**
-     * Đặt nhãn giờ ngay trước nút "Tải lại"; nút khác thì bỏ qua. Giờ đầu
-     * tiên là lúc mở màn hình.
+     * Ghi giờ đọc số liệu vào gợi ý của nút "Tải lại"; nút khác thì bỏ qua.
+     * Giờ đầu tiên là lúc mở màn hình.
      *
      * @param nut nút trong màn hình vừa nạp
      */
     static void gan(Button nut) {
-        if (!TAI_LAI.equals(nut.getText()) || nut.getOnAction() == null
-                || !(nut.getParent() instanceof Pane hang)) {
+        if (!TAI_LAI.equals(nut.getText()) || nut.getOnAction() == null) {
             return;
         }
-        Label nhan = new Label();
-        nhan.getStyleClass().add("so-dong");
-        if (hang instanceof HBox h && h.getAlignment() == Pos.TOP_LEFT) {
-            nhan.getStyleClass().add("nhan-ngang-o");
-        }
-        nhan.setMinWidth(Region.USE_PREF_SIZE);
-        nhan.managedProperty().bind(nhan.textProperty().isNotEmpty());
-        hang.getChildren().add(hang.getChildren().indexOf(nut), nhan);
+        Tooltip goiY = new Tooltip();
         EventHandler<ActionEvent> taiLai = nut.getOnAction();
         nut.setOnAction(e -> {
             taiLai.handle(e);
-            ghi(nhan);
+            ghi(nut, goiY);
         });
-        Platform.runLater(() -> ghi(nhan));
+        Platform.runLater(() -> ghi(nut, goiY));
     }
 
-    private static void ghi(Label nhan) {
-        if (!coLoi(phamVi(nhan))) {
-            nhan.setText(cau(LocalTime.now()));
+    private static void ghi(Button nut, Tooltip goiY) {
+        if (!coLoi(phamVi(nut))) {
+            goiY.setText(cau(LocalTime.now()));
+            nut.setTooltip(goiY);
         }
     }
 
     /**
-     * Câu ghi cạnh nút.
+     * Câu trong gợi ý của nút.
      *
      * @param luc lúc tải xong
      * @return vd "Cập nhật lúc 11:05:32"

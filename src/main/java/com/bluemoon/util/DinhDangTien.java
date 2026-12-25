@@ -4,6 +4,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 
 /**
  * Tự thêm dấu chấm ngăn hàng nghìn trong lúc gõ ở ô tiền: gõ 500000 hiện
@@ -52,6 +54,21 @@ public final class DinhDangTien {
         o.setTextFormatter(new TextFormatter<>(DinhDangTien::loc));
         if (dangCo != null && !dangCo.isEmpty()) {
             o.setText(dangCo);
+        }
+        o.addEventFilter(KeyEvent.KEY_PRESSED, e -> chuyenEsc(o, e));
+    }
+
+    /**
+     * Ô có TextFormatter giữ phím Esc lại, hộp thoại không đóng được;
+     * chuyển phím cho khung chứa ô như ô chữ thường.
+     */
+    private static void chuyenEsc(TextField o, KeyEvent phim) {
+        if (phim.getCode() == KeyCode.ESCAPE && o.getParent() != null) {
+            phim.consume();
+            o.getParent().fireEvent(new KeyEvent(phim.getEventType(),
+                    phim.getCharacter(), phim.getText(), phim.getCode(),
+                    phim.isShiftDown(), phim.isControlDown(),
+                    phim.isAltDown(), phim.isMetaDown()));
         }
     }
 

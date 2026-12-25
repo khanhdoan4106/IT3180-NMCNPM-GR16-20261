@@ -9,6 +9,8 @@ import com.bluemoon.service.TaiKhoanService.O;
 import com.bluemoon.service.TaiKhoanService;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.NutGiaiThich;
+import com.bluemoon.util.ThanhCongNoi;
 import java.util.EnumMap;
 import java.util.Map;
 import javafx.fxml.FXML;
@@ -59,7 +61,7 @@ public class TaiKhoanCuaToiController {
     @FXML
     private PasswordField nhapLai;
     @FXML
-    private Label goiYMatKhau;
+    private NutGiaiThich giaiThichMatKhau;
     @FXML
     private Label loiMatKhauCu;
     @FXML
@@ -81,8 +83,10 @@ public class TaiKhoanCuaToiController {
 
     @FXML
     private void initialize() {
-        goiYMatKhau.setText("Ít nhất " + TaiKhoanService.MAT_KHAU_TOI_THIEU
-                + " ký tự, khác mật khẩu hiện tại.");
+        giaiThichMatKhau.setNoiDung("Ít nhất "
+                + TaiKhoanService.MAT_KHAU_TOI_THIEU + " ký tự.\n"
+                + "Phải khác mật khẩu hiện tại.\n"
+                + "Lần đăng nhập sau dùng mật khẩu mới.");
         oThongTin.put(O.HO_TEN, hoTen);
         oThongTin.put(O.SO_DIEN_THOAI, soDienThoai);
         loiThongTin.put(O.HO_TEN, loiHoTen);
@@ -148,8 +152,7 @@ public class TaiKhoanCuaToiController {
             matKhauCu.clear();
             matKhauMoi.clear();
             nhapLai.clear();
-            hienThongBao(thongBaoMatKhau, "Đã đổi mật khẩu. Lần đăng nhập "
-                    + "sau dùng mật khẩu mới.", KIEU_THANH_CONG);
+            hienThongBao(thongBaoMatKhau, "Đã đổi mật khẩu.", KIEU_THANH_CONG);
         } catch (LoiNhapLieu loi) {
             hienLoiTheoO(loi, oMatKhau, loiMatKhau);
             // AC-064: mật khẩu hiện tại sai thì xóa để gõ lại.
@@ -197,8 +200,11 @@ public class TaiKhoanCuaToiController {
     }
 
     private static void hienThongBao(Label nhan, String cau, String kieu) {
-        nhan.getStyleClass().removeAll(KIEU_LOI, KIEU_THANH_CONG,
-                KIEU_CANH_BAO);
+        if (KIEU_THANH_CONG.equals(kieu)) {
+            ThanhCongNoi.bao(nhan, cau);
+            return;
+        }
+        nhan.getStyleClass().removeAll(KIEU_LOI, KIEU_CANH_BAO);
         nhan.getStyleClass().add(kieu);
         nhan.setText(cau);
         nhan.setVisible(true);

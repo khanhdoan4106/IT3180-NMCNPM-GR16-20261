@@ -281,6 +281,7 @@ class HoGiaDinhServiceTest {
         private YeuCauSuaHo daSua;
         private YearMonth thangChot;
         private boolean coThayDoi = true;
+        private LocalDate ngayBiChan;
         private NguoiDung nguoiChuyenDi;
 
         @Override
@@ -328,6 +329,12 @@ class HoGiaDinhServiceTest {
         public boolean suaHo(YeuCauSuaHo yc, NguoiDung nguoiDung) {
             daSua = yc;
             return coThayDoi;
+        }
+
+        @Override
+        public boolean doiNgayDenTruocNgaySinhChuHo(int hoId,
+                LocalDate ngayMoi) {
+            return ngayBiChan != null && ngayBiChan.equals(ngayMoi);
         }
 
         @Override
@@ -398,6 +405,25 @@ class HoGiaDinhServiceTest {
         assertTrue(loiKhiSua(sua(5, "80.555", null)).contains("hai chữ số"));
         assertTrue(loiKhiSua(sua(5, "80", "0912345678901234"))
                 .startsWith("Số điện thoại"));
+    }
+
+    /** DAO chỉ báo chặn khi ngày đổi; câu báo gắn đúng ô như lúc thêm. */
+    @Test
+    void suaNgayDenTruocNgaySinhChuHoBaoDungO() {
+        HoGiaDinhDaoGia dao = new HoGiaDinhDaoGia();
+        HoGiaDinhService service = new HoGiaDinhService(dao);
+        dao.ngayBiChan = LocalDate.of(1980, 1, 1);
+        YeuCauSuaHo sai = new YeuCauSuaHo(7, LoaiCanHo.CAN_HO, 5,
+                new BigDecimal("80"), null, dao.ngayBiChan);
+
+        LoiNhapLieu loi = assertThrows(LoiNhapLieu.class,
+                () -> service.suaHoGiaDinh(sai));
+        assertEquals("Ngày chuyển đến không được trước ngày sinh của "
+                + "chủ hộ.", loi.loiCua(HoGiaDinhService.O.NGAY_CHUYEN_DEN));
+        assertThrows(LoiNhapLieu.class, () -> service.thangChotCanNhac(
+                ho(7, "A0101", "A"), sai, java.util.Map.of()));
+        assertNull(dao.daSua);
+        assertTrue(service.suaHoGiaDinh(sua(5, "80", null)));
     }
 
     /** Cùng quy tắc số điện thoại với màn Tài khoản, khi thêm và khi sửa. */

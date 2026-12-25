@@ -9,7 +9,6 @@ import java.util.function.Function;
 import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.beans.InvalidationListener;
-import javafx.beans.binding.Bindings;
 import javafx.css.PseudoClass;
 import javafx.event.ActionEvent;
 import javafx.geometry.Bounds;
@@ -166,7 +165,13 @@ public final class GiaoDienChung {
                 + soNguyen(tong) + " " + donVi;
     }
 
-    private static String soNguyen(int so) {
+    /**
+     * Số đếm có dấu chấm ngăn hàng nghìn.
+     *
+     * @param so số cần ghi
+     * @return vd "1.971"
+     */
+    public static String soNguyen(int so) {
         return String.format(Locale.forLanguageTag("vi-VN"), "%,d", so);
     }
 
@@ -393,7 +398,9 @@ public final class GiaoDienChung {
 
     /** Nút không rút gọn chữ; nút nguy hiểm đứng tách khỏi nút bên cạnh. */
     private static void chuanHoaNut(Button nut) {
-        nut.setMinWidth(Region.USE_PREF_SIZE);
+        if (!nut.isWrapText()) {
+            nut.setMinWidth(Region.USE_PREF_SIZE);
+        }
         Node khoi = nut.getParent() instanceof KhungNut khung ? khung : nut;
         if (nut.getStyleClass().contains("nut-nguy-hiem")
                 && khoi.getParent() != null
@@ -481,6 +488,8 @@ public final class GiaoDienChung {
         } else if (goc instanceof Button nut) {
             chuanHoaNut(nut);
             CapNhatLuc.gan(nut);
+        } else if (goc instanceof Label nhan) {
+            ThanhCongNoi.gan(nhan);
         } else if (goc instanceof TextField) {
             chongLapLai(goc);
         } else if (goc instanceof ComboBox<?> oChon) {
@@ -501,7 +510,7 @@ public final class GiaoDienChung {
                 apDung(tab.getContent());
             }
         } else if (goc instanceof Parent cha) {
-            // Chép ra: nút "Tải lại" thêm nhãn giờ vào chính hàng này.
+            // Chép ra: câu báo thành công được chuyển sang thẻ nổi.
             for (Node con : List.copyOf(cha.getChildrenUnmodifiable())) {
                 apDung(con);
             }

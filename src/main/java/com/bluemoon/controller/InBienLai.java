@@ -17,8 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import javafx.beans.binding.BooleanExpression;
-import javafx.beans.property.SimpleBooleanProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.print.PageLayout;
@@ -26,7 +24,6 @@ import javafx.print.PageOrientation;
 import javafx.print.Paper;
 import javafx.print.Printer;
 import javafx.print.PrinterJob;
-import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
@@ -77,19 +74,16 @@ final class InBienLai {
     }
 
     /**
-     * Hàng câu báo và nút "In biên lai" chỉ chiếm chỗ khi có chữ hoặc nút.
+     * Hàng câu báo chỉ chiếm chỗ khi có câu lỗi; câu lưu xong và nút "In
+     * biên lai" nằm trong thẻ nổi (ThanhCongNoi).
      *
-     * @param hang hàng chứa hai câu báo và nút
+     * @param hang hàng chứa câu lỗi, câu lưu xong và nút
      * @param nut nút in biên lai, đang ẩn
      */
     static void ganHang(HBox hang, Button nut) {
         nut.managedProperty().bind(nut.visibleProperty());
-        BooleanExpression coGi = BooleanExpression.booleanExpression(
-                new SimpleBooleanProperty(false));
-        for (Node con : hang.getChildren()) {
-            coGi = coGi.or(con.visibleProperty());
-        }
-        hang.managedProperty().bind(coGi);
+        hang.managedProperty().bind(
+                hang.getChildren().get(0).visibleProperty());
     }
 
     /**
@@ -163,7 +157,7 @@ final class InBienLai {
         if (!InAn.gui(congViec, trangIn, taoCacTrangIn(phieu, inLai,
                 trangIn.getPrintableWidth(),
                 trangIn.getPrintableHeight()))) {
-            baoLoi.accept(InAn.CHUA_IN_DUOC);
+            InAn.baoChuaIn(congViec, baoLoi);
             return;
         }
         try {

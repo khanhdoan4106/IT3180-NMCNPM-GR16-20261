@@ -5,6 +5,7 @@ import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.BienLai;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongBienLai;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.LocPhieuThu;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.util.TimKiem;
@@ -250,7 +251,8 @@ public class BienLaiDaoJdbc implements BienLaiDao {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     Date thang = rs.getDate("thang");
-                    ketQua.add(new DongBienLai(rs.getString("ten"),
+                    ketQua.add(new DongBienLai(
+                            LoaiDichVuThuHo.tenHienThi(rs.getString("ten")),
                             thang == null ? null
                                     : YearMonth.from(thang.toLocalDate()),
                             rs.getBigDecimal("so_tien"),

@@ -181,6 +181,16 @@
     -fx-text-fill: -mau-thanh-cong;
 }
 
+/* Thẻ nổi báo làm xong việc, giữa mép trên vùng nội dung (ThanhCongNoi). */
+.the-thanh-cong {
+    -fx-background-color: -mau-thanh-cong, -mau-be-mat;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 8 18 8 18;
+    -fx-spacing: 16;
+    -fx-effect: dropshadow(gaussian, -mau-bong-noi, 18, 0, 0, 4);
+}
+
 .thong-bao-canh-bao {
     -fx-text-fill: -mau-canh-bao;
 }
@@ -753,11 +763,11 @@
 }
 
 .luoi-the.gon {
-    -fx-hgap: 12;
+    -fx-hgap: 10;
 }
 
 .luoi-the.gon .the-so-lieu {
-    -fx-padding: 10 16 10 16;
+    -fx-padding: 10 11 10 11;
     -fx-spacing: 2;
 }
 
@@ -919,7 +929,7 @@
 
 .dau-the {
     -fx-alignment: center-left;
-    -fx-spacing: 12;
+    -fx-spacing: 7;
 }
 
 .so-lon {
@@ -1963,6 +1973,10 @@
 }
 
 /* Một dòng số liệu của phần tổng hợp bên phải. */
+.dong-tong-hop .so-quan-trong {
+    -fx-font-size: 20px;
+}
+
 .dong-tong-hop {
     -fx-background-color: -mau-vien-mo, -mau-be-mat;
     -fx-background-insets: 0, 0 0 1 0;
@@ -2029,7 +2043,8 @@
 
 /* Nút (?) cao hơn chữ: giữ hàng cao bằng chữ để ô nhập, tiêu đề ở cột bên
    cạnh thẳng hàng. */
-.o-form > .hang-nhan {
+.o-form > .hang-nhan,
+.o-so .hang-nhan {
     -fx-min-height: 19;
     -fx-pref-height: 19;
     -fx-max-height: 19;
@@ -2384,6 +2399,10 @@
     -fx-stroke-line-join: round;
 }
 
+/* Nhãn không còn chỗ trống quanh điểm thì che phần đường phía sau. */
+.bieu-do-duong .co-nen {
+    -fx-background-color: white;
+}
 .bieu-do-duong .nen-duong {
     -fx-fill: -mau-phu-re;
     -fx-stroke: null;
@@ -2441,12 +2460,14 @@
     -fx-fill: -mau-chinh-dam;
 }
 
-/* Ô quan trọng nhất, mỗi màn một ô. */
+/* Ô quan trọng nhất, mỗi màn một ô; ở dải số lọc là ô đang chọn. */
+.o-so-loc:selected .o-hinh,
 .o-hinh.chinh,
 .o-so.chinh .o-hinh {
     -fx-background-color: -mau-chinh;
 }
 
+.o-so-loc:selected .o-hinh .bieu-tuong,
 .o-hinh.chinh .bieu-tuong,
 .o-so.chinh .o-hinh .bieu-tuong {
     -fx-fill: -mau-be-mat;
@@ -2472,6 +2493,15 @@
 
 .chu-o-so > .thanh-ty-le {
     -fx-translate-y: 4;
+}
+
+/* Số của ô chính to hơn: giữ các ô cao bằng nhau để tên ô thẳng hàng. */
+.dai-so .o-so .so-quan-trong {
+    -fx-min-height: 36;
+}
+
+.dai-so:gon .o-so .so-quan-trong {
+    -fx-min-height: 30;
 }
 
 .dai-so .o-so.chinh .so-quan-trong {

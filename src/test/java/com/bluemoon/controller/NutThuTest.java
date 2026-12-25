@@ -8,6 +8,7 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.PhienKiemThu;
 import com.bluemoon.util.GiaoDienThu;
+import com.bluemoon.util.KhungNut;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -152,12 +153,15 @@ class NutThuTest {
         assertEquals(boChon.isVisible(), boChon.isManaged());
         assertEquals(boChon.isVisible(),
                 ((Button) o.get("nutThuTatCa")).isVisible());
+        assertEquals(boChon.isDisabled() ? "Chưa chọn khoản nào để thu." : "",
+                ((KhungNut) boChon.getParent()).cauDangNhac());
         return boChon.isVisible();
     }
 
     private String canLam() {
-        Label nhan = (Label) o.get("nhanCanLam");
-        return nhan.isVisible() ? nhan.getText() : "";
+        KhungNut khung = (KhungNut) (o.containsKey("khungLuu")
+                ? o.get("khungLuu") : o.get("khungXacNhan"));
+        return khung.cauDangNhac();
     }
 
     private static <T> T chay(Callable<T> viec) throws Exception {

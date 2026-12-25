@@ -3,6 +3,7 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.DongPhieuThu;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
@@ -394,7 +395,9 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                 try (ResultSet kq = ps.executeQuery()) {
                     if (kq.next()) {
                         throw new IllegalStateException(String.format(
-                                LOI_DA_CO_LAN_GHI, kq.getString(1)));
+                                LOI_DA_CO_LAN_GHI,
+                                LoaiDichVuThuHo.tenHienThi(
+                                        kq.getString("ten"))));
                     }
                 }
             }
@@ -432,7 +435,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     throw new IllegalStateException("Không tìm thấy khoản "
                             + "phải nộp trên phiếu." + TRA_CUU_LAI);
                 }
-                moTa = kq.getString("ten") + " tháng " + kq.getDate("thang")
+                moTa = LoaiDichVuThuHo.tenHienThi(kq.getString("ten"))
+                        + " tháng " + kq.getDate("thang")
                         .toLocalDate().format(THANG);
                 if (kq.getInt("ho_id") != hoId) {
                     throw new IllegalStateException("Khoản " + moTa
@@ -558,7 +562,9 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         try (PreparedStatement ps = kn.prepareStatement(SQL_TEN_KHOAN)) {
             ps.setInt(1, d.khoanPhiId());
             try (ResultSet kq = ps.executeQuery()) {
-                ten = kq.next() ? kq.getString(1) : "Khoản thu";
+                ten = kq.next()
+                        ? LoaiDichVuThuHo.tenHienThi(kq.getString("ten"))
+                        : "Khoản thu";
             }
         }
         String mt = ten + " " + SoTien.dinhDangDong(d.soTien());

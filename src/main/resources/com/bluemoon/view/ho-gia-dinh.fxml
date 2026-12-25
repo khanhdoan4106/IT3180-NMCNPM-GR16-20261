@@ -51,7 +51,7 @@
                         <Label fx:id="tieuDeForm" text="Thêm hộ gia đình"
                                styleClass="tieu-de-khung"/>
                         <NutGiaiThich tieuDe="Điền thông tin hộ"
-                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Không thể sửa mã căn hộ. Nếu nhập sai, đánh dấu hộ chuyển đi rồi thêm lại.&#10;Thông tin chủ hộ sửa ở màn “Nhân khẩu”."/>
+                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Không thể sửa mã căn hộ. Nếu nhập sai, ghi nhận hộ chuyển đi rồi thêm lại.&#10;Thông tin chủ hộ sửa ở màn “Nhân khẩu”."/>
                     </HBox>
                     <VBox styleClass="nhom-o">
                         <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>
@@ -197,7 +197,7 @@
                                 <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                              prefWidth="200" minWidth="150"
                                              styleClass="cot-nhan-dien"/>
-                                <TableColumn fx:id="cotLoaiCanHo" text="Loại"
+                                <TableColumn fx:id="cotLoaiCanHo" text="Loại căn hộ"
                                              prefWidth="106"/>
                                 <TableColumn fx:id="cotTang" text="Tầng"
                                              prefWidth="57"
@@ -206,8 +206,8 @@
                                              prefWidth="108"
                                              styleClass="cot-so"/>
                                 <TableColumn fx:id="cotSoDienThoai" text="Số điện thoại"
-                                             prefWidth="126"/>
-                                <TableColumn fx:id="cotSoThanhVien" text="Thành&#10;viên"
+                                             prefWidth="128"/>
+                                <TableColumn fx:id="cotSoThanhVien" text="Số nhân&#10;khẩu"
                                              prefWidth="65"
                                              styleClass="cot-so"/>
                                 <TableColumn fx:id="cotNgayChuyenDen" text="Ngày chuyển&#10;đến"
@@ -223,20 +223,18 @@
         <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
             <Region HBox.hgrow="ALWAYS"/>
             <KhungNut fx:id="khungSua">
-                <Button fx:id="nutSua" text="Sửa" onAction="#suaHo"
+                <Button fx:id="nutSua" text="Sửa thông tin hộ" onAction="#suaHo"
                         minWidth="-Infinity"/>
             </KhungNut>
             <KhungNut fx:id="khungChuyenDi">
-                <Button fx:id="nutChuyenDi" text="Đánh dấu chuyển đi" onAction="#chuyenDiHo"
+                <Button fx:id="nutChuyenDi" text="Ghi nhận chuyển đi" onAction="#chuyenDiHo"
                         styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
             </KhungNut>
             <Button fx:id="nutMoForm" text="Thêm hộ gia đình" onAction="#moFormThem"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
         <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
-            <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <Button text="Hủy" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu hộ gia đình" onAction="#luu"

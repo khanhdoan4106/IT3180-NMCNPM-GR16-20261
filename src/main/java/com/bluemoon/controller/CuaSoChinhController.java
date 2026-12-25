@@ -28,6 +28,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
 
 /**
  * Cửa sổ chính ({@code cua-so-chinh.fxml}): dựng menu trái từ
@@ -160,6 +161,9 @@ public class CuaSoChinhController {
             Button nut = new Button(manHinh.getTen());
             nut.getStyleClass().add("nut-menu");
             nut.setGraphic(hinhMuc(manHinh));
+            // Tên dài xuống dòng, không bị cắt ở mép menu.
+            nut.setWrapText(true);
+            nut.setTextAlignment(TextAlignment.LEFT);
             if (nhom != null) {
                 nut.getStyleClass().add(nhom.getLopKieu());
             }

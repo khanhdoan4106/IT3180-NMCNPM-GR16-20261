@@ -590,7 +590,7 @@ public class NhanKhauDaoJdbc implements NhanKhauDao {
                 }
                 if (tenChuHoMoi == null) {
                     throw new IllegalArgumentException(
-                            "Thành viên được chọn không còn ở trong hộ.");
+                            "Người được chọn không còn ở trong hộ.");
                 }
 
                 capNhatChuHoCu(kn, chuHoCuId, yc);

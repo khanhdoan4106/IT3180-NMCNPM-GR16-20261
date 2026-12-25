@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.dao.LoaiLoiCsdl;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -119,7 +120,7 @@ class CauChuTest {
         assertEquals(Set.of(), lap,
                 "“Vui lòng” lặp trong một thông báo");
         assertEquals(Set.of(), viPham("(?i)phần mềm"), "dùng “Hệ thống”");
-        assertEquals(Set.of(), viPham("(?i)chưa đóng|cần đóng"),
+        assertEquals(Set.of(), viPham("(?i)chưa đóng(?! góp)|cần đóng"),
                 "tiền thì “nộp”, “đóng” chỉ dùng cho khoản và hộp thoại");
         assertEquals(Set.of(), viPham("\\\\\"\\p{L}"), "dùng “ ”");
         assertEquals(Set.of(), viPham("(?<![\\w-\\[])\\d+-\\d+(?![\\w-])"),
@@ -143,6 +144,25 @@ class CauChuTest {
                 + "|Ai có trong báo cáo|Hộ nào có trong danh sách)$"));
         assertEquals(Set.of(), viPham("(?i)nợ tháng trước|\\(kỳ "
                 + "|người phụ trách máy"));
+    }
+
+    /** Từ khó hiểu hoặc hai nghĩa đã thay thì không quay lại. */
+    @Test
+    void khongDungTuNoiBo() throws IOException {
+        Set<String> thuHo = viPham("(?i)thu hộ");
+        // Tên lưu trong khoan_phi, chỉ để đối chiếu với CSDL đang chạy.
+        for (LoaiDichVuThuHo dichVu : LoaiDichVuThuHo.values()) {
+            assertTrue(thuHo.remove(dichVu.getTenKhoanThu()));
+        }
+        assertEquals(Set.of(), thuHo, "dùng “tiền điện, nước, internet”");
+        assertEquals(Set.of(), viPham("(?i)tiền gốc|số gốc"),
+                "dùng “số tiền ban đầu”");
+        assertEquals(Set.of(), viPham("(?i)đánh dấu"),
+                "dùng “ghi nhận chuyển đi”");
+        assertEquals(Set.of(), viPham("(?i)tùy tâm"),
+                "dùng “hộ tự chọn mức đóng góp”");
+        assertEquals(Set.of(), viPham("(?i)thành viên"),
+                "dùng “nhân khẩu”");
     }
 
     /**

@@ -10,6 +10,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -83,9 +84,9 @@
                     <VBox styleClass="dau-chi-tiet">
                         <Label fx:id="tieuDeChiTiet" styleClass="ten-chi-tiet"
                                wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="moTaChiTiet" styleClass="chu-goi-y"
-                               wrapText="true" minHeight="-Infinity"/>
                     </VBox>
+                    <GridPane fx:id="luoiChiTiet"
+                              styleClass="luoi-chi-tiet"/>
                     <TextArea fx:id="oChiTiet" editable="false"
                               wrapText="true" prefRowCount="5"
                               minHeight="120" styleClass="chi-doc"

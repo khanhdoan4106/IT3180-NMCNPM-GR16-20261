@@ -22,6 +22,7 @@ import com.bluemoon.service.PhieuThuService;
 import com.bluemoon.util.DinhDangTien;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.KhungNut;
 import com.bluemoon.util.LoiDuoiO;
 import com.bluemoon.util.MotBuoc;
 import com.bluemoon.util.Ngay;
@@ -42,6 +43,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -85,7 +87,7 @@ public class DongGopController {
     @FXML
     private Label nhanTongThu;
     @FXML
-    private Label nhanCanLam;
+    private KhungNut khungLuu;
     @FXML
     private Button nutLuu;
     @FXML
@@ -128,7 +130,6 @@ public class DongGopController {
         thongBaoThanhCong.managedProperty()
                 .bind(thongBaoThanhCong.visibleProperty());
         InBienLai.ganHang(hangThongBao, nutInBienLai);
-        nhanCanLam.managedProperty().bind(nhanCanLam.visibleProperty());
         lblKhongCoQuy.managedProperty().bind(lblKhongCoQuy.visibleProperty());
         OChonHo.gan(oHo, HoGiaDinh::maCanHo, HoGiaDinh::tenChuHo);
         oHo.valueProperty().addListener((o, cu, moi) -> {
@@ -229,9 +230,10 @@ public class DongGopController {
             Label ten = new Label(quy.ten());
             ten.setWrapText(true);
             ten.setMinHeight(Region.USE_PREF_SIZE);
-            Label moTa = new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
-                    + Ngay.dinhDang(quy.denNgay()) + ", mức đóng góp "
-                    + mucDong(quy));
+            ten.setTooltip(new Tooltip("Thời gian thu: "
+                    + Ngay.dinhDang(quy.tuNgay()) + " – "
+                    + Ngay.dinhDang(quy.denNgay())));
+            Label moTa = new Label("Mức đóng góp: " + mucDong(quy));
             moTa.getStyleClass().add("chu-goi-y");
             moTa.setWrapText(true);
             moTa.setMinHeight(Region.USE_PREF_SIZE);
@@ -266,7 +268,7 @@ public class DongGopController {
             TrangThaiDongGop tt = daGhi.getOrDefault(quy.id(),
                     TrangThaiDongGop.CHUA_THU);
             nhan.setText(tt.chuaThu() || tt.khongDong() ? tt.getNhan()
-                    : tt.getNhan() + " " + SoTien.dinhDangDong(tt.tong()));
+                    : SoTien.dinhDangDong(tt.tong()));
             // Nhãn bo tròn: đã đóng xanh, không đóng cam, chưa thu xám.
             nhan.getStyleClass().addAll("nhan-trang-thai", tt.chuaThu()
                     ? "trung-tinh" : tt.khongDong() ? "canh-bao" : "tot");
@@ -282,7 +284,7 @@ public class DongGopController {
     private static String mucDong(KhoanPhi quy) {
         return quy.cachTinh() == CachTinhPhi.CO_DINH_THEO_HO
                 && quy.donGia() != null
-                ? SoTien.dinhDangDong(quy.donGia()) + "/hộ" : "tùy tâm";
+                ? SoTien.dinhDangDong(quy.donGia()) + "/hộ" : "hộ tự chọn";
     }
 
     /**
@@ -338,8 +340,7 @@ public class DongGopController {
                 buocQuy, buocHinhThuc);
         boolean coGi = CauBaoThuPhi.daNhap(oTheoQuy.values());
         nutLuu.setDisable(!coGi);
-        nhanCanLam.setVisible(!coGi && !oTheoQuy.isEmpty());
-        nhanCanLam.setText(oHo.getValue() == null ? "Chọn hộ đóng góp."
+        khungLuu.setNhac(oHo.getValue() == null ? "Chọn hộ đóng góp."
                 : "Nhập số tiền cho ít nhất một quỹ. Ghi 0 nếu hộ không đóng "
                 + "góp.");
     }
@@ -461,6 +462,7 @@ public class DongGopController {
     /** Chưa in được thì giữ nút để bấm in lại. */
     private void chuaInDuoc(String cau) {
         hienLoi(cau);
+        thongBaoThanhCong.setVisible(true);
         nutInBienLai.setVisible(true);
     }
 

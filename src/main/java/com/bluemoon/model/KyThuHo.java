@@ -6,7 +6,7 @@ import java.time.YearMonth;
 /**
  * Một kỳ thu hộ đã nhập của một dịch vụ (US-025).
  *
- * @param tenKhoan tên khoản thu, vd "Thu hộ tiền điện"
+ * @param tenKhoan tên khoản thu, vd "Tiền điện"
  * @param ky tháng phải nộp
  * @param soHo số hộ có khoản
  * @param tongTien tổng tiền phải nộp

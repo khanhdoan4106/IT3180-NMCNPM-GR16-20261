@@ -72,6 +72,37 @@ class BieuDoVeTest {
         });
     }
 
+    /** Nhãn phần trăm đứng ngoài đường, dốc lên, dốc xuống, gãy khúc. */
+    @Test
+    void nhanPhanTramKhongBiDuongChayQua() throws Exception {
+        GiaoDienThu.chay(() -> {
+            double[][] cac = {{95, 90, 82, 70, 60, 40},
+                {40, 60, 70, 82, 90, 95}, {100, 20, 100, 20, 100, 20},
+                {90, 88, 91, 35, 89, 92}, {82, 82, 69, 100, 0, 50},
+                {100, 100, 100, 100, 100, 12}};
+            for (double rong : new double[] {300, 420, 600}) {
+                for (double[] so : cac) {
+                    BieuDoDuong duong = new BieuDoDuong();
+                    duong.setGhiMoiSo(true);
+                    duong.setTran(100);
+                    duong.setDinhDang(s -> Math.round(s) + "%");
+                    java.util.List<MocBieuDo> moc =
+                            new java.util.ArrayList<>();
+                    for (int i = 0; i < so.length; i++) {
+                        moc.add(moc("T" + i, so[i]));
+                    }
+                    duong.datMoc(moc);
+                    new javafx.scene.Scene(new javafx.scene.Group(duong));
+                    duong.resize(rong, 200);
+                    duong.layout();
+                    assertEquals(0, duong.soChuBiCat(), rong + " "
+                            + Arrays.toString(so));
+                }
+            }
+            return null;
+        });
+    }
+
     @Test
     void soTrenBieuDoLuonMotChuSoLe() {
         assertEquals("1,0", BieuDoThanhNgang.so(1));
@@ -110,7 +141,7 @@ class BieuDoVeTest {
             chinh.getStyleClass().add("nut-chinh");
             GiaoDienChung.hinhNutChinh(chinh);
             assertNotNull(chinh.getGraphic());
-            Button phu = new Button("Thu tất cả");
+            Button phu = new Button("Thu tất cả khoản còn nợ");
             GiaoDienChung.hinhNutChinh(phu);
             assertNull(phu.getGraphic());
             return null;

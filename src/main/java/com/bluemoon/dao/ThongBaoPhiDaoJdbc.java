@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.DongThongBaoPhi;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -114,7 +115,8 @@ public class ThongBaoPhiDaoJdbc implements ThongBaoPhiDao {
         return new DongThongBaoPhi(
                 kq.getInt("id"),
                 YearMonth.from(thang),
-                kq.getString("ten_khoan"),
+                LoaiDichVuThuHo.tenHienThi(
+                            kq.getString("ten_khoan")),
                 kq.getBigDecimal("dien_tich"),
                 kq.getBigDecimal("don_gia"),
                 kq.getBigDecimal("so_tien"),

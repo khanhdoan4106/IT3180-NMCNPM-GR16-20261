@@ -32,6 +32,13 @@ class InAnTest {
     }
 
     @Test
+    void huyLuuTepThiKhongBaoLoiMayInGiayThiCoBao() {
+        assertTrue(InAn.inRaTep("Microsoft Print to PDF"));
+        assertTrue(InAn.inRaTep("Microsoft XPS Document Writer"));
+        assertFalse(InAn.inRaTep("Canon LBP2900"));
+    }
+
+    @Test
     void cauBaoNeuCaHaiKhaNang() {
         assertEquals("Chưa in được. Vui lòng kiểm tra máy in rồi thử lại, hoặc "
                 + "bỏ qua thông báo này nếu bạn đã hủy lệnh "

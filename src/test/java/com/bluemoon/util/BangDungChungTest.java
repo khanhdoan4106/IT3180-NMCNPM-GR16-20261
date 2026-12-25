@@ -33,7 +33,7 @@ class BangDungChungTest {
             "Tổng tiền", "Tiền chung cư",
             "Tổng nợ", "Tổng tiền nợ", "Tiền gốc", "Đơn giá",
             "Mức thu /\nĐơn giá", "Tổng phải nộp", "Nợ các tháng trước",
-            "Phát sinh trong tháng", "Trong đó thu hộ");
+            "Còn nợ trong tháng", "Trong đó tiền điện,\nnước, internet");
 
     @Test
     void cauBangTrongPhanBietChuaCoVaKhongTimThay() {
@@ -120,8 +120,8 @@ class BangDungChungTest {
                 "/com/bluemoon/view/bao-cao-thu.fxml")) {
             String man = new String(tep.readAllBytes(),
                     StandardCharsets.UTF_8);
-            assertTrue(man.contains("gồm cả thu hộ"));
-            assertTrue(man.contains("thu hộ được tách thành mục riêng."));
+            assertTrue(man.contains("gồm cả tiền điện, nước, internet"));
+            assertTrue(man.contains("internet được tách thành mục riêng."));
         }
     }
 

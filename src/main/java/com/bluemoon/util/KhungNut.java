@@ -3,7 +3,7 @@ package com.bluemoon.util;
 import java.util.function.Function;
 import javafx.collections.ListChangeListener;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBase;
 import javafx.scene.control.TableView;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;
@@ -20,7 +20,7 @@ public class KhungNut extends StackPane {
 
     private final Tooltip chu = new Tooltip();
     private String nhac = "";
-    private Button nut;
+    private ButtonBase nut;
 
     /** Tạo khung trống; FXML thêm nút sau. */
     public KhungNut() {
@@ -30,7 +30,7 @@ public class KhungNut extends StackPane {
         managedProperty().bind(visibleProperty());
         getChildren().addListener((ListChangeListener<Node>) c -> {
             if (nut == null && !getChildren().isEmpty()) {
-                nut = (Button) getChildren().get(0);
+                nut = (ButtonBase) getChildren().get(0);
                 visibleProperty().bind(nut.visibleProperty());
                 nut.disabledProperty().addListener(o -> capNhat());
                 capNhat();

@@ -97,7 +97,7 @@ class ThuHoDaoJdbcIT {
                 new ThuHoDao.KhoaThuHo(hoA0601, LoaiDichVuThuHo.INTERNET)));
 
         List<KyThuHo> cacKy = service.cacKyDaNhap();
-        assertEquals("Thu hộ tiền điện", cacKy.get(0).tenKhoan());
+        assertEquals("Tiền điện", cacKy.get(0).tenKhoan());
         assertEquals(KY_12, cacKy.get(0).ky());
         assertEquals(6, cacKy.stream().mapToInt(KyThuHo::soHo).sum());
         assertEquals(0, kq.tongTien().compareTo(cacKy.stream()

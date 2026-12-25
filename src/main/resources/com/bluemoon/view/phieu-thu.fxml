@@ -49,9 +49,6 @@
             <Button fx:id="nutXemThem" text="Xem thêm" onAction="#xemThem"
                     minWidth="-Infinity" visible="false"/>
         </FlowPane>
-        <Label fx:id="nhanThangMoSan" styleClass="phan, cau-ghi-chu"
-               wrapText="true" minHeight="-Infinity" maxWidth="Infinity"
-               visible="false"/>
         <ScrollPane fx:id="cuonTrang" styleClass="cuon-form"
                     fitToWidth="true" fitToHeight="true"
                     hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
@@ -68,12 +65,12 @@
                                          prefWidth="84"
                                          styleClass="cot-ma, cot-can-ho"/>
                             <TableColumn fx:id="cotHinhThuc" text="Hình thức"
-                                         prefWidth="150"/>
+                                         prefWidth="156"/>
                             <TableColumn fx:id="cotNguoiThu" text="Người thu"
                                          styleClass="cot-nhan-dien"
                                          prefWidth="180" minWidth="100"/>
                             <TableColumn fx:id="cotTrangThai"
-                                         text="Trạng thái" prefWidth="144"/>
+                                         text="Trạng thái" prefWidth="154"/>
                             <TableColumn fx:id="cotTong" text="Tổng tiền"
                                          styleClass="cot-so, cot-tien"
                                          prefWidth="142"/>
@@ -104,7 +101,7 @@
                             <columns>
                                 <TableColumn fx:id="cotKhoan" text="Khoản thu"
                                              styleClass="cot-nhan-dien"
-                                             prefWidth="420" minWidth="130"/>
+                                             prefWidth="420" minWidth="120"/>
                                 <TableColumn fx:id="cotSoTien" text="Số tiền"
                                              styleClass="cot-so, cot-tien"
                                              prefWidth="142"/>

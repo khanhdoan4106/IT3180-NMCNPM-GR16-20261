@@ -160,7 +160,7 @@ class NhanKhauDaoJdbcIT {
                 () -> dao.doiChuHo(new YeuCauDoiChuHo(
                         hoId, daDiId, true, null), quanTri));
 
-        assertEquals("Thành viên được chọn không còn ở trong hộ.",
+        assertEquals("Người được chọn không còn ở trong hộ.",
                 loi.getMessage());
         NhanKhau chuHo = dao.layDanhSachTheoHo(hoId).stream()
                 .filter(nk -> "CHU_HO".equals(nk.quanHe()))

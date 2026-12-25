@@ -32,7 +32,7 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <HBox styleClass="phan, dau, nhat" alignment="TOP_LEFT">
-            <Label text="Loại *" styleClass="nhan-truong, nhan-ngang-o"
+            <Label text="Loại cư trú *" styleClass="nhan-truong, nhan-ngang-o"
                    minWidth="-Infinity"/>
             <ComboBox fx:id="oLoai" minWidth="-Infinity"/>
             <Label text="Ngày báo cáo *"
@@ -64,7 +64,7 @@
                              prefWidth="140" minWidth="140" maxWidth="140"
                              styleClass="cot-du-chu"/>
                 <TableColumn fx:id="cotCanHo" text="Căn hộ"
-                             prefWidth="84"
+                             prefWidth="84" minWidth="84"
                              styleClass="cot-ma, cot-can-ho"/>
                 <TableColumn fx:id="cotThuongTru" styleClass="cot-gian" text="Nơi thường trú"
                              prefWidth="185" minWidth="130" visible="false"/>

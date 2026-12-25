@@ -17,6 +17,8 @@ import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.KhungNut;
+import com.bluemoon.util.LuoiThongTin;
+import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanHinh;
 import com.bluemoon.util.NhanTrangThai;
 import java.math.BigDecimal;
@@ -45,6 +47,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
@@ -114,7 +117,6 @@ public class BienLaiController {
     @FXML private KhungNut khungHuy;
     @FXML private Label thongBaoLoi;
     @FXML private Label thongBaoThanhCong;
-    @FXML private Label nhanThangMoSan;
 
     /** Tháng do phần mềm mở sẵn; người dùng đã chọn tháng thì thôi. */
     private boolean tuMoThang = true;
@@ -143,7 +145,7 @@ public class BienLaiController {
     @FXML
     private void initialize() {
         for (Label nhan : List.of(thongBaoLoi, thongBaoThanhCong,
-                moTaPhieuDaHuy, nhanThangMoSan)) {
+                moTaPhieuDaHuy)) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
         nutXemThem.managedProperty().bind(nutXemThem.visibleProperty());
@@ -164,7 +166,7 @@ public class BienLaiController {
         chonThang.valueProperty().addListener((o, cu, moi) -> {
             if (!dangDat) {
                 tuMoThang = false;
-                nhanThangMoSan.setVisible(false);
+                chonThang.setTooltip(null);
             }
             loc();
         });
@@ -212,8 +214,11 @@ public class BienLaiController {
         // khung chi tiết, phiếu hủy thì ghi luôn dưới số.
         bangKhoan.minHeightProperty().bind(bangKhoan.prefHeightProperty());
         CotBang.haiDong(cotSo, phieu -> (phieu.daHuy()
-                && !cotTrangThai.isVisible() ? DA_HUY + ", " : "")
-                + NGAY_GIO.format(phieu.thoiDiem()));
+                && !cotTrangThai.isVisible()
+                // Cột hẹp không đủ chỗ cho giờ, giờ có ở phần chi tiết.
+                ? DA_HUY + ", " + Ngay.dinhDang(
+                        phieu.thoiDiem().toLocalDate())
+                : NGAY_GIO.format(phieu.thoiDiem())));
         // Đổi số cột thì dòng phụ hiện hoặc ẩn theo ở mọi dòng.
         cotTrangThai.visibleProperty().addListener(o -> bangPhieu.refresh());
         NhanHinh.gan(cotHinhThuc);
@@ -264,8 +269,7 @@ public class BienLaiController {
                     : chonThang.getValue();
             List<YearMonth> cacThang = bienLai.cacThangChonDuoc(hienTai);
             String cau = tuMoThang ? cauThangMoSan(hienTai, dangChon) : "";
-            nhanThangMoSan.setText(cau);
-            nhanThangMoSan.setVisible(!cau.isEmpty());
+            chonThang.setTooltip(cau.isEmpty() ? null : new Tooltip(cau));
             dangDat = true;
             GiaoDienChung.napMuc(chonThang, null, cacThang, dangChon);
         } catch (LoiCsdl | LoiKhongCoQuyen e) {
@@ -380,7 +384,7 @@ public class BienLaiController {
         }
         hienSoPhieu(phieu);
         tongPhieu.setText(tien(phieu.tongTien()));
-        hienLuoiChiTiet(phieu);
+        LuoiThongTin.hien(luoiChiTiet, chiTiet(phieu));
         moTaPhieuDaHuy.setVisible(phieu.daHuy());
         moTaPhieuDaHuy.setText(phieu.daHuy()
                 ? "Phiếu đã hủy. " + moTaHuy(phieu) : "");
@@ -392,25 +396,6 @@ public class BienLaiController {
             bangKhoan.getItems().clear();
             CotBang.chuaTaiDuoc(bangKhoan);
             hienLoi(e.getMessage());
-        }
-    }
-
-    private void hienLuoiChiTiet(BienLai phieu) {
-        luoiChiTiet.getChildren().clear();
-        int o = 0;
-        for (Map.Entry<String, String> muc : chiTiet(phieu).entrySet()) {
-            Label ten = new Label(muc.getKey());
-            ten.getStyleClass().add("chu-phu");
-            Label giaTri = "Hình thức".equals(muc.getKey())
-                    ? NhanHinh.tao(muc.getValue())
-                    : new Label(muc.getValue());
-            giaTri.getStyleClass().add("gia-tri-chi-xem");
-            giaTri.setWrapText(true);
-            giaTri.setMinHeight(Region.USE_PREF_SIZE);
-            VBox khoi = new VBox(ten, giaTri);
-            boolean caHang = "Ghi chú".equals(muc.getKey());
-            luoiChiTiet.add(khoi, o % 2, o / 2, caHang ? 2 : 1, 1);
-            o++;
         }
     }
 

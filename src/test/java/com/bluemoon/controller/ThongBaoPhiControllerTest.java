@@ -60,11 +60,12 @@ class ThongBaoPhiControllerTest {
 
     @Test
     void khoanDaSuaTienGhiSoGoc() {
-        assertEquals("68,50 m² × 7.000 đ\nĐã điều chỉnh, số gốc 479.500 đ",
+        assertEquals("68,50 m² × 7.000 đ\n"
+                + "Đã điều chỉnh, số tiền ban đầu là 479.500 đ",
                 ThongBaoPhiController.chiTietTinh(khoan(12, "100000",
                         CachTinhPhi.THEO_DIEN_TICH)));
         assertEquals("Theo hóa đơn của nhà cung cấp\n"
-                + "Đã điều chỉnh, số gốc 479.500 đ",
+                + "Đã điều chỉnh, số tiền ban đầu là 479.500 đ",
                 ThongBaoPhiController.chiTietTinh(khoan(11, "0",
                         CachTinhPhi.THU_HO)));
         assertEquals("68,50 m² × 7.000 đ", ThongBaoPhiController.chiTietTinh(

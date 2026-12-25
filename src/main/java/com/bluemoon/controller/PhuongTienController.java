@@ -57,9 +57,6 @@ import javafx.scene.layout.VBox;
 public class PhuongTienController {
 
     private static final String TIEU_DE_THEM = "Đăng ký phương tiện";
-    private static final String MO_TA_THEM = "Đang đăng ký xe mới.";
-    private static final String MO_TA_SUA =
-            "Các tháng đã chốt giữ nguyên số tiền.";
 
     private final HoGiaDinhService hoService;
     private final PhuongTienService ptService;
@@ -68,7 +65,6 @@ public class PhuongTienController {
     @FXML private Label thongBaoThanhCong;
     @FXML private ScrollPane cuonTrang;
     @FXML private Label tieuDeForm;
-    @FXML private Label moTaForm;
     @FXML private HBox ketForm;
     @FXML private HBox ketDanhSach;
     @FXML private VBox khungForm;
@@ -406,7 +402,7 @@ public class PhuongTienController {
         Dialog<LocalDate> hopThoai = new Dialog<>();
         hopThoai.setTitle("Ngừng gửi phương tiện – " + xe.bienSo());
         ButtonType nutXacNhan = new ButtonType(
-                "Ngừng gửi", ButtonBar.ButtonData.OK_DONE);
+                "Ngừng gửi xe", ButtonBar.ButtonData.OK_DONE);
         ButtonType nutHuy = new ButtonType(
                 "Hủy", ButtonBar.ButtonData.CANCEL_CLOSE);
         hopThoai.getDialogPane().getButtonTypes().addAll(
@@ -471,7 +467,6 @@ public class PhuongTienController {
         tieuDeForm.setText(sua
                 ? "Sửa phương tiện của hộ " + xe.maCanHo()
                 : TIEU_DE_THEM);
-        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu phương tiện");
         oHoGiaDinh.setDisable(sua);
     }

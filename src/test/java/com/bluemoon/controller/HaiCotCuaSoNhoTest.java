@@ -129,7 +129,7 @@ class HaiCotCuaSoNhoTest {
                     .stream().filter(Node::isVisible)
                     .map(n -> ((Label) n).getText()).toList());
             // Số đã ẩn ở bảng thì ghi dưới dòng tổng.
-            assertEquals("Phải thu 1.000 đ, đã thu 500 đ (50%)",
+            assertEquals("Phải thu: 1.000 đ\nĐã thu: 500 đ (50%)",
                     ((Label) o.get("nhanTongPhu")).getText());
             ScrollPane cuon = (ScrollPane) o.get("cuonTrang");
             assertTrue(tong.localToScene(tong.getBoundsInLocal()).getMaxY()

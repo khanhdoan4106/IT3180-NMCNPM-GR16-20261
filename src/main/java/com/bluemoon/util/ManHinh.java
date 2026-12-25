@@ -54,8 +54,8 @@ public enum ManHinh {
     CHOT_CONG_NO("Chốt công nợ", NhomMenu.KHOAN_THU, "chot-cong-no.fxml",
             VaiTro.QUAN_TRI, VaiTro.THU_QUY),
     // US-025 (v2.0). Thủ quỹ thu được khoản thu hộ nhưng không nhập (AC-116)
-    NHAP_THU_HO("Nhập thu hộ", NhomMenu.KHOAN_THU, "nhap-thu-ho.fxml",
-            VaiTro.QUAN_TRI),
+    NHAP_THU_HO("Nhập tiền điện, nước, internet", NhomMenu.KHOAN_THU,
+            "nhap-thu-ho.fxml", VaiTro.QUAN_TRI),
     // US-015
     THONG_BAO_PHI("Thông báo phí", NhomMenu.KHOAN_THU, "thong-bao-phi.fxml",
             VaiTro.QUAN_TRI),

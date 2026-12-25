@@ -469,7 +469,8 @@ class ChotCongNoServiceTest {
         assertEquals(1, sau.nguoiSua());
         assertEquals("Giảm phí", sau.ghiChu());
         assertEquals("Hộ A-101 – Phí dịch vụ (11/2026) | "
-                + "Sửa số tiền từ 362.500 đ thành 300.000 đ (gốc 362.500 đ); "
+                + "Sửa số tiền từ 362.500 đ thành 300.000 đ (số tiền "
+                + "ban đầu 362.500 đ); "
                 + "ghi chú: Giảm phí", phaiNopDao.nhatKy.get(1));
     }
 
@@ -652,6 +653,12 @@ class ChotCongNoServiceTest {
         public boolean suaHo(com.bluemoon.model.YeuCauSuaHo yeuCau,
                 NguoiDung nguoiDung) {
             throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public boolean doiNgayDenTruocNgaySinhChuHo(int hoId,
+                LocalDate ngayMoi) {
+            return false;
         }
 
         @Override

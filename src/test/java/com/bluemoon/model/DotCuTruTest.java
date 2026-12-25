@@ -42,7 +42,7 @@ class DotCuTruTest {
                 dot(1, "TAM_VANG", -3, 5, true).conLai(NAY));
         assertEquals("Hết hôm nay",
                 dot(1, "TAM_VANG", -3, 0, true).conLai(NAY));
-        assertEquals("Hết hạn 3 ngày",
+        assertEquals("Đã hết hạn 3 ngày",
                 dot(1, "TAM_VANG", -9, -3, true).conLai(NAY));
         assertEquals("6 ngày nữa",
                 dot(1, "TAM_VANG", 6, 9, true).conLai(NAY));

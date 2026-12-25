@@ -13,8 +13,11 @@ import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.KhungNut;
+import com.bluemoon.util.LuoiThongTin;
 import com.bluemoon.util.NhanTrangThai;
-import java.util.Locale;
+import com.bluemoon.util.ThanhCongNoi;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import javafx.application.Platform;
@@ -28,6 +31,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -72,7 +76,7 @@ public class QuanLyTaiKhoanController {
     @FXML
     private Label tenChiTiet;
     @FXML
-    private Label moTaChiTiet;
+    private GridPane luoiChiTiet;
     @FXML
     private ComboBox<VaiTro> vaiTroMoi;
     @FXML
@@ -258,11 +262,11 @@ public class QuanLyTaiKhoanController {
         khungChiTiet.setVisible(!khongChon);
         if (!khongChon) {
             tenChiTiet.setText(tk.hoTen());
-            moTaChiTiet.setText(tk.tenDangNhap() + ", "
-                    + trangThai(tk).toLowerCase(Locale.ROOT)
-                    + (tk.soDienThoai() == null
-                            || tk.soDienThoai().isBlank() ? ""
-                            : ", điện thoại " + tk.soDienThoai()));
+            Map<String, String> cacO = new LinkedHashMap<>();
+            cacO.put("Tên đăng nhập", tk.tenDangNhap());
+            cacO.put("Trạng thái", trangThai(tk));
+            cacO.put("Số điện thoại", tk.soDienThoai());
+            LuoiThongTin.hien(luoiChiTiet, cacO);
         }
         boolean tat = khongChon || laToi;
         vaiTroMoi.setDisable(tat);
@@ -325,7 +329,12 @@ public class QuanLyTaiKhoanController {
     }
 
     private void hienThongBao(String cau, String kieu) {
-        thongBao.getStyleClass().removeAll(KIEU_LOI, KIEU_THANH_CONG);
+        if (KIEU_THANH_CONG.equals(kieu)) {
+            thongBao.setVisible(false);
+            ThanhCongNoi.bao(thongBao, cau);
+            return;
+        }
+        thongBao.getStyleClass().remove(kieu);
         thongBao.getStyleClass().add(kieu);
         thongBao.setText(cau);
         thongBao.setVisible(true);

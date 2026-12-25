@@ -56,7 +56,7 @@
                         <Label text="Tôi đã thu hôm nay" styleClass="chu-phu"
                                wrapText="true" minHeight="-Infinity"/>
                         <NutGiaiThich tieuDe="Tôi đã thu hôm nay"
-                                      noiDung="Cộng các phiếu bạn lập hôm nay, trừ phiếu đã hủy.&#10;Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và thu hộ.&#10;Dùng để đối chiếu với tiền bạn đang giữ."/>
+                                      noiDung="Cộng các phiếu bạn lập hôm nay, trừ phiếu đã hủy.&#10;Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và tiền điện, nước, internet.&#10;Dùng để đối chiếu với tiền bạn đang giữ."/>
                     </HBox>
                     <Label fx:id="toiThuHomNay" styleClass="so-lon"
                            minWidth="-Infinity"/>
@@ -98,11 +98,11 @@
                         </StackPane>
                         <Label text="Đã thu tháng này" styleClass="chu-phu"
                                wrapText="true" minHeight="-Infinity"/>
+                        <NutGiaiThich fx:id="giaiThichDaThu"
+                                      tieuDe="Đã thu tháng này"/>
                     </HBox>
                     <Label fx:id="tongThuThang" styleClass="so-lon"
                            minWidth="-Infinity"/>
-                    <Label fx:id="thuHoThang" styleClass="chu-phu"
-                           wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <VBox fx:id="theConNo" styleClass="the-so-lieu">
                     <HBox styleClass="dau-the">
@@ -111,12 +111,12 @@
                         </StackPane>
                         <Label text="Còn nợ" styleClass="chu-phu"
                                wrapText="true" minHeight="-Infinity"/>
+                        <NutGiaiThich fx:id="giaiThichConNo"
+                                      tieuDe="Còn nợ"/>
                     </HBox>
                     <Label fx:id="tongConNo" styleClass="so-lon"
                            minWidth="-Infinity"/>
                     <Label fx:id="soHoNoLau" styleClass="chu-phu"
-                           wrapText="true" minHeight="-Infinity"/>
-                    <Label fx:id="noThuHo" styleClass="chu-phu"
                            wrapText="true" minHeight="-Infinity"/>
                 </VBox>
                 <VBox fx:id="theHoChuaDu" styleClass="the-so-lieu">
@@ -162,7 +162,7 @@
                             <TableColumn fx:id="cotChuHo" text="Chủ hộ"
                                          prefWidth="140" minWidth="110"
                                          styleClass="cot-gian"/>
-                            <TableColumn fx:id="cotSoThangNo" text="Số tháng"
+                            <TableColumn fx:id="cotSoThangNo" text="Số tháng nợ"
                                          prefWidth="80" styleClass="cot-so"/>
                             <TableColumn fx:id="cotTongNo" text="Tổng nợ"
                                          prefWidth="118"

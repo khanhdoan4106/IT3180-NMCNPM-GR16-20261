@@ -148,7 +148,7 @@ class ThuHoThongKeVaBaoCaoTest {
         Path tep = thuMuc.resolve("bao-cao-gop.xlsx");
         XuatExcel.xuatBaoCaoThu(tep, baoCao);
         List<String> tatCaO = docTatCaText(tep);
-        assertTrue(tatCaO.contains("Thu hộ"));
+        assertTrue(tatCaO.contains("Tiền điện, nước, internet"));
         assertTrue(tatCaO.contains("Tiền điện"));
         assertTrue(tatCaO.contains("Tiền nước"));
         assertTrue(tatCaO.contains("520.000 đ"));
@@ -177,7 +177,7 @@ class ThuHoThongKeVaBaoCaoTest {
         Path tep = thuMuc.resolve("chi-co-thu-ho.xlsx");
         XuatExcel.xuatBaoCaoThu(tep, baoCao);
         List<String> tatCaO = docTatCaText(tep);
-        assertTrue(tatCaO.contains("Thu hộ"));
+        assertTrue(tatCaO.contains("Tiền điện, nước, internet"));
         assertTrue(tatCaO.contains("Tiền internet"));
         assertTrue(tatCaO.contains("220.000 đ"));
     }

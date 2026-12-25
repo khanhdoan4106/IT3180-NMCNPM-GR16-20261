@@ -256,6 +256,11 @@ class NhanKhauControllerTest {
                     .contains("đã chuyển đi"));
             ((CheckBox) o.get("oHienDaChuyenDi")).fire();
             assertEquals(List.of(4), cacMa());
+            ((TextField) o.get("oTim")).setText("duc");
+            assertEquals(List.of(4), cacMa());
+            ((TextField) o.get("oTim")).setText("%%");
+            assertEquals(List.of(), cacMa());
+            ((TextField) o.get("oTim")).setText("minh");
             bang().getSelectionModel().select(0);
             assertTrue(nut("nutSua").isDisabled());
             assertFalse(nut("nutXem").isDisabled());
@@ -290,7 +295,7 @@ class NhanKhauControllerTest {
             assertFalse(nut("nutDoiChuHo").isDisabled());
             assertEquals("", khung.cauDangNhac());
             nut("nutMoForm").fire();
-            assertTrue(((Label) o.get("moTaForm")).getText()
+            assertTrue(((Label) o.get("tieuDeForm")).getText()
                     .contains("B0202"));
             ((TextField) o.get("oHoTen")).setText("Lý An");
             ((DatePicker) o.get("oNgaySinh")).setValue(

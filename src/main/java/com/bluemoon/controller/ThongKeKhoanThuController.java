@@ -62,10 +62,13 @@ import javafx.util.StringConverter;
 public class ThongKeKhoanThuController {
 
     /** Bảng hẹp hơn mức này thì bớt cột. */
-    private static final double BANG_HEP = 680;
+    private static final double BANG_HEP = 760;
 
     /** Bảng hộ hẹp hơn mức này thì ngày nộp ghi dưới tên chủ hộ. */
-    private static final double BANG_HO_HEP = 760;
+    private static final double BANG_HO_HEP = 820;
+
+    /** Bảng hộ rộng từ mức này thì đủ chỗ cho cột ngày nộp. */
+    private static final double DU_NGAY_NOP = 530;
 
     /** Cửa sổ nhỏ nhất: bớt tỷ lệ (bảng khoản), trạng thái (bảng hộ). */
     private static final double BANG_NHO = 450;
@@ -288,8 +291,8 @@ public class ThongKeKhoanThuController {
         if (tong == null) {
             return;
         }
-        nhanTongPhu.setText("Phải thu " + SoTien.dinhDangDong(tong.phaiThu())
-                + ", đã thu " + SoTien.dinhDangDong(tong.daThu()) + " ("
+        nhanTongPhu.setText("Phải thu: " + SoTien.dinhDangDong(tong.phaiThu())
+                + "\nĐã thu: " + SoTien.dinhDangDong(tong.daThu()) + " ("
                 + tong.tyLe() + "%)");
         List<TableColumn<TongQuanKhoanThu, ?>> hien =
                 bangKhoan.getVisibleLeafColumns();
@@ -326,10 +329,8 @@ public class ThongKeKhoanThuController {
             ketQua = service.thongKe(dong.khoanPhiId(),
                     chonThang.getValue());
             CotBang.daTai(bangHo);
-            moTaBang.setText(ketQua.soHoDaDong() + "/"
-                    + ketQua.cacHo().size() + " hộ đã nộp, thu "
-                    + SoTien.dinhDang(dong.daThu()) + "/"
-                    + SoTien.dinhDangDong(dong.phaiThu()));
+            moTaBang.setText("Số hộ đã nộp: " + ketQua.soHoDaDong() + "/"
+                    + ketQua.cacHo().size());
             hienCacHo();
         } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException loi) {
             thongBaoLoi.setText(loi.getMessage());
@@ -348,7 +349,8 @@ public class ThongKeKhoanThuController {
         cotPhaiNop.setVisible(batBuoc);
         cotTrangThai.setVisible(batBuoc && rong);
         cotDaNop.setVisible(!batBuoc || rong);
-        cotNgayNop.setVisible(!batBuoc || bangHo.getWidth() >= BANG_NHO);
+        cotNgayNop.setVisible(!batBuoc || bangHo.getWidth()
+                >= DU_NGAY_NOP);
         bangHo.refresh();
         locTrangThai.setVisible(batBuoc);
     }
@@ -389,6 +391,11 @@ public class ThongKeKhoanThuController {
 
     private static String ngay(HoThuKhoan ho) {
         return ho.daDong() ? NGAY.format(ho.ngayNop()) : "";
+    }
+
+    /** Ô ngày trong tệp Excel; hộ chưa nộp thì để trống. */
+    private static Object ngayO(HoThuKhoan ho) {
+        return ho.daDong() ? ho.ngayNop().toLocalDate() : "";
     }
 
     private static String trangThai(HoThuKhoan ho) {
@@ -473,7 +480,7 @@ public class ThongKeKhoanThuController {
                 + NGAY.format(khoan.denNgay())
                 + ". Không tính phiếu đã hủy.";
         tieuDeBang.setText(khoan.ten());
-        moTaBang.setText(batBuoc ? "" : "Đợt thu "
+        moTaBang.setText(batBuoc ? "" : "Đợt thu: "
                 + NGAY.format(khoan.tuNgay()) + " – "
                 + NGAY.format(khoan.denNgay()));
         moTaBang.setVisible(tongQuan || !batBuoc);
@@ -747,7 +754,7 @@ public class ThongKeKhoanThuController {
         List<List<Object>> ketQua = new ArrayList<>();
         for (TongQuanKhoanThu d : cacDong) {
             ketQua.add(List.of(d.tenKhoan(), d.phaiThu(), d.daThu(),
-                    d.conThieu(), d.tyLe() + "%"));
+                    d.conThieu(), new XuatExcel.TyLe(d.tyLe())));
         }
         return ketQua;
     }
@@ -769,11 +776,11 @@ public class ThongKeKhoanThuController {
             if (batBuoc) {
                 phaiNop = phaiNop.add(h.phaiNop());
                 ketQua.add(List.of(ketQua.size() + 1, h.maCanHo(),
-                        h.tenChuHo(), h.phaiNop(), h.daNop(), ngay(h),
+                        h.tenChuHo(), h.phaiNop(), h.daNop(), ngayO(h),
                         trangThai(h)));
             } else {
                 ketQua.add(List.of(ketQua.size() + 1, h.maCanHo(),
-                        h.tenChuHo(), h.daNop(), ngay(h)));
+                        h.tenChuHo(), h.daNop(), ngayO(h)));
             }
         }
         ketQua.add(batBuoc

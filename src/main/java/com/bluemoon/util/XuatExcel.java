@@ -5,12 +5,14 @@ import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.model.KhoanBaoCaoThu;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.MucThuHoBaoCao;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,16 +31,47 @@ public final class XuatExcel {
             DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter THANG =
             DateTimeFormatter.ofPattern("MM/yyyy");
-    private static final DateTimeFormatter NGAY_GIO =
-            DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
     /**
      * Dạng hiển thị ô tiền: phân nhóm nghìn, kèm " đ". Ô vẫn là số nên cộng,
      * lọc được trong Excel; dấu phân nhóm theo vùng của máy mở tệp.
      */
     static final String DANG_TIEN = "#,##0\" đ\"";
 
+    private static final String DANG_NGAY = "dd/MM/yyyy";
+    private static final String DANG_NGAY_GIO = "dd/MM/yyyy HH:mm";
+
+    /** Bề rộng thêm cho mỗi cột (1/256 chữ), để không hiện "####". */
+    private static final int RONG_THEM = 2 * 256;
+
+    /** Bề rộng cột lớn nhất Excel nhận. */
+    private static final int RONG_TOI_DA = 255 * 256;
+
     /** Cột "Chủ hộ", nơi đặt chữ "Tổng cộng" của báo cáo thu. */
     private static final int COT_NHAN_TONG = 2;
+
+    /**
+     * Tỷ lệ phần trăm, ghi ô kiểu số để Excel tính, xếp được.
+     *
+     * @param phanTram vd 66 cho 66%
+     */
+    public record TyLe(int phanTram) {
+    }
+
+    /** Dạng hiển thị của các ô số trong một tệp. */
+    private record Kieu(CellStyle tien, CellStyle ngay, CellStyle ngayGio,
+            CellStyle tyLe) {
+
+        static Kieu cua(Workbook wb) {
+            return new Kieu(tao(wb, DANG_TIEN), tao(wb, DANG_NGAY),
+                    tao(wb, DANG_NGAY_GIO), tao(wb, "0%"));
+        }
+
+        private static CellStyle tao(Workbook wb, String dang) {
+            CellStyle kieu = wb.createCellStyle();
+            kieu.setDataFormat(wb.createDataFormat().getFormat(dang));
+            return kieu;
+        }
+    }
 
     private XuatExcel() {
     }
@@ -53,17 +86,17 @@ public final class XuatExcel {
      */
     public static void xuatTamVang(Path duongDan, LocalDate ngay,
             List<DongBaoCaoNhanKhau> duLieu) throws IOException {
-        List<List<String>> cacDong = new ArrayList<>();
+        List<List<Object>> cacDong = new ArrayList<>();
         for (int i = 0; i < duLieu.size(); i++) {
             DongBaoCaoNhanKhau item = duLieu.get(i);
             cacDong.add(List.of(
-                    String.valueOf(i + 1),
+                    i + 1,
                     item.hoTen(),
-                    NGAY.format(item.ngaySinh()),
+                    item.ngaySinh(),
                     giaTri(item.soCccd()),
                     item.maCanHo(),
-                    NGAY.format(item.tuNgay()),
-                    NGAY.format(item.denNgay()),
+                    item.tuNgay(),
+                    item.denNgay(),
                     giaTri(item.lyDo()),
                     giaTri(item.noiDen())));
         }
@@ -83,18 +116,18 @@ public final class XuatExcel {
      */
     public static void xuatTamTru(Path duongDan, LocalDate ngay,
             List<DongBaoCaoNhanKhau> duLieu) throws IOException {
-        List<List<String>> cacDong = new ArrayList<>();
+        List<List<Object>> cacDong = new ArrayList<>();
         for (int i = 0; i < duLieu.size(); i++) {
             DongBaoCaoNhanKhau item = duLieu.get(i);
             cacDong.add(List.of(
-                    String.valueOf(i + 1),
+                    i + 1,
                     item.hoTen(),
-                    NGAY.format(item.ngaySinh()),
+                    item.ngaySinh(),
                     giaTri(item.soCccd()),
                     item.maCanHo(),
                     giaTri(item.noiThuongTru()),
-                    NGAY.format(item.tuNgay()),
-                    NGAY.format(item.denNgay()),
+                    item.tuNgay(),
+                    item.denNgay(),
                     giaTri(item.lyDo()),
                     giaTri(item.soGiay())));
         }
@@ -109,7 +142,8 @@ public final class XuatExcel {
      * Xuất báo cáo thu theo tháng gồm phần thu của chung cư và mục "Thu hộ"
      * tách riêng (US-018, AC-118), cuối tệp có mục "Đối chiếu quỹ". STT và
      * các cột tiền (kể cả dòng tổng) ghi ô kiểu số, tiền hiển thị theo
-     * {@link #DANG_TIEN}; mã căn hộ, số biên lai, ngày thu vẫn là chữ.
+     * {@link #DANG_TIEN}, ngày thu là ngày giờ; mã căn hộ, số biên lai vẫn
+     * là chữ.
      *
      * @param duongDan vị trí tệp đích
      * @param baoCao dữ liệu báo cáo thu đã tổng hợp
@@ -123,9 +157,7 @@ public final class XuatExcel {
         }
         try (Workbook wb = new XSSFWorkbook()) {
             Sheet sheet = wb.createSheet("Bao cao thu");
-            CellStyle kieuTien = wb.createCellStyle();
-            kieuTien.setDataFormat(
-                    wb.createDataFormat().getFormat(DANG_TIEN));
+            Kieu kieu = Kieu.cua(wb);
             int chiSoDong = 0;
             sheet.createRow(chiSoDong++).createCell(0).setCellValue(
                     "Báo cáo thu tháng "
@@ -141,36 +173,34 @@ public final class XuatExcel {
                 chiSoDong = ghiBang(sheet, chiSoDong, tieuDeCc,
                         duLieuBaoCaoThu(baoCao.cacKhoan(), baoCao.cacPhieu(),
                                 baoCao.tongTheoKhoan(), baoCao.tongTien()),
-                        kieuTien);
+                        kieu);
             }
 
             MucThuHoBaoCao thuHo = baoCao.thuHo();
             if (!thuHo.laRong()) {
                 chiSoDong++;
                 sheet.createRow(chiSoDong++).createCell(0)
-                        .setCellValue("Thu hộ");
+                        .setCellValue(LoaiDichVuThuHo.TEN_CHUNG);
                 List<String> tieuDeTh = tieuDeBaoCaoThu(thuHo.cacDichVu());
                 soCotToiDa = Math.max(soCotToiDa, tieuDeTh.size());
                 chiSoDong = ghiBang(sheet, chiSoDong, tieuDeTh,
                         duLieuBaoCaoThu(thuHo.cacDichVu(), thuHo.cacPhieu(),
                                 thuHo.tongTheoDichVu(), thuHo.tongTien()),
-                        kieuTien);
+                        kieu);
             }
 
             ghiDoiChieuQuy(sheet, chiSoDong + 1, baoCao.doiChieuQuy(),
-                    kieuTien);
+                    kieu);
             soCotToiDa = Math.max(soCotToiDa, COT_NHAN_TONG + 2);
 
-            for (int i = 0; i < soCotToiDa; i++) {
-                sheet.autoSizeColumn(i);
-            }
+            chinhBeRong(sheet, soCotToiDa);
             luuWorkbook(wb, duongDan);
         }
     }
 
     /** Mục "Đối chiếu quỹ" cuối tệp: nhãn và số thẳng cột dòng tổng. */
     private static void ghiDoiChieuQuy(Sheet sheet, int chiSoBatDau,
-            DoiChieuQuy quy, CellStyle kieuTien) {
+            DoiChieuQuy quy, Kieu kieu) {
         int chiSoDong = chiSoBatDau;
         sheet.createRow(chiSoDong++).createCell(0)
                 .setCellValue("Đối chiếu quỹ");
@@ -178,17 +208,18 @@ public final class XuatExcel {
                 {"Tiền mặt", quy.tienMat()},
                 {"Chuyển khoản", quy.chuyenKhoan()},
                 {"Tổng đã nhận", quy.tongDaNhan()},
-                {"Trong đó thu hộ", quy.thuHo()}};
+                {"Trong đó tiền điện, nước, internet", quy.thuHo()}};
         for (Object[] dong : cacDong) {
             Row hang = sheet.createRow(chiSoDong++);
-            ghiO(hang.createCell(COT_NHAN_TONG), dong[0], null);
-            ghiO(hang.createCell(COT_NHAN_TONG + 1), dong[1], kieuTien);
+            ghiO(hang.createCell(COT_NHAN_TONG), dong[0], kieu);
+            ghiO(hang.createCell(COT_NHAN_TONG + 1), dong[1], kieu);
         }
     }
 
     /**
      * Xuất bảng Excel dùng chung cho các báo cáo khác trong ứng dụng. Ô
-     * {@link BigDecimal} là tiền, ô {@link Integer} là số: Excel cộng được.
+     * {@link BigDecimal} là tiền, ô {@link Integer} là số, ngày và
+     * {@link TyLe} cũng là số: Excel cộng, xếp, lọc được.
      *
      * @param duongDan vị trí tệp đích
      * @param tenTrang tên trang tính
@@ -214,15 +245,11 @@ public final class XuatExcel {
         }
         try (Workbook wb = new XSSFWorkbook()) {
             Sheet sheet = wb.createSheet(tenTrang);
-            CellStyle kieuTien = wb.createCellStyle();
-            kieuTien.setDataFormat(
-                    wb.createDataFormat().getFormat(DANG_TIEN));
-            ghiBang(sheet, thongTin.size(), tieuDe, duLieu, kieuTien);
+            Kieu kieu = Kieu.cua(wb);
+            ghiBang(sheet, thongTin.size(), tieuDe, duLieu, kieu);
             // Chỉnh cột trước khi ghi các dòng thông tin, để câu dài không
             // làm cột đầu rộng theo.
-            for (int i = 0; i < tieuDe.size(); i++) {
-                sheet.autoSizeColumn(i);
-            }
+            chinhBeRong(sheet, tieuDe.size());
             for (int i = 0; i < thongTin.size(); i++) {
                 sheet.createRow(i).createCell(0)
                         .setCellValue(giaTri(thongTin.get(i)));
@@ -233,12 +260,12 @@ public final class XuatExcel {
 
     /**
      * Ghi hàng tiêu đề và các dòng dữ liệu. Ô {@link BigDecimal} là tiền:
-     * ghi số, gắn {@code kieuTien}; ô {@link Integer} ghi số nguyên; chuỗi
+     * ghi số, gắn dạng tiền; số nguyên, ngày, tỷ lệ cũng ghi số; chuỗi
      * rỗng hoặc {@code null} để ô trống; còn lại ghi chữ.
      */
     private static int ghiBang(Sheet sheet, int chiSoBatDau,
             List<String> tieuDe, List<? extends List<?>> duLieu,
-            CellStyle kieuTien) {
+            Kieu kieu) {
         int chiSoDong = chiSoBatDau;
         Row hangTieuDe = sheet.createRow(chiSoDong++);
         for (int i = 0; i < tieuDe.size(); i++) {
@@ -247,22 +274,37 @@ public final class XuatExcel {
         for (List<?> dong : duLieu) {
             Row hang = sheet.createRow(chiSoDong++);
             for (int i = 0; i < dong.size(); i++) {
-                ghiO(hang.createCell(i), dong.get(i), kieuTien);
+                ghiO(hang.createCell(i), dong.get(i), kieu);
             }
         }
         return chiSoDong;
     }
 
-    private static void ghiO(Cell o, Object giaTri, CellStyle kieuTien) {
+    private static void ghiO(Cell o, Object giaTri, Kieu kieu) {
         if (giaTri instanceof BigDecimal tien) {
             o.setCellValue(tien.doubleValue());
-            if (kieuTien != null) {
-                o.setCellStyle(kieuTien);
-            }
+            o.setCellStyle(kieu.tien());
         } else if (giaTri instanceof Integer so) {
             o.setCellValue(so);
+        } else if (giaTri instanceof TyLe tyLe) {
+            o.setCellValue(tyLe.phanTram() / 100.0);
+            o.setCellStyle(kieu.tyLe());
+        } else if (giaTri instanceof LocalDate ngay) {
+            o.setCellValue(ngay);
+            o.setCellStyle(kieu.ngay());
+        } else if (giaTri instanceof LocalDateTime luc) {
+            o.setCellValue(luc);
+            o.setCellStyle(kieu.ngayGio());
         } else if (giaTri != null && !giaTri.toString().isEmpty()) {
             o.setCellValue(giaTri.toString());
+        }
+    }
+
+    private static void chinhBeRong(Sheet sheet, int soCot) {
+        for (int i = 0; i < soCot; i++) {
+            sheet.autoSizeColumn(i);
+            sheet.setColumnWidth(i, Math.min(RONG_TOI_DA,
+                    sheet.getColumnWidth(i) + RONG_THEM));
         }
     }
 
@@ -291,7 +333,7 @@ public final class XuatExcel {
                         khoan.id(), BigDecimal.ZERO));
             }
             dong.add(phieu.tongTien());
-            dong.add(NGAY_GIO.format(phieu.thoiDiem()));
+            dong.add(phieu.thoiDiem());
             dong.add(giaTri(phieu.soBienLai()));
             // Hai cột thêm sau mẫu sổ cũ (AC-050) nên đứng cuối.
             dong.add(phieu.hinhThuc() == null ? ""

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.HinhBieuTuong?>
 <?import com.bluemoon.util.KhungNut?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
@@ -36,7 +37,7 @@
 
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <HBox styleClass="phan, dau, nhat, ngang">
-            <Label text="Tháng *" styleClass="nhan-truong" minWidth="-Infinity"/>
+            <Label text="Tháng cần chốt *" styleClass="nhan-truong" minWidth="-Infinity"/>
             <VBox spacing="4" alignment="CENTER_LEFT">
                 <ComboBox fx:id="cboThang" prefWidth="184" minWidth="-Infinity"/>
                 <Label fx:id="loiThang" styleClass="thong-bao-loi"
@@ -45,9 +46,10 @@
             <Label fx:id="nhanTrangThaiThang"
                    styleClass="nhan-trang-thai, canh-bao" visible="false"
                    minWidth="-Infinity"/>
-            <Label fx:id="lblTrangThaiThang" styleClass="chu-goi-y"
-                   wrapText="true" minHeight="-Infinity"
-                   maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="nutLuuY" visible="false" minWidth="-Infinity">
+                <graphic><HinhBieuTuong ten="CANH_BAO"/></graphic>
+            </Button>
+            <Region HBox.hgrow="ALWAYS"/>
             <NutGiaiThich fx:id="luuYChot" luuY="true"
                           tieuDe="Trước khi chốt"
                           noiDung="Hệ thống tạo khoản phải nộp của tháng cho các hộ đang ở.&#10;Hộ chuyển đến sau tháng đó và hộ chưa có diện tích không được tạo khoản.&#10;Sau khi chốt, không thể xóa khoản đã tạo, chỉ có thể sửa số tiền của khoản chưa nộp.&#10;Chốt lại chỉ bổ sung khoản còn thiếu."/>
@@ -58,7 +60,7 @@
             <HBox styleClass="phan, thap, ngang">
                 <Label text="Các tháng đã chốt" styleClass="tieu-de-khung"/>
                 <NutGiaiThich tieuDe="Các tháng đã chốt"
-                              noiDung="Sáu tháng gần nhất, cùng số liệu với biểu đồ ở “Trang chính”.&#10;Không gồm khoản thu hộ.&#10;Bấm một tháng để xem từng khoản của tháng đó."/>
+                              noiDung="Sáu tháng gần nhất, cùng số liệu với biểu đồ ở “Trang chính”.&#10;Không gồm tiền điện, nước, internet.&#10;Bấm một tháng để xem từng khoản của tháng đó."/>
             </HBox>
             <TableView fx:id="bangThang" styleClass="bam-duoc"
                        VBox.vgrow="ALWAYS">
@@ -105,7 +107,7 @@
                     <TableColumn fx:id="cotDonGia" text="Đơn giá"
                                  prefWidth="142" minWidth="142" maxWidth="142"
                                  styleClass="cot-so"/>
-                    <TableColumn fx:id="cotSoTienGoc" text="Tiền gốc"
+                    <TableColumn fx:id="cotSoTienGoc" text="Số tiền&#10;ban đầu"
                                  prefWidth="142" minWidth="142" maxWidth="142"
                                  styleClass="cot-so"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"

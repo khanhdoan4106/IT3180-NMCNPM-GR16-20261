@@ -370,7 +370,7 @@ public class PhuongTienDaoJdbc implements PhuongTienDao {
             LocalDate ngayNgung) {
         if (ngayNgung.isBefore(ngayBatDau)) {
             throw new IllegalArgumentException(
-                    "Ngày ngừng không được trước ngày bắt đầu.");
+                    "Ngày ngừng gửi không được trước ngày bắt đầu.");
         }
     }
 

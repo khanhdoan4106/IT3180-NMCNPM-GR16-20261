@@ -70,10 +70,12 @@
                            visible="false"/>
                 </VBox>
                 <VBox styleClass="o-form">
-                    <Label styleClass="nhan-truong" text="Mật khẩu mới *"/>
+                    <HBox styleClass="hang-nhan">
+                        <Label styleClass="nhan-truong" text="Mật khẩu mới *"/>
+                        <NutGiaiThich fx:id="giaiThichMatKhau"
+                                      tieuDe="Mật khẩu mới"/>
+                    </HBox>
                     <PasswordField fx:id="matKhauMoi" onAction="#doiMatKhau"/>
-                    <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
-                           wrapText="true" minHeight="-Infinity"/>
                     <Label fx:id="loiMatKhauMoi" styleClass="thong-bao-loi"
                            wrapText="true" minHeight="-Infinity"
                            visible="false"/>

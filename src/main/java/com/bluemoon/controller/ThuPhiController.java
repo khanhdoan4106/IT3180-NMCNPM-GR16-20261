@@ -2,6 +2,7 @@ package com.bluemoon.controller;
 
 import com.bluemoon.model.HoTraCuuPhi;
 import com.bluemoon.util.DieuHuong;
+import com.bluemoon.util.ThanhCongNoi;
 import javafx.fxml.FXML;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
@@ -30,6 +31,7 @@ public class ThuPhiController {
         });
         cacTab.getSelectionModel().selectedItemProperty().addListener(
                 (o, cu, moi) -> {
+                    ThanhCongNoi.an(cacTab);
                     if (moi == tabTraCuu) {
                         traCuuController.capNhat();
                     } else if (moi == tabThuKhoan) {

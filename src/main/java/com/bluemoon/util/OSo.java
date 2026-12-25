@@ -27,6 +27,7 @@ public class OSo extends HBox {
     private final Label phu = new Label();
     private final ThanhTyLe thanh = new ThanhTyLe();
     private String hinh = "";
+    private final NutGiaiThich giaiThich = new NutGiaiThich();
     private String kieu = "";
 
     /** Tạo ô trống; FXML gán tên, biểu tượng, kiểu sau. */
@@ -39,11 +40,15 @@ public class OSo extends HBox {
         phu.getStyleClass().add("dong-phu");
         phu.managedProperty().bind(phu.visibleProperty());
         thanh.managedProperty().bind(thanh.visibleProperty());
+        giaiThich.managedProperty().bind(giaiThich.visibleProperty());
+        giaiThich.setVisible(false);
+        HBox dau = new HBox(ten, giaiThich);
+        dau.getStyleClass().add("hang-nhan");
         phu.setVisible(false);
         thanh.setVisible(false);
         ten.setMinWidth(Region.USE_PREF_SIZE);
         so.setMinWidth(Region.USE_PREF_SIZE);
-        VBox chu = new VBox(ten, so, phu, thanh);
+        VBox chu = new VBox(dau, so, phu, thanh);
         chu.getStyleClass().add("chu-o-so");
         chu.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(chu, Priority.ALWAYS);
@@ -107,6 +112,17 @@ public class OSo extends HBox {
     public void setPhu(String chu) {
         phu.setText(chu);
         phu.setVisible(!chu.isEmpty());
+    }
+
+    /**
+     * Nút (?) cạnh tên ô.
+     *
+     * @param noiDung các ý, mỗi ý một dòng; rỗng thì không có nút
+     */
+    public void setGiaiThich(String noiDung) {
+        giaiThich.setTieuDe(ten.getText());
+        giaiThich.setNoiDung(noiDung);
+        giaiThich.setVisible(!noiDung.isEmpty());
     }
 
     /**
