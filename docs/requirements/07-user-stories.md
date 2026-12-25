@@ -266,8 +266,8 @@ Là Ban quản trị, tôi muốn sửa tên, thời gian, số tiền của m�
 - **AC-089:** **Giả sử** BQT chọn một khoản tự nguyện đang thu, **khi** sửa tên, từ ngày, đến ngày, số tiền cố định (hoặc bỏ số tiền cố định) hay ghi chú rồi lưu, **thì** danh mục và màn Đóng góp hiện thông tin mới.
 - **AC-090:** **Giả sử** đang sửa, **khi** tên trùng với khoản khác cùng ngày bắt đầu, hoặc đến ngày trước từ ngày, **thì** hệ thống báo đúng lỗi và không lưu.
 - **AC-091:** **Giả sử** khoản đã có đóng góp, **khi** sửa, **thì** các phiếu đã lập giữ nguyên số tiền; không cho rút đến ngày về trước ngày của phiếu gần nhất và không cho đổi từ ngày sang sau ngày của phiếu sớm nhất (chỉ tính phiếu chưa hủy).
-- **AC-092:** **Giả sử** khoản tự nguyện đang thu, **khi** BQT bấm "Đóng khoản" và xác nhận, **thì** khoản chuyển sang Đã đóng: không còn ở màn Đóng góp nhưng vẫn có trong thống kê, báo cáo; khoản đã đóng mở lại được.
-- **AC-093:** **Giả sử** sửa, đóng hoặc mở lại khoản thành công, **khi** kết thúc, **thì** hệ thống ghi một dòng nhật ký `SUA_KHOAN_TU_NGUYEN` (giá trị cũ → mới) trong cùng giao dịch. Khoản bắt buộc không sửa ở đây (đơn giá dùng chức năng sửa đơn giá hiện có).
+- **AC-092:** **Giả sử** khoản tự nguyện đang thu, **khi** BQT bấm "Ngừng thu" và xác nhận, **thì** khoản chuyển sang Đã ngừng thu: không còn ở màn Đóng góp nhưng vẫn có trong thống kê, báo cáo; khoản đã ngừng thu có thể thu trở lại.
+- **AC-093:** **Giả sử** sửa, ngừng thu hoặc thu trở lại khoản thành công, **khi** kết thúc, **thì** hệ thống ghi một dòng nhật ký `SUA_KHOAN_TU_NGUYEN` (giá trị cũ → mới) trong cùng giao dịch. Khoản bắt buộc không sửa ở đây (đơn giá dùng chức năng sửa đơn giá hiện có).
 
 ## EPIC-03: Thu phí và thanh toán
 

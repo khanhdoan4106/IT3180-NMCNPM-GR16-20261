@@ -19,7 +19,7 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
 | `SUA_SO_TIEN_PHAI_NOP` | Sửa số tiền phải nộp |
 | `TAO_KHOAN_TU_NGUYEN` | Tạo khoản thu tự nguyện |
 | `SUA_DON_GIA` | Sửa đơn giá |
-| `SUA_KHOAN_TU_NGUYEN` | Sửa, đóng, mở lại khoản thu tự nguyện |
+| `SUA_KHOAN_TU_NGUYEN` | Sửa, ngừng thu, thu trở lại khoản tự nguyện |
 | `CHOT_CONG_NO` | Chốt công nợ |
 | `THEM_HO`, `SUA_HO`, `HO_CHUYEN_DI` | Thêm/sửa/chuyển đi hộ |
 | `THEM_NHAN_KHAU`, `SUA_NHAN_KHAU`, `NHAN_KHAU_CHUYEN_DI` | Thêm/sửa/chuyển đi nhân khẩu |
@@ -195,7 +195,7 @@ UPDATE/DELETE đã có trong `database/schema.sql`.
   lai từ `bo_dem_bien_lai` (khóa dòng của năm), lưu phiếu và các dòng,
   ghi `LAP_PHIEU_THU` trên cùng Connection rồi mới commit. Đối tượng là
   "Phiếu PT-2026-00001 (hộ A-101)"; nội dung ghi từng khoản và số tiền
-  ("0 đ (không đóng)" với quỹ hộ không đóng), tổng và hình thức thanh
+  ("0 đ (không đóng góp)" với quỹ hộ không đóng góp), tổng và hình thức thanh
   toán.
 - Ghi nhật ký lỗi thì không còn phiếu, dòng nào và số biên lai không
   tăng. Integration test `PhieuThuDaoJdbcIT` kiểm tra thành công và

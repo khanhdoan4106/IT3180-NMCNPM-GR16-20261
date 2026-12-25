@@ -27,8 +27,8 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
   chỉ xem những người này.
 - Thủ quỹ xem và xuất Excel được Hộ nợ đọng (không có số điện thoại của hộ) và
   Thống kê theo khoản thu (giả định 51, 83).
-- Trang chính của Thủ quỹ: Tôi thu hôm nay, Hộ chưa nộp đủ, bảng Hộ cần thu và
-  Phiếu tôi vừa lập, bấm một dòng để mở đúng hộ, đúng phiếu (giả định 92, 93).
+- Trang chính của Thủ quỹ: Tôi đã thu hôm nay, Hộ chưa nộp đủ, bảng Hộ cần thu và
+  Phiếu tôi lập gần đây, bấm một dòng để mở đúng hộ, đúng phiếu (giả định 92, 93).
 - Trang chính của Quản trị viên: số người đang tạm vắng, tạm trú, bấm để mở danh
   sách.
 - Tạm trú, tạm vắng: mở màn là thấy các đợt của cả tòa nhà, đợt sắp hết hạn lên
@@ -106,7 +106,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
-- Danh mục khoản thu: khoản đang thu đứng trước khoản đã đóng, mở màn chọn sẵn
+- Danh mục khoản thu: khoản đang thu đứng trước khoản đã ngừng thu, mở màn chọn sẵn
   khoản đang thu đầu tiên.
 - Báo cáo thu, Thông báo phí: không có gì để xuất hoặc in thì nút tắt.
 - Nhân khẩu: số CCCD, ngày sinh luôn hiện đủ.
@@ -247,6 +247,11 @@ CSDL.
 
 ### Thay đổi
 
+- Khoản tự nguyện: "Ngừng thu", "Thu trở lại" thay cho "Đóng khoản", "Mở lại
+  khoản"; trạng thái là "Đã ngừng thu".
+- Lỗi máy chủ dữ liệu chỉ nói chuyện gì xảy ra và việc cần làm; tên tệp, câu lệnh,
+  mã lỗi nằm trong mục "Chi tiết kỹ thuật" thu gọn (`ChiTietKyThuat`).
+- Đánh dấu hộ chuyển đi: hộp xác nhận nhắc số xe đang gửi cũng sẽ ngừng gửi.
 - Câu chữ toàn ứng dụng theo một quy ước: tiền thì "nộp", "còn nợ"; tên nút, tên màn
   trong “ ”; hộp hỏi, lỗi, bảng trống nói rõ hậu quả và việc cần làm (`CauChuTest`).
   Thông báo phí ghi "Tổng phải nộp".

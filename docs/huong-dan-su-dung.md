@@ -75,14 +75,14 @@ Menu bên trái chỉ hiện những việc bạn được làm:
 
 Trang chính của Thủ quỹ là bảng công việc trong ngày:
 
-- **Tôi thu hôm nay:** tiền trên các phiếu bạn lập hôm nay, trừ phiếu đã hủy,
+- **Tôi đã thu hôm nay:** tiền trên các phiếu bạn lập hôm nay, trừ phiếu đã hủy,
   tách tiền mặt và chuyển khoản. Gồm cả quỹ tự nguyện và thu hộ, để đối chiếu
   với tiền bạn đang giữ.
 - **Hộ chưa nộp đủ:** ở tháng đã chốt gần nhất, bao nhiêu hộ còn khoản chưa
   đóng. Bấm thẻ để xem theo từng khoản.
 - **Hộ cần thu:** hộ nợ nhiều tháng đứng trước. Bấm một hộ để sang Thu phí với
   hộ đó.
-- **Phiếu tôi vừa lập:** 5 phiếu gần nhất. Bấm một phiếu để xem, in lại hoặc hủy.
+- **Phiếu tôi lập gần đây:** 5 phiếu gần nhất. Bấm một phiếu để xem, in lại hoặc hủy.
 
 Quản trị viên thấy số người đang tạm vắng, tạm trú ở thẻ Nhân khẩu; bấm vào số
 để mở danh sách.
@@ -102,7 +102,7 @@ Cách dùng chung cho mọi màn:
   phóng to cửa sổ. Bản in và tệp Excel luôn đủ cột.
 - Muốn sửa một dòng trong bảng: nhấp đúp vào dòng đó, hoặc chọn dòng rồi
   nhấn Enter hay bấm **Sửa**. Sửa xong bấm **Lưu thay đổi**, không muốn sửa
-  nữa thì bấm **Hủy sửa**.
+  nữa thì bấm **Hủy**.
 - Nút màu xám là chưa bấm được. Rê chuột vào nút để xem cần làm gì trước, ví dụ
   chọn một dòng trong bảng.
 - Ô chọn hộ: gõ mã căn hộ hoặc tên chủ hộ (không cần dấu), danh sách lọc ngay.
@@ -143,7 +143,7 @@ Nên chốt công nợ ngay trong tháng. Hộ đã chuyển đi trước lúc c
    cư trú chủ hộ** là Tạm trú, điền thêm nơi thường trú và thời hạn. Số điện
    thoại gồm 10 chữ số, bắt đầu bằng số 0; không có thì để trống.
 3. Bấm **Lưu hộ gia đình**. Ô nào sai thì ô đó viền đỏ, câu báo nằm ngay dưới
-   ô. Không thêm nữa thì bấm **Hủy thêm**.
+   ô. Không thêm nữa thì bấm **Hủy**.
 
 ![Màn Hộ gia đình](anh/huong-dan-su-dung/ho-gia-dinh.png)
 
@@ -169,7 +169,7 @@ vào để xem đó là ai rồi khai báo lại cho họ.
 2. Bấm **Thêm thành viên**, điền thông tin rồi bấm **Lưu thành viên**. Người từ
    đủ 14 tuổi phải có số CCCD 12 chữ số.
 3. Sửa: chọn người trong danh sách, bấm **Sửa**, đổi thông tin rồi bấm **Lưu
-   thay đổi**. Không sửa nữa thì bấm **Hủy sửa**.
+   thay đổi**. Không sửa nữa thì bấm **Hủy**.
 4. Chỉ muốn xem lý lịch (nơi sinh, quê quán, nghề nghiệp, ngày cấp CCCD…): chọn
    người, bấm **Xem chi tiết**. Dùng được cả với người đã chuyển đi.
 
@@ -209,7 +209,7 @@ tìm, hoặc chọn một hộ ở ô **Mọi hộ**.
 
 1. Bấm **Thêm khai báo**. Chưa lọc theo hộ thì chọn hộ ngay trong form.
 2. Chọn người, chọn loại, nhập từ ngày, đến ngày, lý do. Nơi đến chỉ ghi khi tạm vắng.
-3. Bấm **Lưu khai báo**. Không khai nữa thì bấm **Hủy thêm**.
+3. Bấm **Lưu khai báo**. Không khai nữa thì bấm **Hủy**.
 
 ![Màn Tạm trú, tạm vắng](anh/huong-dan-su-dung/tam-tru.png)
 
@@ -267,9 +267,9 @@ trước phí của một căn hộ thì chọn Phí dịch vụ hoặc Phí qu�
 "Tùy tâm đóng góp" hoặc "Cố định theo hộ" (nhập thêm số tiền). Bấm **Lưu khoản
 thu**.
 
-**Đóng quỹ sớm:** chọn quỹ trong danh sách, bấm **Đóng khoản**. Quỹ đã đóng
-không nhận đóng góp nữa nhưng vẫn có trong thống kê. Đóng nhầm thì bấm **Mở lại
-khoản**.
+**Ngừng thu sớm:** chọn quỹ trong danh sách, bấm **Ngừng thu**. Quỹ đã ngừng
+thu không nhận đóng góp nữa nhưng vẫn có trong thống kê. Bấm nhầm thì bấm **Thu
+trở lại**.
 
 ## 7. Chốt công nợ
 
@@ -490,11 +490,12 @@ dòng, bấm **Xem thêm** để xem tiếp. Chọn một dòng để đọc đ�
 
 | Phần mềm báo | Cách xử lý |
 |---|---|
-| "Không kết nối được máy chủ MySQL" khi đang dùng | Kiểm tra máy chủ dữ liệu và mạng rồi bấm lại; không cần mở lại phần mềm |
-| "Phiếu chưa lưu, vì không kết nối được…" ở màn Thu phí | Phiếu chắc chắn chưa ghi. Có mạng lại thì bấm lưu lần nữa |
+| "Không thể kết nối tới máy chủ dữ liệu…" khi đang dùng | Kiểm tra mạng rồi bấm lại; không cần mở lại phần mềm. Vẫn lỗi thì báo Quản trị viên, kèm nội dung ở mục **Chi tiết kỹ thuật** dưới câu báo |
+| "Không lưu được dữ liệu. Vui lòng thử lại." | Lần lưu đó chưa ghi gì, bấm lưu lại |
+| "Phiếu chưa lưu. Nội dung đã nhập còn nguyên…" ở màn Thu phí | Phiếu chắc chắn chưa ghi. Có mạng lại thì bấm lưu lần nữa |
 | "Chưa tải được dữ liệu." trong bảng | Bảng trống vì mất kết nối, không phải vì chưa có dữ liệu. Có mạng lại thì bấm **Tải lại**; màn không có nút đó thì mở lại màn |
 | "Chưa rõ phiếu PT-… đã lưu hay chưa" | Đừng thu tiền lần nữa; câu này còn hiện tới khi kiểm xong phiếu. Có mạng lại thì bấm lưu: phần mềm kiểm phiếu đó trước và không ghi trùng. Cũng có thể mở màn Phiếu thu, tìm đúng số biên lai trong câu báo |
-| "Không kết nối được cơ sở dữ liệu" khi mở | Kiểm tra máy chủ dữ liệu đã bật và mạng đang có, rồi mở lại. Vẫn lỗi thì báo người phụ trách cài đặt |
+| "Không mở được BlueMoon" | Báo không kết nối được thì kiểm tra mạng rồi mở lại. Báo chưa được cài đặt, bị từ chối hoặc chưa được cấp quyền thì mở lại không hết: báo Quản trị viên, kèm nội dung ở mục **Chi tiết kỹ thuật** |
 | "Tên đăng nhập hoặc mật khẩu không đúng." | Kiểm tra phím Caps Lock và bộ gõ tiếng Việt. Quên mật khẩu thì nhờ Quản trị viên đặt lại |
 | "Tài khoản này đã bị khóa." | Nhờ Quản trị viên mở khóa |
 | Không thấy một mục trên menu | Vai trò của bạn không dùng mục đó, xem bảng ở mục 1 |
@@ -513,4 +514,4 @@ dòng, bấm **Xem thêm** để xem tiếp. Chọn một dòng để đọc đ�
 | "Không tìm thấy máy in." | Bật máy in, kiểm tra dây hoặc mạng, rồi in lại |
 
 Dữ liệu được sao lưu theo hướng dẫn ở [backup-restore.md](backup-restore.md),
-do người phụ trách máy làm.
+do Quản trị viên làm.

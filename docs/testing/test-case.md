@@ -203,7 +203,7 @@ là tài khoản mẫu trong `database/seed.sql`.
 | DN-12 | Đang dùng thì bị khóa | Thủ quỹ đang đăng nhập; Quản trị viên khóa ở máy khác | Thủ quỹ mở một màn bất kỳ | Bị đưa về màn Đăng nhập với câu "Tài khoản của bạn vừa bị khóa nên đã được đăng xuất. …" | S2 | US-022 (giả định 17) | `DangNhapServiceTest.biKhoaKhiDangDungThiKetThucPhien` |
 | DN-13 | Đang mở màn thì bị khóa hoặc đổi vai trò | Đang ở màn Đóng góp; Quản trị viên khóa tài khoản (hoặc đổi vai trò) ở máy khác | Nhập số tiền rồi lưu | Không có phiếu nào được lập; về màn Đăng nhập với câu "Tài khoản đã bị khóa hoặc đổi quyền. Vui lòng đăng nhập lại." | S2 | US-022 (giả định 17) | `KhoaTaiKhoanChanGhiIT` (6 test); `LoiTaiKhoanHetQuyenTest` |
 | DN-13 | Chưa đăng nhập mà mở chức năng | Không đăng nhập | Tìm cách mở màn quản lý | Luôn quay về màn Đăng nhập | – | AC-059 | `DieuHuongTest.ac059ChuaDangNhapThiVeManDangNhap` |
-| DN-14 | Máy chủ MySQL tắt | MySQL dừng | Mở ứng dụng | Hộp thoại "Không kết nối được máy chủ MySQL. …" rồi ứng dụng thoát | – | AC-070 | `LoiCsdlTest.mayChuChuaChay`; thủ công (ảnh `docs/design/anh/ts-003/loi-may-chu.png`) |
+| DN-14 | Máy chủ MySQL tắt | MySQL dừng | Mở ứng dụng | Hộp thoại "Không mở được BlueMoon", câu "Không thể kết nối tới máy chủ dữ liệu. …" rồi ứng dụng thoát | – | AC-070 | `LoiCsdlTest.mayChuChuaChay`; thủ công (ảnh `docs/design/anh/ts-003/loi-may-chu.png`) |
 
 Nhận xét: mọi lớp tương đương và giá trị biên của màn Đăng nhập đều có
 test tự động ở mức đơn vị. Phần "vào Trang chính, menu theo vai trò" ở
@@ -337,7 +337,7 @@ chưa chọn hình thức thì không được xác nhận. Đóng góp tự ngu
 | TT-12 | Đối chiếu quỹ theo tháng | Trong tháng: phiếu gộp phí chung cư và thu hộ trả tiền mặt, phiếu chuyển khoản, phiếu 0 đ, phiếu đã hủy; tháng sau có phiếu khác | Báo cáo thu, chọn tháng; xuất Excel | Tiền mặt + Chuyển khoản = Tổng đã nhận = tiền chung cư + tiền thu hộ; phiếu đã hủy, phiếu tháng khác không tính; tệp có mục "Đối chiếu quỹ" cùng số | AC-050, AC-118 | `BaoCaoThuServiceTest.doiChieuQuyBangTienChungCuCongThuHoKeCaPhieuGopVaPhieu0Dong`, `thangChiCoPhieu0DongThiDoiChieuQuyBang0`; `ThuHoTachSoThuIT.doiChieuQuyKhopTienChungCuCongThuHo`, `ac050_ac118_baoCaoThuTuMySqlRaTepExcelDungTongVaTachThuHo` |
 | TT-13 | Biên lai nhiều khoản | Phiếu 2, 7, 8, 9, 10 khoản | In ra Microsoft Print to PDF, khổ A5 | Chỗ ký cao hơn 2 cm. Tới 7 khoản: một trang. Từ 8 khoản: hai trang, trang cuối có ít nhất một khoản đi cùng tổng và chỗ ký | AC-039 | `ChiaTrangTest.moiSoDongTrangCuoiDeuCoDongDiCungTong`, `trangCuoiVuaDayThiDongCuoiDiCungTong`; `InBienLaiTest.choKyCaoItNhatHaiXentimet`; bản in kiểm tay |
 | TT-14 | Mất kết nối MySQL khi đang dùng | Tắt MySQL | Mở Báo cáo thu, Hộ gia đình; bật lại MySQL rồi thử lại | Câu báo màu đỏ trên màn, ghi "rồi thử lại"; bật lại thì dùng tiếp được | – | `LoiCsdlTest.chiBaoMoLaiUngDungKhiSuaTepCauHinh`; chạy tay |
-| TT-15 | Form thêm thu gọn, báo lỗi dưới ô | Cửa sổ 1120×645 | Mở Hộ gia đình, Nhân khẩu, Danh mục khoản thu; bấm nút thêm; lưu khi để trống; bấm Sửa rồi Hủy sửa | Thấy ngay danh sách; form mở khi thêm hoặc sửa. Ở Hộ gia đình, Nhân khẩu, mọi ô sai viền đỏ, có câu báo dưới ô, con trỏ ở ô sai đầu tiên; hủy thì form thu lại | AC-003 | `EnterTrongFormTest.moManThayDanhSachFormThuGonSan`, `HoGiaDinhServiceTest.moiOSaiCoCauBaoRieng`, `NhanKhauServiceTest.moiOSaiCoCauBaoRieng`; chạy tay |
+| TT-15 | Form thêm thu gọn, báo lỗi dưới ô | Cửa sổ 1120×645 | Mở Hộ gia đình, Nhân khẩu, Danh mục khoản thu; bấm nút thêm; lưu khi để trống; bấm Sửa rồi Hủy | Thấy ngay danh sách; form mở khi thêm hoặc sửa. Ở Hộ gia đình, Nhân khẩu, mọi ô sai viền đỏ, có câu báo dưới ô, con trỏ ở ô sai đầu tiên; hủy thì form thu lại | AC-003 | `EnterTrongFormTest.moManThayDanhSachFormThuGonSan`, `HoGiaDinhServiceTest.moiOSaiCoCauBaoRieng`, `NhanKhauServiceTest.moiOSaiCoCauBaoRieng`; chạy tay |
 | TT-16 | Bảng và thẻ ở cửa sổ nhỏ nhất | Cửa sổ 1120×645; tổng thu 999.999.999 đ | Mở Trang chính, Nhật ký, Báo cáo thu; xếp lần lượt từng cột ở Hộ gia đình | Thẻ đủ chữ; đọc đủ Nội dung thay đổi và giờ thu; tiêu đề không bị mũi tên che, bảng không rộng dần | – | `BangDungChungTest.oTrongGhiGachNgang`; chạy tay |
 | TT-17 | Thông báo phí hộ nợ nhiều tháng | Hộ nợ 6 khoản tháng trước và 3 khoản tháng này, có thu hộ | In ra Microsoft Print to PDF, khổ A4 | Đầu trang 1 ghi "Tổng phải nộp"; vừa một trang; khoản thu hộ ghi "Theo hóa đơn của nhà cung cấp" | – | `ThongBaoPhiControllerTest`; bản in kiểm tay |
 | TT-18 | Hỏi trước khi chốt bù | Tháng đã chốt, tháng cũ chưa chốt, tháng này | Bấm Chốt công nợ, đọc hộp hỏi | Đã chốt: chỉ thêm khoản còn thiếu, giữ nguyên khoản đã có. Tháng cũ: khoản mới tính theo đơn giá hiện nay | AC-028 | `ChotCongNoControllerTest.hoiChotBuNoiRoChiThemKhoanThieuVaDonGia` |
@@ -349,7 +349,7 @@ nhập lý do rồi xác nhận.
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Test tự động |
 |---|---|---|---|---|---|---|
 | HP-01 | Hủy phiếu trong ngày | Phiếu vừa lập có khoản bắt buộc và quỹ | Chọn phiếu, "Hủy phiếu", nhập lý do, "Tiếp tục", "Hủy phiếu" | Báo "Đã hủy phiếu …"; trạng thái "Đã hủy"; tra cứu phí hiện lại khoản nợ, tổng thu tháng giảm, đóng góp không còn tính | AC-041 | `PhieuThuHuyIT.ac041_huyThiCongNoVaSoLieuThuTroLaiNhuChuaThu` |
-| HP-02 | Thiếu lý do hoặc không xác nhận | Lý do để trống | Bấm "Tiếp tục"; sau đó nhập lý do rồi bấm "Không hủy" | Báo "Vui lòng nhập lý do hủy phiếu."; bấm "Không hủy" thì phiếu giữ nguyên | AC-041 | `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy`; bước xác nhận chạy tay |
+| HP-02 | Thiếu lý do hoặc không xác nhận | Lý do để trống | Bấm "Tiếp tục"; sau đó nhập lý do rồi bấm "Quay lại" | Báo "Vui lòng nhập lý do hủy phiếu."; bấm "Quay lại" thì phiếu giữ nguyên | AC-041 | `PhieuThuServiceTest.us014_thieuLyDoHoacQuaDaiThiKhongHuy`; bước xác nhận chạy tay |
 | HP-03 | Phiếu ngày trước | Phiếu lập hôm qua; đăng nhập Quản trị viên | Chọn phiếu trong danh sách | Nút "Hủy phiếu" mờ, dưới bảng ghi "phiếu không lập trong hôm nay"; nghiệp vụ cũng từ chối | AC-042 | `PhieuThuHuyIT.ac042_phieuNgayTruocKhongHuyDuocKeCaQuanTri` |
 | HP-04 | Lưu vết phiếu hủy | Phiếu đã hủy ở HP-01 | Chọn phiếu trong danh sách | Dòng dưới bảng ghi người hủy, thời điểm, lý do; phiếu vẫn còn, giữ số biên lai | AC-043 | `PhieuThuHuyIT.ac043_phieuHuyConNguyenKemNguoiHuyThoiDiemLyDoVaNhatKy` |
 | HP-05 | Biên lai phiếu đã hủy | Phiếu đã hủy | "Xem trước / In biên lai" | Có chữ "ĐÃ HỦY", người hủy và lý do; in nhiều trang thì trang nào cũng có "ĐÃ HỦY" | AC-043 | `BienLaiServiceTest.chiChoInPhieuCoTienKeCaDaHuy`; bản in chạy tay |
@@ -397,7 +397,7 @@ nhập lý do rồi xác nhận.
 | NT-07 | Số tiền sai dạng | `-1`; `50,5`; `50 000`; `10.5`; `1.25.000`; `năm mươi nghìn`; `1.000.000.000.000` | Như NT-01 | Mọi ô sai bị viền đỏ, dưới ô hiện "Số tiền ghi theo đồng, ví dụ 10.500 hoặc 10500."; con trỏ về ô sai đầu tiên; không lập phiếu | S5 | AC-022 | `DongGopControllerTest.soAmChuVaDauPhayBiTuChoi`, `phanLeSauDauChamBiTuChoi`, `bienMuoiHaiChuSo`; `SoTienTest` |
 | NT-08 | Số tiền có dấu chấm hàng nghìn | `50.000`; `999.999.999.999` | Như NT-01 | Lưu đúng 50.000 đ; số 12 chữ số đọc được | S1 (biên) | AC-022 | `DongGopControllerTest.soNguyenCoDauChamNganCachHangNghin`, `bienMuoiHaiChuSo` |
 | NT-09 | Có tiền mà chưa chọn hình thức | 1 đ; không chọn hình thức | Như NT-01 | Hiện "Vui lòng chọn hình thức thanh toán." | S1, P2 | AC-022 (AC-038) | `PhieuThuServiceTest.k7_coTienMaChuaChonHinhThucBiTuChoi` |
-| NT-10 | Họ tên người nộp, ghi chú | Người nộp 100 / 101 ký tự; ghi chú 255 / 256 ký tự | Như NT-01 | 100 và 255 lưu được; 101: "Họ tên người nộp tối đa 100 ký tự."; 256: "Ghi chú tối đa 255 ký tự." | U1, U2 | Giả định 49 | `PhieuThuServiceTest.k8_bienDoDaiHoTenNguoiNop`, `k9_bienDoDaiGhiChu` |
+| NT-10 | Họ và tên người nộp, ghi chú | Người nộp 100 / 101 ký tự; ghi chú 255 / 256 ký tự | Như NT-01 | 100 và 255 lưu được; 101: "Họ và tên người nộp tối đa 100 ký tự."; 256: "Ghi chú tối đa 255 ký tự." | U1, U2 | Giả định 49 | `PhieuThuServiceTest.k8_bienDoDaiHoTenNguoiNop`, `k9_bienDoDaiGhiChu` |
 | NT-11 | Quỹ vừa hết hạn khi đang nhập | Quỹ đóng ở máy khác trước khi bấm lưu | Như NT-01 | Hiện "Quỹ được chọn không còn mở. Vui lòng bấm “Tải lại” rồi chọn lại." | – | AC-022 | `DongGopServiceTest.quyKhongConMoBiTuChoi` |
 | NT-12 | Hộ đã chuyển đi | Hộ đã đánh dấu chuyển đi | Mở danh sách hộ của tab | Hộ không có trong danh sách; nếu dữ liệu cũ vẫn gửi xuống thì bị từ chối với "Hộ đã chuyển đi, chỉ thu các khoản còn nợ." | O3 | Giả định 39 | `PhieuThuDaoJdbcIT.giaDinh39_hoDaChuyenDiKhongGhiDongGop` |
 | NT-13 | Số biên lai liên tục | Lập ba phiếu liên tiếp, một lần lỗi giữa chừng | Như NT-01 | Số biên lai tăng 1 mỗi phiếu, không nhảy số khi một lần lưu bị lỗi | – | Giả định 31 | `PhieuThuDaoJdbcIT.soBienLaiLienTucVaKhongTangKhiHoanTac` |
@@ -517,7 +517,8 @@ người đang ở, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
 ### 3.7. Sửa và đóng khoản thu tự nguyện (US-030)
 
 Các bước chung: đăng nhập Quản trị viên, mở Danh mục khoản thu, chọn một
-khoản tự nguyện đang thu, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu.
+khoản tự nguyện đang thu, bấm "Sửa" (hoặc nhấp đúp dòng), sửa, lưu. Ảnh ngày
+22/12 chụp khi nút còn tên "Đóng khoản", "Mở lại khoản", trạng thái "Đã đóng".
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | AC | Kết quả |
 |---|---|---|---|---|---|---|
@@ -531,9 +532,9 @@ khoản tự nguyện đang thu, bấm "Sửa" (hoặc nhấp đúp dòng), sử
 | SK-08 | Phiếu đã hủy không chặn | Khoản chỉ có phiếu đã hủy | Như SK-05 | Lưu được | AC-091 | Đạt (12/12) |
 | SK-09 | Ghi nhật ký, lỗi giữa chừng | Đổi tên; giả lập lỗi khi ghi nhật ký | Lưu | Một dòng nhật ký cũ → mới; nếu lỗi thì khoản giữ như cũ | AC-093 | Đạt (12/12) |
 | SK-10 | Khoản bắt buộc | Chọn Phí dịch vụ | Như trên | Không sửa được tên, thời gian; đơn giá sửa ở chức năng hiện có | AC-093, giả định 57 | Đạt (12/12) |
-| SK-11 | Đóng khoản | Khoản đang thu | Bấm "Đóng khoản", đồng ý ở hộp xác nhận; mở Đóng góp, Thống kê theo khoản thu | Danh mục ghi Đã đóng; Đóng góp không còn khoản này; thống kê vẫn có | AC-092 | Đạt (22/12): [hộp xác nhận](anh/bo-sung/sk-11-xac-nhan.png), [Danh mục](anh/bo-sung/sk-11-danh-muc.png), [Đóng góp](anh/bo-sung/sk-11-dong-gop.png), [Thống kê](anh/bo-sung/sk-11-thong-ke.png) |
-| SK-12 | Không đồng ý đóng | Như SK-11 | Bấm hủy ở hộp xác nhận | Khoản vẫn Đang thu, không có dòng nhật ký | AC-092 | Đạt (12/12) |
-| SK-13 | Mở lại khoản đã đóng | Khoản đã đóng | Bấm "Mở lại khoản" | Khoản trở lại màn Đóng góp; nhật ký có dòng mở lại | AC-092, AC-093 | Đạt (22/12): [Đóng góp](anh/bo-sung/sk-13-dong-gop.png), [Nhật ký](anh/bo-sung/sk-13-nhat-ky.png) |
+| SK-11 | Ngừng thu | Khoản đang thu | Bấm "Ngừng thu", đồng ý ở hộp xác nhận; mở Đóng góp, Thống kê theo khoản thu | Danh mục ghi Đã ngừng thu; Đóng góp không còn khoản này; thống kê vẫn có | AC-092 | Đạt (22/12): [hộp xác nhận](anh/bo-sung/sk-11-xac-nhan.png), [Danh mục](anh/bo-sung/sk-11-danh-muc.png), [Đóng góp](anh/bo-sung/sk-11-dong-gop.png), [Thống kê](anh/bo-sung/sk-11-thong-ke.png) |
+| SK-12 | Không đồng ý ngừng thu | Như SK-11 | Bấm hủy ở hộp xác nhận | Khoản vẫn Đang thu, không có dòng nhật ký | AC-092 | Đạt (12/12) |
+| SK-13 | Thu trở lại khoản đã ngừng thu | Khoản đã ngừng thu | Bấm "Thu trở lại" | Khoản trở lại màn Đóng góp; nhật ký có dòng thu trở lại | AC-092, AC-093 | Đạt (22/12): [Đóng góp](anh/bo-sung/sk-13-dong-gop.png), [Nhật ký](anh/bo-sung/sk-13-nhat-ky.png) |
 
 ### 3.8. Sửa đợt tạm trú, tạm vắng (US-031)
 
@@ -614,7 +615,7 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-08 | Ba tab cùng dữ liệu | Phiếu nhập dở ở một tab | Lập phiếu ở tab này, chuyển sang tab kia | Tab kia đúng ngay; phiếu nhập dở còn nguyên | – | Chạy tay |
 | TC-09 | Thu tiền hộ này | Hộ còn nợ, hộ hết nợ | Chọn ở Tra cứu phí, bấm nút | Mở tab thu với hộ đã chọn; hết nợ thì nút mờ, có câu nói vì sao | – | `TraCuuPhiControllerTest` |
 | TC-10 | Thu tất cả sau khi đứt mạng | Phiếu hộ A đứt mạng lúc lưu | (a) Lưu lại được rồi Thu tất cả hộ B; (b) chuyển ngay sang hộ B rồi Thu tất cả; bấm Hủy ở hộp hỏi | Luôn hỏi trước; bấm Hủy thì không có phiếu nào của hộ B; phiếu hộ A đã lưu rồi thì không lập thêm | Giả định 85 | `ThuTatCaTest`, `DongGopDutMangTest` |
-| TC-11 | Tôi thu hôm nay | Phiếu tiền mặt, chuyển khoản, có thu hộ, đã hủy, của người khác, hôm qua | Xem thẻ | Chỉ cộng phiếu còn hiệu lực của mình trong ngày, gồm thu hộ | Giả định 92 | `ThongKeDaoJdbcIT.toiThuHomNayChiPhieuConHieuLucCuaMinh`, `ThongKeServiceTest` |
+| TC-11 | Tôi đã thu hôm nay | Phiếu tiền mặt, chuyển khoản, có thu hộ, đã hủy, của người khác, hôm qua | Xem thẻ | Chỉ cộng phiếu còn hiệu lực của mình trong ngày, gồm thu hộ | Giả định 92 | `ThongKeDaoJdbcIT.toiThuHomNayChiPhieuConHieuLucCuaMinh`, `ThongKeServiceTest` |
 | TC-12 | Bảng công việc | Hơn 8 hộ nợ, có phiếu vừa lập | Bấm một hộ, một phiếu | Nợ lâu nhất trước, tối đa 8 hộ; mở Thu khoản bắt buộc với hộ đó, mở Phiếu thu ở phiếu đó | Giả định 93 | `BangCongViecTest` |
 | TC-13 | Hộ chưa nộp đủ | Hai tháng đã chốt | Xem thẻ; thu đủ rồi xem lại | Tính ở tháng chốt gần nhất; chưa chốt thì ghi "Chưa chốt tháng nào" | Giả định 93 | `ThongKeDaoJdbcIT.hoChuaDongDuCuaThangChotGanNhat`, `BangCongViecTest` |
 | TC-14 | Tạm vắng, tạm trú ở Trang chính | Đợt đang hiệu lực, hết hạn, người đã chuyển đi | Quản trị viên bấm số | Bằng số ở Tạm trú, tạm vắng; mở đúng bộ lọc | Giả định 90 | `BangCongViecTest.quanTriVienThaySoTamVangTamTruBamDuoc` |
@@ -782,7 +783,7 @@ if (tong.signum() > 0 && yc.hinhThuc() == null) {            // 16
     throw …("Vui lòng chọn hình thức thanh toán.");          // 17
 }
 if (nguoiNop != null && nguoiNop.strip().length() > 100) {   // 18
-    throw …("Họ tên người nộp tối đa 100 ký tự.");           // 19
+    throw …("Họ và tên người nộp tối đa 100 ký tự.");           // 19
 }
 if (ghiChu != null && ghiChu.strip().length() > 255) {       // 20
     throw …("Ghi chú tối đa 255 ký tự.");                    // 21

@@ -19,7 +19,7 @@ Một khái niệm chỉ dùng một tên trong tài liệu, giao diện và mã
 | Mã phòng | Cách gọi khác của mã căn hộ ở quầy thu |
 | Số biên lai | Số của phiếu thu, dạng `PT-<năm>-<5 chữ số>`, đánh lại mỗi năm; phiếu hủy giữ số |
 | Biên lai | Bản in của phiếu thu đưa cho cư dân |
-| Đóng góp tự nguyện | Số tiền hộ đóng cho một quỹ (khoản thu tự nguyện); đóng nhiều lần được, ghi 0 đ là "không đóng" |
+| Đóng góp tự nguyện | Số tiền hộ đóng cho một quỹ (khoản thu tự nguyện); đóng nhiều lần được, ghi 0 đ là "không đóng góp" |
 | Quỹ | Khoản thu tự nguyện có thời gian thu riêng (vd Quỹ vì người nghèo) |
 | Thông báo phí | Giấy báo các khoản hộ cần đóng đến hết một tháng đã chốt, in cho từng hộ |
 | Hủy phiếu | Hủy phiếu thu nhầm trong ngày; khoản phải nộp trở lại chưa đóng, phiếu vẫn được lưu |
