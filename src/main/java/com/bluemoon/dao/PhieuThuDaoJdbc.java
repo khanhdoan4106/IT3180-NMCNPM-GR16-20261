@@ -61,13 +61,6 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
     private static final String SQL_KHOA_HO = "SELECT ma_can_ho, trang_thai "
             + "FROM ho_gia_dinh WHERE id = ? FOR UPDATE";
 
-    /**
-     * Giao dịch cũ còn treo trên máy chủ thì chỉ chờ 10 giây rồi báo chưa
-     * rõ, không để màn hình đứng lâu.
-     */
-    private static final String SQL_CHO_KHOA =
-            "SET SESSION innodb_lock_wait_timeout = 10";
-
     /** Số biên lai có thể đã cấp cho phiếu khác nên khớp cả bốn cột sau. */
     private static final String SQL_TIM_PHIEU = "SELECT id FROM phieu_thu "
             + "WHERE nam = ? AND so = ? AND ho_id = ? AND nguoi_thu = ? "
@@ -246,9 +239,6 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
         PhieuThu p = chuaRo.phieu();
         try (Connection kn = nguonKetNoi.moKetNoi()) {
             kn.setAutoCommit(false);
-            try (Statement lenh = kn.createStatement()) {
-                lenh.execute(SQL_CHO_KHOA);
-            }
             try (PreparedStatement ps = kn.prepareStatement(SQL_KHOA_HO)) {
                 ps.setInt(1, p.hoId());
                 ps.executeQuery().close();

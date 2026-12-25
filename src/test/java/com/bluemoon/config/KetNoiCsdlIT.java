@@ -23,9 +23,11 @@ class KetNoiCsdlIT {
         try (Connection kn = KetNoiCsdl.moKetNoi(cauHinh);
                 Statement lenh = kn.createStatement();
                 ResultSet kq = lenh.executeQuery(
-                        "SELECT @@session.time_zone")) {
+                        "SELECT @@session.time_zone, "
+                        + "@@session.innodb_lock_wait_timeout")) {
             kq.next();
             assertEquals("+07:00", kq.getString(1));
+            assertEquals(10, kq.getInt(2));
         }
     }
 }

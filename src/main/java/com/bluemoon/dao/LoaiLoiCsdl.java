@@ -45,6 +45,16 @@ public enum LoaiLoiCsdl {
     CHUA_LUU("Không lưu được dữ liệu. Vui lòng thử lại.",
             "MySQL không trả lại dòng vừa ghi. Giao dịch đã được hoàn tác."),
 
+    /** Máy khác giữ khóa quá lâu, hoặc MySQL hủy một bên để gỡ khóa chéo. */
+    DANG_BAN("Dữ liệu đang được xử lý ở máy khác. Vui lòng thử lại sau ít "
+            + "giây.",
+            "Hết thời gian chờ khóa. Giao dịch đã được hoàn tác."),
+
+    /** Mất kết nối đúng lúc lưu nhân khẩu, máy chủ có thể đã lưu. */
+    CHUA_RO_NHAN_KHAU("Chưa rõ nhân khẩu đã được lưu hay chưa. Vui lòng bấm "
+            + "“Tải lại” và kiểm tra danh sách trước khi lưu lại.",
+            "Mất kết nối đúng lúc lưu. Kiểm tra kết nối mạng và MySQL."),
+
     /** Lỗi khác khi đọc hoặc ghi dữ liệu. */
     KHAC("Không đọc hoặc lưu được dữ liệu. Vui lòng thử lại. Nếu vẫn lỗi, vui "
             + "lòng liên hệ Quản trị viên.",
