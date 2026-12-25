@@ -314,7 +314,7 @@ chọn Save As (Lưu thành) với kiểu **CSV UTF-8 (Comma delimited)**:
 
 Cách nhập:
 
-1. Mở **Nhập thu hộ**, bấm **Chọn tệp CSV...**. Các kỳ đã nhập hiện ngay bên dưới.
+1. Mở **Nhập thu hộ**, bấm **Chọn tệp CSV...**. Các tháng đã nhập hiện ngay bên dưới.
 2. Xem cột **Kết quả**. Có dòng lỗi thì sửa trong tệp, lưu lại rồi bấm **Kiểm
    tra lại**.
 3. Mọi dòng đều hợp lệ thì bấm **Nhập vào công nợ**.
@@ -435,7 +435,7 @@ vẫn được lưu và không khôi phục được. Các khoản trong phiếu
   gần nhất: phải thu, đã thu, còn thiếu; dòng **Tổng cộng** luôn nằm dưới
   bảng. Bấm một dòng, hoặc chọn ở ô **Khoản
   thu**, để xem hộ nào đã đóng, chưa đóng. Ở biểu đồ dưới bảng, thanh nhạt là phải
-  thu, phần đậm là đã thu, cuối thanh ghi số còn thiếu; bấm một thanh để chọn
+  thu, phần đậm là đã thu, cuối thanh ghi số còn nợ; bấm một thanh để chọn
   khoản đó. Khoản tự nguyện tính cả đợt, chỉ
   liệt kê hộ đã đóng góp. **Xuất Excel** lưu bảng đang xem. Số tính theo tháng
   của khoản: phí tháng 11 thu trong tháng 12 vẫn nằm ở tháng 11, nên có thể

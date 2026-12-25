@@ -41,7 +41,7 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 - Thu phí: tab Thu khoản bắt buộc có sẵn danh sách hộ còn nợ để bấm chọn; tab Tra
   cứu phí xếp hộ còn nợ trước, chưa chọn hộ thì hiện công nợ cả tòa nhà.
 - Chốt công nợ: tháng chưa chốt thì hiện các tháng đã chốt gần đây, bấm để mở.
-- Nhập thu hộ: hiện các kỳ đã nhập (số hộ, tổng tiền, đã thu) ở bước chọn tệp.
+- Nhập thu hộ: hiện các tháng đã nhập (số hộ, tổng tiền, đã thu) ở bước chọn tệp.
 - Hộ nợ đọng: không hộ nào nợ từ 3 tháng thì ghi số hộ nợ từ 1 tháng kèm nút
   xem.
 - Thống kê theo khoản thu: mở màn là thấy mọi khoản bắt buộc của tháng (phải

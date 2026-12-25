@@ -326,7 +326,7 @@ public class ThongKeKhoanThuController {
                     chonThang.getValue());
             CotBang.daTai(bangHo);
             moTaBang.setText(ketQua.soHoDaDong() + "/"
-                    + ketQua.cacHo().size() + " hộ đã đóng, thu "
+                    + ketQua.cacHo().size() + " hộ đã nộp, thu "
                     + SoTien.dinhDang(dong.daThu()) + "/"
                     + SoTien.dinhDangDong(dong.phaiThu()));
             hienCacHo();
@@ -582,10 +582,10 @@ public class ThongKeKhoanThuController {
      * Chữ ở cuối thanh của một khoản.
      *
      * @param d số của khoản
-     * @return "Thiếu 1,9" (triệu đồng) hoặc "Đủ"
+     * @return "Còn nợ 1,9" (triệu đồng) hoặc "Đủ"
      */
     static String cauCuoiThanh(TongQuanKhoanThu d) {
-        return d.conThieu().signum() <= 0 ? "Đủ" : "Thiếu "
+        return d.conThieu().signum() <= 0 ? "Đủ" : "Còn nợ "
                 + BieuDoThanhNgang.so(d.conThieu().doubleValue()
                         / MOT_TRIEU);
     }

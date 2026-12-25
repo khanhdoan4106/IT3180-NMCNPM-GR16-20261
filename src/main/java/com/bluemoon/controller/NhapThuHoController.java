@@ -184,13 +184,22 @@ public class NhapThuHoController {
     private void docCacKy() {
         try {
             bangDaNhap.getItems().setAll(service.cacKyDaNhap());
-            nhanSoKy.setText(GiaoDienChung.soDong(
-                    bangDaNhap.getItems().size(),
-                    bangDaNhap.getItems().size(), "dòng"));
+            nhanSoKy.setText(demThang(bangDaNhap.getItems()));
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             bangDaNhap.getItems().clear();
             hien(thongBaoLoi, loi.getMessage());
         }
+    }
+
+    /**
+     * Số tháng đã nhập; mỗi dòng là một khoản của một tháng nên tháng có
+     * nhiều khoản thì ghi thêm số khoản, khớp với số dòng của bảng.
+     */
+    static String demThang(List<KyThuHo> cacDong) {
+        long soThang = cacDong.stream().map(KyThuHo::ky).distinct()
+                .count();
+        return soThang + " tháng" + (soThang == cacDong.size() ? ""
+                : ", " + cacDong.size() + " khoản");
     }
 
     /** Kéo một tệp CSV thả vào khung cũng như bấm nút chọn tệp. */

@@ -156,7 +156,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 | Thu khoản bắt buộc | Hộ còn nợ, nợ nhiều tháng trước; bấm để chọn hộ |
 | Phiếu thu, Báo cáo thu | Tháng này, hoặc tháng gần nhất có phiếu |
 | Chốt công nợ | Tháng chưa chốt thì hiện các tháng đã chốt gần đây |
-| Nhập thu hộ | Các kỳ đã nhập ở dưới khung chọn tệp |
+| Nhập thu hộ | Các tháng đã nhập ở dưới khung chọn tệp |
 | Hộ nợ đọng | Mức 3 tháng, chọn sẵn dòng đầu; hai số Nợ từ 3 tháng, Nợ 1–2 tháng bấm để lọc; trống thì có nút xem mức 1 tháng |
 
 ## Khung liền
