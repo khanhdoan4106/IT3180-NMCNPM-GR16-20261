@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Function;
 import javafx.collections.ObservableList;
+import javafx.css.PseudoClass;
 import javafx.geometry.Bounds;
 import javafx.scene.AccessibleRole;
 import javafx.scene.Node;
@@ -19,6 +20,9 @@ import javafx.util.Duration;
  */
 final class CacVungMoc {
 
+    /** Nền của nhóm đang rê chuột, nằm dưới cột nên không đổi màu cột. */
+    private static final PseudoClass RE = PseudoClass.getPseudoClass("re");
+
     private static final Duration CHO_HIEN_SO = Duration.millis(200);
 
     private final Map<String, Region> cacNen = new LinkedHashMap<>();
@@ -31,8 +35,12 @@ final class CacVungMoc {
         cacNen.clear();
         cacVung.clear();
         theoMoc.forEach((moc, vung) -> {
-            cacNen.put(moc, tao("nen-moc", vung));
-            cacVung.put(moc, taoVungBam(vung));
+            Region nen = tao("nen-moc", vung);
+            Region mien = taoVungBam(vung);
+            mien.hoverProperty().addListener((o, cu, re) ->
+                    nen.pseudoClassStateChanged(RE, re));
+            cacNen.put(moc, nen);
+            cacVung.put(moc, mien);
         });
         phan.addAll(0, cacNen.values());
         phan.addAll(cacVung.values());
