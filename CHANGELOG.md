@@ -111,6 +111,11 @@ Mọi thay đổi đáng chú ý của dự án được ghi ở đây, theo
 
 ### Sửa lỗi
 
+- `BlueMoon.exe` mở được khi đường dẫn có chữ tiếng Việt như `Đồ án`; trước đây nhấp
+  đúp không thấy gì hiện ra. Cần Windows 10 bản 1903 trở lên (`dong-goi.ps1`).
+- `backup-mysql.ps1` in kết quả ra màn hình, có `-Force` để sao lưu lại trong ngày;
+  thất bại thì in lỗi và trả mã thoát 1, trước đây im lặng và trả 0.
+- [Hướng dẫn sao lưu](docs/backup-restore.md) có mục khôi phục để dùng thật.
 - Phí gửi xe: ngừng nhầm rồi đăng ký lại cùng biển số trong tháng không còn bị tính
   hai xe; xe đã hẹn ngày ngừng thì hộ khác chưa đăng ký được trước ngày đó (giả
   định 95, 96).
