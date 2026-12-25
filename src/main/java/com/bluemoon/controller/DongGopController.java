@@ -230,7 +230,7 @@ public class DongGopController {
             ten.setWrapText(true);
             ten.setMinHeight(Region.USE_PREF_SIZE);
             Label moTa = new Label(Ngay.dinhDang(quy.tuNgay()) + " – "
-                    + Ngay.dinhDang(quy.denNgay()) + ", mức đóng "
+                    + Ngay.dinhDang(quy.denNgay()) + ", mức đóng góp "
                     + mucDong(quy));
             moTa.getStyleClass().add("chu-goi-y");
             moTa.setWrapText(true);
@@ -340,7 +340,8 @@ public class DongGopController {
         nutLuu.setDisable(!coGi);
         nhanCanLam.setVisible(!coGi && !oTheoQuy.isEmpty());
         nhanCanLam.setText(oHo.getValue() == null ? "Chọn hộ đóng góp."
-                : "Nhập tiền ít nhất một quỹ, ghi 0 nếu hộ không đóng.");
+                : "Nhập số tiền cho ít nhất một quỹ. Ghi 0 nếu hộ không đóng "
+                + "góp.");
     }
 
     /** Lưu các quỹ có nhập số tiền thành một phiếu thu. */

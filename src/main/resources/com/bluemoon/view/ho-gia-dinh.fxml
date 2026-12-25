@@ -51,7 +51,7 @@
                         <Label fx:id="tieuDeForm" text="Thêm hộ gia đình"
                                styleClass="tieu-de-khung"/>
                         <NutGiaiThich tieuDe="Điền thông tin hộ"
-                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Mã căn hộ không sửa được: nhập sai thì đánh dấu hộ chuyển đi rồi thêm lại.&#10;Thông tin chủ hộ sửa ở màn Nhân khẩu."/>
+                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Không thể sửa mã căn hộ. Nếu nhập sai, đánh dấu hộ chuyển đi rồi thêm lại.&#10;Thông tin chủ hộ sửa ở màn “Nhân khẩu”."/>
                     </HBox>
                     <VBox styleClass="nhom-o">
                         <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>

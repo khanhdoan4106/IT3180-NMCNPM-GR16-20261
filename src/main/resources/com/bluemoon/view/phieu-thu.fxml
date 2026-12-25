@@ -27,7 +27,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Phiếu thu" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Tìm, in và hủy phiếu"
-                          noiDung="Phiếu mới nhất ở trên.&#10;Gõ số biên lai thì tìm trong mọi tháng.&#10;Chỉ hủy được phiếu lập nhầm trong ngày."/>
+                          noiDung="Phiếu mới nhất ở trên cùng.&#10;Khi tìm theo số biên lai, hệ thống tìm trong mọi tháng.&#10;Chỉ có thể hủy phiếu lập trong ngày."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>

@@ -25,7 +25,7 @@
                     <Label text="Thông tin cá nhân"
                            styleClass="tieu-de-khung"/>
                     <NutGiaiThich tieuDe="Thông tin chỉ xem"
-                                  noiDung="Không tự sửa được tên đăng nhập và vai trò.&#10;Cần đổi vai trò thì nhờ Quản trị viên khác."/>
+                                  noiDung="Không thể tự sửa tên đăng nhập và vai trò.&#10;Cần đổi vai trò thì nhờ một Quản trị viên khác."/>
                 </HBox>
                 <HBox spacing="24">
                     <VBox styleClass="o-form" HBox.hgrow="ALWAYS">

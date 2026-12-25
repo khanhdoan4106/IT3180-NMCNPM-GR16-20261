@@ -76,8 +76,8 @@ public class ThongKeKhoanThuController {
             LoaiKhoanPhi.BAT_BUOC, null, null, null, null, null, null);
 
     static final String TAT_CA = "Tất cả";
-    static final String CHUA_DONG = "Chưa đóng";
-    static final String DA_DONG = "Đã đóng";
+    static final String CHUA_DONG = "Chưa nộp";
+    static final String DA_DONG = "Đã nộp";
 
     static final String CHUA_CHOT_KHOAN =
             "Khoản này chưa có tháng nào được chốt công nợ.";
@@ -85,8 +85,9 @@ public class ThongKeKhoanThuController {
             "Chưa có tháng nào được chốt công nợ.";
     private static final String CHUA_GOP =
             "Chưa có hộ nào đóng góp khoản này.";
-    private static final String CACH_TINH = "Tính theo tháng của khoản, "
-            + "không theo tháng thu tiền, nên có thể khác Báo cáo thu.";
+    private static final String CACH_TINH = "Số liệu tính theo tháng của khoản "
+            + "phải nộp, không theo ngày thu tiền, nên có thể khác “Báo cáo "
+            + "thu”.";
 
     private static final DateTimeFormatter THANG =
             DateTimeFormatter.ofPattern("MM/yyyy");
@@ -99,10 +100,10 @@ public class ThongKeKhoanThuController {
     /** Biểu tượng của từng ô ở dải số. */
     private static final Map<String, String> HINH_O = Map.of(
             "Phải thu", "KHOAN_THU", "Đã thu", "DA_THU",
-            "Còn thiếu", "CANH_BAO", "Tỷ lệ đã thu", "THONG_KE",
-            "Số hộ đã đóng", "HO_GIA_DINH",
+            "Còn nợ", "CANH_BAO", "Tỷ lệ đã thu", "THONG_KE",
+            "Số hộ đã nộp", "HO_GIA_DINH",
             "Số hộ đã đóng góp", "HO_GIA_DINH",
-            "Trung bình mỗi hộ đã đóng", "THU_PHI");
+            "Trung bình mỗi hộ đóng góp", "THU_PHI");
     /** Lề hai bên chữ trong ô của bảng. */
     private static final double LE_O = 6;
 
@@ -466,7 +467,7 @@ public class ThongKeKhoanThuController {
         khoiConThieu.setVisible(tongQuan);
         nutTongQuan.setVisible(!tongQuan);
         hienCot();
-        cotDaNop.setText(batBuoc ? "Đã nộp" : "Tổng đã\nđóng");
+        cotDaNop.setText(batBuoc ? "Đã nộp" : "Tổng đã\nđóng góp");
         cotNgayNop.setText(batBuoc ? "Ngày nộp" : "Ngày nộp\ngần nhất");
         cachTinh = batBuoc ? CACH_TINH : "Tính cả đợt, từ "
                 + NGAY.format(khoan.tuNgay()) + " đến "
@@ -517,12 +518,12 @@ public class ThongKeKhoanThuController {
         if (batBuoc) {
             the(0, "Phải thu", "–", "");
             the(1, "Đã thu", "–", "");
-            the(2, "Còn thiếu", "–", "");
-            the(3, tongQuan ? "Tỷ lệ đã thu" : "Số hộ đã đóng", "–", "");
+            the(2, "Còn nợ", "–", "");
+            the(3, tongQuan ? "Tỷ lệ đã thu" : "Số hộ đã nộp", "–", "");
         } else {
             the(0, "Đã thu", "–", "");
             the(1, "Số hộ đã đóng góp", "–", "");
-            the(2, "Trung bình mỗi hộ đã đóng", "–", "");
+            the(2, "Trung bình mỗi hộ đóng góp", "–", "");
         }
         hangThe.getChildren().get(3).setVisible(batBuoc);
         MucDo.dat(hangThe.getChildren().get(2), Kieu.THONG_TIN);
@@ -597,9 +598,8 @@ public class ThongKeKhoanThuController {
      * @return đủ phải thu, đã thu, còn thiếu, tỷ lệ
      */
     static String cauReChuot(TongQuanKhoanThu d) {
-        return d.tenKhoan() + "\nPhải thu: "
-                + SoTien.dinhDangDong(d.phaiThu()) + "\nĐã thu: "
-                + SoTien.dinhDangDong(d.daThu()) + "\nCòn thiếu: "
+        return d.tenKhoan() + "\nPhải thu: " + SoTien.dinhDangDong(d.phaiThu())
+                + "\nĐã thu: " + SoTien.dinhDangDong(d.daThu()) + "\nCòn nợ: "
                 + SoTien.dinhDangDong(d.conThieu()) + "\nTỷ lệ đã thu: "
                 + d.tyLe() + "%";
     }
@@ -628,7 +628,7 @@ public class ThongKeKhoanThuController {
         CotBang.chonDongDau(bangKhoan);
         the(0, "Phải thu", SoTien.dinhDangDong(tong.phaiThu()), "");
         the(1, "Đã thu", SoTien.dinhDangDong(tong.daThu()), "");
-        the(2, "Còn thiếu", SoTien.dinhDangDong(tong.conThieu()), "");
+        the(2, "Còn nợ", SoTien.dinhDangDong(tong.conThieu()), "");
         the(3, "Tỷ lệ đã thu", tong.tyLe() + "%", "");
         toMau(tong.conThieu(), tong.tyLe());
         veBieuDo(cacDong);
@@ -640,15 +640,15 @@ public class ThongKeKhoanThuController {
         if (batBuoc) {
             the(0, "Phải thu", SoTien.dinhDangDong(ketQua.phaiThu()), "");
             the(1, "Đã thu", daThu, "");
-            the(2, "Còn thiếu", SoTien.dinhDangDong(ketQua.conThieu()), "");
-            the(3, "Số hộ đã đóng", ketQua.soHoDaDong() + "/"
+            the(2, "Còn nợ", SoTien.dinhDangDong(ketQua.conThieu()), "");
+            the(3, "Số hộ đã nộp", ketQua.soHoDaDong() + "/"
                     + ketQua.cacHo().size() + " hộ",
                     ketQua.tyLeHo() + "%");
             toMau(ketQua.conThieu(), ketQua.tyLeHo());
         } else {
             the(0, "Đã thu", daThu, "");
             the(1, "Số hộ đã đóng góp", ketQua.soHoDaDong() + " hộ", "");
-            the(2, "Trung bình mỗi hộ đã đóng",
+            the(2, "Trung bình mỗi hộ đóng góp",
                     SoTien.dinhDangDong(ketQua.trungBinhMoiHo()), "");
         }
     }
@@ -667,8 +667,8 @@ public class ThongKeKhoanThuController {
         String cau = ketQua.cacHo().isEmpty() || !dangLoc
                 ? batBuoc ? "Không có hộ nào phải nộp khoản này." : CHUA_GOP
                 : tuKhoa.isBlank() ? CHUA_DONG.equals(loc)
-                        ? "Mọi hộ đã đóng khoản này."
-                        : "Chưa có hộ nào đóng khoản này."
+                        ? "Mọi hộ đã nộp khoản này."
+                        : "Chưa có hộ nào nộp khoản này."
                 : GiaoDienChung.cauBangTrong(tuKhoa, "", "hộ");
         bangHo.setPlaceholder(new Label(cau));
         CotBang.napGiuCho(bangHo, khop, h -> h);
@@ -724,15 +724,15 @@ public class ThongKeKhoanThuController {
             if (tongQuan) {
                 XuatExcel.xuatBang(tep, "Tong quan",
                         List.of("Khoản thu", "Phải thu", "Đã thu",
-                                "Còn thiếu", "Tỷ lệ đã thu"),
+                                "Còn nợ", "Tỷ lệ đã thu"),
                         thongTin, dongTongQuan(cacDong));
             } else {
                 boolean batBuoc = khoan.loai() == LoaiKhoanPhi.BAT_BUOC;
                 XuatExcel.xuatBang(tep, "Tung ho", batBuoc
-                        ? List.of("STT", "Mã căn hộ", "Chủ hộ", "Phải nộp",
+                        ? List.of("STT", "Căn hộ", "Chủ hộ", "Phải nộp",
                                 "Đã nộp", "Ngày nộp", "Trạng thái")
-                        : List.of("STT", "Mã căn hộ", "Chủ hộ",
-                                "Tổng đã đóng", "Ngày nộp gần nhất"),
+                        : List.of("STT", "Căn hộ", "Chủ hộ",
+                                "Tổng đã đóng góp", "Ngày nộp gần nhất"),
                         thongTin, dongCacHo(cacHo, batBuoc));
             }
         });

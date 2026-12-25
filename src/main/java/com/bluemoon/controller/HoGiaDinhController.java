@@ -240,8 +240,8 @@ public class HoGiaDinhController {
 
     /** Vì sao nút Sửa, Đánh dấu chuyển đi đang tắt. */
     static String nhacChon(HoGiaDinh ho) {
-        return ho == null ? "Chọn một hộ trong bảng trước."
-                : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ xem được.";
+        return ho == null ? "Chọn một hộ trong bảng để tiếp tục."
+                : "Hộ " + ho.maCanHo() + " đã chuyển đi, chỉ có thể xem.";
     }
 
     private void ghepCacO() {
@@ -409,8 +409,8 @@ public class HoGiaDinhController {
         boolean sua = ho != null;
         tieuDeForm.setText(sua ? "Sửa hộ " + ho.maCanHo()
                 : TIEU_DE_THEM);
-        moTaForm.setText(sua ? "Đang sửa hộ " + ho.maCanHo()
-                + ". Mã căn hộ không sửa được." : MO_TA_THEM);
+        moTaForm.setText(sua ? "Đang sửa hộ " + ho.maCanHo() + ". Không thể "
+                + "sửa mã căn hộ." : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");
         nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oMaCanHo.setEditable(!sua);
@@ -460,8 +460,8 @@ public class HoGiaDinhController {
         return "Diện tích đổi từ " + DienTich.dinhDang(cu) + " thành "
                 + DienTich.dinhDang(moi) + ". Hộ đã chốt công nợ đến tháng "
                 + thangChot.format(DateTimeFormatter.ofPattern("MM/yyyy"))
-                + ": các tháng đã chốt giữ nguyên số tiền, chỉ các lần chốt "
-                + "sau tính theo diện tích mới.";
+                + ". Các tháng đã chốt giữ nguyên số tiền; diện tích mới áp "
+                + "dụng từ lần chốt tiếp theo.";
     }
 
     private void themHo() {
@@ -511,7 +511,7 @@ public class HoGiaDinhController {
         anThongBao();
         HoGiaDinh ho = bangHo.getSelectionModel().getSelectedItem();
         if (ho == null) {
-            hienLoi("Chọn một hộ trong danh sách để đánh dấu chuyển đi.");
+            hienLoi("Vui lòng chọn một hộ trong bảng để đánh dấu chuyển đi.");
             return;
         }
         if (hoDaChuyenDi.contains(ho.id())) {
@@ -521,12 +521,12 @@ public class HoGiaDinhController {
         try {
             BigDecimal no = hoGiaDinhService.tongNoCuaHo(ho.id());
             String noiDung = "Hộ " + ho.maCanHo() + " và " + ho.soThanhVien()
-                    + " nhân khẩu đang ở sẽ chuyển sang Đã chuyển đi. Thao "
-                    + "tác này không hoàn tác được.";
+                    + " nhân khẩu đang ở sẽ chuyển sang trạng thái “Đã chuyển "
+                    + "đi”. Không thể hoàn tác thao tác này.";
             if (no.signum() > 0) {
                 noiDung += String.format(Locale.forLanguageTag("vi-VN"),
-                        "%n%nHộ còn nợ %,.0f đ. Khoản nợ được giữ để thu "
-                        + "tiếp.", no);
+                        "%n%nHộ còn nợ %,.0f đ. Khoản nợ được giữ lại để tiếp "
+                        + "tục thu.", no);
             }
             if (!HopThoai.xacNhan("Đánh dấu hộ " + ho.maCanHo()
                     + " chuyển đi?", noiDung, "Đánh dấu chuyển đi")) {

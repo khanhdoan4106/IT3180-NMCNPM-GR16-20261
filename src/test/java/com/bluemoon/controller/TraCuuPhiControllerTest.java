@@ -18,9 +18,9 @@ class TraCuuPhiControllerTest {
 
     @Test
     void nutThuTienNoiViSaoKhongBamDuoc() {
-        assertEquals("Chọn một hộ trong bảng trước.",
+        assertEquals("Chọn một hộ trong bảng để tiếp tục.",
                 TraCuuPhiController.cauVaoThu(null));
-        assertEquals("Hộ A0203 không còn khoản bắt buộc nào chưa đóng.",
+        assertEquals("Hộ A0203 không còn khoản bắt buộc nào chưa nộp.",
                 TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1, "A0203",
                         "Vương Đức Long", true, 0, 0, BigDecimal.ZERO)));
         assertEquals("", TraCuuPhiController.cauVaoThu(new HoTraCuuPhi(1,
@@ -30,7 +30,7 @@ class TraCuuPhiControllerTest {
     @Test
     void ac031_khongCoHoKhopBaoKhongTimThayPhong() {
         String cau = TraCuuPhiController.cauKhongThay(" 9999 ");
-        assertTrue(cau.startsWith("Không tìm thấy hộ “9999”"), cau);
+        assertTrue(cau.startsWith("Không tìm thấy hộ phù hợp với “9999”"), cau);
     }
 
     @Test

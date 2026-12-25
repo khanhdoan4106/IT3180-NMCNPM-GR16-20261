@@ -48,9 +48,8 @@ final class LuuExcel {
             ghi.vao(tep.toPath());
             HopThoai.baoDaLuuTep(cauXong, tep.toPath());
         } catch (IOException | IllegalArgumentException loi) {
-            HopThoai.baoLoi("Không thể lưu tệp",
-                    "Không lưu được tệp Excel. Hãy đóng tệp nếu đang mở "
-                            + "trong Excel rồi thử lại.");
+            HopThoai.baoLoi("Chưa lưu được tệp Excel",
+                    "Vui lòng đóng tệp nếu đang mở trong Excel rồi thử lại.");
         }
     }
 

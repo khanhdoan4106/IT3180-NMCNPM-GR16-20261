@@ -12,13 +12,13 @@ import javafx.application.Platform;
  */
 final class MoTep {
 
-    static final String LOI_MO_TEP = "Máy này không mở được tệp. Tệp vẫn "
-            + "đã lưu; hãy bấm “Mở thư mục” rồi mở tệp bằng Excel.";
-    static final String LOI_MO_THU_MUC = "Máy này không mở được thư mục. "
-            + "Tệp vẫn đã lưu ở đường dẫn trên.";
+    static final String LOI_MO_TEP = "Không thể mở tệp tự động. Tệp đã được "
+            + "lưu tại đường dẫn trên.";
+    static final String LOI_MO_THU_MUC = "Không thể mở thư mục tự động. Tệp đã "
+            + "được lưu tại đường dẫn trên.";
 
-    static final String LOI_KHONG_THAY = "Không thấy ở đường dẫn trên nữa, "
-            + "có thể vừa bị đổi tên hoặc xóa. Hãy xuất lại.";
+    static final String LOI_KHONG_THAY = "Không tìm thấy tệp. Tệp có thể đã bị "
+            + "đổi tên hoặc xóa. Vui lòng xuất lại.";
 
     private static final System.Logger NHAT_KY =
             System.getLogger(MoTep.class.getName());

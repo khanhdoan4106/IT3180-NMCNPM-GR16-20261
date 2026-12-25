@@ -67,7 +67,7 @@ public class NoDongController {
 
     private static final String CHUYEN_DI = "Đã chuyển đi";
     private static final String CHUA_CHON =
-            "Chọn một hộ trong danh sách để xem từng khoản còn nợ.";
+            "Chọn một hộ trong bảng để xem từng khoản còn nợ.";
     private static final DateTimeFormatter THANG =
             DateTimeFormatter.ofPattern("MM/yyyy");
 
@@ -401,8 +401,8 @@ public class NoDongController {
         }
         try {
             List<KhoanNo> cacKhoan = service.cacKhoanNo(ho.hoId());
-            bangKhoan.setPlaceholder(new Label("Hộ không còn khoản thu "
-                    + "bắt buộc nào chưa đóng."));
+            bangKhoan.setPlaceholder(new Label("Hộ không còn khoản bắt buộc "
+                    + "nào chưa nộp."));
             bangKhoan.getItems().setAll(cacKhoan);
             tongChiTiet.setText(SoTien.dinhDangDong(cacKhoan.stream()
                     .map(KhoanNo::soTien)
@@ -454,7 +454,7 @@ public class NoDongController {
      * @return tên cột theo thứ tự
      */
     static List<String> tenCotExcel(boolean coDienThoai) {
-        List<String> cot = new ArrayList<>(List.of("STT", "Mã căn hộ",
+        List<String> cot = new ArrayList<>(List.of("STT", "Căn hộ",
                 "Chủ hộ", "Số điện thoại", "Nợ từ tháng", "Số tháng nợ",
                 "Tổng tiền nợ", "Trong đó thu hộ", "Trạng thái"));
         if (!coDienThoai) {

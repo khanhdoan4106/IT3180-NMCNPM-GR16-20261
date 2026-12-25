@@ -75,9 +75,9 @@ class CauBaoThuPhiTest {
 
     @Test
     void nhacMoManPhieuThuKemSoBienLai() {
-        assertEquals("Phiếu PT-2026-00051 (hộ A0101, 350.000 đ) chưa rõ đã "
-                + "lưu hay chưa. Đừng thu tiền lần nữa. Mở màn Phiếu "
-                + "thu, tìm số PT-2026-00051 để kiểm trước.",
+        assertEquals("Phiếu PT-2026-00051 (hộ A0101, 350.000 đ) chưa rõ đã lưu "
+                + "hay chưa. Không thu tiền lần nữa. Mở màn “Phiếu thu”, tìm "
+                + "số PT-2026-00051 để kiểm tra trước.",
                 CauBaoThuPhi.nhac(PHIEU));
     }
 
@@ -106,18 +106,18 @@ class CauBaoThuPhiTest {
         // Tải lại không được: vẫn dặn, và nói cả lỗi đọc.
         String docHong = CauBaoThuPhi.khiDoc(
                 new LoiCsdl(LoaiLoiCsdl.values()[0], null));
-        assertTrue(docHong.contains("Đừng thu tiền lần nữa"), docHong);
+        assertTrue(docHong.contains("Không thu tiền lần nữa"), docHong);
         assertTrue(docHong.contains("Không đọc được dữ liệu"), docHong);
         // Tải lại được: câu nhắc còn tới khi phần mềm kiểm xong phiếu.
         assertTrue(CauBaoThuPhi.nhacPhieuChuaRo()
-                .contains("Đừng thu tiền lần nữa"));
+                .contains("Không thu tiền lần nữa"));
         kiemDuoc[0] = true;
         assertThrows(LoiPhieuDaLuuTruoc.class,
                 () -> service.lapPhieu(yeuCau));
         assertNull(CauBaoThuPhi.nhacPhieuChuaRo());
         assertFalse(CauBaoThuPhi.khiDoc(
                 new LoiCsdl(LoaiLoiCsdl.values()[0], null))
-                .contains("Đừng thu tiền"));
+                .contains("Không thu tiền"));
     }
 
     @AfterEach

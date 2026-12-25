@@ -22,7 +22,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Chốt công nợ" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Chốt công nợ là gì"
-                          noiDung="Tạo khoản phải nộp của tháng cho mọi hộ đang ở.&#10;Số tiền tính theo đơn giá đang áp dụng.&#10;Chốt lại một tháng chỉ thêm khoản còn thiếu, khoản đã có giữ nguyên."/>
+                          noiDung="Tạo khoản phải nộp của tháng cho mọi hộ đang ở.&#10;Số tiền tính theo đơn giá đang áp dụng lúc chốt."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
@@ -50,7 +50,7 @@
                    maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             <NutGiaiThich fx:id="luuYChot" luuY="true"
                           tieuDe="Trước khi chốt"
-                          noiDung="Chốt rồi không bỏ khoản ra được.&#10;Mỗi hộ đang ở có thêm khoản phải nộp của tháng.&#10;Khoản hộ chưa đóng vẫn sửa được số tiền.&#10;Chốt lại chỉ thêm khoản còn thiếu, không xóa khoản đã có."/>
+                          noiDung="Hệ thống tạo khoản phải nộp của tháng cho mọi hộ đang ở.&#10;Sau khi chốt, không thể xóa khoản đã tạo, chỉ có thể sửa số tiền của khoản chưa nộp.&#10;Chốt lại chỉ bổ sung khoản còn thiếu."/>
             <Button text="Chốt công nợ" onAction="#chot"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
@@ -58,7 +58,7 @@
             <HBox styleClass="phan, thap, ngang">
                 <Label text="Các tháng đã chốt" styleClass="tieu-de-khung"/>
                 <NutGiaiThich tieuDe="Các tháng đã chốt"
-                              noiDung="Lấy sáu tháng gần nhất, cùng số với biểu đồ ở Trang chính.&#10;Không gồm khoản thu hộ.&#10;Bấm một tháng để xem từng khoản của tháng đó."/>
+                              noiDung="Sáu tháng gần nhất, cùng số liệu với biểu đồ ở “Trang chính”.&#10;Không gồm khoản thu hộ.&#10;Bấm một tháng để xem từng khoản của tháng đó."/>
             </HBox>
             <TableView fx:id="bangThang" styleClass="bam-duoc"
                        VBox.vgrow="ALWAYS">
@@ -71,7 +71,7 @@
                     <TableColumn fx:id="cotDaThu" text="Đã thu"
                                  prefWidth="142" minWidth="142"
                                  styleClass="cot-so, cot-tien, cot-gian"/>
-                    <TableColumn fx:id="cotConThieu" text="Còn thiếu"
+                    <TableColumn fx:id="cotConThieu" text="Còn nợ"
                                  prefWidth="142" minWidth="142"
                                  styleClass="cot-so, cot-tien, cot-gian"/>
                     <TableColumn fx:id="cotTyLe" text="Tỷ lệ thu"

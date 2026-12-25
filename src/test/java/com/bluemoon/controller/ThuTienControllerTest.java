@@ -13,8 +13,8 @@ class ThuTienControllerTest {
 
     @Test
     void thuTatCaThieuHinhThucThiNhacDienNot() {
-        assertEquals("Đã chọn 3 khoản, tổng 1.250.000 đ. Điền ô còn thiếu "
-                + "rồi bấm Xác nhận thu.", ThuTienController.cauDaChon(3,
+        assertEquals("Đã chọn 3 khoản, tổng 1.250.000 đ. Điền ô còn thiếu rồi "
+                + "bấm “Xác nhận thu”.", ThuTienController.cauDaChon(3,
                         new BigDecimal("1250000")));
     }
 

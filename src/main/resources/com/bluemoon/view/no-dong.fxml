@@ -26,7 +26,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Hộ nợ đọng" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Hộ nào có trong danh sách"
-                          noiDung="Tính các khoản bắt buộc hộ chưa đóng, gồm cả thu hộ.&#10;Số tháng nợ chỉ đếm tháng đã chốt công nợ.&#10;Có cả hộ đã chuyển đi mà còn nợ."/>
+                          noiDung="Tính các khoản bắt buộc hộ chưa nộp, gồm cả thu hộ.&#10;Số tháng nợ chỉ đếm tháng đã chốt công nợ.&#10;Có cả hộ đã chuyển đi mà còn nợ."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai"
                 minWidth="-Infinity"/>

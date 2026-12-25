@@ -117,10 +117,8 @@ class TrangChinhControllerTest {
         assertEquals("Gồm thu hộ 724.000 đ",
                 TrangChinhController.cauNoThuHo(co));
         assertEquals("", TrangChinhController.cauNoThuHo(khong));
-        assertTrue(TrangChinhController.giaiThichBieuDo(co)
-                .contains("gồm cả thu hộ còn nợ 724.000 đ."));
-        assertTrue(TrangChinhController.giaiThichBieuDo(khong)
-                .contains("gồm cả thu hộ.\n"));
+        assertTrue(TrangChinhController.GIAI_THICH_BIEU_DO
+                .endsWith("tính tất cả các tháng và gồm cả thu hộ."));
     }
 
     @Test

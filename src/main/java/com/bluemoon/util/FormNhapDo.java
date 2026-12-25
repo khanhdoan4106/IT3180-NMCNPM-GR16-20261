@@ -104,8 +104,8 @@ public final class FormNhapDo {
                     nhac, "Rời màn hình", "Ở lại");
         }
         return !dangDo() || HopThoai.xacNhan("Bỏ thay đổi?",
-                "Dữ liệu vừa nhập chưa được lưu. Rời màn hình này thì phải "
-                + "nhập lại từ đầu.", "Bỏ thay đổi", "Ở lại");
+                "Dữ liệu vừa nhập chưa được lưu và sẽ mất nếu rời màn hình "
+                + "này.", "Bỏ thay đổi", "Ở lại");
     }
 
     /**

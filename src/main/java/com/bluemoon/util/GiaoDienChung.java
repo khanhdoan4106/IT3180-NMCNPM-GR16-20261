@@ -261,9 +261,8 @@ public final class GiaoDienChung {
     public static String cauBangTrong(String tuKhoa, String chuaCo,
             String donVi) {
         return tuKhoa == null || tuKhoa.isBlank() ? chuaCo
-                : "Không tìm thấy " + donVi + " nào khớp với “"
-                + tuKhoa.strip() + "”. Xóa chữ trong ô tìm kiếm để xem lại "
-                + "tất cả.";
+                : "Không tìm thấy " + donVi + " phù hợp với “" + tuKhoa.strip()
+                + "”. Xóa chữ trong ô tìm kiếm để xem lại tất cả.";
     }
 
     /**

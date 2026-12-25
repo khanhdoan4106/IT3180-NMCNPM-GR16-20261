@@ -74,10 +74,10 @@ public class BienLaiController {
     private final InBienLai inBienLai;
     private final PhieuThuService phieuThu;
 
-    private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. "
-            + "Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
+    private static final String CHUA_CO_PHIEU = "Chưa có phiếu thu nào. Phiếu "
+            + "lập ở màn “Thu phí” sẽ hiện ở đây.";
     private static final String CHUA_CHON =
-            "Chọn một phiếu trong danh sách trước.";
+            "Chọn một phiếu trong bảng để tiếp tục.";
     static final String DA_HUY = "Đã hủy";
     static final String CON_HIEU_LUC = "Còn hiệu lực";
 
@@ -364,12 +364,12 @@ public class BienLaiController {
         boolean chiLocThang = loc.daHuy() == null && loc.hinhThuc() == null;
         if (loc.tuKhoa() != null && !loc.tuKhoa().isBlank()
                 || !chiLocThang) {
-            return "Không có phiếu nào khớp bộ lọc. Chọn “Tất cả các "
-                    + "tháng” hoặc bỏ bớt điều kiện.";
+            return "Không tìm thấy phiếu phù hợp. Chọn “Tất cả các tháng” hoặc "
+                    + "bỏ bớt điều kiện lọc.";
         }
         return loc.thang() == null ? CHUA_CO_PHIEU
-                : "Tháng " + THANG.format(loc.thang()) + " chưa có phiếu "
-                        + "thu nào. Phiếu lập ở màn Thu phí sẽ hiện ở đây.";
+                : "Tháng " + THANG.format(loc.thang()) + " chưa có phiếu thu "
+                + "nào. Phiếu lập ở màn “Thu phí” sẽ hiện ở đây.";
     }
 
     /** Hiện người nộp, các khoản và ai đã hủy phiếu đang chọn. */
@@ -473,17 +473,15 @@ public class BienLaiController {
         }
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
-        Optional<String> lyDo = hoiLyDo(chon);
-        if (lyDo.isEmpty() || !HopThoai.xacNhan(
-                "Hủy phiếu " + chon.soBienLai() + "?",
-                "Phiếu của hộ " + chon.maCanHo() + ", số tiền "
-                + tien(chon.tongTien()) + ". Các khoản thu trong phiếu trở "
-                + "lại chưa đóng, tiền đóng góp trong phiếu không còn được "
-                + "tính. Phiếu vẫn được lưu và không khôi phục lại được.",
-                "Hủy phiếu", "Không hủy")) {
-            return;
-        }
         try {
+            String noiDung = noiDungHoiHuy(chon, bienLai.tim(chon.id())
+                    .map(BienLai::cacKhoan).orElse(List.of()));
+            Optional<String> lyDo = hoiLyDo(chon);
+            if (lyDo.isEmpty() || !HopThoai.xacNhan(
+                    "Hủy phiếu " + chon.soBienLai() + "?", noiDung,
+                    "Hủy phiếu", "Không hủy")) {
+                return;
+            }
             String so = phieuThu.huyPhieu(chon.id(), lyDo.get());
             taiLai();
             thongBaoThanhCong.setText("Đã hủy phiếu " + so + " của hộ "
@@ -495,6 +493,31 @@ public class BienLaiController {
             taiLai();
             hienLoi(e.getMessage());
         }
+    }
+
+    /**
+     * Hậu quả của việc hủy phiếu. Chỉ khoản phải nộp trở lại chưa nộp, nên
+     * số tiền không gộp phần đóng góp.
+     *
+     * @param phieu phiếu sắp hủy
+     * @param cacKhoan các khoản trong phiếu
+     * @return câu hiện dưới câu hỏi
+     */
+    static String noiDungHoiHuy(BienLai phieu, List<DongBienLai> cacKhoan) {
+        List<DongBienLai> phaiNop = cacKhoan.stream()
+                .filter(k -> k.thang() != null).toList();
+        String cau = phaiNop.isEmpty() ? "Phần đóng góp trong phiếu của hộ "
+                + phieu.maCanHo() + ", số tiền " + tien(phieu.tongTien())
+                + ", sẽ không còn được tính."
+                : "Các khoản trong phiếu của hộ " + phieu.maCanHo()
+                + ", số tiền " + tien(phaiNop.stream()
+                        .map(DongBienLai::soTien)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add))
+                + ", sẽ trở lại trạng thái chưa nộp."
+                + (phaiNop.size() == cacKhoan.size() ? ""
+                        : " Phần đóng góp trong phiếu không còn được tính.");
+        return cau + " Phiếu vẫn được lưu với trạng thái “Đã hủy” và không "
+                + "thể khôi phục.";
     }
 
     private Optional<String> hoiLyDo(BienLai phieu) {

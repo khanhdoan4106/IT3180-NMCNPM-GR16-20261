@@ -53,7 +53,7 @@
                         <Label fx:id="tieuDeForm" text="Thêm khai báo"
                                styleClass="tieu-de-khung"/>
                         <NutGiaiThich tieuDe="Điền khai báo"
-                                      noiDung="Người thường trú ghi tạm vắng, người tạm trú ghi đợt tạm trú.&#10;“Nơi đến” chỉ ghi khi tạm vắng.&#10;Chỉ khai báo được cho người đang ở trong hộ.&#10;Khi sửa, người của đợt không đổi được."/>
+                                      noiDung="Người thường trú chỉ được khai báo tạm vắng, người tạm trú chỉ được khai báo tạm trú.&#10;Chỉ ghi “Nơi đến” khi tạm vắng.&#10;Chỉ có thể khai báo cho người đang ở trong hộ.&#10;Khi sửa, không thể đổi người của đợt."/>
                     </HBox>
                     <VBox styleClass="nhom-o">
                         <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>

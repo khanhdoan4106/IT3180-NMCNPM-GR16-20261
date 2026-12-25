@@ -246,10 +246,10 @@ public class NhatKyController {
                 && (loc.tuKhoa() == null || loc.tuKhoa().isBlank())
                 && macDinh.tuNgay().equals(loc.tuNgay())
                 && macDinh.denNgay().equals(loc.denNgay());
-        return chuaLoc ? "30 ngày qua chưa có thao tác nào. Chọn từ ngày "
-                + "sớm hơn để xem các thao tác cũ."
-                : "Không có thao tác nào khớp bộ lọc. Chọn khoảng ngày rộng "
-                + "hơn hoặc bỏ bớt điều kiện.";
+        return chuaLoc ? "30 ngày qua chưa có thao tác nào. Chọn “Từ ngày” sớm "
+                + "hơn để xem các thao tác cũ."
+                : "Không tìm thấy thao tác phù hợp. Chọn khoảng ngày rộng hơn "
+                + "hoặc bỏ bớt điều kiện lọc.";
     }
 
     private LocNhatKy boLoc() {
@@ -297,7 +297,7 @@ public class NhatKyController {
             return "";
         }
         String noiDung = dong.noiDung() == null || dong.noiDung().isBlank()
-                ? "Không ghi thêm nội dung." : dong.noiDung();
+                ? "Không có nội dung ghi thêm." : dong.noiDung();
         return "Đối tượng: " + dong.doiTuong() + "\n" + noiDung;
     }
 }

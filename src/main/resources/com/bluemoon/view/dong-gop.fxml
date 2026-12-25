@@ -49,7 +49,7 @@
                             <MotBuoc fx:id="buocQuy" so="2"
                                      ten="Khoản đóng góp"/>
                             <NutGiaiThich tieuDe="Ghi đóng góp tự nguyện"
-                                          noiDung="Để trống quỹ không ghi lần này.&#10;Nhập 0 nếu hộ không đóng.&#10;Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán."/>
+                                          noiDung="Quỹ nào không ghi lần này thì để trống.&#10;Nhập 0 nếu hộ không đóng góp.&#10;Phiếu chỉ ghi 0 đ thì không cần hình thức thanh toán."/>
                         </HBox>
                         <GridPane fx:id="luoiQuy" hgap="16" vgap="14">
                             <columnConstraints>

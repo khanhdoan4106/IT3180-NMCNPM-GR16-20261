@@ -3,6 +3,7 @@ package com.bluemoon.controller;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.bluemoon.model.BienLai;
+import com.bluemoon.model.DongBienLai;
 import com.bluemoon.model.LocPhieuThu;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -17,14 +18,14 @@ class BienLaiControllerTest {
 
     @Test
     void cauBangTrongNoiViSaoKhongCoPhieu() {
-        assertEquals("Chưa có phiếu thu nào. Phiếu lập ở màn Thu phí sẽ "
-                + "hiện ở đây.", BienLaiController.cauBangTrong(
+        assertEquals("Chưa có phiếu thu nào. Phiếu lập ở màn “Thu phí” sẽ hiện "
+                + "ở đây.", BienLaiController.cauBangTrong(
                 new LocPhieuThu(null, null, null, " ")));
         assertEquals("Tháng 12/2026 chưa có phiếu thu nào. Phiếu lập ở màn "
-                + "Thu phí sẽ hiện ở đây.", BienLaiController.cauBangTrong(
+                + "“Thu phí” sẽ hiện ở đây.", BienLaiController.cauBangTrong(
                 new LocPhieuThu(THANG_12, null, null, "")));
-        String locKhongRa = "Không có phiếu nào khớp bộ lọc. Chọn “Tất cả "
-                + "các tháng” hoặc bỏ bớt điều kiện.";
+        String locKhongRa = "Không tìm thấy phiếu phù hợp. Chọn “Tất cả các "
+                + "tháng” hoặc bỏ bớt điều kiện lọc.";
         assertEquals(locKhongRa, BienLaiController.cauBangTrong(
                 new LocPhieuThu(THANG_12, true, null, "")));
         assertEquals(locKhongRa, BienLaiController.cauBangTrong(
@@ -64,6 +65,29 @@ class BienLaiControllerTest {
                 hinhThuc, nguoiNop, "Trần Thị B", 2, true,
                 LocalDateTime.of(2026, 12, 15, 9, 0), tong, 0,
                 false, null, null, null, List.of(), null);
+    }
+
+    /** Tổng phiếu có cả đóng góp thì không ghi là tiền trở lại chưa nộp. */
+    @Test
+    void hoiHuyChiGhiSoTienCuaKhoanPhaiNop() {
+        BienLai phieu = phieu("TIEN_MAT", null, new BigDecimal("500000"));
+        DongBienLai phi = new DongBienLai("Phí dịch vụ", THANG_12,
+                new BigDecimal("300000"));
+        DongBienLai quy = new DongBienLai("Quỹ vì người nghèo", null,
+                new BigDecimal("200000"));
+        String cuoi = " Phiếu vẫn được lưu với trạng thái “Đã hủy” và "
+                + "không thể khôi phục.";
+
+        assertEquals("Các khoản trong phiếu của hộ A0601, số tiền "
+                + "300.000 đ, sẽ trở lại trạng thái chưa nộp." + cuoi,
+                BienLaiController.noiDungHoiHuy(phieu, List.of(phi)));
+        assertEquals("Các khoản trong phiếu của hộ A0601, số tiền "
+                + "300.000 đ, sẽ trở lại trạng thái chưa nộp. Phần đóng góp "
+                + "trong phiếu không còn được tính." + cuoi,
+                BienLaiController.noiDungHoiHuy(phieu, List.of(phi, quy)));
+        assertEquals("Phần đóng góp trong phiếu của hộ A0601, số tiền "
+                + "500.000 đ, sẽ không còn được tính." + cuoi,
+                BienLaiController.noiDungHoiHuy(phieu, List.of(quy)));
     }
 
     @Test

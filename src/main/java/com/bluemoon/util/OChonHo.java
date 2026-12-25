@@ -103,7 +103,7 @@ public final class OChonHo<T> {
         danhSach.getStyleClass().add("danh-sach-ho");
         danhSach.setFocusTraversable(false);
         danhSach.setFixedCellSize(CAO_DONG);
-        danhSach.setPlaceholder(new Label("Không có hộ nào khớp."));
+        danhSach.setPlaceholder(new Label("Không tìm thấy hộ phù hợp."));
         danhSach.setCellFactory(ds -> new ListCell<>() {
             @Override
             protected void updateItem(T ho, boolean trong) {

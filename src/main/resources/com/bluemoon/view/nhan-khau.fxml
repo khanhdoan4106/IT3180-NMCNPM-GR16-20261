@@ -44,7 +44,7 @@
                        promptText="Họ tên, CCCD, mã căn hộ..."/>
             <ComboBox fx:id="oHoGiaDinh" prefWidth="190"/>
             <CheckBox fx:id="oHienDaChuyenDi"
-                      text="Cả người đã chuyển đi"
+                      text="Hiện cả người đã chuyển đi"
                       onAction="#loc" minWidth="-Infinity"/>
             <Label fx:id="moTaBang" styleClass="so-dong"
                    minWidth="-Infinity"/>
@@ -74,7 +74,7 @@
                         <Label fx:id="tieuDeForm" text="Thêm thành viên"
                                styleClass="tieu-de-khung"/>
                         <NutGiaiThich tieuDe="Điền thông tin thành viên"
-                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Đợt tạm trú, tạm vắng của người đã lưu sửa ở màn Tạm trú, tạm vắng.&#10;Muốn đổi chủ hộ thì bấm “Đổi chủ hộ”."/>
+                                      noiDung="Ô ghi (từ 14 tuổi) chỉ bắt buộc khi đủ 14 tuổi.&#10;Ô ghi (tạm trú) chỉ bắt buộc khi loại cư trú là Tạm trú.&#10;Đợt tạm trú, tạm vắng của người đã lưu sửa ở màn “Tạm trú, tạm vắng”.&#10;Muốn đổi chủ hộ thì bấm “Đổi chủ hộ”."/>
                     </HBox>
                     <VBox styleClass="nhom-o">
                         <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>
@@ -109,7 +109,7 @@
                                        text="Quan hệ với chủ hộ *"/>
                                 <ComboBox fx:id="oQuanHe" maxWidth="Infinity"/>
                                 <Label fx:id="goiYQuanHe"
-                                       text="Đổi chủ hộ: dùng nút “Đổi chủ hộ”"
+                                       text="Đổi bằng nút “Đổi chủ hộ”"
                                        styleClass="chu-goi-y" visible="false"
                                        wrapText="true" minHeight="-Infinity"/>
                             </VBox>

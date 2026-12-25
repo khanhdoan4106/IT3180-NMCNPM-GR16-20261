@@ -275,9 +275,8 @@ public class NhapThuHoController {
                     DocCsvThuHo.tepMau(YearMonth.now()));
             HopThoai.baoDaLuuTep("Đã lưu tệp mẫu", tep.toPath());
         } catch (IOException loi) {
-            HopThoai.baoLoi("Không thể lưu tệp",
-                    "Không lưu được tệp mẫu. Hãy đóng tệp nếu đang mở rồi "
-                            + "thử lại.");
+            HopThoai.baoLoi("Chưa lưu được tệp mẫu",
+                    "Vui lòng đóng tệp nếu đang mở rồi thử lại.");
         }
     }
 
@@ -439,7 +438,7 @@ public class NhapThuHoController {
                 .map(d -> String.valueOf(d.soDong()))
                 .collect(Collectors.joining(", "));
         return "Chưa nhập được: " + loi.size() + " dòng sai (dòng " + dsDong
-                + "). Sửa tệp CSV rồi bấm “Kiểm tra lại”.";
+                + "). Vui lòng sửa tệp CSV rồi bấm “Kiểm tra lại”.";
     }
 
     private static void hien(Label nhan, String noiDung) {

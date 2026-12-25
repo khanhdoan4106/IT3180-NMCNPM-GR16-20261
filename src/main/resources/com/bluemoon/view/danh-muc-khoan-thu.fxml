@@ -28,7 +28,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Danh mục khoản thu" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Các loại khoản thu"
-                          noiDung="Khoản bắt buộc: chỉ đổi được đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, sửa và đóng được.&#10;Khoản thu hộ: số tiền lấy từ tệp ở màn Nhập thu hộ."/>
+                          noiDung="Khoản bắt buộc: chỉ có thể đổi đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, có thể sửa và đóng.&#10;Khoản thu hộ: số tiền lấy từ tệp ở màn “Nhập thu hộ”."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
@@ -52,7 +52,7 @@
                         <Label fx:id="tieuDeForm" text="Tạo khoản thu tự nguyện"
                                styleClass="tieu-de-khung"/>
                         <NutGiaiThich tieuDe="Hình thức đóng góp"
-                                      noiDung="Tùy tâm: hộ đóng bao nhiêu cũng được.&#10;Cố định theo hộ: phải nhập số tiền cố định.&#10;Sửa khoản thì phiếu đã lập giữ nguyên số tiền."/>
+                                      noiDung="Tùy tâm: hộ đóng góp bao nhiêu cũng được.&#10;Cố định theo hộ: phải nhập số tiền cố định.&#10;Sửa khoản thì phiếu đã lập giữ nguyên số tiền."/>
                     </HBox>
                     <VBox styleClass="nhom-o">
                         <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>
@@ -184,7 +184,7 @@
                                                 minWidth="-Infinity"/>
                                         <NutGiaiThich luuY="true"
                                                       tieuDe="Khi đổi đơn giá"
-                                                      noiDung="Chỉ áp dụng cho lần chốt sau.&#10;Khoản của tháng đã chốt giữ nguyên số tiền.&#10;Chốt lại tháng cũ thì khoản thêm mới tính theo đơn giá mới."/>
+                                                      noiDung="Đơn giá mới áp dụng từ lần chốt tiếp theo.&#10;Các khoản đã chốt giữ nguyên số tiền.&#10;Khi chốt bổ sung tháng cũ, khoản thêm mới tính theo đơn giá mới."/>
                                     </HBox>
                                     <Label fx:id="loiDonGiaMoi"
                                            styleClass="thong-bao-loi" wrapText="true"

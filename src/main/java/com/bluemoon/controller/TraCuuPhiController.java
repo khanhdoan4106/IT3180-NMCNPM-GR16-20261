@@ -51,9 +51,9 @@ public class TraCuuPhiController {
     private static final NumberFormat DINH_DANG_TIEN =
             NumberFormat.getNumberInstance(VI_VN);
     private static final String CHUA_CHON_HO =
-            "Chọn một hộ trong danh sách để xem công nợ.";
+            "Chọn một hộ trong bảng để xem công nợ.";
     private static final String HET_NO =
-            "Hộ không còn khoản thu bắt buộc nào chưa đóng.";
+            "Hộ không còn khoản bắt buộc nào chưa nộp.";
 
     private final TraCuuPhiService service;
 
@@ -165,10 +165,10 @@ public class TraCuuPhiController {
      */
     static String cauVaoThu(HoTraCuuPhi ho) {
         if (ho == null) {
-            return "Chọn một hộ trong bảng trước.";
+            return "Chọn một hộ trong bảng để tiếp tục.";
         }
-        return ho.soKhoanNo() > 0 ? "" : "Hộ " + ho.maCanHo()
-                + " không còn khoản bắt buộc nào chưa đóng.";
+        return ho.soKhoanNo() > 0 ? "" : "Hộ " + ho.maCanHo() + " không còn "
+                + "khoản bắt buộc nào chưa nộp.";
     }
 
     /**
@@ -330,7 +330,7 @@ public class TraCuuPhiController {
                 + (ho.tenChuHo() == null ? "" : " – " + ho.tenChuHo()));
         if (!ho.dangO()) {
             nhanCanhBaoChuyenDi.setText(
-                    "Hộ đã chuyển đi – chỉ thu các khoản còn nợ.");
+                    "Hộ đã chuyển đi, chỉ thu các khoản còn nợ.");
             nhanCanhBaoChuyenDi.setVisible(true);
         } else {
             nhanCanhBaoChuyenDi.setVisible(false);
@@ -365,8 +365,8 @@ public class TraCuuPhiController {
      * @return câu báo
      */
     static String cauKhongThay(String tuKhoa) {
-        return "Không tìm thấy hộ “" + tuKhoa.strip()
-                + "”. Kiểm tra lại mã căn hộ hoặc tên chủ hộ.";
+        return "Không tìm thấy hộ phù hợp với “" + tuKhoa.strip() + "”. Vui "
+                + "lòng kiểm tra lại mã căn hộ hoặc tên chủ hộ.";
     }
 
     /**

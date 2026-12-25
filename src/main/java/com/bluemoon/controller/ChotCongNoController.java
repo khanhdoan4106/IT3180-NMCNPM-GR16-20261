@@ -228,7 +228,7 @@ public class ChotCongNoController {
                         .isNull());
         oTimKiem.textProperty().addListener((o, cu, moi) -> apDungLoc());
         GiaoDienChung.khiNhapDupDong(bangPhaiNop, this::suaSoTien);
-        khungSuaSoTien.setNhac("Chọn một khoản trong bảng trước.");
+        khungSuaSoTien.setNhac("Chọn một khoản trong bảng để tiếp tục.");
 
         taiThang();
     }
@@ -362,7 +362,7 @@ public class ChotCongNoController {
         taiThang();
         chonDongTheoId(daSua.id());
         if (khongDoi(chon, daSua)) {
-            lblCanhBao.setText("Không có gì thay đổi.");
+            lblCanhBao.setText("Chưa có thay đổi nào để lưu.");
             lblCanhBao.setVisible(true);
             return;
         }
@@ -402,8 +402,8 @@ public class ChotCongNoController {
         } catch (LoiNghiepVu | LoiKhongCoQuyen e) {
             hienLoi(e.getMessage());
         } catch (LoiCsdl e) {
-            hienLoi("Chưa chốt được công nợ tháng " + tenThang(thang)
-                    + ", không có khoản nào được lưu. " + e.getMessage());
+            hienLoi("Chưa chốt được công nợ tháng " + tenThang(thang) + ", "
+                    + "không có khoản nào được lưu. " + e.getMessage());
         }
         taiThang();
     }
@@ -421,18 +421,18 @@ public class ChotCongNoController {
     static String noiDungHoiChot(YearMonth thang, boolean daChot,
             boolean thangCu) {
         String ten = tenThang(thang);
-        String donGia = thangCu ? "đơn giá hiện nay ở Danh mục khoản thu, "
-                + "không phải đơn giá của tháng " + ten
+        String donGia = thangCu ? "đơn giá hiện nay ở màn “Danh mục khoản "
+                + "thu”, không phải đơn giá của tháng " + ten
                 : "đơn giá đang áp dụng";
         if (daChot) {
-            return "Tháng " + ten + " đã chốt rồi. Phần mềm chỉ thêm khoản "
-                    + "còn thiếu của các hộ đang ở, giữ nguyên mọi khoản đã "
-                    + "có, kể cả khoản đã sửa tiền. Khoản thêm mới tính theo "
-                    + donGia + ", và không bỏ ra được.";
+            return "Công nợ tháng " + ten + " đã được chốt. Hệ thống chỉ bổ "
+                    + "sung khoản còn thiếu và giữ nguyên các khoản đã có, kể "
+                    + "cả khoản đã sửa số tiền. Khoản bổ sung tính theo "
+                    + donGia + ".";
         }
-        return "Phần mềm tạo khoản phải nộp tháng " + ten + " cho các hộ "
-                + "đang ở theo " + donGia + ". Chốt rồi thì không bỏ chốt "
-                + "được, chỉ sửa được số tiền từng khoản.";
+        return "Hệ thống sẽ tạo khoản phải nộp tháng " + ten + " cho các hộ "
+                + "đang ở theo " + donGia + ". Sau khi chốt, không thể xóa "
+                + "khoản đã tạo.";
     }
 
     /**
@@ -443,14 +443,13 @@ public class ChotCongNoController {
      * @return câu hiện trên màn hình
      */
     static String cauDaChot(KetQuaChotCongNo kq) {
-        return "Đã chốt công nợ tháng "
-                + tenThang(YearMonth.from(kq.thang())) + ": tạo "
-                + kq.soKhoanTaoMoi() + " khoản phải nộp cho "
+        return "Đã chốt công nợ tháng " + tenThang(YearMonth.from(kq.thang()))
+                + ": tạo " + kq.soKhoanTaoMoi() + " khoản phải nộp cho "
                 + kq.soHoCoKhoanMoi() + " hộ"
                 + (kq.soKhoanBoQua() > 0 ? ", giữ nguyên "
-                        + kq.soKhoanBoQua() + " khoản đã có" : "")
-                + ". Tổng phải nộp của tháng "
-                + SoTien.dinhDangDong(kq.tongTien()) + ".";
+                        + kq.soKhoanBoQua() + " khoản đã có" : "") + ". Tổng "
+                + "phải nộp của tháng là " + SoTien.dinhDangDong(kq.tongTien())
+                + ".";
     }
 
     private void hienKetQua(KetQuaChotCongNo kq) {
@@ -458,10 +457,9 @@ public class ChotCongNoController {
         if (kq.soKhoanTaoMoi() > 0) {
             hienThanhCong(cauDaChot(kq));
         } else if (kq.dotThuId() > 0) {
-            hienThanhCong("Tháng " + thang + " đã chốt đủ, không có khoản "
-                    + "mới. Tổng phải nộp của tháng "
-                    + SoTien.dinhDangDong(kq.tongTien())
-                    + ".");
+            hienThanhCong("Tháng " + thang + " đã chốt đủ, không có khoản mới. "
+                    + "Tổng phải nộp của tháng là "
+                    + SoTien.dinhDangDong(kq.tongTien()) + ".");
         }
         if (!kq.danhSachCanhBao().isEmpty()) {
             lblCanhBao.setText("Lưu ý: "
@@ -575,7 +573,7 @@ public class ChotCongNoController {
                         .toPlainString());
         oSoTien.getStyleClass().add(DinhDangTien.LOP_O_TIEN);
         Label goiYSoTien = new Label(
-                "Nhập 0 nếu hộ được miễn đóng khoản này.");
+                "Nhập 0 nếu hộ được miễn khoản này.");
         goiYSoTien.getStyleClass().add("chu-goi-y");
         Label loiSoTien = nhanLoi();
 

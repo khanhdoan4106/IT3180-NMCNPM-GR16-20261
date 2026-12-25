@@ -28,7 +28,7 @@
             <Label text="Thống kê theo khoản thu"
                    styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Cách tính"
-                          noiDung="Tính theo tháng của khoản, không theo tháng thu tiền, nên có thể khác Báo cáo thu.&#10;Khoản bắt buộc gồm cả hộ đã chuyển đi, không gồm khoản 0 đ và thu hộ.&#10;Khoản tự nguyện tính cả đợt nên không có số còn thiếu. Không tính phiếu đã hủy."/>
+                          noiDung="Số liệu tính theo tháng của khoản phải nộp, không theo ngày thu tiền, nên có thể khác “Báo cáo thu”.&#10;Khoản bắt buộc gồm cả hộ đã chuyển đi, không gồm khoản 0 đ và thu hộ.&#10;Khoản tự nguyện tính cả đợt nên không có số còn nợ.&#10;Không tính phiếu đã hủy."/>
         </HBox>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
@@ -68,7 +68,7 @@
                             <TableColumn fx:id="cotDaThu" text="Đã thu"
                                          prefWidth="142"
                                          styleClass="cot-so, cot-tien"/>
-                            <TableColumn fx:id="cotConThieu" text="Còn thiếu"
+                            <TableColumn fx:id="cotConThieu" text="Còn nợ"
                                          prefWidth="142"
                                          styleClass="cot-so, cot-tien"/>
                             <TableColumn fx:id="cotTyLe"
@@ -99,7 +99,7 @@
                         </VBox>
                         <VBox fx:id="khoiConThieu" alignment="CENTER_RIGHT"
                               minWidth="-Infinity">
-                            <Label text="Còn thiếu" styleClass="nhan-truong"/>
+                            <Label text="Còn nợ" styleClass="nhan-truong"/>
                             <Label fx:id="nhanConThieu"
                                    styleClass="so-quan-trong"/>
                         </VBox>

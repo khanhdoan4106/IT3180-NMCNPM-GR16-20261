@@ -162,8 +162,8 @@ public class PhuongTienController {
 
     /** Vì sao nút Sửa, Ngừng gửi đang tắt. */
     static String nhacChon(PhuongTien xe) {
-        return xe == null ? "Chọn một xe trong bảng trước."
-                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ xem được.";
+        return xe == null ? "Chọn một xe trong bảng để tiếp tục."
+                : "Xe " + xe.bienSo() + " đã ngừng gửi, chỉ có thể xem.";
     }
 
     private static boolean dangGuiDuocChon(PhuongTien xe) {
@@ -344,9 +344,10 @@ public class PhuongTienController {
 
     /** Hệ quả của ngày bắt đầu gửi ở tương lai (giả định 62). */
     static String noiDungHoiNgay(LocalDate ngay) {
-        return "Ngày này sau hôm nay. Xe chưa tính phí gửi trước tháng "
-                + ngay.format(DateTimeFormatter.ofPattern("MM/yyyy"))
-                + ". Kiểm tra lại năm nếu gõ nhầm.";
+        return "Ngày bắt đầu gửi sau ngày hôm nay. Xe chưa được tính phí gửi "
+                + "trước tháng "
+                + ngay.format(DateTimeFormatter.ofPattern("MM/yyyy")) + ". Vui "
+                + "lòng kiểm tra lại ngày đã nhập.";
     }
 
     @FXML
@@ -422,9 +423,9 @@ public class PhuongTienController {
 
         VBox noiDung = new VBox(
                 HopThoai.phanDau("Ngừng gửi phương tiện",
-                        "Hộ " + xe.maCanHo() + ": từ tháng sau không tính "
-                        + "phí gửi xe này. Xe vẫn được lưu, biển số đăng "
-                        + "ký lại được."),
+                        "Hộ " + xe.maCanHo() + ". Từ tháng sau, hệ thống không "
+                        + "tính phí gửi xe này. Thông tin xe vẫn được lưu và "
+                        + "biển số có thể đăng ký lại."),
                 oForm("Phương tiện", thongTin),
                 oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");

@@ -19,6 +19,6 @@ class NhatKyControllerTest {
         LocNhatKy coChu = new LocNhatKy(macDinh.tuNgay(), macDinh.denNgay(),
                 null, null, "A0101");
         assertTrue(NhatKyController.cauBangTrong(coChu, NAY)
-                .startsWith("Không có thao tác nào khớp bộ lọc."));
+                .startsWith("Không tìm thấy thao tác phù hợp."));
     }
 }

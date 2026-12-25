@@ -24,9 +24,9 @@ class ChotCongNoControllerTest {
 
     @Test
     void cauChotLaiGhiSoHoCoKhoanMoi() {
-        assertEquals("Đã chốt công nợ tháng 12/2026: tạo 3 khoản phải nộp "
-                + "cho 1 hộ, giữ nguyên 150 khoản đã có. Tổng phải nộp của "
-                + "tháng 50.000.000 đ.", ChotCongNoController.cauDaChot(
+        assertEquals("Đã chốt công nợ tháng 12/2026: tạo 3 khoản phải nộp cho "
+                + "1 hộ, giữ nguyên 150 khoản đã có. Tổng phải nộp của tháng "
+                + "là 50.000.000 đ.", ChotCongNoController.cauDaChot(
                         new KetQuaChotCongNo(7, LocalDate.of(2026, 12, 1), 1,
                                 3, 150, new BigDecimal("50000000"),
                                 List.of())));
@@ -123,7 +123,7 @@ class ChotCongNoControllerTest {
                 YearMonth.of(2026, 9), false, false);
 
         assertTrue(cau.contains("tháng 09/2026"), cau);
-        assertTrue(cau.contains("không bỏ chốt được"), cau);
+        assertTrue(cau.contains("không thể xóa khoản đã tạo"), cau);
         assertTrue(cau.contains("theo đơn giá đang áp dụng"), cau);
     }
 
@@ -132,15 +132,15 @@ class ChotCongNoControllerTest {
     void hoiChotBuNoiRoChiThemKhoanThieuVaDonGia() {
         String bu = ChotCongNoController.noiDungHoiChot(
                 YearMonth.of(2026, 9), true, true);
-        assertTrue(bu.startsWith("Tháng 09/2026 đã chốt rồi. Phần mềm chỉ "
-                + "thêm khoản còn thiếu"), bu);
-        assertTrue(bu.contains("giữ nguyên mọi khoản đã có"), bu);
-        assertTrue(bu.contains("đơn giá hiện nay ở Danh mục khoản thu, "
+        assertTrue(bu.startsWith("Công nợ tháng 09/2026 đã được chốt. Hệ thống "
+                + "chỉ bổ sung khoản còn thiếu"), bu);
+        assertTrue(bu.contains("giữ nguyên các khoản đã có"), bu);
+        assertTrue(bu.contains("đơn giá hiện nay ở màn “Danh mục khoản thu”, "
                 + "không phải đơn giá của tháng 09/2026"), bu);
 
         assertTrue(ChotCongNoController.noiDungHoiChot(
                 YearMonth.of(2026, 9), false, true).contains(
-                        "đơn giá hiện nay ở Danh mục khoản thu"));
+                        "đơn giá hiện nay ở màn “Danh mục khoản thu”"));
         assertTrue(ChotCongNoController.noiDungHoiChot(
                 YearMonth.of(2026, 12), true, false).contains(
                         "tính theo đơn giá đang áp dụng"));

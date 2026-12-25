@@ -25,7 +25,7 @@ public final class DocCsvThuHo {
     private static final String LOI_TIEU_DE =
             "Dòng tiêu đề tệp CSV phải là: ma_can_ho,loai_dich_vu,ky,so_tien.";
     private static final String LOI_SO_COT =
-            "Dòng phải có đủ 4 cột (ma_can_ho, loai_dich_vu, ky, so_tien).";
+            "Dòng phải có đủ bốn cột (ma_can_ho, loai_dich_vu, ky, so_tien).";
 
     /**
      * Một dòng dữ liệu đọc từ tệp CSV trước khi kiểm tra nghiệp vụ.

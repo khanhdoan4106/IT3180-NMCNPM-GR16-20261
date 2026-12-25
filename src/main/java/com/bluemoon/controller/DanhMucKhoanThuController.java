@@ -346,18 +346,18 @@ public class DanhMucKhoanThuController {
     /** Vì sao nút Sửa, Đóng khoản tắt với khoản đang chọn. */
     static String goiYThaoTac(KhoanPhi kp) {
         if (kp == null) {
-            return "Chọn một khoản tự nguyện trong bảng trước.";
+            return "Chọn một khoản tự nguyện trong bảng để tiếp tục.";
         }
         if (kp.cachTinh() == CachTinhPhi.THU_HO) {
             return kp.ten() + " là khoản thu hộ: số tiền lấy từ tệp ở màn "
-                    + "Nhập thu hộ, không sửa ở đây.";
+                    + "“Nhập thu hộ”, không thể sửa ở đây.";
         }
         if (kp.loai() != LoaiKhoanPhi.TU_NGUYEN) {
-            return kp.ten() + " là khoản bắt buộc: chỉ đổi đơn giá, ở phần "
-                    + "chi tiết.";
+            return kp.ten() + " là khoản bắt buộc: chỉ có thể đổi đơn giá, ở "
+                    + "phần chi tiết.";
         }
         return kp.trangThai() == TrangThaiKhoanPhi.DA_DONG
-                ? kp.ten() + " đã đóng. Mở lại khoản rồi mới sửa được."
+                ? kp.ten() + " đã đóng. Bấm “Mở lại khoản” trước khi sửa."
                 : "";
     }
 
@@ -510,7 +510,7 @@ public class DanhMucKhoanThuController {
         KhoanPhi chon = bangKhoanThu.getSelectionModel()
                 .getSelectedItem();
         if (!laBatBuoc(chon)) {
-            hienLoi("Chọn một khoản bắt buộc trong danh sách để đổi đơn "
+            hienLoi("Vui lòng chọn một khoản bắt buộc trong bảng để đổi đơn "
                     + "giá.");
             return;
         }
@@ -690,8 +690,9 @@ public class DanhMucKhoanThuController {
         anThongBao();
         boolean moLai = kp.trangThai() == TrangThaiKhoanPhi.DA_DONG;
         if (!moLai && !HopThoai.xacNhan("Đóng khoản “" + kp.ten() + "”?",
-                "Khoản đã đóng không còn ở màn Đóng góp, vẫn có trong thống "
-                + "kê và báo cáo. Có thể mở lại sau.", "Đóng khoản")) {
+                "Khoản đã đóng không còn hiện ở tab “Đóng góp tự nguyện”, "
+                + "nhưng vẫn có trong thống kê và báo cáo. Có thể mở lại "
+                + "sau.", "Đóng khoản")) {
             return;
         }
         try {

@@ -50,7 +50,7 @@
                             minWidth="-Infinity"/>
                     <NutGiaiThich luuY="true"
                                   tieuDe="Kiểm tra trước khi nhập"
-                                  noiDung="Có một dòng sai thì chưa nhập dòng nào.&#10;Phần mềm kiểm tra mọi dòng rồi mới cho nhập.&#10;Dòng sai có ghi lý do; sửa tệp CSV rồi bấm “Kiểm tra lại”."/>
+                                  noiDung="Tệp chỉ được nhập khi tất cả các dòng đều hợp lệ.&#10;Dòng lỗi được ghi rõ lý do. Vui lòng sửa tệp rồi bấm “Kiểm tra lại”."/>
                     <Button fx:id="nutDocLai" text="Đọc lại tệp"
                             onAction="#kiemTraLai" visible="false"
                             minWidth="-Infinity"/>
@@ -110,7 +110,7 @@
                                  styleClass="cot-so"/>
                     <TableColumn fx:id="cotCanHo" text="Căn hộ"
                                  prefWidth="84" styleClass="cot-ma, cot-can-ho"/>
-                    <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, kỳ"
+                    <TableColumn fx:id="cotDichVuKy" text="Dịch vụ, tháng"
                                  prefWidth="170" minWidth="152"
                                  styleClass="cot-gian"/>
                     <TableColumn fx:id="cotSoTien" text="Số tiền"

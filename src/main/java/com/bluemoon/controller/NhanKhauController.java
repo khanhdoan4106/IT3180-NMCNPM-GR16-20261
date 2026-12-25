@@ -81,7 +81,7 @@ public class NhanKhauController {
     private static final String NU = "Nữ";
     private static final String TIEU_DE_THEM = "Thêm thành viên";
     private static final String MO_TA_SUA =
-            "Đợt tạm trú, tạm vắng không sửa ở đây.";
+            "Đợt tạm trú, tạm vắng sửa ở màn “Tạm trú, tạm vắng”.";
 
     /** Bề rộng bảng đủ cho từng cột phụ; cột ẩn có ở "Xem chi tiết". */
     private static final double DU_GIOI_TINH = 830;
@@ -349,8 +349,7 @@ public class NhanKhauController {
      */
     static String nhacTheoHo(CuDan c) {
         return c == null ? "Lọc theo một hộ hoặc chọn một người trước."
-                : "Hộ của người này không còn ở căn hộ " + c.maCanHo()
-                        + ".";
+                : "Hộ của người này không còn ở căn hộ " + c.maCanHo() + ".";
     }
 
     /**
@@ -360,8 +359,8 @@ public class NhanKhauController {
      * @return cần làm gì để dùng được nút
      */
     static String nhacTheoNguoi(CuDan c) {
-        return c == null ? "Chọn một người trong bảng trước."
-                : c.nk().hoTen() + " đã chuyển đi, chỉ xem được.";
+        return c == null ? "Chọn một người trong bảng để tiếp tục."
+                : c.nk().hoTen() + " đã chuyển đi, chỉ có thể xem.";
     }
 
     /** Chỉ sửa được người đang ở (giả định 53). */
@@ -470,17 +469,18 @@ public class NhanKhauController {
                         : muc.khop(c) || caDaDi && !c.dangO())
                 .toList(), c -> c.nk().id());
         bangTrong.setText(tatCa.isEmpty()
-                ? "Chưa có nhân khẩu nào. Thêm hộ ở màn Hộ gia đình trước."
+                ? "Chưa có nhân khẩu nào. Thêm hộ ở màn “Hộ gia đình” trước."
                 : muc == LocCuDan.DANG_O && !caDaDi && !khop.isEmpty()
-                ? "Chỉ có người đã chuyển đi khớp. Đánh dấu “Cả người đã "
-                        + "chuyển đi” để xem."
-                : "Không có ai khớp. Xóa bớt chữ tìm hoặc bộ lọc.");
+                ? "Chỉ tìm thấy người đã chuyển đi. Chọn “Hiện cả người đã "
+                + "chuyển đi” để xem."
+                : "Không tìm thấy người phù hợp. Xóa chữ trong ô tìm kiếm hoặc "
+                + "bỏ bớt điều kiện lọc.");
         List<CuDan> thieu = tatCa.stream()
                 .filter(CuDan::thieuDotTamTru).toList();
         nutThieuDot.setVisible(!thieu.isEmpty());
         nutThieuDot.setSo(thieu.size());
-        nutThieuDot.setTieuDe(thieu.size() + " người tạm trú không có đợt "
-                + "còn hạn");
+        nutThieuDot.setTieuDe(thieu.size() + " người tạm trú không có đợt còn "
+                + "hiệu lực");
         nutThieuDot.setNoiDung(cauThieuDot(thieu));
         nutThieuDot.setCauBam(chiThieuDot
                 ? "Bấm để xem lại mọi người tạm trú."
@@ -920,9 +920,9 @@ public class NhanKhauController {
             if (moi != null && chuaDu18(moi.ngaySinh(), LocalDate.now())
                     && !HopThoai.hoiLai("Chủ hộ mới chưa đủ 18 tuổi?",
                             moi.hoTen() + " sinh ngày "
-                            + Ngay.dinhDang(moi.ngaySinh()) + ", chưa đủ 18 "
-                            + "tuổi. Kiểm tra lại người được chọn; vẫn đúng "
-                            + "thì lưu.", "Vẫn lưu", "Chọn lại")) {
+                                    + Ngay.dinhDang(moi.ngaySinh()) + ", chưa "
+                                    + "đủ 18 tuổi. Vui lòng kiểm tra lại trước "
+                                    + "khi lưu.", "Vẫn lưu", "Chọn lại")) {
                 suKien.consume();
             }
         });
@@ -964,7 +964,7 @@ public class NhanKhauController {
                 + (soNguoiKhac <= 0 ? "" : " Quan hệ của " + soNguoiKhac
                         + " thành viên khác vẫn ghi theo chủ hộ cũ"
                         + (chuHoCu == null ? "" : " (" + chuHoCu + ")")
-                        + "; hãy xem lại và sửa cho đúng.");
+                        + ". Vui lòng kiểm tra và sửa lại.");
     }
 
     /**
@@ -987,8 +987,9 @@ public class NhanKhauController {
             return;
         }
         if (!HopThoai.xacNhan("Đánh dấu " + nk.hoTen() + " chuyển đi?",
-                nk.hoTen() + " sẽ chuyển sang Đã chuyển đi khỏi hộ "
-                + c.maCanHo() + ". Thao tác này không hoàn tác được.",
+                nk.hoTen() + " sẽ rời hộ " + c.maCanHo() + " và chuyển sang "
+                        + "trạng thái “Đã chuyển đi”. Không thể hoàn tác thao "
+                        + "tác này.",
                 "Đánh dấu chuyển đi")) {
             return;
         }
@@ -1073,7 +1074,7 @@ public class NhanKhauController {
         bangLs.getItems().setAll(ds);
 
         VBox noiDung = new VBox(HopThoai.phanDau("Lịch sử biến động",
-                "Hộ " + maCanHo + ", mới nhất ở trên; chỉ xem."),
+                "Hộ " + maCanHo + ". Biến động mới nhất ở trên cùng."),
                 bangLs);
         noiDung.getStyleClass().add("noi-dung");
         hopThoai.getDialogPane().setContent(noiDung);

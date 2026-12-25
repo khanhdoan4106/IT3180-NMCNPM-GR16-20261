@@ -35,7 +35,7 @@
                         <HBox styleClass="hang-nhan">
                             <Label styleClass="nhan-truong" text="Tên đăng nhập *"/>
                             <NutGiaiThich tieuDe="Tên đăng nhập"
-                                          noiDung="Chữ không dấu, chữ số, dấu chấm hoặc gạch dưới.&#10;Mỗi người một tài khoản, tên không đổi được sau khi tạo."/>
+                                          noiDung="Chữ không dấu, chữ số, dấu chấm hoặc gạch dưới.&#10;Mỗi người một tài khoản. Không thể đổi tên đăng nhập sau khi tạo."/>
                         </HBox>
                         <TextField fx:id="tenDangNhap"
                                    promptText="VD: thuquy01"/>
@@ -56,7 +56,7 @@
                         <HBox styleClass="hang-nhan">
                             <Label styleClass="nhan-truong" text="Vai trò *"/>
                             <NutGiaiThich tieuDe="Vai trò"
-                                          noiDung="Người dùng chỉ thấy chức năng đúng vai trò.&#10;Đổi vai trò sau ở tab Quản lý tài khoản."/>
+                                          noiDung="Người dùng chỉ thấy chức năng đúng vai trò.&#10;Có thể đổi vai trò sau ở tab “Quản lý tài khoản”."/>
                         </HBox>
                         <ComboBox fx:id="vaiTro"
                                   promptText="Chọn vai trò"
@@ -70,7 +70,7 @@
                         <HBox styleClass="hang-nhan">
                             <Label styleClass="nhan-truong" text="Mật khẩu *"/>
                             <NutGiaiThich tieuDe="Mật khẩu ban đầu"
-                                          noiDung="Báo mật khẩu này cho người dùng.&#10;Sau khi đăng nhập, họ tự đổi được ở tab Tài khoản của tôi."/>
+                                          noiDung="Báo mật khẩu này cho người dùng.&#10;Sau khi đăng nhập, người dùng tự đổi mật khẩu ở tab “Tài khoản của tôi”."/>
                         </HBox>
                         <PasswordField fx:id="matKhau"/>
                         <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
