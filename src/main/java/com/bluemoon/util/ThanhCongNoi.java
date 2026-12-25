@@ -17,9 +17,10 @@ import javafx.util.Duration;
 
 /**
  * Câu báo làm xong việc, hiện ở một chỗ cho mọi màn: thẻ nổi giữa thanh đầu
- * nên không đẩy bố cục, không che tiêu đề và nút của màn. Thẻ tự ẩn sau {@link #CHO}, đang rê
- * chuột vào thì chưa ẩn. Câu có số biên lai ở lại tới thao tác kế tiếp để
- * người thu kịp chép số hoặc in. Câu báo lỗi không dùng thẻ này.
+ * nên không đẩy bố cục, không che tiêu đề và nút của màn. Thẻ tự ẩn sau
+ * {@link #CHO}, đang rê chuột vào thì chưa ẩn. Câu có số biên lai ở lại tới
+ * thao tác kế tiếp để người thu kịp chép số hoặc in. Câu báo lỗi không dùng
+ * thẻ này.
  */
 public final class ThanhCongNoi {
 
