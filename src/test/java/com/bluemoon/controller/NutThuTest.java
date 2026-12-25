@@ -153,6 +153,8 @@ class NutThuTest {
         assertEquals(boChon.isVisible(), boChon.isManaged());
         assertEquals(boChon.isVisible(),
                 ((Button) o.get("nutThuTatCa")).isVisible());
+        assertEquals(boChon.isDisabled() ? "Chưa chọn khoản nào để thu." : "",
+                ((KhungNut) boChon.getParent()).cauDangNhac());
         return boChon.isVisible();
     }
 

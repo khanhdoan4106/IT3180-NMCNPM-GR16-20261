@@ -70,6 +70,7 @@ class SoSanhOTest {
                 "Hoàng An", "Hồ", "Lê An", "Lê Minh Quân", "Ngô", "Nguyễn",
                 "Vũ");
         kiem("A0101", "Đặng Văn An", "Đặng Văn Ân");
+        kiem("admin", "thuquy1", "thuquy2");
     }
 
     /** Chữ tách dấu lưu từ trước vẫn xếp cùng chỗ với chữ dựng sẵn. */

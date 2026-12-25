@@ -401,7 +401,7 @@ public class ThongBaoPhiController {
                     khoGiay.getPrintableHeight()));
         }
         if (!InAn.gui(congViec, khoGiay, cacTrang)) {
-            hienLoi(InAn.CHUA_IN_DUOC);
+            InAn.baoChuaIn(congViec, this::hienLoi);
             return;
         }
         hienThanhCong("Đã gửi " + cacTrang.size() + " trang thông báo phí của "

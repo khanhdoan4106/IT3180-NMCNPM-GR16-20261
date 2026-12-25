@@ -157,7 +157,7 @@ final class InBienLai {
         if (!InAn.gui(congViec, trangIn, taoCacTrangIn(phieu, inLai,
                 trangIn.getPrintableWidth(),
                 trangIn.getPrintableHeight()))) {
-            baoLoi.accept(InAn.CHUA_IN_DUOC);
+            InAn.baoChuaIn(congViec, baoLoi);
             return;
         }
         try {

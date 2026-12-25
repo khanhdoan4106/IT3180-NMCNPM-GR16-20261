@@ -656,6 +656,12 @@ class ChotCongNoServiceTest {
         }
 
         @Override
+        public boolean doiNgayDenTruocNgaySinhChuHo(int hoId,
+                LocalDate ngayMoi) {
+            return false;
+        }
+
+        @Override
         public java.util.Optional<YearMonth> thangChotGanNhat(int hoId) {
             return java.util.Optional.empty();
         }

@@ -2399,6 +2399,10 @@
     -fx-stroke-line-join: round;
 }
 
+/* Nhãn không còn chỗ trống quanh điểm thì che phần đường phía sau. */
+.bieu-do-duong .co-nen {
+    -fx-background-color: white;
+}
 .bieu-do-duong .nen-duong {
     -fx-fill: -mau-phu-re;
     -fx-stroke: null;

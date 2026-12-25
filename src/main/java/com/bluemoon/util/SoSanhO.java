@@ -37,7 +37,9 @@ final class SoSanhO implements Comparator<Object> {
     private static final Pattern THANG = Pattern.compile(
             "(\\d{1,2})/(\\d{4})");
 
-    private static final Pattern CO_SO = Pattern.compile("\\d");
+    /** "A0101", "12/GTT": có chữ số và không có chữ thường. */
+    private static final Pattern MA = Pattern.compile(
+            "\\P{Ll}*\\d\\P{Ll}*");
 
     /** Phân biệt chữ cái và dấu thanh, không phân biệt hoa thường. */
     private static final Collator CHU_VIET =
@@ -109,10 +111,10 @@ final class SoSanhO implements Comparator<Object> {
         return kq != 0 ? kq : a.compareTo(b);
     }
 
-    /** Từ có chữ số (mã căn hộ, số giấy) đứng trước, xếp theo ký tự. */
+    /** Mã (mã căn hộ, số giấy) đứng trước chữ, xếp theo ký tự. */
     private static int soSanhTu(String a, String b) {
-        boolean maA = CO_SO.matcher(a).find();
-        boolean maB = CO_SO.matcher(b).find();
+        boolean maA = MA.matcher(a).matches();
+        boolean maB = MA.matcher(b).matches();
         if (maA != maB) {
             return maA ? -1 : 1;
         }

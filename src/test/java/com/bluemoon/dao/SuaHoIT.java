@@ -14,6 +14,10 @@ import com.bluemoon.model.NhatKy;
 import com.bluemoon.model.ThaoTac;
 import com.bluemoon.model.YeuCauSuaHo;
 import com.bluemoon.model.YeuCauThemHo;
+import com.bluemoon.service.HoGiaDinhService;
+import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.service.PhienDangNhap;
+import com.bluemoon.service.PhienKiemThu;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -111,6 +115,33 @@ class SuaHoIT {
         assertEquals("Ngày chuyển đến: 01/11/2026 → 12/10/2026",
                 new NhatKyDaoJdbc(nguon).danhSachMoiNhat(1).get(0)
                         .noiDung());
+    }
+
+    /** Hộ cũ có ngày sai sẵn vẫn sửa được trường khác (giả định 94). */
+    @Test
+    void chiChanNgayTruocNgaySinhKhiDoiNgay() throws SQLException {
+        LocalDate sinh = LocalDate.of(1990, 1, 1);
+        assertTrue(dao.doiNgayDenTruocNgaySinhChuHo(hoId,
+                sinh.minusDays(1)));
+        assertFalse(dao.doiNgayDenTruocNgaySinhChuHo(hoId, sinh));
+
+        LocalDate saiSan = LocalDate.of(1985, 5, 5);
+        chay("UPDATE ho_gia_dinh SET ngay_chuyen_den = '" + saiSan
+                + "' WHERE id = " + hoId);
+        PhienKiemThu.batDau(quanTri);
+        try {
+            HoGiaDinhService service = new HoGiaDinhService(dao);
+            assertTrue(service.suaHoGiaDinh(sua(LoaiCanHo.CAN_HO, 2,
+                    "75.5", null, saiSan)));
+            assertThrows(LoiNhapLieu.class, () -> service.suaHoGiaDinh(
+                    sua(LoaiCanHo.CAN_HO, 3, "75.5", null,
+                            saiSan.plusDays(1))));
+            assertEquals(2, dao.layDanhSachDangO().get(0).tang());
+            assertTrue(service.suaHoGiaDinh(sua(LoaiCanHo.CAN_HO, 2,
+                    "75.5", null, NGAY_DEN)));
+        } finally {
+            PhienDangNhap.ketThuc();
+        }
     }
 
     private void themNguoi(String ten, LocalDate ngay) throws SQLException {

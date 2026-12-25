@@ -59,6 +59,8 @@ public class HoGiaDinhService {
         TAM_TRU_DEN
     }
 
+    private static final String LOI_TRUOC_NGAY_SINH =
+            "Ngày chuyển đến không được trước ngày sinh của chủ hộ.";
     private static final int TANG_TOI_THIEU = 1;
     private static final int TANG_TOI_DA = 30;
     private static final int TUOI_BAT_BUOC_CCCD = 14;
@@ -305,11 +307,16 @@ public class HoGiaDinhService {
                 : hoGiaDinhDao.thangChotGanNhat(yc.hoId());
     }
 
-    private static void kiemTraSua(YeuCauSuaHo yc,
+    private void kiemTraSua(YeuCauSuaHo yc,
             Map<O, String> loiDinhDang) {
         kiemTraChonHo(yc == null ? 0 : yc.hoId());
         Map<O, String> loi = new EnumMap<>(O.class);
         kiemTraNgayChuyenDen(yc.ngayChuyenDen(), loi);
+        if (yc.ngayChuyenDen() != null
+                && hoGiaDinhDao.doiNgayDenTruocNgaySinhChuHo(yc.hoId(),
+                        yc.ngayChuyenDen())) {
+            loi.put(O.NGAY_CHUYEN_DEN, LOI_TRUOC_NGAY_SINH);
+        }
         kiemTraThongTinHo(yc.tang(), yc.dienTich(), yc.soDienThoai(), loi);
         baoMoiOSai(truongHoConThieu(yc.loaiCanHo(), yc.tang(),
                 yc.dienTich(), yc.ngayChuyenDen()), loi, loiDinhDang);
@@ -412,8 +419,7 @@ public class HoGiaDinhService {
                         "Ngày sinh chủ hộ không được sau ngày hôm nay.");
             } else if (yc.ngayChuyenDen() != null
                     && yc.ngayChuyenDen().isBefore(ngaySinh)) {
-                loi.put(O.NGAY_CHUYEN_DEN, "Ngày chuyển đến không được trước "
-                        + "ngày sinh của chủ hộ.");
+                loi.put(O.NGAY_CHUYEN_DEN, LOI_TRUOC_NGAY_SINH);
             }
         }
         kiemTraCccd(yc.cccdChuHo(), ngaySinh, loi);
