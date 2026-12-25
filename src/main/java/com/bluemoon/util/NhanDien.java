@@ -31,7 +31,7 @@ public final class NhanDien {
     /**
      * Số phiên bản Maven ghi vào bản đóng gói từ {@code pom.xml}.
      *
-     * @return vd "Phiên bản 2.0.1"; rỗng khi chạy từ mã chưa qua Maven
+     * @return vd "Phiên bản 2.1.0"; rỗng khi chạy từ mã chưa qua Maven
      */
     public static String phienBan() {
         Properties p = new Properties();
