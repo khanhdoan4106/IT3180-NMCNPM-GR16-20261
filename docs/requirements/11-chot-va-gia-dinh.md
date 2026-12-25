@@ -123,7 +123,7 @@ Giả định 79–82 bổ sung ngày 24/12/2026, khi làm đủ các màn tra c
 79. **Tra cứu nhật ký (bổ sung cho giả định 44):** mở màn hiện 30 ngày gần nhất, tính cả hôm nay; hai đầu khoảng ngày đều được tính. Tìm không phân biệt hoa thường, dấu, và coi "đ" như "d"; ký tự % và _ tìm như chữ thường. Mỗi lần tải 200 dòng, mới nhất trước.
 80. **Danh sách phiếu thu:** tháng là tháng của ngày lập phiếu. Chữ gõ khớp mã căn hộ thì theo tháng đang chọn, khớp số biên lai thì tìm trong mọi tháng; bộ lọc trạng thái, hình thức luôn được áp dụng.
 81. **Tìm người trong cả tòa nhà:** gõ họ tên, số CCCD hoặc mã căn hộ thì danh sách ở màn Nhân khẩu thu hẹp ngay, xóa chữ thì về đủ. Mặc định chỉ hiện người đang ở; chọn "Hiện cả người đã chuyển đi" thì hiện cả hai. Danh sách không hiện dân tộc, tôn giáo (giả định 48). Chỉ Quản trị viên dùng được, như màn Nhân khẩu.
-82. **Hình thức ở Báo cáo thu (bổ sung cho AC-050):** bộ lọc chỉ đổi danh sách trên màn. Đối chiếu quỹ và tệp Excel luôn tính cả tháng. Cột Hình thức nằm cuối tệp để các cột theo mẫu sổ cũ không đổi chỗ.
+82. **Hình thức ở Báo cáo thu (bổ sung cho AC-050):** bộ lọc áp dụng cho dải số tổng, biểu đồ và danh sách trên màn. Tệp Excel, kể cả mục Đối chiếu quỹ, luôn tính cả tháng. Cột Hình thức nằm cuối tệp để các cột theo mẫu sổ cũ không đổi chỗ.
 
 Giả định 83–86 bổ sung ngày 24/12/2026, khi làm chắc Trang chính và Thu phí.
 
@@ -136,7 +136,7 @@ Giả định 87–89 bổ sung ngày 24/12/2026, khi kiểm từng nút, từng
 
 87. **Ghi chú phiếu thu:** xem lại ở chi tiết phiếu (màn Phiếu thu) và cột cuối tệp Excel Báo cáo thu, sau Hình thức. Không in lên biên lai vì mẫu biên lai đã chốt.
 88. **Xem chi tiết nhân khẩu:** chỉ xem, dùng được cả với người đã chuyển đi; ai mở được màn Nhân khẩu thì xem được, như quyền sửa.
-89. **"Cập nhật lúc":** là giờ trên máy người dùng của lần đọc dữ liệu thành công gần nhất. Đọc lỗi thì giữ giờ cũ.
+89. **"Cập nhật lúc":** là giờ trên máy người dùng của lần đọc dữ liệu thành công gần nhất, hiện khi rê chuột vào nút "Tải lại". Đọc lỗi thì giữ giờ cũ.
 
 Giả định 90–93 bổ sung ngày 24/12/2026 khi soát lỗi, để mở màn là thấy số liệu, căn cứ [03-visionary-scenario.md](03-visionary-scenario.md) mục 8.
 
@@ -144,3 +144,11 @@ Giả định 90–93 bổ sung ngày 24/12/2026 khi soát lỗi, để mở mà
 91. **Tháng mở sẵn (bổ sung cho giả định 80):** Phiếu thu, Báo cáo thu mở ở tháng này; tháng này chưa có phiếu thì mở tháng gần nhất trước đó có phiếu và ghi rõ. Phiếu thu tính cả phiếu đã hủy, Báo cáo thu chỉ tính phiếu còn hiệu lực. Người dùng tự chọn tháng trống thì giữ đúng tháng đó.
 92. **"Tôi đã thu hôm nay" (Trang chính của Thủ quỹ):** tổng tiền các phiếu còn hiệu lực do người đang đăng nhập lập trong ngày hôm nay, tách tiền mặt và chuyển khoản. Gồm mọi khoản trong phiếu, kể cả quỹ tự nguyện và thu hộ, vì là số để đối chiếu tiền đang giữ. Phiếu đã hủy, phiếu người khác lập không tính.
 93. **"Hộ chưa nộp đủ":** tính ở tháng đã chốt gần nhất, là số hộ còn ít nhất một khoản lớn hơn 0 đ chưa đóng trên số hộ có khoản phải nộp, gồm cả thu hộ. "Hộ cần thu" xếp hộ nợ nhiều tháng trước, tối đa 8 hộ; "Phiếu tôi lập gần đây" là 5 phiếu gần nhất, kể cả phiếu đã hủy.
+
+Giả định 94–98 bổ sung ngày 25/12/2026 khi rà soát trước v2.1.0.
+
+94. **Số liệu lạ thì hỏi lại, không chặn:** chủ hộ chưa đủ 18 tuổi khi thêm hộ (như khi đổi chủ hộ), người trên 120 tuổi, đợt tạm trú, tạm vắng dài hơn 5 năm, xe bắt đầu gửi trước ngày hộ chuyển đến. Vẫn có thể đúng nên người dùng đọc lại rồi quyết định. Chặn hẳn các trường hợp chắc chắn sai: khi thêm hộ, ngày chuyển đến trước ngày sinh của chủ hộ; đợt tạm trú, tạm vắng bắt đầu trước ngày sinh; mã căn hộ, biển số không có cả chữ và số. Sửa mà giữ nguyên giá trị cũ thì không hỏi, không chặn lại.
+95. **Một biển số chỉ tính một lần trong một hộ (bổ sung cho giả định 62, 63):** ngừng gửi nhầm rồi đăng ký lại cùng biển số trong tháng thì tháng đó vẫn tính một xe, theo loại xe của lần đăng ký mới nhất. Xe chuyển sang hộ khác trong tháng vẫn tính ở cả hai hộ.
+96. **Xe đã hẹn ngày ngừng:** vẫn là đang gửi tới ngày đó. Hộ khác đăng ký cùng biển số chỉ được bắt đầu từ ngày ngừng trở đi.
+97. **Thời gian chờ máy chủ:** không tới được máy chủ thì báo lỗi sau 5 giây; máy chủ nhận lệnh mà không trả lời thì sau 30 giây; chờ máy khác nhả dữ liệu tối đa 10 giây. Tệp cấu hình ghi giá trị riêng thì theo tệp. Mất kết nối đúng lúc lưu nhân khẩu thì phần mềm không biết máy chủ đã lưu hay chưa, nên nhắc xem lại danh sách trước khi lưu lại.
+98. **Ngày giờ:** phần mềm luôn dùng giờ Việt Nam dù Windows đặt múi giờ khác. Giờ trên phiếu thu, nhật ký và hạn hủy phiếu trong ngày theo giờ máy chủ. Hạn chế đã biết: "hôm nay" ở các chỗ khác (thẻ "Tôi đã thu hôm nay", tháng mở sẵn, quỹ đang thu, kiểm tra ngày nhập) lấy theo đồng hồ của máy đang dùng, đồng hồ sai ngày thì các chỗ này sai theo.

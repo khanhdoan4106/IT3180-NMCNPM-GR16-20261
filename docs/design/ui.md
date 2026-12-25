@@ -115,7 +115,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
   `minHeight="-Infinity"` (mã: `USE_PREF_SIZE`) để không bị ép còn một dòng.
 - Màn cuộn cả trang: hiện câu báo thì cuộn về đầu (`GiaoDienChung.cuonToiDau`),
   ô sai thì cuộn tới ô đó (`GiaoDienChung.cuonToi`).
-- Việc không hoàn tác được (chốt công nợ, hủy phiếu, đánh dấu chuyển đi) hỏi
+- Việc không hoàn tác được (chốt công nợ, hủy phiếu, ghi nhận chuyển đi) hỏi
   lại bằng `HopThoai.xacNhan`, nút mặc định là Hủy.
 - Chưa in được thì dùng một câu chung `InAn.CHUA_IN_DUOC`: JavaFX không phân
   biệt được người dùng hủy ở hộp lưu PDF với máy in hỏng.
@@ -156,7 +156,7 @@ nhóm vẽ trên Figma và lưu ở [docs/design](.).
 | Thu khoản bắt buộc | Hộ còn nợ, nợ nhiều tháng trước; bấm để chọn hộ |
 | Phiếu thu, Báo cáo thu | Tháng này, hoặc tháng gần nhất có phiếu |
 | Chốt công nợ | Tháng chưa chốt thì hiện các tháng đã chốt gần đây |
-| Nhập thu hộ | Các tháng đã nhập ở dưới khung chọn tệp |
+| Nhập tiền điện, nước, internet | Các tháng đã nhập ở dưới khung chọn tệp |
 | Hộ nợ đọng | Mức 3 tháng, chọn sẵn dòng đầu; hai số Nợ từ 3 tháng, Nợ 1–2 tháng bấm để lọc; trống thì có nút xem mức 1 tháng |
 
 ## Khung liền
@@ -330,7 +330,7 @@ bằng chữ ở cuối thanh.
 | Đóng góp tự nguyện | Tổng lần này ở thanh kết |
 | Phiếu thu, xem trước biên lai | Tổng tiền của phiếu |
 | Thông báo phí | Tổng phải nộp |
-| Nhập thu hộ | Nhãn Lỗi của dòng sai |
+| Nhập tiền điện, nước, internet | Nhãn Lỗi của dòng sai |
 | Tạm trú, tạm vắng | Nhãn Sắp hết hạn ở cột Trạng thái |
 | Nhân khẩu, Báo cáo nhân khẩu | Số người ở dải số |
 | Hộp hỏi | Câu hỏi ở tiêu đề, có số tiền hoặc tên đối tượng |
@@ -402,7 +402,7 @@ Medium", "Be Vietnam Pro SemiBold" chứ không đặt độ đậm.
 |---|---|
 | Nút chính | Biểu tượng đứng trước chữ, theo chữ của nút (`GiaoDienChung`); nút phụ không có. Nền màu chính, chữ trắng đậm, bo 8, cao ≥ 44; rê chuột nền màu chính đậm và có bóng, nhấn thì đậm thêm một bậc. Nút mặc định của hộp thoại cùng kiểu |
 | Nút phụ | Nền trắng, viền màu viền, chữ màu chữ đậm, bo 8, cao ≥ 44; nút không có kiểu riêng là nút phụ. Nhấn thì nền viền mờ |
-| Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi, rê chuột nền lỗi, nhấn nền lỗi nhấn (vd "Hủy phiếu", "Đánh dấu chuyển đi") |
+| Nút nguy hiểm | Nền trắng, viền và chữ màu lỗi, rê chuột nền lỗi, nhấn nền lỗi nhấn (vd "Hủy phiếu", "Ghi nhận chuyển đi") |
 | Nút tắt | Rê chuột vào nút thì thấy vì sao tắt (`KhungNut`); ở Thu phí chân khung có thêm một câu ngắn (`viec-can-lam`), không báo đỏ. Nền trung tính, không viền, chữ phụ, không làm mờ: vẫn đọc được chữ (5,62:1) và khác hẳn nút bật. Ô nhập tắt cùng nền, giữ viền mờ |
 | Khoảng cách | Hai nút cạnh nhau cách ≥ 8 px |
 | Ô nhập, danh sách chọn, ô ngày | Nền trắng, viền 1 px, bo 8, cao ≥ 40, chữ 16; chữ gợi ý màu chữ phụ, giá trị đã chọn màu chữ; rê chuột viền màu chữ phụ |
@@ -511,9 +511,17 @@ Ba biểu đồ vẽ chung một nền (`util/BieuDoTruc`): cột cạnh nhau (`
   kiếm để xem lại tất cả."). Dùng `GiaoDienChung.cauBangTrong`.
 - Không đọc được dữ liệu thì bảng ghi "Chưa tải được dữ liệu. Bấm “Tải lại” để
   thử lại." (`CotBang.chuaTaiDuoc`), không ghi "Chưa có…"; tải lại được thì mất.
-- Trước mọi nút "Tải lại" có chữ "Cập nhật lúc HH:mm:ss", giờ của lần đọc
+- Rê chuột vào nút "Tải lại" thấy "Cập nhật lúc HH:mm:ss", giờ của lần đọc
   thành công gần nhất (`CapNhatLuc`, gắn chung ở `GiaoDienChung.apDung`). Đọc
   lỗi thì giữ giờ cũ và hiện câu lỗi.
+- Trên màn chỉ có tiêu đề, số liệu, ô nhập, nút và điều cần xử lý. Lời giải
+  thích nằm trong nút (?) (`NutGiaiThich`), lưu ý trước khi làm nằm trong (!)
+  cạnh nút, thông tin phụ là gợi ý khi rê chuột.
+- Báo làm xong việc bằng thẻ nổi ở thanh đầu (`ThanhCongNoi`): không đẩy bố cục,
+  tự ẩn sau 5 giây, rê chuột vào thì chưa ẩn. Câu có số biên lai ở lại tới thao
+  tác kế tiếp. Câu báo lỗi nằm trên màn, không tự ẩn.
+- Giao diện, bản in, Excel không dùng từ "thu hộ", "thành viên", "tiền gốc",
+  "đánh dấu chuyển đi", "tùy tâm" (xem [thuật ngữ](../thuat-ngu.md)); có test chặn.
 - Khoản đã sửa tiền có nhãn "Đã sửa" dưới tên khoản, thấy được ở 1120×645 không
   cần cuộn ngang; lý do ở cột Ghi chú. Chọn dòng thì câu ở thanh kết nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu.
 - Nạp lại mục của ô lọc bằng `GiaoDienChung.napMuc`, không đặt riêng giá trị: ô

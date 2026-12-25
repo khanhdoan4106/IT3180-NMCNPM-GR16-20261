@@ -276,9 +276,9 @@ Một khoản thu tự nguyện (quỹ) có tên, hình thức đóng góp, th�
 | | N3 | Trên 100 ký tự | Không |
 | | N4 | Trùng tên một khoản có cùng ngày bắt đầu | Không |
 | | N5 | Trùng tên một khoản khác ngày bắt đầu | Có |
-| Hình thức đóng góp | H1 | Không cố định (tùy tâm) | Có, không cần số tiền (AC-021) |
-| | H2 | Cố định theo hộ, số tiền lớn hơn 0 | Có |
-| | H3 | Cố định theo hộ, số tiền trống, 0 hoặc âm | Không |
+| Hình thức đóng góp | H1 | Hộ tự chọn mức đóng góp | Có, không cần số tiền (AC-021) |
+| | H2 | Mức đóng góp cố định cho mỗi hộ, số tiền lớn hơn 0 | Có |
+| | H3 | Mức đóng góp cố định cho mỗi hộ, số tiền trống, 0 hoặc âm | Không |
 | | H4 | Chưa chọn | Không |
 | Thời gian thu | D1 | Có ngày bắt đầu và ngày kết thúc, kết thúc không trước bắt đầu | Có |
 | | D2 | Thiếu ngày bắt đầu | Không |
@@ -293,7 +293,7 @@ Một khoản thu tự nguyện (quỹ) có tên, hình thức đóng góp, th�
 
 | Mã TC | Mô tả | Dữ liệu vào | Các bước | Kết quả mong đợi | Lớp phủ | AC | Test tự động |
 |---|---|---|---|---|---|---|---|
-| KT-09 | Tạo quỹ tùy tâm | "Quỹ vì người nghèo 2026", không cố định, 01/11/2026 – 31/12/2026, ghi chú "Ủng hộ bà con nghèo" | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu, khung "Tạo khoản thu tự nguyện mới". 3. Nhập các ô, bấm "Lưu khoản thu" ở hàng tiêu đề | Hiện "Đã tạo khoản thu Quỹ vì người nghèo 2026."; bảng danh mục có dòng mới, trạng thái "Đang thu"; không cần ô số tiền | N1, H1, D1 | AC-019, AC-021 | `KhoanPhiServiceTest.ac019_taoKhoanTuNguyenThanhCong`, `ac021_khoanTuNguyenKhongNhapSoTienCoDinhVanLuuDuoc`; `KhoanPhiDaoJdbcIT.themVaLayDanhSachKhoanTuNguyen` |
+| KT-09 | Tạo quỹ, hộ tự chọn mức đóng góp | "Quỹ vì người nghèo 2026", không cố định, 01/11/2026 – 31/12/2026, ghi chú "Ủng hộ bà con nghèo" | 1. Đăng nhập Quản trị viên. 2. Mở Danh mục khoản thu, bấm "Tạo khoản thu". 3. Nhập các ô ở khung "Tạo khoản thu tự nguyện", bấm "Lưu khoản thu" | Hiện "Đã tạo khoản thu Quỹ vì người nghèo 2026."; bảng danh mục có dòng mới, trạng thái "Đang thu"; không cần ô số tiền | N1, H1, D1 | AC-019, AC-021 | `KhoanPhiServiceTest.ac019_taoKhoanTuNguyenThanhCong`, `ac021_khoanTuNguyenKhongNhapSoTienCoDinhVanLuuDuoc`; `KhoanPhiDaoJdbcIT.themVaLayDanhSachKhoanTuNguyen` |
 | KT-10 | Trùng tên trong cùng đợt | Tạo "Quỹ biển đảo" 01/11/2026 hai lần | Như KT-09 hai lần | Lần hai: dưới ô Tên hiện "Tên khoản thu “Quỹ biển đảo” đã tồn tại trong đợt này."; danh mục chỉ có một dòng | N4 | AC-020 | `KhoanPhiServiceTest.ac020_trungTenTrongCungDotBiChan`; `KhoanPhiDaoJdbcIT.tonTaiTenTrongDot` |
 | KT-11 | Trùng tên khác đợt | "Quỹ vì người nghèo" 01/05/2026 và 01/11/2026 | Như KT-09 hai lần | Cả hai lưu được | N5 | AC-020 | `KhoanPhiServiceTest.trungTenKhacDotChoPhepLuu` |
 | KT-12 | Bỏ trống các ô bắt buộc | Mọi ô trống | Bấm "Lưu khoản thu" | Đồng thời hiện "Vui lòng nhập tên khoản thu.", "Vui lòng chọn hình thức đóng góp.", "Vui lòng chọn ngày bắt đầu.", "Vui lòng chọn ngày kết thúc." dưới từng ô | N2, H4, D2, D3 | AC-019 | `KhoanPhiServiceTest.kiemTraCacTruongBatBuoc` |
@@ -419,8 +419,8 @@ màu nhãn được kiểm thủ công; ảnh ở
 ### 3.4. Sửa số tiền phải nộp (US-008)
 
 Quản trị viên hoặc Thủ quỹ mở màn Chốt công nợ, chọn một khoản phải nộp
-trong bảng, bấm "Sửa số tiền". Hộp thoại hiện số tiền gốc lúc chốt, số
-tiền hiện tại, ô "Số tiền mới (đ)" và ô ghi chú. Số tiền gốc luôn giữ
+trong bảng, bấm "Sửa số tiền". Hộp thoại hiện số tiền ban đầu (lúc chốt), số
+tiền hiện tại, ô "Số tiền mới (đ)" và ô ghi chú. Số tiền ban đầu luôn giữ
 nguyên; 0 đ nghĩa là hộ được miễn khoản đó (giả định 33). Khoản đã có
 thanh toán thì không sửa được: bấm "Sửa số tiền" thì hộp thoại không mở,
 hệ thống nêu số biên lai và yêu cầu hủy phiếu thu trước; hủy phiếu xong
@@ -625,7 +625,7 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-18 | Biểu đồ Thống kê theo khoản | Bốn khoản, hai tên dài gần giống nhau | So với dòng Tổng cộng; bấm một thanh | Tổng đã thu, còn thiếu bằng bảng; chọn đúng khoản trong bảng | – | `BieuDoNoiBatTest.thongKe_TongThanhBangTongBangVaBamThanhThiChonKhoan` |
 | TC-19 | Biểu đồ Báo cáo thu | Phiếu tiền mặt, chuyển khoản ở hai ngày | Lọc Hình thức | Tổng các cột, điểm cuối của đường và tổng của bảng bằng nhau, cả khi đang lọc | – | `BieuDoNoiBatTest.baoCaoThu_TongCotBangTongBangKeCaKhiLocHinhThuc` |
 | TC-20 | Biểu đồ khi không có số liệu, cửa sổ thấp | Không hộ nào nợ; cửa sổ 1120×645 | Mở màn; bấm "Hiện biểu đồ" | Một câu ngắn thay cho biểu đồ; cửa sổ thấp thì thu gọn, bấm nút thì hiện | – | `BieuDoNoiBatTest` |
-| TC-21 | Dòng thu hộ ở thẻ Đã thu | Tháng có thu hộ, tháng không có | Mở Trang chính | Có thì ghi "Chưa gồm thu hộ …"; 0 đ thì không ghi | – | `BangCongViecTest` |
+| TC-21 | Tiền điện, nước, internet ở thẻ Đã thu | Tháng có khoản này, tháng không có | Mở Trang chính, mở (?) cạnh tên thẻ | Ghi "Chưa gồm tiền điện, nước, internet: …" | – | `BangCongViecTest` |
 | TC-22 | Tạm trú theo loại và theo đợt | Ba người loại Tạm trú: đợt còn hạn tới hôm nay, đợt hết hạn hôm qua, chưa khai đợt | Xem số ở Nhân khẩu; rê vào dấu (!), bấm, bấm lại | Tạm trú 3, dấu (!) ghi 2; khung chi tiết nêu tên và lý do từng người; bấm thì lọc đúng hai người, bấm lại thì bỏ lọc; không ai chênh thì không có dấu (!) | – | `NhanKhauControllerTest.tamTruThieuDotConHan`, `dauLuuYNeuTenVaLyDo`, `aiCungConHanThiKhongGhiChenh`, `TraCuuDayDuIT.tamTruTheoLoaiTruNguoiHetDotBangSoDotConHan` |
 | TC-23 | Nút ở Thu khoản bắt buộc | Chưa chọn hộ, đã chọn hộ | Mở tab, chọn hộ | Chưa chọn thì không có "Bỏ chọn", "Thu tất cả"; chọn rồi thì hiện | – | `NutThuTest.hoHetNo` |
 | TC-24 | Mã căn hộ hiện đủ | 60 người, cửa sổ rộng 1120 | Mở Nhân khẩu | Mã không bị cắt "…" khi bảng có thanh cuộn | – | `NhanKhauControllerTest.maCanHoKhongBiCat` |
@@ -633,7 +633,7 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | TC-26 | Đường cộng dồn | Phiếu ở vài ngày, hôm nay chưa có phiếu | Xem đường, rê vào từng chấm | Chấm chỉ ở ngày có phiếu; đường không vượt giá trị hai đầu, kéo ngang tới hôm nay | – | `BieuDoVeTest.duongKhongVuotGiaTriHaiDau`, `chamChiONgayCoPhieu`, `ThuTheoThangTest.duongDungOHomNay` |
 | TC-27 | Tỷ lệ tiền mặt, chuyển khoản | Các cặp số khi làm tròn dễ thành 99% hoặc 101% | Xem dải số Báo cáo thu | Hai tỷ lệ cộng đủ 100% | – | `ThuTheoThangTest.haiTyLeLuonDuMotTram` |
 | TC-28 | Biểu đồ Tỷ lệ thu | Tháng đã chốt, tháng chưa chốt | Mở Trang chính | Mọi điểm ghi %; tháng chưa chốt không có điểm, không thành 0% | – | `BieuDoVeTest.tyLeGhiMoiDiemVaBoThangChuaChot`, `TrangChinhControllerTest.thangChuaChotKhongThanhKhongPhanTram` |
-| TC-29 | Thẻ Còn nợ và biểu đồ | Còn nợ phí thường và thu hộ | So thẻ với tổng các cột còn nợ | Chênh đúng bằng phần thu hộ, ghi ở dòng phụ của thẻ và ở (?) của biểu đồ | – | `TrangChinhControllerTest.theConNoVaBieuDoGhiRoPhanThuHo`, `ThongKeDaoJdbcIT` |
+| TC-29 | Thẻ Còn nợ và biểu đồ | Còn nợ phí thường và tiền điện, nước, internet | So thẻ với tổng các cột còn nợ | Chênh đúng bằng phần tiền điện, nước, internet, ghi ở (?) của thẻ và (?) của biểu đồ | – | `TrangChinhControllerTest.theConNoVaBieuDoGhiRoPhanThuHo`, `ThongKeDaoJdbcIT` |
 | TC-30 | Nhắc ở nút đang tắt | Chưa chọn dòng, đã chọn dòng | Rê chuột vào nút tắt | Thấy vì sao tắt; nút bật thì không nhắc | – | `BieuDoVeTest.nutTatNoiViSaoTheoDongDangChon` |
 | TC-31 | Tương phản của biểu đồ | Màu cột, thanh, đường trên nền trắng và nền rê chuột | – | Phần tô từ 3:1, chữ từ 4,5:1 | NFR-008 | `BieuDoVeTest.mauPhanToDuTuongPhan` |
 
@@ -649,7 +649,7 @@ Các bước chung: đăng nhập Quản trị viên, đã chốt công nợ ít
 | NT-06 | Khoản đã sửa tiền | Khoản sửa từ 362.500 đ | Mở Chốt công nợ ở cửa sổ 1120×645, chọn dòng | Thấy dấu "Đã sửa" dưới tên khoản mà không cuộn ngang; câu trên bảng nói ai sửa, lúc nào, từ bao nhiêu thành bao nhiêu | AC-025 | `ChotCongNoIT.ac025_*`, `ChotCongNoControllerTest`, `DauDaSuaTest` |
 | NT-07 | Chọn ngày trên lịch | Nhật ký thao tác | Bấm một ngày ở lịch của "Đến ngày" | Ô đổi ngày, danh sách lọc theo ngày đó | – | `OLocTest.chonNgayTrenLichThiLocTheoNgayMoi` |
 | NT-08 | Lọc sau khi Tải lại | Phiếu thu, Nhật ký | Bấm "Tải lại", chọn "Tất cả các tháng", "Mọi người" | Danh sách đổi theo | – | `OLocTest.phieuThuTaiLaiRoiChonTatCaCacThangThiDanhSachDoi`, `OLocTest.nhatKyTaiLaiRoiChonMoiNguoiThiDanhSachDoi` |
-| NT-09 | Chọn khoản thu hộ | Danh mục khoản thu | Chọn một khoản thu hộ, rê vào nút Sửa đang tắt | Lời nhắc chỉ sang màn Nhập thu hộ | – | `DanhMucKhoanThuControllerTest` |
+| NT-09 | Chọn khoản tiền điện, nước, internet | Danh mục khoản thu | Chọn khoản đó, rê vào nút "Sửa khoản thu" đang tắt | Lời nhắc chỉ sang màn Nhập tiền điện, nước, internet | – | `DanhMucKhoanThuControllerTest` |
 
 ## 4. Kiểm thử hộp trắng
 
@@ -1036,12 +1036,14 @@ job `build-mysql` của CI vì máy người viết không đặt biến môi tr
 | Kiểm thử đơn vị và tích hợp, CI job `build-mysql`, bản phát hành v2.0.0 (188e423) | 21/12/2026 | `mvn -B verify -Pmysql` | 427 đơn vị + 157 tích hợp = 584 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `test/bo-sung-kiem-thu-dong-goi` | 22/12/2026 | `mvn clean verify -Pmysql` | 432 đơn vị + 158 tích hợp = 590 | 0 | 0 |
 | Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `release/v2.0.1` | 22/12/2026 | `mvn clean verify -Pmysql` | 455 đơn vị + 159 tích hợp = 614 | 0 | 0 |
+| Kiểm thử đơn vị và tích hợp, máy người viết, CSDL `bluemoon_test`, nhánh `fix/ra-soat-giao-dien` | 25/12/2026 | `mvn test`, rồi test tích hợp (`-Pmysql`) và Checkstyle | 750 đơn vị + 219 tích hợp = 969 | 0 | 0 |
 
 Hai dòng đầu là bản v0.4.0; dòng thứ ba là bản v1.0.0, chạy trên af7438a; sau
 đó #192, #193 thêm test, CI `main` ở bc9c2dc và 646d5b9 xanh. Dòng thứ năm là bản
 đang phát triển sau v2.0.0: #211 thêm 3 test đơn vị, nhánh này thêm 2 test đơn
-vị và 1 test tích hợp. Dòng cuối là bản v2.0.1: #215 – #217 thêm 23 test đơn vị
+vị và 1 test tích hợp. Dòng thứ sáu là bản v2.0.1: #215 – #217 thêm 23 test đơn vị
 và 1 test tích hợp; chạy tay ở [v2.0.1.md](../releases/v2.0.1.md#kiểm-thử).
+Dòng cuối là bản đang phát triển sau v2.0.1, gồm #244 và #245.
 Số test theo nhóm lớp dưới đây là của bản
 v0.4.0; bản v1.0.0 chưa tách theo nhóm. UAT: 98 bước, 95 đạt ngay, 3
 lỗi đã sửa và chạy lại đạt; K1 – K8 ở [uat-lan-2.md](uat-lan-2.md).
