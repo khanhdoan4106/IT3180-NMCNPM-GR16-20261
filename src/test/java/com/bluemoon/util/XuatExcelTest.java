@@ -17,6 +17,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 import org.apache.poi.ss.usermodel.Cell;
@@ -54,6 +55,12 @@ class XuatExcelTest {
                     sheet.getRow(2).getCell(1).getStringCellValue());
             assertEquals("A-101",
                     sheet.getRow(2).getCell(4).getStringCellValue());
+            assertEquals(1, so(sheet, 2, 0));
+            assertEquals("02/01/1990", ngay(sheet, 2, 2, "dd/MM/yyyy"));
+            // Số CCCD là chữ để không mất số 0 ở đầu.
+            assertEquals("012345678901", chu(sheet, 2, 3));
+            assertEquals("01/12/2026", ngay(sheet, 2, 5, "dd/MM/yyyy"));
+            assertEquals("10/12/2026", ngay(sheet, 2, 6, "dd/MM/yyyy"));
         }
     }
 
@@ -76,6 +83,7 @@ class XuatExcelTest {
                     sheet.getRow(2).getCell(5).getStringCellValue());
             assertEquals("TT-1",
                     sheet.getRow(2).getCell(9).getStringCellValue());
+            assertEquals("10/12/2026", ngay(sheet, 2, 7, "dd/MM/yyyy"));
         }
     }
 
@@ -150,7 +158,8 @@ class XuatExcelTest {
             assertEquals(100000, tienO(sheet, 2, 3));
             assertEquals(50000, tienO(sheet, 2, 4));
             assertEquals(150000, tienO(sheet, 2, 5));
-            assertEquals("10/12/2026 09:30", chu(sheet, 2, 6));
+            assertEquals("10/12/2026 09:30",
+                    ngay(sheet, 2, 6, "dd/MM/yyyy HH:mm"));
             assertEquals("PT-2026-00001", chu(sheet, 2, 7));
             // Hình thức, ghi chú ở cuối, các cột theo mẫu sổ cũ không đổi chỗ.
             assertEquals("Tiền mặt", chu(sheet, 2, 8));
@@ -193,6 +202,26 @@ class XuatExcelTest {
         }
     }
 
+    @Test
+    void tyLeLaSoVaCotDuRongDeKhongHienDauThang() throws Exception {
+        Path tep = thuMucTam.resolve("ty-le.xlsx");
+        XuatExcel.xuatBang(tep, "Ty le",
+                List.of("K", "Tỷ lệ", "T", "N"), List.of(),
+                List.of(List.of("Phí", new XuatExcel.TyLe(66),
+                        tien("999999999999"),
+                        LocalDateTime.of(2026, 12, 31, 23, 59))));
+
+        try (var workbook = WorkbookFactory.create(tep.toFile())) {
+            Sheet sheet = workbook.getSheet("Ty le");
+            Cell tyLe = sheet.getRow(1).getCell(1);
+            assertEquals(0.66, tyLe.getNumericCellValue(), 0.0001);
+            assertEquals("0%", tyLe.getCellStyle().getDataFormatString());
+            // Tính theo bề rộng chữ số 0; dấu chấm, gạch chéo hẹp hơn.
+            assertTrue(sheet.getColumnWidth(2) >= 16 * 256);
+            assertTrue(sheet.getColumnWidth(3) >= 15 * 256);
+        }
+    }
+
     private static BigDecimal tien(String giaTri) {
         return new BigDecimal(giaTri);
     }
@@ -207,6 +236,15 @@ class XuatExcelTest {
         Cell o = sheet.getRow(dong).getCell(cot);
         assertEquals(CellType.NUMERIC, o.getCellType());
         return (long) o.getNumericCellValue();
+    }
+
+    /** Ô ngày: kiểu số của Excel, đúng dạng hiển thị. */
+    private static String ngay(Sheet sheet, int dong, int cot, String dang) {
+        Cell o = sheet.getRow(dong).getCell(cot);
+        assertEquals(CellType.NUMERIC, o.getCellType());
+        assertEquals(dang, o.getCellStyle().getDataFormatString());
+        return DateTimeFormatter.ofPattern(dang)
+                .format(o.getLocalDateTimeCellValue());
     }
 
     /** Ô tiền: kiểu số, dạng hiển thị kèm " đ". */

@@ -25,13 +25,9 @@
            wrapText="true" minHeight="-Infinity" visible="false"/>
     <VBox styleClass="khung-lien" maxHeight="-Infinity" VBox.vgrow="ALWAYS">
         <HBox styleClass="phan, dau, nhat">
-            <VBox spacing="4" HBox.hgrow="ALWAYS">
-                <TextField fx:id="oTimKiem"
-                           promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
-                           onAction="#timKiem"/>
-                <Label fx:id="lblKhongThay" styleClass="thong-bao-loi"
-                       wrapText="true" minHeight="-Infinity" visible="false"/>
-            </VBox>
+            <TextField fx:id="oTimKiem" HBox.hgrow="ALWAYS"
+                       promptText="Tìm theo mã căn hộ hoặc chủ hộ..."
+                       onAction="#timKiem"/>
             <HBox styleClass="hang-nhan, nhan-ngang-o" minWidth="-Infinity">
                 <Label fx:id="nhanSoDong" styleClass="so-dong"/>
                 <NutGiaiThich tieuDe="Tìm hộ và công nợ"

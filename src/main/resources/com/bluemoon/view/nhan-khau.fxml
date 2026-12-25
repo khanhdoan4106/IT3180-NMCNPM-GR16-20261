@@ -43,9 +43,11 @@
             <TextField fx:id="oTim" prefWidth="236"
                        promptText="Họ tên, CCCD, mã căn hộ..."/>
             <ComboBox fx:id="oHoGiaDinh" prefWidth="190"/>
-            <CheckBox fx:id="oHienDaChuyenDi"
-                      text="Hiện cả người đã chuyển đi"
-                      onAction="#loc" minWidth="-Infinity"/>
+            <KhungNut nhac="Chọn mục “Đang ở” để hiện cả người đã chuyển đi.">
+                <CheckBox fx:id="oHienDaChuyenDi"
+                          text="Hiện cả người đã chuyển đi"
+                          onAction="#loc" minWidth="-Infinity"/>
+            </KhungNut>
             <Label fx:id="moTaBang" styleClass="so-dong"
                    minWidth="-Infinity"/>
             <HBox styleClass="hang-nut">

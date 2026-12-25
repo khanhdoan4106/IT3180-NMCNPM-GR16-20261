@@ -644,9 +644,7 @@ public class NhanKhauController {
             o++;
         }
         VBox noiDung = new VBox(HopThoai.phanDau(nk.nk().hoTen(),
-                "Căn hộ " + nk.maCanHo() + (nk.dangO()
-                        ? ". Đang ở, chỉ xem."
-                        : ". Đã chuyển đi, chỉ xem.")), luoi);
+                "Căn hộ " + nk.maCanHo() + ". " + nk.trangThai() + "."), luoi);
         noiDung.getStyleClass().add("noi-dung");
         noiDung.setPrefWidth(RONG_CHI_TIET);
         hopThoai.getDialogPane().setContent(noiDung);

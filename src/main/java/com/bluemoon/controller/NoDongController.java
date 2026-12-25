@@ -9,6 +9,7 @@ import com.bluemoon.service.NoDongService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.HinhBieuTuong;
 import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -95,6 +96,7 @@ public class NoDongController {
     @FXML private ComboBox<Integer> chonMucNo;
     @FXML private Label nhanSoDong;
     @FXML private Label bangTrong;
+    @FXML private HinhBieuTuong hinhTrong;
     @FXML private Label nhanMucThap;
     @FXML private Button nutMucThap;
     @FXML private TableView<HoNoDong> bang;
@@ -302,8 +304,6 @@ public class NoDongController {
         oNoLau.setSelected(muc == NoDongService.SO_THANG_NO_TOI_THIEU);
         oNoMoi.setSelected(muc == NO_MOI);
         goiYMucThap(muc);
-        theSoHo.setText("của " + danhSach.size() + " hộ");
-        theTongNo.setText(SoTien.dinhDangDong(tongNo(danhSach)));
         apDungLoc();
     }
 
@@ -381,6 +381,10 @@ public class NoDongController {
                 danhSach.isEmpty() ? "" : tuKhoa,
                 "Không có hộ " + tenMuc(chonMucNo.getValue())
                         .toLowerCase(Locale.ROOT) + ".", "hộ"));
+        // Dấu tích chỉ hợp khi không hộ nào nợ, không phải khi tìm không ra.
+        hinhTrong.setVisible(danhSach.isEmpty());
+        theSoHo.setText("của " + ketQua.size() + " hộ");
+        theTongNo.setText(SoTien.dinhDangDong(tongNo(ketQua)));
         CotBang.napGiuCho(bang, ketQua, HoNoDong::hoId);
         CotBang.chonDongDau(bang);
         nhanSoDong.setText(GiaoDienChung.soDong(ketQua.size(),

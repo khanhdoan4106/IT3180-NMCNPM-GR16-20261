@@ -2441,12 +2441,14 @@
     -fx-fill: -mau-chinh-dam;
 }
 
-/* Ô quan trọng nhất, mỗi màn một ô. */
+/* Ô quan trọng nhất, mỗi màn một ô; ở dải số lọc là ô đang chọn. */
+.o-so-loc:selected .o-hinh,
 .o-hinh.chinh,
 .o-so.chinh .o-hinh {
     -fx-background-color: -mau-chinh;
 }
 
+.o-so-loc:selected .o-hinh .bieu-tuong,
 .o-hinh.chinh .bieu-tuong,
 .o-so.chinh .o-hinh .bieu-tuong {
     -fx-fill: -mau-be-mat;

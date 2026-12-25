@@ -31,6 +31,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 /**
@@ -85,6 +86,10 @@ public final class HopThoai {
                             hopThoai.showingProperty());
                 }
             });
+        }
+        // Hộp báo lúc khởi động chưa có cửa sổ nào để lấy biểu tượng.
+        if (khung.getScene().getWindow() instanceof Stage cuaSo) {
+            cuaSo.getIcons().setAll(NhanDien.bieuTuong());
         }
         // Hộp thoại đứng giữa cửa sổ đang dùng, không giữa màn hình.
         if (hopThoai.getOwner() == null) {

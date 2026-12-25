@@ -48,7 +48,7 @@
                           maxWidth="Infinity" HBox.hgrow="ALWAYS">
                 <graphic>
                     <HBox styleClass="khoi-o-so">
-                        <StackPane styleClass="o-hinh, chinh">
+                        <StackPane styleClass="o-hinh">
                             <HinhBieuTuong ten="CANH_BAO"/>
                         </StackPane>
                         <VBox>
@@ -86,9 +86,11 @@
                     <TableView fx:id="bang" VBox.vgrow="ALWAYS">
                         <placeholder>
                             <VBox alignment="CENTER" spacing="8">
-                                <HinhBieuTuong ten="HOAN_THANH" canh="36"
+                                <HinhBieuTuong fx:id="hinhTrong"
+                                               ten="HOAN_THANH" canh="36"
                                                styleClass="hinh-trong"/>
-                                <Label fx:id="bangTrong"/>
+                                <Label fx:id="bangTrong" wrapText="true" minHeight="-Infinity"
+                                       textAlignment="CENTER"/>
                                 <Label fx:id="nhanMucThap" visible="false"/>
                                 <Button fx:id="nutMucThap" text="Xem"
                                         onAction="#xemMucThap"/>

@@ -48,7 +48,7 @@ public record DotCuTru(TamTruTamVang dot, int hoId, String maCanHo,
     }
 
     /**
-     * Thời gian còn lại, vd "Còn 5 ngày", "Hết hạn 3 ngày".
+     * Thời gian còn lại, vd "Còn 5 ngày", "Đã hết hạn 3 ngày".
      *
      * @param ngay ngày đang xét
      * @return chữ hiện; {@code null} khi người đã chuyển đi
@@ -60,7 +60,7 @@ public record DotCuTru(TamTruTamVang dot, int hoId, String maCanHo,
                     ? "Hết hôm nay" : "Còn " + con + " ngày";
             case SAP_TOI -> ChronoUnit.DAYS.between(ngay, dot.tuNgay())
                     + " ngày nữa";
-            case HET_HAN -> "Hết hạn " + -con + " ngày";
+            case HET_HAN -> "Đã hết hạn " + -con + " ngày";
             case DA_CHUYEN_DI -> null;
         };
     }

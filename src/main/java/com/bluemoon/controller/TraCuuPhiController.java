@@ -61,7 +61,6 @@ public class TraCuuPhiController {
     @FXML private TextField oTimKiem;
     @FXML
     private Label nhanSoDong;
-    @FXML private Label lblKhongThay;
 
     @FXML private TableView<HoTraCuuPhi> bangHo;
     @FXML private TableColumn<HoTraCuuPhi, String> cotMaCanHo;
@@ -111,7 +110,6 @@ public class TraCuuPhiController {
     @FXML
     private void initialize() {
         thongBaoLoi.managedProperty().bind(thongBaoLoi.visibleProperty());
-        lblKhongThay.managedProperty().bind(lblKhongThay.visibleProperty());
         nhanCanhBaoChuyenDi.managedProperty().bind(
                 nhanCanhBaoChuyenDi.visibleProperty());
 
@@ -269,17 +267,8 @@ public class TraCuuPhiController {
             nhanSoDong.setText(GiaoDienChung.soDong(ds.size(),
                     tatCa.size(), "hộ"));
             hienTongHop(tatCa);
-            if (ds.isEmpty() && coTuKhoa) {
-                String cau = cauKhongThay(tuKhoa);
-                lblKhongThay.setText(cau);
-                lblKhongThay.setVisible(true);
-                // Câu báo đã ở dưới ô tìm, bảng chỉ để trống.
-                bangHo.setPlaceholder(new Label(""));
-            } else {
-                lblKhongThay.setVisible(false);
-                bangHo.setPlaceholder(
-                        new Label("Chưa có hộ nào cần thu phí."));
-            }
+            bangHo.setPlaceholder(new Label(GiaoDienChung.cauBangTrong(
+                    tuKhoa, "Chưa có hộ nào cần thu phí.", "hộ")));
             int viTri = viTriChon(ds, tuKhoa);
             if (viTri >= 0) {
                 bangHo.getSelectionModel().select(viTri);
@@ -294,7 +283,6 @@ public class TraCuuPhiController {
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             bangHo.getItems().clear();
             xoaChiTietCongNo();
-            lblKhongThay.setVisible(false);
             nhanSoDong.setText("");
             for (Label so : List.of(nhanSoHoNo, nhanTongNo,
                     nhanSoHoNoLau)) {
@@ -356,17 +344,6 @@ public class TraCuuPhiController {
         CotBang.daTai(bangKhoanNo);
         bangKhoanNo.setPlaceholder(new Label(CHUA_CHON_HO));
         bangKhoanNo.getItems().clear();
-    }
-
-    /**
-     * Câu báo khi không có hộ nào khớp từ khóa (AC-031).
-     *
-     * @param tuKhoa chữ người dùng gõ
-     * @return câu báo
-     */
-    static String cauKhongThay(String tuKhoa) {
-        return "Không tìm thấy hộ phù hợp với “" + tuKhoa.strip() + "”. Vui "
-                + "lòng kiểm tra lại mã căn hộ hoặc tên chủ hộ.";
     }
 
     /**

@@ -45,8 +45,6 @@ public final class CuaSoUngDung {
     public static void gan(Stage stage, String tepCss) {
         cuaSo = stage;
         kieuDungChung = tepCss;
-        cuaSo.setMinWidth(RONG_DANG_NHAP);
-        cuaSo.setMinHeight(CAO_DANG_NHAP);
         cuaSo.setOnCloseRequest(e -> {
             if (!hoiKhiDong.getAsBoolean()) {
                 e.consume();
@@ -136,12 +134,45 @@ public final class CuaSoUngDung {
         } else {
             canh.setRoot(goc);
         }
-        // Kích thước kể cả khung cửa sổ, nhỏ lại cho vừa vùng dùng được của
-        // màn hình máy (không đè thanh tác vụ).
-        Rectangle2D manHinhMay = Screen.getPrimary().getVisualBounds();
-        cuaSo.setWidth(Math.min(rong, manHinhMay.getWidth()));
-        cuaSo.setHeight(Math.min(cao, manHinhMay.getHeight()));
-        cuaSo.centerOnScreen();
+        datTrongManHinh(rong, cao);
         cuaSo.show();
+    }
+
+    /** Cửa sổ nằm trọn trong vùng dùng được, không đè thanh tác vụ. */
+    private static void datTrongManHinh(double rong, double cao) {
+        Rectangle2D may = manHinhDangDung();
+        Rectangle2D nhoNhat = khungGiua(may, RONG_DANG_NHAP, CAO_DANG_NHAP);
+        cuaSo.setMinWidth(nhoNhat.getWidth());
+        cuaSo.setMinHeight(nhoNhat.getHeight());
+        Rectangle2D khung = khungGiua(may, rong, cao);
+        cuaSo.setWidth(khung.getWidth());
+        cuaSo.setHeight(khung.getHeight());
+        cuaSo.setX(khung.getMinX());
+        cuaSo.setY(khung.getMinY());
+    }
+
+    private static Rectangle2D manHinhDangDung() {
+        if (!cuaSo.isShowing()) {
+            return Screen.getPrimary().getVisualBounds();
+        }
+        return Screen.getScreensForRectangle(cuaSo.getX(), cuaSo.getY(),
+                cuaSo.getWidth(), cuaSo.getHeight()).stream().findFirst()
+                .orElse(Screen.getPrimary()).getVisualBounds();
+    }
+
+    /**
+     * Khung cửa sổ đứng giữa vùng dùng được, nhỏ lại cho vừa khi màn hình
+     * hẹp hơn, vd máy 1366×768 phóng 125% chỉ còn khoảng 1093×574.
+     *
+     * @param may vùng dùng được của màn hình, đã trừ thanh tác vụ
+     * @param rong bề rộng muốn có, kể cả khung cửa sổ
+     * @param cao chiều cao muốn có, kể cả khung cửa sổ
+     * @return vị trí và kích thước cửa sổ
+     */
+    static Rectangle2D khungGiua(Rectangle2D may, double rong, double cao) {
+        double r = Math.min(rong, may.getWidth());
+        double c = Math.min(cao, may.getHeight());
+        return new Rectangle2D(may.getMinX() + (may.getWidth() - r) / 2,
+                may.getMinY() + (may.getHeight() - c) / 2, r, c);
     }
 }

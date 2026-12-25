@@ -28,7 +28,7 @@ public class DaiSoLoc extends NhanLoc {
         return String.join("|", cacHinh);
     }
 
-    /** @param ten biểu tượng từng ô, ô đầu là ô quan trọng nhất */
+    /** @param ten biểu tượng từng ô, theo thứ tự các nhãn */
     public void setCacHinh(String ten) {
         cacHinh = List.of(ten.split("\\|"));
         if (!getChildren().isEmpty()) {
@@ -55,9 +55,6 @@ public class DaiSoLoc extends NhanLoc {
         int viTri = viTriO(ten);
         if (viTri < cacHinh.size()) {
             StackPane o = OSo.oHinh(cacHinh.get(viTri));
-            if (viTri == 0) {
-                o.getStyleClass().add("chinh");
-            }
             khoi.getChildren().add(0, o);
         }
         ToggleButton nut = new ToggleButton(null, khoi);

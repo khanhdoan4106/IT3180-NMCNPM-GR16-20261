@@ -33,7 +33,7 @@ class BangDungChungTest {
             "Tổng tiền", "Tiền chung cư",
             "Tổng nợ", "Tổng tiền nợ", "Tiền gốc", "Đơn giá",
             "Mức thu /\nĐơn giá", "Tổng phải nộp", "Nợ các tháng trước",
-            "Phát sinh trong tháng", "Trong đó thu hộ");
+            "Còn nợ trong tháng", "Trong đó thu hộ");
 
     @Test
     void cauBangTrongPhanBietChuaCoVaKhongTimThay() {

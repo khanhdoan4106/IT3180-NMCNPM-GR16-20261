@@ -1,7 +1,10 @@
 package com.bluemoon.util;
 
 import java.math.BigDecimal;
+import java.text.Collator;
+import java.text.Normalizer;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -33,6 +36,16 @@ final class SoSanhO implements Comparator<Object> {
     /** "12/2026". */
     private static final Pattern THANG = Pattern.compile(
             "(\\d{1,2})/(\\d{4})");
+
+    private static final Pattern CO_SO = Pattern.compile("\\d");
+
+    /** Phân biệt chữ cái và dấu thanh, không phân biệt hoa thường. */
+    private static final Collator CHU_VIET =
+            Collator.getInstance(Locale.of("vi", "VN"));
+
+    static {
+        CHU_VIET.setStrength(Collator.SECONDARY);
+    }
 
     private enum Loai { SO, NGAY, CHU }
 
@@ -72,7 +85,42 @@ final class SoSanhO implements Comparator<Object> {
         if (kq == 0 && a.loai() != Loai.CHU) {
             kq = a.so().compareTo(b.so());
         }
-        return kq != 0 ? kq : a.chu().compareTo(b.chu());
+        if (kq != 0) {
+            return kq;
+        }
+        return a.loai() == Loai.CHU ? soSanhChu(a.chu(), b.chu())
+                : a.chu().compareTo(b.chu());
+    }
+
+    /**
+     * So theo bảng chữ cái tiếng Việt, từng từ một: bộ so của Java bỏ qua
+     * dấu cách khi so cả câu, nên "Hoàng An" sẽ đứng trước "Hoa Zung".
+     */
+    private static int soSanhChu(String a, String b) {
+        String[] tuA = dungSan(a).split("\\s+");
+        String[] tuB = dungSan(b).split("\\s+");
+        for (int i = 0; i < Math.min(tuA.length, tuB.length); i++) {
+            int kq = soSanhTu(tuA[i], tuB[i]);
+            if (kq != 0) {
+                return kq;
+            }
+        }
+        int kq = Integer.compare(tuA.length, tuB.length);
+        return kq != 0 ? kq : a.compareTo(b);
+    }
+
+    /** Từ có chữ số (mã căn hộ, số giấy) đứng trước, xếp theo ký tự. */
+    private static int soSanhTu(String a, String b) {
+        boolean maA = CO_SO.matcher(a).find();
+        boolean maB = CO_SO.matcher(b).find();
+        if (maA != maB) {
+            return maA ? -1 : 1;
+        }
+        return maA ? a.compareTo(b) : CHU_VIET.compare(a, b);
+    }
+
+    private static String dungSan(String chu) {
+        return Normalizer.normalize(chu, Normalizer.Form.NFC);
     }
 
     @SuppressWarnings("unchecked")

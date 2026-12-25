@@ -63,8 +63,25 @@ class SoSanhOTest {
         kiem("9%", "66%", "100%");
     }
 
+    /** Ă, Â, Đ, Ê, Ô, Ơ, Ư là chữ riêng; so từng từ rồi mới tới từ sau. */
     @Test
-    void chuGiuCachXepCu() {
+    void chuXepTheoBangChuCaiTiengViet() {
+        kiem("An", "Ăn", "Ân", "Bùi", "Dương", "Đặng", "Hoa Zung",
+                "Hoàng An", "Hồ", "Lê An", "Lê Minh Quân", "Ngô", "Nguyễn",
+                "Vũ");
+        kiem("A0101", "Đặng Văn An", "Đặng Văn Ân");
+    }
+
+    /** Chữ tách dấu lưu từ trước vẫn xếp cùng chỗ với chữ dựng sẵn. */
+    @Test
+    void chuTachDauXepNhuChuDungSan() {
+        String tachDau = java.text.Normalizer.normalize("Hồ",
+                java.text.Normalizer.Form.NFD);
+        kiem("Hoàng", tachDau, "Lê");
+    }
+
+    @Test
+    void maGiuCachXepCu() {
         kiem("A0101", "A0102", "B0101");
         kiem("PT-2026-00009", "PT-2026-00010");
         kiem("001090000001", "001190000002");

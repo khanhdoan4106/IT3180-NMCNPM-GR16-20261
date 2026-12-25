@@ -391,6 +391,11 @@ public class ThongKeKhoanThuController {
         return ho.daDong() ? NGAY.format(ho.ngayNop()) : "";
     }
 
+    /** Ô ngày trong tệp Excel; hộ chưa nộp thì để trống. */
+    private static Object ngayO(HoThuKhoan ho) {
+        return ho.daDong() ? ho.ngayNop().toLocalDate() : "";
+    }
+
     private static String trangThai(HoThuKhoan ho) {
         return ho.daDong() ? DA_DONG : CHUA_DONG;
     }
@@ -747,7 +752,7 @@ public class ThongKeKhoanThuController {
         List<List<Object>> ketQua = new ArrayList<>();
         for (TongQuanKhoanThu d : cacDong) {
             ketQua.add(List.of(d.tenKhoan(), d.phaiThu(), d.daThu(),
-                    d.conThieu(), d.tyLe() + "%"));
+                    d.conThieu(), new XuatExcel.TyLe(d.tyLe())));
         }
         return ketQua;
     }
@@ -769,11 +774,11 @@ public class ThongKeKhoanThuController {
             if (batBuoc) {
                 phaiNop = phaiNop.add(h.phaiNop());
                 ketQua.add(List.of(ketQua.size() + 1, h.maCanHo(),
-                        h.tenChuHo(), h.phaiNop(), h.daNop(), ngay(h),
+                        h.tenChuHo(), h.phaiNop(), h.daNop(), ngayO(h),
                         trangThai(h)));
             } else {
                 ketQua.add(List.of(ketQua.size() + 1, h.maCanHo(),
-                        h.tenChuHo(), h.daNop(), ngay(h)));
+                        h.tenChuHo(), h.daNop(), ngayO(h)));
             }
         }
         ketQua.add(batBuoc
