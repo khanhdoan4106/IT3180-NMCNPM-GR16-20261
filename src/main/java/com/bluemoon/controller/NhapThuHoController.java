@@ -13,7 +13,6 @@ import com.bluemoon.service.ThuHoService.KetQuaXemTruoc;
 import com.bluemoon.service.ThuHoService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DocCsvThuHo;
-import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HopThoai;
 import com.bluemoon.util.NhanLoc;
 import com.bluemoon.util.NhanTrangThai;
@@ -95,7 +94,6 @@ public class NhapThuHoController {
 
     @FXML private VBox vungKiemTra;
     @FXML private Label lblTenTep;
-    @FXML private Label lblTomTat;
     @FXML private Button nutKiemTraLai;
     @FXML private NhanLoc nhanLoc;
 
@@ -241,7 +239,7 @@ public class NhapThuHoController {
 
     @FXML
     private void chonTep() {
-        FileChooser hopChon = hopTep("Chọn tệp CSV thu hộ");
+        FileChooser hopChon = hopTep("Chọn tệp CSV tiền điện, nước, internet");
         File tep = hopChon.showOpenDialog(khung.getScene().getWindow());
         if (tep != null) {
             nhanTep(tep.toPath());
@@ -320,9 +318,9 @@ public class NhapThuHoController {
             khoiTong.setVisible(false);
             thanhBuoc.setDangLam(DA_XONG);
             hien(thongBaoThanhCong, "Đã nhập " + kq.soKhoan()
-                    + " khoản thu hộ, tổng "
+                    + " khoản tiền điện, nước, internet, tổng "
                     + SoTien.dinhDangDong(kq.tongTien())
-                    + ". Các dòng ở trên đã có trong công nợ.");
+                    + ".");
         } catch (LoiNghiepVu | LoiKhongCoQuyen | LoiCsdl loi) {
             hien(thongBaoLoiNhap, loi.getMessage());
         }
@@ -336,7 +334,6 @@ public class NhapThuHoController {
             xemTruocHienTai = kq;
             cacDong = kq.cacDong();
             lblTenTep.setText(tep.getFileName().toString());
-            lblTomTat.setText(tomTat(kq));
             lblTongTien.setText(SoTien.dinhDangDong(kq.tongTienHopLe()));
             khoiTong.setVisible(duoc);
             nhanLoc.datSo(cacDong.size(), kq.soDongHopLe(), kq.soDongLoi());
@@ -409,19 +406,6 @@ public class NhapThuHoController {
         String chu = dong.soTien() == null ? "" : dong.soTien();
         return chu.strip().matches("\\d+")
                 ? SoTien.dinhDangDong(new BigDecimal(chu.strip())) : chu;
-    }
-
-    /**
-     * Dòng tóm tắt dưới tên tệp.
-     *
-     * @param kq kết quả xem trước
-     * @return vd "18 dòng, 14 hợp lệ, 4 có lỗi"
-     */
-    static String tomTat(KetQuaXemTruoc kq) {
-        int tong = kq.cacDong().size();
-        return kq.nhapDuoc() ? tong + " dòng, tất cả hợp lệ"
-                : tong + " dòng, " + kq.soDongHopLe() + " hợp lệ, "
-                        + kq.soDongLoi() + " có lỗi";
     }
 
     /**

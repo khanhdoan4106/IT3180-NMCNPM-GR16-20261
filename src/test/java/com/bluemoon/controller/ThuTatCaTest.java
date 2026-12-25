@@ -100,8 +100,8 @@ class ThuTatCaTest {
 
         assertEquals(List.of(HO_A), cacHoDaLuu(),
                 "chưa đồng ý mà đã lập phiếu cho hộ B0202");
-        assertEquals(List.of("Thu tất cả của hộ B0202?"), cauHoi);
-        assertEquals(List.of("Thu tất cả của hộ A0101?"), luuLai,
+        assertEquals(List.of("Thu tất cả khoản còn nợ của hộ B0202?"), cauHoi);
+        assertEquals(List.of("Thu tất cả khoản còn nợ của hộ A0101?"), luuLai,
                 "lưu lại cũng phải hỏi");
     }
 
@@ -115,7 +115,7 @@ class ThuTatCaTest {
 
         assertEquals(List.of(), cacHoDaLuu(),
                 "chưa đồng ý mà đã lập phiếu cho hộ B0202");
-        assertEquals(List.of("Thu tất cả của hộ B0202?"), cauHoi);
+        assertEquals(List.of("Thu tất cả khoản còn nợ của hộ B0202?"), cauHoi);
     }
 
     /** Lưu lại bằng "Xác nhận thu" cũng không làm lần sau bỏ hỏi. */
@@ -129,7 +129,7 @@ class ThuTatCaTest {
         });
         assertEquals(List.of(HO_A), cacHoDaLuu());
 
-        assertEquals(List.of("Thu tất cả của hộ B0202?"),
+        assertEquals(List.of("Thu tất cả khoản còn nợ của hộ B0202?"),
                 thuTatCa(HO_B, false));
         assertEquals(List.of(HO_A), cacHoDaLuu());
     }

@@ -26,7 +26,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Báo cáo thu" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Số liệu trong báo cáo"
-                          noiDung="Số liệu tính theo ngày thu, gồm cả thu hộ và không gồm phiếu đã hủy.&#10;Bộ lọc hình thức áp dụng cho ô số, biểu đồ và bảng.&#10;Tệp Excel luôn gồm dữ liệu cả tháng, trong đó thu hộ được tách thành mục riêng."/>
+                          noiDung="Số liệu tính theo ngày thu, gồm cả tiền điện, nước, internet và không gồm phiếu đã hủy.&#10;Bộ lọc hình thức áp dụng cho ô số, biểu đồ và bảng.&#10;Tệp Excel luôn gồm dữ liệu cả tháng, trong đó tiền điện, nước, internet được tách thành mục riêng."/>
         </HBox>
         <Label fx:id="nhanSoDong" styleClass="so-dong"
                minWidth="-Infinity"/>

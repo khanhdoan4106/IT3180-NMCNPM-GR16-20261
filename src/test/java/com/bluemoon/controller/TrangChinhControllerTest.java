@@ -96,29 +96,27 @@ class TrangChinhControllerTest {
     }
 
     @Test
-    void theConNoGhiHoNoLauHoacDaThuDu() {
+    void theConNoChiNhacKhiCoHoNoLau() {
         assertEquals("2 hộ nợ từ 3 tháng", TrangChinhController.cauNoLau(
                 new CongNoConLai(new BigDecimal("5000"),
                         BigDecimal.ZERO, 2), true));
-        assertEquals("Đã thu đủ", TrangChinhController.cauNoLau(
+        assertEquals("", TrangChinhController.cauNoLau(
                 new CongNoConLai(BigDecimal.ZERO, BigDecimal.ZERO, 0), true));
         assertEquals("Chưa chốt tháng nào", TrangChinhController.cauNoLau(
                 new CongNoConLai(BigDecimal.ZERO, BigDecimal.ZERO, 0), false));
     }
 
-    /** Thẻ "Còn nợ" gồm thu hộ, biểu đồ thì không: phải nói rõ. */
+    /** Thẻ "Còn nợ" gồm tiền điện, nước, internet, biểu đồ thì không. */
     @Test
     void theConNoVaBieuDoGhiRoPhanThuHo() {
         CongNoConLai co = new CongNoConLai(new BigDecimal("10522000"),
                 new BigDecimal("724000"), 3);
-        CongNoConLai khong = new CongNoConLai(new BigDecimal("5000"),
-                BigDecimal.ZERO, 0);
 
-        assertEquals("Gồm thu hộ 724.000 đ",
-                TrangChinhController.cauNoThuHo(co));
-        assertEquals("", TrangChinhController.cauNoThuHo(khong));
+        assertTrue(TrangChinhController.giaiThichConNo(co).endsWith(
+                "Trong đó tiền điện, nước, internet: 724.000 đ"));
         assertTrue(TrangChinhController.GIAI_THICH_BIEU_DO
-                .endsWith("tính tất cả các tháng và gồm cả thu hộ."));
+                .endsWith("tính tất cả các tháng và gồm cả tiền điện, nước, "
+                        + "internet."));
     }
 
     @Test
@@ -151,9 +149,10 @@ class TrangChinhControllerTest {
 
     @Test
     void cauToiThuTachTienMatVaChuyenKhoan() {
-        assertEquals("Chưa lập phiếu nào", TrangChinhController.cauToiThu(
+        assertEquals("Tiền mặt: 0 đ\nChuyển khoản: 0 đ",
+                TrangChinhController.cauToiThu(
                 new ThuTrongNgay(0, BigDecimal.ZERO, BigDecimal.ZERO)));
-        assertEquals("2 phiếu: tiền mặt 450.000 đ,\nchuyển khoản 0 đ",
+        assertEquals("Tiền mặt: 450.000 đ\nChuyển khoản: 0 đ",
                 TrangChinhController.cauToiThu(new ThuTrongNgay(2,
                         new BigDecimal("450000"), BigDecimal.ZERO)));
     }

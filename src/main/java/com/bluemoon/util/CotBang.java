@@ -77,7 +77,7 @@ public final class CotBang {
     private static final double LE_DOC_O = 6;
 
     /** Như trên, cho bảng dòng thấp (lớp {@link #DONG_THAP}). */
-    private static final double LE_DOC_THAP = 1;
+    private static final double LE_DOC_THAP = 3;
 
     /** Bảng dòng thấp ở Trang chính của Thủ quỹ. */
     private static final String DONG_THAP = "dong-thap";

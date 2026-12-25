@@ -304,7 +304,7 @@ class ThuHoTachSoThuIT {
             assertEquals(0, tien(trang, 13, 3));
             assertEquals("Tổng đã nhận", chu(trang, 14, 2));
             assertEquals(1225000, tien(trang, 14, 3));
-            assertEquals("Trong đó thu hộ", chu(trang, 15, 2));
+            assertEquals("Trong đó tiền điện, nước, internet", chu(trang, 15, 2));
             assertEquals(400000, tien(trang, 15, 3));
             assertEquals(15, trang.getLastRowNum());
 

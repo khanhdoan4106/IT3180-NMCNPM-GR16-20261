@@ -26,13 +26,12 @@ class TraCuuDayDuTest {
 
         assertTrue(gon.length() <= 81 && gon.endsWith("…"));
         assertEquals("Ngắn", NhatKyController.rutGon("Ngắn"));
-        assertEquals("Đối tượng: Hộ A0601\n" + dai, NhatKyController.moTaDayDu(
+        assertEquals(dai, NhatKyController.noiDungDayDu(
                 new NhatKy(1, LUC, "admin", ThaoTac.SUA_HO, "Hộ A0601",
                         dai)));
-        assertTrue(NhatKyController.moTaDayDu(new NhatKy(1, LUC, "admin",
-                ThaoTac.SUA_HO, "Hộ A0601", null))
-                .endsWith("Không có nội dung ghi thêm."));
-        assertEquals("", NhatKyController.moTaDayDu(null));
+        assertEquals("", NhatKyController.noiDungDayDu(new NhatKy(1, LUC,
+                "admin", ThaoTac.SUA_HO, "Hộ A0601", null)));
+        assertEquals("", NhatKyController.noiDungDayDu(null));
     }
 
     @Test

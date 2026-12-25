@@ -122,7 +122,8 @@ public class ThongKeKhoanThuService {
                         "Không tìm thấy khoản thu đã chọn."));
         if (khoan.cachTinh() == CachTinhPhi.THU_HO) {
             throw new IllegalArgumentException(
-                    "Khoản thu hộ không có trong thống kê theo khoản thu.");
+                    "Tiền điện, nước, internet không có trong thống kê theo "
+                    + "khoản thu.");
         }
         return khoan;
     }

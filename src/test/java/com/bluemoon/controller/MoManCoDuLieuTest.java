@@ -44,11 +44,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.VBox;
@@ -79,18 +82,23 @@ class MoManCoDuLieuTest {
         });
     }
 
+    private String goiY(String ma) {
+        Tooltip goiY = ((Control) o.get(ma)).getTooltip();
+        return goiY == null ? "" : goiY.getText();
+    }
+
     @Test
     void phieuThuMoThangGanNhatCoPhieu() throws Exception {
         GiaoDienThu.chay(() -> {
             moPhieuThu();
             assertEquals(TRUOC, thang("chonThang"));
-            assertTrue(chu("nhanThangMoSan").contains(
+            assertTrue(goiY("chonThang").contains(
                     "chưa có phiếu, đang xem tháng"));
 
             // Tự chọn tháng trống thì giữ đúng tháng đó, kể cả khi tải lại.
             chonThang("chonThang", NAY);
-            assertFalse(((Label) o.get("nhanThangMoSan")).isVisible());
-            ((Label) o.get("nhanThangMoSan")).getScene().getRoot()
+            assertEquals("", goiY("chonThang"));
+            ((Node) o.get("chonThang")).getScene().getRoot()
                     .lookupAll(".button").stream().map(Button.class::cast)
                     .filter(nut -> "Tải lại".equals(nut.getText()))
                     .forEach(Button::fire);
@@ -99,7 +107,7 @@ class MoManCoDuLieuTest {
             coPhieu.add(0, NAY);
             moPhieuThu();
             assertEquals(NAY, thang("chonThang"));
-            assertFalse(((Label) o.get("nhanThangMoSan")).isVisible());
+            assertEquals("", goiY("chonThang"));
             return null;
         });
     }
@@ -109,9 +117,9 @@ class MoManCoDuLieuTest {
         GiaoDienThu.chay(() -> {
             moBaoCaoThu();
             assertEquals(TRUOC, thang("oThang"));
-            assertTrue(chu("thongBao").contains("đang xem tháng"));
+            assertTrue(goiY("oThang").contains("đang xem tháng"));
             chonThang("oThang", NAY);
-            assertFalse(chu("thongBao").contains("đang xem tháng"));
+            assertEquals("", goiY("oThang"));
 
             coPhieu.clear();
             moBaoCaoThu();

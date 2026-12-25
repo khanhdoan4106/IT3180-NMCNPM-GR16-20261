@@ -52,6 +52,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -87,8 +88,6 @@ public class ChotCongNoController {
     @FXML
     private Label loiThang;
     @FXML
-    private Label lblTrangThaiThang;
-    @FXML
     private NutGiaiThich luuYChot;
     @FXML
     private Label nhanTrangThaiThang;
@@ -98,6 +97,10 @@ public class ChotCongNoController {
     private Label thongBaoThanhCong;
     @FXML
     private Label lblCanhBao;
+
+    /** Mở danh sách lưu ý của lần chốt vừa rồi. */
+    @FXML
+    private Button nutLuuY;
     @FXML
     private Label lblTongBang;
     @FXML
@@ -171,6 +174,7 @@ public class ChotCongNoController {
                 thongBaoThanhCong, lblCanhBao}) {
             nhan.managedProperty().bind(nhan.visibleProperty());
         }
+        nutLuuY.managedProperty().bind(nutLuuY.visibleProperty());
         luuYChot.managedProperty().bind(luuYChot.visibleProperty());
 
         YearMonth hienTai = service.thangHienTai();
@@ -322,7 +326,7 @@ public class ChotCongNoController {
         return pn.tenNguoiSua() + " sửa lúc "
                 + pn.ngaySua().format(GIO_CHOT)
                 + (pn.soTien().compareTo(pn.soTienGoc()) == 0
-                        ? ", số tiền bằng tiền gốc "
+                        ? ", số tiền bằng số tiền ban đầu "
                                 + SoTien.dinhDangDong(pn.soTienGoc())
                         : ", từ " + SoTien.dinhDangDong(pn.soTienGoc())
                                 + " thành "
@@ -448,10 +452,12 @@ public class ChotCongNoController {
      */
     static String cauDaChot(KetQuaChotCongNo kq) {
         return "Đã chốt công nợ tháng " + tenThang(YearMonth.from(kq.thang()))
-                + ": tạo " + kq.soKhoanTaoMoi() + " khoản phải nộp cho "
+                + ": tạo " + GiaoDienChung.soNguyen(kq.soKhoanTaoMoi())
+                + " khoản phải nộp cho "
                 + kq.soHoCoKhoanMoi() + " hộ"
                 + (kq.soKhoanBoQua() > 0 ? ", giữ nguyên "
-                        + kq.soKhoanBoQua() + " khoản đã có" : "") + ". Tổng "
+                        + GiaoDienChung.soNguyen(kq.soKhoanBoQua())
+                        + " khoản đã có" : "") + ". Tổng "
                 + "phải nộp của tháng là " + SoTien.dinhDangDong(kq.tongTien())
                 + ".";
     }
@@ -466,9 +472,11 @@ public class ChotCongNoController {
                     + SoTien.dinhDangDong(kq.tongTien()) + ".");
         }
         if (!kq.danhSachCanhBao().isEmpty()) {
-            lblCanhBao.setText("Lưu ý: "
-                    + String.join(" ", kq.danhSachCanhBao()));
-            lblCanhBao.setVisible(true);
+            List<String> cacY = List.copyOf(kq.danhSachCanhBao());
+            nutLuuY.setText("Có " + cacY.size() + " lưu ý");
+            nutLuuY.setOnAction(e -> HopThoai.baoLuuY(
+                    "Lưu ý khi chốt tháng " + thang, cacY));
+            nutLuuY.setVisible(true);
         }
     }
 
@@ -476,7 +484,6 @@ public class ChotCongNoController {
         YearMonth thang = cboThang.getValue();
         luuYChot.setVisible(false);
         if (thang == null) {
-            lblTrangThaiThang.setText("");
             nhanTrangThaiThang.setVisible(false);
             danhSachThang = List.of();
             bangPhaiNop.getItems().clear();
@@ -491,9 +498,9 @@ public class ChotCongNoController {
             apDungLoc();
             if (dot.isPresent()) {
                 hienNhanThang(true);
-                lblTrangThaiThang.setText("Lúc "
+                nhanTrangThaiThang.setTooltip(new Tooltip("Chốt lúc "
                         + dot.get().ngayChot().format(GIO_CHOT)
-                        + ", " + dot.get().tenNguoiChot());
+                        + "\nNgười chốt: " + dot.get().tenNguoiChot()));
                 BigDecimal tong = BigDecimal.ZERO;
                 for (PhaiNop pn : danhSachThang) {
                     tong = tong.add(pn.soTien());
@@ -501,7 +508,7 @@ public class ChotCongNoController {
                 lblTongBang.setText(SoTien.dinhDangDong(tong));
             } else {
                 hienNhanThang(false);
-                lblTrangThaiThang.setText("");
+                nhanTrangThaiThang.setTooltip(null);
                 luuYChot.setVisible(true);
                 lblTongBang.setText("–");
                 lblBangTrong.setText("Tháng " + ten + " chưa chốt. Bấm "
@@ -513,7 +520,6 @@ public class ChotCongNoController {
             bangPhaiNop.getItems().clear();
             CotBang.chuaTaiDuoc(bangPhaiNop);
             nhanTrangThaiThang.setVisible(false);
-            lblTrangThaiThang.setText("");
             nhanSoDong.setText("");
             lblTongBang.setText("–");
             hienLoi(e.getMessage());
@@ -553,6 +559,17 @@ public class ChotCongNoController {
         CotBang.chonDong(bangPhaiNop, pn -> pn.id() == id);
     }
 
+    /** Ô Số tiền mới, có nút (?) cạnh tên ô. */
+    static VBox khoiSoTienMoi(TextField oSoTien, Label loiSoTien) {
+        VBox khoi = oForm("Số tiền mới (đ) *", oSoTien, loiSoTien);
+        // Lấy tên ô ra trước: đặt thẳng vào hàng mới thì ô nhập bị thay.
+        Node ten = khoi.getChildren().remove(0);
+        khoi.getChildren().add(0, NutGiaiThich.canh(ten, "Số tiền mới",
+                "Nhập 0 nếu hộ được miễn khoản này.\n"
+                + "Giảm số tiền thì phải ghi lý do."));
+        return khoi;
+    }
+
     private Optional<PhaiNop> moHopThoaiSuaSoTien(PhaiNop pn) {
         Dialog<PhaiNop> hopThoai = new Dialog<>();
         hopThoai.setTitle("Sửa số tiền phải nộp");
@@ -576,9 +593,6 @@ public class ChotCongNoController {
                 pn.soTien().setScale(0, RoundingMode.HALF_UP)
                         .toPlainString());
         oSoTien.getStyleClass().add(DinhDangTien.LOP_O_TIEN);
-        Label goiYSoTien = new Label(
-                "Nhập 0 nếu hộ được miễn khoản này.");
-        goiYSoTien.getStyleClass().add("chu-goi-y");
         Label loiSoTien = nhanLoi();
 
         TextField oGhiChu = new TextField(
@@ -597,9 +611,9 @@ public class ChotCongNoController {
 
         VBox noiDung = new VBox(dau,
                 oForm("Chủ hộ", giaTriChuHo),
-                oForm("Số tiền gốc (lúc chốt)", giaTriGoc),
+                oForm("Số tiền ban đầu (lúc chốt)", giaTriGoc),
                 oForm("Số tiền hiện tại", giaTriHienTai),
-                oForm("Số tiền mới (đ) *", oSoTien, goiYSoTien, loiSoTien),
+                khoiSoTienMoi(oSoTien, loiSoTien),
                 khoiGhiChu,
                 loiChung);
         noiDung.getStyleClass().add("noi-dung");
@@ -738,6 +752,7 @@ public class ChotCongNoController {
         thongBaoLoi.setVisible(false);
         thongBaoThanhCong.setVisible(false);
         lblCanhBao.setVisible(false);
+        nutLuuY.setVisible(false);
     }
 
     private void hienLoi(String cau) {

@@ -383,7 +383,7 @@ public class TamTruTamVangDaoJdbc implements TamTruTamVangDao {
 
     private static String noiDungSua(YeuCauKhaiBao cu, YeuCauKhaiBao moi) {
         return new NoiDungThayDoi()
-                .them("Loại", nhanLoai(cu.loai()), nhanLoai(moi.loai()))
+                .them("Loại khai báo", nhanLoai(cu.loai()), nhanLoai(moi.loai()))
                 .them("Từ ngày", Ngay.dinhDang(cu.tuNgay()),
                         Ngay.dinhDang(moi.tuNgay()))
                 .them("Đến ngày", Ngay.dinhDang(cu.denNgay()),

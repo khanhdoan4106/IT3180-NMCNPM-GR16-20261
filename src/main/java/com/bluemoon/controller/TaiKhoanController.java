@@ -10,6 +10,8 @@ import com.bluemoon.service.TaiKhoanService.O;
 import com.bluemoon.service.TaiKhoanService;
 import com.bluemoon.util.FormNhapDo;
 import com.bluemoon.util.GiaoDienChung;
+import com.bluemoon.util.NutGiaiThich;
+import com.bluemoon.util.ThanhCongNoi;
 import java.util.EnumMap;
 import java.util.Map;
 import javafx.fxml.FXML;
@@ -48,7 +50,7 @@ public class TaiKhoanController {
     @FXML
     private PasswordField nhapLai;
     @FXML
-    private Label goiYMatKhau;
+    private NutGiaiThich giaiThichMatKhau;
     @FXML
     private Label loiTenDangNhap;
     @FXML
@@ -73,8 +75,9 @@ public class TaiKhoanController {
     @FXML
     private void initialize() {
         vaiTro.getItems().setAll(VaiTro.values());
-        goiYMatKhau.setText("Ít nhất " + TaiKhoanService.MAT_KHAU_TOI_THIEU
-                + " ký tự.");
+        giaiThichMatKhau.setNoiDung("Ít nhất "
+                + TaiKhoanService.MAT_KHAU_TOI_THIEU + " ký tự.\n"
+                + giaiThichMatKhau.getNoiDung());
         // Vùng ô nhập chỉ cao bằng form để nút Tạo nằm ngay dưới; cửa sổ
         // thấp thì vẫn co lại và cuộn được.
         ((Region) cuonForm.getContent()).heightProperty().addListener(
@@ -172,8 +175,11 @@ public class TaiKhoanController {
     }
 
     private void hienThongBao(String cau, String kieu) {
-        thongBao.getStyleClass().removeAll("thong-bao-loi",
-                "thong-bao-thanh-cong");
+        if ("thong-bao-thanh-cong".equals(kieu)) {
+            ThanhCongNoi.bao(tenDangNhap, cau);
+            return;
+        }
+        thongBao.getStyleClass().remove(kieu);
         thongBao.getStyleClass().add(kieu);
         thongBao.setText(cau);
         thongBao.setVisible(true);

@@ -12,13 +12,6 @@ import org.junit.jupiter.api.Test;
 class ThuTienControllerTest {
 
     @Test
-    void thuTatCaThieuHinhThucThiNhacDienNot() {
-        assertEquals("Đã chọn 3 khoản, tổng 1.250.000 đ. Điền ô còn thiếu rồi "
-                + "bấm “Xác nhận thu”.", ThuTienController.cauDaChon(3,
-                        new BigDecimal("1250000")));
-    }
-
-    @Test
     void hopThuTatCaGhiHoSoKhoanTongVaHinhThuc() {
         HoTraCuuPhi ho = new HoTraCuuPhi(1, "A0203", "Vương Đức Long", true,
                 3, 3, new BigDecimal("1078000"));

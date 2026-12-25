@@ -28,7 +28,7 @@
             <Label text="Thống kê theo khoản thu"
                    styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Cách tính"
-                          noiDung="Số liệu tính theo tháng của khoản phải nộp, không theo ngày thu tiền, nên có thể khác “Báo cáo thu”.&#10;Khoản bắt buộc gồm cả hộ đã chuyển đi, không gồm khoản 0 đ và thu hộ.&#10;Khoản tự nguyện tính cả đợt nên không có số còn nợ.&#10;Không tính phiếu đã hủy."/>
+                          noiDung="Số liệu tính theo tháng của khoản phải nộp, không theo ngày thu tiền, nên có thể khác “Báo cáo thu”.&#10;Khoản bắt buộc gồm cả hộ đã chuyển đi, không gồm khoản 0 đ và tiền điện, nước, internet.&#10;Khoản tự nguyện tính cả đợt nên không có số còn nợ.&#10;Không tính phiếu đã hủy."/>
         </HBox>
     </HBox>
     <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
@@ -38,7 +38,7 @@
             <Label text="Khoản thu" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
             <ComboBox fx:id="chonKhoan" prefWidth="280"/>
-            <Label text="Tháng" styleClass="nhan-truong"
+            <Label text="Tháng phải nộp" styleClass="nhan-truong"
                    minWidth="-Infinity"/>
             <ComboBox fx:id="chonThang" prefWidth="184"
                       minWidth="-Infinity"/>

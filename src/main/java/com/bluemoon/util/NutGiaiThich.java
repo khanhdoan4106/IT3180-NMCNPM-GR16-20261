@@ -10,7 +10,7 @@ import javafx.util.Duration;
 
 /**
  * Nút tròn (?) đứng cạnh thứ nó giải thích, hoặc nút (!) màu hổ phách cho
- * điều cần lưu ý (ui.md). Bấm chuột, Enter hoặc phím cách thì mở
+ * điều cần lưu ý (ui.md). Rê chuột, bấm chuột, Enter hoặc phím cách thì mở
  * {@link HopGiaiThich} ngay cạnh nút; bấm lần nữa, Esc hoặc bấm ra ngoài
  * thì đóng. Dùng thẳng trong FXML:
  * {@code <NutGiaiThich tieuDe="Cách tính" noiDung="Ý 1&#10;Ý 2"/>}.
@@ -26,7 +26,7 @@ public class NutGiaiThich extends Button {
     /** Cạnh dấu chấm than trong viên lưu ý. */
     private static final double CANH_LUU_Y = 14;
 
-    /** Rê chuột vào nút (!) chừng này thì hiện chi tiết. */
+    /** Rê chuột vào nút chừng này thì hiện chi tiết. */
     private static final Duration CHO_XEM = Duration.millis(200);
 
     private String tieuDe = "";
@@ -41,7 +41,10 @@ public class NutGiaiThich extends Button {
     public NutGiaiThich() {
         getStyleClass().add("nut-giai-thich");
         setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        PauseTransition cho = new PauseTransition(CHO_XEM);
         setOnAction(e -> {
+            // Đã bấm thì thôi chờ xem lướt, nếu không Esc xong hộp mở lại.
+            cho.stop();
             if (khiBam == null) {
                 hop.moHoacDong();
             } else {
@@ -49,18 +52,17 @@ public class NutGiaiThich extends Button {
                 khiBam.run();
             }
         });
-        PauseTransition cho = new PauseTransition(CHO_XEM);
         cho.setOnFinished(e -> hop.xemLuot());
         hoverProperty().addListener((o, cu, re) -> {
             cho.stop();
-            if (re && luuY) {
+            if (re) {
                 cho.play();
             } else if (!isFocusVisible()) {
                 hop.dongLuot();
             }
         });
         focusVisibleProperty().addListener((o, cu, toi) -> {
-            if (toi && luuY) {
+            if (toi) {
                 hop.xemLuot();
             } else {
                 hop.dongLuot();

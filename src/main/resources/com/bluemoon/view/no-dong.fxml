@@ -11,6 +11,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -26,7 +27,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Hộ nợ đọng" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Phạm vi danh sách"
-                          noiDung="Tính các khoản bắt buộc hộ chưa nộp, gồm cả thu hộ.&#10;Số tháng nợ chỉ đếm tháng đã chốt công nợ.&#10;Có cả hộ đã chuyển đi mà còn nợ."/>
+                          noiDung="Tính các khoản bắt buộc hộ chưa nộp, gồm cả tiền điện, nước, internet.&#10;Số tháng nợ chỉ đếm tháng đã chốt công nợ.&#10;Có cả hộ đã chuyển đi mà còn nợ."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai"
                 minWidth="-Infinity"/>
@@ -110,7 +111,7 @@
                                          prefWidth="108"/>
                             <TableColumn fx:id="cotTongTienNo" text="Tổng tiền nợ"
                                          prefWidth="142" styleClass="cot-so, cot-tien"/>
-                            <TableColumn fx:id="cotTienThuHo" text="Trong đó thu hộ"
+                            <TableColumn fx:id="cotTienThuHo" text="Trong đó tiền điện,&#10;nước, internet"
                                          prefWidth="142" styleClass="cot-so, cot-tien"/>
                             <TableColumn fx:id="cotTrangThai" text="Trạng thái"
                                          prefWidth="144"/>
@@ -123,8 +124,6 @@
                             <Label fx:id="tieuDeChiTiet"
                                    styleClass="ten-chi-tiet" wrapText="true"
                                    minHeight="-Infinity"/>
-                            <Label fx:id="moTaChiTiet" styleClass="chu-goi-y"
-                                   wrapText="true" minHeight="-Infinity"/>
                         </VBox>
                         <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
                             <Label text="Còn nợ" styleClass="nhan-truong"/>
@@ -132,6 +131,8 @@
                                    styleClass="so-quan-trong"/>
                         </VBox>
                     </HBox>
+                    <GridPane fx:id="luoiChiTiet"
+                              styleClass="luoi-chi-tiet"/>
                     <TableView fx:id="bangKhoan" VBox.vgrow="ALWAYS">
                         <columns>
                             <TableColumn fx:id="cotThang" text="Tháng"
@@ -153,7 +154,6 @@
                 <Label text="Tổng nợ" styleClass="nhan-truong"/>
                 <Label fx:id="theTongNo" styleClass="so-quan-trong"/>
             </VBox>
-            <Label fx:id="theSoHo" styleClass="chu-phu"/>
             <Region HBox.hgrow="ALWAYS"/>
             <Button fx:id="nutXuat" text="Xuất Excel" onAction="#xuatExcel"
                     styleClass="nut-chinh" minWidth="-Infinity"/>

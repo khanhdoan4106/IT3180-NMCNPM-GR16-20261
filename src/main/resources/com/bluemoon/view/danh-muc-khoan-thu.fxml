@@ -28,7 +28,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Danh mục khoản thu" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Các loại khoản thu"
-                          noiDung="Khoản bắt buộc: chỉ có thể đổi đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, có thể sửa, ngừng thu hoặc thu trở lại.&#10;Khoản thu hộ: số tiền lấy từ tệp ở màn “Nhập thu hộ”."/>
+                          noiDung="Khoản bắt buộc: chỉ có thể đổi đơn giá, ở phần chi tiết.&#10;Khoản tự nguyện: tạo theo đợt, có thể sửa, ngừng thu hoặc thu trở lại.&#10;Tiền điện, nước, internet: số tiền lấy từ tệp ở màn “Nhập tiền điện, nước, internet”."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
@@ -52,7 +52,7 @@
                         <Label fx:id="tieuDeForm" text="Tạo khoản thu tự nguyện"
                                styleClass="tieu-de-khung"/>
                         <NutGiaiThich tieuDe="Hình thức đóng góp"
-                                      noiDung="Tùy tâm: hộ đóng góp bao nhiêu cũng được.&#10;Cố định theo hộ: phải nhập số tiền cố định.&#10;Sửa khoản thì phiếu đã lập giữ nguyên số tiền."/>
+                                      noiDung="“Hộ tự chọn mức đóng góp”: hộ đóng góp bao nhiêu cũng được.&#10;“Mức đóng góp cố định cho mỗi hộ”: phải nhập số tiền cố định.&#10;Sửa khoản thì phiếu đã lập giữ nguyên số tiền."/>
                     </HBox>
                     <VBox styleClass="nhom-o">
                         <Label text="Thông tin chính" styleClass="tieu-de-nhom"/>
@@ -124,7 +124,7 @@
                                 <TableColumn fx:id="cotTen" text="Tên khoản thu"
                                              prefWidth="210" minWidth="130"
                                              styleClass="cot-nhan-dien"/>
-                                <TableColumn fx:id="cotLoai" text="Loại"
+                                <TableColumn fx:id="cotLoai" text="Loại khoản thu"
                                              prefWidth="122"/>
                                 <TableColumn fx:id="cotCachTinh" text="Cách tính"
                                              prefWidth="156"/>
@@ -153,8 +153,6 @@
                                     <Label fx:id="tenChiTiet"
                                            styleClass="ten-chi-tiet" wrapText="true"
                                            minHeight="-Infinity"/>
-                                    <Label fx:id="moTaChiTiet" styleClass="chu-goi-y"
-                                           wrapText="true" minHeight="-Infinity"/>
                                 </VBox>
                                 <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
                                     <Label fx:id="nhanMucThu"
@@ -163,6 +161,8 @@
                                            styleClass="so-quan-trong"/>
                                 </VBox>
                             </HBox>
+                            <GridPane fx:id="luoiChiTiet"
+                                      styleClass="luoi-chi-tiet"/>
                             <VBox fx:id="khoiDonGia" styleClass="phan, khoi-viec">
                                 <HBox styleClass="hang-nhan">
                                     <Label text="Đổi đơn giá"
@@ -174,8 +174,9 @@
                                     <Label fx:id="lblNhanDonGiaMoi"
                                            styleClass="nhan-truong"
                                            text="Đơn giá mới *"/>
-                                    <HBox spacing="12" alignment="CENTER_LEFT">
+                                    <HBox spacing="8" alignment="CENTER_LEFT">
                                         <TextField fx:id="oDonGiaMoi"
+                                                   minWidth="134"
                                                    onAction="#capNhatDonGia"
                                                    styleClass="o-tien"
                                                    promptText="VD: 8.000"/>
@@ -250,7 +251,7 @@
         <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
             <Region HBox.hgrow="ALWAYS"/>
             <KhungNut fx:id="khungSua">
-                <Button fx:id="nutSua" text="Sửa" onAction="#suaKhoan"
+                <Button fx:id="nutSua" text="Sửa khoản thu" onAction="#suaKhoan"
                         minWidth="-Infinity"/>
             </KhungNut>
             <KhungNut fx:id="khungDongMo">
@@ -261,9 +262,7 @@
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
         <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
-            <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <Button text="Hủy" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu khoản thu" onAction="#taoKhoan"

@@ -55,6 +55,7 @@ import javafx.scene.control.Separator;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
@@ -92,8 +93,6 @@ public class ThongBaoPhiController {
 
     @FXML
     private ComboBox<YearMonth> cboThang;
-    @FXML
-    private Label lblTrangThaiThang;
     @FXML
     private TextField oTimKiem;
     @FXML
@@ -234,7 +233,7 @@ public class ThongBaoPhiController {
             if (cacThang.isEmpty()) {
                 cboThang.setValue(null);
                 nutInTatCa.setDisable(true);
-                lblTrangThaiThang.setText("Chưa có tháng nào được chốt.");
+                cboThang.setTooltip(null);
                 lblTongBang.setText("–");
                 lblBangTrong.setText("Chưa có tháng nào được chốt. Mở màn "
                         + "“Chốt công nợ” để chốt trước.");
@@ -318,8 +317,8 @@ public class ThongBaoPhiController {
         }
         try {
             Optional<DotThu> dot = service.xemDotThu(thang);
-            lblTrangThaiThang.setText(dot.map(d -> "Chốt lúc "
-                    + d.ngayChot().format(GIO_CHOT)).orElse(""));
+            cboThang.setTooltip(dot.map(d -> new Tooltip("Chốt lúc "
+                    + d.ngayChot().format(GIO_CHOT))).orElse(null));
             List<HoThongBaoPhi> ds = service.danhSachHo(thang,
                     oTimKiem.getText(), oHienDaChuyenDi.isSelected());
             CotBang.daTai(bangHo);
@@ -581,7 +580,7 @@ public class ThongBaoPhiController {
             default -> DienTich.dinhDang(d.dienTich()) + " × "
                     + SoTien.dinhDangDong(d.donGia());
         };
-        return d.daDieuChinh() ? cach + "\nĐã điều chỉnh, số gốc "
+        return d.daDieuChinh() ? cach + "\nĐã điều chỉnh, số tiền ban đầu là "
                 + SoTien.dinhDangDong(d.soTienGoc()) : cach;
     }
 

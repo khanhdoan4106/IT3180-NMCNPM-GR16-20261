@@ -35,6 +35,7 @@ import com.bluemoon.service.TraCuuPhiService;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienThu;
 import com.bluemoon.util.ManHinh;
+import com.bluemoon.util.NutGiaiThich;
 import java.lang.reflect.Proxy;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -81,8 +82,8 @@ class BangCongViecTest {
             assertEquals("700.000 đ", chu("toiThuHomNay"));
             assertEquals("6/14 hộ", chu("soHoChuaDu"));
             assertEquals("Tháng 11/2026", chu("thangHoChuaDu"));
-            assertTrue(hien("thuHoThang"));
-            assertEquals("Chưa gồm thu hộ 90.000 đ", chu("thuHoThang"));
+            assertTrue(((NutGiaiThich) o.get("giaiThichDaThu")).getNoiDung()
+                    .endsWith("Chưa gồm tiền điện, nước, internet: 90.000 đ"));
 
             // Nợ lâu nhất trước, tối đa tám dòng, không có hộ hết nợ.
             TableView<HoTraCuuPhi> bang =
@@ -117,8 +118,8 @@ class BangCongViecTest {
         GiaoDienThu.chay(() -> {
             mo(VaiTro.THU_QUY, 0);
             assertEquals("0 đ", chu("toiThuHomNay"));
-            assertEquals("Chưa lập phiếu nào", chu("toiThuTheoHinhThuc"));
-            assertFalse(hien("thuHoThang"), "0 đ thì không ghi");
+            assertEquals("Tiền mặt: 0 đ\nChuyển khoản: 0 đ",
+                    chu("toiThuTheoHinhThuc"));
             assertEquals("–", chu("soHoChuaDu"));
             assertEquals("Chưa chốt tháng nào", chu("thangHoChuaDu"));
             return null;

@@ -21,9 +21,10 @@
       styleClass="trang">
     <HBox styleClass="dau-trang">
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
-            <Label text="Nhập thu hộ" styleClass="tieu-de-trang"/>
-            <NutGiaiThich tieuDe="Tệp CSV thu hộ"
-                          noiDung="Dòng đầu ghi bốn tên cột: ma_can_ho, loai_dich_vu, ky, so_tien. Mỗi dòng sau là tiền một dịch vụ của một hộ.&#10;loai_dich_vu ghi DIEN, NUOC hoặc INTERNET. ky là tháng đã chốt công nợ.&#10;so_tien viết liền, không dấu chấm, tối đa 100.000.000 đ.&#10;Ví dụ dòng A0601,DIEN,12/2026,452000 là căn hộ A0601 phải nộp 452.000 đ tiền điện tháng 12/2026."/>
+            <Label text="Nhập tiền điện, nước, internet"
+                   styleClass="tieu-de-trang"/>
+            <NutGiaiThich tieuDe="Tiền điện, nước, internet"
+                          noiDung="Ban quản trị thu các khoản này thay cho nhà cung cấp, không tính vào khoản thu của chung cư."/>
         </HBox>
     </HBox>
     <VBox fx:id="khung" styleClass="khung-lien"
@@ -38,9 +39,14 @@
                 <StackPane fx:id="hinhTaiTep" styleClass="o-bieu-tuong">
                     <HinhBieuTuong ten="TAI_TEP" canh="32"/>
                 </StackPane>
-                <Label text="Kéo tệp CSV thả vào đây, hoặc bấm nút để chọn"
-                       styleClass="tieu-de-khung" wrapText="true"
-                       minHeight="-Infinity" textAlignment="CENTER"/>
+                <HBox styleClass="hang-nhan" alignment="CENTER"
+                      maxWidth="-Infinity">
+                    <Label text="Kéo tệp CSV thả vào đây, hoặc bấm nút để chọn"
+                           styleClass="tieu-de-khung" wrapText="true"
+                           minHeight="-Infinity" textAlignment="CENTER"/>
+                    <NutGiaiThich tieuDe="Cách ghi tệp CSV"
+                                  noiDung="Dòng đầu ghi bốn tên cột: ma_can_ho, loai_dich_vu, ky, so_tien.&#10;loai_dich_vu ghi DIEN, NUOC hoặc INTERNET; ky là tháng đã chốt công nợ.&#10;so_tien viết liền, không dấu chấm, tối đa 100.000.000 đ.&#10;Ví dụ: A0601,DIEN,12/2026,452000 là hộ A0601 phải nộp 452.000 đ tiền điện tháng 12/2026."/>
+                </HBox>
                 <Label fx:id="thongBaoLoi" styleClass="thong-bao-loi"
                        wrapText="true" minHeight="-Infinity" visible="false"
                        textAlignment="CENTER"/>
@@ -88,7 +94,6 @@
                 <HinhBieuTuong ten="NHAP_THU_HO" canh="28"/>
                 <VBox HBox.hgrow="ALWAYS">
                     <Label fx:id="lblTenTep" styleClass="ten-tep"/>
-                    <Label fx:id="lblTomTat" styleClass="chu-goi-y"/>
                 </VBox>
                 <Button fx:id="nutKiemTraLai" text="Kiểm tra lại"
                         onAction="#kiemTraLai" minWidth="-Infinity"/>
@@ -105,7 +110,7 @@
                     <Label text="Không có dòng nào thuộc nhóm đang chọn."/>
                 </placeholder>
                 <columns>
-                    <TableColumn fx:id="cotDong" text="Dòng"
+                    <TableColumn fx:id="cotDong" text="Dòng&#10;trong tệp"
                                  prefWidth="60" minWidth="60" maxWidth="64"
                                  styleClass="cot-so"/>
                     <TableColumn fx:id="cotCanHo" text="Căn hộ"

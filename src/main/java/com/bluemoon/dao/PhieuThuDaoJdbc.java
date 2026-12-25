@@ -3,6 +3,7 @@ package com.bluemoon.dao;
 import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.DongPhieuThu;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.PhieuChuaRo;
 import com.bluemoon.model.PhieuThu;
@@ -432,7 +433,8 @@ public class PhieuThuDaoJdbc implements PhieuThuDao {
                     throw new IllegalStateException("Không tìm thấy khoản "
                             + "phải nộp trên phiếu." + TRA_CUU_LAI);
                 }
-                moTa = kq.getString("ten") + " tháng " + kq.getDate("thang")
+                moTa = LoaiDichVuThuHo.tenHienThi(kq.getString("ten"))
+                        + " tháng " + kq.getDate("thang")
                         .toLocalDate().format(THANG);
                 if (kq.getInt("ho_id") != hoId) {
                     throw new IllegalStateException("Khoản " + moTa

@@ -44,6 +44,7 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.VBox;
@@ -166,7 +167,8 @@ public class BaoCaoThuController {
         try {
             oThang.getItems().setAll(service.cacThangChonDuoc(hienTai));
             YearMonth moSan = service.thangMoSan(hienTai);
-            hienThongBao(BienLaiController.cauThangMoSan(hienTai, moSan));
+            String cau = BienLaiController.cauThangMoSan(hienTai, moSan);
+            oThang.setTooltip(cau.isEmpty() ? null : new Tooltip(cau));
             oThang.setValue(moSan);
             xemThang();
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
@@ -177,6 +179,7 @@ public class BaoCaoThuController {
             hienLoi(loi.getMessage());
         }
         oThang.valueProperty().addListener((o, cu, moi) -> {
+            oThang.setTooltip(null);
             hienThongBao("");
             khoangChon = null;
             xemThang();
@@ -407,7 +410,9 @@ public class BaoCaoThuController {
     private void hienDoiChieuQuy(List<DongBaoCaoThu> khop) {
         ThuTrongNgay thu = ThuTheoThang.cong(khop);
         quyTong.setSo(soTien(thu.tong()));
-        quyTong.setPhu(moTaTong(khop, dangXem.thuHo().cacPhieu()));
+        quyTong.setPhu(moTaTong(khop));
+        quyTong.setGiaiThich(giaiThichTong(khop,
+                dangXem.thuHo().cacPhieu()));
         int tienMat = ThuTheoThang.phanTramTienMat(thu);
         datTyTrong(quyTienMat, thu.tienMat(), tienMat);
         datTyTrong(quyChuyenKhoan, thu.chuyenKhoan(),
@@ -425,24 +430,31 @@ public class BaoCaoThuController {
      * Dòng phụ của ô Tổng đã nhận.
      *
      * @param khop các phiếu đang cộng
-     * @param cacThuHo phần thu hộ của các phiếu trong tháng
-     * @return vd "14 phiếu, 9 hộ, thu hộ 450.000 đ"
+     * @return vd "14 phiếu, 9 hộ"
      */
-    static String moTaTong(List<DongBaoCaoThu> khop,
+    static String moTaTong(List<DongBaoCaoThu> khop) {
+        return khop.isEmpty() ? "" : khop.size() + " phiếu, " + khop.stream()
+                .map(DongBaoCaoThu::maCanHo).distinct().count() + " hộ";
+    }
+
+    /**
+     * Phần tiền điện, nước, internet của các phiếu đang cộng, ghi trong nút
+     * (?) cạnh tên ô.
+     *
+     * @param khop các phiếu đang cộng
+     * @param cacThuHo phần thu hộ của các phiếu trong tháng
+     * @return rỗng khi không có khoản này
+     */
+    static String giaiThichTong(List<DongBaoCaoThu> khop,
             List<DongBaoCaoThu> cacThuHo) {
-        if (khop.isEmpty()) {
-            return "Chưa có phiếu nào";
-        }
         Set<String> soBienLai = khop.stream().map(DongBaoCaoThu::soBienLai)
                 .collect(Collectors.toSet());
         BigDecimal thuHo = cacThuHo.stream()
                 .filter(p -> soBienLai.contains(p.soBienLai()))
                 .map(DongBaoCaoThu::tongTien)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
-        return khop.size() + " phiếu, " + khop.stream()
-                .map(DongBaoCaoThu::maCanHo).distinct().count() + " hộ"
-                + (thuHo.signum() == 0 ? ""
-                        : ", thu hộ " + soTien(thuHo));
+        return thuHo.signum() == 0 ? ""
+                : "Trong đó tiền điện, nước, internet: " + soTien(thuHo);
     }
 
     private void hienLoi(String cau) {

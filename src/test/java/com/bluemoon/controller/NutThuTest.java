@@ -8,6 +8,7 @@ import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.VaiTro;
 import com.bluemoon.service.PhienKiemThu;
 import com.bluemoon.util.GiaoDienThu;
+import com.bluemoon.util.KhungNut;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.concurrent.Callable;
@@ -156,8 +157,9 @@ class NutThuTest {
     }
 
     private String canLam() {
-        Label nhan = (Label) o.get("nhanCanLam");
-        return nhan.isVisible() ? nhan.getText() : "";
+        KhungNut khung = (KhungNut) (o.containsKey("khungLuu")
+                ? o.get("khungLuu") : o.get("khungXacNhan"));
+        return khung.cauDangNhac();
     }
 
     private static <T> T chay(Callable<T> viec) throws Exception {

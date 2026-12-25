@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import com.bluemoon.util.ChiaDoi?>
+<?import com.bluemoon.util.KhungNut?>
 <?import com.bluemoon.util.MotBuoc?>
 <?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.scene.control.Button?>
@@ -61,7 +62,7 @@
                             <Label text="Quỹ" styleClass="nhan-truong"
                                    GridPane.rowIndex="0"
                                    GridPane.columnIndex="0"/>
-                            <Label text="Đã ghi" styleClass="nhan-truong"
+                            <Label text="Đã đóng góp trước đó" styleClass="nhan-truong"
                                    GridPane.rowIndex="0"
                                    GridPane.columnIndex="1"/>
                             <Label text="Số tiền (đ)"
@@ -107,18 +108,18 @@
                 <Label fx:id="nhanHoThu" text="Chưa chọn hộ"
                        styleClass="ten-chi-tiet" wrapText="true"
                        minHeight="-Infinity"/>
-                <Label fx:id="nhanCanLam" styleClass="viec-can-lam"
-                       wrapText="true" minHeight="-Infinity"/>
             </VBox>
             <VBox alignment="CENTER_RIGHT" minWidth="-Infinity">
-                <Label text="Tổng lần này" styleClass="nhan-truong"/>
+                <Label text="Tổng tiền đóng góp lần này" styleClass="nhan-truong"/>
                 <Label fx:id="nhanTongThu" text="0 đ"
                        styleClass="so-quan-trong"/>
             </VBox>
             <Button text="Xóa nội dung" onAction="#nhapLai"
                     minWidth="-Infinity"/>
-            <Button fx:id="nutLuu" text="Lưu đóng góp" onAction="#luu"
+            <KhungNut fx:id="khungLuu">
+                <Button fx:id="nutLuu" text="Lưu đóng góp" onAction="#luu"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
+            </KhungNut>
         </HBox>
     </VBox>
 </VBox>

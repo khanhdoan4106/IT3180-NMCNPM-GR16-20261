@@ -110,7 +110,7 @@ class BieuDoVeTest {
             chinh.getStyleClass().add("nut-chinh");
             GiaoDienChung.hinhNutChinh(chinh);
             assertNotNull(chinh.getGraphic());
-            Button phu = new Button("Thu tất cả");
+            Button phu = new Button("Thu tất cả khoản còn nợ");
             GiaoDienChung.hinhNutChinh(phu);
             assertNull(phu.getGraphic());
             return null;

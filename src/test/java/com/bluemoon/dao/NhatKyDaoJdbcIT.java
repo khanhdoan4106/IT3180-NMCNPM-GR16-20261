@@ -55,7 +55,7 @@ class NhatKyDaoJdbcIT {
         List<NhatKy> danhSach = dao.danhSachMoiNhat(10);
         assertEquals(1, danhSach.size());
         assertEquals(ThaoTac.SUA_HO, danhSach.get(0).thaoTac());
-        assertEquals("Sửa hộ", danhSach.get(0).thaoTac().getNhan());
+        assertEquals("Sửa hộ gia đình", danhSach.get(0).thaoTac().getNhan());
     }
 
     @Test

@@ -101,9 +101,9 @@
                                 <TableColumn fx:id="cotBienSo" text="Biển số"
                                              prefWidth="150" minWidth="112"
                                              styleClass="cot-gian"/>
-                                <TableColumn fx:id="cotNgayBatDau" text="Ngày bắt đầu"
+                                <TableColumn fx:id="cotNgayBatDau" text="Ngày bắt đầu gửi"
                                              prefWidth="122" minWidth="119"/>
-                                <TableColumn fx:id="cotNgayNgung" text="Ngày ngừng"
+                                <TableColumn fx:id="cotNgayNgung" text="Ngày ngừng gửi"
                                              prefWidth="118" minWidth="118"/>
                                 <TableColumn fx:id="cotTrangThai" text="Trạng thái"
                                              prefWidth="120" minWidth="110"/>
@@ -116,20 +116,18 @@
         <HBox fx:id="ketDanhSach" styleClass="thanh-ket">
             <Region HBox.hgrow="ALWAYS"/>
             <KhungNut fx:id="khungSua">
-                <Button fx:id="nutSua" text="Sửa" onAction="#suaPhuongTien"
+                <Button fx:id="nutSua" text="Sửa thông tin xe" onAction="#suaPhuongTien"
                         minWidth="-Infinity"/>
             </KhungNut>
             <KhungNut fx:id="khungNgungGui">
-                <Button fx:id="nutNgungGui" text="Ngừng gửi" onAction="#ngungGuiPhuongTien"
+                <Button fx:id="nutNgungGui" text="Ngừng gửi xe" onAction="#ngungGuiPhuongTien"
                         styleClass="nut-nguy-hiem" minWidth="-Infinity"/>
             </KhungNut>
             <Button fx:id="nutMoForm" text="Đăng ký phương tiện" onAction="#moFormThem"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>
         <HBox fx:id="ketForm" styleClass="thanh-ket" visible="false">
-            <Label fx:id="moTaForm" styleClass="chu-goi-y" wrapText="true"
-                   minHeight="-Infinity" maxWidth="Infinity"
-                   HBox.hgrow="ALWAYS"/>
+            <Region HBox.hgrow="ALWAYS"/>
             <Button text="Hủy" onAction="#nhapLai"
                     minWidth="-Infinity"/>
             <Button fx:id="nutLuu" text="Lưu phương tiện" onAction="#luu"

@@ -3,17 +3,22 @@ package com.bluemoon.controller;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.KetQuaChotCongNo;
 import com.bluemoon.model.PhaiNop;
+import com.bluemoon.util.GiaoDienThu;
 import com.bluemoon.util.SoTien;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
 import java.util.List;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.VBox;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -183,7 +188,7 @@ class ChotCongNoControllerTest {
         PhaiNop veGoc = daSua("479500", null);
         assertEquals("Đã sửa", ChotCongNoController.nhanDaSua(veGoc));
         assertEquals("Lê Văn Bình sửa lúc 24/12/2026 09:05, số tiền bằng "
-                + "tiền gốc 479.500 đ", ChotCongNoController.cauDaSua(veGoc));
+                + "số tiền ban đầu 479.500 đ", ChotCongNoController.cauDaSua(veGoc));
     }
 
     private static PhaiNop daSua(String soTien, String ghiChu) {
@@ -193,5 +198,19 @@ class ChotCongNoControllerTest {
                 new BigDecimal("479500"), new BigDecimal(soTien), 2,
                 LocalDateTime.of(2026, 12, 24, 9, 5), ghiChu,
                 "Lê Văn Bình");
+    }
+
+    /** Nút (?) đứng cạnh tên ô, không chiếm chỗ của ô nhập. */
+    @Test
+    void hopSuaSoTienConDuOChuVaCauLoi() throws Exception {
+        GiaoDienThu.chay(() -> {
+            TextField oSoTien = new TextField("342500");
+            Label loi = new Label();
+            VBox khoi = ChotCongNoController.khoiSoTienMoi(oSoTien, loi);
+            assertEquals(3, khoi.getChildren().size());
+            assertSame(oSoTien, khoi.getChildren().get(1));
+            assertSame(loi, khoi.getChildren().get(2));
+            return null;
+        });
     }
 }

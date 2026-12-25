@@ -218,7 +218,8 @@ class ChotCongNoIT {
         assertEquals(ThaoTac.SUA_SO_TIEN_PHAI_NOP, nhatKy.get(0).thaoTac());
         assertEquals("Hộ A-101 – Phí dịch vụ (11/2026)",
                 nhatKy.get(0).doiTuong());
-        assertEquals("Sửa số tiền từ 362.500 đ thành 0 đ (gốc 362.500 đ); "
+        assertEquals("Sửa số tiền từ 362.500 đ thành 0 đ (số tiền "
+                + "ban đầu 362.500 đ); "
                 + "ghi chú: Hộ khó khăn được miễn",
                 nhatKy.get(0).noiDung());
     }

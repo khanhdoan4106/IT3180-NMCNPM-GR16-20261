@@ -60,10 +60,6 @@ import javafx.util.StringConverter;
 public class TamTruTamVangController {
 
     private static final String TIEU_DE_THEM = "Thêm khai báo";
-    private static final String MO_TA_THEM =
-            "Chọn hộ rồi chọn người cần khai báo.";
-    private static final String MO_TA_SUA =
-            "Không thể đổi người của đợt.";
 
     /**
      * Bảng hẹp thì cột "Loại", "Còn lại", "Lý do" thành dòng phụ của
@@ -97,7 +93,6 @@ public class TamTruTamVangController {
 
     @FXML private ScrollPane cuonTrang;
     @FXML private Label tieuDeForm;
-    @FXML private Label moTaForm;
     @FXML private HBox ketForm;
     @FXML private HBox ketDanhSach;
     @FXML private VBox khungForm;
@@ -444,7 +439,6 @@ public class TamTruTamVangController {
         boolean sua = dot != null;
         tieuDeForm.setText(sua ? "Sửa đợt khai báo của "
                 + dot.dot().hoTen() : TIEU_DE_THEM);
-        moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu khai báo");
         oHoForm.setDisable(sua);
         oNhanKhau.setDisable(sua);

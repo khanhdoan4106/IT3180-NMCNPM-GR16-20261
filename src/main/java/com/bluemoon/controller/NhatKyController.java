@@ -11,11 +11,14 @@ import com.bluemoon.service.NhatKyService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.LoiDuoiO;
+import com.bluemoon.util.LuoiThongTin;
 import com.bluemoon.util.Ngay;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -28,6 +31,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 /** Màn hình xem nhật ký thao tác, chỉ Quản trị viên (TS-002). */
@@ -69,7 +73,7 @@ public class NhatKyController {
     @FXML private ScrollPane cuonTrang;
     @FXML private VBox khungChiTiet;
     @FXML private Label tieuDeChiTiet;
-    @FXML private Label moTaChiTiet;
+    @FXML private GridPane luoiChiTiet;
     @FXML private TextArea oChiTiet;
     @FXML private Label thongBaoLoi;
 
@@ -158,10 +162,14 @@ public class NhatKyController {
         khungChiTiet.setVisible(dong != null);
         if (dong != null) {
             tieuDeChiTiet.setText(dong.thaoTac().getNhan());
-            moTaChiTiet.setText(DINH_DANG_THOI_DIEM.format(dong.thoiDiem())
-                    + ", " + dong.tenDangNhap());
+            Map<String, String> cacO = new LinkedHashMap<>();
+            cacO.put("Thời điểm",
+                    DINH_DANG_THOI_DIEM.format(dong.thoiDiem()));
+            cacO.put("Người thực hiện", dong.tenDangNhap());
+            cacO.put("Đối tượng", dong.doiTuong());
+            LuoiThongTin.hien(luoiChiTiet, cacO);
         }
-        oChiTiet.setText(moTaDayDu(dong));
+        oChiTiet.setText(noiDungDayDu(dong));
     }
 
     /** Đọc lại nhật ký, giữ bộ lọc và số dòng đang xem. */
@@ -287,17 +295,12 @@ public class NhatKyController {
     }
 
     /**
-     * Đối tượng và nội dung đầy đủ của một dòng, đọc và chép được.
+     * Nội dung đầy đủ của một dòng, đọc và chép được.
      *
      * @param dong dòng đang chọn, {@code null} khi chưa chọn
      * @return chữ hiện ở ô chi tiết
      */
-    static String moTaDayDu(NhatKy dong) {
-        if (dong == null) {
-            return "";
-        }
-        String noiDung = dong.noiDung() == null || dong.noiDung().isBlank()
-                ? "Không có nội dung ghi thêm." : dong.noiDung();
-        return "Đối tượng: " + dong.doiTuong() + "\n" + noiDung;
+    static String noiDungDayDu(NhatKy dong) {
+        return dong == null || dong.noiDung() == null ? "" : dong.noiDung();
     }
 }

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import com.bluemoon.util.NutGiaiThich?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
@@ -65,9 +66,11 @@
                 <Insets bottom="24"/>
             </StackPane.margin>
             <VBox styleClass="dau-dang-nhap">
-                <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
-                <Label text="Dùng tài khoản do Quản trị viên cấp."
-                       styleClass="mo-ta-trang" wrapText="true" minHeight="-Infinity"/>
+                <HBox styleClass="hang-nhan">
+                    <Label text="Đăng nhập" styleClass="tieu-de-trang"/>
+                    <NutGiaiThich tieuDe="Tài khoản đăng nhập"
+                                  noiDung="Dùng tài khoản do Quản trị viên cấp.&#10;Quên mật khẩu thì nhờ Quản trị viên đặt lại."/>
+                </HBox>
             </VBox>
 
             <VBox styleClass="o-form">

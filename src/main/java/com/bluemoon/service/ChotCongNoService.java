@@ -446,7 +446,7 @@ public class ChotCongNoService {
                 ? String.format(VI_VN, "Sửa ghi chú, giữ số tiền %,.0f đ",
                         soTienMoi)
                 : String.format(VI_VN,
-                "Sửa số tiền từ %,.0f đ thành %,.0f đ (gốc %,.0f đ)",
+                "Sửa số tiền từ %,.0f đ thành %,.0f đ (số tiền ban đầu %,.0f đ)",
                 truoc.soTien(), soTienMoi, truoc.soTienGoc()));
         if (ghiChu != null) {
             noiDung.append("; ghi chú: ").append(ghiChu);

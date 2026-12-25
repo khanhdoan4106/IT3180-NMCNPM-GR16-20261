@@ -69,12 +69,11 @@
                           GridPane.rowIndex="1" GridPane.columnIndex="0">
                         <HBox styleClass="hang-nhan">
                             <Label styleClass="nhan-truong" text="Mật khẩu *"/>
-                            <NutGiaiThich tieuDe="Mật khẩu ban đầu"
+                            <NutGiaiThich fx:id="giaiThichMatKhau"
+                                          tieuDe="Mật khẩu ban đầu"
                                           noiDung="Báo mật khẩu này cho người dùng.&#10;Sau khi đăng nhập, người dùng tự đổi mật khẩu ở tab “Tài khoản của tôi”."/>
                         </HBox>
                         <PasswordField fx:id="matKhau"/>
-                        <Label fx:id="goiYMatKhau" styleClass="chu-goi-y"
-                               wrapText="true" minHeight="-Infinity"/>
                         <Label fx:id="loiMatKhau" styleClass="thong-bao-loi"
                                wrapText="true" minHeight="-Infinity"
                                visible="false"/>

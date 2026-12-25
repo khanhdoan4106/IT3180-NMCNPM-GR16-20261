@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.sun.javafx.scene.SceneHelper;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -83,6 +84,26 @@ class ThanhPhanKhungTest {
             assertEquals(List.of("Ý một.", "Ý hai."), nut.cacY());
             assertEquals("Giải thích: Cách tính", nut.getAccessibleText());
             assertTrue(nut.getWidth() >= 28 && nut.getHeight() >= 28);
+            return null;
+        });
+    }
+
+    /** Bấm chuột mở hộp, nhấn Esc: phím làm nút có viền tiêu điểm. */
+    @Test
+    void nhanEscSauKhiBamChuotThiHopKhongMoLai() throws Exception {
+        GiaoDienThu.chay(() -> {
+            NutGiaiThich nut = new NutGiaiThich();
+            nut.setNoiDung("Ý một.");
+            Scene canh = hien(new StackPane(nut));
+            nut.requestFocus();
+            nut.fire();
+            assertTrue(nut.dangMo());
+
+            SceneHelper.processKeyEvent(canh, new KeyEvent(
+                    KeyEvent.KEY_PRESSED, "", "", KeyCode.ESCAPE, false,
+                    false, false, false));
+
+            assertFalse(nut.dangMo());
             return null;
         });
     }

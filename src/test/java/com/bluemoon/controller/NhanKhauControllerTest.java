@@ -290,7 +290,7 @@ class NhanKhauControllerTest {
             assertFalse(nut("nutDoiChuHo").isDisabled());
             assertEquals("", khung.cauDangNhac());
             nut("nutMoForm").fire();
-            assertTrue(((Label) o.get("moTaForm")).getText()
+            assertTrue(((Label) o.get("tieuDeForm")).getText()
                     .contains("B0202"));
             ((TextField) o.get("oHoTen")).setText("Lý An");
             ((DatePicker) o.get("oNgaySinh")).setValue(

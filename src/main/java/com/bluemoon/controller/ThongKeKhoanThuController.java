@@ -288,8 +288,8 @@ public class ThongKeKhoanThuController {
         if (tong == null) {
             return;
         }
-        nhanTongPhu.setText("Phải thu " + SoTien.dinhDangDong(tong.phaiThu())
-                + ", đã thu " + SoTien.dinhDangDong(tong.daThu()) + " ("
+        nhanTongPhu.setText("Phải thu: " + SoTien.dinhDangDong(tong.phaiThu())
+                + "\nĐã thu: " + SoTien.dinhDangDong(tong.daThu()) + " ("
                 + tong.tyLe() + "%)");
         List<TableColumn<TongQuanKhoanThu, ?>> hien =
                 bangKhoan.getVisibleLeafColumns();
@@ -326,10 +326,8 @@ public class ThongKeKhoanThuController {
             ketQua = service.thongKe(dong.khoanPhiId(),
                     chonThang.getValue());
             CotBang.daTai(bangHo);
-            moTaBang.setText(ketQua.soHoDaDong() + "/"
-                    + ketQua.cacHo().size() + " hộ đã nộp, thu "
-                    + SoTien.dinhDang(dong.daThu()) + "/"
-                    + SoTien.dinhDangDong(dong.phaiThu()));
+            moTaBang.setText("Số hộ đã nộp: " + ketQua.soHoDaDong() + "/"
+                    + ketQua.cacHo().size());
             hienCacHo();
         } catch (LoiKhongCoQuyen | LoiCsdl | IllegalArgumentException loi) {
             thongBaoLoi.setText(loi.getMessage());
@@ -478,7 +476,7 @@ public class ThongKeKhoanThuController {
                 + NGAY.format(khoan.denNgay())
                 + ". Không tính phiếu đã hủy.";
         tieuDeBang.setText(khoan.ten());
-        moTaBang.setText(batBuoc ? "" : "Đợt thu "
+        moTaBang.setText(batBuoc ? "" : "Đợt thu: "
                 + NGAY.format(khoan.tuNgay()) + " – "
                 + NGAY.format(khoan.denNgay()));
         moTaBang.setVisible(tongQuan || !batBuoc);

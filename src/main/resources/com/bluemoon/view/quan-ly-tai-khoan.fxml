@@ -9,6 +9,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -57,9 +58,9 @@
                     <VBox styleClass="dau-chi-tiet">
                         <Label fx:id="tenChiTiet" styleClass="ten-chi-tiet"
                                wrapText="true" minHeight="-Infinity"/>
-                        <Label fx:id="moTaChiTiet" styleClass="chu-goi-y"
-                               wrapText="true" minHeight="-Infinity"/>
                     </VBox>
+                    <GridPane fx:id="luoiChiTiet"
+                              styleClass="luoi-chi-tiet"/>
                     <VBox styleClass="phan, cuoi">
                         <VBox styleClass="o-form">
                             <Label text="Vai trò" styleClass="nhan-truong"/>

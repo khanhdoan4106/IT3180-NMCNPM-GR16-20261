@@ -5,6 +5,7 @@ import com.bluemoon.model.DoiChieuQuy;
 import com.bluemoon.model.DongBaoCaoNhanKhau;
 import com.bluemoon.model.DongBaoCaoThu;
 import com.bluemoon.model.KhoanBaoCaoThu;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.MucThuHoBaoCao;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -179,7 +180,7 @@ public final class XuatExcel {
             if (!thuHo.laRong()) {
                 chiSoDong++;
                 sheet.createRow(chiSoDong++).createCell(0)
-                        .setCellValue("Thu hộ");
+                        .setCellValue(LoaiDichVuThuHo.TEN_CHUNG);
                 List<String> tieuDeTh = tieuDeBaoCaoThu(thuHo.cacDichVu());
                 soCotToiDa = Math.max(soCotToiDa, tieuDeTh.size());
                 chiSoDong = ghiBang(sheet, chiSoDong, tieuDeTh,
@@ -207,7 +208,7 @@ public final class XuatExcel {
                 {"Tiền mặt", quy.tienMat()},
                 {"Chuyển khoản", quy.chuyenKhoan()},
                 {"Tổng đã nhận", quy.tongDaNhan()},
-                {"Trong đó thu hộ", quy.thuHo()}};
+                {"Trong đó tiền điện, nước, internet", quy.thuHo()}};
         for (Object[] dong : cacDong) {
             Row hang = sheet.createRow(chiSoDong++);
             ghiO(hang.createCell(COT_NHAN_TONG), dong[0], kieu);

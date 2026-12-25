@@ -63,7 +63,6 @@ public class HoGiaDinhController {
     private static final String NHAN_NAM = "Nam";
     private static final String NHAN_NU = "Nữ";
     private static final String TIEU_DE_THEM = "Thêm hộ gia đình";
-    private static final String MO_TA_THEM = "Đang thêm hộ mới.";
 
     /** Bảng hẹp hơn mức này thì bớt cột loại, tầng, ngày chuyển đến. */
     private static final double BANG_HEP = 900;
@@ -156,8 +155,6 @@ public class HoGiaDinhController {
     private ScrollPane cuonTrang;
     @FXML
     private Label tieuDeForm;
-    @FXML
-    private Label moTaForm;
     @FXML
     private VBox khungForm;
     @FXML
@@ -406,8 +403,6 @@ public class HoGiaDinhController {
         boolean sua = ho != null;
         tieuDeForm.setText(sua ? "Sửa hộ " + ho.maCanHo()
                 : TIEU_DE_THEM);
-        moTaForm.setText(sua ? "Đang sửa hộ " + ho.maCanHo() + ". Không thể "
-                + "sửa mã căn hộ." : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");
         oMaCanHo.setEditable(!sua);
         oMaCanHo.setFocusTraversable(!sua);
@@ -510,7 +505,8 @@ public class HoGiaDinhController {
         anThongBao();
         HoGiaDinh ho = bangHo.getSelectionModel().getSelectedItem();
         if (ho == null) {
-            hienLoi("Vui lòng chọn một hộ trong bảng để đánh dấu chuyển đi.");
+            hienLoi("Vui lòng chọn một hộ trong bảng để ghi nhận "
+                    + "chuyển đi.");
             return;
         }
         if (hoDaChuyenDi.contains(ho.id())) {
@@ -530,10 +526,10 @@ public class HoGiaDinhController {
             long soXe = phuongTienService.soXeDangGui(ho.id());
             if (soXe > 0) {
                 noiDung += "\n\n" + soXe + " xe đang gửi của hộ cũng sẽ "
-                        + "ngừng gửi.";
+                        + "ngừng gửi xe.";
             }
-            if (!HopThoai.xacNhan("Đánh dấu hộ " + ho.maCanHo()
-                    + " chuyển đi?", noiDung, "Đánh dấu chuyển đi")) {
+            if (!HopThoai.xacNhan("Ghi nhận hộ " + ho.maCanHo()
+                    + " chuyển đi?", noiDung, "Ghi nhận chuyển đi")) {
                 return;
             }
             int soNguoi = hoGiaDinhService.chuyenDi(ho.id());
@@ -541,7 +537,7 @@ public class HoGiaDinhController {
                 xoaTrangForm();
             }
             napBang();
-            hienThanhCong("Đã đánh dấu hộ " + ho.maCanHo() + " chuyển đi cùng "
+            hienThanhCong("Đã ghi nhận hộ " + ho.maCanHo() + " chuyển đi cùng "
                     + soNguoi + " nhân khẩu.");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());

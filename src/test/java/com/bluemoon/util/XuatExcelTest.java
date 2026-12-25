@@ -178,8 +178,9 @@ class XuatExcelTest {
             }
             assertEquals(1384567, tienO(sheet, 4, 5));
 
-            // Mục "Thu hộ" cũng ghi số.
-            assertEquals("Thu hộ", chu(sheet, 6, 0));
+            // Mục tiền điện, nước, internet cũng ghi số.
+            assertEquals("Tiền điện, nước, internet",
+                    chu(sheet, 6, 0));
             assertEquals("Tiền điện", chu(sheet, 7, 3));
             assertEquals(1, so(sheet, 8, 0));
             assertEquals("A0601", chu(sheet, 8, 1));

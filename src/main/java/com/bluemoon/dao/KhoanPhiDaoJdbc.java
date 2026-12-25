@@ -4,6 +4,7 @@ import com.bluemoon.config.KetNoiCsdl;
 import com.bluemoon.config.NguonKetNoi;
 import com.bluemoon.model.CachTinhPhi;
 import com.bluemoon.model.KhoanPhi;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.model.LoaiKhoanPhi;
 import com.bluemoon.model.NguoiDung;
 import com.bluemoon.model.ThaoTac;
@@ -468,7 +469,7 @@ public class KhoanPhiDaoJdbc implements KhoanPhiDao {
 
     private KhoanPhi docKhoanPhi(ResultSet rs) throws SQLException {
         int id = rs.getInt("id");
-        String ten = rs.getString("ten");
+        String ten = LoaiDichVuThuHo.tenHienThi(rs.getString("ten"));
         LoaiKhoanPhi loai = LoaiKhoanPhi.valueOf(rs.getString("loai"));
         CachTinhPhi cachTinh = CachTinhPhi.valueOf(rs.getString("cach_tinh"));
         BigDecimal donGia = rs.getBigDecimal("don_gia");

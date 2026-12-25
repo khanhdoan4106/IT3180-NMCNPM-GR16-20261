@@ -44,6 +44,7 @@ import com.bluemoon.util.KhungBieuDo.MucChuGiai;
 import com.bluemoon.util.ManHinh;
 import com.bluemoon.util.MocBieuDo;
 import com.bluemoon.util.NhanTrangThai;
+import com.bluemoon.util.NutGiaiThich;
 import com.bluemoon.util.SoTien;
 import com.bluemoon.util.VungMoc;
 import java.math.BigDecimal;
@@ -167,14 +168,14 @@ public class TrangChinhController {
     @FXML
     private Label tongThuThang;
     @FXML
-    private Label thuHoThang;
+    private NutGiaiThich giaiThichDaThu;
     @FXML
     private Label tongConNo;
     @FXML
     private Label soHoNoLau;
 
     @FXML
-    private Label noThuHo;
+    private NutGiaiThich giaiThichConNo;
     @FXML
     private GridPane luoiThe;
     @FXML
@@ -323,9 +324,9 @@ public class TrangChinhController {
         khungThuNo.datChuGiai(new MucChuGiai("Đã thu", "mau-chinh"),
                 new MucChuGiai("Còn nợ", "mau-cam"));
         bieuDoTyLe.setDinhDang(so -> Math.round(so) + "%");
-        for (Node nut : List.of(bieuDoTrong, thuHoThang, noThuHo)) {
-            nut.managedProperty().bind(nut.visibleProperty());
-        }
+        bieuDoTrong.managedProperty().bind(bieuDoTrong.visibleProperty());
+        soHoNoLau.managedProperty().bind(
+                soHoNoLau.textProperty().isNotEmpty());
         taoTacVuNhanh();
         taiLai();
     }
@@ -459,6 +460,8 @@ public class TrangChinhController {
         for (Hyperlink so : List.of(soTamVang, soTamTru)) {
             // Bấm số này thì không mở màn Nhân khẩu của cả thẻ.
             so.setOnMouseClicked(MouseEvent::consume);
+            so.setTooltip(new Tooltip(
+                    "Mở " + ManHinh.TAM_TRU_TAM_VANG.getTen()));
         }
         soTamVang.setOnAction(e -> DieuHuong.yeuCauMo(
                 ManHinh.TAM_TRU_TAM_VANG, LocDotCuTru.DANG_TAM_VANG));
@@ -604,14 +607,11 @@ public class TrangChinhController {
      * Dòng phụ ở thẻ "Tôi thu hôm nay".
      *
      * @param thu tiền đã thu trong ngày
-     * @return vd "4 phiếu: tiền mặt 1.000 đ, chuyển khoản 2.000 đ",
-     *         chuyển khoản ở dòng thứ hai
+     * @return tiền mặt và chuyển khoản, mỗi số một dòng
      */
     static String cauToiThu(ThuTrongNgay thu) {
-        return thu.soPhieu() == 0 ? "Chưa lập phiếu nào"
-                : thu.soPhieu() + " phiếu: tiền mặt "
-                + SoTien.dinhDangDong(thu.tienMat()) + ",\nchuyển khoản "
-                + SoTien.dinhDangDong(thu.chuyenKhoan());
+        return "Tiền mặt: " + SoTien.dinhDangDong(thu.tienMat())
+                + "\nChuyển khoản: " + SoTien.dinhDangDong(thu.chuyenKhoan());
     }
 
     /** Trả về câu báo lỗi, hoặc {@code null} khi đọc được. */
@@ -620,9 +620,7 @@ public class TrangChinhController {
             tongThuThang.setText(dinhDangSo.format(
                     thongKeService.tongThuThangHienTai()) + " đ");
             BigDecimal thuHo = thongKeService.thuHoThangHienTai();
-            thuHoThang.setVisible(thuHo.signum() > 0);
-            thuHoThang.setText("Chưa gồm thu hộ "
-                    + SoTien.dinhDangDong(thuHo));
+            giaiThichDaThu.setNoiDung(giaiThichDaThu(thuHo));
             CongNoConLai conNo = thongKeService.congNoConLai();
             tongConNo.setText(dinhDangSo.format(conNo.tongNo()) + " đ");
             hienConNo(conNo);
@@ -631,8 +629,6 @@ public class TrangChinhController {
         } catch (LoiKhongCoQuyen | LoiCsdl loi) {
             tongThuThang.setText(CHUA_CO_SO);
             tongConNo.setText(CHUA_CO_SO);
-            thuHoThang.setVisible(false);
-            noThuHo.setVisible(false);
             soHoNoLau.setText("");
             soHoNoLau.setGraphic(null);
             haiBieuDo.coSoLieu(false);
@@ -652,38 +648,47 @@ public class TrangChinhController {
                 noLau ? "no-lau" : "chu-phu");
         soHoNoLau.setGraphic(!noLau ? null : BieuTuong.tao(
                 BieuTuong.CANH_BAO, CANH_CANH_BAO));
-        noThuHo.setText(cauNoThuHo(conNo));
-        noThuHo.setVisible(!noThuHo.getText().isEmpty());
+        giaiThichConNo.setNoiDung(giaiThichConNo(conNo));
         khungThuNo.setGiaiThich(GIAI_THICH_BIEU_DO);
     }
 
     /**
-     * Phần thu hộ trong thẻ "Còn nợ"; biểu đồ không có phần này.
+     * Các ý ở nút (?) của thẻ "Còn nợ".
      *
      * @param conNo số còn nợ của cả tòa nhà
-     * @return rỗng khi không còn nợ thu hộ
+     * @return phần tiền điện, nước, internet và phạm vi của số còn nợ
      */
-    static String cauNoThuHo(CongNoConLai conNo) {
-        return conNo.thuHo().signum() <= 0 ? ""
-                : "Gồm thu hộ " + SoTien.dinhDangDong(conNo.thuHo());
+    static String giaiThichConNo(CongNoConLai conNo) {
+        return "Tính tất cả các tháng, gồm cả hộ đã chuyển đi.\n"
+                + "Trong đó tiền điện, nước, internet: "
+                + SoTien.dinhDangDong(conNo.thuHo());
+    }
+
+    /** Các ý ở nút (?) của thẻ "Đã thu tháng này". */
+    static String giaiThichDaThu(BigDecimal thuHo) {
+        return "Tính theo ngày thu, không gồm phiếu đã hủy.\n"
+                + "Chưa gồm tiền điện, nước, internet: "
+                + SoTien.dinhDangDong(thuHo);
     }
 
     /** Các ý ở nút (?) của biểu đồ, có nói vì sao khác thẻ "Còn nợ". */
     static final String GIAI_THICH_BIEU_DO =
             "Số liệu tính theo tháng của khoản phải nộp, không theo ngày "
-            + "thu tiền, không gồm quỹ tự nguyện và thu hộ.\n"
-            + "Thẻ “Còn nợ” tính tất cả các tháng và gồm cả thu hộ.";
+            + "thu tiền, không gồm quỹ tự nguyện và tiền điện, "
+            + "nước, internet.\n"
+            + "Thẻ “Còn nợ” tính tất cả các tháng và gồm cả tiền "
+            + "điện, nước, internet.";
 
     /**
      * Dòng phụ ở thẻ "Còn nợ".
      *
      * @param conNo số còn nợ của cả tòa nhà
      * @param daChot đã có tháng nào được chốt chưa
-     * @return "Đã thu đủ" khi đã chốt mà không còn nợ
+     * @return rỗng khi đã chốt mà không hộ nào nợ lâu
      */
     static String cauNoLau(CongNoConLai conNo, boolean daChot) {
         return !daChot ? CHUA_CHOT_THANG_NAO
-                : conNo.tongNo().signum() <= 0 ? "Đã thu đủ"
+                : conNo.soHoNoLau() <= 0 ? ""
                 : conNo.soHoNoLau() + " hộ nợ từ "
                 + NoDongService.SO_THANG_NO_TOI_THIEU + " tháng";
     }

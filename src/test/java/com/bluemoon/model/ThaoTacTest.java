@@ -60,9 +60,9 @@ class ThaoTacTest {
 
     @Test
     void nhanHienThiBangTiengViet() {
-        assertEquals("Thêm hộ", ThaoTac.THEM_HO.getNhan());
+        assertEquals("Thêm hộ gia đình", ThaoTac.THEM_HO.getNhan());
         assertEquals("Sửa nhân khẩu", ThaoTac.SUA_NHAN_KHAU.getNhan());
-        assertEquals("Thêm hộ", ThaoTac.THEM_HO.toString());
+        assertEquals("Thêm hộ gia đình", ThaoTac.THEM_HO.toString());
     }
 
     @Test

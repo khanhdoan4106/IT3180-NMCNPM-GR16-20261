@@ -90,19 +90,19 @@ public interface NhanKhauDao {
 
     /** Câu báo khi hộ không còn thành viên nào khác đang ở (AC-074). */
     String LOI_KHONG_CON_THANH_VIEN =
-            "Hộ không còn thành viên khác đang ở. Nếu cả hộ rời đi, vui lòng "
-            + "đánh dấu hộ chuyển đi ở màn “Hộ gia đình”.";
+            "Hộ không còn người khác đang ở. Nếu cả hộ rời đi, vui lòng "
+            + "bấm “Ghi nhận chuyển đi” ở màn “Hộ gia đình”.";
 
     /** Chủ hộ còn người ở cùng thì phải đổi chủ hộ trước (UC009). */
     String LOI_CHU_HO_CON_THANH_VIEN =
-            "Chủ hộ không thể chuyển đi một mình khi hộ còn thành viên khác "
+            "Chủ hộ không thể chuyển đi một mình khi hộ còn người khác "
             + "đang ở. Vui lòng đổi chủ hộ và chọn “Chủ hộ cũ rời hộ (chuyển "
             + "đi)”.";
 
     /** Chủ hộ là người cuối cùng: chuyển đi cả hộ (AC-074). */
     String LOI_CHU_HO_MOT_MINH =
-            "Chủ hộ là người cuối cùng đang ở. Nếu cả hộ rời đi, vui lòng đánh "
-            + "dấu hộ chuyển đi ở màn “Hộ gia đình”.";
+            "Chủ hộ là người cuối cùng đang ở. Nếu cả hộ rời đi, vui lòng bấm "
+            + "“Ghi nhận chuyển đi” ở màn “Hộ gia đình”.";
 
     /**
      * Đổi chủ hộ, ghi lịch sử biến động và nhật ký trong cùng một giao dịch

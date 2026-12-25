@@ -4,12 +4,14 @@ import com.bluemoon.dao.LoiCsdl;
 import com.bluemoon.dao.NoDongDaoJdbc;
 import com.bluemoon.model.HoNoDong;
 import com.bluemoon.model.KhoanNo;
+import com.bluemoon.model.LoaiDichVuThuHo;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.NoDongService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DieuHuong;
 import com.bluemoon.util.GiaoDienChung;
 import com.bluemoon.util.HinhBieuTuong;
+import com.bluemoon.util.LuoiThongTin;
 import com.bluemoon.util.MucDo;
 import com.bluemoon.util.Ngay;
 import com.bluemoon.util.NhanTrangThai;
@@ -21,8 +23,10 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -30,11 +34,11 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.util.StringConverter;
@@ -43,22 +47,17 @@ import javafx.util.StringConverter;
 public class NoDongController {
 
     /**
-     * Bảng hẹp hơn mức này thì bỏ hai cột Trong đó thu hộ, Trạng thái: tiền
-     * thu hộ ghi dưới tổng nợ, "Đã chuyển đi" ghi dưới tên chủ hộ.
+     * Bảng hẹp hơn mức này thì bỏ hai cột Trong đó tiền điện, nước,
+     * internet và Trạng thái: phần tiền đó đọc ở chi tiết, "Đã chuyển đi"
+     * ghi dưới tên chủ hộ.
      */
     private static final double BANG_HEP = 1000;
 
     /** Danh sách cạnh chi tiết: điện thoại, nợ từ chỉ ghi ở chi tiết. */
     private static final double BANG_RAT_HEP = 700;
 
-    /** Cửa sổ nhỏ nhất: số tháng nợ, tiền thu hộ đọc ở chi tiết. */
+    /** Cửa sổ nhỏ nhất: số tháng nợ đọc ở chi tiết. */
     private static final double BANG_NHO = 500;
-
-    /** Bề rộng cột Tổng tiền nợ khi có thêm dòng tiền thu hộ. */
-    private static final double RONG_KEM_THU_HO = 206;
-
-    /** Khoảng trống thêm cho ô hai dòng. */
-    private static final double LE_O = 12;
 
     /** Vị trí cột Số điện thoại trong tệp Excel. */
     private static final int COT_DIEN_THOAI = 3;
@@ -90,7 +89,6 @@ public class NoDongController {
     @FXML private Label soNoLau;
     @FXML private Label nhanNoMoi;
     @FXML private Label soNoMoi;
-    @FXML private Label theSoHo;
     @FXML private Label theTongNo;
     @FXML private TextField oTimKiem;
     @FXML private ComboBox<Integer> chonMucNo;
@@ -111,7 +109,7 @@ public class NoDongController {
 
     @FXML private VBox khungChiTiet;
     @FXML private Label tieuDeChiTiet;
-    @FXML private Label moTaChiTiet;
+    @FXML private GridPane luoiChiTiet;
     @FXML private TableView<KhoanNo> bangKhoan;
     @FXML private TableColumn<KhoanNo, String> cotThang;
     @FXML private TableColumn<KhoanNo, String> cotKhoan;
@@ -193,40 +191,17 @@ public class NoDongController {
         double rongTong = cotTongTienNo.getPrefWidth();
         // Cột cuối chừa thêm lề ở mép khung như CotBang.
         double rongNho = rongTong + CotBang.LE_MEP;
-        cotTongTienNo.setCellFactory(c -> new TableCell<>() {
-            @Override
-            protected double computePrefHeight(double rongO) {
-                String chu = getText();
-                return super.computePrefHeight(rongO)
-                        + (chu != null && chu.contains("\n") ? LE_O : 0);
-            }
-
-            @Override
-            protected void updateItem(String tien, boolean trong) {
-                super.updateItem(tien, trong);
-                HoNoDong ho = trong ? null : getTableRow().getItem();
-                setText(trong ? null : ho == null
-                        || cotTienThuHo.isVisible()
-                        || !cotSoThangNo.isVisible()
-                        || ho.tienThuHo().signum() == 0 ? tien
-                        : tien + "\nthu hộ "
-                                + SoTien.dinhDangDong(ho.tienThuHo()));
-            }
-        });
         bang.widthProperty().addListener((o, cu, moi) -> {
             boolean rong = moi.doubleValue() >= BANG_HEP;
             if (rong != cotTrangThai.isVisible()) {
                 cotTrangThai.setVisible(rong);
                 cotTienThuHo.setVisible(rong);
-                cotTongTienNo.setPrefWidth(
-                        rong ? rongTong : RONG_KEM_THU_HO);
                 bang.refresh();
             }
             boolean nho = moi.doubleValue() < BANG_NHO;
             if (nho == cotSoThangNo.isVisible()) {
                 cotSoThangNo.setVisible(!nho);
-                cotTongTienNo.setPrefWidth(nho ? rongNho
-                        : rong ? rongTong : RONG_KEM_THU_HO);
+                cotTongTienNo.setPrefWidth(nho ? rongNho : rongTong);
                 bang.refresh();
             }
             hienCotTheoBeRong(moi.doubleValue());
@@ -284,7 +259,6 @@ public class NoDongController {
             danhSach = List.of();
             daiSo.setVisible(false);
             bang.getItems().clear();
-            theSoHo.setText("");
             theTongNo.setText("–");
             nhanSoDong.setText("");
             nutXuat.setDisable(true);
@@ -383,7 +357,6 @@ public class NoDongController {
                         .toLowerCase(Locale.ROOT) + ".", "hộ"));
         // Dấu tích chỉ hợp khi không hộ nào nợ, không phải khi tìm không ra.
         hinhTrong.setVisible(danhSach.isEmpty());
-        theSoHo.setText("của " + ketQua.size() + " hộ");
         theTongNo.setText(SoTien.dinhDangDong(tongNo(ketQua)));
         CotBang.napGiuCho(bang, ketQua, HoNoDong::hoId);
         CotBang.chonDongDau(bang);
@@ -399,7 +372,7 @@ public class NoDongController {
         bangKhoan.setPlaceholder(new Label(CHUA_CHON));
         tieuDeChiTiet.setText(ho == null ? "Chưa chọn hộ"
                 : ho.maCanHo() + " – " + ho.tenChuHo());
-        moTaChiTiet.setText(ho == null ? "" : moTa(ho));
+        LuoiThongTin.hien(luoiChiTiet, ho == null ? Map.of() : chiTiet(ho));
         if (ho == null) {
             return;
         }
@@ -418,19 +391,19 @@ public class NoDongController {
     }
 
     /**
-     * Dòng dưới tên hộ ở phần chi tiết.
+     * Các ô dưới tên hộ ở phần chi tiết.
      *
      * @param ho hộ đang chọn
-     * @return vd "Nợ từ 09/2026 (3 tháng), điện thoại 0912345678"
+     * @return tên ô và giá trị; ô rỗng thì không hiện
      */
-    static String moTa(HoNoDong ho) {
-        return "Nợ từ " + thang(ho.noTuThang()) + " (" + ho.soThangNo()
-                + " tháng)" + (ho.soDienThoai() == null
-                        || ho.soDienThoai().isBlank() ? ""
-                        : ", điện thoại " + ho.soDienThoai())
-                + (ho.tienThuHo().signum() == 0 ? "" : ", trong đó thu hộ "
-                        + SoTien.dinhDangDong(ho.tienThuHo()))
-                + (ho.dangO() ? "" : ". " + CHUYEN_DI);
+    static Map<String, String> chiTiet(HoNoDong ho) {
+        Map<String, String> cacO = new LinkedHashMap<>();
+        cacO.put("Nợ từ tháng", thang(ho.noTuThang()));
+        cacO.put("Số tháng nợ", String.valueOf(ho.soThangNo()));
+        cacO.put("Số điện thoại", ho.soDienThoai());
+        cacO.put(LoaiDichVuThuHo.TEN_CHUNG, ho.tienThuHo().signum() == 0
+                ? "" : SoTien.dinhDangDong(ho.tienThuHo()));
+        return cacO;
     }
 
     @FXML
@@ -460,7 +433,7 @@ public class NoDongController {
     static List<String> tenCotExcel(boolean coDienThoai) {
         List<String> cot = new ArrayList<>(List.of("STT", "Căn hộ",
                 "Chủ hộ", "Số điện thoại", "Nợ từ tháng", "Số tháng nợ",
-                "Tổng tiền nợ", "Trong đó thu hộ", "Trạng thái"));
+                "Tổng tiền nợ", "Trong đó tiền điện, nước, internet", "Trạng thái"));
         if (!coDienThoai) {
             cot.remove(COT_DIEN_THOAI);
         }

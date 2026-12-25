@@ -37,7 +37,6 @@ import com.bluemoon.util.NhanTrangThai;
 import com.bluemoon.util.NutGiaiThich;
 import com.bluemoon.util.OChonHo;
 import com.bluemoon.util.TimKiem;
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -80,9 +79,7 @@ public class NhanKhauController {
 
     private static final String NAM = "Nam";
     private static final String NU = "Nữ";
-    private static final String TIEU_DE_THEM = "Thêm thành viên";
-    private static final String MO_TA_SUA =
-            "Đợt tạm trú, tạm vắng sửa ở màn “Tạm trú, tạm vắng”.";
+    private static final String TIEU_DE_THEM = "Thêm nhân khẩu";
 
     /** Bề rộng bảng đủ cho từng cột phụ; cột ẩn có ở "Xem chi tiết". */
     private static final double DU_GIOI_TINH = 830;
@@ -132,8 +129,6 @@ public class NhanKhauController {
 
     @FXML private ScrollPane cuonTrang;
     @FXML private Label tieuDeForm;
-    @FXML private Label moTaForm;
-    @FXML private Label goiYQuanHe;
     @FXML private VBox khungForm;
     @FXML private HBox ketForm;
     @FXML private HBox ketDanhSach;
@@ -223,7 +218,6 @@ public class NhanKhauController {
         Ngay.ganDinhDang(oTamTruTu);
         Ngay.ganDinhDang(oTamTruDen);
         Ngay.ganDinhDang(oNgayCapCccd);
-        goiYQuanHe.managedProperty().bind(goiYQuanHe.visibleProperty());
 
         ghepCacO();
         form = new FormThuGon(khungForm, ketForm, ketDanhSach,
@@ -246,7 +240,8 @@ public class NhanKhauController {
             }
         });
         moTaBang.textProperty().bind(Bindings.createStringBinding(
-                () -> bang.getItems().size() + " người", bang.getItems()));
+                () -> GiaoDienChung.soNguyen(
+                        bang.getItems().size()) + " người", bang.getItems()));
         bang.widthProperty().addListener((o, cu, moi) -> {
             double rong = moi.doubleValue();
             cotGioiTinh.setVisible(rong >= DU_GIOI_TINH);
@@ -297,8 +292,7 @@ public class NhanKhauController {
 
     private void datHoThem(HoGiaDinh ho) {
         hoThem = ho;
-        moTaForm.setText("Thêm vào hộ " + ho.maCanHo() + " – "
-                + ho.tenChuHo() + ".");
+        tieuDeForm.setText("Thêm nhân khẩu vào hộ " + ho.maCanHo());
     }
 
     /**
@@ -717,10 +711,8 @@ public class NhanKhauController {
         boolean sua = nk != null;
         tieuDeForm.setText(sua ? "Sửa thông tin " + nk.hoTen()
                 : TIEU_DE_THEM);
-        moTaForm.setText(sua ? MO_TA_SUA : "");
-        nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu thành viên");
+        nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu nhân khẩu");
         chonQuanHe(nk);
-        goiYQuanHe.setVisible(sua);
         for (Node o : List.of(oTamTruTu, oTamTruDen)) {
             o.getParent().setVisible(!sua);
             o.getParent().setManaged(!sua);
@@ -900,8 +892,7 @@ public class NhanKhauController {
             LoiDuoiO.an(chonQuanHeCu);
         });
         VBox noiDung = new VBox(
-                HopThoai.phanDau("Đổi chủ hộ", "Hộ " + ho.maCanHo()
-                        + ": chọn thành viên đang ở làm chủ hộ mới."),
+                HopThoai.phanDau("Đổi chủ hộ", "Hộ " + ho.maCanHo()),
                 oForm("Chủ hộ hiện tại", chuHoHienTai),
                 oForm("Chủ hộ mới *", chonMoi),
                 oRoiHo,
@@ -954,7 +945,7 @@ public class NhanKhauController {
             String chuHoCu, int soNguoiKhac) {
         return "Đã đổi chủ hộ " + maCanHo + " thành " + chuHoMoi + "."
                 + (soNguoiKhac <= 0 ? "" : " Quan hệ của " + soNguoiKhac
-                        + " thành viên khác vẫn ghi theo chủ hộ cũ"
+                        + " người khác trong hộ vẫn ghi theo chủ hộ cũ"
                         + (chuHoCu == null ? "" : " (" + chuHoCu + ")")
                         + ". Vui lòng kiểm tra và sửa lại.");
     }
@@ -978,11 +969,11 @@ public class NhanKhauController {
                     : NhanKhauDao.LOI_CHU_HO_MOT_MINH);
             return;
         }
-        if (!HopThoai.xacNhan("Đánh dấu " + nk.hoTen() + " chuyển đi?",
+        if (!HopThoai.xacNhan("Ghi nhận " + nk.hoTen() + " chuyển đi?",
                 nk.hoTen() + " sẽ rời hộ " + c.maCanHo() + " và chuyển sang "
                         + "trạng thái “Đã chuyển đi”. Không thể hoàn tác thao "
                         + "tác này.",
-                "Đánh dấu chuyển đi")) {
+                "Ghi nhận chuyển đi")) {
             return;
         }
         try {
@@ -991,7 +982,7 @@ public class NhanKhauController {
                 xoaTrangForm();
             }
             nap();
-            hienThanhCong("Đã đánh dấu " + nk.hoTen() + " chuyển đi.");
+            hienThanhCong("Đã ghi nhận " + nk.hoTen() + " chuyển đi.");
         } catch (IllegalArgumentException | LoiKhongCoQuyen | LoiCsdl loi) {
             hienLoi(loi.getMessage());
         }
@@ -1066,7 +1057,7 @@ public class NhanKhauController {
         bangLs.getItems().setAll(ds);
 
         VBox noiDung = new VBox(HopThoai.phanDau("Lịch sử biến động",
-                "Hộ " + maCanHo + ". Biến động mới nhất ở trên cùng."),
+                "Hộ " + maCanHo),
                 bangLs);
         noiDung.getStyleClass().add("noi-dung");
         hopThoai.getDialogPane().setContent(noiDung);

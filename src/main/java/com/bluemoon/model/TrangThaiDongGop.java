@@ -35,13 +35,14 @@ public record TrangThaiDongGop(int soLan, BigDecimal tong) {
     }
 
     /**
-     * Nhãn hiển thị: "Chưa thu", "Không đóng" hoặc "Đã đóng".
+     * Nhãn hiển thị: "Chưa đóng góp", "Không đóng góp" hoặc "Đã đóng
+     * góp".
      *
      * @return nhãn tiếng Việt
      */
     public String getNhan() {
         if (chuaThu()) {
-            return "Chưa thu";
+            return "Chưa đóng góp";
         }
         return khongDong() ? "Không đóng góp" : "Đã đóng góp";
     }

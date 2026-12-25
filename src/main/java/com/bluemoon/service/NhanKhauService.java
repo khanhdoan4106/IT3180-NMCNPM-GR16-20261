@@ -338,7 +338,7 @@ public class NhanKhauService {
         }
         if (yc.chuHoMoiId() <= 0) {
             throw new IllegalArgumentException(
-                    "Vui lòng chọn thành viên làm chủ hộ mới.");
+                    "Vui lòng chọn người làm chủ hộ mới.");
         }
         if (!yc.chuHoCuRoiHo()
                 && (yc.quanHeMoiChuHoCu() == null

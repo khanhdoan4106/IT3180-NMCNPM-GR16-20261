@@ -198,7 +198,7 @@ public class ThuHoService {
     public KetQuaNhapThuHo nhap(KetQuaXemTruoc xemTruoc) {
         NguoiDung nguoiDung = PhanQuyen.yeuCau(ManHinh.NHAP_THU_HO);
         if (xemTruoc == null || xemTruoc.cacDong().isEmpty()) {
-            throw new LoiNghiepVu("Chưa có dữ liệu thu hộ để nhập.");
+            throw new LoiNghiepVu("Chưa có dữ liệu để nhập.");
         }
         if (!xemTruoc.nhapDuoc() || xemTruoc.khoanHopLe().isEmpty()) {
             throw new LoiNghiepVu("Tệp còn " + xemTruoc.soDongLoi() + " dòng "
@@ -213,7 +213,7 @@ public class ThuHoService {
         } catch (LoiCsdl e) {
             if (laTrungKhoa(e)) {
                 throw new LoiNghiepVu(
-                        "Một khoản thu hộ trong tệp đã được nhập trước đó. Vui "
+                        "Một khoản trong tệp đã được nhập trước đó. Vui "
                         + "lòng kiểm tra lại tệp.");
             }
             throw e;
@@ -370,7 +370,7 @@ public class ThuHoService {
         Set<ThuHoDao.KhoaThuHo> daNhap = daNhapTheoKy.computeIfAbsent(
                 ky, thuHoDao::daNhap);
         if (daNhap.contains(new ThuHoDao.KhoaThuHo(ho.id(), dv))) {
-            loi.add("Khoản " + dv.getTenKhoanThu() + " tháng " + kyChu + " của "
+            loi.add("Khoản " + dv.getTenHienThi() + " tháng " + kyChu + " của "
                     + "hộ " + ho.maCanHo() + " đã được nhập trước đó");
         }
     }

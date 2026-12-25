@@ -133,7 +133,8 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 ResultSet kq = ps.executeQuery()) {
             List<KyThuHo> ketQua = new ArrayList<>();
             while (kq.next()) {
-                ketQua.add(new KyThuHo(kq.getString("ten"),
+                ketQua.add(new KyThuHo(
+                        LoaiDichVuThuHo.tenHienThi(kq.getString("ten")),
                         YearMonth.from(kq.getDate("thang").toLocalDate()),
                         kq.getInt("so_ho"), kq.getBigDecimal("tong"),
                         kq.getBigDecimal("da_thu")));
@@ -149,7 +150,7 @@ public class ThuHoDaoJdbc implements ThuHoDao {
             NguoiDung nguoiDung) {
         if (khoan == null || khoan.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Danh sách khoản thu hộ không được trống.");
+                    "Danh sách khoản cần nhập không được trống.");
         }
         try (Connection kn = nguonKetNoi.moKetNoi()) {
             kn.setAutoCommit(false);
@@ -175,7 +176,7 @@ public class ThuHoDaoJdbc implements ThuHoDao {
         } catch (SQLException e) {
             if (laTrungKhoa(e)) {
                 throw new IllegalStateException(
-                        "Một khoản thu hộ trong tệp đã được nhập trước đó. Vui "
+                        "Một khoản trong tệp đã được nhập trước đó. Vui "
                         + "lòng kiểm tra lại tệp.", e);
             }
             throw LoiCsdl.tu(e);
@@ -259,7 +260,7 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 Integer khoanPhiId = maKhoan.get(k.dichVu());
                 if (khoanPhiId == null) {
                     throw new IllegalStateException("Thiếu danh mục khoản thu: "
-                            + k.dichVu().getTenKhoanThu() + ".");
+                            + k.dichVu().getTenHienThi() + ".");
                 }
                 ps.setInt(1, maDot.get(k.ky()));
                 ps.setInt(2, k.hoId());
@@ -312,7 +313,7 @@ public class ThuHoDaoJdbc implements ThuHoDao {
                 .sorted()
                 .map(ky -> ky.format(DINH_DANG_KY))
                 .collect(Collectors.joining(", "));
-        String nd = "Nhập " + khoan.size() + " khoản thu hộ, tổng "
+        String nd = "Nhập " + khoan.size() + " khoản tiền điện, nước, internet, tổng "
                 + SoTien.dinhDangDong(tongTien) + " từ tệp " + tenTep
                 + " (tháng " + dsKy + ")";
         return catChuoi(nd, NOI_DUNG_TOI_DA);
