@@ -2,6 +2,7 @@ package com.bluemoon.controller;
 
 import com.bluemoon.dao.HoGiaDinhDaoJdbc;
 import com.bluemoon.dao.LoiCsdl;
+import com.bluemoon.dao.PhuongTienDaoJdbc;
 import com.bluemoon.model.HoGiaDinh;
 import com.bluemoon.model.LoaiCanHo;
 import com.bluemoon.model.LoaiCuTru;
@@ -11,6 +12,7 @@ import com.bluemoon.service.HoGiaDinhService;
 import com.bluemoon.service.HoGiaDinhService.O;
 import com.bluemoon.service.LoiKhongCoQuyen;
 import com.bluemoon.service.LoiNhapLieu;
+import com.bluemoon.service.PhuongTienService;
 import com.bluemoon.util.CotBang;
 import com.bluemoon.util.DienTich;
 import com.bluemoon.util.FormNhapDo;
@@ -72,6 +74,8 @@ public class HoGiaDinhController {
 
    private final DateTimeFormatter dinhDangNgay;
     private final HoGiaDinhService hoGiaDinhService;
+    private final PhuongTienService phuongTienService =
+            new PhuongTienService(new PhuongTienDaoJdbc());
 
     /** Khởi tạo controller với dịch vụ hộ gia đình mặc định. */
     public HoGiaDinhController() {
@@ -169,8 +173,6 @@ public class HoGiaDinhController {
     private VBox nhomCuTru;
     @FXML
     private Button nutLuu;
-    @FXML
-    private Button nutNhapLai;
     @FXML
     private Button nutSua;
     @FXML private KhungNut khungSua;
@@ -412,7 +414,6 @@ public class HoGiaDinhController {
         moTaForm.setText(sua ? "Đang sửa hộ " + ho.maCanHo() + ". Không thể "
                 + "sửa mã căn hộ." : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu hộ gia đình");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oMaCanHo.setEditable(!sua);
         oMaCanHo.setFocusTraversable(!sua);
         for (Node nhom : List.of(nhomChuHo, nhomGiayTo, nhomCuTru)) {
@@ -527,6 +528,11 @@ public class HoGiaDinhController {
                 noiDung += String.format(Locale.forLanguageTag("vi-VN"),
                         "%n%nHộ còn nợ %,.0f đ. Khoản nợ được giữ lại để tiếp "
                         + "tục thu.", no);
+            }
+            long soXe = phuongTienService.soXeDangGui(ho.id());
+            if (soXe > 0) {
+                noiDung += "\n\n" + soXe + " xe đang gửi của hộ cũng sẽ "
+                        + "ngừng gửi.";
             }
             if (!HopThoai.xacNhan("Đánh dấu hộ " + ho.maCanHo()
                     + " chuyển đi?", noiDung, "Đánh dấu chuyển đi")) {

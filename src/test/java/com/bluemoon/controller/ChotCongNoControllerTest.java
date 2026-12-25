@@ -125,6 +125,8 @@ class ChotCongNoControllerTest {
         assertTrue(cau.contains("tháng 09/2026"), cau);
         assertTrue(cau.contains("không thể xóa khoản đã tạo"), cau);
         assertTrue(cau.contains("theo đơn giá đang áp dụng"), cau);
+        assertTrue(cau.contains("Hộ chuyển đến sau tháng đó và hộ chưa có "
+                + "diện tích không được tạo khoản."), cau);
     }
 
     /** Tháng đã chốt chỉ thêm khoản thiếu; tháng cũ dùng đơn giá hiện nay. */

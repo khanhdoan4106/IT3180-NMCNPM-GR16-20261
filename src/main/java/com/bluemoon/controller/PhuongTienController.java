@@ -72,7 +72,6 @@ public class PhuongTienController {
     @FXML private HBox ketDanhSach;
     @FXML private VBox khungForm;
     @FXML private Button nutLuu;
-    @FXML private Button nutNhapLai;
     @FXML private Button nutSua;
     @FXML private KhungNut khungSua;
     @FXML private Button nutNgungGui;
@@ -423,9 +422,9 @@ public class PhuongTienController {
 
         VBox noiDung = new VBox(
                 HopThoai.phanDau("Ngừng gửi phương tiện",
-                        "Hộ " + xe.maCanHo() + ". Từ tháng sau, hệ thống không "
-                        + "tính phí gửi xe này. Thông tin xe vẫn được lưu và "
-                        + "biển số có thể đăng ký lại."),
+                        "Hộ " + xe.maCanHo() + ". Xe không bị tính phí gửi kể "
+                        + "từ tháng sau tháng ngừng gửi. Thông tin xe vẫn được "
+                        + "lưu và biển số có thể đăng ký lại."),
                 oForm("Phương tiện", thongTin),
                 oForm("Ngày ngừng gửi *", oNgayNgung, loiNgay));
         noiDung.getStyleClass().add("noi-dung");
@@ -467,7 +466,6 @@ public class PhuongTienController {
                 : TIEU_DE_THEM);
         moTaForm.setText(sua ? MO_TA_SUA : MO_TA_THEM);
         nutLuu.setText(sua ? "Lưu thay đổi" : "Lưu phương tiện");
-        nutNhapLai.setText(sua ? "Hủy sửa" : "Hủy thêm");
         oHoGiaDinh.setDisable(sua);
     }
 

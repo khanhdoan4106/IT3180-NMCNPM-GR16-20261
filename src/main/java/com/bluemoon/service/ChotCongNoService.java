@@ -289,8 +289,8 @@ public class ChotCongNoService {
                     + String.join(", ", chuaDen) + ".");
         }
         if (canTao.isEmpty()) {
-            canhBao.add("Không có hộ nào đang ở trong tháng " + tenThang
-                    + " để chốt.");
+            canhBao.add("Không có hộ nào được tạo khoản phải nộp tháng "
+                    + tenThang + ".");
             return new KetQuaChotCongNo(0, dauThang, 0, 0, 0,
                     BigDecimal.ZERO, canhBao);
         }

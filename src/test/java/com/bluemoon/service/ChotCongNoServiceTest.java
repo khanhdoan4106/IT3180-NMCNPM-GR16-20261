@@ -276,8 +276,8 @@ class ChotCongNoServiceTest {
 
         assertEquals(0, kq.soKhoanTaoMoi());
         assertEquals(0, phaiNopDao.soLanGhi);
-        assertEquals(List.of("Không có hộ nào đang ở trong tháng 11/2026 "
-                + "để chốt."), kq.danhSachCanhBao());
+        assertEquals(List.of("Không có hộ nào được tạo khoản phải nộp "
+                + "tháng 11/2026."), kq.danhSachCanhBao());
     }
 
     @Test

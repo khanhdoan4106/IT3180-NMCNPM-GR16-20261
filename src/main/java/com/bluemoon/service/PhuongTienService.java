@@ -59,6 +59,18 @@ public class PhuongTienService {
     }
 
     /**
+     * Số xe đang gửi của một hộ, báo trước khi đánh dấu hộ chuyển đi: các
+     * xe này ngừng gửi cùng hộ.
+     *
+     * @param hoId mã hộ
+     * @return số xe chưa ngừng gửi
+     */
+    public long soXeDangGui(int hoId) {
+        return timKiem("").stream()
+                .filter(xe -> xe.hoId() == hoId && xe.dangGui()).count();
+    }
+
+    /**
      * Đăng ký phương tiện mới cho hộ đang ở (AC-101, AC-102, AC-103).
      *
      * @param hoId mã hộ gia đình đang ở

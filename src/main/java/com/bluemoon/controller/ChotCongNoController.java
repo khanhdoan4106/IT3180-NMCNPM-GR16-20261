@@ -72,6 +72,10 @@ public class ChotCongNoController {
 
     private static final String KIEU_O_SAI = "o-sai";
 
+    /** Hộ không được tạo khoản, đúng điều kiện ở ChotCongNoService. */
+    private static final String BO_QUA = "Hộ chuyển đến sau tháng đó và hộ "
+            + "chưa có diện tích không được tạo khoản.";
+
     private static final String NHAN_GHI_CHU = "Ghi chú / lý do";
 
     private final ChotCongNoService service;
@@ -428,11 +432,11 @@ public class ChotCongNoController {
             return "Công nợ tháng " + ten + " đã được chốt. Hệ thống chỉ bổ "
                     + "sung khoản còn thiếu và giữ nguyên các khoản đã có, kể "
                     + "cả khoản đã sửa số tiền. Khoản bổ sung tính theo "
-                    + donGia + ".";
+                    + donGia + ". " + BO_QUA;
         }
         return "Hệ thống sẽ tạo khoản phải nộp tháng " + ten + " cho các hộ "
-                + "đang ở theo " + donGia + ". Sau khi chốt, không thể xóa "
-                + "khoản đã tạo.";
+                + "đang ở theo " + donGia + ". " + BO_QUA + " Sau khi chốt, "
+                + "không thể xóa khoản đã tạo.";
     }
 
     /**

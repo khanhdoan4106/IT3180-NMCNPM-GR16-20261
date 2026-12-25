@@ -22,7 +22,7 @@
         <HBox styleClass="hang-nhan" HBox.hgrow="ALWAYS">
             <Label text="Chốt công nợ" styleClass="tieu-de-trang"/>
             <NutGiaiThich tieuDe="Chốt công nợ là gì"
-                          noiDung="Tạo khoản phải nộp của tháng cho mọi hộ đang ở.&#10;Số tiền tính theo đơn giá đang áp dụng lúc chốt."/>
+                          noiDung="Tạo khoản phải nộp của tháng cho các hộ đang ở, trừ hộ chuyển đến sau tháng đó và hộ chưa có diện tích.&#10;Số tiền tính theo đơn giá đang áp dụng lúc chốt."/>
         </HBox>
         <Button text="Tải lại" onAction="#taiLai" minWidth="-Infinity"/>
     </HBox>
@@ -50,7 +50,7 @@
                    maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
             <NutGiaiThich fx:id="luuYChot" luuY="true"
                           tieuDe="Trước khi chốt"
-                          noiDung="Hệ thống tạo khoản phải nộp của tháng cho mọi hộ đang ở.&#10;Sau khi chốt, không thể xóa khoản đã tạo, chỉ có thể sửa số tiền của khoản chưa nộp.&#10;Chốt lại chỉ bổ sung khoản còn thiếu."/>
+                          noiDung="Hệ thống tạo khoản phải nộp của tháng cho các hộ đang ở.&#10;Hộ chuyển đến sau tháng đó và hộ chưa có diện tích không được tạo khoản.&#10;Sau khi chốt, không thể xóa khoản đã tạo, chỉ có thể sửa số tiền của khoản chưa nộp.&#10;Chốt lại chỉ bổ sung khoản còn thiếu."/>
             <Button text="Chốt công nợ" onAction="#chot"
                     styleClass="nut-chinh" minWidth="-Infinity"/>
         </HBox>

@@ -55,6 +55,7 @@ class PhuongTienServiceTest {
                         "30A-123.45", NGAY));
         assertThrows(LoiKhongCoQuyen.class,
                 () -> service.ngungGui(1, NGAY));
+        assertThrows(LoiKhongCoQuyen.class, () -> service.soXeDangGui(1));
     }
 
     @Test
@@ -107,6 +108,20 @@ class PhuongTienServiceTest {
                         "29b1.123-45", NGAY));
 
         assertTrue(loi.getMessage().contains("A0601"));
+    }
+
+    @Test
+    void soXeDangGuiChiTinhXeCuaHoChuaNgung() {
+        PhienDangNhap.batDau(QUAN_TRI);
+        daoGia.ds.add(new PhuongTien(5, 10, "A0601",
+                LoaiPhuongTien.XE_MAY, "29B112345", NGAY, null));
+        daoGia.ds.add(new PhuongTien(6, 10, "A0601",
+                LoaiPhuongTien.O_TO, "30A99999", NGAY, NGAY));
+        daoGia.ds.add(new PhuongTien(7, 11, "A0602",
+                LoaiPhuongTien.O_TO, "30A88888", NGAY, null));
+
+        assertEquals(1, service.soXeDangGui(10));
+        assertEquals(0, service.soXeDangGui(12));
     }
 
     @Test
